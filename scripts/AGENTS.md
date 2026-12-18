@@ -9,7 +9,7 @@
 - **MUST** Confirm existing capabilities and native tools are insufficient before adding scripts.
 - **MUST NOT** Create duplicate entry points or unnecessary wrappers for the same responsibility.
 - **MUST NOT** Add generic task frameworks, repository-wide verification orchestrators or test-selection engines.
-- **MUST NOT** Add custom generators beyond the explicitly authorized derived diagram catalog in verify/.
+- **MUST NOT** Add custom generators beyond the authorized diagram and Oracle documentation catalogs in verify/.
 - **MUST NOT** Formalize one-off operations as scripts without recurring need.
 - **MUST** Place environment diagnostics in check/, local processes in dev/, and Node test grouping and inventories in verify/.
 

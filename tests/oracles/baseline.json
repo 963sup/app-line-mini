@@ -1,0 +1,28 @@
+{
+  "tests": {
+    "tests/oracles/iam/invitation.oracle.test.ts": 28,
+    "tests/oracles/integration/access-delivery.oracle.test.ts": 45
+  },
+  "sources": {
+    "src/contexts/iam/domain/relationship/invitation.ts": {
+      "minKilled": 19,
+      "maxGaps": 0,
+      "maxUnowned": 0
+    },
+    "src/contexts/repository/domain/repository/grants.ts": {
+      "minKilled": 90,
+      "maxGaps": 3,
+      "maxUnowned": 104
+    },
+    "src/infrastructure/integrations/line/messaging/delivery/retry-protocol.server.ts": {
+      "minKilled": 30,
+      "maxGaps": 4,
+      "maxUnowned": 1
+    },
+    "src/infrastructure/integrations/line/messaging/events/events.ts": {
+      "minKilled": 51,
+      "maxGaps": 202,
+      "maxUnowned": 0
+    }
+  }
+}

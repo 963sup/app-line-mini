@@ -1,0 +1,82 @@
+name: Oracle verification
+on:
+  schedule:
+    - cron: '17 19 * * *'
+  workflow_dispatch:
+  pull_request:
+  push:
+    branches: [work]
+permissions:
+  contents: read
+jobs:
+  compare:
+    timeout-minutes: 35
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26.15.0
+      - uses: pnpm/action-setup@v4
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - run: pnpm check:oracle-docs
+      - run: pnpm check:oracles
+      - run: pnpm exec tsc --ignoreConfig --strict --skipLibCheck --noEmit --target es2022 --module esnext --moduleResolution bundler --allowImportingTsExtensions scripts/verify/oracle-*.ts tests/oracles/*/*.oracle.test.ts vitest.oracles.config.ts
+      - name: Run isolated mutation campaign
+        run: pnpm test:oracles --seed 42
+      - name: Collect portable reports
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p oracle-evidence
+          for report in .data/oracle-reports/run.*/{summary.md,results.json}; do
+            if [[ -f "$report" && ! -L "$report" ]]; then cp "$report" oracle-evidence/; fi
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: oracles-${{ github.sha }}-${{ github.run_attempt }}
+          path: oracle-evidence/
+          retention-days: ${{ github.event_name == 'schedule' && 30 || 14 }}
+          if-no-files-found: error
+  review:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check approval for the proposed Oracle changes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR: ${{ github.event.pull_request.number }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=$(git merge-base "$BASE" "$HEAD_SHA")
+          changes=$(git diff --name-status "$base" "$HEAD_SHA" -- tests/oracles/ scripts/verify/oracle-catalog.ts scripts/verify/oracle-run.ts scripts/operation/operation-contracts.ts .github/workflows/oracle-docs.yml vitest.oracles.config.ts)
+          commands() {
+            git show "$1:package.json" | jq -cS '.scripts | with_entries(select(.key | contains("oracle")))'
+          }
+          before=$(commands "$base")
+          after=$(commands "$HEAD_SHA")
+          if [[ -z "$changes" && "$before" == "$after" ]]; then exit 0; fi
+          printf '%s\n' "$changes"
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/pulls/$PR/reviews?per_page=100" |
+            jq -e --arg sha "$HEAD_SHA" --arg author "$AUTHOR" '
+              flatten | map(select(.user.type == "User" and .user.login != $author and
+                (.author_association | IN("OWNER","MEMBER","COLLABORATOR")) and
+                (.state | IN("APPROVED","CHANGES_REQUESTED","DISMISSED"))))
+              | group_by(.user.login) | map(max_by(.submitted_at, .id))
+              | any(.state == "APPROVED" and .commit_id == $sha)
+            ' || { echo "::error::Obtain approval for the current head and re-run this job."; exit 1; }

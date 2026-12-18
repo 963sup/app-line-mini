@@ -14,11 +14,11 @@ Scripts convert development intent into reproducible commands; they do not own p
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | [check/](check/)         | Environment readiness diagnostics and shared Git formatting file selection; fix formatting only with explicit `--write`                     |
 | [dev/](dev/)             | On-demand environment initialization, local services, Workers, and process lifecycle; real-device LINE mode requires separate authorization |
-| [verify/](verify/)       | Node test grouping, diagram inventory, and derived indexes                                                                                  |
+| [verify/](verify/)       | Node test grouping, diagram inventory, Oracle discovery, derived references and isolated verification                                       |
 | [operation/](operation/) | Operation scaffold, contracts, and API route table                                                                                          |
 | [line/](line/)           | Named Rich Menu operational entry points                                                                                                    |
 
-Run `pnpm docs:diagrams` to refresh the derived diagram catalog. The [diagram guide](../docs/development/tooling/mermaid.md#verification) describes the read-only comparison. This authorization covers only the catalog generator.
+Run `pnpm docs:diagrams` to refresh the derived diagram catalog. The [diagram guide](../docs/development/tooling/mermaid.md#verification) describes the read-only comparison. The [Oracle commands](../docs/development/workflow/pnpm.md#behavioral-oracles) also authorize the derived Oracle references and catalog. Both inventories are rebuilt from source.
 
 Work that native CLIs can complete directly remains in package.json. Tests and assertions stay in tests or source Contexts; fixtures, seeds, and simulators stay in mocks; product Adapters stay in src. Production Runtime does not depend on scripts. Do not introduce general task frameworks or unapproved generators.
 

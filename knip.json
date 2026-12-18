@@ -1,8 +1,12 @@
 {
   "$schema": "https://unpkg.com/knip@6.55.0/schema.json",
   "entry": [
+    "tests/oracles/**/*.oracle.test.ts",
+    "vitest.oracles.config.ts",
     "mocks/**/*.ts",
     "scripts/check/firebase.ts",
+    "scripts/verify/oracle-catalog.ts",
+    "scripts/verify/oracle-run.ts",
     "src/bootstrap/index.server.ts!",
     "src/bootstrap/operations/line-messaging/line-worker-entry.server.ts!",
     "src/bootstrap/operations/{iam/account-access,repository/collaboration}.server.ts!",
@@ -26,9 +30,6 @@
     "@ast-grep/cli",
     "@tanstack/cli",
     "@tanstack/intent",
-    "@tanstack/oracles",
-    "fast-check",
-    "vitest",
     "@tanstack/router-cli",
     "skills"
   ]

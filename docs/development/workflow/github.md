@@ -6,7 +6,7 @@ In Upstash Box, use the existing Git connection to fetch and push commits. Use a
 
 ## CI responsibilities
 
-Deploy work manually from Vercel using the intended commit SHA. Only native menu input changes on work trigger automatic Rich Menu checks. Manual retries also require a difference from a confirmed publication. Production Rich Menu publication remains blocked pending replacement checks. Keep verification credentials separate from release credentials.
+[Verification](../../../.github/workflows/verification.yml) runs the existing regression suite. The dedicated [Oracle job](../../../.github/workflows/oracle-docs.yml) owns scheduled mutations. Deploy work manually from Vercel using the intended commit SHA. Only native menu input changes on work trigger automatic Rich Menu checks. Manual retries also require a difference from a confirmed publication. Production Rich Menu publication remains blocked pending replacement checks. Keep verification credentials separate from release credentials.
 
 <a id="操作規格"></a>
 
@@ -19,3 +19,13 @@ Deploy work manually from Vercel using the intended commit SHA. Only native menu
 - When updating workflows, check events, job conditions, and permissions against the workflow YAML in the execution environment. See [GitHub project settings](../../../.github/README.md#公開入口) for existing workflow purposes and production release boundaries. Verification records must include the SHA, run link, and relevant job statuses.
 
 [MCP configuration](../../../.codex/config.toml) · [Rich Menu workflow](../../../.github/workflows/rich-menu.yml) · [GitHub MCP Server](https://github.com/github/github-mcp-server) · [GitHub Actions workflow syntax](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax)
+
+## Oracle documentation
+
+The Oracle workflow checks all derived references and runs an isolated full campaign for pull requests, work pushes, manual dispatch and nightly at 19:17 UTC (03:17 Taipei). It uploads summary.md and results.json from the current run for 14 days, or 30 days for scheduled campaigns. Use synthetic inputs only. No release jobs or production credentials. Scheduled execution requires the workflow on the default branch and Actions enabled.
+
+### Oracle review
+
+For a pull request changing Oracle tests, the checker, its command or workflow, the review job compares the base with the proposed head. It requires an approval of that exact head from a human repository owner, member or collaborator other than the author. A later changes-requested or dismissed review invalidates that reviewer's approval. Re-run the job after review. This covers model and check edits as well as ID, prose and file removal. The document check runs independently.
+
+Direct pushes to work run verification without the PR approval job. Require the review job and pull requests in branch rules to enforce approval before merge. This workflow grants no release authority.

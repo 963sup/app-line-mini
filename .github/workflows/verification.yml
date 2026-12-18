@@ -47,13 +47,7 @@ jobs:
       - run: pnpm exec vitest run --config tests/properties/vitest.config.ts
       - run: pnpm exec playwright install --with-deps chromium --only-shell
       - run: pnpm test:e2e
-      - name: Mutation analysis
-        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
-        run: |
-          set -o pipefail
-          pnpm exec oracle-gaps --package . --config tests/properties/vitest.config.ts --source src/contexts/repository/domain/repository/grants.ts,src/infrastructure/integrations/line/messaging/delivery/retry-protocol.server.ts --contexts 1 --seed 42 |& tee mutation.log
-          grep -q 'baseline all 1 oracle file pass' mutation.log
-          grep -q 'done completed,' mutation.log
+      # The dedicated Oracle workflow runs the isolated mutation campaign.
       - uses: actions/upload-artifact@v4
         if: failure() && github.event_name != 'pull_request'
         with:

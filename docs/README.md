@@ -2,6 +2,8 @@
 
 # Project documentation
 
+[Oracle Catalog](oracles/README.md) links the approved behavioral specifications to their executable tests.
+
 Architecture documents explain how the system is organized, design documents explain trade-offs for specific capabilities, and development guides explain implementation and verification.
 
 <a id="diagram-01"></a>

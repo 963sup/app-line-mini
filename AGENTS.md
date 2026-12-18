@@ -79,3 +79,7 @@ GitHub supplies the collaboration semantics for enterprise governance, ERP, know
 - **MUST** Follow [Oxfmt safeguards and pre-commit checks](docs/development/standards/oxfmt.md) for formatting and code/style changes.
 - **MUST NOT** Create branches or PRs (including Draft) without explicit authorization, bypass branch protection or force-push.
 - **MUST** Use the existing authorized branch for direct commits. For authorized or existing PRs, follow the [PR lifecycle and regression gates](docs/development/workflow/pnpm.md#pr-生命週期與回歸門檻).
+
+## Behavioral verification
+
+- **MUST** Use the [project Oracles skill](.agents/skills/oracles/SKILL.md) for requested Oracle exploration, changes to Oracle-owned invariants, related state or replay regressions, and synchronization of derived behavioral specifications.

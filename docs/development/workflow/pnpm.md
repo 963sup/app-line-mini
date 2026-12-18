@@ -36,10 +36,29 @@ When adding or modifying `allowBuilds` or `overrides` entries, document the rati
 
 Codex selects the smallest sufficient set of checks based on the task, Git diff (including untracked files, deletions, and renames), source Context, public contracts, and reverse and transitive dependencies. Identify the claims to verify and the affected scope first, then select from the independent entry points below. Do not build a local all-in-one runner or custom test selection engine.
 
-Use the [package scripts](../../../package.json) to confirm availability. Available checks include `pnpm typecheck`, `pnpm lint`, `pnpm check:contracts`, `pnpm check:api-docs`, `pnpm check:dependencies` and `pnpm build`. Run `pnpm test:e2e` for the [local session scenarios](../verification/playwright.md). The wider regression suite and CI gate remain absent. Dependency checks establish import boundaries. Contract checks validate Operation wiring and inventory references. Neither proves authorization, replay, atomicity or browser behavior. For each affected obligation, record observed results or the remaining gap.
+Use the [package scripts](../../../package.json) to confirm availability. Available checks include `pnpm typecheck`, `pnpm lint`, `pnpm check:contracts`, `pnpm check:api-docs`, `pnpm check:dependencies` and `pnpm build`. Run `pnpm test:e2e` for the [local session scenarios](../verification/playwright.md). Check the verification and Oracle workflows separately for the same commit. Dependency checks establish import boundaries. Contract checks validate Operation wiring and inventory references. Neither proves authorization, replay, atomicity or browser behavior. For each affected obligation, record observed results or the remaining gap.
 
 <a id="pr-生命週期與回歸門檻"></a>
 
 ## PR lifecycle and regression gates
 
 Direct commits are the project default. Creating a branch or PR requires explicit authorization. A direct commit grants no deployment permissions. Require regression evidence for the current candidate SHA before release.
+
+## Behavioral Oracles
+
+### Oracle reference checks
+
+Run `pnpm check:oracle-docs` after generation. The read-only check requires one nonempty section for each of Purpose, Scope, Laws, Authority, Invariants, State Transitions, Edge Cases, Counterexamples, Known Limitations and Unresolved Design Decisions. Within Laws, use a level-three heading for each stable uppercase, hyphenated ID with a numeric suffix. Register each ID exactly once across files using a direct top-level oracleProperty call with a literal ID or a top-level string constant. Never renumber existing IDs. The migrated integration suite retains its five pre-existing lowercase replay IDs. Include an explicit statement if there are no open decisions. The checker verifies structure and correspondence. Reviewers judge meaning.
+
+[Catalog](../../oracles/README.md) · [CI and review](github.md#oracle-documentation)
+
+1. Use the Node and pnpm versions declared in package.json. Restore with `pnpm install --frozen-lockfile`. Run `pnpm check:oracles` to check installed versions, CLI options, skills and the reference inventory. A version mismatch requires restoring the pinned tools or reviewing an upgrade separately.
+2. Add `tests/oracles/<context>/<name>.oracle.test.ts` with literal `owns` entries under src. Use the Context directory name or integration for cross-context contracts. Use package-relative source paths, relative imports and synthetic data only. Project the opening Markdown block with `pnpm docs:oracles`. Review the diff. Remove stale generated references explicitly after moves. The catalog and references are generated together.
+3. Run `pnpm check:oracle-docs` independently of the mutation CLI. Run `pnpm test:oracles --seed 42` for the full isolated campaign. Vitest discovers files and oracle-gaps selects owners from the union of declared sources. Reports under .data/oracle-reports are local. Any missing baseline, failed or skipped test, nondeterminism, provisional report or surviving mutant requires investigation.
+4. If CI fails, reproduce from the same commit and seed. Use the report replay command for diagnosis. A docs-only check never substitutes for a failed campaign. Keep prior reports outside Git and remove local runs after review. No production accounts, external credentials or emulator services are needed.
+
+### Regression thresholds
+
+The reviewable [baseline](../../../tests/oracles/baseline.json) records minimum passing tests and detected mutants and maximum gaps and unowned mutants per existing source. New sources start with zero allowed gaps and unowned mutants. Do not relax limits to pass a run. Review source changes and evidence before revising the baseline. Totals cannot detect two mutations trading places. Inspect individual gaps in the artifact.
+
+At migration from ec77d5c the IAM invitation boundary had no gaps. Existing integration checks left 3 gaps in Repository grants, 4 in LINE retries and 202 in LINE event selection. Repository and LINE maintainers should review the report, supply missing witnesses under approved laws and propose new contracts separately. Unowned functions require a separate scope decision. Reduce limits after verified improvements. Zero gaps is the target.
