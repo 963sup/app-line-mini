@@ -77,3 +77,7 @@ before acknowledging the work. Bootstrap wires these dependencies.
 ## OpenAI
 
 Bootstrap 只可匯入 [四個具名入口](integrations/openai/README.md)。transport 與 usage 保持私有。任務指令與候選採納規則不得進入供應商模組。
+
+## Browser maps
+
+The [Google Maps browser adapter](integrations/google-maps/interactive-map.browser.ts) exposes drag completion, camera center, bounds fitting and numbered markers through the shared SDK loader. The App owns candidate order and explicit selection. Server map credentials stay outside the browser.

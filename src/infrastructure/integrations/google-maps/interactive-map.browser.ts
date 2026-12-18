@@ -2,10 +2,15 @@ import { clientEnv } from '../../../environments/client.browser'
 
 type Position = { lat: number; lng: number }
 type InteractiveMap = {
+  getCenter: () => { toJSON: () => Position } | undefined
+  fitBounds: (
+    bounds: { north: number; south: number; east: number; west: number },
+    padding: number,
+  ) => void
   setCenter: (position: Position) => void
   setZoom: (zoom: number) => void
   addListener: (
-    event: 'click',
+    event: 'click' | 'dragend',
     callback: (event: { latLng?: { toJSON: () => Position } }) => void,
   ) => { remove: () => void }
 }
@@ -36,7 +41,12 @@ type MapsWindow = Window & {
           }
         }>
         (name: 'marker'): Promise<{
-          Marker: new (options: { map: InteractiveMap; position: Position }) => {
+          Marker: new (options: {
+            map: InteractiveMap
+            position: Position
+            label?: string
+            title?: string
+          }) => {
             setMap: (map: InteractiveMap | null) => void
           }
         }>

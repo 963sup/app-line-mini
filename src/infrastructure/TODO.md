@@ -11,3 +11,7 @@
 ## OpenAI
 
 - [x] 拆分六個技術目錄並更新 openai-public-entry-only 依賴限制。
+
+## Google Maps
+
+- [x] 擴充瀏覽器地圖契約，支援拖曳後讀取中心、候選範圍縮放及標記編號，沿用共用載入器。

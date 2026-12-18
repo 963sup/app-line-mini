@@ -56,3 +56,7 @@ A → B 表示 A 可以匯入 B 指定的公開入口。權限不具傳遞性，
 ## OpenAI
 
 [Bootstrap](bootstrap/ARCHITECTURE.md) 同時匯入出站辨識轉接器和 [OpenAI 公開入口](infrastructure/integrations/openai/README.md)。兩者不互相匯入。Routes 只呼叫已組裝的具名操作。
+
+## 地點選擇
+
+[App 的 LocationPicker](app/ARCHITECTURE.md#repository-地點選擇) → [Infrastructure 的瀏覽器地圖入口](infrastructure/ARCHITECTURE.md#browser-maps)。定位與搜尋結果只供預覽，儲存沿用 Repository 既有授權與版本檢查。

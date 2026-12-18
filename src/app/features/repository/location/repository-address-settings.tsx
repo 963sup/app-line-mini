@@ -5,7 +5,7 @@ import { Button } from '@/shadcn/components/ui/button'
 import { Input } from '@/shadcn/components/ui/input'
 import { Checkbox } from '@/shadcn/components/ui/checkbox'
 import { useState } from 'react'
-import { RepositoryAddressMap } from './repository-address-map'
+import { LocationPicker } from './location-picker'
 import { RepositoryEditForm } from '../repository/repository-edit-form'
 import type { SettingsTarget } from '../repository/repository-edit-form'
 
@@ -141,6 +141,27 @@ export function RepositoryAddressSettings({
                   </label>
                   {draft.enabled && (
                     <>
+                      <div
+                        className="flex flex-wrap gap-2"
+                        role="group"
+                        aria-label={m.picker_quick_radius()}
+                      >
+                        {[50, 100, 200, 500].map((meters) => (
+                          <Button
+                            key={meters}
+                            type="button"
+                            size="sm"
+                            variant={radius === meters ? 'default' : 'outline'}
+                            aria-pressed={radius === meters}
+                            disabled={pending}
+                            onClick={() =>
+                              updateAddressDraft({ radius: String(meters), mapOpen: true })
+                            }
+                          >
+                            {meters} {m.meters()}
+                          </Button>
+                        ))}
+                      </div>
                       <label className="grid gap-2">
                         {m.radius_meters()}
                         <Input
@@ -151,7 +172,9 @@ export function RepositoryAddressSettings({
                           value={draft.radius}
                           aria-invalid={!validRadius}
                           disabled={pending}
-                          onChange={(event) => updateAddressDraft({ radius: event.target.value })}
+                          onChange={(event) =>
+                            updateAddressDraft({ radius: event.target.value, mapOpen: true })
+                          }
                         />
                       </label>
                       {!validRadius && <p role="status">{m.fence_radius_error()}</p>}
@@ -247,7 +270,7 @@ export function RepositoryAddressSettings({
                 </Button>
               )}
               {mapOpen && (
-                <RepositoryAddressMap
+                <LocationPicker
                   initialAddress={value}
                   initialCenter={
                     validCenter && (!reusePoint || draft.confirmed) ? center : undefined
@@ -259,6 +282,7 @@ export function RepositoryAddressSettings({
                       : (point) => {
                           updateAddressDraft({
                             mapOpen: false,
+                            searching: false,
                             address: !value || coordinates(value) ? point : draft.address,
                             center: point,
                             confirmed: true,
@@ -283,6 +307,7 @@ function AddressSuggestions({
   value: string
   choose: (address: string, center: string) => void
 }) {
+  const [preview, setPreview] = useState('')
   const [term] = useDebouncedValue(value, { wait: 400 })
   const enabled = !!browserKey && term === value && term.length >= 2 && !coordinates(term)
   const result = useRepository().useView('location', {
@@ -298,22 +323,37 @@ function AddressSuggestions({
   if (result.isError) return <p role="status">{m.address_search_failed()}</p>
   if (!result.data.length) return <p role="status">{m.nothing_matches()}</p>
   return (
-    <ul aria-label={m.address_suggestions()}>
-      {result.data.map(({ label, lat, lng }) => {
-        const point = lat.toFixed(6) + ', ' + lng.toFixed(6)
-        return (
-          <li key={label + point}>
-            <Button
-              type="button"
-              variant="ghost"
-              className="h-auto w-full justify-start whitespace-normal text-left"
-              onClick={() => choose(label, point)}
-            >
-              {label} · {point}
-            </Button>
-          </li>
-        )
-      })}
-    </ul>
+    <>
+      {result.data.length > 1 && (
+        <Button
+          type="button"
+          variant="outline"
+          aria-expanded={preview === term}
+          onClick={() => setPreview(preview === term ? '' : term)}
+        >
+          {preview === term ? m.close_map() : m.compare_locations_map()}
+        </Button>
+      )}
+      {preview === term && result.data.length > 1 && (
+        <LocationPicker key={term} places={result.data} />
+      )}
+      <ul aria-label={m.address_suggestions()}>
+        {result.data.map(({ label, lat, lng }, index) => {
+          const point = lat.toFixed(6) + ', ' + lng.toFixed(6)
+          return (
+            <li key={label + point}>
+              <Button
+                type="button"
+                variant="ghost"
+                className="h-auto w-full justify-start whitespace-normal text-left"
+                onClick={() => choose(label, point)}
+              >
+                {index + 1}. {label} · {point}
+              </Button>
+            </li>
+          )
+        })}
+      </ul>
+    </>
   )
 }

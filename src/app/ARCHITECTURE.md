@@ -24,3 +24,9 @@ src/app/
 ## 歸屬範例
 
 切換帳號時，查詢依新身分重新取得可見資料。快取與按鈕狀態都不能授予操作權限。
+
+## Repository 地點選擇
+
+[LocationPicker](features/repository/location/location-picker.tsx) 供地址選點、搜尋候選比較與圍欄預覽共用。具名搜尋沿用 Repository 查詢範圍，最多顯示五個編號候選。唯讀預覽只允許移動視角。選址模式接受 GPS、點擊或拖曳結束時的中心，後來的選擇會使先前未完成的定位與地址解析失效。
+
+[設定表單](features/repository/location/repository-address-settings.tsx) 持有草稿。套用選點只更新草稿，儲存仍使用原治理版本。圍欄半徑以公尺為單位，四個快捷值與自訂輸入共用同一欄位。多點比較不增加持久化地點，也不變更打卡資格。

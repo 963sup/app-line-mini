@@ -27,3 +27,7 @@
 ## OpenAI
 
 - [x] 分離三項辨識任務與 OpenAI 技術入口，限制跨層匯入。
+
+## 地點選擇
+
+- [x] 完成 [App 選址互動](app/TODO.md#repository-地點選擇) 與 [Google Maps 瀏覽器契約](infrastructure/TODO.md#google-maps)，保留單一儲存中心。

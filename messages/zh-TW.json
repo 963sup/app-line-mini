@@ -1,4 +1,7 @@
 {
+  "compare_locations_map": "同圖比較地點",
+  "picker_drag_hint": "點選地圖或拖曳後以中心選點，確認後再儲存。",
+  "picker_quick_radius": "快速選擇半徑",
   "appointment_title": "預約",
   "appointment_cadence": "單次預約建立待辦。時間以裝置時區輸入，不早於指定時間執行；目前正式排程每日 UTC 03:00 掃描（可能延遲），不保證準時。",
   "appointment_time": "執行時間（裝置時間）",

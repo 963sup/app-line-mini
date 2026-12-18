@@ -1,4 +1,7 @@
 {
+  "compare_locations_map": "Compare locations on map",
+  "picker_drag_hint": "Tap or drag the map to select its center. Confirm before saving.",
+  "picker_quick_radius": "Quick radius",
   "appointment_title": "Appointments",
   "appointment_cadence": "One-time task creation. Enter device-local time. Execution will not start before that time. The current production sweep runs daily at 03:00 UTC and may be delayed.",
   "appointment_time": "Execution time (device time)",
