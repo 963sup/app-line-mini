@@ -5,6 +5,7 @@
 ## iam
 
 - [enterprise-membership](iam/enterprise-membership.md) · [Oracle](../../tests/oracles/iam/enterprise-membership.oracle.test.ts) · IAM-ENT-01
+- [invitation-management](iam/invitation-management.md) · [Oracle](../../tests/oracles/iam/invitation-management.oracle.test.ts) · IAM-MGT-01
 - [invitation-redemption](iam/invitation-redemption.md) · [Oracle](../../tests/oracles/iam/invitation-redemption.oracle.test.ts) · IAM-RED-01, IAM-RED-02, IAM-RED-03, IAM-RED-04, IAM-RED-05, IAM-RED-06, IAM-RED-07
 - [invitation](iam/invitation.md) · [Oracle](../../tests/oracles/iam/invitation.oracle.test.ts) · IAM-INV-01, IAM-INV-02, IAM-INV-03
 - [line-registration](iam/line-registration.md) · [Oracle](../../tests/oracles/iam/line-registration.oracle.test.ts) · IAM-REG-01

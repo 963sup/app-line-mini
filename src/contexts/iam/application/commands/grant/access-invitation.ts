@@ -62,7 +62,12 @@ export async function changeAccessInvitation(
     if (!auth) return { status: 'conflict' } as const
     if (!hasInvitationAuthority(current, auth)) {
       if (command.action === 'redeem-link') {
-        record({ ...current, state: 'failed', updatedAt: now, reason: 'authority-or-target-changed' })
+        record({
+          ...current,
+          state: 'failed',
+          updatedAt: now,
+          reason: 'authority-or-target-changed',
+        })
       }
       return { status: 'conflict' } as const
     }
