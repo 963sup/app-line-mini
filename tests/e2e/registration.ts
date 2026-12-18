@@ -19,7 +19,7 @@ export function post(request: APIRequestContext, data: string, signed = data) {
 export async function register(request: APIRequestContext) {
   const scope = randomBytes(14).toString('hex')
   const [actor] = scopedMockIdentities(scope)
-  const displayName = '測試成員' + scope.slice(0, 6)
+  const displayName = actor.name
   const start = Date.now() - 3000
   function message(text: string, index: number) {
     return {
@@ -33,14 +33,31 @@ export async function register(request: APIRequestContext) {
       message: { type: 'text', id: String(start + index), text },
     }
   }
-  const envelope = (event: ReturnType<typeof message>) =>
-    JSON.stringify({ destination: mockSubject, events: [event] })
+  const envelope = (event: object) => JSON.stringify({ destination: mockSubject, events: [event] })
   const begin = message('註冊', 0)
-  const name = message(displayName, 1)
-  const finish = message('member' + scope, 2)
-  for (const event of [begin, name, finish]) {
-    const response = await post(request, envelope(event))
-    expect(response.status(), event.webhookEventId).toBe(200)
+  function card(kind: 'confirm' | 'cancel', draftId: string, index: number) {
+    return {
+      type: 'postback',
+      mode: 'active',
+      webhookEventId: randomUUID(),
+      timestamp: start + index,
+      source: { type: 'user', userId: actor.subject },
+      replyToken: randomBytes(16).toString('hex'),
+      deliveryContext: { isRedelivery: false },
+      postback: { data: 'account.register.' + kind + ':' + draftId },
+    }
   }
+  // An unconfirmed draft, arbitrary text, and an obsolete card must not grant a login.
+  for (const event of [begin, card('confirm', randomUUID(), 1), message('不應成為名稱或 ID', 2)]) {
+    expect((await post(request, envelope(event))).status(), event.webhookEventId).toBe(200)
+    const login = await request.post('/api/firebase-token', {
+      headers: { origin: 'http://127.0.0.1:15873' },
+      data: { idToken: actor.token },
+    })
+    expect(login.status()).toBe(403)
+    expect(await login.json()).toMatchObject({ canRegister: true })
+  }
+  const finish = card('confirm', begin.webhookEventId, 3)
+  expect((await post(request, envelope(finish))).status(), finish.webhookEventId).toBe(200)
   return { scope, actor, displayName, finish, envelope }
 }

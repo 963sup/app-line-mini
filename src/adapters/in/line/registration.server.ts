@@ -1,50 +1,43 @@
 import { isInputRecord } from '../../../core/operation/record.ts'
 import type { WebhookBatch } from './payload.ts'
+import type {
+  RegistrationInput,
+  RegistrationResult,
+} from '../../../contexts/iam/contracts/index.ts'
 
 const replies = {
-  created: ['done', '帳號已註冊', '現在可以開啟工作區。若從瀏覽器開始，請回到原分頁繼續。'],
-  name: [
-    'name',
-    '想讓夥伴怎麼稱呼你？',
-    '請直接回覆顯示名稱，例如「小安」。可用中文，限 1–50 字。請在 10 分鐘內完成兩步。',
-  ],
-  username: [
-    'username',
-    '設定你的公開 ID',
-    '請回覆 1–39 個英文字母或數字，例如 an-chen。中間可用單一連字號。這是工作區 ID，請勿填寫 LINE ID 或電話。送出即完成註冊。',
-  ],
-  invalidName: ['name', '再試一個顯示名稱', '請用單行文字回覆 1–50 字，例如「小安」。'],
-  invalidUsername: [
-    'username',
-    '這個公開 ID 無法使用',
-    '請避開保留字，使用 1–39 個英文字母或數字。連字號不能連續或放在頭尾，例如 an-chen。',
-  ],
-  taken: [
-    'username',
-    '這個公開 ID 已有人使用',
-    '顯示名稱已保留。試著加入數字，例如 an-chen28，直接回覆新的 ID 即可。',
-  ],
-  cancelled: ['restart', '已取消註冊', '這次沒有建立帳號。準備好時，可以從第一步重新開始。'],
-  expired: ['restart', '這次註冊已逾時', '為了保護你的資料，請重新開始，並在 10 分鐘內完成。'],
-  registered: ['done', '你已經有工作區帳號', '此 LINE 已有帳戶，直接開啟工作區即可。'],
+  created: ['done', '註冊成功', '你的工作區帳戶已準備就緒。'],
+  registered: ['done', '你已經有工作區帳號', '直接開啟工作區即可。'],
+  cancelled: ['restart', '已取消註冊', '這次沒有建立帳戶。'],
+  expired: ['restart', '確認已逾時', '請重新註冊，再確認你的帳戶。'],
+  stale: ['restart', '這張確認卡已失效', '請重新註冊或使用最新確認卡。'],
+  profileUnavailable: ['restart', '無法取得 LINE 名稱', '請確認 LINE 個人資料後，重新註冊。'],
   conflict: [
     'conflict',
     '需要確認帳戶綁定',
-    '請先確認你使用的是原本的 LINE 帳號。若仍無法登入，請聯絡客服，請勿傳送密碼或驗證碼。',
+    '請確認使用原本的 LINE 帳號；若仍無法登入，請聯絡客服。',
   ],
 } as const
-export type RegistrationCard = {
-  step: (typeof replies)[keyof typeof replies][0]
-  title: string
-  description: string
-}
+
+export type RegistrationCard =
+  | {
+      step: 'confirm'
+      title: string
+      description: string
+      displayName: string
+      username: string
+      confirmData: string
+      cancelData: string
+    }
+  | { step: (typeof replies)[keyof typeof replies][0]; title: string; description: string }
+
 export type RegistrationReply = (
   token: string,
   text: string,
   card?: RegistrationCard,
 ) => Promise<void>
 
-// Old confirmation buttons must never bypass username selection.
+// Legacy confirmation buttons cannot confirm the new draft-bound registration.
 export function lineAccountRegistration() {
   return [
     {
@@ -80,10 +73,8 @@ export async function receiveRegistration(
       observedAt: number
       enabled: boolean
     }) => Promise<boolean>
-    register: (
-      subject: string,
-      input: { eventId: string; timestamp: number; text: string },
-    ) => Promise<keyof typeof replies | undefined>
+    profileName: (subject: string) => Promise<string | undefined>
+    register: (subject: string, input: RegistrationInput) => Promise<RegistrationResult>
   },
 ) {
   const { destination } = batch
@@ -180,12 +171,8 @@ export async function receiveRegistration(
     }
     if (
       event.mode !== 'active' ||
-      event.type !== 'message' ||
       !isInputRecord(event.source) ||
       event.source.type !== 'user' ||
-      !isInputRecord(event.message) ||
-      event.message.type !== 'text' ||
-      typeof event.message.text !== 'string' ||
       typeof event.replyToken !== 'string' ||
       !event.replyToken
     )
@@ -196,18 +183,56 @@ export async function receiveRegistration(
       typeof subject !== 'string' ||
       !/^U[0-9a-f]{32}$/i.test(subject) ||
       typeof eventId !== 'string' ||
-      !eventId ||
-      typeof timestamp !== 'number'
+      !/^[A-Za-z0-9_-]{1,100}$/.test(eventId) ||
+      typeof timestamp !== 'number' ||
+      !Number.isSafeInteger(timestamp)
     )
       continue
-    const text = event.message.text.trim()
-    if (reserved.has(event.message.text) || text === '申請開通' || text === '查詢進度') continue
-    if (text === '註冊' && !verified) {
+    const base = { eventId, timestamp }
+    let input: RegistrationInput | undefined
+    if (
+      event.type === 'message' &&
+      isInputRecord(event.message) &&
+      event.message.type === 'text' &&
+      typeof event.message.text === 'string'
+    ) {
+      const text = event.message.text.trim()
+      if (reserved.has(event.message.text)) continue
+      if (text === '註冊') input = { ...base, kind: 'start' }
+      else if (text === '取消') input = { ...base, kind: 'cancel' }
+    } else if (
+      event.type === 'postback' &&
+      isInputRecord(event.postback) &&
+      typeof event.postback.data === 'string'
+    ) {
+      const match = /^account\.register\.(confirm|cancel):([A-Za-z0-9_-]{1,100})$/.exec(
+        event.postback.data,
+      )
+      if (match)
+        input = { ...base, kind: match[1] === 'confirm' ? 'confirm' : 'cancel', draftId: match[2] }
+    }
+    if (!input) continue
+    if (!verified) {
       await verify(destination)
       verified = true
     }
-    const result = await ports.register(subject, { eventId, timestamp, text })
-    if (result) {
+    if (input.kind === 'start') input.displayName = await ports.profileName(subject)
+    const result = await ports.register(subject, input)
+    if (!result) continue
+    if (typeof result === 'object') {
+      const { displayName, username, draftId } = result
+      const title = '確認你的帳戶'
+      const description = '已帶入 LINE 名稱並產生公開 ID。註冊後可修改，請在 10 分鐘內確認。'
+      await reply(event.replyToken, title + '\n' + description, {
+        step: 'confirm',
+        title,
+        description,
+        displayName,
+        username,
+        confirmData: 'account.register.confirm:' + draftId,
+        cancelData: 'account.register.cancel:' + draftId,
+      })
+    } else {
       const [step, title, description] = replies[result]
       await reply(event.replyToken, title + '\n' + description, { step, title, description })
     }

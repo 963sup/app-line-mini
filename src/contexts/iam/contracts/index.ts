@@ -161,3 +161,8 @@ export { listIssueParticipants } from '../domain/relationship/collaboration.ts'
 export { isAssignedTo, type IssueAssignment } from '../domain/relationship/assignment.ts'
 export { trialRecipient } from '../domain/enterprise/verification.ts'
 export { isTrialParticipant } from '../domain/enterprise/verification.ts'
+
+export type {
+  RegistrationInput,
+  RegistrationResult,
+} from '../application/ports/in/identity/register-line-chat.ts'

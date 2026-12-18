@@ -1,11 +1,17 @@
 import { miniAppUrl } from '../../mini-app/url.ts'
 import type { messagingApi } from '@line/bot-sdk'
 
-type Card = {
-  step: 'name' | 'username' | 'done' | 'restart' | 'conflict'
-  title: string
-  description: string
-}
+type Card =
+  | {
+      step: 'confirm'
+      title: string
+      description: string
+      displayName: string
+      username: string
+      confirmData: string
+      cancelData: string
+    }
+  | { step: 'done' | 'restart' | 'conflict'; title: string; description: string }
 
 export function registrationReply(
   reply: (token: string, message: messagingApi.Message, operation: string) => Promise<void>,
@@ -13,59 +19,77 @@ export function registrationReply(
   return (token: string, text: string, card?: Card) => {
     if (!card) return reply(token, { type: 'text', text }, 'registration')
     const { step, title, description } = card
-    const progress =
-      step === 'name'
-        ? '步驟 1 / 2　顯示名稱'
-        : step === 'username'
-          ? '步驟 2 / 2　公開 ID'
-          : '工作區帳號'
-    const action: messagingApi.Action | undefined =
-      step === 'done'
-        ? { type: 'uri', label: '開啟工作區', uri: miniAppUrl() }
-        : step === 'restart'
-          ? { type: 'message', label: '重新註冊', text: '註冊' }
-          : step === 'conflict'
-            ? undefined
-            : { type: 'message', label: '取消註冊', text: '取消' }
+    const actions: Array<messagingApi.Action> =
+      step === 'confirm'
+        ? [
+            {
+              type: 'postback',
+              label: '確認註冊',
+              data: card.confirmData,
+              displayText: '確認註冊',
+            },
+            { type: 'postback', label: '取消', data: card.cancelData, displayText: '取消註冊' },
+          ]
+        : step === 'done'
+          ? [{ type: 'uri', label: '開啟工作區', uri: miniAppUrl() }]
+          : step === 'restart'
+            ? [{ type: 'message', label: '重新註冊', text: '註冊' }]
+            : []
+    const contents: Array<messagingApi.FlexComponent> = [
+      {
+        type: 'text',
+        text: step === 'confirm' ? 'LINE 帳戶' : '工作區帳戶',
+        color: '#087F46',
+        weight: 'bold',
+        size: 'sm',
+      },
+      { type: 'text', text: title, weight: 'bold', size: 'xl', wrap: true, color: '#142B24' },
+    ]
+    if (step === 'confirm') {
+      contents.push(
+        { type: 'separator' },
+        { type: 'text', text: '顯示名稱', color: '#465D55', size: 'xs' },
+        {
+          type: 'text',
+          text: card.displayName,
+          color: '#142B24',
+          weight: 'bold',
+          size: 'md',
+          wrap: true,
+        },
+        { type: 'text', text: '公開 ID', color: '#465D55', size: 'xs' },
+        { type: 'text', text: card.username, color: '#142B24', size: 'md', wrap: true },
+        { type: 'separator' },
+      )
+    }
+    contents.push({ type: 'text', text: description, wrap: true, color: '#465D55', size: 'sm' })
     return reply(
       token,
       {
         type: 'flex',
-        altText: progress + '｜' + text,
+        altText: title + '｜' + description,
         contents: {
           type: 'bubble',
           body: {
             type: 'box',
             layout: 'vertical',
-            spacing: 'lg',
-            contents: [
-              { type: 'text', text: progress, color: '#087F46', weight: 'bold', size: 'sm' },
-              {
-                type: 'text',
-                text: title,
-                weight: 'bold',
-                size: 'xl',
-                wrap: true,
-                color: '#142B24',
-              },
-              { type: 'text', text: description, color: '#465D55', size: 'md', wrap: true },
-            ],
+            spacing: 'md',
+            contents,
             backgroundColor: '#FFFFFF',
           },
-          ...(action && {
+          ...(actions.length && {
             footer: {
               type: 'box',
               layout: 'vertical',
+              spacing: 'sm',
               backgroundColor: '#FFFFFF',
-              contents: [
-                {
-                  type: 'button',
-                  action,
-                  style: step === 'done' || step === 'restart' ? 'primary' : 'link',
-                  color: '#087F46',
-                  height: 'sm',
-                },
-              ],
+              contents: actions.map((action, index) => ({
+                type: 'button',
+                action,
+                style: index === 0 ? 'primary' : 'link',
+                color: '#087F46',
+                height: 'sm',
+              })),
             },
           }),
         },

@@ -6,10 +6,12 @@ export type RegistrationStep = {
   eventId: string
   timestamp: number
   expires: number
-  stage: 'name' | 'username' | 'closed' | 'created'
-  displayName?: string
-  uid?: string
-}
+} & (
+  | { stage: 'name' | 'username'; displayName?: string }
+  | { stage: 'confirm'; displayName: string; username: string }
+  | { stage: 'closed' }
+  | { stage: 'created'; uid: string; draftId?: string }
+)
 
 export interface RegistrationStore {
   step: () => Promise<RegistrationStep | undefined>

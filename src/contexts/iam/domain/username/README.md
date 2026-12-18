@@ -14,7 +14,7 @@
 
 ### Trace callers
 
-Direct references: [register-line.ts](../../application/commands/identity/register-line.ts), [change-username.ts](../../application/commands/username/change-username.ts), [slug.ts](../../application/commands/username/slug.ts).
+Direct references: [register-line-chat.ts](../../application/commands/identity/register-line-chat.ts), [change-username.ts](../../application/commands/username/change-username.ts), [slug.ts](../../application/commands/username/slug.ts).
 
 <a id="spec"></a>
 

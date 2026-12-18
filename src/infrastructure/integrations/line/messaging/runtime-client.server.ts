@@ -18,6 +18,7 @@ export interface RuntimeMessagingClient {
   markMessagesAsReadByToken: (
     request: messagingApi.MarkMessagesAsReadByTokenRequest,
   ) => Promise<unknown>
+  getProfile: (userId: string) => Promise<{ userId: string; displayName: string }>
   getBotInfo: () => Promise<{ userId: string; basicId?: string }>
 }
 
@@ -94,6 +95,22 @@ export function runtimeMessagingClient(): RuntimeMessagingClient {
         return false
       }
     },
+    async getProfile(userId) {
+      const response = await request('/v2/bot/profile/' + encodeURIComponent(userId), {}, 5000)
+      const bytes = await readBoundedBody(response, 64 * 1024)
+      if (!bytes) throw Error('LINE 個人資料回應超出限制')
+      const value: unknown = JSON.parse(bytes.toString('utf8'))
+      if (
+        !value ||
+        typeof value !== 'object' ||
+        !('userId' in value) ||
+        value.userId !== userId ||
+        !('displayName' in value) ||
+        typeof value.displayName !== 'string'
+      )
+        throw Error('LINE 個人資料回應格式錯誤')
+      return { userId, displayName: value.displayName }
+    },
     async getBotInfo() {
       const response = await request('/v2/bot/info', {}, 5000)
       const bytes = await readBoundedBody(response, 64 * 1024)
@@ -144,6 +161,23 @@ export async function registrationChatId() {
     const { basicId } = await runtimeMessagingClient().getBotInfo()
     if (basicId && /^@[A-Za-z0-9._-]{1,32}$/.test(basicId)) return basicId
   } catch {
+    return
+  }
+}
+
+/** Read only the verified user's display label; unavailable metadata never creates an account. */
+export async function registrationProfileName(subject: string) {
+  try {
+    return (await runtimeMessagingClient().getProfile(subject)).displayName
+  } catch (error) {
+    console.warn(
+      'LINE registration profile unavailable',
+      error instanceof HTTPFetchError
+        ? error.status
+        : error instanceof Error
+          ? error.name
+          : 'unknown',
+    )
     return
   }
 }

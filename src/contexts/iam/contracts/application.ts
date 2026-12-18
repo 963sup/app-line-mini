@@ -75,7 +75,10 @@ export {
   resolveUsername,
 } from '../application/queries/username/read-username.ts'
 export type { UsernameTarget } from '../domain/username/username.ts'
-export { registerLine } from '../application/commands/identity/register-line.ts'
+export {
+  registerLine,
+  registerLineChat,
+} from '../application/commands/identity/register-line-chat.ts'
 export { listAddresses } from '../application/queries/username/list-addresses.ts'
 export { accessSlug, accessAccountSlug } from '../application/commands/username/slug.ts'
 export {
@@ -154,10 +157,7 @@ export {
 export { identifyLinkedGroup } from '../application/commands/ownership/manage-line-group.ts'
 export { registerVerifiedLineIdentity } from '../application/commands/identity/register-line.ts'
 export { exchangeLineLogin } from '../application/commands/identity/exchange-line-credential.ts'
-export {
-  registerLineChat,
-  updateLinePreference,
-} from '../application/commands/identity/register-line.ts'
+export { updateLinePreference } from '../application/commands/identity/register-line.ts'
 export { claimUsername } from '../application/commands/username/change-username.ts'
 export { lookupManagedUsername } from '../application/queries/username/read-username.ts'
 export { operateAccountSlug } from '../application/commands/username/slug.ts'

@@ -115,8 +115,13 @@ export function lineRegistrationStore(
         !Number.isSafeInteger(data.timestamp) ||
         !Number.isSafeInteger(data.expires) ||
         typeof data.eventId !== 'string' ||
-        !['name', 'username', 'closed', 'created'].includes(data.stage) ||
-        (data.stage === 'username' && typeof data.displayName !== 'string')
+        !['name', 'username', 'confirm', 'closed', 'created'].includes(data.stage) ||
+        (data.stage === 'confirm' &&
+          (typeof data.displayName !== 'string' ||
+            typeof data.username !== 'string' ||
+            !/^member-[0-9a-f]{12}$/.test(data.username))) ||
+        (data.stage === 'username' && typeof data.displayName !== 'string') ||
+        (data.stage === 'created' && typeof data.uid !== 'string')
       )
         throw Error('Invalid registration state')
       return data as RegistrationStep

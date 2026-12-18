@@ -29,7 +29,7 @@
 
 ## Account 操作、契約與驗收
 
-[LINE 憑證交換](application/commands/identity/exchange-line-credential.ts)先驗證憑證，僅未綁定者可依明示推薦註冊，發證前再查當前帳戶。[對話註冊](application/commands/identity/register-line.ts)在同一次重試沿用候選識別，提交後才呼叫身分供應商。
+[LINE 憑證交換](application/commands/identity/exchange-line-credential.ts)先驗證憑證，僅未綁定者可依明示推薦註冊，發證前再查當前帳戶。[對話註冊](application/commands/identity/register-line-chat.ts)在同一次重試沿用候選識別，提交後才呼叫身分供應商。
 
 分開驗證本人與他人查詢 → Profile 組織狀態另須雙方仍同屬組織；分開驗證本人與他人查詢 → 私人摘要、贊助連結及個人片段各依可見性判定；刪除組織 （存在依賴）→ 不得提交；外部 Auth 清理 → 按 UID 工作重試，重送建帳不能恢復已刪綁定。
 

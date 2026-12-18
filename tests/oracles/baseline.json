@@ -1,7 +1,8 @@
 {
   "tests": {
     "tests/oracles/iam/invitation.oracle.test.ts": 28,
-    "tests/oracles/integration/access-delivery.oracle.test.ts": 45
+    "tests/oracles/integration/access-delivery.oracle.test.ts": 45,
+    "tests/oracles/iam/line-registration.oracle.test.ts": 56
   },
   "sources": {
     "src/contexts/iam/domain/relationship/invitation.ts": {
@@ -22,6 +23,11 @@
     "src/infrastructure/integrations/line/messaging/events/events.ts": {
       "minKilled": 51,
       "maxGaps": 202,
+      "maxUnowned": 0
+    },
+    "src/contexts/iam/application/commands/identity/register-line-chat.ts": {
+      "minKilled": 175,
+      "maxGaps": 0,
       "maxUnowned": 0
     }
   }

@@ -41,8 +41,13 @@ test('private LINE registration survives redelivery with the same MINI App ident
       })
       expect(session.status).toBe(204)
       expect(session.uid).toBeTruthy()
+      await page.goto('/profile')
+      await page.getByText(/^(Username settings|公開 ID 設定)$/).click()
+      const username = page.getByRole('textbox', { name: /^(Username|公開 ID)$/ })
+      await expect(username).toHaveValue(/^member-[0-9a-f]{12}$/)
+      const publicId = await username.inputValue()
       if (screenshot) await page.screenshot({ path: info.outputPath('registered-account.png') })
-      return session.uid
+      return { uid: session.uid, publicId }
     } finally {
       await page.close()
     }
@@ -53,5 +58,5 @@ test('private LINE registration survives redelivery with the same MINI App ident
     envelope({ ...finish, deliveryContext: { isRedelivery: true } }),
   )
   expect(replay.status()).toBe(200)
-  expect(await identity(true)).toBe(uid)
+  expect(await identity(true)).toEqual(uid)
 })

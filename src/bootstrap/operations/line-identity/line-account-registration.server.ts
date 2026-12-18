@@ -13,7 +13,10 @@ import {
   recordPrivateLinePreference,
 } from '../../../infrastructure/persistence/iam/firestore/line-identity.server.ts'
 import { loginChannelId } from '../../../infrastructure/integrations/line/login/config.server.ts'
-import { verifyRuntimeBotDestination } from '../../../infrastructure/integrations/line/messaging/runtime-client.server.ts'
+import {
+  registrationProfileName,
+  verifyRuntimeBotDestination,
+} from '../../../infrastructure/integrations/line/messaging/runtime-client.server.ts'
 import { receiveRegistration } from '../../../adapters/in/line/registration.server.ts'
 import type { WebhookBatch } from '../../../adapters/in/line/payload.ts'
 
@@ -27,6 +30,7 @@ export function handleRegistration(
   now = Date.now,
 ) {
   return receiveRegistration(batch, reserved, reply, verify, {
+    profileName: registrationProfileName,
     principal: principalForLineAccount,
     link: configuredChatLink(),
     preference: (input) =>
