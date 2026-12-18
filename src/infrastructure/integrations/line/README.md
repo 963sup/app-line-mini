@@ -224,9 +224,9 @@ General command/reply jobs are written by the [Inbox](../../persistence/messagin
 
 ## Rich Menu
 
-Native LINE Rich Menu appears in one-to-one Official Account chats. MINI App [`/rich-menu` Editor Page](../../../app/pages/rich-menu/rich-menu-route.tsx) uses shared layout and artwork preview, exporting PNG through [Server Rendering](../../../bootstrap/operations/rich-menu/rich-menu-render.server.ts). `rich-menu.json` configures editor and six-cell output; [Native Definition](messaging/rich-menu/grid.ts) defaults to the daily page expanded, provides aliases for switching three pages, and uses MINI App URLs as capability entry points.
+Native LINE Rich Menu appears in one-to-one Official Account chats. MINI App [`/rich-menu` Editor Page](../../../app/pages/rich-menu/rich-menu-route.tsx) uses shared layout and artwork preview, exporting PNG through [Server Rendering](../../../bootstrap/operations/rich-menu/rich-menu-render.server.ts). The editor and CLI share one three-page source. [Native Definition](messaging/rich-menu/grid.ts) defaults to the daily page expanded, provides aliases for switching three pages, and uses MINI App URLs as capability entry points.
 
-See [Menu Sequence](messaging/rich-menu/README.md) for production publishing. CLI manual creation and activation uses `manage-menu.server.ts`; individual `publish-grid.server.ts` is used for contract tests. [Operation CLI](../../../../scripts/line/rich-menu.ts) · [`publishNative`](messaging/rich-menu/publish-native.server.ts) · [Rich Menu Rules](messaging/rich-menu/AGENTS.md) · [Publishing Workflow](../../../../.github/workflows/rich-menu.yml) · [LINE Rich Menu](https://developers.line.biz/en/docs/messaging-api/rich-menus-overview/)
+See [Menu Sequence](messaging/rich-menu/README.md) for production publishing. CLI manual creation and activation uses `manage-menu.server.ts`. [Operation CLI](../../../../scripts/line/rich-menu.ts) · [`publishNative`](messaging/rich-menu/publish-native.server.ts) · [Rich Menu Rules](messaging/rich-menu/AGENTS.md) · [Publishing Workflow](../../../../.github/workflows/rich-menu.yml) · [LINE Rich Menu](https://developers.line.biz/en/docs/messaging-api/rich-menus-overview/)
 
 <a id="驗收入口"></a>
 

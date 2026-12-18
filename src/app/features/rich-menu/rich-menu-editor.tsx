@@ -19,13 +19,7 @@ import { download } from '@/shadcn/lib/download'
 import { RichMenuPreview } from './rich-menu-preview'
 import { RichMenuTileFields } from './rich-menu-tile-fields'
 
-import configuredTiles from '../../../infrastructure/integrations/line/messaging/rich-menu/rich-menu.json'
-
-function configuredGrid(): Array<Tile> {
-  if (!isGrid(configuredTiles)) throw new Error(m.rich_menu_invalid_grid())
-  return configuredTiles
-}
-
+// Only users with an existing local draft can reopen the retired single-page editor.
 const storageKey = 'line-rich-menu:grid-v1'
 const nativeStorageKey = 'line-rich-menu:native-v3'
 
@@ -37,7 +31,7 @@ async function downloadPng(tiles: Array<Tile> | NativeDraft) {
 
 /** Edits versioned native drafts without changing the published source. */
 export function RichMenuEditor() {
-  const [tiles, setTiles] = useState(configuredGrid)
+  const [tiles, setTiles] = useState<Array<Tile>>([])
   const [native, setNative] = useState(true)
   const [pages, setPages] = useState(() => workspaceMenuPages())
   const [pageIndex, setPageIndex] = useState(() =>
@@ -107,7 +101,14 @@ export function RichMenuEditor() {
           : new Blob([JSON.stringify(format === 'source' ? source : definition, null, 2) + '\n'], {
               type: 'application/json',
             })
-      download(format === 'source' ? 'rich-menu.json' : 'rich-menu-definition.' + format, blob)
+      download(
+        format === 'source'
+          ? native
+            ? 'rich-menu-native.json'
+            : 'rich-menu-legacy.json'
+          : 'rich-menu-definition.' + format,
+        blob,
+      )
       setStatus(m.rich_menu_exported({ format: format.toUpperCase() }))
     } catch (error) {
       setStatus(String(error))
@@ -116,26 +117,28 @@ export function RichMenuEditor() {
   return (
     <div className="grid min-w-0 gap-4">
       <h1>{m.rich_menu_editor_en()}</h1>
-      <div className="flex gap-2">
-        <Button
-          aria-pressed={native}
-          onClick={() => {
-            setNative(true)
-            select(0)
-          }}
-        >
-          {m.native_menu()}
-        </Button>
-        <Button
-          aria-pressed={!native}
-          onClick={() => {
-            setNative(false)
-            select(0)
-          }}
-        >
-          {m.six_tile_menu()}
-        </Button>
-      </div>
+      {tiles.length > 0 && (
+        <div className="flex gap-2">
+          <Button
+            aria-pressed={native}
+            onClick={() => {
+              setNative(true)
+              select(0)
+            }}
+          >
+            {m.native_menu()}
+          </Button>
+          <Button
+            aria-pressed={!native}
+            onClick={() => {
+              setNative(false)
+              select(0)
+            }}
+          >
+            {m.legacy_menu_draft()}
+          </Button>
+        </div>
+      )}
       {native && nativePreview.error && <p role="alert">{nativePreview.error}</p>}
       {native && (
         <div className="flex gap-2">

@@ -1,5 +1,7 @@
 # LINE Rich Menu
 
+Use workspaceMenuPages() in grid.ts as the only default. The three aliases and Daily default are stable. Single-page compilation supports saved drafts only.
+
 Production `publish-native` rebuilds all Messaging API menus for the target Bot. Use a dedicated channel. This deletes menus created via API by other tools and all Aliases; old personal bindings do not transfer. Between clearing and reactivation there is no API default menu.
 
 1. Compare versioned sources with all JSON and PNG artifacts, then validate each definition with LINE.
@@ -9,7 +11,7 @@ Production `publish-native` rebuilds all Messaging API menus for the target Bot.
 
 Failure midway may leave partial menus or no default. After resolving failure, rerun production publication from cleanup. Local verification does not clean the production channel.
 
-[Definitions](rich-menu.json) · [Native representation and hotspots](grid.ts) · [Artwork](artwork.ts) · [Image rendering](render.server.ts) · [Management](manage-menu.server.ts) · [Grid publication](publish-grid.server.ts) · [Native publication](publish-native.server.ts)
+[Native representation and hotspots](grid.ts) · [Artwork](artwork.ts) · [Image rendering](render.server.ts) · [Management](manage-menu.server.ts) · [Native publication](publish-native.server.ts)
 
 Editing interactions reside in [Rich Menu Feature](../../../../../app/features/rich-menu/); publication commands are wired through [LINE scripts](../../../../../../scripts/line/) and [GitHub Workflow](../../../../../../.github/workflows/rich-menu.yml). See [AGENTS.md](AGENTS.md) for publication sequence and cleanup boundaries.
 

@@ -127,10 +127,10 @@ export function workspaceMenuPages(appUrl = miniAppUrl()): Array<Page> {
       items: [
         ['進度', 'tasks', '/dashboard'],
         ['問題', 'issues', '/browse/issues'],
-        ['討論', 'discussions', '/browse/discussions'],
+        ['預約', 'booking', '/quick/appointment'],
         ['專案', 'projects', '/browse/projects'],
+        ['討論', 'discussions', '/browse/discussions'],
         ['排程', 'leave', '/calendar'],
-        ['知識', 'knowledge', '/browse/repositories?destination=wiki'],
       ],
     },
     {
@@ -150,11 +150,11 @@ export function workspaceMenuPages(appUrl = miniAppUrl()): Array<Page> {
       title: '服務',
       items: [
         ['請假', 'leave', '/quick/participation?action=leave'],
+        ['公告', 'announcement', '/feed'],
         ['審批', 'approval', '/quick/participation?action=review'],
         ['補卡', 'correction', '/quick/participation?action=correction'],
         ['費用', 'expense', '/finance/applications'],
-        ['預約', 'booking', '/quick/appointment'],
-        ['公告', 'announcement', '/feed'],
+        ['資料', 'profile', '/profile'],
       ],
     },
   ]

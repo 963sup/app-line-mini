@@ -1,7 +1,7 @@
+import { createHash } from 'node:crypto'
 import { setTimeout as delay } from 'node:timers/promises'
 import { isValidMenuAlias } from '../actions/rich-menu-switch.ts'
 import type { messagingApi } from '@line/bot-sdk'
-import { fingerprintedMenu } from './publish-grid.server.ts'
 
 type Client = Pick<
   messagingApi.MessagingApiClient,
@@ -21,8 +21,8 @@ type Artifact = { alias: string; definition: messagingApi.RichMenuRequest; png: 
 
 const managedPrefix = 'workspace-native-'
 function nativeDefinition({ definition, png }: Artifact) {
-  const menu = fingerprintedMenu(definition, png)
-  return { ...menu, name: managedPrefix + menu.name.slice('grid-'.length) }
+  const digest = createHash('sha256').update(JSON.stringify(definition)).update(png).digest('hex')
+  return { ...definition, name: managedPrefix + digest }
 }
 
 export async function publishNative(

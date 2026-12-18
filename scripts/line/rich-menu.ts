@@ -4,23 +4,18 @@ import { miniAppUrl } from '../../src/infrastructure/integrations/line/index.ts'
 import { renderRichMenu } from '../../src/infrastructure/integrations/line/messaging/rich-menu/render.server.ts'
 import { join } from 'node:path'
 import {
-  compileGrid,
   defaultMenuAlias,
-  isGrid,
   nativeMenus,
 } from '../../src/infrastructure/integrations/line/messaging/rich-menu/grid.ts'
 import { botClient } from '../../src/infrastructure/integrations/line/messaging/client.server.ts'
 import { manageRichMenu } from '../../src/infrastructure/integrations/line/messaging/rich-menu/manage-menu.server.ts'
 import { publishNative } from '../../src/infrastructure/integrations/line/messaging/rich-menu/publish-native.server.ts'
 
-async function renderGrid() {
-  const file = new URL(
-    '../../src/infrastructure/integrations/line/messaging/rich-menu/rich-menu.json',
-    import.meta.url,
-  )
-  const source: unknown = JSON.parse(await readFile(file, 'utf8'))
-  if (!isGrid(source)) throw new Error('六格選單設定格式錯誤')
-  const { definition, png, svg } = await renderRichMenu(compileGrid(source))
+// Preserve the single-artifact CLI contract using the default native page.
+async function renderDefaultPage() {
+  const menu = nativeMenus(miniAppUrl()).find((page) => page.alias === defaultMenuAlias)
+  if (!menu) throw new Error('找不到預設選單')
+  const { definition, png, svg } = await renderRichMenu(menu)
   const output = process.env.RICH_MENU_RENDER_DIR ?? 'dist/rich-menu'
   await mkdir(output, { recursive: true })
   await Promise.all([
@@ -92,7 +87,7 @@ async function publishRenderedNative() {
 const [command] = process.argv.slice(2)
 switch (command) {
   case 'render':
-    await renderGrid()
+    await renderDefaultPage()
     break
   case 'render-native':
     await renderNative()

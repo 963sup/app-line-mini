@@ -20,6 +20,7 @@ import * as support from 'lucide-react/icons/life-buoy'
 import * as announcement from 'lucide-react/icons/megaphone'
 import * as rest from 'lucide-react/icons/coffee'
 import * as movement from 'lucide-react/icons/map-pin'
+import * as profile from 'lucide-react/icons/user-round'
 import * as booking from 'lucide-react/icons/calendar-check'
 import type { LucideIconData } from 'lucide-react/types'
 import { bounds } from './grid.ts'
@@ -31,6 +32,7 @@ export const icons = {
   break: rest,
   movement,
   booking,
+  profile,
   dashboard,
   activity,
   leave,
