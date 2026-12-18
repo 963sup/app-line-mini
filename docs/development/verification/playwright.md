@@ -42,11 +42,11 @@ The columns enumerate the operations exercised. A dash means this suite makes no
 | Discussions | Create category and thread | — | — | Reread thread after leaving page |
 | Projects / tasks | Create private project and personal task | Complete task | Project request replay and separate actor list | Reload completed task |
 | Version control | Initialize and push text | Reject stale head, push new revision | Unauthorized read and push, request replay | Read old and new content by reference |
-| Notifications | Open inbox | — | — | Delivery transport tested separately |
+| Notifications | Assign issue and reload inbox | Reject stale reassignment | Only one matching notice | After revocation the inbox is empty and hides the title |
 | Finance | Create personal draft and list | Update and reject stale revision | Mismatched actor denied | Verify unchanged value and other actor isolation |
 | Approval | Attach PNG, submit and reread | Missing evidence and stale rejection | Member cannot self-approve | Same submission replays, manager approval persists and removes draft |
 
-Remaining product checks include discussion moderation, project removal, real notification content, repository attachment uploads and disbursement settlement. Do not infer these from a successful draft or inbox render.
+Remaining product checks include discussion moderation, project removal, notification read and archive actions, repository attachment uploads and disbursement settlement. Do not infer these from a successful draft or inbox render.
 
 ### Access and delivery boundaries
 
