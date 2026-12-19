@@ -117,3 +117,9 @@ jq '.routes | group_by(.route) | map({route:.[0].route,count:length})' "$tmp/aft
 ```
 
 Run `pnpm test:oracles --seed 42` for the complete campaign and set REPORT to its printed result path. A check reference is a declared scenario, not its result. Inspect failure, owners and law together. For a missing attribution compare the owned targets against every route before proposing a new calibration. The dependency gate validates the current registry. Run the explicit base comparison before push to detect a lost link even when another operation gains one.
+
+## Verification obligations
+
+Run `pnpm check:strategy` and inspect `node scripts/verify/strategy.ts --list | jq '.obligations[] | select(.risk=="P0")'`. Join operations, catalog and obligations on intent as described in [ADR-0008](../docs/architecture/adr/0008-verification-obligations.md). Review every change to a profile challenge or test observation. If a scenario changes, inspect the digest mismatch in the strategy assertion and verify the entire affected case before accepting a new digest.
+
+Capture the pre-change list outside tracked files. Run `pnpm test:oracles --seed 42` and supply its complete results file to `node scripts/verify/strategy.ts --compare="$BASE" --report="$RESULTS" --list`. A baseline containing mutation routes requires a report. Check the run inputs and source revision separately. A narrow replay is diagnostic only. Keep the original comparison file when recording a successor.

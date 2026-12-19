@@ -57,3 +57,7 @@ Business Domain (L1) names the product outcome. Subdomain (L2) names a business 
 ## Platform · 平台
 
 具獨立決策的產品使用政策。Preference 是本人保存的使用選擇。裝置觀察、公開身分、通知資格與工作時區各有來源。詳見 [ADR-0007](docs/architecture/adr/0007-platform.md)。
+
+## Verification obligation
+
+A scoped claim about the behavior an actor must be able to rely on, including refusals and preserved state. The [review assignment](docs/architecture/adr/0008-verification-obligations.md) identifies who checks it. Current and Pending classify evidence sources. Neither measures completeness.

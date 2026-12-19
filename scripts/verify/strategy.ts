@@ -1,3 +1,4 @@
+import { obligations } from './obligations.ts'
 import { traceInvariants } from './invariants.ts'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
@@ -63,6 +64,19 @@ for (const arg of process.argv.slice(2)) {
   const report = JSON.parse(read(arg.slice(9)))
   assert(report.provisional === false && report.nondeterministic.length === 0)
   assert(report.results.length > 0, 'Empty mutation report')
+  const sources = new Set(
+    [...evidence.values()].flatMap((entry) => entry.owns.map((name) => name.split('#')[0])),
+  )
+  assert.deepEqual(
+    new Set(report.options?.sources),
+    sources,
+    'Incomplete mutation source selection',
+  )
+  assert.deepEqual(
+    new Set(report.results.map((row: { source: string }) => row.source)),
+    sources,
+    'Missing mutation results',
+  )
   for (const mutant of report.results) {
     assert.equal(mutant.outcome, 'killed', 'Unresolved mutant ' + mutant.id)
     // A work-bound failure can carry a diagnostic label instead of a registered Law.
@@ -140,6 +154,11 @@ const operations = inventoryRows.map(
   ({ intent, kind, disposition: contract, evidence: status, id: operationId }) => {
     if (operationId) assert(currentOwner.has(operationId), intent)
     const ids = [...(mapped.get(intent) ?? [])]
+    if (status.startsWith('Current ') && status.includes('/tests/oracles/'))
+      assert(
+        ids.some((id) => status.endsWith('(../../' + laws[id].file + ')')),
+        intent + ' wrong Oracle',
+      )
     if (status.includes('/integration/line-operations.oracle.test.ts'))
       assert(ids.includes('LINE-ACTOR-01'), intent)
     assert(
@@ -169,8 +188,14 @@ assert(
   'Missing or duplicate intents',
 )
 assert(operations.filter((row) => !row.laws.length).length <= 293, 'Unmapped operation regression')
-assert(operations.filter((row) => row.status === 'Pending').length <= 342, 'Pending regression')
+assert(operations.filter((row) => row.status === 'Pending').length <= 333, 'Pending regression')
+const duties = obligations(
+  JSON.parse(read('scripts/verify/obligations.json')),
+  operations,
+  new Set(modules),
+)
 const snapshot = {
+  obligations: duties,
   catalog,
   declarations,
   routes,
@@ -184,7 +209,9 @@ const snapshot = {
 const compare = process.argv.find((arg) => arg.startsWith('--compare='))
 if (compare) {
   const prior: Pick<typeof snapshot, 'contracts' | 'collections' | 'operations' | 'laws'> &
-    Partial<Pick<typeof snapshot, 'catalog'>> = JSON.parse(read(compare.slice(10)))
+    Partial<Pick<typeof snapshot, 'catalog' | 'obligations' | 'routes'>> = JSON.parse(
+    read(compare.slice(10)),
+  )
   assert.deepEqual(
     JSON.parse(JSON.stringify(contracts)),
     prior.contracts,
@@ -216,6 +243,29 @@ if (compare) {
   }
   for (const [name, owner] of Object.entries(prior.collections))
     assert.equal(snapshot.collections[name], owner, 'Collection changed ' + name)
+  if (prior.routes?.length) {
+    const observed = new Set(routes.map((row) => row.identity))
+    for (const row of prior.routes)
+      assert(observed.has(row.identity), 'Missing baseline mutant ' + row.identity)
+  }
+  const indexed = new Map(duties.map((row) => [row.intent, row]))
+  for (const before of prior.obligations ?? []) {
+    const after = indexed.get(before.intent)
+    assert(after, before.intent)
+    for (const field of ['id', 'reviewOwner', 'obligationId'] as const)
+      assert.equal(after[field], before[field], before.intent)
+    for (const step of before.required) assert(after.required.includes(step), before.intent)
+    for (const check of before.checks)
+      assert(
+        after.checks.some(
+          (item) =>
+            item.file === check.file &&
+            item.title === check.title &&
+            item.outcome === check.outcome,
+        ),
+        before.intent,
+      )
+  }
   const byIntent = new Map(operations.map((row) => [row.intent, row.laws]))
   const current = new Set(
     operations.filter((row) => row.status === 'Current').map((row) => row.intent),
@@ -240,6 +290,9 @@ else
     invariants: catalog.length,
     contracts: contracts.length,
     operations: operations.length,
+    obligations: duties.length,
+    pending: operations.filter((row) => row.status === 'Pending').length,
+    reviewedScenarios: duties.filter((row) => row.checks.length).length,
     partial: operations.filter((row) => row.laws.length).length,
     collections: collections.size,
     dependencies: Object.keys(mapping).length,

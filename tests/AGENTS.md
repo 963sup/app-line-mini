@@ -15,3 +15,9 @@
 - **MUST** Assert the effect at the claimed boundary. Verify persistence by rereading, denial by checking protected state or visibility, and duplicate delivery by observing the claimed effect after replay.
 - **MUST NOT** Substitute a mock for the component whose behavior supplies the evidence or infer downstream effects from an acknowledgement alone.
 - **MUST** Follow the [Playwright guide](../docs/development/verification/playwright.md) for isolation and scoped execution. Update its matrix when coverage changes and report the scenarios run and any unverified claims.
+
+## Evidence currency
+
+- **MUST** Review the actor, action, observable outcome and remaining counterexample under [ADR-0008](../docs/architecture/adr/0008-verification-obligations.md) before changing a verification source or renewing a scenario digest.
+- **MUST NOT** Promote a source based on imports, test titles, code execution or a shared mutation alone.
+- **SHOULD** Reuse a reviewed scenario for distinct observations only when its assertions distinguish the relevant actions.

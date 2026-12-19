@@ -1,0 +1,1151 @@
+{
+  "profiles": [
+    {
+      "id": "session-identity",
+      "reviewOwner": "iam/identity",
+      "purpose": "登入工作階段",
+      "risk": "P0",
+      "challenge": "外部憑證經來源驗證才綁定主體，登出後舊會話失效",
+      "intents": ["account/firebase.exchangeToken", "account/session.create", "account/session.end"]
+    },
+    {
+      "id": "directory-account",
+      "reviewOwner": "organization/account",
+      "purpose": "目錄與公開投影",
+      "risk": "P0",
+      "challenge": "公開欄位與治理視圖採不同可見範圍",
+      "intents": [
+        "account/list-my-accounts",
+        "account/read-account",
+        "account/read-public-summary",
+        "account/read-governance"
+      ]
+    },
+    {
+      "id": "principals-account",
+      "reviewOwner": "organization/account",
+      "purpose": "治理主體生命週期",
+      "risk": "P0",
+      "challenge": "組織與企業各自持有識別、名稱與可見性",
+      "intents": [
+        "account/ownership/manage-owners/createOrganization",
+        "account/ownership/manage-owners/createEnterprise",
+        "account/ownership/manage-owners/deleteOrganization",
+        "account/ownership/manage-owners/deleteEnterprise",
+        "account/ownership/manage-owners/inspectOrganization",
+        "account/ownership/manage-owners/inspectEnterprise",
+        "account/ownership/manage-owners/renameOrganization",
+        "account/ownership/manage-owners/visibilityOrganization",
+        "account/ownership/manage-owners/renameEnterprise",
+        "account/ownership/manage-owners/visibilityEnterprise"
+      ]
+    },
+    {
+      "id": "owner-ownership",
+      "reviewOwner": "organization/ownership",
+      "purpose": "有效管理者",
+      "risk": "P0",
+      "challenge": "操作資格與目標名冊須同版，保留最後一位有效 Owner",
+      "intents": [
+        "account/ownership/manage-owners/grant",
+        "account/ownership/manage-owners/remove",
+        "account/ownership/manage-owners/transfer",
+        "iam/compatibility/revoke-owner"
+      ]
+    },
+    {
+      "id": "deletion-identity",
+      "reviewOwner": "iam/identity",
+      "purpose": "帳戶刪除與外部清理",
+      "risk": "P0",
+      "challenge": "已提交刪除不可因供應商失敗恢復授權",
+      "intents": ["account/profile/user-profile/delete"]
+    },
+    {
+      "id": "presentation-account",
+      "reviewOwner": "organization/account",
+      "purpose": "展示設定",
+      "risk": "P2",
+      "challenge": "個人狀態、顯示名稱與語系不能改變身分或授權",
+      "intents": ["account/profile/user-profile/rename"]
+    },
+    {
+      "id": "presentation-profile",
+      "reviewOwner": "social/profile",
+      "purpose": "展示設定",
+      "risk": "P2",
+      "challenge": "個人狀態、顯示名稱與語系不能改變身分或授權",
+      "intents": [
+        "account/profile/user-profile/set-status",
+        "account/profile/user-profile/clear-status",
+        "account/read-public-profile"
+      ]
+    },
+    {
+      "id": "presentation-localization",
+      "reviewOwner": "preference/localization",
+      "purpose": "私人語言偏好",
+      "risk": "P2",
+      "challenge": "登入主體與預期主體一致，語言限 zh-TW 或 en",
+      "intents": ["account/profile/user-profile/set-interface-locale"]
+    },
+    {
+      "id": "address-username",
+      "reviewOwner": "organization/username",
+      "purpose": "公開地址解析與保留",
+      "risk": "P0",
+      "challenge": "現名及別名解析必須唯一，歷史連結不能指向冒名者",
+      "intents": [
+        "account/resolve-username",
+        "account/list-addresses",
+        "account/read-username",
+        "account/change-username",
+        "account/slugs/read",
+        "account/slugs/change",
+        "account/slugs/resolve"
+      ]
+    },
+    {
+      "id": "snippets-publication",
+      "reviewOwner": "gist/publication",
+      "purpose": "Gist 私有作品",
+      "risk": "P1",
+      "challenge": "內容編輯權來自作者，觀察其生命週期是否獨立於帳戶",
+      "intents": [
+        "account/gists/list",
+        "account/gists/create",
+        "account/gists/edit",
+        "account/gists/delete"
+      ]
+    },
+    {
+      "id": "sponsors-sponsors",
+      "reviewOwner": "social/sponsors",
+      "purpose": "公開頁與私人書籤",
+      "risk": "P1",
+      "challenge": "發布者控制公開內容，收藏者控制私人關係",
+      "intents": [
+        "account/sponsors/list",
+        "account/sponsors/publish",
+        "account/sponsors/unpublish",
+        "account/sponsors/listBookmarks",
+        "account/sponsors/bookmark",
+        "account/sponsors/removeBookmark"
+      ]
+    },
+    {
+      "id": "follow-follow",
+      "reviewOwner": "social/follow",
+      "purpose": "追蹤偏好",
+      "risk": "P1",
+      "challenge": "追蹤不授予來源存取權",
+      "intents": ["account/set-follow"]
+    },
+    {
+      "id": "affiliation-structure",
+      "reviewOwner": "organization/structure",
+      "purpose": "企業隸屬與團隊連結",
+      "risk": "P0",
+      "challenge": "斷開來源移除衍生資格，重連不能沿用舊授權",
+      "intents": [
+        "account/team/manage-teams/affiliate",
+        "account/team/manage-teams/detach",
+        "account/team/manage-teams/link",
+        "account/team/manage-teams/unlink"
+      ]
+    },
+    {
+      "id": "hierarchy-structure",
+      "reviewOwner": "organization/structure",
+      "purpose": "團隊與父子階層",
+      "risk": "P0",
+      "challenge": "同一範圍內的階層不得成環",
+      "intents": [
+        "account/team/manage-teams/create",
+        "account/team/manage-teams/delete",
+        "account/team/manage-teams/rename",
+        "account/team/manage-teams/visibility",
+        "account/team/manage-teams/set-parent"
+      ]
+    },
+    {
+      "id": "discovery-account",
+      "reviewOwner": "organization/account",
+      "purpose": "跨來源目錄",
+      "risk": "P1",
+      "challenge": "搜尋結果只投影來源允許曝光的欄位",
+      "intents": ["account/all", "account/search"]
+    },
+    {
+      "id": "binding-group-binding",
+      "reviewOwner": "channel/group-binding",
+      "purpose": "來源世代與能力開關",
+      "risk": "P0",
+      "challenge": "只管理當前歸屬世代，綁定本身不授權收集",
+      "intents": [
+        "account/groupBinding/bind",
+        "account/groupBinding/inspect",
+        "account/groupBinding/remove",
+        "account/groupBinding/set-state",
+        "account/groupBinding/set-capability",
+        "interaction/groupBinding/compatibility"
+      ]
+    },
+    {
+      "id": "deadline-reminder",
+      "reviewOwner": "notification/reminder",
+      "purpose": "個人期限訂閱",
+      "risk": "P1",
+      "challenge": "訂閱僅屬本人，送出前仍須有來源資格",
+      "intents": [
+        "account/source-reminder/list",
+        "account/source-reminder/read",
+        "account/source-reminder/subscribe",
+        "account/source-reminder/cancel",
+        "account/source-reminder/mark"
+      ]
+    },
+    {
+      "id": "readership-inbox",
+      "reviewOwner": "notification/inbox",
+      "purpose": "個人公告閱讀證據",
+      "risk": "P1",
+      "challenge": "已讀只影響本人，不改公告版本",
+      "intents": [
+        "account/read-receipt/discussion-announcement-read/read",
+        "account/read-receipt/discussion-announcement-read/mark"
+      ]
+    },
+    {
+      "id": "invitation-invitation",
+      "reviewOwner": "iam/invitation",
+      "purpose": "邀請、兌換與授權",
+      "risk": "P0",
+      "challenge": "接受須符合對象、時限與可用次數，授權與使用紀錄共同成立",
+      "intents": [
+        "iam/invitation/manage-invitation/accept",
+        "iam/invitation/manage-invitation/createLink",
+        "iam/invitation/read-invitations/governance",
+        "iam/invitation/read-invitations/inbox",
+        "iam/invitation/manage-invitation/previewLink",
+        "iam/invitation/manage-invitation/redeemLink",
+        "iam/invitation/manage-invitation/revoke",
+        "iam/invitation/manage-invitation/send"
+      ]
+    },
+    {
+      "id": "eligibility-membership",
+      "reviewOwner": "organization/membership",
+      "purpose": "成員資格與披露",
+      "risk": "P0",
+      "challenge": "可見性不授權，移除後舊資格不再生效",
+      "intents": [
+        "iam/membership/change-owner-eligibility/add-member",
+        "iam/membership/change-owner-eligibility/membership-visibility",
+        "iam/membership/change-owner-eligibility/remove-member",
+        "iam/read-members"
+      ]
+    },
+    {
+      "id": "team-membership",
+      "reviewOwner": "organization/membership",
+      "purpose": "團隊成員與維護者",
+      "risk": "P0",
+      "challenge": "撤銷成員不得留下維護權",
+      "intents": [
+        "iam/membership/change-team-membership/grant",
+        "iam/membership/change-team-membership/revoke"
+      ]
+    },
+    {
+      "id": "dispatch-retry",
+      "reviewOwner": "infra/retry",
+      "purpose": "受信任排程入口",
+      "risk": "P0",
+      "challenge": "排程授權與各作業資格分離，失敗重試不得重做已提交效果",
+      "intents": ["app/cron.retry"]
+    },
+    {
+      "id": "render-render",
+      "reviewOwner": "infra/render",
+      "purpose": "選單渲染",
+      "risk": "P2",
+      "challenge": "圖像與點擊區域依同一配置",
+      "intents": ["app/richMenu.renderPng"]
+    },
+    {
+      "id": "ingress-endpoint",
+      "reviewOwner": "channel/endpoint",
+      "purpose": "LINE 與 Telegram 收件",
+      "risk": "P0",
+      "challenge": "通道各自驗證來源，再以通道與事件身分去重",
+      "intents": ["app/webhook.receive"]
+    },
+    {
+      "id": "telegram-identity",
+      "reviewOwner": "iam/identity",
+      "purpose": "Telegram 身分證據",
+      "risk": "P0",
+      "challenge": "已驗證平台識別才能解析內部主體",
+      "intents": ["telegram/identity.verify"]
+    },
+    {
+      "id": "discovery-repository",
+      "reviewOwner": "repository/repository",
+      "purpose": "跨來源目錄",
+      "risk": "P1",
+      "challenge": "搜尋結果只投影來源允許曝光的欄位",
+      "intents": ["repository/browse"]
+    },
+    {
+      "id": "inbox-inbox",
+      "reviewOwner": "notification/inbox",
+      "purpose": "個人通知狀態",
+      "risk": "P1",
+      "challenge": "單筆及批次共用本人範圍，保留不同錯誤契約",
+      "intents": [
+        "repository/notice.setBatchState",
+        "repository/notice.setState",
+        "repository/read-inbox"
+      ]
+    },
+    {
+      "id": "access-repository",
+      "reviewOwner": "repository/repository",
+      "purpose": "來源授權與 IAM 資格",
+      "risk": "P0",
+      "challenge": "操作須同時符合當下資格與來源政策，直接和繼承授權獨立",
+      "intents": [
+        "repository/access/manage-access/grant",
+        "repository/access/manage-access/grant-direct",
+        "repository/access/manage-access/inspect",
+        "repository/access/manage-access/inspect-direct",
+        "repository/access/manage-access/set-role",
+        "repository/access/manage-access/inspect-people",
+        "repository/access/manage-access/revoke",
+        "repository/access/manage-access/revoke-direct",
+        "repository/access/manage-access/set-base"
+      ]
+    },
+    {
+      "id": "followup-actions",
+      "reviewOwner": "repository/actions",
+      "purpose": "延時建立待辦",
+      "risk": "P0",
+      "challenge": "到期再驗來源世代，任務建立與終態共同提交",
+      "intents": [
+        "repository/appointment/list",
+        "repository/appointment/create",
+        "repository/appointment/cancel"
+      ]
+    },
+    {
+      "id": "runs-actions",
+      "reviewOwner": "repository/actions",
+      "purpose": "執行與用量投影",
+      "risk": "P1",
+      "challenge": "內部收據不得冒充公開執行或增加用量",
+      "intents": [
+        "repository/actionRun/list",
+        "repository/actionRun/read",
+        "repository/read-actions-usage"
+      ]
+    },
+    {
+      "id": "participation-repository",
+      "reviewOwner": "repository/repository",
+      "purpose": "參與查詢與個人場次",
+      "risk": "P0",
+      "challenge": "來源資格和本人範圍同時有效，列表與統計一致",
+      "intents": ["repository/activity/list-eligible"]
+    },
+    {
+      "id": "participation-attendance",
+      "reviewOwner": "workforce/attendance",
+      "purpose": "參與查詢與個人場次",
+      "risk": "P0",
+      "challenge": "來源資格和本人範圍同時有效，列表與統計一致",
+      "intents": [
+        "repository/activity/read-own-active",
+        "repository/activity/repository-activity/list",
+        "repository/activity/repository-activity/participation"
+      ]
+    },
+    {
+      "id": "checkin-attendance",
+      "reviewOwner": "workforce/attendance",
+      "purpose": "參與配對與 Repository Activity",
+      "risk": "P0",
+      "challenge": "跨庫同人至多一有效配對，收據、紀錄和事件一致",
+      "intents": [
+        "repository/activity/repository-activity/checkIn",
+        "repository/activity/repository-activity/checkOut"
+      ]
+    },
+    {
+      "id": "subscription-subscription",
+      "reviewOwner": "notification/subscription",
+      "purpose": "通知訂閱",
+      "risk": "P1",
+      "challenge": "訂閱不擴大讀權，取消後不新增派送",
+      "intents": ["repository/subscription.read", "repository/subscription.set"]
+    },
+    {
+      "id": "contributions-insights",
+      "reviewOwner": "repository/insights",
+      "purpose": "貢獻與活動投影",
+      "risk": "P2",
+      "challenge": "同一範圍和時間窗的摘要可由明細重建",
+      "intents": [
+        "repository/contribution.details",
+        "repository/contribution.contributors",
+        "repository/contribution.summary",
+        "repository/read-pulse"
+      ]
+    },
+    {
+      "id": "repository-repository",
+      "reviewOwner": "repository/repository",
+      "purpose": "所有權、可見性與生命週期",
+      "risk": "P0",
+      "challenge": "轉移須更新治理世代，封存及私有化影響後續讀寫",
+      "intents": [
+        "repository/create-repository",
+        "repository/list-repositories",
+        "repository/read-public-container",
+        "repository/repository/manage-repository/archive",
+        "repository/repository/manage-repository/delete",
+        "repository/repository.popular",
+        "repository/repository/manage-repository/rename",
+        "repository/repository.rows",
+        "repository/repository/manage-repository/set-address",
+        "repository/repository/manage-repository/set-description",
+        "repository/repository/manage-repository/unarchive",
+        "repository/set-visibility",
+        "repository/transfer-repository"
+      ]
+    },
+    {
+      "id": "discussion-discussion",
+      "reviewOwner": "repository/discussion",
+      "purpose": "討論與採納答案",
+      "risk": "P1",
+      "challenge": "答案必須屬於討論，衍生議題保留來源身分",
+      "intents": [
+        "repository/discussion/read-discussions/list",
+        "repository/discussion/read-discussions/read",
+        "repository/discussion/manage-discussions/answer",
+        "repository/discussion/manage-discussions/clear-answer",
+        "repository/discussion/manage-discussions/close",
+        "repository/discussion/manage-discussions/create-category",
+        "repository/discussion/manage-discussions/create-issue",
+        "repository/discussion/manage-discussions/reopen",
+        "repository/discussion/manage-discussions/start"
+      ]
+    },
+    {
+      "id": "feedback-discussion",
+      "reviewOwner": "repository/discussion",
+      "purpose": "留言、審核與回應",
+      "risk": "P1",
+      "challenge": "留言歸屬來源，使用者對同目標同反應只算一次",
+      "intents": [
+        "repository/discussion/manage-discussions/comment",
+        "repository/discussion/manage-discussions/edit-comment",
+        "repository/discussion/manage-discussions/delete-comment",
+        "repository/discussion/manage-discussions/moderate-comment",
+        "repository/discussion/manage-discussions/add-reaction",
+        "repository/discussion/manage-discussions/remove-reaction"
+      ]
+    },
+    {
+      "id": "announcements-discussion",
+      "reviewOwner": "repository/discussion",
+      "purpose": "公告格式的討論",
+      "risk": "P1",
+      "challenge": "撤回公告與關閉討論具有不同後果",
+      "intents": [
+        "repository/discussion/manage-discussions/revise-announcement",
+        "repository/discussion/manage-discussions/withdraw-announcement"
+      ]
+    },
+    {
+      "id": "issue-issue",
+      "reviewOwner": "repository/issue",
+      "purpose": "工作議題生命週期",
+      "risk": "P1",
+      "challenge": "指派需有效資格，狀態、時間線和待送事件須一致",
+      "intents": [
+        "repository/issue.detail",
+        "repository/issue.list",
+        "repository/issue/manage-issue/assign",
+        "repository/issue/manage-issue/close",
+        "repository/issue/manage-issue/create",
+        "repository/issue/manage-issue/reopen",
+        "repository/issue/manage-issue/edit"
+      ]
+    },
+    {
+      "id": "attachment-issue",
+      "reviewOwner": "repository/issue",
+      "purpose": "議題證據引用",
+      "risk": "P0",
+      "challenge": "建立引用不得複製私有證據的存取權",
+      "intents": [
+        "repository/issue/manage-issue-evidence/link",
+        "repository/issue/manage-issue-evidence/unlink"
+      ]
+    },
+    {
+      "id": "relations-issue-relation-graph",
+      "reviewOwner": "repository/issue-relation-graph",
+      "purpose": "父子與依賴",
+      "risk": "P0",
+      "challenge": "父子單親、無環，依賴邊另判，圖版本須共同更新",
+      "intents": [
+        "repository/issue/manage-issue-relations/linkSubIssue",
+        "repository/issue/manage-issue-relations/linkDependency",
+        "repository/issue/manage-issue-relations/reparent",
+        "repository/issue/manage-issue-relations/unlinkSubIssue",
+        "repository/issue/manage-issue-relations/unlinkDependency"
+      ]
+    },
+    {
+      "id": "feedback-issue",
+      "reviewOwner": "repository/issue",
+      "purpose": "留言、審核與回應",
+      "risk": "P1",
+      "challenge": "留言歸屬來源，使用者對同目標同反應只算一次",
+      "intents": [
+        "repository/issue/manage-issue/comment",
+        "repository/issue/manage-issue-comments/edit-comment",
+        "repository/issue/manage-issue-comments/delete-comment",
+        "repository/issue/manage-issue-comments/moderate-comment",
+        "repository/issue/manage-issue-comments/add-reaction",
+        "repository/issue/manage-issue-comments/remove-reaction"
+      ]
+    },
+    {
+      "id": "recognition-issue",
+      "reviewOwner": "repository/issue",
+      "purpose": "上傳辨識",
+      "risk": "P1",
+      "challenge": "辨識輸入僅提供候選，不直接建立議題",
+      "intents": ["repository/issueTemplate.recognizeUpload"]
+    },
+    {
+      "id": "labels-label",
+      "reviewOwner": "repository/label",
+      "purpose": "標籤定義與指派",
+      "risk": "P1",
+      "challenge": "標籤及目標屬同庫，指派不可重複",
+      "intents": [
+        "repository/label/manage-labels/assign",
+        "repository/label/manage-labels/create",
+        "repository/label/manage-labels/delete",
+        "repository/label/manage-labels/edit",
+        "repository/label/manage-labels/unassign",
+        "repository/read-labels"
+      ]
+    },
+    {
+      "id": "milestones-milestone",
+      "reviewOwner": "repository/milestone",
+      "purpose": "期限與議題收錄",
+      "risk": "P1",
+      "challenge": "關閉里程碑不得隱式關閉所有議題",
+      "intents": [
+        "repository/milestone/manage-milestones/assign",
+        "repository/milestone/manage-milestones/close",
+        "repository/milestone/manage-milestones/create",
+        "repository/milestone/manage-milestones/delete",
+        "repository/milestone/manage-milestones/edit",
+        "repository/milestone/manage-milestones/reopen",
+        "repository/milestone/manage-milestones/unassign",
+        "repository/read-milestones"
+      ]
+    },
+    {
+      "id": "location-location",
+      "reviewOwner": "repository/location",
+      "purpose": "地址、地點與圍籬",
+      "risk": "P1",
+      "challenge": "顯示地址與實際圍籬中心分離",
+      "intents": ["repository/location/read"]
+    },
+    {
+      "id": "wiki-wiki",
+      "reviewOwner": "repository/wiki",
+      "purpose": "頁面與固定版次",
+      "risk": "P1",
+      "challenge": "修訂保留歷史，改名不覆寫固定版次",
+      "intents": [
+        "repository/rename-wiki",
+        "repository/revise-wiki",
+        "repository/wiki/read-wiki/list",
+        "repository/wiki/read-wiki/read",
+        "repository/wiki/read-wiki/revision"
+      ]
+    },
+    {
+      "id": "stars-repository",
+      "reviewOwner": "repository/repository",
+      "purpose": "星號與清單成員",
+      "risk": "P2",
+      "challenge": "收藏與分組不改變來源可見性",
+      "intents": [
+        "repository/star/read-stars/list",
+        "repository/star.set",
+        "repository/star/read-stars/summary",
+        "repository/star/update-star-list/create",
+        "repository/starList.names",
+        "repository/star/update-star-list/setMembership"
+      ]
+    },
+    {
+      "id": "next-issue",
+      "reviewOwner": "repository/issue",
+      "purpose": "議題後續處理",
+      "risk": "P1",
+      "challenge": "執行收據與來源狀態可追溯",
+      "intents": ["repository/issue/follow-up/read", "repository/issue/follow-up/run"]
+    },
+    {
+      "id": "revision-version-control",
+      "reviewOwner": "repository/version-control",
+      "purpose": "不可變版本與可變引用",
+      "risk": "P0",
+      "challenge": "版本內容不可覆寫，推進分支須符合預期基準與保護政策",
+      "intents": [
+        "repository/version-control/initialize",
+        "repository/version-control/create-branch",
+        "repository/version-control/push",
+        "repository/version-control/read",
+        "repository/version-control/suggest-steps",
+        "repository/version-control/rename-branch",
+        "repository/version-control/delete-branch",
+        "repository/version-control/set-default-branch",
+        "repository/version-control/protect-branch",
+        "repository/version-control/create-tag",
+        "repository/version-control/delete-tag",
+        "repository/version-control/list-branches",
+        "repository/version-control/read-branch",
+        "repository/version-control/list-tags",
+        "repository/version-control/list-commits",
+        "repository/version-control/read-commit",
+        "repository/version-control/compare-commits",
+        "repository/version-control/read-content"
+      ]
+    },
+    {
+      "id": "fork-version-control",
+      "reviewOwner": "repository/version-control",
+      "purpose": "Fork 與同步",
+      "risk": "P1",
+      "challenge": "衍生來源保留出處，同步不得越過來源資格",
+      "intents": [
+        "repository/version-control/fork",
+        "repository/version-control/sync-fork",
+        "repository/version-control/list-forks"
+      ]
+    },
+    {
+      "id": "review-review",
+      "reviewOwner": "repository/review",
+      "purpose": "提案、審查與合併",
+      "risk": "P0",
+      "challenge": "合併必須對應仍有效的審查與版本基準",
+      "intents": [
+        "repository/version-control/create-pull",
+        "repository/version-control/close-pull",
+        "repository/version-control/merge-pull",
+        "repository/version-control/request-review",
+        "repository/version-control/remove-review-request",
+        "repository/version-control/submit-review",
+        "repository/version-control/dismiss-review",
+        "repository/version-control/comment-pull",
+        "repository/version-control/update-pull",
+        "repository/version-control/reopen-pull",
+        "repository/version-control/refresh-pull",
+        "repository/version-control/update-pull-branch",
+        "repository/version-control/list-pulls",
+        "repository/version-control/read-pull"
+      ]
+    },
+    {
+      "id": "metrics-insights",
+      "reviewOwner": "repository/insights",
+      "purpose": "統計口徑與觀測",
+      "risk": "P2",
+      "challenge": "統計讀取與記錄流量分開，明確界定去重及時間窗",
+      "intents": [
+        "repository/insights/community",
+        "repository/insights/traffic",
+        "repository/insights/dependency",
+        "repository/insights/actions",
+        "repository/insights/observe"
+      ]
+    },
+    {
+      "id": "metadata-repository",
+      "reviewOwner": "repository/repository",
+      "purpose": "主題、屬性與範本",
+      "risk": "P1",
+      "challenge": "由範本產生的內容須符合明確複製範圍",
+      "intents": [
+        "repository/version-control/set-topics",
+        "repository/version-control/set-properties",
+        "repository/version-control/set-template",
+        "repository/version-control/generate-template",
+        "repository/version-control/read-topics",
+        "repository/version-control/read-properties"
+      ]
+    },
+    {
+      "id": "workflow-actions",
+      "reviewOwner": "repository/actions",
+      "purpose": "工作流程及執行嘗試",
+      "risk": "P0",
+      "challenge": "排程與手動入口均受可用流程範圍約束，重試保留前次結果",
+      "intents": [
+        "repository/actions/manual/dispatch",
+        "repository/actions/manual/enable",
+        "repository/actions/manual/disable",
+        "repository/actions/manual/cancel",
+        "repository/actions/manual/rerun",
+        "repository/actions/manual/configureTriggers",
+        "repository/actions/manual/read"
+      ]
+    },
+    {
+      "id": "planning-planning",
+      "reviewOwner": "project/planning",
+      "purpose": "規劃項目、草稿與來源參照",
+      "risk": "P1",
+      "challenge": "草稿轉換僅一次，封存項目不改來源議題",
+      "intents": [
+        "project/convert-draft-issue",
+        "project/create-draft-issue",
+        "project/project-item/manage-draft/edit",
+        "project/project-item/manage-draft/delete",
+        "project/project-item/manage-issue-items/add",
+        "project/project-item/manage-issue-items/remove",
+        "project/set-item-archived"
+      ]
+    },
+    {
+      "id": "project-planning",
+      "reviewOwner": "project/planning",
+      "purpose": "容器生命週期與公開查詢",
+      "risk": "P0",
+      "challenge": "版本控制關閉與重開，公開撤回同步限制後續讀取",
+      "intents": [
+        "project/create-project",
+        "project/list-my-projects",
+        "project/project/manage-project/close",
+        "project/project/manage-project/delete",
+        "project/project/manage-project/rename",
+        "project/project/manage-project/reopen",
+        "project/read-public-container",
+        "project/set-visibility"
+      ]
+    },
+    {
+      "id": "fields-tracking",
+      "reviewOwner": "project/tracking",
+      "purpose": "欄位定義與值",
+      "risk": "P1",
+      "challenge": "項目及欄位同專案，值符合當前型別",
+      "intents": [
+        "project/project-field/manage-fields/create",
+        "project/project-field/manage-fields/setValue",
+        "project/project-field/manage-fields/update",
+        "project/project-field/manage-fields/delete"
+      ]
+    },
+    {
+      "id": "layout-tracking",
+      "reviewOwner": "project/tracking",
+      "purpose": "已儲存呈現設定",
+      "risk": "P2",
+      "challenge": "視圖排序、過濾不能改寫項目或擴大權限",
+      "intents": [
+        "project/project-view/manage-views/create",
+        "project/project-view/manage-views/delete",
+        "project/project-view/manage-views/update"
+      ]
+    },
+    {
+      "id": "link-repository-link",
+      "reviewOwner": "project/repository-link",
+      "purpose": "連結儲存庫",
+      "risk": "P0",
+      "challenge": "連結需雙端有效，解除不刪除來源",
+      "intents": [
+        "project/repository-link/manage-repository-links/link",
+        "project/repository-link/manage-repository-links/unlink"
+      ]
+    },
+    {
+      "id": "task-planning",
+      "reviewOwner": "project/planning",
+      "purpose": "獨立任務與規劃收錄",
+      "risk": "P1",
+      "challenge": "移入專案需保留原身分及完成狀態",
+      "intents": [
+        "project/task/list",
+        "project/task/create",
+        "project/task/edit",
+        "project/task/complete",
+        "project/task/move-to-project",
+        "project/task/reopen",
+        "project/task/delete"
+      ]
+    },
+    {
+      "id": "documents-information",
+      "reviewOwner": "resource/information",
+      "purpose": "文件、固定版次與擷取",
+      "risk": "P0",
+      "challenge": "來源版本與讀權必須同時有效，抽取結果不覆寫原文",
+      "intents": [
+        "content/file.download",
+        "content/file/extract-work-items",
+        "content/file/read-files/list",
+        "content/file/read-files/history",
+        "content/file/write-file/create",
+        "content/file/write-file/revise"
+      ]
+    },
+    {
+      "id": "publication-content",
+      "reviewOwner": "repository/content",
+      "purpose": "獨立公告發布與閱讀",
+      "risk": "P0",
+      "challenge": "撤回後所有投影停止披露，已讀屬個人事實",
+      "intents": [
+        "content/announcement/read",
+        "content/announcement/feed",
+        "content/announcement/inbox",
+        "content/announcement/markRead",
+        "content/announcement/publish",
+        "content/announcement/withdraw",
+        "content/announcement/list",
+        "content/announcement/revise"
+      ]
+    },
+    {
+      "id": "knowledge-information",
+      "reviewOwner": "resource/information",
+      "purpose": "知識主張與固定證據",
+      "risk": "P0",
+      "challenge": "發布依有效證據及驗證決定，失效來源不可繼續披露",
+      "intents": [
+        "content/knowledge-entry/read",
+        "content/knowledge-entry/draft",
+        "content/knowledge-entry/verify",
+        "content/knowledge-entry/publish",
+        "content/knowledge-entry/withdraw"
+      ]
+    },
+    {
+      "id": "digest-daily-digest",
+      "reviewOwner": "notification/daily-digest",
+      "purpose": "私人摘要訂閱",
+      "risk": "P0",
+      "challenge": "訂閱版本與投遞結果獨立，取消後不得新增排程",
+      "intents": [
+        "content/digest-subscription/read",
+        "content/digest-subscription/subscribe",
+        "content/digest-subscription/cancel"
+      ]
+    },
+    {
+      "id": "expense-financial",
+      "reviewOwner": "resource/financial",
+      "purpose": "費用申請與核銷",
+      "risk": "P0",
+      "challenge": "個人與組織分清授權，獨立審核且同筆核准不得重複占用",
+      "intents": [
+        "finance/expense-claim/read",
+        "finance/expense-claim/personal",
+        "finance/expense-claim/createDraft",
+        "finance/expense-claim/updateDraft",
+        "finance/expense-claim/attachReceipt",
+        "finance/expense-claim/submitPersonal",
+        "finance/expense-claim/approvePersonal",
+        "finance/expense-claim/rejectPersonal",
+        "finance/expense-claim/summarize",
+        "finance/expense-claim/submit",
+        "finance/expense-claim/approve",
+        "finance/expense-claim/reject",
+        "finance/expense-claim/list"
+      ]
+    },
+    {
+      "id": "payment-financial",
+      "reviewOwner": "resource/financial",
+      "purpose": "發放申請、對帳與沖銷",
+      "risk": "P0",
+      "challenge": "申請、核准、入帳分開，沖銷連回原交易",
+      "intents": [
+        "finance/disbursement/history",
+        "finance/disbursement/recipients",
+        "finance/disbursement/reconcile",
+        "finance/disbursement/submit",
+        "finance/disbursement/read",
+        "finance/disbursement/list",
+        "finance/disbursement/approve",
+        "finance/disbursement/reject",
+        "finance/disbursement/withdraw",
+        "finance/disbursement/grant",
+        "finance/disbursement/reverse"
+      ]
+    },
+    {
+      "id": "capacity-financial",
+      "reviewOwner": "resource/financial",
+      "purpose": "容量、配置與費率",
+      "risk": "P0",
+      "challenge": "同世代占用總和不超額，回收不超剩餘，費率需可追溯",
+      "intents": [
+        "finance/budget/readHistorical",
+        "finance/budget/recover",
+        "finance/budget/list",
+        "finance/budget/create",
+        "finance/budget/read",
+        "finance/budget/adjust",
+        "finance/budget/setCheckoutRate",
+        "finance/budget/allocate",
+        "finance/budget/reclaim"
+      ]
+    },
+    {
+      "id": "points-financial",
+      "reviewOwner": "resource/financial",
+      "purpose": "點數方案、授權、帳戶與交易",
+      "risk": "P0",
+      "challenge": "發行者和持有人共同定位帳戶，餘額與序號共同推進",
+      "intents": [
+        "points/points/list",
+        "points/points/read",
+        "points/points/create",
+        "points/points/authorize",
+        "points/points/grant",
+        "points/points/deduct",
+        "points/points/reverse"
+      ]
+    },
+    {
+      "id": "roster-attendance",
+      "reviewOwner": "workforce/attendance",
+      "purpose": "參與紀錄投影",
+      "risk": "P0",
+      "challenge": "一般主體僅見自身，管理範圍取當前資格",
+      "intents": ["resource/human/human/list"]
+    },
+    {
+      "id": "start-movement",
+      "reviewOwner": "workforce/movement",
+      "purpose": "移動啟動的舊契約",
+      "risk": "P0",
+      "challenge": "既有相符收據可重放，新行程須經簽退建立",
+      "intents": ["resource/human/human/startMovement"]
+    },
+    {
+      "id": "journey-movement",
+      "reviewOwner": "workforce/movement",
+      "purpose": "移動結束與取消",
+      "risk": "P0",
+      "challenge": "須匹配同一趟，跨庫抵達與取消有不同事實",
+      "intents": ["resource/human/human/endMovement", "resource/human/human/cancelMovement"]
+    },
+    {
+      "id": "rest-attendance",
+      "reviewOwner": "workforce/attendance",
+      "purpose": "休息區間",
+      "risk": "P0",
+      "challenge": "本人同類配對，保留與移動交疊的事實，不推定薪資",
+      "intents": ["resource/human/human/startBreak", "resource/human/human/endBreak"]
+    },
+    {
+      "id": "leave-leave",
+      "reviewOwner": "workforce/leave",
+      "purpose": "請假申請與裁決",
+      "risk": "P0",
+      "challenge": "待決才可改變，審核者不得是本人，撤銷限本人",
+      "intents": [
+        "resource/human/human/requestLeave",
+        "resource/human/human/approveLeave",
+        "resource/human/human/rejectLeave",
+        "resource/human/human/cancelLeave"
+      ]
+    },
+    {
+      "id": "correction-review",
+      "reviewOwner": "workforce/review",
+      "purpose": "更正申請與原事實",
+      "risk": "P0",
+      "challenge": "核對原場次世代及裁決權，更正需可追溯",
+      "intents": [
+        "resource/human/human/correctParticipation",
+        "resource/human/human/approveCorrection",
+        "resource/human/human/rejectCorrection",
+        "resource/human/human/cancelCorrection"
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "file": "tests/e2e/session.spec.ts",
+      "title": "a session survives reload but cannot cross sign-out and a second login",
+      "digest": "f02cc34625b0d7cfa39a66121c5321d18107a422233704a01888445423f7de1f",
+      "observations": {
+        "account/firebase.exchangeToken": "登入換票成功及選單身分",
+        "account/session.end": "登出後重載不恢復舊身分"
+      }
+    },
+    {
+      "file": "tests/e2e/business.spec.ts",
+      "title": "my directory recomputes enterprise qualification across organizations without expanding account access",
+      "digest": "573e57e15b041a2f48d64a37f2e8ab53c193ec8d76c7d499dd326a86a717a256",
+      "observations": {
+        "account/list-my-accounts": "企業資格重算及跨帳戶拒絕"
+      }
+    },
+    {
+      "file": "tests/e2e/business.spec.ts",
+      "title": "only owners can change membership, teams and governance",
+      "digest": "267cfe000c63731a68c2b4ce76b8e060c24f391ec9a4e75e6b174ecfbf1c6bec",
+      "observations": {
+        "account/ownership/manage-owners/createOrganization": "組織建立版本 1",
+        "account/ownership/manage-owners/createEnterprise": "非擁有者拒絕與本人建立",
+        "account/ownership/manage-owners/deleteOrganization": "非擁有者拒絕，未證明合法刪除",
+        "account/ownership/manage-owners/inspectOrganization": "名冊及直接擁有者重讀",
+        "account/ownership/manage-owners/inspectEnterprise": "企業直接擁有者重讀",
+        "account/team/manage-teams/create": "建立團隊後版本遞增",
+        "account/team/manage-teams/delete": "刪除後版本遞增",
+        "iam/membership/change-owner-eligibility/add-member": "非擁有者拒絕、版本衝突",
+        "iam/membership/change-owner-eligibility/remove-member": "移除後重讀名冊",
+        "iam/membership/change-team-membership/grant": "授予後版本遞增",
+        "iam/membership/change-team-membership/revoke": "撤回後版本遞增"
+      }
+    },
+    {
+      "file": "tests/e2e/preference.spec.ts",
+      "title": "private language survives session resume and rejects a stale account",
+      "digest": "585e34a35aa5b805de84adb6811fdecf567080db83ce63062a955839dacecffa",
+      "observations": {
+        "account/profile/user-profile/set-interface-locale": "跨帳戶拒絕、重載及覆寫"
+      }
+    },
+    {
+      "file": "tests/e2e/repository.spec.ts",
+      "title": "enterprise team write ends at unlink and cannot revive on relink",
+      "digest": "faa08884ba88d1412bf82fbdf8dd982d247f0bbccb0b6e8a92ce2dd4ccf192f9",
+      "observations": {
+        "account/team/manage-teams/link": "連結後可見，重連不復活原授權",
+        "account/team/manage-teams/unlink": "解除後更新資格",
+        "repository/access/manage-access/grant": "團隊授予後有效角色",
+        "repository/access/manage-access/inspect": "解除與重連後檢視授權"
+      }
+    },
+    {
+      "file": "tests/properties/line-operations.test.ts",
+      "title": "binding lifecycle",
+      "digest": "acfbf75423102e1f7d02e6d488f293e83718e34711c35277fc2a8c4254f22864",
+      "observations": {
+        "account/groupBinding/bind": "配對、重送、移除及重讀",
+        "account/groupBinding/inspect": "配對、重送、移除及重讀",
+        "account/groupBinding/remove": "配對、重送、移除及重讀",
+        "account/groupBinding/set-state": "配對、重送、移除及重讀",
+        "account/groupBinding/set-capability": "配對、重送、移除及重讀"
+      }
+    },
+    {
+      "file": "tests/e2e/line-registration.spec.ts",
+      "title": "LINE verifies the original bytes before parsing a webhook",
+      "digest": "b01506874c023bd74932c717538960515b384328e629b4e0a25410cc47e22d2c",
+      "observations": {
+        "app/webhook.receive": "原始位元組、錯誤簽名與無效 JSON"
+      }
+    },
+    {
+      "file": "tests/e2e/repository.spec.ts",
+      "title": "private repository access follows the active grant",
+      "digest": "6369dd92a7789186733955b8eb9119fce401feba0bbff2c666e5bbf7330a91a9",
+      "observations": {
+        "repository/access/manage-access/inspect-direct": "初始角色與版本",
+        "repository/access/manage-access/set-role": "設定、重試衝突及撤回",
+        "repository/issue.list": "授權後可讀議題",
+        "repository/issue/manage-issue/assign": "指派與舊版本拒絕",
+        "repository/issue/manage-issue/close": "狀態更新成功，待獨立重讀",
+        "repository/issue/manage-issue/create": "併發相同請求只產生同一 ID",
+        "repository/issue/manage-issue/reopen": "舊版拒絕及正確版本重開"
+      }
+    },
+    {
+      "file": "tests/properties/line-operations.test.ts",
+      "title": "participation lifecycle",
+      "digest": "94ad862dd806330c735c64229f2e928794e38c344f1ba9e06f1469504a488c2e",
+      "observations": {
+        "repository/activity/repository-activity/checkIn": "定位、重複參與、場次結束及本人查詢",
+        "repository/activity/repository-activity/checkOut": "定位、重複參與、場次結束及本人查詢",
+        "repository/activity/repository-activity/list": "定位、重複參與、場次結束及本人查詢",
+        "repository/activity/repository-activity/participation": "定位、重複參與、場次結束及本人查詢"
+      }
+    },
+    {
+      "file": "tests/e2e/business.spec.ts",
+      "title": "versioned content rejects stale writes and isolates private revisions",
+      "digest": "4fd22d474c899b83583de39bda1af2133a1393f4b1691c1943fd8c8d738a3120",
+      "observations": {
+        "repository/version-control/initialize": "初始化預設分支",
+        "repository/version-control/push": "提交重試與版本衝突",
+        "repository/version-control/read": "內容讀回與外部帳戶隔離",
+        "repository/version-control/list-branches": "預設分支清單"
+      }
+    },
+    {
+      "file": "tests/e2e/business.spec.ts",
+      "title": "personal projects and expenses are private and versioned",
+      "digest": "be755203d0340009d560256500eae5bb199d160c772f5c1eff9e22ba1c1e8ac7",
+      "observations": {
+        "project/create-project": "同 requestId 重送回傳相同結果",
+        "project/list-my-projects": "本人可讀，另一帳戶不可見",
+        "finance/expense-claim/personal": "草稿私有，核准後轉入紀錄",
+        "finance/expense-claim/createDraft": "建立草稿版本 1",
+        "finance/expense-claim/updateDraft": "舊版拒絕與跨帳戶隔離"
+      }
+    },
+    {
+      "file": "tests/properties/line-operations.test.ts",
+      "title": "digest lifecycle",
+      "digest": "5567a437b7740c743a09528ce02821c1f8f8ae54f95c5319b077ea337b543251",
+      "observations": {
+        "content/digest-subscription/read": "訂閱、版本衝突、取消及重讀",
+        "content/digest-subscription/subscribe": "訂閱、版本衝突、取消及重讀",
+        "content/digest-subscription/cancel": "訂閱、版本衝突、取消及重讀"
+      }
+    },
+    {
+      "file": "tests/e2e/business.spec.ts",
+      "title": "a member submits evidence and only an independent manager can approve",
+      "digest": "1d7e75b80eb00964b239328ef2c9d7474a01f5634cf7dea9b7faaeb8051f6418",
+      "observations": {
+        "finance/expense-claim/attachReceipt": "附證後版本更新",
+        "finance/expense-claim/submitPersonal": "缺證拒絕及重送相同結果",
+        "finance/expense-claim/approvePersonal": "本人拒絕，獨立經理核准",
+        "finance/expense-claim/rejectPersonal": "已核准後拒絕衝突，未證明合法駁回"
+      }
+    },
+    {
+      "file": "tests/properties/line-operations.test.ts",
+      "title": "compatibility",
+      "digest": "ed26504fc6893f246fa42d50b595e6785bad17842a3788946a2abec10a13a911",
+      "observations": {
+        "interaction/groupBinding/compatibility": "舊入口分流"
+      }
+    }
+  ]
+}
