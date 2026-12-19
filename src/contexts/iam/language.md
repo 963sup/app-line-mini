@@ -1,5 +1,7 @@
 # IAM 通用語言
 
+**Current · iam** — Qualify overloaded terms by the decision and its source before renaming symbols. [Target and transfer conditions](../responsibility-transfer.md) · [L2 review](../governance/AGENTS.md)
+
 ## 核心詞義與易混淆概念
 
 | 詞彙                | 適用語意                               |

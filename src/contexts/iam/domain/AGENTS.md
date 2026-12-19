@@ -38,3 +38,9 @@
 - **MUST** Use the [model](../model.md) to determine identity, roster membership, relationships, and action-specific eligibility separately. Change the scope or generation for the same Actor and verify that old evidence becomes invalid while independently valid authorization remains effective.
 - **MUST** Determine group presence evidence separately from resource operation eligibility. Verify that older or simultaneous presence events cannot overwrite existing evidence and that restored presence cannot restore revoked resource permissions.
 - **MUST** For Relationship changes, apply the matching [access](relationship/access/AGENTS.md), [invitation](relationship/invitation/AGENTS.md), [membership](relationship/membership/AGENTS.md) or [team](account/AGENTS.md) rules to the implementing policies.
+
+## L4 and L5 acceptance
+
+- **MUST** Name the model that rejects an invalid transition and the facts that must share its commit. Principal and grant decisions remain separate from roster and binding transitions.
+- **MUST NOT** Introduce a second decision in a mapper or read model.
+- **SHOULD** Compare owner generation, invitation acceptance and pairing revision independently.

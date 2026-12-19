@@ -207,3 +207,5 @@ See [model and acceptance cases](model.md#information-inventory-and-fixed-refere
 ### Financial Capacity and Transaction Evidence
 
 See [model and acceptance cases](model.md#financial-capacity-and-transaction-evidence).
+
+**Current · resource** — Use this charter for current behavior. Target membership does not activate a second writer. [Target and transfer conditions](../responsibility-transfer.md) · [L2 review](../operations/AGENTS.md)

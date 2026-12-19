@@ -1,5 +1,7 @@
 # Repository
 
+**Current · repository** — Current writer and rejection authority remain here until the named cutover. [Target and transfer conditions](../responsibility-transfer.md) · [L2 review](../collaboration/AGENTS.md)
+
 ## 使命與責任邊界
 
 讓作業發起人與協作者在有明確歸屬的容器內建立、關聯及追蹤工作。

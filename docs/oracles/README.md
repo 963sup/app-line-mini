@@ -1,5 +1,7 @@
 # Oracle Catalog
 
+[Operation evidence](../../docs/development/operations.md) · Run `pnpm check:strategy --list` for scoped laws and open obligations. A registered law alone never closes an operation.
+
 由測試檔頭生成。修改核准規則後執行 `pnpm docs:oracles`。
 
 ## iam
@@ -8,6 +10,7 @@
 - [directory-entry](iam/directory-entry.md) · [Oracle](../../tests/oracles/iam/directory-entry.oracle.test.ts) · IAM-DIR-01
 - [enterprise-membership](iam/enterprise-membership.md) · [Oracle](../../tests/oracles/iam/enterprise-membership.oracle.test.ts) · IAM-ENT-01
 - [governance-state](iam/governance-state.md) · [Oracle](../../tests/oracles/iam/governance-state.oracle.test.ts) · IAM-ROOT-01
+- [group-binding](iam/group-binding.md) · [Oracle](../../tests/oracles/iam/group-binding.oracle.test.ts) · BIND-01
 - [invitation-management](iam/invitation-management.md) · [Oracle](../../tests/oracles/iam/invitation-management.oracle.test.ts) · IAM-MGT-01
 - [invitation-redemption](iam/invitation-redemption.md) · [Oracle](../../tests/oracles/iam/invitation-redemption.oracle.test.ts) · IAM-RED-01, IAM-RED-02, IAM-RED-03, IAM-RED-04, IAM-RED-05, IAM-RED-06, IAM-RED-07
 - [invitation](iam/invitation.md) · [Oracle](../../tests/oracles/iam/invitation.oracle.test.ts) · IAM-INV-01, IAM-INV-02, IAM-INV-03

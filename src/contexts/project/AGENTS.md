@@ -16,3 +16,9 @@
 - **MUST NOT** Restrict Project containers by Repository ID or require navigation Links for inclusion.
 
 - **MUST** Apply [task handover](domain/task/AGENTS.md) and [draft promotion](domain/project-item/AGENTS.md) constraints to their source operations and consumers across paths.
+
+## L3 authority review
+
+- **MUST** Apply [Collaboration](../collaboration/AGENTS.md) alongside the current charter. Keep planning revision, task lifecycle and source reference distinct.
+- **MUST NOT** Make a saved view authoritative for progress or source eligibility.
+- **SHOULD** Recheck source visibility after transfer with unchanged project revision.

@@ -1,3 +1,4 @@
+import { resolveOwner } from './context-path.ts'
 import {
   closeSync,
   existsSync,
@@ -45,7 +46,7 @@ const name = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/
 if (positionals.length !== 2 || !name.test(context) || !name.test(operation))
   throw new Error('Specify a context and operation in kebab-case')
 const root = realpathSync('src')
-const contextDir = resolve(root, 'contexts', context)
+const contextDir = resolve(resolveOwner(context))
 if (realpathSync(contextDir) !== contextDir) throw new Error('Expected local context')
 const mode = values.transport
 if (!mode || !['rpc', 'http', 'both'].includes(mode)) throw new Error('Invalid transport')
@@ -123,7 +124,7 @@ const metadata = http
 files.set(
   contract,
   `import * as v from 'valibot'
-import type { OperationContract } from '../../../../../core/operation/contract.ts'
+import type { OperationContract } from '${importPath(contract, resolve(root, 'core/operation/contract.ts'))}'
 
 export const ${exportName} = {
   operationId: '${id}',

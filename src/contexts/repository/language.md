@@ -137,3 +137,5 @@ Action 是請求，Activity 是已接受並提交的事實。下表使用領域�
 ## Issue 指派與參與
 
 目前指派對象取自 assigneeId。參與者為建立者、目前指派對象及留言作者的非空識別碼聯集，去重後按識別碼排序。歷史指派事件的操作者另依事件記錄判定。兩者都不授予讀權。
+
+**Current · repository** — Qualify overloaded terms by the decision and its source before renaming symbols. [Target and transfer conditions](../responsibility-transfer.md) · [L2 review](../collaboration/AGENTS.md)

@@ -141,3 +141,7 @@ BigBallOfMud only records existing boundary risks. The domain row reiterates com
 The [compatibility checks](#搭配檢查) diagram shows the Schema's selection constraints. Both storage Adapters can coexist; select one at startup.
 
 Manually review Saga compensation and failure strategies, Projection reconstruction sources, Outbox atomicity, and Idempotency keys and retention periods. Domain experts must confirm business semantics.
+
+## Strategic decision
+
+The L2 partition has no runtime entry point. Only registered L3 roots expose contracts. [ADR-0003](adr/0003-strategic-boundaries.md) · [Current and target map](../../src/contexts/domain-map.md)

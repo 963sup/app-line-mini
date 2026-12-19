@@ -1,0 +1,7 @@
+{
+  "governance": {"iam":"established","organization":"established"},
+  "collaboration":{"repository":"established","project":"established","gist":"candidate"},
+  "operations":{"resource":"established","workforce":"established","payroll":"planned"},
+  "engagement":{"social":"candidate","recognition":"candidate","sponsorship":"candidate"},
+  "communication":{"channel":"established","notification":"established"}
+}

@@ -263,3 +263,5 @@ Relationship 判定治理關係與有效角色。它不擁有來源文件、資�
 - **MUST** Treat expired or mismatched invitation generations and attempts according to the invitation contract; source use cases retain atomic redemption and grant writes.
 - **MUST NOT** Introduce storage, duplicate source facts, generic relationship CRUD, new Operation IDs, or independent writes through pure models.
 - **MUST** Preserve existing source snapshots, transaction boundaries and public contracts. Verify affected callers, negative cases and replay through the owning source.
+
+**Current · iam** — Keep entity identity, value equality and aggregate versions intact during path changes. [Target and transfer conditions](../responsibility-transfer.md) · [L2 review](../governance/AGENTS.md)

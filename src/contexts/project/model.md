@@ -64,3 +64,5 @@ Field 與 Field Value 由 Project 所有，各自保留版次。新增欄位使�
 - 可用日期 （兩端有效且順序正確）→ 依起訖日排程。
 
 關係探索是單一專案收錄及其可讀來源的暫時投影。來源端點以 Issue ID 串接，地點以庫內標籤識別，欄位以模板位置識別。位置、里程碑和固定證據只作佐證。答案保留經過的工作，無獨立生命週期。
+
+**Current · project** — Keep entity identity, value equality and aggregate versions intact during path changes. [Target and transfer conditions](../responsibility-transfer.md) · [L2 review](../collaboration/AGENTS.md)

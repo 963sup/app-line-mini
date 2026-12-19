@@ -110,3 +110,5 @@ After removing inclusion, confirm the source Issue remains unchanged.
 ## Pending verification
 
 - [ ] After removing inclusion, confirm the source Issue remains unchanged, including operation and test paths.
+
+**Current · project** — Use this charter for current behavior. Target membership does not activate a second writer. [Target and transfer conditions](../responsibility-transfer.md) · [L2 review](../collaboration/AGENTS.md)

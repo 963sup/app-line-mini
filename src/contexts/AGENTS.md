@@ -1,5 +1,19 @@
 # contexts
 
+## L1–L5 decision procedure
+
+| Level | MUST identify | MUST NOT infer |
+| --- | --- | --- |
+| L1 Business Domain | Outcome for people coordinating work and resources | An application framework |
+| L2 Subdomain | Coherent business problem and vocabulary | A shared write authority |
+| L3 Bounded Context | Sole authority for each fact, rejection, lifecycle and published language | Ownership from storage or caller |
+| L4 Domain Module | Related decisions with a common reason to change | A module per entity or transport |
+| L5 Domain Model | Identity or value equality, valid transitions and invariant keeper | Aggregate status from a type or file |
+
+- **MUST** Use [strategy.json](strategy.json) for target membership. Apply the registered L2 charter even to a flat current root. Treat local rules as additions. Re-derive misclassified decisions from the business outcome, changing fact, counterexample and atomicity requirement. Repair the source and all consumers.
+- **MUST NOT** Share domain internals across contexts, including peers under one L2. Do not instantiate dormant contexts. Preserve one writer and validate revocation, replay, failure and recovery.
+- **SHOULD** Prefer a value or projection where independent identity is absent. Group entities only around an atomic invariant. Use a pure domain service only for a decision with no natural model owner. Keep orchestration in application use cases.
+
 ## Governance scope
 
 - **MUST** Apply the shared rules to every Context. Keep local instructions incremental and retain one authoritative definition per rule. **SHOULD** Promote a rule to the nearest common scope once it applies to every affected child.

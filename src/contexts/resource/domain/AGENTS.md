@@ -23,3 +23,9 @@
 
 - **MUST** Name the source fact, destination decision and commitment that survives a handover. Verify that an independent refusal of settlement preserves accepted usage. For a jointly required debit and credit, verify that a rejected credit leaves no debit. Test replay against the same identity, units and versions.
 - **MUST NOT** Infer compensation from a points suggestion, file disclosure from custody, or permission to adopt a group message from its collection.
+
+## L4 and L5 acceptance
+
+- **MUST** Name the model that rejects an invalid transition and the facts that must share its commit. Preserve Financial, Human, Information, Intangible and Physical. Separate capacity, consumption, fixed evidence and rights.
+- **MUST NOT** Introduce a second decision in a mapper or read model.
+- **SHOULD** Test competing reservations, revoked evidence and corrections separately.

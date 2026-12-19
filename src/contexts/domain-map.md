@@ -49,7 +49,7 @@
 
 ## Subdomain Mapping（子域分類與映射）
 
-下列為目前產品定位採用的戰略基準；分類可隨經驗證的產品價值與業務需求演進，不直接觸發程式搬移。
+下列為現況能力的價值分類，目標 L2 見本文末尾；分類可隨經驗證的產品價值與業務需求演進，不直接觸發程式搬移。
 
 | 子域               | 分類       | Context／實現邊界                                                | 分類理由                                                  |
 | ------------------ | ---------- | ---------------------------------------------------------------- | --------------------------------------------------------- |
@@ -458,3 +458,15 @@ Resource.Intangible 持有[群組每日推論預算](resource/domain/intangible/
 維護時核對 Context 清冊、來源章程、關係與現有實作證據；文件更新以範圍、連結及語意一致性驗收，程式或依賴變更另依適用命令驗收。架構背景見 [基礎模型指南](../../docs/development/foundations/foundational-models.md)。
 
 Project 提供專案身分與所有權，IAM 判定管理資格，Account 維護群組配對。 [群組綁定設計](../../docs/design/line/group/interaction.md)
+
+## Target partition under ADR-0003
+
+[Strategy register](strategy.json) defines L2 membership and design maturity. The existing subdomain table classifies current capabilities by business value. Core, Supporting and Generic are strategic roles independent of L2. See [proposals](responsibility-transfer.md) for the actual decisions, retained writers and acceptance tests.
+
+| L2 charter | L3 example | L4 decision family | L5 model and test |
+| --- | --- | --- | --- |
+| [Governance](governance/AGENTS.md) | Organization | Membership | Membership removal cannot restore an old owner assignment |
+| [Collaboration](collaboration/AGENTS.md) | Repository | Issue relationships | Dependency graph rejects a cycle |
+| [Operations](operations/AGENTS.md) | Workforce | Working time | An interval contributes at most once |
+| [Engagement](engagement/AGENTS.md) | Recognition | Achievement | One award per qualifying occurrence and rule scope |
+| [Communication](communication/AGENTS.md) | Channel | Group binding | Prior incarnation cannot authorize a recreated scope |

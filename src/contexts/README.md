@@ -326,3 +326,7 @@ Acceptance cases guide test design; actual delivery stage follows source charter
 ## Verification
 
 Find source charters and acceptance cases through the [Domain Documentation Reading Index](#領域文件閱讀索引). First verify affected rules, use cases, and public contracts. Verify transactions and cross-domain collaboration in an isolated emulator, covering revocation, contention, rollback, and retries.
+
+## Review order
+
+Read the [current facts](domain-map.md), [target membership](strategy.json), then [handover obligations](responsibility-transfer.md). A charter-only L2 directory supplies review rules. It cannot host an application service or grant access.

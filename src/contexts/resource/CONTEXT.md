@@ -1,5 +1,7 @@
 # Resource · 章程
 
+**Current · resource** — Current writer and rejection authority remain here until the named cutover. [Target and transfer conditions](../responsibility-transfer.md) · [L2 review](../operations/AGENTS.md)
+
 ## 使命與責任邊界
 
 讓需求提出者與資源管理者知道可投入什麼、已承諾什麼及實際發生什麼。

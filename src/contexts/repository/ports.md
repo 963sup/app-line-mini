@@ -180,3 +180,5 @@ Inbox、未讀篩選與 Dashboard 使用同一讀取操作。讀取、計數及�
 ## 來源權限與 Issue 參與契約
 
 [權限組合](contracts/repository-permission.ts)透過 IAM 公開契約取得角色與來源，將同一份庫快照交給來源政策。[持久化契約](contracts/persistence.ts)提供 effectiveRepositoryPermission、canReadRepository 和 listIssueParticipants。舊參數 directReaders 不影響完整讀權。[用戶端契約](contracts/client.ts)提供 isAssignedTo。交易內沿用原讀取快照，不增加獨立查詢或寫入。
+
+**Current · repository** — Keep published IDs stable. Translate external facts at the consuming port and retain transaction scope. [Target and transfer conditions](../responsibility-transfer.md) · [L2 review](../collaboration/AGENTS.md)

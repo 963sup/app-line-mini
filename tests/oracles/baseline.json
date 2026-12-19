@@ -1,5 +1,6 @@
 {
   "tests": {
+    "tests/oracles/iam/group-binding.oracle.test.ts": 17,
     "tests/oracles/iam/affiliation.oracle.test.ts": 10,
     "tests/oracles/iam/invitation-management.oracle.test.ts": 31,
     "tests/oracles/iam/invitation-redemption.oracle.test.ts": 261,
@@ -27,6 +28,11 @@
     "tests/oracles/iam/repository-permission.oracle.test.ts": 61
   },
   "sources": {
+    "src/contexts/iam/domain/group-binding/resource-group.ts": {
+      "minKilled": 26,
+      "maxGaps": 0,
+      "maxUnowned": 0
+    },
     "src/contexts/iam/domain/relationship/affiliation.ts": {
       "minKilled": 67,
       "maxGaps": 0,

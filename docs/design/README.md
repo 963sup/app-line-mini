@@ -69,3 +69,7 @@ Use the [diagram catalog](diagrams/catalog.md) to locate architecture and design
 - The [domain model](platform/domain-model.md) distinguishes current rules, GitHub references and candidate concepts. Check [domain modules](../development/architecture.md#領域模組) before adding responsibilities.
 - [Platform review](platform/review.md) retains workflows and policy options not yet enabled.
 - [Conversation capability adoption boundaries](line/conversation/architecture.md#能力採用邊界) records inactive capabilities, costs and acceptance conditions; collection scope remains governed by group message policy.
+
+## Design review across contexts
+
+For each visible action identify the actor, source operation, denial outcome and read model. Show membership, granted access, paired channels and subscriptions separately. Test the same screen after revocation and transfer. A disabled button cannot enforce authorization. Label future journeys with the [ADR state](../architecture/adr/0003-strategic-boundaries.md).

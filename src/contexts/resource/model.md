@@ -178,3 +178,5 @@ This section corresponds to [Human Operations](ports.md#人力操作). See [Curr
 - **MUST** have Points verify current eligibility, issuer, and holder within the original transaction, then check transaction ID, source organization, and financial intent. Named reconciliation receipts disclose only transaction identifiers, types, deltas, and original transaction references.
 - **MUST** check issuance identifiers, positive safe integer amounts, and direction. Reversal requires a different identifier, equal opposite delta, and correct original transaction reference. Unauthorized or absent receipts retain forbidden; contradictory evidence returns mismatch.
 - **MUST NOT** adjust budget and ledger write boundaries, authorization, retries, reversal restoration, or original-currency settlement policy. Financial does not introduce ledgers or cross-domain writes.
+
+**Current · resource** — Keep entity identity, value equality and aggregate versions intact during path changes. [Target and transfer conditions](../responsibility-transfer.md) · [L2 review](../operations/AGENTS.md)

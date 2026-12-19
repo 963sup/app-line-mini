@@ -1,3 +1,4 @@
+import { activeRoots, resolveOwner } from './scripts/operation/context-path.ts'
 import { existsSync, globSync } from 'node:fs'
 
 // Check unreferenced files too. The resolved dependency graph alone cannot reject an empty barrel.
@@ -52,6 +53,12 @@ const layouts = app + 'layouts/'
 const workflows = app + 'workflows/'
 const composition = app + '(?:widgets|workflows)/'
 const contexts = area('contexts')
+const owners = activeRoots().map((root) => root.slice('src/contexts/'.length))
+const ownerPattern = '(?:' + owners.join('|') + ')'
+for (const file of globSync('src/contexts/**/*.{ts,tsx,mts,cts}')) {
+  if (!owners.some((key) => file.startsWith('src/contexts/' + key + '/')))
+    throw new Error('Unregistered Context path ' + file)
+}
 const openai = area('infrastructure/integrations/openai')
 const infra = area('infrastructure')
 const providers = infra + 'integrations/'
@@ -72,12 +79,12 @@ const existingEdges = (name, from, target, entries) => [
     ),
   ),
 ]
-const iamEntry = 'src/contexts/iam/contracts/index.ts'
-const resourceEntry = 'src/contexts/resource/contracts/index.ts'
+const iamEntry = resolveOwner('iam') + '/contracts/index.ts'
+const resourceEntry = resolveOwner('resource') + '/contracts/index.ts'
 const lineMessages = 'src/infrastructure/integrations/line/messaging/'
 const storage = 'src/infrastructure/persistence/messaging/'
 const protocol = lineMessages + 'delivery/protocol.ts'
-const contracts = contexts + '[^/]+/contracts/'
+const contracts = contexts + ownerPattern + '/contracts/'
 const publicFeature = [features + '[^/]+/index\\.tsx?$', features + '[^/]+/[^/]+/index\\.ts$']
 const publicLayout = [
   layouts + '[a-z-]+/[a-z-]+-(?:layout|context|entry)\\.tsx?$',
@@ -87,7 +94,7 @@ const publicLayout = [
 const publicComposition = composition + '[a-z-]+/index\\.ts$'
 const publicContext = contracts + '(?:index|client|application|persistence)\\.ts$'
 // A Port or data contract must not expose the use case that consumes it.
-const useCases = contexts + '[^/]+/(?:application/(?!ports/)|contracts/application\\.ts$)'
+const useCases = contexts + ownerPattern + '/(?:application/(?!ports/)|contracts/application\\.ts$)'
 const operation = contracts + 'operations/[\\w./-]+\\.ts$'
 const rpc = '^src/routes/functions/.+\\.functions\\.ts$'
 const tree = '^src/routeTree\\.gen\\.ts$'
@@ -310,7 +317,7 @@ export default {
       { pathNot: [contexts, transport, browser, area('bootstrap'), area('adapters/in')] },
       operation,
     ),
-    restrict('context-cross-owner-public-entry', contexts + '([^/]+)/', contexts, [
+    restrict('context-cross-owner-public-entry', contexts + '(' + ownerPattern + ')/', contexts, [
       contexts + '$1/',
       contracts + 'index\\.ts$',
     ]),
@@ -330,17 +337,17 @@ export default {
       },
       useCases,
     ),
-    deny('context-port-no-use-case', contexts + '[^/]+/application/ports/', useCases),
+    deny('context-port-no-use-case', contexts + ownerPattern + '/application/ports/', useCases),
     deny('adapter-no-application-entry', area('infrastructure'), contracts + 'application\\.ts$'),
     restrict(
       'context-domain-inner-only',
-      contexts + '([^/]+)/domain/',
+      contexts + '(' + ownerPattern + ')/domain/',
       contexts,
       contexts + '$1/domain/',
     ),
     restrict(
       'context-application-inner-only',
-      contexts + '([^/]+)/application/',
+      contexts + '(' + ownerPattern + ')/application/',
       contexts + '$1/',
       [contexts + '$1/(application|domain)/', contexts + '$1/contracts/index\\.ts$'],
     ),

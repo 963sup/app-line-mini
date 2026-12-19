@@ -15,6 +15,12 @@ Before editing files for a substantial task:
 
 # LINE MINI App Collaboration Platform
 
+## Business decision boundaries
+
+- **MUST** Start at the L1 business outcome and follow the [five semantic levels](src/contexts/AGENTS.md) and [ADR-0003](docs/architecture/adr/0003-strategic-boundaries.md). State the current deciding source, consuming port and commit participants before editing a rule.
+- **MUST NOT** Transfer authority through an import, directory, projection, route, collection rename or strategy label. Preserve RG-01–08 and existing ADR obligations.
+- **SHOULD** Compare the smallest counterexample that distinguishes the proposed owners. Reconsider the boundary from first principles when their decisions overlap.
+
 GitHub supplies the collaboration semantics for enterprise governance, ERP, knowledge management and document versioning. Preserve applicable concepts, resource relationships, behavior, lifecycles and governance guarantees. Exclude only software-development-specific uses. Adapt only as business needs require and keep governance independent of implementation. The platform uses TanStack Start and Firebase. Verify LINE and Telegram delivery separately.
 
 ## Product and architecture

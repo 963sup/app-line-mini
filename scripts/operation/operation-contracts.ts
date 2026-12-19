@@ -1,3 +1,4 @@
+import { contractKey } from './context-path.ts'
 import assert from 'node:assert/strict'
 import { existsSync, globSync, readFileSync, realpathSync, statSync } from 'node:fs'
 import { basename, dirname, relative, resolve } from 'node:path'
@@ -337,7 +338,7 @@ retainContracts('repository', 'content', {
 
 /** Resolve the retained bootstrap composition namespace for a source-relative contract path. */
 export function operationTransport(file: string): string {
-  return retainedTransport.get(file) ?? file.split('/')[2]
+  return retainedTransport.get(contractKey(file)) ?? contractKey(file).split('/')[2]
 }
 
 export function contractExportName(operation: string) {
@@ -374,7 +375,7 @@ function checkContractImports(operations: Array<ContractMetadata>) {
         assert.notEqual(name, 'contract', file + ' must import ' + op.exportName)
         if (name !== op.exportName) continue
         const owners = imports.get(name) ?? new Set<string>()
-        const owner = op.file.split('/')[2]
+        const owner = contractKey(op.file).split('/')[2]
         owners.add(owner)
         imports.set(name, owners)
         if (spec.local.name !== name) aliases.push({ name, owner, local: spec.local.name })
@@ -396,7 +397,7 @@ export function readOperationContracts(): Array<ContractMetadata> {
   const operations = []
   for (const file of globSync('src/**/*.contract.ts').sort()) {
     assert.match(
-      file,
+      contractKey(file),
       /^src\/contexts\/[^/]+\/contracts\/operations\/.+\.contract\.ts$/,
       'Operation Contract must belong to its context contracts',
     )
@@ -477,7 +478,8 @@ export function readOperationContracts(): Array<ContractMetadata> {
     }
     // The published follow-up endpoint and IDs survive the transfer to Repository.Issue.
     const followUp =
-      file === 'src/contexts/repository/contracts/operations/issue/follow-up.contract.ts'
+      contractKey(file) ===
+      'src/contexts/repository/contracts/operations/issue/follow-up.contract.ts'
     if (followUp) {
       assert.equal(endpoint, 'POST /api/automation/follow-ups')
       assert.equal(status, 200)
@@ -491,11 +493,13 @@ export function readOperationContracts(): Array<ContractMetadata> {
         ['read', 'run'],
       )
     }
-    const published = publishedIds.get(file)
+    const published = publishedIds.get(contractKey(file))
     if (published) {
       assert.equal(
         authentication,
-        file === publicSummary || file === accountSummary ? 'anonymous-allowed' : 'required',
+        contractKey(file) === publicSummary || contractKey(file) === accountSummary
+          ? 'anonymous-allowed'
+          : 'required',
       )
       for (const action of published.keys())
         assert.ok(
@@ -508,7 +512,7 @@ export function readOperationContracts(): Array<ContractMetadata> {
       const id = property(variant, 'operationId')?.value
       assert.ok(
         typeof id === 'string' &&
-          (requiredId ? id === requiredId : isNewOperationId(file.split('/')[2], id)),
+          (requiredId ? id === requiredId : isNewOperationId(contractKey(file).split('/')[2], id)),
         file + ' invalid operationId',
       )
       assert.ok(!ids.has(id), 'Duplicate operationId ' + id + ': ' + ids.get(id) + ', ' + file)
@@ -547,8 +551,8 @@ export function adapterDirectory(context: string, capability: string) {
 }
 
 function operationRpc(contract: string) {
-  const [, , context, , , capability] = contract.split('/')
-  return contract
+  const [, , context, , , capability] = contractKey(contract).split('/')
+  return contractKey(contract)
     .replace(
       'src/contexts/' + context + '/contracts/operations/',
       'src/routes/functions/' + adapterDirectory(context, capability) + '/',
@@ -922,21 +926,10 @@ function checkInventory(
       record(module, symbol, method ? String(method.value) : 'GET')
     }
   }
-  const source = readFileSync(file, 'utf8')
-  const inventory =
-    /<!-- operation-inventory -->\s*([\s\S]*?)\s*<!-- \/operation-inventory -->/.exec(source)
-  assert.ok(inventory, file + ' missing operation inventory')
   const documented = new Set()
   const known = new Map(operations.map((op) => [op.id, op]))
   const boundIds = new Set()
-  for (const row of inventory[1].split('\n')) {
-    if (!row.startsWith('|')) continue
-    const cells = row.split('|').map((cell) => cell.trim())
-    const [, intent, kind, transport, disposition, , evidence] = cells
-    if (!['Query', 'Command', 'Protocol'].includes(kind)) continue
-    assert.equal(cells.length, 8, intent + ' requires six inventory columns')
-    checkVerification(file, intent, evidence)
-    const id = disposition.match(/`([^`]+)`/)?.[1]
+  for (const { intent, kind, transport, disposition, id } of operationRows(file)) {
     const contract = id ? known.get(id) : undefined
     if (id) assert.ok(contract, intent + ' missing registered operation ' + id)
     else
@@ -998,4 +991,21 @@ if (import.meta.main && process.argv[2] === '--available') {
   }
   for (const operation of operations) inspectOperationWiring(operation, false, routesByPath)
   if (inventory) checkInventory(process.argv[3], operations, routes)
+}
+
+export function* operationRows(file: string) {
+  const source = readFileSync(file, 'utf8')
+  const inventory =
+    /<!-- operation-inventory -->\s*([\s\S]*?)\s*<!-- \/operation-inventory -->/.exec(source)
+  assert.ok(inventory, file + ' missing operation inventory')
+  for (const row of inventory[1].split('\n')) {
+    if (!row.startsWith('|')) continue
+    const cells = row.split('|').map((cell) => cell.trim())
+    const [, intent, kind, transport, disposition, , evidence] = cells
+    if (!['Query', 'Command', 'Protocol'].includes(kind)) continue
+    assert.equal(cells.length, 8, intent + ' requires six inventory columns')
+    checkVerification(file, intent, evidence)
+    const id = disposition.match(/`([^`]+)`/)?.[1]
+    yield { intent, kind, transport, disposition, id, evidence }
+  }
 }

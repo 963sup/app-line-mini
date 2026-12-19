@@ -297,3 +297,5 @@ The following is a candidate plan. Module separation in phases 2 and 3 requires 
 - [ ] Verify cross-repository contention, transfers, revocation, delayed commands, and event deduplication.
 - [ ] Decide whether movement and rest require valid check-in, whether overlap is allowed, and how unfinished intervals are handled on check-out.
 - [ ] Decide authorization, location requirements, time sources, offline retries, data retention, and event visibility for each of the four new intents. Do not create production routes or backfill history before approval.
+
+**Current · repository** — Use this charter for current behavior. Target membership does not activate a second writer. [Target and transfer conditions](../responsibility-transfer.md) · [L2 review](../collaboration/AGENTS.md)

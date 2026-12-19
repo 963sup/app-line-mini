@@ -64,3 +64,5 @@
 | [來源投影](../../infrastructure/persistence/repository/firestore/issue.server.ts) | 600 個節點、1,200 筆來源關係、120 筆證據。                                                  |
 | [路徑查詢](../../app/features/project/views/trace-work.ts)                        | 每個起點對各終點保留一條最短路徑，最多四層、總共 128 條。只有漏掉尚未到達的終點才標記截斷。 |
 | [畫面分頁](../../app/features/project/views/work-explorer.tsx)                    | 每頁八條。                                                                                  |
+
+**Current · project** — Keep published IDs stable. Translate external facts at the consuming port and retain transaction scope. [Target and transfer conditions](../responsibility-transfer.md) · [L2 review](../collaboration/AGENTS.md)

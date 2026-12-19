@@ -116,3 +116,5 @@ Board 與 Table 共用已授權 Item 及欄位值；Board 設定引用同一 Pro
 - **MUST** 問句有歧義時列出可選目標，搜尋受限時明示截斷。查詢失敗及權限撤回後不得沿用前一份答案。
 
 - **MUST** 從證據反查議題時依來源庫與固定版次、文件提交位置或里程碑識別對齊，只列當前可見收錄，不以顯示文字推斷連結。
+
+**Current · project** — Current writer and rejection authority remain here until the named cutover. [Target and transfer conditions](../responsibility-transfer.md) · [L2 review](../collaboration/AGENTS.md)

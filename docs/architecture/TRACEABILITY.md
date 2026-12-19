@@ -84,3 +84,7 @@ mindmap
 | D-50 | VI · 50        | Responsibility Layers             | Who owns business decisions at different levels?                                   |
 | D-51 | VI · 51        | Knowledge Level                   | Which frequently changing rules require independent configuration models?          |
 | D-52 | VI · 52        | Pluggable Component Framework     | What are the stable protocols and governance costs of replacing components?        |
+
+## Strategic decision
+
+Use the strategy snapshot to join an intent to scoped Laws, invariant text, calibration declarations and mutation identifiers. Record the commit and seed alongside the report. [ADR-0003](adr/0003-strategic-boundaries.md) · [Current and target map](../../src/contexts/domain-map.md)

@@ -330,3 +330,5 @@ Announcement 聚合根，以 Owner、Repository 與 ID 定位 → 操作；操�
 [庫操作](domain/repository/access.ts)以同一快照的 IAM 有效角色與來源狀態判定。公開或具名摘要不授予完整讀權。封存保留角色與管理員的存取管理資格，停止分類、寫入與維護。個別命令仍須檢查來源限制。
 
 [Issue 參與](domain/issue/participants.ts)只從工作及留言事實推導。指派篩選只能縮小可讀集合。通知候選人須再檢查當前讀權。
+
+**Current · repository** — Keep entity identity, value equality and aggregate versions intact during path changes. [Target and transfer conditions](../responsibility-transfer.md) · [L2 review](../collaboration/AGENTS.md)

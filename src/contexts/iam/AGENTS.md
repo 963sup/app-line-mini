@@ -24,3 +24,9 @@
 - **MUST** Apply [Account changes constraints](model.md#agent-constraints-account-changes) to relevant source decisions and consumers regardless of edit location.
 - **MUST** Apply [Personal reminders and announcement read receipts constraints](model.md#agent-constraints-personal-reminders-and-announcement-read-receipts) to relevant source decisions and consumers regardless of edit location.
 - **MUST** Apply [Relationship constraints](model.md#agent-constraints-relationship) to relevant source decisions and consumers regardless of edit location.
+
+## L3 authority review
+
+- **MUST** Apply [Governance](../governance/AGENTS.md) alongside the current charter. Principal and grant decisions remain separate from roster and binding transitions.
+- **MUST NOT** Treat a valid login as permission to mutate a resource.
+- **SHOULD** Compare owner generation, invitation acceptance and pairing revision independently.

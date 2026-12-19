@@ -93,3 +93,11 @@ The previous test inventory and Node selector were retired. Check the current pa
 - Local and CI use the same named commands and do not rerun already-covered checks.
 - Do not weaken isolated environments, production resource safeguards, existing assertions, or acceptance coverage.
 - Record actual commands, file selection, case counts, duration, exit codes, and unfinished work. Do not claim full acceptance passed if it was not run.
+
+## Strategy inventory
+
+From the repository root run `pnpm check:strategy` after dependency preparation. This read-only check resolves active roots, validates cross-owner graph entries, checks duplicate collection claims and joins operation evidence. It fails on mismatches. Use `pnpm check:contracts` for transport and public ID validation. Static declarations do not prove runtime writes.
+
+Capture `node scripts/verify/strategy.ts --list > /tmp/before.json` before a move. After the move run `node scripts/verify/strategy.ts --compare=/tmp/before.json --list > /tmp/after.json`. Compare mapping, modules and collection paths separately with jq and diff. Contract metadata, operation identities, prior invariant text and enumerated calibration floors are checked automatically. Review intentional differences before rebasing.
+
+Supply `--report=<path-to-results.json>` from the same revision and seed to attach killed mutant IDs by Law. Keep the original run and revision with each snapshot. Null means no direct count or observed kill supplied. It never proves zero gaps. The Oracle runner enforces mutation floors and complete baseline coverage independently.

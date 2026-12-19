@@ -258,3 +258,7 @@ Self-loops indicate that rejection leaves the state unchanged. Duplicate submiss
 | Domain                   | Validate status and quantity | Confirm actual rules with domain experts                          |
 | External implementation  | Memory and SQLite            | Contract, concurrency, failure, recovery and data migration tests |
 | Bootstrap and operations | Inject storage instance      | Secret management, log redaction, metrics, tracing and alerts     |
+
+## Strategic decision
+
+Keep modular-monolith transaction scope independent of path depth. Consumer ports name upstream facts. No sibling domain imports. [ADR-0003](adr/0003-strategic-boundaries.md) · [Current and target map](../../src/contexts/domain-map.md)

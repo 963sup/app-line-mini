@@ -20,3 +20,9 @@
 
 - **MUST** Distinguish operation intent, execution records, accepted observations, and resource use. Use a successful Run with a rejected or unknown source outcome as a counterexample; verify that it cannot establish resource use, financial approval, or Issue completion.
 - **MUST** For location and participation observations, check the active [Activity](activity/AGENTS.md) rules and the activation limits for [Action](action/AGENTS.md) and [Geofence](geofence/AGENTS.md).
+
+## L4 and L5 acceptance
+
+- **MUST** Name the model that rejects an invalid transition and the facts that must share its commit. Retain repository visibility, issue graph integrity and immutable source occurrences.
+- **MUST NOT** Introduce a second decision in a mapper or read model.
+- **SHOULD** Replay a closed issue after the observer loses access.

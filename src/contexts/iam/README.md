@@ -177,3 +177,5 @@ Reevaluate effective roles after roster changes.
 ## Pending verification
 
 - [ ] Reevaluate effective roles after roster changes, including operation and test paths.
+
+**Current · iam** — Use this charter for current behavior. Target membership does not activate a second writer. [Target and transfer conditions](../responsibility-transfer.md) · [L2 review](../governance/AGENTS.md)

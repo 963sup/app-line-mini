@@ -64,3 +64,9 @@
 
 <a id="cross-repository-issue-follow-up"></a>
 <a id="activity"></a>
+
+## L3 authority review
+
+- **MUST** Apply [Collaboration](../collaboration/AGENTS.md) alongside the current charter. Retain repository visibility, issue graph integrity and immutable source occurrences.
+- **MUST NOT** Derive recipient preferences from publication or move pending source deliveries independently.
+- **SHOULD** Replay a closed issue after the observer loses access.

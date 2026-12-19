@@ -34,3 +34,5 @@
 - Table、Board、Roadmap 與 Matrix 是 Project View 的版型，共用 Project Item。Date Field 是項目的規劃日期；Iteration 是規劃週期，不會觸發執行。Status 使用 Project 自有的單選選項，不推定 Issue 結案。獨立 ProjectTask 在等價草稿生命週期與遷移驗收前保持原責任。
 
 Status 是具有 `status` 角色的 Project 單選欄位，描述 Item 在該專案的規劃狀態。來源 Issue 的開關狀態及結案原因由 Repository 維護。
+
+**Current · project** — Qualify overloaded terms by the decision and its source before renaming symbols. [Target and transfer conditions](../responsibility-transfer.md) · [L2 review](../collaboration/AGENTS.md)

@@ -7,3 +7,9 @@
 群組權責變更的驗收依據見 [REG-01](responsibility-transfer.md)、[集合對照](../../docs/design/line/group/boundaries.md#root-collections-and-handover-conditions) 與[互動結果](../../docs/design/line/group/interaction.md#interaction-outcomes)。
 
 多地點及組織地圖的驗收證據見 [SITE-FENCE-01](../../docs/oracles/resource/geofence.md) 與 [ORG-MAP-01](../../docs/oracles/repository/organization-map.md)。
+
+## Open migration gates
+
+- Reconcile the retained protocol aliases and incomplete Operation evidence before moving writers.
+- Rehearse roster and grant changes under simultaneous revocation. Record receipt scope and rollback checkpoint.
+- Check the seven persistence mismatches and archived contract history in [transfer proposals](responsibility-transfer.md).

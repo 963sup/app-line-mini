@@ -1,3 +1,4 @@
+import { activeRoots } from '../operation/context-path.ts'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
@@ -25,10 +26,7 @@ export const overviewDirectories = [
   'src/bootstrap/events',
   'src/bootstrap/operations',
   'src/contexts',
-  'src/contexts/iam',
-  'src/contexts/project',
-  'src/contexts/repository',
-  'src/contexts/resource',
+  ...activeRoots(),
   'src/core',
   'src/core/authorization',
   'src/core/event',

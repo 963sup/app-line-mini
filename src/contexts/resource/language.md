@@ -23,3 +23,5 @@
 | Action 操作         | 具名的業務意圖，例如預約設備、領用設備、對當次作業簽到。                             |
 | Allocation 資源分配 | 將資源指向指定用途的安排，依來源核定條件判斷是否形成承諾。設備預約是候選例子。       |
 | Activity 活動紀錄   | 作業中已發生的事實，例如成功簽到或簽退。後續審核可引用為證據，原始事實仍由來源持有。 |
+
+**Current · resource** — Qualify overloaded terms by the decision and its source before renaming symbols. [Target and transfer conditions](../responsibility-transfer.md) · [L2 review](../operations/AGENTS.md)

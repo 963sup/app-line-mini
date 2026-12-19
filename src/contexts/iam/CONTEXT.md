@@ -1,5 +1,7 @@
 # IAM
 
+**Current · iam** — Current writer and rejection authority remain here until the named cutover. [Target and transfer conditions](../responsibility-transfer.md) · [L2 review](../governance/AGENTS.md)
+
 ## 使命與責任邊界
 
 讓來源操作能辨認可信主體及當前資格。帳戶管理者維護名冊，受邀者決定是否接受。

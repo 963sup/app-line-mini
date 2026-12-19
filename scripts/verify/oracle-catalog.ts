@@ -1,3 +1,4 @@
+import { resolveOwner } from '../operation/context-path.ts'
 import assert from 'node:assert/strict'
 import { globSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
@@ -47,7 +48,7 @@ function documented(file: string, markdown: string) {
   return ids
 }
 
-function registered(file: string, sources: Set<string>) {
+function registered(file: string, sources: Set<string>, evidence: Map<string, LawEvidence>) {
   const nodes = syntax(file)
   const body = nodes[0].body
   const constants = new Map<string, string>()
@@ -110,17 +111,33 @@ function registered(file: string, sources: Set<string>) {
           : undefined
     assert(typeof id === 'string', file + ' unresolved Law ID')
     assert(!ids.has(id), file + ' duplicate registration ' + id)
+    const calibration = property(options, 'calibrations')
+    evidence.set(id, {
+      file,
+      owns: owns.elements.map((item) => String(item.value)),
+      calibrations: calibration?.elements?.length ?? null,
+      calibrationFactory: calibration?.callee?.name ?? null,
+    })
     ids.add(id)
   }
   return ids
 }
 
+interface LawEvidence {
+  file: string
+  owns: Array<string>
+  calibrations: number | null
+  calibrationFactory: string | null
+}
 export function inventory() {
+  const evidence = new Map<string, LawEvidence>()
   const registry = new Map<string, string>()
   const sources = new Set<string>()
   const output = new Map<string, string>()
   const catalog = [
     '# Oracle Catalog',
+    '',
+    '[Operation evidence](../../docs/development/operations.md) · Run `pnpm check:strategy --list` for scoped laws and open obligations. A registered law alone never closes an operation.',
     '',
     '由測試檔頭生成。修改核准規則後執行 `pnpm docs:oracles`。',
   ]
@@ -131,12 +148,12 @@ export function inventory() {
     const key = file.slice('tests/oracles/'.length, -'.oracle.test.ts'.length)
     assert.match(key, /^[a-z][a-z0-9-]*\/[a-z][a-z0-9-]*$/)
     const [context, name] = key.split('/')
-    assert(context === 'integration' || statSync('src/contexts/' + context).isDirectory(), context)
+    assert(context === 'integration' || statSync(resolveOwner(context)).isDirectory(), context)
     const header = /^\/\*\n([\s\S]*?\n)\*\/\n/.exec(readFileSync(file, 'utf8'))
     assert(header, file + ' missing opening specification')
     const ids = documented(file, header[1])
     assert.deepEqual(
-      registered(file, sources),
+      registered(file, sources, evidence),
       ids,
       file + ' registered and documented Law IDs differ',
     )
@@ -154,7 +171,7 @@ export function inventory() {
     )
   }
   output.set('docs/oracles/README.md', catalog.join('\n') + '\n')
-  return { files, sources, output, registry }
+  return { files, sources, output, registry, evidence }
 }
 
 export function references(write = false) {

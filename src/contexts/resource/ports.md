@@ -201,3 +201,5 @@ conversation-query 的 history 可帶 query 搜尋，不與 before 併用。先�
 ### 群聊摘要
 
 [分批入列](application/commands/intangible/conversation/enqueue-due-digests.ts)限制每次掃描量。[未結事項](domain/intangible/daily-digest/digest-items.ts)只依提交時已授權的項目、時段及政策時區篩選。Content 保管原文、訂閱及游標，Bootstrap 在同一交易建立派送工作並推進游標。[時區驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/repository/tests/domain/daily-digest/digest-items.test.ts)
+
+**Current · resource** — Keep published IDs stable. Translate external facts at the consuming port and retain transaction scope. [Target and transfer conditions](../responsibility-transfer.md) · [L2 review](../operations/AGENTS.md)

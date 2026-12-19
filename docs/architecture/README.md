@@ -22,3 +22,7 @@ python verify.py
 ```
 
 Each run uses a new draft and temporary data. See VERIFICATION.txt for the record. YAML neither generates code nor switches Adapters. Verification covers only the configuration and example; new projects need their own tests.
+
+## Strategic decision
+
+Start with the product outcome. Trace rejection authority before selecting an integration pattern. [ADR-0003](adr/0003-strategic-boundaries.md) · [Current and target map](../../src/contexts/domain-map.md)

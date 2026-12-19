@@ -115,3 +115,26 @@ IAM 接管原 Account 與 Relationship 的公開契約。Repository 接管原 Co
 [Repository](repository/CONTEXT.md#協作收件匣與關注) · [Account](iam/CONTEXT.md#個人提醒與公告已讀) · [Resource.Intangible](resource/ports.md)
 
 沿用既有 Operation ID、事件消費者名稱、集合與文件鍵。帳戶及儲存庫清理先在同一交易讀完各自的資料，再一起提交或回滾。[交易驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/resource-lifecycle.test.ts)
+
+## ADR-0003 · Target proposals
+
+All rows are target only. No writer, schema or route changes here. Current names on the left cover the 39 source modules containing TypeScript. Validate retained facts as well as moves.
+
+| Current owner and modules | Target decision | Blocking evidence before cutover |
+| --- | --- | --- |
+| IAM · identity | IAM identity | Session expiry, binding conflict |
+| IAM · account, username, relationship | Organization roster, namespace, owner and affiliation. IAM grants. Repository resource policy | Accept invitation and intended effect atomically. Reject stale grants and last-owner races |
+| IAM · group-binding | Channel pairing | Generation, departure, capability replay, continued activity authorization |
+| IAM · profile, follow | Social public presentation and follow | Separate privacy and authentication settings |
+| IAM · achievement, sponsors, gist | Recognition award, Sponsorship commitment, Gist publication | Prove replay-safe award, real benefit obligation or independent revision respectively |
+| IAM · reminder | Notification schedule | Cancel queued reminder and revalidate access |
+| Repository · repository, announcement, discussion, issue, issue-relation-graph, label, milestone, version-control, wiki | Repository source content and review. Evaluate personal stars for Social | Visibility after transfer, cycle rejection and fixed history |
+| Repository · actions, location | Repository activity and site. Workforce attendance adjudication | Competing location and access changes in one attempt |
+| Repository · contribution, pulse, traffic | Source-filtered projections | Revoked reader cannot infer hidden counts |
+| Repository · delivery, inbox, subscription | Keep source outbox. Notification preferences and inbox. Channel transmission | Commit source event plus pending deliveries. Acknowledge effects atomically |
+| Project · project, project-field, project-item, project-view, repository-link, task | Project planning and tracking | Replay version conflicts and stale links. Views cannot grant access |
+| Resource · financial, information, physical | Resource balances, fixed evidence, inventory | Reconcile reversal, revision and reservation |
+| Resource · human | Resource capacity. Workforce attendance, leave and intervals. Payroll only after approved terms | Preserve qualification and attendance transaction. No automatic wage inference |
+| Resource · intangible | Resource rights and information. Channel conversation, Notification digest, infrastructure index | Verify evidence withdrawal and distinguish spend, consent and endpoint generation |
+
+**Storage review.** Compare the four business manifests and messaging separately. The six lineConversationEvidence, lineConversationRevocations, lineConversationSpend, lineConversations, lineGroupInteractions and linePersonalSessions roots and scheduleCalendarEntries require review across Resource and repository persistence. Resolve contracts and contractRevisions retention before any deletion. Record concrete readers, writers, transaction participants, receipt identity and replay scope before changing a manifest. No migration is approved by a string match.

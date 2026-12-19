@@ -562,3 +562,7 @@ The existing manage-access operation handles inspect-direct, inspect-people, set
 Organization access settings use inspect without repositoryId and require an eligible organization Owner. Team settings within a Repository include repositoryId. The Repository Admin receives a single-Repository projection and version from the same operation. The transaction that changes a team’s role rechecks effective permissions on that Repository. Account-level operations control base organization permissions.
 
 On `/api/iam/change-owner-eligibility`, keep `revoke-owner` as a compatibility protocol. It shares the direct Owner use case and transaction with the source IAM operation `account.owner.remove`. Do not create a duplicate Operation ID. IAM member addition and removal each have a named contract.
+
+## Evidence during migration
+
+Use the [strategy check](../../scripts/README.md) alongside the [Oracle catalog](../oracles/README.md). Current and Pending describe the inventory reference. Partial means a scoped law applies. Unmapped means the review has not linked a law. Neither status establishes complete coverage. Keep protocol-only rows and shared contracts distinct. Require specific proof of actor, scope, transition, rejection, replay and commit obligations where applicable.

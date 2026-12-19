@@ -26,3 +26,9 @@
   <a id="knowledge-entries"></a>
 
 - **MUST** Read and apply [knowledge constraints](domain/information/model.md#applicable-agent-constraints) for knowledge publication, eligibility and disclosure regardless of edit location.
+
+## L3 authority review
+
+- **MUST** Apply [Operations](../operations/AGENTS.md) alongside the current charter. Preserve Financial, Human, Information, Intangible and Physical. Separate capacity, consumption, fixed evidence and rights.
+- **MUST NOT** Infer pay from attendance or treat embeddings as a business entitlement.
+- **SHOULD** Test competing reservations, revoked evidence and corrections separately.

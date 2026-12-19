@@ -13,6 +13,7 @@
     "docs:api": "node scripts/operation/operation-api-route-table.ts",
     "check:api-docs": "node scripts/operation/operation-api-route-table.ts --check",
     "scaffold:operation": "node scripts/operation/operation-scaffold.ts",
+    "check:strategy": "node scripts/verify/strategy.ts",
     "check:contracts": "node scripts/operation/operation-contracts.ts --inventory docs/development/operations.md",
     "check:announcement-publication": "node scripts/check/announcement-publication.ts",
     "check:env:firebase": "pnpm firebase:exec \"node scripts/check/firebase.ts\"",

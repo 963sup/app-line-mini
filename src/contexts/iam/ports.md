@@ -158,3 +158,5 @@ The private check-in preference stores the selected link generation. Rebinding d
 `account.directory.read` 經[本人查詢](application/queries/directory/read-account.ts)先核對本人，再核對回傳 ID。拒絕時不揭露帳戶資料，查無本人沿用 `unauthenticated`。此操作與 `account.directory.listMine` 共用 [IAM-DIR-01](../../../docs/oracles/iam/directory-entry.md)。
 
 [AccountDirectory](application/ports/out/directory/list-my-accounts.ts) 提供本人資料、成員證據與團隊查詢。[帳戶目錄](application/queries/directory/list-my-accounts.ts)先核對 memberId，拒絕不在本人清單內的選取，不讀取其團隊。[團隊目錄](application/queries/team/visible-teams.ts)在同一讀取範圍核對團隊歸屬、企業連結與三份名冊。額外回呼可拒絕符合資格的結果，省略時仍執行 IAM 判定。公開列名沿用原規則，不取得團隊入口。
+
+**Current · iam** — Keep published IDs stable. Translate external facts at the consuming port and retain transaction scope. [Target and transfer conditions](../responsibility-transfer.md) · [L2 review](../governance/AGENTS.md)

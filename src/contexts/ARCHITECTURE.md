@@ -129,3 +129,7 @@ Domain 只引用本域 Domain 與獲准的 Core 協定。Application 在執行�
 - **MAY** select subdirectories in the diagram as needed for protocol and implementation. Create directories when adding the first implementation.
 
 Do not divide Aggregates by database table or technical SDK, or create empty directories, generic Aggregate Base Classes, or global Buses for formal completeness.
+
+## Physical transition
+
+[ADR-0003](../../docs/architecture/adr/0003-strategic-boundaries.md) governs the target partition. Current code uses `src/contexts/<owner>`. A migrated root uses `src/contexts/<subdomain>/<owner>`. L1 is product scope. L4 groups cohesive rules below domain. L5 is a semantic model and need not occupy a directory. Keep graph keys relative to contexts and values as stable owner names.
