@@ -80,6 +80,10 @@ For local development, verify setting names against `.env.example`. [line.ts](..
 
 ### Verification gaps
 
+For [group interaction](../../../design/line/group/interaction.md), deduplicate the verified text event by destination and webhook event ID. Commit the interaction receipt and pending reply together. With one eligible target the reply opens the MINI App. Only a separate location confirmation can request an Activity transition. A break command has its own source decision and never implies a check-out.
+
+The [handler cases](../../../oracles/integration/line-operations.md#invariants) start with a supplied principal. Verify Webhook delivery, opening the app and location capture separately.
+
 - Group check-in via Postback is still pending. The released entry point uses a text message that mentions the bot.
 - Local tests for 1:1 confirmations, Flex messages, and Rich Menus cover content, wiring, or rendering. Taps on production devices, real group notifications, LIFF deep links, and deployed Channel wiring still require external verification.
 - Google Maps location selection requires a browser test key and is verified separately from the LINE platform.
@@ -187,7 +191,7 @@ Number each page’s cells 1–6 from left to right, top row first, excluding th
 | Services 3 — Approvals             | `/quick/participation?action=review`     | Approve or reject staffing requests, with a separate link to `/finance/approvals` | Organization repository administrators. Prohibit self-review and duplicate decisions.                  | Remove from pending items. Applicant reopens to see the decision.   | Shortcuts, staffing                     |
 | Services 4 — Attendance correction | `/quick/participation?action=correction` | `resource.human.correctParticipation`                                             | Eligible organization repositories for the current user. Exclude personal repositories.                | My request and review status                                        | Shortcuts, staffing                     |
 | Services 5 — Expenses              | `/finance/applications`                  | My payment claims, expense applications, and additional supporting documents      | Current user files according to source eligibility. Reject after revocation.                           | My history and pending status after submitting supporting documents | Finance, conversation                   |
-| Services 6 — Profile | `/profile` | Personal profile | Signed-in account only | Current user profile | Account |
+| Services 6 — Profile               | `/profile`                               | Personal profile                                                                  | Signed-in account only                                                                                 | Current user profile                                                | Account                                 |
 
 [Staffing rules](../../../../src/contexts/resource/README.md#spec-第一版操作政策) allow movement and break intervals to be paired independently. Neither requires prior check-in. [One-time appointments](../../../../src/contexts/repository/domain/actions/README.md) use the existing daily scan at 03:00 UTC. The specified time is the earliest allowed execution time.
 

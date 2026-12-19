@@ -26,4 +26,6 @@ Retaining seven domains would perpetuate cross-domain roster coordination. Centr
 
 ## Consequences and verification
 
+[ADR-0002](0002-line-operation-authority.md) clarifies the scope of Content and the decision owners behind published LINE operations.
+
 Check contracts, collection ownership, revocation, retries and rollback against the [migration plan](../../development/refactoring.md). Reevaluate the boundaries and record a superseding decision when independent lifecycles, different governance authorities or deployment needs that prevent joint commits arise.

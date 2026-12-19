@@ -37,17 +37,19 @@ For changes across Contexts, check contracts and transactions on both sides. If 
 
 ## Specialized guides
 
-| Need | Open directly |
+For LINE group settings, participation and digests, match the [entry point](operations.md) to its [source decision](../architecture/adr/0002-line-operation-authority.md) and [Oracle case](../oracles/integration/line-operations.md#invariants). Track [device and deployment checks](integrations/line/README.md#verification-gaps) separately.
+
+| Need                                                    | Open directly                                                                                                                                                                                                                                             |
 | ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Align product capabilities, scope, and domain semantics | [Product alignment](foundations/product-alignment.md) |
-| Start a session or deliver changes | [Environment](workflow/environment.md) · [Worktrees and cleanup](workflow/worktree.md) · [MCP and external tools](tooling/mcp.md) |
-| Locate the owner or runtime path | [Domain modules](architecture/domain-modules.md) · [UI](architecture/ui-composition.md) · [Infrastructure](architecture/infrastructure.md) · [Execution flows](architecture/execution-flows.md) · [LINE constraints](architecture/runtime-constraints.md) |
-| Change an Operation | [Development](operations/development.md) · [Transport](operations/transport.md) · [Compatibility](operations/compatibility.md) |
-| Inspect or change TypeScript symbols | [LSP](tooling/typescript-native/lsp.md) · [AST and API](tooling/typescript-native/ast-api.md) · [Semantic edits](tooling/typescript-native/refactoring.md) |
-| Verify behavior | [Playwright](verification/playwright.md) · [AST](verification/ast.md) · [UI](verification/ui-architecture.md) · [Oracles](workflow/codex.md#tanstack-oracles) |
-| Check conventions | [TypeScript](standards/typescript.md) · [Oxfmt](standards/oxfmt.md) · [Oxlint](standards/oxlint.md) · [GitHub](workflow/github.md) |
-| Check framework behavior | [TanStack](stack/tanstack.md) · [shadcn](stack/shadcn.md) · [Vite and Nitro](stack/vite.md) · [Firebase](integrations/firebase.md) · [LINE](integrations/line/README.md) |
-| Trace dependencies or contracts | [Graphify](tooling/graphify.md) · [Architecture](architecture.md) · [Operation inventory](operations.md) · [Foundations](foundations/foundational-models.md) |
+| Align product capabilities, scope, and domain semantics | [Product alignment](foundations/product-alignment.md)                                                                                                                                                                                                     |
+| Start a session or deliver changes                      | [Environment](workflow/environment.md) · [Worktrees and cleanup](workflow/worktree.md) · [MCP and external tools](tooling/mcp.md)                                                                                                                         |
+| Locate the owner or runtime path                        | [Domain modules](architecture/domain-modules.md) · [UI](architecture/ui-composition.md) · [Infrastructure](architecture/infrastructure.md) · [Execution flows](architecture/execution-flows.md) · [LINE constraints](architecture/runtime-constraints.md) |
+| Change an Operation                                     | [Development](operations/development.md) · [Transport](operations/transport.md) · [Compatibility](operations/compatibility.md)                                                                                                                            |
+| Inspect or change TypeScript symbols                    | [LSP](tooling/typescript-native/lsp.md) · [AST and API](tooling/typescript-native/ast-api.md) · [Semantic edits](tooling/typescript-native/refactoring.md)                                                                                                |
+| Verify behavior                                         | [Playwright](verification/playwright.md) · [AST](verification/ast.md) · [UI](verification/ui-architecture.md) · [Oracles](workflow/codex.md#tanstack-oracles)                                                                                             |
+| Check conventions                                       | [TypeScript](standards/typescript.md) · [Oxfmt](standards/oxfmt.md) · [Oxlint](standards/oxlint.md) · [GitHub](workflow/github.md)                                                                                                                        |
+| Check framework behavior                                | [TanStack](stack/tanstack.md) · [shadcn](stack/shadcn.md) · [Vite and Nitro](stack/vite.md) · [Firebase](integrations/firebase.md) · [LINE](integrations/line/README.md)                                                                                  |
+| Trace dependencies or contracts                         | [Graphify](tooling/graphify.md) · [Architecture](architecture.md) · [Operation inventory](operations.md) · [Foundations](foundations/foundational-models.md)                                                                                              |
 
 [Tasks](tasks.md) · [Prompts](prompt.md) · [Strategies](strategies.md) · [Tools](tools.md) · [Checklists](checklists.md) · [Templates](templates.md) · [OpenAI docs](tooling/openai-docs.md)
 

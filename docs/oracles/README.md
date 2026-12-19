@@ -21,6 +21,7 @@
 - [google-calendar](integration/google-calendar.md) · [Oracle](../../tests/oracles/integration/google-calendar.oracle.test.ts) · GOOGLE-CALENDAR-01
 - [line-command-help](integration/line-command-help.md) · [Oracle](../../tests/oracles/integration/line-command-help.oracle.test.ts) · LINE-HELP-01
 - [line-events](integration/line-events.md) · [Oracle](../../tests/oracles/integration/line-events.oracle.test.ts) · LINE-EVENT-01
+- [line-operations](integration/line-operations.md) · [Oracle](../../tests/oracles/integration/line-operations.oracle.test.ts) · LINE-ACTOR-01
 - [transaction-scope](integration/transaction-scope.md) · [Oracle](../../tests/oracles/integration/transaction-scope.oracle.test.ts) · TX-SCOPE-01
 
 ## project

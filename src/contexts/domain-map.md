@@ -84,7 +84,7 @@ Generic 指通用問題，不指 SDK 本身是子域。Firestore、TanStack、Op
 
 單一事實由來源 Context 維護，IAM 評估存取資格，來源用例維護業務政策。衍生索引、通知、畫面、快取與引用不得取得來源事實所有權。實際持久化根集合依各 Context 的 firestore-collections.json；不得由此表推定每個事實各有獨立集合或交易。
 
-**收斂決策。** 帳戶身分、名冊、關係規則與資格用例依同一組版本及世代判定有效權限，統一由 [IAM](iam/CONTEXT.md#iam-收斂目標與責任邊界) 提供。公告、群組政策、證據及摘要由 [Repository](repository/CONTEXT.md#content) 接管，保留原有收集範圍、授權與來源快照。各聚合保留原交易邊界及鍵。既有 Operation ID 由[操作清冊](../../docs/development/operations.md)追查，前綴不決定所有權。
+**收斂決策。** 帳戶身分、名冊、關係規則與資格用例依同一組版本及世代判定有效權限，統一由 [IAM](iam/CONTEXT.md#iam-收斂目標與責任邊界) 提供。[Repository.Content](repository/CONTEXT.md#content) 持有公告，Repository 判定來源存取資格。[Resource.Intangible](resource/CONTEXT.md) 持有群聊政策、對話證據、確認事項及摘要訂閱，保留原有收集範圍、授權與來源快照。各聚合保留原交易邊界及鍵。既有 Operation ID 由[操作清冊](../../docs/development/operations.md)追查，前綴不決定所有權。
 
 ## 統一治理模型
 

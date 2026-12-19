@@ -6,7 +6,7 @@
 
 ## Scope
 
-已驗證群組事件與現行政策的交易決策。
+已驗證群組事件與現行政策的交易決策。[群組綁定與能力設定](../integration/line-operations.md#invariants)另驗。綁定本身不授予訊息收集權。
 
 ## Laws
 

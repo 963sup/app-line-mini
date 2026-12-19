@@ -26,6 +26,8 @@ mindmap
 
 ## Documentation index
 
+For LINE operations, start with the [decision owners](architecture/adr/0002-line-operation-authority.md), locate the [published contract](development/operations.md) and check the [invariant and executable case](oracles/integration/line-operations.md#invariants).
+
 [Diagram guide](design/README.md#圖解導覽) traces flows for attendance, points, groups, or work planning. The [design index](design/README.md) links business questions to the current architecture, capability specifications, and candidate proposals.
 
 | Task                                   | Existing entry points                                                                                                                                                                                                                                                                                                                                                                                         |
