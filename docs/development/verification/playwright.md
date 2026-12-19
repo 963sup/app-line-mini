@@ -12,6 +12,7 @@ The browser selects an identity through the [LIFF mock](../integrations/line/lif
 | ------------------------ | -------------------------------------------------------------------------------------------- | ------------------------------------------ |
 | Guest → developer        | Select the synthetic developer on /home, observe token exchange and inspect the account menu | A login redirect without a usable identity |
 | Reload                   | Reopen the menu and check the same name                                                      | Identity lost across navigation            |
+| [Private language](../../../tests/e2e/preference.spec.ts) → reload | Fresh account starts without a preference. Session resumes with the saved language, denies a stale subject and supports replacement. | A successful write may never reach the resumed session. |
 | Sign out → reload        | Session deletion succeeds, resume returns no user ID, account menu stays absent              | Stale session restored                     |
 | Explicit sign-in → owner | Same tab shows only the second identity in the menu                                          | Stale actor presented after a switch       |
 | Foreign origin → resume  | HTTP 403 without a new cookie                                                                | Session negotiation allowed across origins |

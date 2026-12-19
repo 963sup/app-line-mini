@@ -215,3 +215,5 @@ Account 保持成員名冊、直接 Owner、Team、企業歸附及連結的唯�
 [領域模型](model.md) · [通用語言](language.md) · [公開契約](ports.md)
 
 [唯一關係總覽圖](README.md#diagram-overview)；全庫直接依賴以[架構與驗收](../../../../docs/development/architecture.md#context-內部構件與跨域協作)為準。
+
+[Preference](../../platform/preference/CONTEXT.md) decides the supported language and expected subject. IAM retains authenticated transport and session projection.

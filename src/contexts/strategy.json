@@ -21,5 +21,12 @@
   "communication": {
     "channel": "established",
     "notification": "established"
+  },
+  "platform": {
+    "preference": "established",
+    "integration": "candidate",
+    "automation": "candidate",
+    "audit": "candidate",
+    "administration": "candidate"
   }
 }

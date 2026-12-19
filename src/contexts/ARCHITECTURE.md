@@ -129,3 +129,7 @@ Do not divide Aggregates by database table or technical SDK, or create empty dir
 ## Physical transition
 
 [ADR-0003](../../docs/architecture/adr/0003-strategic-boundaries.md) governs the target partition. Current code uses `src/contexts/<owner>`. A migrated root uses `src/contexts/<subdomain>/<owner>`. L1 is product scope. L4 groups cohesive rules below domain. L5 is a semantic model and need not occupy a directory. Keep graph keys relative to contexts and values as stable owner names.
+
+## Platform
+
+[Preference](platform/preference/ports.md) publishes supported values. The account transport consumes them. Composition selects a command and supplies persistence. No reverse dependency on IAM or Social.

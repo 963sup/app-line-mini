@@ -1,4 +1,4 @@
-import type { InterfaceLocale } from '../../../../contexts/engagement/social/contracts/index.ts'
+import type { InterfaceLocale } from '../../../../contexts/platform/preference/contracts/index.ts'
 import type {
   ConversationResponsePorts,
   ConversationSummary,

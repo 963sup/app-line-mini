@@ -79,7 +79,7 @@ const existingEdges = (name, from, target, entries) => [
     ),
   ),
 ]
-const socialEntry = resolveOwner('social') + '/contracts/index.ts'
+const preferenceEntry = resolveOwner('preference') + '/contracts/index.ts'
 const channelEntry = resolveOwner('channel') + '/contracts/index.ts'
 const lineMessages = 'src/infrastructure/integrations/line/messaging/'
 const storage = 'src/infrastructure/persistence/messaging/'
@@ -192,9 +192,9 @@ export default {
     ]),
     ...existingEdges('integration-no-contexts', providers + '(?!openai/)', contexts, {
       [lineMessages + 'group/conversation-content.server.ts']: [channelEntry],
-      [lineMessages + 'group/conversation-delivery.server.ts']: [socialEntry, channelEntry],
+      [lineMessages + 'group/conversation-delivery.server.ts']: [preferenceEntry, channelEntry],
       [lineMessages + 'group/group-reply.ts']: [resolveOwner('workforce') + '/contracts/index.ts'],
-      [lineMessages + 'messages/locale.ts']: [socialEntry],
+      [lineMessages + 'messages/locale.ts']: [preferenceEntry],
       [lineMessages + 'messages/review-trial.server.ts']: [
         resolveOwner('organization') + '/contracts/index.ts',
       ],

@@ -193,3 +193,5 @@ Trace each decision through five conceptual levels. The bounded context defines 
 - **MUST** Follow [ADR-0006](../../docs/architecture/adr/0006-semantic-evidence.md). Identify the counterexample and observable refusal before adding an invariant. Use the existing owner and law when the same decision is consumed again. Register independent proof at the narrowest boundary that can fail.
 - **MUST NOT** Count a condition, import, successful build, static mapping or shared route as a passing behavior. Keep uncertainty explicit. Reproduce before changing an evidence claim.
 - **SHOULD** Prefer a discriminating negative case and a positive control over duplicate examples. Compare neighboring consumers when correcting a classification.
+
+- **MUST** Distinguish the owner of a composite HTTP contract from the authority for each command. [Platform](platform/AGENTS.md) has the same dependency restrictions as every other L2.

@@ -104,7 +104,9 @@ const laws = Object.fromEntries(
 )
 const currentOwner = new Map(contracts.map((entry) => [entry.id, entry.file.split('/')[2]]))
 const domainFiles = roots.flatMap((root) => globSync(root + '/domain/*/**/*.ts')).sort()
-const modules = domainFiles.map((file) => ownerOf(file) + '/' + file.split('/')[5])
+const modules = domainFiles.map(
+  (file) => ownerOf(file) + '/' + file.split('/domain/')[1].split('/')[0],
+)
 // Record syntax and proof independently. Only model review can assign a tactical role.
 const declarations = domainFiles.flatMap((file, index) =>
   syntax(file)
@@ -166,8 +168,8 @@ assert(
   operations.length && new Set(operations.map((row) => row.intent)).size === operations.length,
   'Missing or duplicate intents',
 )
-assert(operations.filter((row) => !row.laws.length).length <= 294, 'Unmapped operation regression')
-assert(operations.filter((row) => row.status === 'Pending').length <= 343, 'Pending regression')
+assert(operations.filter((row) => !row.laws.length).length <= 293, 'Unmapped operation regression')
+assert(operations.filter((row) => row.status === 'Pending').length <= 342, 'Pending regression')
 const snapshot = {
   catalog,
   declarations,

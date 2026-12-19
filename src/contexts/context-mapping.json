@@ -41,7 +41,7 @@
   "governance/iam/contracts/index.ts": ["organization"],
   "governance/iam/contracts/operations/invitation/invitation-input.ts": ["organization"],
   "governance/iam/contracts/operations/profile/status.input.ts": ["organization", "social"],
-  "governance/iam/contracts/operations/profile/user-profile.contract.ts": ["social"],
+  "governance/iam/contracts/operations/profile/user-profile.contract.ts": ["preference"],
   "operations/resource/application/event-handlers/financial/receive-checkout.ts": ["workforce"],
   "operations/workforce/application/commands/participation/group-check-in.ts": ["channel"],
   "operations/workforce/application/queries/participation/authorize-bound-check-in.ts": ["channel", "organization"],

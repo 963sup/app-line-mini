@@ -47,6 +47,10 @@
 - [ownership-transition](organization/ownership-transition.md) · [Oracle](../../tests/oracles/organization/ownership-transition.oracle.test.ts) · IAM-ROSTER-01
 - [team-membership](organization/team-membership.md) · [Oracle](../../tests/oracles/organization/team-membership.oracle.test.ts) · IAM-MEM-01
 
+## preference
+
+- [interface-locale](preference/interface-locale.md) · [Oracle](../../tests/oracles/preference/interface-locale.oracle.test.ts) · PREF-LOCALE-01
+
 ## project
 
 - [repository-link](project/repository-link.md) · [Oracle](../../tests/oracles/project/repository-link.oracle.test.ts) · PRJ-LINK-01

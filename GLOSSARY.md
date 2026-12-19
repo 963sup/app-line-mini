@@ -53,3 +53,7 @@
 ## Strategic boundary vocabulary
 
 Business Domain (L1) names the product outcome. Subdomain (L2) names a business problem. Bounded Context (L3) defines local language and authority. Domain Module (L4) groups decisions that change together. Domain Model (L5) describes behavior, identity or value. A generation separates incarnations. A revision protects concurrent changes within one lifetime. A grant supplies scoped authority. Membership describes affiliation. A binding associates an endpoint. A subscription expresses delivery intent. None implies the others.
+
+## Platform · 平台
+
+具獨立決策的產品使用政策。Preference 是本人保存的使用選擇。裝置觀察、公開身分、通知資格與工作時區各有來源。詳見 [ADR-0007](docs/architecture/adr/0007-platform.md)。

@@ -471,3 +471,7 @@ For cross-Context edges, compare consumer paths and target Contexts with the reg
 | External platforms          | Verify missing and invalid signatures, body tampering, concurrency, redelivery, and unknown external outcomes. Use the LIFF simulator for environments, cancellations, and rejections. Verify real capabilities separately on a controlled Channel and physical devices. |
 
 Before transferring responsibilities, use the [boundary review](../../src/contexts/domain-map.md#邊界複核) to confirm previous and new owners, existing consumers, data retention, compatible contracts, and cutover conditions. Update affected source charters, Ports, wiring, and dependency registrations. Verify rejection and redelivery before removing old paths. Keep open issues in [verification priorities](../../src/contexts/domain-map.md#待驗證優先序). Follow the [pnpm guide](workflow/pnpm.md#驗收入口) for test selection and full regression timing.
+
+## Platform review
+
+Use [ADR-0007](../architecture/adr/0007-platform.md) to review the distinction between contract owner, decision and custody. Compare strategy snapshots before and after each handover.

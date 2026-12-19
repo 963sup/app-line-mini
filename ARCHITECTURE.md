@@ -2,7 +2,7 @@
 
 平台採模組化單體、Ports and Adapters 與 CQRS。共同約束以[領域地圖 RG-01 至 RG-08](src/contexts/domain-map.md#統一治理模型)為準。本頁說明如何找到決策來源。
 
-## 目前十一個領域邊界
+## 目前已成立的領域邊界
 
 | 來源                                             | 掌握的事實與決策                     | 協作邊界                     |
 | ------------------------------------------------ | ------------------------------------ | ---------------------------- |
@@ -15,6 +15,7 @@
 | [Social](src/contexts/engagement/social/CONTEXT.md) | 公開資料、追蹤、贊助頁與收藏 | [移交條件](src/contexts/responsibility-transfer.md#phase-5-12--5-14) |
 | [Recognition](src/contexts/engagement/recognition/CONTEXT.md) | 成就判定與首次授予 | [移交條件](src/contexts/responsibility-transfer.md#phase-5-12--5-14) |
 | [Channel](src/contexts/communication/channel/CONTEXT.md) | 端點、配對、綁定、會話與證據 | [移交條件](src/contexts/responsibility-transfer.md#phase-5-12--5-14) |
+| [Preference](src/contexts/platform/preference/CONTEXT.md) | 私人介面語言 | IAM 驗證本人，Organization 保管帳戶 |
 | [Notification](src/contexts/communication/notification/CONTEXT.md) | 訂閱、提醒、摘要、收件匣與已讀 | [移交條件](src/contexts/responsibility-transfer.md#phase-5-12--5-14) |
 | [Resource](src/contexts/operations/resource/CONTEXT.md)     | 人力、財務、資訊、實體及無形資源的業務事實 | 各模組裁定自身合法狀態與寫入 |
 

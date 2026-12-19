@@ -13,3 +13,7 @@
 - Reconcile the retained protocol aliases and incomplete Operation evidence before moving writers.
 - Rehearse roster and grant changes under simultaneous revocation. Record receipt scope and rollback checkpoint.
 - Check the seven persistence mismatches and archived contract history in [transfer proposals](responsibility-transfer.md).
+
+## Platform acceptance
+
+Extend the [session scenario](../../tests/e2e/preference.spec.ts) with separate evidence for device fallback, account switching during an in-flight request and public profile redaction. Apply [candidate gates](../../docs/architecture/adr/0007-platform.md) before opening another context.

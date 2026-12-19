@@ -1,3 +1,4 @@
+import { resolveOwner } from '../operation/context-path.ts'
 import assert from 'node:assert/strict'
 import { syntax } from '../operation/operation-contracts.ts'
 
@@ -84,14 +85,15 @@ export function traceInvariants(
       assert(
         law.owns.some((source) => {
           if (technical) return source.startsWith('src/' + authority + '/')
-          const parts = source.split('/')
-          if (parts[1] !== 'contexts' || parts[3] !== context) return false
+          const root = resolveOwner(context) + '/'
+          if (!source.startsWith(root)) return false
+          const parts = source.slice(root.length).split('/')
           return (
-            (parts[4] === 'domain' && parts[5] === module) ||
-            (parts[4] === 'application' &&
-              (parts[6] === module ||
-                (authority === 'channel/conversation' && parts[7] === 'conversation') ||
-                (authority === 'iam/invitation' && parts[6] === 'grant')))
+            (parts[0] === 'domain' && parts[1] === module) ||
+            (parts[0] === 'application' &&
+              (parts[2] === module ||
+                (authority === 'channel/conversation' && parts[3] === 'conversation') ||
+                (authority === 'iam/invitation' && parts[2] === 'grant')))
           )
         }),
         'Owner mismatch ' + id,

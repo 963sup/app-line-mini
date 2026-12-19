@@ -1,5 +1,6 @@
 {
   "tests": {
+    "tests/oracles/preference/interface-locale.oracle.test.ts": 8,
     "tests/oracles/channel/group-binding.oracle.test.ts": 17,
     "tests/oracles/iam/invitation-management.oracle.test.ts": 31,
     "tests/oracles/iam/invitation-redemption.oracle.test.ts": 261,
@@ -36,6 +37,7 @@
     "tests/oracles/channel/endpoint.oracle.test.ts": 9
   },
   "sources": {
+    "src/contexts/platform/preference/domain/localization/interface-locale.ts": {"minKilled":8,"maxGaps":0,"maxUnowned":0},
     "src/contexts/communication/channel/domain/group-binding/resource-group.ts": {
       "minKilled": 26,
       "maxGaps": 0,

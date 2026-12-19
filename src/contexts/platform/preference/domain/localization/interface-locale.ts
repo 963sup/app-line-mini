@@ -11,3 +11,7 @@ export type InterfaceLocaleCommand = {
   expectedSubject: string
   locale: InterfaceLocale
 }
+
+export function canSetInterfaceLocale(subject: string, expectedSubject: string, locale: unknown) {
+  return subject === expectedSubject && isInterfaceLocale(locale)
+}

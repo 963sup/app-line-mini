@@ -5,7 +5,7 @@ import {
   resourceFields,
 } from '../../../../../../core/resource/input.ts'
 import { parseProfileStatus } from './status.input.ts'
-import { interfaceLocales } from '../../../../../engagement/social/contracts/index.ts'
+import { interfaceLocales } from '../../../../../platform/preference/contracts/index.ts'
 
 function parseUserProfile(value: unknown) {
   const { action } = resourceFields(value, ['action'])

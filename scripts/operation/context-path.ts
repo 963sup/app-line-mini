@@ -1,19 +1,43 @@
 import assert from 'node:assert/strict'
-import { existsSync, globSync, readFileSync } from 'node:fs'
+import { existsSync, globSync, readFileSync, statSync } from 'node:fs'
 
 const strategy: Record<string, Record<string, string>> = JSON.parse(
   readFileSync('src/contexts/strategy.json', 'utf8'),
 )
-const paths = new Map<string, string>()
-for (const [area, owners] of Object.entries(strategy)) {
-  assert.match(area, /^[a-z][a-z-]*$/)
-  for (const [owner, state] of Object.entries(owners)) {
-    assert.match(owner, /^[a-z][a-z-]*$/)
-    assert(!paths.has(owner) && ['established', 'candidate', 'planned'].includes(state), owner)
-    paths.set(owner, area + '/' + owner)
+export function registeredPaths(
+  registry: typeof strategy,
+  areas: Array<string>,
+  contexts: Array<string>,
+) {
+  assert.deepEqual(
+    [...areas].sort(),
+    Object.keys(registry).sort(),
+    'Unregistered or missing subdomain',
+  )
+  const expected: Array<string> = []
+  const paths = new Map<string, string>()
+  for (const [area, owners] of Object.entries(registry)) {
+    assert.match(area, /^[a-z][a-z-]*$/)
+    for (const [owner, state] of Object.entries(owners)) {
+      assert.match(owner, /^[a-z][a-z-]*$/)
+      assert(
+        !paths.has(owner) &&
+          ['established', 'candidate', 'planned', 'migrating', 'historical'].includes(state),
+        owner,
+      )
+      if (state === 'established' || state === 'migrating') expected.push(area + '/' + owner)
+      paths.set(owner, area + '/' + owner)
+    }
   }
+  assert.deepEqual([...contexts].sort(), expected.sort(), 'Context path or activation mismatch')
+  return paths
 }
 const prefix = 'src/contexts/'
+const directories = (pattern: string) =>
+  globSync(prefix + pattern)
+    .filter((path) => statSync(path).isDirectory())
+    .map((path) => path.slice(prefix.length))
+const paths = registeredPaths(strategy, directories('*'), directories('*/*'))
 export function resolveOwner(owner: string) {
   const target = paths.get(owner)
   assert(target, 'Unregistered context ' + owner)
@@ -22,8 +46,8 @@ export function resolveOwner(owner: string) {
   return root
 }
 export function activeRoots() {
-  const roots = globSync('src/contexts/{*,*/*}/domain')
-    .map((path) => path.slice(0, -7))
+  const roots = directories('*/*')
+    .map((path) => prefix + path)
     .sort()
   for (const root of roots) assert.equal(resolveOwner(root.split('/').at(-1)!), root)
   return roots

@@ -5,7 +5,7 @@ import { firestoreTransaction } from '../../../integrations/firebase-admin/fires
 import { firestoreUsernames } from '../../organization/firestore/username.server.ts'
 
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
-import { isInterfaceLocale } from '../../../../contexts/engagement/social/contracts/persistence.ts'
+import { isInterfaceLocale } from '../../../../contexts/platform/preference/contracts/index.ts'
 import {
   ownsLineBinding,
   privatePreferenceChange,

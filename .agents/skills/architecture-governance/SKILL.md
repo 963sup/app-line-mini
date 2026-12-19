@@ -29,3 +29,5 @@ Run applicable [verification commands](../../../docs/development/workflow/pnpm.m
 After an authorized push or when checking remote status, follow [GitHub checks and deployments](../bug-investigation/SKILL.md#github-checks-and-deployments) for the relevant SHA.
 
 Report the owning rule, before and after paths, migrated callers and outstanding handovers. Include checks run, unresolved gaps and remote evidence when applicable. Redact secrets.
+
+- **MUST** Check [Platform admission](../../../docs/architecture/adr/0007-platform.md) against the actual command, commit participants and negative tests before moving a shared capability.

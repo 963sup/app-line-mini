@@ -1,4 +1,5 @@
 [
+  ["preference.subject-locale","preference/localization","domain",["PREF-LOCALE-01"],["account/profile/user-profile/set-interface-locale"],["tests/properties/preference.test.ts#private language selection","tests/e2e/preference.spec.ts#private language survives session resume and rejects a stale account"]],
   ["endpoint.fresh-observation", "channel/endpoint", "domain", ["CH-END-01"], [], []],
   [
     "binding.current-window",

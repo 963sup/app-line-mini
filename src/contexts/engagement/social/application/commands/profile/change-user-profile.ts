@@ -1,11 +1,6 @@
-import type {
-  InterfaceLocale,
-  InterfaceLocaleCommand,
-} from '../../../domain/profile/interface-locale.ts'
 import type { ProfileStatusCommand } from '../../../domain/profile/status.ts'
 
 export type ProfileChange =
-  | InterfaceLocaleCommand
   | ProfileStatusCommand
   | { action: 'delete' }
   | {
@@ -20,10 +15,6 @@ export async function changeUserProfile(
   subject: string,
   command: ProfileChange,
   ports: {
-    locale: (
-      uid: string,
-      locale: InterfaceLocale,
-    ) => Promise<{ status: 'not-found' } | { status: 'ok' }>
     status: (
       uid: string,
       status: ProfileStatusCommand,
@@ -41,10 +32,6 @@ export async function changeUserProfile(
   | { status: 'ok' }
   | { status: 'forbidden' | 'conflict' | 'not-found' }
 > {
-  if (command.action === 'set-interface-locale') {
-    if (command.expectedSubject !== subject) return { status: 'forbidden' }
-    return ports.locale(subject, command.locale)
-  }
   if (command.action === 'set-status' || command.action === 'clear-status') {
     if (command.expectedSubject !== subject) return { status: 'forbidden' } as const
     return ports.status(subject, command)

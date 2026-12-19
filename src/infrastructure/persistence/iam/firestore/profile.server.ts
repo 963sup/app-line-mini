@@ -1,14 +1,12 @@
+import { isInterfaceLocale } from '../../../../contexts/platform/preference/contracts/index.ts'
+import type { InterfaceLocale } from '../../../../contexts/platform/preference/contracts/index.ts'
 import { gistLibraryRef } from '../../gist/firestore/gists.server.ts'
 import { prepareChatRemoval } from '../../channel/firestore/chat-link.server.ts'
 import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/native-transaction.server.ts'
 import type { TransactionScope } from '../../../../core/transaction/scope.ts'
 import { FieldValue } from 'firebase-admin/firestore'
-import {
-  decideProfileStatus,
-  isInterfaceLocale,
-} from '../../../../contexts/engagement/social/contracts/persistence.ts'
+import { decideProfileStatus } from '../../../../contexts/engagement/social/contracts/persistence.ts'
 import type {
-  InterfaceLocale,
   ProfileStatus,
   ProfileStatusCommand,
 } from '../../../../contexts/engagement/social/contracts/persistence.ts'
