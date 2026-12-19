@@ -6,17 +6,17 @@ import type {
   InboxCursor,
   NotificationRepository,
   ReadVisibleIssueSources,
-} from '../../../../contexts/repository/contracts/index.ts'
-import { inboxCursorScope } from '../../../../contexts/repository/contracts/index.ts'
+} from '../../../../contexts/collaboration/repository/contracts/index.ts'
+import { inboxCursorScope } from '../../../../contexts/collaboration/repository/contracts/index.ts'
 import { readCompleteView } from './read-complete-view.server.ts'
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
-import { changeThreadFlags } from '../../../../contexts/repository/contracts/persistence.ts'
+import { changeThreadFlags } from '../../../../contexts/collaboration/repository/contracts/persistence.ts'
 import { FieldPath, Timestamp } from 'firebase-admin/firestore'
 import type { DocumentSnapshot, Firestore } from 'firebase-admin/firestore'
 import type {
   ReadInbox,
   SetNoticeState,
-} from '../../../../contexts/repository/contracts/persistence.ts'
+} from '../../../../contexts/collaboration/repository/contracts/persistence.ts'
 
 type RepositorySummaryReader = (
   scope: TransactionScope,

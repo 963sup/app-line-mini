@@ -4,7 +4,7 @@ import { Suspense, lazy, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { signedOut } from '../launch'
 import { miniAppSession, readPlatformSession } from '../identity/mini-app-session'
-import type { MiniAppAccount } from '../../../../contexts/iam/contracts/client'
+import type { MiniAppAccount } from '../../../../contexts/governance/iam/contracts/client'
 
 const MockLogin = __FIREBASE_LOCAL__
   ? lazy(() => import('../../../../../mocks/line/mini-app/login'))

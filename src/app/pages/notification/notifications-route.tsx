@@ -1,8 +1,11 @@
 import { RepositoryLink } from '../../layouts/mini-app/resource-navigation'
 import * as m from '@/app/i18n/generated/messages.js'
 import { lazy } from 'react'
-import { isInboxCursor } from '../../../contexts/repository/contracts/client'
-import type { InboxView, NotificationFilters } from '../../../contexts/repository/contracts/client'
+import { isInboxCursor } from '../../../contexts/collaboration/repository/contracts/client'
+import type {
+  InboxView,
+  NotificationFilters,
+} from '../../../contexts/collaboration/repository/contracts/client'
 import { Link, createFileRoute, useLocation } from '@tanstack/react-router'
 
 const NotificationsPage = lazy(async () => ({

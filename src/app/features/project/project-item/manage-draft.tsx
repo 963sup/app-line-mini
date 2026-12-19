@@ -9,7 +9,7 @@ import { failureText } from '@/app/feedback/failure-text'
 import type {
   DraftChange,
   DraftProjectItem,
-} from '../../../../contexts/project/contracts/client.ts'
+} from '../../../../contexts/collaboration/project/contracts/client.ts'
 import { run } from '../../../../routes/functions/project/project-item/manage-draft.functions'
 import { projectKeys } from '../query-keys'
 import type { ProjectScope } from '../query-keys'

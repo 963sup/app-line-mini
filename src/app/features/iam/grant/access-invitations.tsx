@@ -13,12 +13,15 @@ import {
   listInvitations,
   manageInvitation,
 } from '../../../../routes/functions/access/access-invitations.functions'
-import { isRepositoryRole, repositoryRoles } from '../../../../contexts/iam/contracts/client'
+import {
+  isRepositoryRole,
+  repositoryRoles,
+} from '../../../../contexts/governance/iam/contracts/client'
 import type {
   InvitationCommand,
   InvitationQuery,
   RepositoryRole,
-} from '../../../../contexts/iam/contracts/client'
+} from '../../../../contexts/governance/iam/contracts/client'
 import { failureText } from '@/app/feedback/failure-text'
 import { invitationScope, summaryInvitationScope } from '../query-keys'
 

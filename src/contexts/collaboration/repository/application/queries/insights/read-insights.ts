@@ -1,0 +1,87 @@
+import type { VersionScope } from '../../ports/out/version-control/store.ts'
+import type { InsightStore } from '../../ports/out/insights/read-insights.ts'
+import { trafficWindow } from '../../../domain/insights/traffic.ts'
+import { dailyTraffic, summarizeTraffic } from './traffic.ts'
+import { pullSource } from '../../commands/version-control/manage-version-control.ts'
+import {
+  communityActivity,
+  summarizeDiscussionContributions,
+} from '../../../domain/discussion/contribution-insights.ts'
+import { summarizeDependencies } from '../../../domain/issue-relation-graph/dependency-insights.ts'
+import { summarizeDeliveryAttempts } from '../../../domain/actions/delivery-attempt.ts'
+import { actionWindow, summarizeRunMetrics } from '../../../domain/actions/run-metrics.ts'
+
+/** Each named query resolves the same current repository and only loads its own facts. */
+export async function readSourceInsights(
+  subject: string,
+  input: VersionScope & { section: 'community' | 'traffic' | 'dependency' | 'actions' },
+  store: InsightStore,
+  now: number,
+) {
+  if (subject !== input.subject) return { status: 'forbidden' } as const
+  return store.read(async (reader) => {
+    const access = await reader.access(input.repositoryId, subject)
+    if (!access || access.ownerId !== input.ownerId) return { status: 'not-found' } as const
+    const id = input.repositoryId
+    const traffic = async () => {
+      const dates = trafficWindow(now)
+      return dailyTraffic(await reader.trafficDays(id, dates), dates)
+    }
+    if (input.section === 'community') {
+      const { facts, limited } = await reader.discussionFacts(id)
+      const summary = summarizeDiscussionContributions(facts, now)
+      const issues = await reader.issueActivity(id, now)
+      const base = await reader.versions.access(id, subject)
+      const pulls: Array<{ authorId: string; createdAt: number }> = []
+      const state = base?.canRead ? await reader.versions.state(id) : undefined
+      if (base && state)
+        for (const stored of state.pulls) {
+          if (!(await pullSource(reader.versions, subject, base, stored))) continue
+          const pr = stored.request
+          pulls.push({ authorId: pr.authorId, createdAt: pr.createdAt })
+          if (pr.state === 'merged') pulls.push({ authorId: pr.mergedBy, createdAt: pr.mergedAt })
+        }
+      return {
+        status: 'ok',
+        section: 'community',
+        ...summary,
+        activity: communityActivity(
+          summary.daily,
+          { discussion: facts, issues: issues.facts, pulls },
+          now,
+        ),
+        limited: limited || issues.limited,
+        traffic: (await traffic()).daily,
+      } as const
+    }
+    if (input.section === 'dependency') {
+      const { edges, limited } = await reader.dependencies(id, subject)
+      return {
+        status: 'ok',
+        section: 'dependency',
+        ...summarizeDependencies(id, edges),
+        limited,
+      } as const
+    }
+    if (!access.canMaintain) return { status: 'forbidden' } as const
+    if (input.section === 'traffic')
+      return {
+        status: 'ok',
+        section: 'traffic',
+        ...summarizeTraffic(await traffic()),
+      } as const
+    const window = actionWindow(now)
+    const { runs, pending, limited, attempts, attemptsLimited } = await reader.actionRuns(
+      id,
+      window,
+    )
+    return {
+      status: 'ok',
+      section: 'actions',
+      ...summarizeRunMetrics(runs, pending, window),
+      deliveryAttempts: summarizeDeliveryAttempts(attempts, window.from, window.until),
+      attemptsLimited,
+      limited,
+    } as const
+  })
+}

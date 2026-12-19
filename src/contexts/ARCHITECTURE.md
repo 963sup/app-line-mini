@@ -3,15 +3,15 @@
 ## 模組化單體的設計順序
 
 1. 從業務結果找決策者。依身分延續辨識 Entity，依值相等辨識 Value Object。由 Aggregate Root 守住同時必須成立的條件。純判定放 Policy，跨模型且無自然持有者的領域運算才放 Domain Service。
-2. 寫入由 Command 協調授權、冪等與交易。Query 按讀者資格投影，不透過讀取改變業務狀態。兩者可共用儲存。跨用例重用且需來源 Port 的協調才放 application/services，例如 [IAM 邀請](iam/application/services/grant/invitation-authority.ts)。
+2. 寫入由 Command 協調授權、冪等與交易。Query 按讀者資格投影，不透過讀取改變業務狀態。兩者可共用儲存。跨用例重用且需來源 Port 的協調才放 application/services，例如 [IAM 邀請](governance/iam/application/services/grant/invitation-authority.ts)。
 3. 入站 Adapter 解析外部意圖。出站 Port 由消費者定義需求，Infrastructure 實現持久化和外部 I/O。組裝層注入實作。Domain 不接觸外部連線。
 4. 已成立的事實才發布領域事件。跨域通知經明確契約轉譯，必要待投遞工作與來源共同提交。獨立消費者將效果與確認同提交，重送不能重複生效。
 
 | 公開入口範例                                | 使用者與限制                                             |
 | ------------------------------------------- | -------------------------------------------------------- |
-| [client](iam/contracts/client.ts)           | 瀏覽器可用的契約與值，禁止傳遞引入持久化實作或伺服器憑證 |
-| [application](iam/contracts/application.ts) | 伺服器用例與組裝，依操作重新確認資格                     |
-| [persistence](iam/contracts/persistence.ts) | 儲存 Adapter 所需的來源型別與轉換，不能作為 UI 入口      |
+| [client](governance/iam/contracts/client.ts)           | 瀏覽器可用的契約與值，禁止傳遞引入持久化實作或伺服器憑證 |
+| [application](governance/iam/contracts/application.ts) | 伺服器用例與組裝，依操作重新確認資格                     |
+| [persistence](governance/iam/contracts/persistence.ts) | 儲存 Adapter 所需的來源型別與轉換，不能作為 UI 入口      |
 
 **驗證**　雙向比對[靜態引用](context-mapping.json)，另查動態注入。以拒絕、重送、過期來源與中途失敗檢查交易界線。集合登記代表資料責任，實體路徑可因相容性保留舊名。
 
@@ -53,22 +53,24 @@ Domain 只引用本域 Domain 與獲准的 Core 協定。Application 在執行�
 
 ## 歸屬範例
 
-查詢儲存庫列表時，來源用例決定可見集合與計數。查詢 Issue 時，Repository 提供已授權的事實，[用戶端契約](repository/contracts/client.ts) 接入 IAM 的指派判定。[檢視規則](repository/domain/issue/select-issue-view.ts) 只在可見集合中計數與篩選。被指派、參加討論或出現在索引中都不會授予讀權。
+查詢儲存庫列表時，來源用例決定可見集合與計數。查詢 Issue 時，Repository 提供已授權的事實，[用戶端契約](collaboration/repository/contracts/client.ts) 接入 IAM 的指派判定。[檢視規則](collaboration/repository/domain/issue/select-issue-view.ts) 只在可見集合中計數與篩選。被指派、參加討論或出現在索引中都不會授予讀權。
 
-## IAM
+## IAM、Organization 與 Gist
 
-[身分與治理模型](iam/model.md) 將帳戶寫入、關係判定與操作准入分開。
+[Organization](governance/organization/model.md) 持有帳戶、名稱、團隊及名冊。[Gist](collaboration/gist/model.md) 的發布與修訂共用每位使用者的容量。IAM 負責身分及有效權限。
+
+[身分與治理模型](governance/iam/model.md) 將帳戶寫入、關係判定與操作准入分開。
 
 | 模組                                          | 一致性與責任                                                                                                            |
 | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
 | user、identity、username、profile             | 自然人識別延續。登入綁定、可變名稱與公開資料各有生效條件，名稱不可取代穩定 ID。                                         |
 | enterprise、organization、ownership、team     | 每個治理帳戶以自身版本保護名冊、有效 Owner 與 Team。Team 是帳戶內實體，重建後須區分世代。組織歸附及團隊連結須核對兩端。 |
 | relationship                                  | 判定治理資格與有效角色。Repository 判定來源操作與 Issue 參與。Team 變更消費父子政策。邀請核銷由來源交易連同授權一起提交。                                       |
-| follow、gist、sponsors、achievement、reminder | 追蹤、個人內容、刊登、成就及提醒依各自的身分與來源判定。首次成就只消費已提交的 Issue 事實。                             |
+| follow、sponsors、achievement、reminder | 追蹤、個人內容、刊登、成就及提醒依各自的身分與來源判定。首次成就只消費已提交的 Issue 事實。                             |
 
 ## Project
 
-[規劃模型](project/model.md) 區分容器、規劃狀態與被引用的工作。六個模組各有明確消費者。
+[規劃模型](collaboration/project/model.md) 區分容器、規劃狀態與被引用的工作。Planning、Tracking 與 Repository Link 分別處理計畫、追蹤與來源連結。
 
 | 模組                                      | 一致性與責任                                                                                                                            |
 | ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
@@ -79,18 +81,18 @@ Domain 只引用本域 Domain 與獲准的 Core 協定。Application 在執行�
 
 ## Repository
 
-[協作模型](repository/model.md#模組裁定) 以穩定庫 ID 定位資料。庫內的業務資源各自維護版本與合法轉移。
+[協作模型](collaboration/repository/model.md#模組裁定) 以穩定庫 ID 定位資料。庫內的業務資源各自維護版本與合法轉移。
 
 | 模組                                             | 一致性與責任                                                                                                                                             |
 | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | repository、location                             | 容器控制歸屬、封存與來源 Grant。移轉保留識別並重驗兩端。建立容器與合法初始分支必須一起成功，因此 version-state.ts 留在建立模型。位置只提供值與計算。     |
 | issue、issue-relation-graph                      | 單筆 Issue 的工作、內容及留言各自核對版本。跨庫關係按種類核對整圖與兩端資格。IAM 提供主體資格，Repository 判定圖規則並持有圖版本、寫入及揭露。           |
 | discussion、label、milestone、wiki、announcement | 討論控制答案與回覆。標籤及里程碑可獨立維護，指派限同庫。Wiki 頁面身分與 slug 分離。公告須依來源重新授權。                                                |
-| version-control                                  | [六個子模組](repository/domain/version-control/README.md) 共用提交血緣。分支移動核對預期 HEAD，標籤引用固定提交，Fork 有新庫識別，合併提案核對兩端快照。 |
+| version-control                                  | [六個子模組](collaboration/repository/domain/version-control/README.md) 共用提交血緣。分支移動核對預期 HEAD，標籤引用固定提交，Fork 有新庫識別，合併提案核對兩端快照。 |
 | actions、delivery、subscription、inbox           | 工作流程、執行與嘗試保留各自語意。訂閱、收件者通知串和群組送達分別處理撤銷、重送及未知結果。                                                             |
 | contribution、pulse、traffic                     | 期間統計、活動量與訪問觀測分別計算。投影不持有原始 Issue 或成員資格。                                                                                    |
 
-僅有文件的 [action](repository/domain/action/README.md) 與 [geofence](repository/domain/geofence/README.md) 是候選設計。[activity](repository/domain/activity/README.md) 說明跨域流程。現行簽到與圍欄判定歸 Resource.Human。複數 actions 是自動化流程。
+僅有文件的 [action](collaboration/repository/domain/action/README.md) 與 [geofence](collaboration/repository/domain/geofence/README.md) 是候選設計。[activity](collaboration/repository/domain/activity/README.md) 說明跨域流程。現行簽到與圍欄判定歸 Resource.Human。複數 actions 是自動化流程。
 
 ## Resource
 
@@ -106,11 +108,11 @@ Domain 只引用本域 Domain 與獲准的 Core 協定。Application 在執行�
 
 ## Repository 多地點
 
-[地點設定](repository/domain/location/address.ts) 沿用 set-address。additionalSites 省略時保持原值，空陣列表示清除附加地點。替換必須攜帶 expectedVersion，主地址不可獨自清除。每筆附加地點需要地址與合法中心，正整數半徑可省略。沒有啟用半徑的地點不參與 [圍欄判定](resource/domain/human/check-geofence.ts)。
+[地點設定](collaboration/repository/domain/location/address.ts) 沿用 set-address。additionalSites 省略時保持原值，空陣列表示清除附加地點。替換必須攜帶 expectedVersion，主地址不可獨自清除。每筆附加地點需要地址與合法中心，正整數半徑可省略。沒有啟用半徑的地點不參與 [圍欄判定](resource/domain/human/check-geofence.ts)。
 
 ## 組織地圖
 
-組織地圖是 repository.repository.list 的具名 RPC 查詢模式。登入主體須與預期身分相符，且具備組織成員資格。交易內重新檢查成員與來源授權。[投影規則](repository/domain/location/organization-map.ts) 排除外部組織、已封存、僅摘要和無讀權資料。附加地點只提供給具維護權的讀者。未提供座標的地址不在瀏覽器自動送往外部服務。
+組織地圖是 repository.repository.list 的具名 RPC 查詢模式。登入主體須與預期身分相符，且具備組織成員資格。交易內重新檢查成員與來源授權。[投影規則](collaboration/repository/domain/location/organization-map.ts) 排除外部組織、已封存、僅摘要和無讀權資料。附加地點只提供給具維護權的讀者。未提供座標的地址不在瀏覽器自動送往外部服務。
 
 ## 構件放置與職責
 

@@ -2,14 +2,16 @@
 
 平台採模組化單體、Ports and Adapters 與 CQRS。共同約束以[領域地圖 RG-01 至 RG-08](src/contexts/domain-map.md#統一治理模型)為準。本頁說明如何找到決策來源。
 
-## 四個既有領域邊界
+## 目前六個領域邊界
 
 | 來源                                             | 掌握的事實與決策                     | 協作邊界                     |
 | ------------------------------------------------ | ------------------------------------ | ---------------------------- |
-| [IAM](src/contexts/iam/CONTEXT.md)               | 身分、名冊、歸屬、關係與目前資格     | 提供操作判斷所需的資格       |
-| [Repository](src/contexts/repository/CONTEXT.md) | 庫內協作、存取管理、來源工作         | 發起作業，依資格彙整結果     |
-| [Project](src/contexts/project/CONTEXT.md)       | 跨來源工作規劃、組織與追蹤           | 保留原始工作的來源權威       |
-| [Resource](src/contexts/resource/CONTEXT.md)     | 人力、財務、資訊及無形資源的業務事實 | 各模組裁定自身合法狀態與寫入 |
+| [IAM](src/contexts/governance/iam/CONTEXT.md)               | 身分驗證、邀請核銷與有效角色     | 提供操作判斷所需的資格       |
+| [Organization](src/contexts/governance/organization/CONTEXT.md) | 帳戶、名冊、所有權、團隊與歸附 | 提供當前版本和世代 |
+| [Gist](src/contexts/collaboration/gist/CONTEXT.md) | 個人發表、修訂、可見性與容量 | 依帳戶識別讀取個人庫 |
+| [Repository](src/contexts/collaboration/repository/CONTEXT.md) | 庫內協作、存取管理、來源工作         | 發起作業，依資格彙整結果     |
+| [Project](src/contexts/collaboration/project/CONTEXT.md)       | 跨來源工作規劃、組織與追蹤           | 保留原始工作的來源權威       |
+| [Resource](src/contexts/resource/CONTEXT.md)     | 人力、財務、資訊、實體及無形資源的業務事實 | 各模組裁定自身合法狀態與寫入 |
 
 ## 六種治理角色
 

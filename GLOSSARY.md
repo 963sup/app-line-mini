@@ -1,6 +1,6 @@
 # 共同詞彙｜治理與協作
 
-本表供跨領域討論。來源專有用語由 [IAM](src/contexts/iam/language.md)、[Repository](src/contexts/repository/language.md)、[Project](src/contexts/project/language.md) 與 [Resource](src/contexts/resource/language.md) 維護。詞彙出現在此處不代表已建立同名程式型別。
+本表供跨領域討論。來源專有用語由 [IAM](src/contexts/governance/iam/language.md)、[Organization](src/contexts/governance/organization/language.md)、[Gist](src/contexts/collaboration/gist/language.md)、[Repository](src/contexts/collaboration/repository/language.md)、[Project](src/contexts/collaboration/project/language.md) 與 [Resource](src/contexts/resource/language.md) 維護。詞彙出現在此處不代表已建立同名程式型別。
 
 ## 主體與關係
 

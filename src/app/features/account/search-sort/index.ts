@@ -1,5 +1,5 @@
-import { compareByTitle } from '../../../../contexts/iam/contracts/client'
-import type { TitledResource } from '../../../../contexts/iam/contracts/client'
+import { compareByTitle } from '../../../../contexts/governance/iam/contracts/client'
+import type { TitledResource } from '../../../../contexts/governance/iam/contracts/client'
 
 const searchSorts = ['best-match', 'name-asc', 'name-desc'] as const
 export type SearchSort = (typeof searchSorts)[number]

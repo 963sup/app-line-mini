@@ -25,7 +25,7 @@ flowchart LR
 
 Application and Domain do not depend on transport contracts. Existing authorization and error states are maintained by the original entry points and use cases.
 
-See [Repository Contracts](../../contexts/repository/contracts/operations/repository/read-public-container.contract.ts), [HTTP](../../routes/api/handlers/repository/repository/read-public-container.http.server.ts), and [RPC](../../routes/functions/repository/repository/read-public-container.functions.ts) for examples.
+See [Repository Contracts](../../contexts/collaboration/repository/contracts/operations/repository/read-public-container.contract.ts), [HTTP](../../routes/api/handlers/repository/repository/read-public-container.http.server.ts), and [RPC](../../routes/functions/repository/repository/read-public-container.functions.ts) for examples.
 
 Run from the project root:
 
@@ -69,7 +69,7 @@ HTTP `--status` must be explicitly specified; omit it for RPC only. JSON entry p
 
 When extending an implemented operation, use the same ID, business module, and identity policy, specifying the additional transport. Scaffold traces the actual existing transport handler to named Composition; preview and writing use the same plan. Incorrect contracts, different use cases, or inputs requiring manual mapping produce diagnostics. Record evidence for additional transports and protocol exceptions in the [Operation Inventory](../../../docs/development/operations.md#傳輸入口與意圖的雙向對照).
 
-Published dispatch endpoints may maintain multiple Operation IDs in the same contract file. For example, [Project Issue Inclusion and Removal](../../contexts/project/contracts/operations/project-item/manage-issue-items.contract.ts) uses separate input and output for each action; HTTP and RPC select the result Schema from the original request. Both IDs share one HTTP method/path registration. Rerunning Scaffold with either ID checks existing wiring; when extending transports requiring custom dispatch, explicitly implement the mapping.
+Published dispatch endpoints may maintain multiple Operation IDs in the same contract file. For example, [Project Issue Inclusion and Removal](../../contexts/collaboration/project/contracts/operations/project-item/manage-issue-items.contract.ts) uses separate input and output for each action; HTTP and RPC select the result Schema from the original request. Both IDs share one HTTP method/path registration. Rerunning Scaffold with either ID checks existing wiring; when extending transports requiring custom dispatch, explicitly implement the mapping.
 
 <a id="業務操作粒度"></a>
 

@@ -122,8 +122,8 @@ Trace each decision through five conceptual levels. The bounded context defines 
 
 ## Context ownership
 
-- **MUST** Follow the [four ownership boundaries](domain-map.md#bounded-contexts界限上下文) and [unified governance](domain-map.md#統一治理模型). Recheck both endpoints at commit. Preserve existing transport names without creating new owners.
-- **MUST** Respect [IAM boundaries](iam/CONTEXT.md#iam-收斂目標與責任邊界). Preserve module-specific invariants, data keys and source permissions across internal changes.
+- **MUST** Follow the [current ownership boundaries](domain-map.md#bounded-contexts界限上下文) and [unified governance](domain-map.md#統一治理模型). Recheck both endpoints at commit. Preserve existing transport names without creating new owners.
+- **MUST** Respect [IAM boundaries](governance/iam/CONTEXT.md#iam-收斂目標與責任邊界). Preserve module-specific invariants, data keys and source permissions across internal changes.
 - **MUST** Resolve resources by [governance scope](domain-map.md#resource-scope-與-business-capability) and stable source identity; use named source Operations internally and [public contracts](README.md#具名跨域契約) across Contexts. Verify both relationship endpoints' eligibility; reauthorize cross-scope reads and both Owners independently.
 - **MUST NOT** Admit cross-resource relationships without a source contract, grant permission through events/search, or grant dependencies from candidate operations or empty collection inventories.
 - **MUST** Keep source links, module maps and collection ownership accurate. Register new direct consumers in [direct mappings](context-mapping.json). Update only affected entries when ownership or activation changes.
@@ -140,9 +140,9 @@ Trace each decision through five conceptual levels. The bounded context defines 
 
 ## Context-specific decisions
 
-- **MUST** Apply [IAM rules](iam/AGENTS.md) to principal and eligibility decisions and [Project rules](project/AGENTS.md) to planning decisions, including consumers outside those directories.
+- **MUST** Apply [IAM rules](governance/iam/AGENTS.md) to principal and eligibility decisions and [Project rules](collaboration/project/AGENTS.md) to planning decisions, including consumers outside those directories.
 
-- **MUST** Apply [Repository collaboration rules](repository/AGENTS.md) to Action, Activity and their source consumers.
+- **MUST** Apply [Repository collaboration rules](collaboration/repository/AGENTS.md) to Action, Activity and their source consumers.
 - **MUST** Apply the [Resource rules](resource/AGENTS.md) to all five resource categories and their cross-context consumers.
 
 ## Source facts and independent consumers

@@ -1,4 +1,4 @@
-import { repositoryPath } from '../../../../contexts/repository/contracts/client'
+import { repositoryPath } from '../../../../contexts/collaboration/repository/contracts/client'
 
 export function workflowRoot(ownerId: string, repositoryId: string) {
   return '/api' + repositoryPath({ ownerId, repositoryId }) + '/actions'

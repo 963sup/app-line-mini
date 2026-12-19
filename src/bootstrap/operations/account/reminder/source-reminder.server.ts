@@ -11,8 +11,8 @@ import {
   deliverDueSourceReminders,
   manageSourceReminder,
   reminderResolver,
-} from '../../../../contexts/iam/contracts/application.ts'
-import type { SourceReminderInput } from '../../../../contexts/iam/contracts/operations/reminder/source-reminder.contract.ts'
+} from '../../../../contexts/governance/iam/contracts/application.ts'
+import type { SourceReminderInput } from '../../../../contexts/governance/iam/contracts/operations/reminder/source-reminder.contract.ts'
 import { readPublishedMilestoneDeadline } from '../../../dependencies/repository/firestore/classifications.server.ts'
 import { readProjectDateDeadline } from '../../project/collaboration.server.ts'
 

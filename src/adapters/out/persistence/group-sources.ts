@@ -1,4 +1,4 @@
-import type { GroupBinding } from '../../../contexts/iam/contracts/persistence.ts'
+import type { GroupBinding } from '../../../contexts/governance/iam/contracts/persistence.ts'
 
 /** Never expose the managing subject or other capabilities to a group consumer. */
 function evidence(row: GroupBinding) {

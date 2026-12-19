@@ -1,7 +1,7 @@
 import type {
   IssueProjectItem,
   ProjectItem,
-} from '../../../../contexts/project/contracts/client.ts'
+} from '../../../../contexts/collaboration/project/contracts/client.ts'
 
 type Cell = { items: Array<IssueProjectItem>; completed: number }
 type Row = { name: string; cells: Map<string, Cell>; completed: number; total: number }

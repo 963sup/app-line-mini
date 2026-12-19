@@ -1,7 +1,7 @@
 import type {
   BlockReference,
   ContentBlock,
-} from '../../../../contexts/repository/contracts/client.ts'
+} from '../../../../contexts/collaboration/repository/contracts/client.ts'
 
 /** The range is in textarea UTF-16 offsets. Leave email and escaped @ signs alone. */
 export function mentionAt(value: string, end: number) {

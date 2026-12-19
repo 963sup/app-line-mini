@@ -4,7 +4,7 @@ import { firestoreTransaction } from '../../../integrations/firebase-admin/fires
 import type {
   FollowUpRun,
   FollowUpStore,
-} from '../../../../contexts/repository/contracts/persistence.ts'
+} from '../../../../contexts/collaboration/repository/contracts/persistence.ts'
 
 type Ownership = { sourceGeneration: number; destinationGeneration: number }
 

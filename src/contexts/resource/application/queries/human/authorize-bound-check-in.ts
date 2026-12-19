@@ -1,4 +1,5 @@
-import { isOrganizationId, matchesBindingScope } from '../../../../iam/contracts/index.ts'
+import { isOrganizationId } from '../../../../governance/organization/contracts/index.ts'
+import { matchesBindingScope } from '../../../../governance/iam/contracts/index.ts'
 import type { CheckInSource } from '../../ports/out/human/group-check-in.ts'
 
 /** The same source authorization snapshot establishes binding incarnation and check-in/out eligibility. */

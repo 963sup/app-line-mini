@@ -16,7 +16,7 @@
 
 ## Authority
 
-PRJ-LINK-01 依據 [來源契約](../../../src/contexts/project/domain/repository-link/AGENTS.md)。
+PRJ-LINK-01 依據 [來源契約](../../../src/contexts/collaboration/project/domain/repository-link/AGENTS.md)。
 
 ## Invariants
 

@@ -3,7 +3,7 @@ import type { WebhookBatch } from './payload.ts'
 import type {
   RegistrationInput,
   RegistrationResult,
-} from '../../../contexts/iam/contracts/index.ts'
+} from '../../../contexts/governance/iam/contracts/index.ts'
 
 const replies = {
   created: ['done', '註冊成功', '你的工作區帳戶已準備就緒。'],

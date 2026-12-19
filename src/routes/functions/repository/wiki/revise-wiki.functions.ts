@@ -2,7 +2,7 @@ import { createServerFn } from '@tanstack/react-start'
 import { getRequest } from '@tanstack/react-start/server'
 import { operationResponse } from '../../../../infrastructure/http/middleware/server-function-middleware.ts'
 import * as v from 'valibot'
-import { reviseWikiContract } from '../../../../contexts/repository/contracts/operations/wiki/revise-wiki.contract.ts'
+import { reviseWikiContract } from '../../../../contexts/collaboration/repository/contracts/operations/wiki/revise-wiki.contract.ts'
 import { reviseWikiForActor } from '../../../../bootstrap/operations/repository/index.server.ts'
 import { withPrincipal } from '../../../../bootstrap/index.server.ts'
 

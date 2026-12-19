@@ -1,8 +1,11 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
 import * as m from '@/app/i18n/generated/messages.js'
-import { referenceKey } from '../../../../contexts/repository/contracts/client.ts'
-import type { Issue, VersionScope } from '../../../../contexts/repository/contracts/client.ts'
+import { referenceKey } from '../../../../contexts/collaboration/repository/contracts/client.ts'
+import type {
+  Issue,
+  VersionScope,
+} from '../../../../contexts/collaboration/repository/contracts/client.ts'
 import { useVersions } from './version-queries'
 import { indexSnapshot } from './block-editor'
 

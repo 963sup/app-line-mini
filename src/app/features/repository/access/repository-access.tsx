@@ -3,8 +3,11 @@ import { useRepository } from '../use-repository'
 import * as m from '@/app/i18n/generated/messages.js'
 import { Button } from '@/shadcn/components/ui/button'
 import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
-import { isRepositoryRole, repositoryRoles } from '../../../../contexts/iam/contracts/client'
-import type { RepositoryRole } from '../../../../contexts/iam/contracts/client'
+import {
+  isRepositoryRole,
+  repositoryRoles,
+} from '../../../../contexts/governance/iam/contracts/client'
+import type { RepositoryRole } from '../../../../contexts/governance/iam/contracts/client'
 import { failureText } from '@/app/feedback/failure-text'
 import { useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'

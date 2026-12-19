@@ -2,7 +2,10 @@ import { matchesRequiredSubject } from '../../../../core/authorization/expected-
 import type { Principal } from '../../../../core/identity/principal.ts'
 import { adminFirestore } from '../../../../infrastructure/integrations/firebase-admin/firestore/firestore.server.ts'
 import { firestoreStars } from '../../../dependencies/repository/firestore/stars.server.ts'
-import { setStar, updateStarList } from '../../../../contexts/repository/contracts/application.ts'
+import {
+  setStar,
+  updateStarList,
+} from '../../../../contexts/collaboration/repository/contracts/application.ts'
 
 export async function setStarForActor(
   actor: Principal,

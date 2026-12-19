@@ -90,7 +90,7 @@ awk -v h='## Context Map（上下文關係）' '
 ' "$file"
 ```
 
-When checking across documents, compare [LINE dispatch](../../../src/infrastructure/integrations/line/README.md#issueclosed-群組通知) with [notification eligibility](../../../src/contexts/repository/CONTEXT.md#line-群組通知), and [document sources](../../../src/contexts/repository/model.md#文件位置與-issue-來源) with [label copying](../../../src/contexts/repository/CONTEXT.md#建立-issue-時的標籤複製).
+When checking across documents, compare [LINE dispatch](../../../src/infrastructure/integrations/line/README.md#issueclosed-群組通知) with [notification eligibility](../../../src/contexts/collaboration/repository/CONTEXT.md#line-群組通知), and [document sources](../../../src/contexts/collaboration/repository/model.md#文件位置與-issue-來源) with [label copying](../../../src/contexts/collaboration/repository/CONTEXT.md#建立-issue-時的標籤複製).
 
 <a id="根因與漸進精簡"></a>
 

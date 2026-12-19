@@ -4,7 +4,7 @@ import { resolveRepositoryOperationScope } from '../access.server.ts'
 import {
   readDiscussionView,
   withRepositoryAccess,
-} from '../../../../contexts/repository/contracts/application.ts'
+} from '../../../../contexts/collaboration/repository/contracts/application.ts'
 import { firestoreDiscussions } from '../../../dependencies/repository/firestore/discussions.server.ts'
 
 export function readDiscussionsForActor(

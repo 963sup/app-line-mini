@@ -1,12 +1,12 @@
-import { visibleTeams } from '../../../../contexts/iam/contracts/application.ts'
-import type { AccountDirectory } from '../../../../contexts/iam/contracts/application.ts'
+import { visibleTeams } from '../../../../contexts/governance/organization/contracts/application.ts'
+import type { AccountDirectory } from '../../../../contexts/governance/organization/contracts/application.ts'
 import { adminFirestore } from '../../../../infrastructure/integrations/firebase-admin/firestore/firestore.server.ts'
 import { readFirestoreSnapshot } from '../../../../infrastructure/integrations/firebase-admin/firestore/unit-of-work.server.ts'
 import {
   firestoreOwnership,
   ownershipInScope,
-} from '../../../../infrastructure/persistence/iam/firestore/ownership.server.ts'
-import { personalAccount } from '../../../../infrastructure/persistence/iam/firestore/personal-account.server.ts'
+} from '../../../../infrastructure/persistence/organization/firestore/ownership.server.ts'
+import { personalAccount } from '../../../../infrastructure/persistence/organization/firestore/personal-account.server.ts'
 
 /** Read both selected and linked team owners in one snapshot. */
 export const directory: AccountDirectory = {

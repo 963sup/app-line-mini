@@ -6,7 +6,7 @@ import { stageFirestoreProfileRemoval } from '../../dependencies/account/firesto
 import {
   removeProfileWithIdentity,
   retryIdentityDeletionJobs,
-} from '../../../contexts/iam/contracts/application.ts'
+} from '../../../contexts/governance/iam/contracts/application.ts'
 
 function report(error: unknown) {
   console.error(

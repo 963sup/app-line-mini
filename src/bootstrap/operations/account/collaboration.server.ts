@@ -1,29 +1,29 @@
 /** @publicServerContract */
+import { evaluateIssueAchievement } from '../../../contexts/governance/iam/contracts/application.ts'
 import {
-  evaluateIssueAchievement,
   joinInvitedMembership,
   readOwnershipFacts,
   readOwnershipFactsById,
-} from '../../../contexts/iam/contracts/application.ts'
+} from '../../../contexts/governance/organization/contracts/application.ts'
+import type { AccountOwnershipFacts } from '../../../contexts/governance/organization/contracts/index.ts'
 import type {
-  AccountOwnershipFacts,
   PublicProfileSummary,
   RepositoryRole,
-} from '../../../contexts/iam/contracts/index.ts'
+} from '../../../contexts/governance/iam/contracts/index.ts'
 import {
   accountUserExists,
   firestoreOwnership,
   ownershipInScope,
   publishAccountAccessChange,
-} from '../../../infrastructure/persistence/iam/firestore/ownership.server.ts'
+} from '../../../infrastructure/persistence/organization/firestore/ownership.server.ts'
 import { searchPublicProfiles } from '../../../infrastructure/persistence/iam/firestore/follow.server.ts'
 import { awardIssueBadgeOnce } from '../../../infrastructure/persistence/iam/firestore/achievement.server.ts'
-import type { IssueClosed } from '../../../contexts/repository/contracts/index.ts'
+import type { IssueClosed } from '../../../contexts/collaboration/repository/contracts/index.ts'
 import { adminFirestore } from '../../../infrastructure/integrations/firebase-admin/firestore/firestore.server.ts'
 import type { TransactionScope } from '../../../core/transaction/scope.ts'
 
 export { accountUserExists, publishAccountAccessChange }
-export { matchesResourceOwnerSnapshot } from '../../../infrastructure/persistence/iam/firestore/ownership.server.ts'
+export { matchesResourceOwnerSnapshot } from '../../../infrastructure/persistence/organization/firestore/ownership.server.ts'
 export { readPublicProfileLabels as accountPublicProfileLabels } from '../../../infrastructure/persistence/iam/firestore/follow.server.ts'
 
 export async function readAccountOwnership(

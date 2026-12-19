@@ -1,7 +1,10 @@
 import { isFirebaseUserEnabled } from '../../../infrastructure/integrations/firebase-admin/auth/identity.server.ts'
 import { createHash, randomBytes } from 'node:crypto'
-import { changeChatLink, resolveChatSubject } from '../../../contexts/iam/contracts/application.ts'
-import type { LinkIntent } from '../../../contexts/iam/contracts/application.ts'
+import {
+  changeChatLink,
+  resolveChatSubject,
+} from '../../../contexts/governance/iam/contracts/application.ts'
+import type { LinkIntent } from '../../../contexts/governance/iam/contracts/application.ts'
 import { serverEnv } from '../../../environments/server.server.ts'
 import { adminFirestore } from '../../../infrastructure/integrations/firebase-admin/firestore/firestore.server.ts'
 import {

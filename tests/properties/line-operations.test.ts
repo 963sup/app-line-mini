@@ -1,13 +1,13 @@
-import { changeBinding } from '../../src/contexts/iam/domain/group-binding/resource-group.ts'
-import { isLineCapabilityActiveAt } from '../../src/contexts/iam/domain/group-binding/active-line-capability.ts'
+import { changeBinding } from '../../src/contexts/governance/iam/domain/group-binding/resource-group.ts'
+import { isLineCapabilityActiveAt } from '../../src/contexts/governance/iam/domain/group-binding/active-line-capability.ts'
 import { beforeEach, expect, it, vi } from 'vitest'
 import { transactionScopeBrand } from '../../src/core/transaction/scope.ts'
 import {
   manageLineGroup,
   manageRepositoryGroupNotification,
-} from '../../src/contexts/iam/application/commands/ownership/manage-line-group.ts'
-import type { GroupBinding } from '../../src/contexts/iam/domain/group-binding/resource-group.ts'
-import type { GroupSettingsCommand } from '../../src/contexts/iam/application/commands/ownership/manage-line-group.ts'
+} from '../../src/contexts/governance/iam/application/commands/ownership/manage-line-group.ts'
+import type { GroupBinding } from '../../src/contexts/governance/iam/domain/group-binding/resource-group.ts'
+import type { GroupSettingsCommand } from '../../src/contexts/governance/iam/application/commands/ownership/manage-line-group.ts'
 import { operateParticipation } from '../../src/contexts/resource/application/commands/human/operate-participation.ts'
 import type { CheckInSession } from '../../src/contexts/resource/domain/human/participation.ts'
 import { manageDigestSubscription } from '../../src/contexts/resource/application/commands/intangible/conversation/operate-conversation.ts'

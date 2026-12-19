@@ -1,7 +1,8 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { usePointsWallets } from '../points-wallets'
 import { useEffect, useMemo } from 'react'
-import type { AccountDirectoryEntry } from '../../../../contexts/iam/contracts/client'
+import type { AccountDirectoryEntry } from '../../../../contexts/governance/organization/contracts/client'
+
 import { formatNumber } from '@/app/i18n/formatting'
 import { pointsScope } from '../query-keys'
 import { run } from '../../../../routes/functions/resource/financial/points/points.functions'

@@ -1,4 +1,4 @@
-export type { MiniAppAccount } from '../../../contexts/iam/contracts/client'
+export type { MiniAppAccount } from '../../../contexts/governance/iam/contracts/client'
 
 export { useRefreshOwnerMembers } from './membership/use-refresh-owner-members'
 export { Members } from './membership/members'

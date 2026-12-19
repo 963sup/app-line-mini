@@ -97,7 +97,7 @@ export function isNewOperationId(context: string, id: string): boolean {
 }
 
 const accountSummary =
-  'src/contexts/iam/contracts/operations/directory/read-public-summary.contract.ts'
+  'src/contexts/organization/contracts/operations/directory/read-public-summary.contract.ts'
 const publicSummary =
   'src/contexts/repository/contracts/operations/repository/read-public-container.contract.ts'
 // Published two-part and pre-transfer IDs are exceptions only for the listed file and action.
@@ -235,40 +235,24 @@ function retainContracts(
 }
 
 retainContracts('iam', 'account', {
-  'addresses/list-addresses': { '': 'account.address.list' },
   'all/list-global-resources': { '': 'explore.resources.listGlobal' },
-  'directory/list-my-accounts': { '': 'account.directory.listMine' },
-  'directory/read-account': { '': 'account.directory.read' },
-  'directory/read-public-summary': { '': 'account.directory.readPublicSummary' },
   'follow/set-follow': { '': 'account.profile.setFollow' },
+})
+retainContracts('gist', 'account', {
   'gists/gists': {
     list: 'account.gist.list',
     create: 'account.gist.create',
     edit: 'account.gist.update',
     delete: 'account.gist.delete',
   },
-  'governance/read-governance': { '': 'account.governance.read' },
+})
+retainContracts('iam', 'account', {
   'ownership/manage-group-binding': {
     bind: 'interaction.groupBinding.bind',
     inspect: 'interaction.groupBinding.inspect',
     remove: 'interaction.groupBinding.remove',
     'set-state': 'interaction.groupBinding.setState',
     'set-capability': 'interaction.groupBinding.setCapability',
-  },
-  'ownership/manage-owners': {
-    createOrganization: 'account.organization.create',
-    visibilityOrganization: 'account.organization.setVisibility',
-    renameOrganization: 'account.organization.rename',
-    deleteOrganization: 'account.organization.delete',
-    inspectOrganization: 'account.organization.inspect',
-    createEnterprise: 'account.enterprise.create',
-    visibilityEnterprise: 'account.enterprise.setVisibility',
-    renameEnterprise: 'account.enterprise.rename',
-    deleteEnterprise: 'account.enterprise.delete',
-    inspectEnterprise: 'account.enterprise.inspect',
-    grant: 'account.owner.grant',
-    remove: 'account.owner.remove',
-    transfer: 'account.owner.transfer',
   },
   'profile/read-public-profile': { '': 'account.profile.readPublic' },
   'profile/user-profile': {
@@ -290,11 +274,6 @@ retainContracts('iam', 'account', {
     mark: 'notification.sourceReminder.mark',
   },
   'search/search-resources': { '': 'explore.resources.search' },
-  'slugs/slugs': {
-    read: 'account.slug.read',
-    change: 'account.slug.change',
-    resolve: 'account.slug.resolve',
-  },
   'sponsors/sponsors': {
     list: 'account.sponsorPage.list',
     listBookmarks: 'account.sponsorBookmark.list',
@@ -302,6 +281,33 @@ retainContracts('iam', 'account', {
     unpublish: 'account.sponsorPage.unpublish',
     bookmark: 'account.sponsorBookmark.add',
     removeBookmark: 'account.sponsorBookmark.remove',
+  },
+})
+retainContracts('organization', 'account', {
+  'addresses/list-addresses': { '': 'account.address.list' },
+  'directory/list-my-accounts': { '': 'account.directory.listMine' },
+  'directory/read-account': { '': 'account.directory.read' },
+  'directory/read-public-summary': { '': 'account.directory.readPublicSummary' },
+  'governance/read-governance': { '': 'account.governance.read' },
+  'ownership/manage-owners': {
+    createOrganization: 'account.organization.create',
+    visibilityOrganization: 'account.organization.setVisibility',
+    renameOrganization: 'account.organization.rename',
+    deleteOrganization: 'account.organization.delete',
+    inspectOrganization: 'account.organization.inspect',
+    createEnterprise: 'account.enterprise.create',
+    visibilityEnterprise: 'account.enterprise.setVisibility',
+    renameEnterprise: 'account.enterprise.rename',
+    deleteEnterprise: 'account.enterprise.delete',
+    inspectEnterprise: 'account.enterprise.inspect',
+    grant: 'account.owner.grant',
+    remove: 'account.owner.remove',
+    transfer: 'account.owner.transfer',
+  },
+  'slugs/slugs': {
+    read: 'account.slug.read',
+    change: 'account.slug.change',
+    resolve: 'account.slug.resolve',
   },
   'team/manage-teams': {
     create: 'account.team.create',
@@ -317,6 +323,18 @@ retainContracts('iam', 'account', {
   'username/change-username': { '': 'account.username.change' },
   'username/read-username': { '': 'account.username.read' },
   'username/resolve-username': { '': 'account.username.resolve' },
+})
+retainContracts('organization', 'iam', {
+  'membership/change-owner-eligibility': {
+    'membership-visibility': 'iam.member.setVisibility',
+    'add-member': 'iam.member.add',
+    'remove-member': 'iam.member.remove',
+  },
+  'membership/change-team-membership': {
+    grant: 'iam.teamMembership.grant',
+    revoke: 'iam.teamMembership.revoke',
+  },
+  'membership/read-members': { '': 'iam.membership.list' },
 })
 retainContracts('repository', 'content', {
   'announcement/announcement': {
@@ -543,6 +561,21 @@ export function readOperationContracts(): Array<ContractMetadata> {
 
 // Published IDs and bootstrap namespaces survive ownership changes.
 export function adapterDirectory(context: string, capability: string) {
+  if (
+    context === 'organization' &&
+    [
+      'addresses',
+      'directory',
+      'governance',
+      'ownership',
+      'slugs',
+      'team',
+      'username',
+      'membership',
+    ].includes(capability)
+  )
+    return 'iam'
+  if (context === 'gist' && capability === 'gists') return 'iam'
   if (context !== 'resource') return context
   if (['file', 'knowledge-entry'].includes(capability)) return 'resource/information'
   if (['budget', 'disbursement', 'expense-claim', 'points'].includes(capability))

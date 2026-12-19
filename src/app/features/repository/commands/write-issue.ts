@@ -1,6 +1,9 @@
 import { issuePath, issueRequest } from '../sources/issue-requests'
 import { run as manageComments } from '../../../../routes/functions/repository/issue/manage-issue-comments.functions'
-import type { Issue, ManageIssueCommand } from '../../../../contexts/repository/contracts/client'
+import type {
+  Issue,
+  ManageIssueCommand,
+} from '../../../../contexts/collaboration/repository/contracts/client'
 
 export type IssueCommand = ManageIssueCommand<{ issueNumber: number }>
 /** Existing HTTP commands retain their contract; comment revisions use the source RPC. */

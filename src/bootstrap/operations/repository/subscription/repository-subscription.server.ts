@@ -1,5 +1,5 @@
 import { matchesRequiredSubject } from '../../../../core/authorization/expected-subject.ts'
-import type { WatchPolicy } from '../../../../contexts/repository/contracts/client.ts'
+import type { WatchPolicy } from '../../../../contexts/collaboration/repository/contracts/client.ts'
 import type { Principal } from '../../../../core/identity/principal.ts'
 import { adminFirestore } from '../../../../infrastructure/integrations/firebase-admin/firestore/firestore.server.ts'
 import { repositorySubscription } from '../../../dependencies/repository/firestore/repository-subscription.server.ts'

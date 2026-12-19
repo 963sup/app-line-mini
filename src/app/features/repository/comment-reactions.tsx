@@ -1,10 +1,10 @@
 import * as m from '@/app/i18n/generated/messages.js'
 import { Button } from '@/shadcn/components/ui/button'
-import { commentReactionKinds } from '../../../contexts/repository/contracts/client'
+import { commentReactionKinds } from '../../../contexts/collaboration/repository/contracts/client'
 import type {
   CommentReaction,
   CommentReactionKind,
-} from '../../../contexts/repository/contracts/client'
+} from '../../../contexts/collaboration/repository/contracts/client'
 
 const labels: Record<CommentReactionKind, string> = {
   get '+1'() {

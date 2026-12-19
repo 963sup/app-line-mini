@@ -4,7 +4,7 @@ import { resolveRepositoryOperationScope } from '../access.server.ts'
 import {
   readMilestones,
   withRepositoryAccess,
-} from '../../../../contexts/repository/contracts/application.ts'
+} from '../../../../contexts/collaboration/repository/contracts/application.ts'
 import { firestoreClassifications } from '../../../dependencies/repository/firestore/classifications.server.ts'
 
 export function readMilestonesForActor(

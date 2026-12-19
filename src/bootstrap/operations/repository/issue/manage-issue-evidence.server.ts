@@ -5,8 +5,8 @@ import { issueEvidenceWriter } from '../../../dependencies/repository/firestore/
 import {
   manageIssueEvidence,
   withRepositoryAccess,
-} from '../../../../contexts/repository/contracts/application.ts'
-import type { EvidenceReference } from '../../../../contexts/repository/contracts/application.ts'
+} from '../../../../contexts/collaboration/repository/contracts/application.ts'
+import type { EvidenceReference } from '../../../../contexts/collaboration/repository/contracts/application.ts'
 
 export function manageIssueEvidenceForActor(
   actor: Principal,

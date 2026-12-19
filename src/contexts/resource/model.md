@@ -36,7 +36,7 @@ Repository 為作業提出預約 → 資源來源核對資格與時段；資源�
 
 ## 人力與簽到
 
-排班配置可投入的人力。技師本人以 Actor 身分對一次作業提出簽到或簽退。接受後由 [Repository Activity](../repository/domain/activity/README.md#spec) 保存觀測事實。人力占用、工時核定與發放資格依各自規則判定。本人通知意圖須綁定該次操作者與歸屬世代，[重送](ports.md#human-參與配對)不新增事件。
+排班配置可投入的人力。技師本人以 Actor 身分對一次作業提出簽到或簽退。接受後由 [Repository Activity](../collaboration/repository/domain/activity/README.md#spec) 保存觀測事實。人力占用、工時核定與發放資格依各自規則判定。本人通知意圖須綁定該次操作者與歸屬世代，[重送](ports.md#human-參與配對)不新增事件。
 
 群組打卡由 [Resource.Human](application/ports/out/human/group-check-in.ts) 定義來源 Port，只讀資源、歸屬、在席及打卡生效窗口。多個合格目標時拒絕自動選擇。
 
@@ -44,9 +44,9 @@ Repository 為作業提出預約 → 資源來源核對資格與時段；資源�
 
 ### 群組與政策作用域
 
-[綁定查核](../iam/application/queries/ownership/find-present-group-binding.ts)回傳當前在席的啟用綁定。綁定保存的 Owner 與歸屬世代使用同一比對規則；政策授權、來源和候選版次由 [對話模型](#交談證據與後續效果)裁定。
+[綁定查核](../governance/iam/application/queries/ownership/find-present-group-binding.ts)回傳當前在席的啟用綁定。綁定保存的 Owner 與歸屬世代使用同一比對規則；政策授權、來源和候選版次由 [對話模型](#交談證據與後續效果)裁定。
 
-[根集合登記](../repository/firestore-collections.json) · [操作與驗收](../repository/ports.md)
+[根集合登記](../collaboration/repository/firestore-collections.json) · [操作與驗收](../collaboration/repository/ports.md)
 
 配對包含完整 Scope、Owner 與資源世代；相同群組可出現在多個配對。 [群組綁定設計](../../../docs/design/line/group/interaction.md)
 
@@ -66,11 +66,11 @@ Repository 為作業提出預約 → 資源來源核對資格與時段；資源�
 
 [摘要選取](domain/intangible/daily-digest/digest-items.ts)以時段在當前群組政策時區的曆日為準，未設定時採 UTC。提交時重讀有權查看的來源，排除已結項目。行程只取當日，待辦與提醒取無日期、到期或逾期項目。固定 UTC 排程不改變當地曆日。[跨日測試 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/repository/tests/domain/daily-digest/digest-items.test.ts)
 
-[根集合登記](../repository/firestore-collections.json) · [操作與驗收](../repository/ports.md)
+[根集合登記](../collaboration/repository/firestore-collections.json) · [操作與驗收](../collaboration/repository/ports.md)
 
 ### 已確認的日期與提醒
 
-[日期與提醒](domain/intangible/confirmed-item/calendar-entry.ts)保留已確認對話的來源定位與歸屬世代。[操作](application/commands/intangible/conversation/manage-calendar-entry.ts)透過[存取契約](application/ports/out/intangible/calendar-entry-store.ts)讀寫，與原文、候選及政策快照分開保存。採納、改期、取消與完成的條件見[章程](../repository/CONTEXT.md#對話日期與提醒)。
+[日期與提醒](domain/intangible/confirmed-item/calendar-entry.ts)保留已確認對話的來源定位與歸屬世代。[操作](application/commands/intangible/conversation/manage-calendar-entry.ts)透過[存取契約](application/ports/out/intangible/calendar-entry-store.ts)讀寫，與原文、候選及政策快照分開保存。採納、改期、取消與完成的條件見[章程](../collaboration/repository/CONTEXT.md#對話日期與提醒)。
 
 ### 交談快照內的模組邊界
 

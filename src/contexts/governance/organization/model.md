@@ -1,0 +1,45 @@
+# Account, Membership, Ownership, Structure and Username
+
+Disclose directory entries according to current eligibility. A directory entry gives no mutation authority.
+
+Check current direct-owner eligibility and expected version in the same attempt. Rejoining cannot restore a revoked grant. Preserve affiliation and team incarnations separately from roster revisions.
+
+A governed account owns its roster and version. A team is scoped to its parent account. Membership, ownership and eligibility projections share that root. A two-account affiliation checks both parties. Namespace reservations retain account identity.
+
+### 帳戶種類、聚合與身分
+
+Account 名冊允許的具名意圖 （加入成員）→ Account 查核目標 User，Organization 核對操作者是否為有效直接 Owner；Account 名冊允許的具名意圖 （移除成員）→ 同步撤銷直接指派；Account 名冊允許的具名意圖 （單獨撤銷直接 Owner）→ 保留成員資格；Account 名冊允許的具名意圖 （授予或移轉）→ 變更直接 Owner 指派。
+
+[名冊異動](domain/ownership/ownership.ts)
+
+企業團隊異動涉及多個連結組織時，交易先驗各版本可安全加一，否則團隊、組織與存取通知均不變。治理名冊與直接 Owner 皆未變仍驗權及版本，成功沿用原版、不寫入。全域目錄由 Account 維護跨 Owner 游標及讀取預算，來源只回授權列與續讀位置。
+
+Account 是 User、Enterprise、Organization 三種來源模型的聯合，不是三種帳戶共同的寫入聚合。Account Directory Entry 是受授權的讀取投影，不具來源寫入權。
+
+| Domain Module                                 | Domain Model                                                           | 專屬責任與 Aggregate Boundary                                                                                                                                  |
+| --------------------------------------------- | ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [username](domain/username/username.ts)       | UsernameState、UsernameReceipt                                         | 同一交易保護現名、不可移轉的名稱綁定與請求收據                                                                                                                 |
+| [account](domain/account/user.ts)             | User                                                                   | 平台 UID 識別自然人；本人帳戶及註冊／移除的身分生命週期。Profile、LineBinding、Gist 等仍按原有不變量各自維護，不納入一個巨型聚合。                             |
+| [account](domain/account/enterprise.ts)       | Enterprise                                                             | 每個企業 ID／version 是獨立治理根，含企業名冊、Owner、Team；企業必須由獨立 Organization 建立，不隸屬其他企業。旗下組織由其歸附事實推導，不保存第二份組織名單。 |
+| [account](domain/account/organization.ts)     | Organization、EnterpriseAffiliation                                    | 每個組織 ID／version 是獨立治理根，含自己的名冊、Owner、Team、可選企業歸附及獨立歸附世代。庫的基礎權限設定也是組織來源事實，由 IAM 評估。                      |
+| [account](domain/account/governed-account.ts) | GovernedAccount、[GovernanceState](domain/account/governance-state.ts) | Enterprise／Organization 共用治理規則及初始有效 Owner；不為 User 建立成員名冊。建立及寫入檢查種類，不能將組織專屬欄位寫入 Enterprise。                         |
+| [account](domain/account/team.ts)             | Team、Team Link、Parent Team                                           | Team 歸屬其 Enterprise 或 Organization；父子關係僅適用組織。企業團隊連結引用來源 Team，不複製名冊。                                                            |
+
+組織成員頁僅編輯 `members` 直接名冊。企業團隊資格由團隊或組織連結管理。資源授權與本人目錄各依一致快照中的企業歸附、團隊連結與名冊推導[有效資格](../iam/model.md#資格計算)，不得回寫聯集。企業團隊名冊變更須同交易更新連結組織版本，使舊版命令衝突。僅透過企業團隊加入者以個人存取訊號更新目錄。
+[連結與撤權交易驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/team-membership.test.ts) · [帳戶切換驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/browser/team-switcher.spec.ts)
+
+Enterprise 建立與起始 Organization 的歸附共同提交；歸附、解除與 Team Link 依既有交易及雙端資格／版本護欄。Enterprise Owner 資格不自動授予 Organization Owner 資格。User 或 Organization 可擁有 Repository／Project；其來源所有權由各目的 Context 保存，不在 Account 重複記錄。
+
+Firestore 保留 `users/{uid}`、`accounts/{accountId}` 及既有識別和世代。組織變更連結時在同一交易更新選填的 `teamLinkVersions`，僅記錄當前連結的建立版本。讀取 Adapter 以現有帳戶名稱空間映射治理模型；不寫入額外 discriminator、不新增根集合、不回填。公開 Operation ID 維持不變。本人目錄以選填的 `viaEnterpriseTeam` 標示僅經企業團隊加入的組織。
+
+[OwnershipSnapshot](domain/ownership/ownership.ts) 將成員與直接 Owner 指派綁定到同一個帳戶 ID 和版本，供跨資源授權及邀請判定唯讀使用。[MembershipRoster](domain/membership/membership.ts) 另含可公開成員及團隊名冊，供名冊查詢和異動使用。兩者都不獨立持久化。
+
+[帳戶名稱空間](domain/account/governance-namespace.ts)區分既有組織與企業識別，拒絕團隊路徑。外部輸入仍須通過完整 UUID 檢查。Team ID 依歸屬定位，parentTeamId 限同組織。設置或更換父團隊時，從指定父團隊沿同一帳戶快照上溯，拒絕歸屬不符、斷鏈或循環。解除僅驗子團隊歸屬。團隊目錄、更名、刪除與新增企業團隊連結都以來源團隊的 ownerAccountId 核對歸屬。移除成員同時處理 Owner 資格。Account 要求至少一名有效 Owner，IAM 評估操作者資格及異動，雙方共用版本化儲存介面提交。[所有權](domain/ownership/ownership.ts) · [治理服務與條件寫入](application/services/ownership/ownership.ts) · [父團隊](domain/structure/hierarchy.ts) · [治理交易](../../../infrastructure/persistence/organization/firestore/ownership.server.ts)
+
+LINE 身分解析以主綁定決定是否已註冊，替代識別與主 UID 不一致時停止。個人檔案刪除與 Auth 清理工作一併登記，外部身分移除失敗可接續。Core 提供 Principal 形狀，驗證 Token、簽發及刪除 Auth 使用者由技術 Adapter 執行。[身分政策](../iam/domain/identity/line-binding.ts) · [清理用例](../iam/application/commands/identity/delete-firebase-identity.ts)
+
+### Username 一致性邊界
+
+[Username 目標](domain/username/username.ts)只接受個人 UID 或組織識別。Profile 顯示名稱與 LINE 綁定不參與目標識別。沿用 [Core 命名規格](../../../core/README.md#公開名稱與轉址規格)。`users` 或 `accounts` 的 `username` 欄位持有現名與獨立版本，缺欄位代表尚未設定、版本 0。實際改名才加一，與組織治理版本分開。每個正規化名稱只占用一個 `accountUsernames/{name}` 文件，值為固定 kind 和 ID。新增綁定只可建立，不能覆寫。讀取歷史名稱時核對目標存續、權限和現名反向綁定。刪除帳戶後保留名稱，停止解析，穩定 ID 不得重用。
+
+`accountUsernameReceipts` 以登入者與 requestId 的穩定 tuple 雜湊為鍵，保存目標、正規化名稱、預期版本與結果版本。成功及同名確認都寫收據，同名不更新現名。完全相同的重送回傳當時結果，不回寫舊版本。後續狀態須重讀。相同請求鍵換意圖、競爭失敗或版本過期回傳 conflict。必要綁定缺失回傳 inconsistent。這些拒絕均無寫入。結果未確認時使用原鍵重送。收據及歷史綁定不設自動過期，尚無獨立事件消費者。

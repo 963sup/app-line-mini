@@ -125,6 +125,7 @@ const operations = [...operationRows('docs/development/operations.md')].map(
       ids.push('RES-EXP-01')
     if (/^points\/points\/(grant|deduct|reverse)$/.test(intent)) ids.push('RES-PTS-01')
     if (/^account\/groupBinding\/(bind|set-state|set-capability)$/.test(intent)) ids.push('BIND-01')
+    if (intent.startsWith('account/gists/')) ids.push('GIST-01')
     if (intent === 'account/list-my-accounts') ids.push('IAM-DIR-01')
     if (intent.startsWith('iam/membership/change-team-membership/')) ids.push('IAM-MEM-01')
     for (const id of ids) assert(evidence.has(id), id)

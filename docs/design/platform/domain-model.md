@@ -57,7 +57,7 @@ The candidate model uses organization-owned workplaces as an example. Teams belo
 - Nested Team
 - Team Hierarchy
 
-**Current** When creating a department with a parent or moving it to another parent, the entire ancestor chain must reach a root department in the same company without broken links, self-reference or cycles. Removing the parent relationship preserves the department and members without requiring the old ancestor chain to be intact. [Account department model](../../../src/contexts/iam/model.md)
+**Current** When creating a department with a parent or moving it to another parent, the entire ancestor chain must reach a root department in the same company without broken links, self-reference or cycles. Removing the parent relationship preserves the department and members without requiring the old ancestor chain to be intact. [Account department model](../../../src/contexts/governance/iam/model.md)
 
 **GitHub** Organization departments can form a hierarchy. A department has at most one immediate parent and may have multiple children. Children inherit parent access. Grants only to children do not propagate upward or sideways.
 
@@ -96,7 +96,7 @@ A member is a person with membership in a specific organization. Direct and inhe
 
 **Current** Effective company members include direct roster members and those qualifying through enterprise department links. The latter must appear in both the roster of the enterprise to which the company belongs and the enterprise department roster linked by that company. This can provide company base permissions without writing back to direct roster or granting company Owner or company department membership.
 
-**Current** Verify actual department ownership when inspecting its roster or changing members. Joining a company department requires direct company roster membership. Department members may inherit workplace roles through a complete acyclic ancestor chain in the same company without joining ancestor rosters. Recompute roles after movement or removing parent relationships while retaining other valid grants. [IAM eligibility calculation](../../../src/contexts/iam/model.md#資格計算)
+**Current** Verify actual department ownership when inspecting its roster or changing members. Joining a company department requires direct company roster membership. Department members may inherit workplace roles through a complete acyclic ancestor chain in the same company without joining ancestor rosters. Recompute roles after movement or removing parent relationships while retaining other valid grants. [IAM eligibility calculation](../../../src/contexts/governance/iam/model.md#資格計算)
 
 **Candidate** Pending membership grants no membership benefits. Former member describes a historic relationship. Public or hidden membership changes only who can view the relationship.
 
@@ -143,7 +143,7 @@ A member is a person with membership in a specific organization. Direct and inhe
 **Current** Accepting a governed-account invitation joins that account's roster. Workplace invitations grant access to a single workplace only and do not alter company membership. Two outcomes depend on invitation content.
 
 - Named invitations without a role and one-time share links grant summary read access only.
-- Named invitations with a role grant the individual direct role in the invitation. Repository applies the [same role policy](../../../src/contexts/repository/domain/repository/grants.ts) at invitation and grant. Personal workplaces support Write. Company workplaces support current roles in Section 8.3.
+- Named invitations with a role grant the individual direct role in the invitation. Repository applies the [same role policy](../../../src/contexts/collaboration/repository/domain/repository/grants.ts) at invitation and grant. Personal workplaces support Write. Company workplaces support current roles in Section 8.3.
 
 <a id="43-成員異動"></a>
 
@@ -343,7 +343,7 @@ For example, Lin has individual write permission and department read permission 
 
 **GitHub** Public workplaces are visible to everyone; private workplaces are limited to authorized users. Internal applies to companies in an enterprise supporting that setting. Eligible enterprise members can read internal workplaces across companies; outside collaborator status alone grants no such access.
 
-**Current** Public summaries reveal workplace name only. Named summary read access applies to that workplace's directory and summary. Neither grants Read role. Summary-only readers cannot list or create Issues; the same applies after revoking the last effective role. [IAM read decision](../../../src/contexts/iam/CONTEXT.md) · [Workplace summary](../../../src/contexts/repository/CONTEXT.md)
+**Current** Public summaries reveal workplace name only. Named summary read access applies to that workplace's directory and summary. Neither grants Read role. Summary-only readers cannot list or create Issues; the same applies after revoking the last effective role. [IAM read decision](../../../src/contexts/governance/iam/CONTEXT.md) · [Workplace summary](../../../src/contexts/collaboration/repository/CONTEXT.md)
 
 Company departments also use the following visibility categories.
 
@@ -578,7 +578,7 @@ A GitHub Discussion belongs to one category. Categories organize topics; Discuss
 
 **Current** Replies target top-level comments in the same Discussion. Unmarking an answer preserves the comment. Before editing or deleting an accepted comment, unmark it as answer. Creating an Issue from Discussion preserves source discussion and content.
 
-**Current** Closed Discussions prohibit adding, replying to, editing or deleting comments and adding/removing reactions. Eligible managers may still mark or unmark answers in closed Q&A on unarchived workplaces. These operations update answer pointer and version while preserving comment content and closure. [Discussion management contract](../../../src/contexts/repository/CONTEXT.md)
+**Current** Closed Discussions prohibit adding, replying to, editing or deleting comments and adding/removing reactions. Eligible managers may still mark or unmark answers in closed Q&A on unarchived workplaces. These operations update answer pointer and version while preserving comment content and closure. [Discussion management contract](../../../src/contexts/collaboration/repository/CONTEXT.md)
 
 **Current** Deleting comments clears the body and retains identity and reply links. Issue closure does not prevent eligible comment authors from editing or deleting their own comments.
 
@@ -888,9 +888,9 @@ Sections 18–21 summarize relationships, questions and rules above. Relationshi
 
 ### 21.6 Current project evidence
 
-- Account (Sections 1–4) · [Direct roster and department links](../../../src/contexts/iam/model.md)
-- IAM (Sections 2–4, 7–10, 15) · [Eligibility calculation](../../../src/contexts/iam/model.md#資格計算), [Invitations and redemption](../../../src/contexts/iam/model.md#邀請與核銷), [Invitation and outside collaborator classification acceptance (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/access-invitations.test.ts)
-- Repository (Sections 5–6, 11–13, 16) · [Assignment and closure](../../../src/contexts/repository/domain/issue/issue.ts), [Repository relationship graph](../../../src/contexts/repository/domain/issue-relation-graph/README.md) · [Issue graph policy](../../../src/contexts/repository/domain/issue-relation-graph/issue-relations.ts)
-- Project (Sections 14–15) · [Inclusion and draft conversion](../../../src/contexts/project/domain/project-item/README.md)
+- Account (Sections 1–4) · [Direct roster and department links](../../../src/contexts/governance/iam/model.md)
+- IAM (Sections 2–4, 7–10, 15) · [Eligibility calculation](../../../src/contexts/governance/iam/model.md#資格計算), [Invitations and redemption](../../../src/contexts/governance/iam/model.md#邀請與核銷), [Invitation and outside collaborator classification acceptance (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/access-invitations.test.ts)
+- Repository (Sections 5–6, 11–13, 16) · [Assignment and closure](../../../src/contexts/collaboration/repository/domain/issue/issue.ts), [Repository relationship graph](../../../src/contexts/collaboration/repository/domain/issue-relation-graph/README.md) · [Issue graph policy](../../../src/contexts/collaboration/repository/domain/issue-relation-graph/issue-relations.ts)
+- Project (Sections 14–15) · [Inclusion and draft conversion](../../../src/contexts/collaboration/project/domain/planning/project-item.md)
 - Resource inputs · [File revisions, participation and confirmed evidence](../../../src/contexts/resource/model.md) retain their own identities when linked to a workplace.
-- Repository inbox (Section 17) · [Subscription and delivery](../../../src/contexts/repository/CONTEXT.md#訂閱與派送), [Notification thread status and acceptance](../collaboration/notification-threads.md)
+- Repository inbox (Section 17) · [Subscription and delivery](../../../src/contexts/collaboration/repository/CONTEXT.md#訂閱與派送), [Notification thread status and acceptance](../collaboration/notification-threads.md)

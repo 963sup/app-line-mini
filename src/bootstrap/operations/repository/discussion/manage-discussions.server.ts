@@ -4,10 +4,10 @@ import { resolveRepositoryOperationScope } from '../access.server.ts'
 import {
   manageDiscussions,
   withRepositoryAccess,
-} from '../../../../contexts/repository/contracts/application.ts'
+} from '../../../../contexts/collaboration/repository/contracts/application.ts'
 import { firestoreDiscussions } from '../../../dependencies/repository/firestore/discussions.server.ts'
 import { repositoryEventBus } from '../../../events/repository-event-bus.server.ts'
-import type { DiscussionCommand } from '../../../../contexts/repository/contracts/application.ts'
+import type { DiscussionCommand } from '../../../../contexts/collaboration/repository/contracts/application.ts'
 
 export function manageDiscussionsForActor(
   actor: Principal,

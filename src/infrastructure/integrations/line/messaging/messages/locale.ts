@@ -1,6 +1,6 @@
 import zh from '../../../../../../messages/zh-TW.json' with { type: 'json' }
 import en from '../../../../../../messages/en.json' with { type: 'json' }
-import type { InterfaceLocale } from '../../../../../contexts/iam/contracts/index.ts'
+import type { InterfaceLocale } from '../../../../../contexts/governance/iam/contracts/index.ts'
 
 type LineMessageKey = Extract<keyof typeof zh, `line_${string}`>
 

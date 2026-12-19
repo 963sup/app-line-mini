@@ -1,7 +1,12 @@
 import { SlugAddress } from './slug-navigation'
 import { useMiniAppContext } from '../../../layouts/mini-app/mini-app-context'
 import { Link, Navigate, createFileRoute, redirect } from '@tanstack/react-router'
-import { isEnterpriseId, isTeamId, parseSlug } from '../../../../contexts/iam/contracts/client'
+import {
+  isEnterpriseId,
+  isTeamId,
+} from '../../../../contexts/governance/organization/contracts/client'
+import { parseSlug } from '../../../../contexts/governance/iam/contracts/client'
+
 import {
   PublicAccountSummary,
   loadNamedTitle,

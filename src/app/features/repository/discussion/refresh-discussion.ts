@@ -1,5 +1,5 @@
 import type { QueryClient } from '@tanstack/react-query'
-import type { DiscussionCommand } from '../../../../contexts/repository/contracts/client.ts'
+import type { DiscussionCommand } from '../../../../contexts/collaboration/repository/contracts/client.ts'
 import type { RepositoryScope } from '../repository-scope.ts'
 import { refreshFamilies } from '../../../query/refresh.ts'
 import { repositoryKeys } from '../query-keys.ts'

@@ -16,7 +16,7 @@ import { budgetedProviders } from './conversation-providers.server.ts'
 import { conversationMedia } from '../../../adapters/out/integrations/conversation-media.server.ts'
 import { conversationTransactions } from '../../dependencies/repository/firestore/conversation.server.ts'
 import { firestoreFiles } from '../../dependencies/content/firestore/files.server.ts'
-import { findPresentGroupBinding } from '../../../contexts/iam/contracts/application.ts'
+import { findPresentGroupBinding } from '../../../contexts/governance/iam/contracts/application.ts'
 import {
   conversationToolOperations,
   readConversationToolRows,

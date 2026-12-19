@@ -16,7 +16,7 @@
 
 | 維度                                            | 核心問題                                   | 來源責任                                                                                                                                                                                           |
 | ----------------------------------------------- | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [Human 人力](domain/human/model.md)             | 誰能執行？具備哪些能力與可用時段？         | [Account](../iam/CONTEXT.md)持有身分與名冊，[IAM](../iam/CONTEXT.md)判定資格。排班與分配的權威待用例決定。                                                                                         |
+| [Human 人力](domain/human/model.md)             | 誰能執行？具備哪些能力與可用時段？         | [Account](../governance/iam/CONTEXT.md)持有身分與名冊，[IAM](../governance/iam/CONTEXT.md)判定資格。排班與分配的權威待用例決定。                                                                                         |
 | [Financial 財務](domain/financial/model.md)     | 可投入多少資金？用途受哪些限制？           | Resource.Financial 持有預算、撥配、消耗、財務意圖、費用、對帳與 Points 計畫、委派、餘額及不可變交易。Finance 與 Points 是保留的具名能力與歷史 Operation ID，不再是獨立 Context；原集合及交易不變。 |
 | [Physical 實體](domain/physical/model.md)       | 哪些設備、車輛、空間與物料可用？           | Physical 管理物品、持有量與異動歷史。設備預約承諾仍為候選。                                                                                                                                        |
 | [Information 資訊](domain/information/model.md) | 依據哪些文件、資料、證據與版次執行及決策？ | Resource.Information 持有檔案、不可變版次、知識條目及具名 Operation 與來源交易；Intangible 持有群聊證據，Repository.Content 持有公告，Repository 持有作業與引用，授權依當前來源。                  |
@@ -32,7 +32,7 @@
 
 ### 群聊與證據
 
-核心子域「對話理解與證據把關」由 [Resource.Intangible](domain/intangible/model.md) 持有。對話模組擁有政策、有效群聊來源與解析、候選、人工決定、已確認事項及完成時間、摘要訂閱與游標。群組作者提供證據，政策管理者核准用途，審核者判定候選，有資格的讀者查閱當前有效來源。[Account](../iam/CONTEXT.md#渠道綁定與交互)提供群組綁定、Bot 在席與資源世代；LINE 與 OpenAI 提供技術接入。[模組](../repository/model.md) · [Port](../repository/ports.md)
+核心子域「對話理解與證據把關」由 [Resource.Intangible](domain/intangible/model.md) 持有。對話模組擁有政策、有效群聊來源與解析、候選、人工決定、已確認事項及完成時間、摘要訂閱與游標。群組作者提供證據，政策管理者核准用途，審核者判定候選，有資格的讀者查閱當前有效來源。[Account](../governance/iam/CONTEXT.md#渠道綁定與交互)提供群組綁定、Bot 在席與資源世代；LINE 與 OpenAI 提供技術接入。[模組](../collaboration/repository/model.md) · [Port](../collaboration/repository/ports.md)
 
 群組訊息治理以對話模組的收集政策及用途授權為準。手動啟用後，對話模組可收集有限的授權文字、產生摘要並以私訊交付。 [群組訊息治理](../../../docs/design/line/group/message-policy.md)
 

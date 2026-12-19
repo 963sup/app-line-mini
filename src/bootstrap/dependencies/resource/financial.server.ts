@@ -10,7 +10,10 @@ import type {
   DisbursementDependencies,
   PointsDependencies,
 } from '../../../contexts/resource/contracts/application.ts'
-import { isAccountMember, mayManageOwners } from '../../../contexts/iam/contracts/application.ts'
+import {
+  isAccountMember,
+  mayManageOwners,
+} from '../../../contexts/governance/organization/contracts/application.ts'
 import { firestoreBudget } from '../../../infrastructure/persistence/resource/firestore/budget.server.ts'
 import { firestoreDisbursements } from '../../../infrastructure/persistence/resource/firestore/disbursement.server.ts'
 import {

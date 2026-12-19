@@ -5,12 +5,12 @@ import {
   manageManualWorkflowForActor,
   readManualWorkflowForActor,
 } from '../../../../../bootstrap/operations/repository/index.server.ts'
-import { dispatchWorkflowContract } from '../../../../../contexts/repository/contracts/operations/actions/dispatch-workflow.contract.ts'
-import { enableWorkflowContract } from '../../../../../contexts/repository/contracts/operations/actions/enable-workflow.contract.ts'
-import { disableWorkflowContract } from '../../../../../contexts/repository/contracts/operations/actions/disable-workflow.contract.ts'
-import { cancelWorkflowContract } from '../../../../../contexts/repository/contracts/operations/actions/cancel-workflow.contract.ts'
-import { rerunWorkflowContract } from '../../../../../contexts/repository/contracts/operations/actions/rerun-workflow.contract.ts'
-import { readManualWorkflowContract } from '../../../../../contexts/repository/contracts/operations/actions/read-manual-workflow.contract.ts'
+import { dispatchWorkflowContract } from '../../../../../contexts/collaboration/repository/contracts/operations/actions/dispatch-workflow.contract.ts'
+import { enableWorkflowContract } from '../../../../../contexts/collaboration/repository/contracts/operations/actions/enable-workflow.contract.ts'
+import { disableWorkflowContract } from '../../../../../contexts/collaboration/repository/contracts/operations/actions/disable-workflow.contract.ts'
+import { cancelWorkflowContract } from '../../../../../contexts/collaboration/repository/contracts/operations/actions/cancel-workflow.contract.ts'
+import { rerunWorkflowContract } from '../../../../../contexts/collaboration/repository/contracts/operations/actions/rerun-workflow.contract.ts'
+import { readManualWorkflowContract } from '../../../../../contexts/collaboration/repository/contracts/operations/actions/read-manual-workflow.contract.ts'
 
 type Resource = { ownerId: string; repositoryId: string }
 function bind(body: unknown, params: Resource & { runId?: string }, action: string) {

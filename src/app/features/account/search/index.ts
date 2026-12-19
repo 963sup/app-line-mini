@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import type { SearchHit } from '../../../../contexts/iam/contracts/client'
+import type { SearchHit } from '../../../../contexts/governance/iam/contracts/client'
 import { searchOptions } from '../resources/search-options'
 import { sortSearchHits } from '../search-sort'
 import type { SearchSort } from '../search-sort'

@@ -17,7 +17,7 @@
 
 ## Authority
 
-PRJ-REV-01 依據 [來源契約](../../../src/contexts/project/model.md)。
+PRJ-REV-01 依據 [來源契約](../../../src/contexts/collaboration/project/model.md)。
 
 ## Invariants
 
@@ -49,7 +49,7 @@ import {
   changeProjectLifecycle as lifecycle,
   projectTitle,
   changeProjectVisibility as visibility,
-} from '../../../src/contexts/project/domain/project/project.ts'
+} from '../../../src/contexts/collaboration/project/domain/planning/project.ts'
 import {
   canAdvanceVersion,
   isImmediateVersionSuccessor,
@@ -68,13 +68,13 @@ oracleProperty<typeof histories extends fc.Arbitrary<infer H> ? H : never, unkno
   law: {
     statement:
       '專案關閉與重開只接受當前版本的狀態改變。公開設定可接受緊接前版的相同意圖且不再遞增。零版沒有前版，版本不可溢位。',
-    authority: 'src/contexts/project/model.md',
+    authority: 'src/contexts/collaboration/project/model.md',
     limits: '不涵蓋持久化鎖、Owner 授權或跨專案版本比較。',
   },
   owns: [
-    'src/contexts/project/domain/project/project.ts#projectTitle',
-    'src/contexts/project/domain/project/project.ts#changeProjectLifecycle',
-    'src/contexts/project/domain/project/project.ts#changeProjectVisibility',
+    'src/contexts/collaboration/project/domain/planning/project.ts#projectTitle',
+    'src/contexts/collaboration/project/domain/planning/project.ts#changeProjectLifecycle',
+    'src/contexts/collaboration/project/domain/planning/project.ts#changeProjectVisibility',
     'src/core/resource/version.ts#canAdvanceVersion',
     'src/core/resource/version.ts#isImmediateVersionSuccessor',
   ],

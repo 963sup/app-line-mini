@@ -7,11 +7,11 @@ import {
   readAnnouncementInbox,
   readAnnouncementList,
   readVisibleAnnouncementFeed,
-} from '../../../contexts/repository/contracts/application.ts'
+} from '../../../contexts/collaboration/repository/contracts/application.ts'
 import type {
   AnnouncementCommand,
   AnnouncementReference,
-} from '../../../contexts/repository/contracts/application.ts'
+} from '../../../contexts/collaboration/repository/contracts/application.ts'
 import { adminFirestore } from '../../../infrastructure/integrations/firebase-admin/firestore/firestore.server.ts'
 import {
   firestoreUnitOfWork,
@@ -22,7 +22,7 @@ import {
   listNativeAnnouncements,
   readNativeAnnouncements,
 } from '../../../infrastructure/persistence/repository/firestore/announcement.server.ts'
-import { markVisibleAnnouncementRead } from '../../../contexts/iam/contracts/application.ts'
+import { markVisibleAnnouncementRead } from '../../../contexts/governance/iam/contracts/application.ts'
 import {
   announcementReadReceipt,
   readAnnouncementReceipts,

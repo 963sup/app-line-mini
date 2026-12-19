@@ -4,8 +4,8 @@ import type { messagingApi } from '@line/bot-sdk'
 import { mockChannelSecret, mockIdentities } from '../../mocks/config/mock-values.ts'
 import { botToken } from '../../mocks/fixtures/line-api-fixtures.ts'
 import { startPlatform } from '../../mocks/line/simulator/line-api-simulator.ts'
-import type { TrialCase } from '../../src/contexts/iam/contracts/index.ts'
-import { reviewTrial } from '../../src/contexts/iam/contracts/application.ts'
+import type { TrialCase } from '../../src/contexts/governance/organization/contracts/index.ts'
+import { reviewTrial } from '../../src/contexts/governance/organization/contracts/application.ts'
 import {
   trialEvent,
   trialPush,

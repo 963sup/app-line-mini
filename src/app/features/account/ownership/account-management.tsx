@@ -10,7 +10,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Button } from '../../../../shadcn/components/ui/button'
 import { Input } from '../../../../shadcn/components/ui/input'
 import { failureText } from '@/app/feedback/failure-text'
-import type { TeamSummary } from '../../../../contexts/iam/contracts/client'
+import type { TeamSummary } from '../../../../contexts/governance/organization/contracts/client'
 
 import { accountDirectoryScope, accountManagementScope } from '../query-keys'
 import { ownershipOptions, postAccountManagement } from './account-management-queries'

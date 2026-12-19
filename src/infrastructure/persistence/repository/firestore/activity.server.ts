@@ -3,8 +3,11 @@ import { activeParticipationPointer } from '../../resource/firestore/active-part
 import { readCompleteView } from './read-complete-view.server.ts'
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
 import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/native-transaction.server.ts'
-import type { AdditionalSite } from '../../../../contexts/repository/contracts/persistence.ts'
-import { distanceInKm, sitePoint } from '../../../../contexts/repository/contracts/persistence.ts'
+import type { AdditionalSite } from '../../../../contexts/collaboration/repository/contracts/persistence.ts'
+import {
+  distanceInKm,
+  sitePoint,
+} from '../../../../contexts/collaboration/repository/contracts/persistence.ts'
 import type {
   Access,
   ActivityScope,
@@ -18,7 +21,7 @@ import type {
   CheckInOutEvent,
   CheckInSession,
   RepositoryEvent,
-} from '../../../../contexts/repository/contracts/index.ts'
+} from '../../../../contexts/collaboration/repository/contracts/index.ts'
 import { firestoreTransaction } from '../../../integrations/firebase-admin/firestore/transaction-scope.server.ts'
 import type { RepositoryProvider } from './repository.server.ts'
 import type { TransactionScope } from '../../../../core/transaction/scope.ts'

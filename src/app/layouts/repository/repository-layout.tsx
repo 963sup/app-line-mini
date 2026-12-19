@@ -1,6 +1,7 @@
-import type { TrafficSection } from '../../../contexts/repository/contracts/client.ts'
+import type { TrafficSection } from '../../../contexts/collaboration/repository/contracts/client.ts'
 import { CheckoutUpdates } from '../../features/finance/disbursement'
-import { isOrganizationId } from '../../../contexts/iam/contracts/client'
+import { isOrganizationId } from '../../../contexts/governance/organization/contracts/client'
+
 import { settingsPanels } from './repository-settings-panels'
 import { GitBranch, History } from 'lucide-react'
 import { useNavigate } from '@tanstack/react-router'

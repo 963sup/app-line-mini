@@ -1,5 +1,5 @@
-import type { InboxFilter } from '../../../../contexts/repository/contracts/client'
-import { inboxQueryIdentity } from '../../../../contexts/repository/contracts/operations/inbox/read-inbox.input.ts'
+import type { InboxFilter } from '../../../../contexts/collaboration/repository/contracts/client'
+import { inboxQueryIdentity } from '../../../../contexts/collaboration/repository/contracts/operations/inbox/read-inbox.input.ts'
 import { notificationScope } from '../query-keys.ts'
 
 /** Source-owned semantic identity; keep the public notification prefix dependency-free. */

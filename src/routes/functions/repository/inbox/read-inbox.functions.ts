@@ -2,7 +2,7 @@ import { createServerFn } from '@tanstack/react-start'
 import { getRequest } from '@tanstack/react-start/server'
 import { operationResponse } from '../../../../infrastructure/http/middleware/server-function-middleware.ts'
 import * as v from 'valibot'
-import { readInboxContract } from '../../../../contexts/repository/contracts/operations/inbox/read-inbox.contract.ts'
+import { readInboxContract } from '../../../../contexts/collaboration/repository/contracts/operations/inbox/read-inbox.contract.ts'
 import { readInboxForActor } from '../../../../bootstrap/operations/repository/index.server.ts'
 import { withPrincipal } from '../../../../bootstrap/index.server.ts'
 

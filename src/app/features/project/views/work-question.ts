@@ -1,5 +1,5 @@
 import { traceWork } from './trace-work.ts'
-import type { IssueProjectItem } from '../../../../contexts/project/contracts/client.ts'
+import type { IssueProjectItem } from '../../../../contexts/collaboration/project/contracts/client.ts'
 
 // A resource can locate work but cannot manufacture a dependency.
 export function evidenceGroups(items: ReadonlyArray<IssueProjectItem>) {

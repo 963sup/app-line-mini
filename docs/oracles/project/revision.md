@@ -16,7 +16,7 @@
 
 ## Authority
 
-PRJ-REV-01 依據 [來源契約](../../../src/contexts/project/model.md)。
+PRJ-REV-01 依據 [來源契約](../../../src/contexts/collaboration/project/model.md)。
 
 ## Invariants
 

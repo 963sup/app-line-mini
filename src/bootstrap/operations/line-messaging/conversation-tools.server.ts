@@ -1,7 +1,7 @@
 import { contentFileRevisionExists } from '../content/file/read-file-reference.server.ts'
 import { stableTupleKey } from '../../../infrastructure/persistence/firestore/stable-tuple-key.server.ts'
-import { manageProjectTask } from '../../../contexts/project/contracts/application.ts'
-import { manageRestrictedAnnouncement } from '../../../contexts/repository/contracts/application.ts'
+import { manageProjectTask } from '../../../contexts/collaboration/project/contracts/application.ts'
+import { manageRestrictedAnnouncement } from '../../../contexts/collaboration/repository/contracts/application.ts'
 import {
   applyConversationClaim,
   manageCalendarEntry,

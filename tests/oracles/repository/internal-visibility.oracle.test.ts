@@ -61,8 +61,8 @@ Managed users and enterprise policy are out of scope.
 */
 import { differs, oracleProperty, pass } from '@tanstack/oracles'
 import * as fc from 'fast-check'
-import { effectiveRepositoryPermission } from '../../../src/contexts/repository/contracts/repository-permission.ts'
-import { transferRepositoryOwnership } from '../../../src/contexts/repository/domain/repository/governance.ts'
+import { effectiveRepositoryPermission } from '../../../src/contexts/collaboration/repository/contracts/repository-permission.ts'
+import { transferRepositoryOwnership } from '../../../src/contexts/collaboration/repository/domain/repository/governance.ts'
 
 const ownerId = 'organization:a'
 const enterpriseId = 'enterprise:e'
@@ -74,7 +74,7 @@ oracleProperty<number, unknown>({
       'https://docs.github.com/en/enterprise-cloud@latest/repositories/creating-and-managing-repositories/about-repositories',
     limits: 'Domain snapshots',
   },
-  owns: ['src/contexts/iam/domain/relationship/permission.ts#resolveRepositoryRole'],
+  owns: ['src/contexts/governance/iam/domain/authorization/permission.ts#resolveRepositoryRole'],
   histories: {
     arbitrary: fc.integer({ min: 0, max: 63 }),
     fixedSeeds: [42],
@@ -154,7 +154,7 @@ oracleProperty<number, unknown>({
       'https://docs.github.com/en/enterprise-cloud@latest/repositories/creating-and-managing-repositories/about-repositories',
     limits: 'Domain snapshots',
   },
-  owns: ['src/contexts/iam/domain/relationship/permission.ts#resolveRepositoryRole'],
+  owns: ['src/contexts/governance/iam/domain/authorization/permission.ts#resolveRepositoryRole'],
   histories: {
     arbitrary: fc.integer({ min: 0, max: 63 }),
     fixedSeeds: [42],
@@ -234,7 +234,7 @@ oracleProperty<number, unknown>({
       'https://docs.github.com/en/enterprise-cloud@latest/repositories/creating-and-managing-repositories/about-repositories',
     limits: 'Domain snapshots',
   },
-  owns: ['src/contexts/iam/domain/relationship/permission.ts#resolveRepositoryRole'],
+  owns: ['src/contexts/governance/iam/domain/authorization/permission.ts#resolveRepositoryRole'],
   histories: {
     arbitrary: fc.integer({ min: 0, max: 63 }),
     fixedSeeds: [42],
@@ -314,7 +314,7 @@ oracleProperty<number, unknown>({
       'https://docs.github.com/en/enterprise-cloud@latest/repositories/creating-and-managing-repositories/about-repositories',
     limits: 'Domain snapshots',
   },
-  owns: ['src/contexts/iam/domain/relationship/permission.ts#resolveRepositoryRole'],
+  owns: ['src/contexts/governance/iam/domain/authorization/permission.ts#resolveRepositoryRole'],
   histories: {
     arbitrary: fc.integer({ min: 0, max: 63 }),
     fixedSeeds: [42],
@@ -394,7 +394,7 @@ oracleProperty<number, unknown>({
       'https://docs.github.com/en/enterprise-cloud@latest/repositories/creating-and-managing-repositories/about-repositories',
     limits: 'Domain snapshots',
   },
-  owns: ['src/contexts/iam/domain/relationship/permission.ts#resolveRepositoryRole'],
+  owns: ['src/contexts/governance/iam/domain/authorization/permission.ts#resolveRepositoryRole'],
   histories: {
     arbitrary: fc.integer({ min: 0, max: 63 }),
     fixedSeeds: [42],

@@ -1,7 +1,7 @@
 import { RepositoryItemShare } from '../repository-item-navigation'
 import { RepositoryNavLink } from '../../../layouts/repository/repository-navigation-entry'
 import { RepositoryLink } from '../../../layouts/mini-app/resource-navigation'
-import { parseResourceNumber } from '../../../../contexts/repository/contracts/client'
+import { parseResourceNumber } from '../../../../contexts/collaboration/repository/contracts/client'
 import * as m from '@/app/i18n/generated/messages.js'
 import { createFileRoute, notFound } from '@tanstack/react-router'
 import { DiscussionDetailPage } from './discussion-details-page'

@@ -1,6 +1,6 @@
 /** @publicServerContract */
 import type { TransactionScope } from '../../../core/transaction/scope.ts'
-import { readProjectDateDeadline as deadline } from '../../../contexts/project/contracts/application.ts'
+import { readProjectDateDeadline as deadline } from '../../../contexts/collaboration/project/contracts/application.ts'
 import { projectDeadlineSource } from '../../../infrastructure/persistence/project/firestore/project.server.ts'
 import { readResourceOwnerAccess } from '../iam/resource-owner-access.server.ts'
 import { readVisibleIssueSource } from '../repository/collaboration.server.ts'

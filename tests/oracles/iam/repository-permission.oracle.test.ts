@@ -47,15 +47,15 @@ IAM Relationship 提供有效角色，Repository 依來源狀態決定摘要及�
 
 本次權限契約範圍內無未決事項。
 */
-import { canReadPublicRepositorySummary } from '../../../src/contexts/repository/domain/repository/access.ts'
+import { canReadPublicRepositorySummary } from '../../../src/contexts/collaboration/repository/domain/repository/access.ts'
 import { differs, oracleProperty, pass } from '@tanstack/oracles'
 import {
   canReadRepository,
   effectiveRepositoryPermission,
-} from '../../../src/contexts/repository/contracts/repository-permission.ts'
-import { repositoryTeamIncarnations } from '../../../src/contexts/iam/domain/relationship/permission.ts'
-import type { RepositoryAccessFacts } from '../../../src/contexts/iam/domain/relationship/permission.ts'
-import type { RepositoryRole } from '../../../src/contexts/iam/domain/relationship/role.ts'
+} from '../../../src/contexts/collaboration/repository/contracts/repository-permission.ts'
+import { repositoryTeamIncarnations } from '../../../src/contexts/governance/organization/domain/structure/team-eligibility.ts'
+import type { RepositoryAccessFacts } from '../../../src/contexts/governance/organization/domain/structure/team-eligibility.ts'
+import type { RepositoryRole } from '../../../src/contexts/governance/iam/domain/authorization/role.ts'
 
 const org = 'organization:alpha'
 const other = 'organization:beta'
@@ -181,7 +181,9 @@ oracleProperty<TeamCase, unknown>({
     authority: 'IAM Relationship team hierarchy and account scope',
     limits: 'Synthetic account snapshots.',
   },
-  owns: ['src/contexts/iam/domain/relationship/permission.ts#repositoryTeamIncarnations'],
+  owns: [
+    'src/contexts/governance/organization/domain/structure/team-eligibility.ts#repositoryTeamIncarnations',
+  ],
   histories: teams,
   label: (s) => s.name,
   model: (s) => s.expected,
@@ -511,11 +513,11 @@ oracleProperty<Array<Decision>, unknown>({
     limits: 'Pure decisions on supplied facts. No persistence.',
   },
   owns: [
-    'src/contexts/iam/domain/relationship/permission.ts#resolveRepositoryRole',
-    'src/contexts/repository/contracts/repository-permission.ts#effectiveRepositoryPermission',
-    'src/contexts/repository/contracts/repository-permission.ts#canReadRepository',
-    'src/contexts/repository/domain/repository/access.ts#repositoryActions',
-    'src/contexts/repository/domain/repository/access.ts#canReadPublicRepositorySummary',
+    'src/contexts/governance/iam/domain/authorization/permission.ts#resolveRepositoryRole',
+    'src/contexts/collaboration/repository/contracts/repository-permission.ts#effectiveRepositoryPermission',
+    'src/contexts/collaboration/repository/contracts/repository-permission.ts#canReadRepository',
+    'src/contexts/collaboration/repository/domain/repository/access.ts#repositoryActions',
+    'src/contexts/collaboration/repository/domain/repository/access.ts#canReadPublicRepositorySummary',
   ],
   histories,
   label: (steps) => steps[0].name,

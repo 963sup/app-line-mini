@@ -4,7 +4,7 @@ import { resolveRepositoryOperationScope } from '../access.server.ts'
 import {
   readWiki,
   withRepositoryAccess,
-} from '../../../../contexts/repository/contracts/application.ts'
+} from '../../../../contexts/collaboration/repository/contracts/application.ts'
 import { firestoreWiki } from '../../../dependencies/repository/firestore/wiki.server.ts'
 
 export function readWikiForActor(

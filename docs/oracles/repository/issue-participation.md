@@ -16,7 +16,7 @@
 
 ## Authority
 
-[Repository Issue](../../../src/contexts/repository/domain/issue/README.md)
+[Repository Issue](../../../src/contexts/collaboration/repository/domain/issue/README.md)
 
 ## Invariants
 

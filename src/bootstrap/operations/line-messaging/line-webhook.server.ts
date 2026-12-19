@@ -37,7 +37,7 @@ import {
 } from './line-conversation.server.ts'
 import { readFirestoreInterfaceLocale } from '../../dependencies/account/firestore/profile.server.ts'
 import { principalForLineAccount } from '../account/principal.server.ts'
-import { identifyLinkedGroup } from '../../../contexts/iam/contracts/application.ts'
+import { identifyLinkedGroup } from '../../../contexts/governance/iam/contracts/application.ts'
 import { handleSignedGroupIntents } from '../../../adapters/in/line/group-events.ts'
 import { identifyLineGroup, leaveLineGroup } from '../account/line-group-bindings.server.ts'
 import {

@@ -1,7 +1,12 @@
 import { useEffect, useEffectEvent, useState } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { isOwnerAccountId } from '../../../../contexts/iam/contracts/client'
-import type { AccountDirectoryEntry, TeamSummary } from '../../../../contexts/iam/contracts/client'
+import { isOwnerAccountId } from '../../../../contexts/governance/organization/contracts/client'
+
+import type {
+  AccountDirectoryEntry,
+  TeamSummary,
+} from '../../../../contexts/governance/organization/contracts/client'
+
 import { accountDirectoryScope } from '../query-keys'
 
 async function readDirectory(

@@ -5,8 +5,8 @@ import { firestoreProjects } from '../../../dependencies/project/firestore/proje
 import {
   applyProjectEdit,
   manageDraft,
-} from '../../../../contexts/project/contracts/application.ts'
-import type { DraftChange } from '../../../../contexts/project/contracts/application.ts'
+} from '../../../../contexts/collaboration/project/contracts/application.ts'
+import type { DraftChange } from '../../../../contexts/collaboration/project/contracts/application.ts'
 
 export function manageDraftForActor(
   { subject }: Principal,

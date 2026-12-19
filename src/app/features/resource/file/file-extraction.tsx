@@ -8,7 +8,7 @@ import { run as extract } from '../../../../routes/functions/resource/informatio
 import type {
   ContentBlock,
   VersionScope,
-} from '../../../../contexts/repository/contracts/client.ts'
+} from '../../../../contexts/collaboration/repository/contracts/client.ts'
 
 import { maxExtractionSources } from '../../../../contexts/resource/contracts/client.ts'
 import type { ExtractionSource } from '../../../../contexts/resource/contracts/client.ts'

@@ -17,7 +17,7 @@
 
 ## 第一個交付範圍
 
-以[儲存庫存取管理](src/contexts/repository/application/commands/access/access-policy.ts)為起點，先核對讀取、基本權限異動與團隊授權。成功條件是對同一操作能區分無資格、版本衝突與成功，並以重讀確認結果。情境見 [SPEC](SPEC.md)。
+以[儲存庫存取管理](src/contexts/collaboration/repository/application/commands/access/access-policy.ts)為起點，先核對讀取、基本權限異動與團隊授權。成功條件是對同一操作能區分無資格、版本衝突與成功，並以重讀確認結果。情境見 [SPEC](SPEC.md)。
 
 跨庫規則發布、例外授權、工時計薪及資料遷移均未在本版啟用。LINE 與 Telegram 各入口的可用性分別驗收。
 

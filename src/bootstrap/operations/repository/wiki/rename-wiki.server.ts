@@ -4,9 +4,9 @@ import { resolveRepositoryOperationScope } from '../access.server.ts'
 import {
   renameWiki,
   withRepositoryAccess,
-} from '../../../../contexts/repository/contracts/application.ts'
+} from '../../../../contexts/collaboration/repository/contracts/application.ts'
 import { firestoreWiki } from '../../../dependencies/repository/firestore/wiki.server.ts'
-import type { PathChange } from '../../../../contexts/repository/contracts/application.ts'
+import type { PathChange } from '../../../../contexts/collaboration/repository/contracts/application.ts'
 
 export function renameWikiForActor(
   actor: Principal,

@@ -6,17 +6,17 @@ import {
   createDeliveryAttempt,
   internalClosureWorkflow,
   issueClosureRun,
-} from '../../../../contexts/repository/contracts/persistence.ts'
+} from '../../../../contexts/collaboration/repository/contracts/persistence.ts'
 import type {
   AttemptObservation,
   CountActionRuns,
   LoadActionRuns,
-} from '../../../../contexts/repository/contracts/persistence.ts'
+} from '../../../../contexts/collaboration/repository/contracts/persistence.ts'
 import type {
   IssueClosed,
   RepositoryEvent,
   WorkflowRun,
-} from '../../../../contexts/repository/contracts/index.ts'
+} from '../../../../contexts/collaboration/repository/contracts/index.ts'
 
 import type { RepositoryProvider } from './repository.server.ts'
 

@@ -3,7 +3,10 @@ import { ReadFailure } from '@/app/feedback/read-failure'
 import * as m from '@/app/i18n/generated/messages.js'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import type { GlobalResource, ResourceView } from '../../../contexts/iam/contracts/client'
+import type {
+  GlobalResource,
+  ResourceView,
+} from '../../../contexts/governance/iam/contracts/client'
 import { useGlobalResourcePage } from '../../features/account/resources'
 import { ResourceRow } from '../resource-row'
 import { Empty, EmptyHeader, EmptyTitle } from '@/shadcn/components/ui/empty'

@@ -1,5 +1,5 @@
 import type { Principal } from '../../../core/identity/principal.ts'
-import type { LineIdentity } from '../../../contexts/iam/contracts/index.ts'
+import type { LineIdentity } from '../../../contexts/governance/iam/contracts/index.ts'
 
 // LINE events reach this adapter only after platform signature verification.
 export async function authenticateLineAccount(

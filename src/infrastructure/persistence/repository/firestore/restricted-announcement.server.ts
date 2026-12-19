@@ -5,7 +5,7 @@ import { firestoreTransaction } from '../../../integrations/firebase-admin/fires
 import type {
   RestrictedAnnouncement,
   RestrictedAnnouncementStore,
-} from '../../../../contexts/repository/contracts/persistence.ts'
+} from '../../../../contexts/collaboration/repository/contracts/persistence.ts'
 import type { ConfirmedToolLocation } from '../../../../contexts/resource/contracts/persistence.ts'
 
 export function restrictedAnnouncementStore(

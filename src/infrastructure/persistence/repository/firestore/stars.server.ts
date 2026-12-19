@@ -3,7 +3,7 @@ import {
   compareRepositoryActivity,
   compareStarredRepositories,
   rankPopularRepositories,
-} from '../../../../contexts/repository/contracts/persistence.ts'
+} from '../../../../contexts/collaboration/repository/contracts/persistence.ts'
 import { firestoreTransaction } from '../../../integrations/firebase-admin/firestore/transaction-scope.server.ts'
 import type { TransactionScope } from '../../../../core/transaction/scope.ts'
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
@@ -11,7 +11,10 @@ import { runFirestoreTransaction } from '../../../integrations/firebase-admin/fi
 import type { RepositoryProvider } from './repository.server.ts'
 
 import type { Firestore } from 'firebase-admin/firestore'
-import type { SetStar, StarReader } from '../../../../contexts/repository/contracts/persistence.ts'
+import type {
+  SetStar,
+  StarReader,
+} from '../../../../contexts/collaboration/repository/contracts/persistence.ts'
 
 function repositoryStars(db: Firestore) {
   return db.collection('repositoryStars')

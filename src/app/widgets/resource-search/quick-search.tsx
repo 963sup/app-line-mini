@@ -9,7 +9,7 @@ import {
 import { useState } from 'react'
 import type { ReactNode, RefObject } from 'react'
 import { ResourceSearch } from './search-resources'
-import type { SearchHit } from '../../../contexts/iam/contracts/client'
+import type { SearchHit } from '../../../contexts/governance/iam/contracts/client'
 
 /** Ephemeral global search; uses the same authorized source as the full search page. */
 export function QuickSearch({

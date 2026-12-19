@@ -1,5 +1,5 @@
 import type { Principal } from '../../../../core/identity/principal.ts'
-import { listMyAccounts } from '../../../../contexts/iam/contracts/application.ts'
+import { listMyAccounts } from '../../../../contexts/governance/organization/contracts/application.ts'
 import { directory } from '../../../dependencies/account/firestore/list-my-accounts.server.ts'
 
 export function listMyAccountsForActor(

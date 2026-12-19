@@ -20,7 +20,7 @@ Follow-up operations on confirmed items first verify policy manager, policy ID, 
 - Close (reminders only) → Content events and reminders; Cancel → Content events and reminders; Submit expense receipt → Finance expense claim.
 - Withdraw → Content announcement.
 
-Return `conflict` if operation and item type do not match. Destination use case determines permissions and transition in the same transaction. Rescheduling passes expected date, checked separately from [source version](../../../../repository/model.md#交談證據與後續效果).
+Return `conflict` if operation and item type do not match. Destination use case determines permissions and transition in the same transaction. Rescheduling passes expected date, checked separately from [source version](../../../../collaboration/repository/model.md#交談證據與後續效果).
 
 [Events and reminders](../../../application/commands/intangible/conversation/manage-calendar-entry.ts) · [Destination operation conversion](../../../application/commands/intangible/conversation/operate-confirmed-tool.ts) · [Source and intent checks](../../../application/commands/intangible/conversation/prepare-conversation-operation.ts)
 

@@ -18,7 +18,7 @@
 ## Authority
 
 - 2026-12-18 使用者核准一鍵確認註冊、使用 LINE name 並自動產生公開 ID。
-- [IAM 私聊註冊](../../../src/contexts/iam/model.md#line-私聊註冊)、[IAM 身分映射及唯一名稱](../../../src/contexts/iam/CONTEXT.md) 與 [Core Username](../../../src/core/resource/namespace.ts)。
+- [IAM 私聊註冊](../../../src/contexts/governance/iam/model.md#line-私聊註冊)、[IAM 身分映射及唯一名稱](../../../src/contexts/governance/iam/CONTEXT.md) 與 [Core Username](../../../src/core/resource/namespace.ts)。
 
 ## Invariants
 
@@ -46,13 +46,13 @@
 */
 import { differs, oracleProperty, pass } from '@tanstack/oracles'
 import * as fc from 'fast-check'
-import { registerLineChat } from '../../../src/contexts/iam/application/commands/identity/register-line-chat.ts'
-import type { RegistrationInput } from '../../../src/contexts/iam/application/ports/in/identity/register-line-chat.ts'
+import { registerLineChat } from '../../../src/contexts/governance/iam/application/commands/identity/register-line-chat.ts'
+import type { RegistrationInput } from '../../../src/contexts/governance/iam/application/ports/in/identity/register-line-chat.ts'
 import { transactionScopeBrand } from '../../../src/core/transaction/scope.ts'
 import type {
   RegistrationStep,
   RegistrationStore,
-} from '../../../src/contexts/iam/application/ports/out/identity/register-line.ts'
+} from '../../../src/contexts/governance/iam/application/ports/out/identity/register-line.ts'
 import type { UnitOfWork } from '../../../src/core/transaction/unit-of-work.ts'
 
 type Identity = Awaited<ReturnType<RegistrationStore['identity']>>
@@ -488,11 +488,14 @@ oracleProperty<History, Array<Observation>>({
   law: {
     statement:
       'A verified fresh LINE registration offers one draft with a LINE display name and generated public ID. Only its legal confirmation can create and reserve once; replay and rejection preserve the account.',
-    authority: 'src/contexts/iam/model.md, src/contexts/iam/CONTEXT.md, user approval 2026-12-18',
+    authority:
+      'src/contexts/governance/iam/model.md, src/contexts/governance/iam/CONTEXT.md, user approval 2026-12-18',
     limits:
       'Synthetic Account transaction ports; no network, real Firestore contention or provider delivery.',
   },
-  owns: ['src/contexts/iam/application/commands/identity/register-line-chat.ts#registerLineChat'],
+  owns: [
+    'src/contexts/governance/iam/application/commands/identity/register-line-chat.ts#registerLineChat',
+  ],
   histories: {
     arbitrary: fc.oneof(
       fc.constantFrom(...fixed.map(({ history }) => history)),

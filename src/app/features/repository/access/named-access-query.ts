@@ -1,6 +1,6 @@
 import { queryOptions } from '@tanstack/react-query'
 import type * as v from 'valibot'
-import type { manageAccessContract } from '../../../../contexts/repository/contracts/operations/access/manage-access.contract'
+import type { manageAccessContract } from '../../../../contexts/collaboration/repository/contracts/operations/access/manage-access.contract'
 import { repositoryKeys } from '../query-keys'
 
 type AccessRequest = v.InferOutput<typeof manageAccessContract.input>

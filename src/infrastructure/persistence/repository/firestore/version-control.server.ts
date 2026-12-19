@@ -5,7 +5,7 @@ import type { TransactionScope } from '../../../../core/transaction/scope.ts'
 import type {
   CollaborationEvent,
   RepositoryEventBus,
-} from '../../../../contexts/repository/contracts/index.ts'
+} from '../../../../contexts/collaboration/repository/contracts/index.ts'
 import { firestoreTransaction } from '../../../integrations/firebase-admin/firestore/transaction-scope.server.ts'
 import type { Firestore, Transaction } from 'firebase-admin/firestore'
 import type {
@@ -13,7 +13,7 @@ import type {
   VersionReceipt,
   VersionScope,
   VersionStore,
-} from '../../../../contexts/repository/contracts/persistence.ts'
+} from '../../../../contexts/collaboration/repository/contracts/persistence.ts'
 import type { RepositoryProvider } from './repository.server.ts'
 
 /** Transaction-backed source adapter for the bounded data-history slice. */

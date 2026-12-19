@@ -195,7 +195,9 @@ export default {
       [lineMessages + 'group/conversation-delivery.server.ts']: [iamEntry, resourceEntry],
       [lineMessages + 'group/group-reply.ts']: [resourceEntry],
       [lineMessages + 'messages/locale.ts']: [iamEntry],
-      [lineMessages + 'messages/review-trial.server.ts']: [iamEntry],
+      [lineMessages + 'messages/review-trial.server.ts']: [
+        resolveOwner('organization') + '/contracts/index.ts',
+      ],
     }),
     deny('persistence-no-delivery', infra + 'persistence/', infra + 'messaging/'),
     ...existingEdges(

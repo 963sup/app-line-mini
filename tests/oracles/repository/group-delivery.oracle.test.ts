@@ -17,7 +17,7 @@ Issue 關閉通知入列及送出前共用的庫條件。
 
 ## Authority
 
-REPO-GROUP-01 依據 [來源契約](../../../src/contexts/repository/CONTEXT.md)。
+REPO-GROUP-01 依據 [來源契約](../../../src/contexts/collaboration/repository/CONTEXT.md)。
 
 ## Invariants
 
@@ -45,7 +45,7 @@ REPO-GROUP-01 依據 [來源契約](../../../src/contexts/repository/CONTEXT.md)
 */
 import { differs, oracleProperty, pass } from '@tanstack/oracles'
 import * as fc from 'fast-check'
-import { isRepositoryEligibleForGroupDelivery as eligible } from '../../../src/contexts/repository/domain/delivery/group-delivery.ts'
+import { isRepositoryEligibleForGroupDelivery as eligible } from '../../../src/contexts/collaboration/repository/domain/delivery/group-delivery.ts'
 
 const law = 'REPO-GROUP-01'
 const histories = fc.array(fc.integer({ min: 0, max: 3 }), { minLength: 1, maxLength: 16 })
@@ -54,11 +54,11 @@ oracleProperty<Array<number>, unknown>({
   law: {
     statement:
       '只有公開且未封存的來源庫符合群組派送的庫條件。變更可見性或封存後，下一次判定立即反映變更。',
-    authority: 'src/contexts/repository/CONTEXT.md',
+    authority: 'src/contexts/collaboration/repository/CONTEXT.md',
     limits: '綁定、在席、能力與 LINE 實際送達另驗。',
   },
   owns: [
-    'src/contexts/repository/domain/delivery/group-delivery.ts#isRepositoryEligibleForGroupDelivery',
+    'src/contexts/collaboration/repository/domain/delivery/group-delivery.ts#isRepositoryEligibleForGroupDelivery',
   ],
   histories: {
     arbitrary: histories,

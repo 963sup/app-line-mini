@@ -2,7 +2,7 @@
 
 # From documents to work planning
 
-[Repository source contract](../../../src/contexts/repository/CONTEXT.md) · [Project source contract](../../../src/contexts/project/CONTEXT.md) · [Resource governance](../../../src/contexts/domain-map.md)
+[Repository source contract](../../../src/contexts/collaboration/repository/CONTEXT.md) · [Project source contract](../../../src/contexts/collaboration/project/CONTEXT.md) · [Resource governance](../../../src/contexts/domain-map.md)
 
 <a id="目的與公理"></a>
 
@@ -146,7 +146,7 @@ Issues do not recurse or accumulate across pages. Expansion reuses authorization
 
 ### Dependencies and verification
 
-[Repository rules](../../../src/contexts/repository/CONTEXT.md#工序建議與關係查詢) and [Project rules](../../../src/contexts/project/CONTEXT.md#工項矩陣) own business semantics. Extracting original text adds only one suggestion query, reusing version reads and model transport. Rebuild diagrams and question answers from existing queries without introducing graph databases, vector stores, background synchronization or cross-user caches. Model refusal, invalid fields, missing credentials and stale sources cannot produce work. A simulated provider proves only the protocol and safeguards; actual recognition quality requires independent verification.
+[Repository rules](../../../src/contexts/collaboration/repository/CONTEXT.md#工序建議與關係查詢) and [Project rules](../../../src/contexts/collaboration/project/CONTEXT.md#工項矩陣) own business semantics. Extracting original text adds only one suggestion query, reusing version reads and model transport. Rebuild diagrams and question answers from existing queries without introducing graph databases, vector stores, background synchronization or cross-user caches. Model refusal, invalid fields, missing credentials and stale sources cannot produce work. A simulated provider proves only the protocol and safeguards; actual recognition quality requires independent verification.
 
 <a id="從可追溯建議到跨地點問答"></a>
 

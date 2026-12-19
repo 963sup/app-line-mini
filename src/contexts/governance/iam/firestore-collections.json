@@ -1,0 +1,13 @@
+[
+  "accessInvitations",
+  "accountChatLinks",
+  "accountFollows",
+  "accountIdentityDeletions",
+  "accountLineRegistrations",
+  "lineGroupBindingChanges",
+  "lineGroupBindings",
+  "lineGroupDepartures",
+  "lineGroupLookups",
+  "lineIdentities",
+  "sourceReminderSubscriptions"
+]

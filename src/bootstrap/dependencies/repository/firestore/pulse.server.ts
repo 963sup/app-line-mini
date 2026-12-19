@@ -1,5 +1,5 @@
 import type { Firestore } from 'firebase-admin/firestore'
-import { readPulse } from '../../../../contexts/repository/contracts/application.ts'
+import { readPulse } from '../../../../contexts/collaboration/repository/contracts/application.ts'
 import { withRepositoryPulseFacts } from '../../../../infrastructure/persistence/repository/firestore/pulse.server.ts'
 import { firestoreRepositories } from './repository.server.ts'
 

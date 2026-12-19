@@ -5,8 +5,11 @@ import { useVersions } from './version-queries'
 import {
   commitParents,
   reachableVersionHistory,
-} from '../../../../contexts/repository/contracts/client.ts'
-import type { VersionScope, VersionView } from '../../../../contexts/repository/contracts/client.ts'
+} from '../../../../contexts/collaboration/repository/contracts/client.ts'
+import type {
+  VersionScope,
+  VersionView,
+} from '../../../../contexts/collaboration/repository/contracts/client.ts'
 
 function history(view: VersionView) {
   const id = view.branches.find((b) => b.name === view.defaultBranch)?.headCommitId

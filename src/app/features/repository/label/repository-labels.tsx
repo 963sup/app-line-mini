@@ -9,7 +9,7 @@ import type {
   Label,
   LabelTarget,
   LabelWrite,
-} from '../../../../contexts/repository/contracts/client.ts'
+} from '../../../../contexts/collaboration/repository/contracts/client.ts'
 import { queryOptions, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import type { SubmitEvent } from 'react'

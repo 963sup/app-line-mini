@@ -8,7 +8,7 @@ import {
   createRepositoryForActor,
   listRepositories,
   repositoryCreationOwner,
-} from '../../../../contexts/repository/contracts/application.ts'
+} from '../../../../contexts/collaboration/repository/contracts/application.ts'
 import { firestoreRepositories } from '../../../dependencies/repository/firestore/repository.server.ts'
 
 /** Bind the owner check and allocate one identity and timestamp per intent. */

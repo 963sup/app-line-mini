@@ -46,7 +46,7 @@
 
 每組始於固定檔案 ResourceRef，每個工項一個文字區塊。重跑不改已寫入文件。無背景排程、Actions 或新增業務物件。
 
-確認後可在 Documents 編輯工項，連結或解除同庫 Issue。工項只以區塊 ID 識別，不依名稱、數量、順序或價格。Repository 隨分支提交保存引用，見[工項與 Issue 追溯](../../../repository/model.md#工項與-issue-追溯)。辨識不建立 Issue 或代替確認。
+確認後可在 Documents 編輯工項，連結或解除同庫 Issue。工項只以區塊 ID 識別，不依名稱、數量、順序或價格。Repository 隨分支提交保存引用，見[工項與 Issue 追溯](../../../collaboration/repository/model.md#工項與-issue-追溯)。辨識不建立 Issue 或代替確認。
 
 ## 知識條目
 

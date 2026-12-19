@@ -2,7 +2,7 @@
 
 ## 現行操作
 
-[輸入契約](src/contexts/repository/application/ports/in/access/access-policy.ts)區分組織基本權限與指定庫的團隊授權。[應用用例](src/contexts/repository/application/commands/access/access-policy.ts)透過[儲存介面](src/contexts/repository/application/ports/out/access/manage-access.ts)執行。
+[輸入契約](src/contexts/collaboration/repository/application/ports/in/access/access-policy.ts)區分組織基本權限與指定庫的團隊授權。[應用用例](src/contexts/collaboration/repository/application/commands/access/access-policy.ts)透過[儲存介面](src/contexts/collaboration/repository/application/ports/out/access/manage-access.ts)執行。
 
 | 操作           | 範圍           | 判斷與輸出                                       |
 | -------------- | -------------- | ------------------------------------------------ |

@@ -4,21 +4,18 @@
 
 由測試檔頭生成。修改核准規則後執行 `pnpm docs:oracles`。
 
+## gist
+
+- [publication](gist/publication.md) · [Oracle](../../tests/oracles/gist/publication.oracle.test.ts) · GIST-01
+
 ## iam
 
-- [affiliation](iam/affiliation.md) · [Oracle](../../tests/oracles/iam/affiliation.oracle.test.ts) · IAM-AFF-01
-- [directory-entry](iam/directory-entry.md) · [Oracle](../../tests/oracles/iam/directory-entry.oracle.test.ts) · IAM-DIR-01
-- [enterprise-membership](iam/enterprise-membership.md) · [Oracle](../../tests/oracles/iam/enterprise-membership.oracle.test.ts) · IAM-ENT-01
-- [governance-state](iam/governance-state.md) · [Oracle](../../tests/oracles/iam/governance-state.oracle.test.ts) · IAM-ROOT-01
 - [group-binding](iam/group-binding.md) · [Oracle](../../tests/oracles/iam/group-binding.oracle.test.ts) · BIND-01
 - [invitation-management](iam/invitation-management.md) · [Oracle](../../tests/oracles/iam/invitation-management.oracle.test.ts) · IAM-MGT-01
 - [invitation-redemption](iam/invitation-redemption.md) · [Oracle](../../tests/oracles/iam/invitation-redemption.oracle.test.ts) · IAM-RED-01, IAM-RED-02, IAM-RED-03, IAM-RED-04, IAM-RED-05, IAM-RED-06, IAM-RED-07
 - [invitation](iam/invitation.md) · [Oracle](../../tests/oracles/iam/invitation.oracle.test.ts) · IAM-INV-01, IAM-INV-02, IAM-INV-03
 - [line-registration](iam/line-registration.md) · [Oracle](../../tests/oracles/iam/line-registration.oracle.test.ts) · IAM-REG-01
-- [owner-access](iam/owner-access.md) · [Oracle](../../tests/oracles/iam/owner-access.oracle.test.ts) · IAM-AUTH-01
-- [ownership-transition](iam/ownership-transition.md) · [Oracle](../../tests/oracles/iam/ownership-transition.oracle.test.ts) · IAM-ROSTER-01
 - [repository-permission](iam/repository-permission.md) · [Oracle](../../tests/oracles/iam/repository-permission.oracle.test.ts) · IAM-REPO-TEAM-01, IAM-REPO-ACCESS-01
-- [team-membership](iam/team-membership.md) · [Oracle](../../tests/oracles/iam/team-membership.oracle.test.ts) · IAM-MEM-01
 
 ## integration
 
@@ -30,6 +27,16 @@
 - [line-events](integration/line-events.md) · [Oracle](../../tests/oracles/integration/line-events.oracle.test.ts) · LINE-EVENT-01
 - [line-operations](integration/line-operations.md) · [Oracle](../../tests/oracles/integration/line-operations.oracle.test.ts) · LINE-ACTOR-01
 - [transaction-scope](integration/transaction-scope.md) · [Oracle](../../tests/oracles/integration/transaction-scope.oracle.test.ts) · TX-SCOPE-01
+
+## organization
+
+- [affiliation](organization/affiliation.md) · [Oracle](../../tests/oracles/organization/affiliation.oracle.test.ts) · IAM-AFF-01
+- [directory-entry](organization/directory-entry.md) · [Oracle](../../tests/oracles/organization/directory-entry.oracle.test.ts) · IAM-DIR-01
+- [enterprise-membership](organization/enterprise-membership.md) · [Oracle](../../tests/oracles/organization/enterprise-membership.oracle.test.ts) · IAM-ENT-01
+- [governance-state](organization/governance-state.md) · [Oracle](../../tests/oracles/organization/governance-state.oracle.test.ts) · IAM-ROOT-01
+- [owner-access](organization/owner-access.md) · [Oracle](../../tests/oracles/organization/owner-access.oracle.test.ts) · IAM-AUTH-01
+- [ownership-transition](organization/ownership-transition.md) · [Oracle](../../tests/oracles/organization/ownership-transition.oracle.test.ts) · IAM-ROSTER-01
+- [team-membership](organization/team-membership.md) · [Oracle](../../tests/oracles/organization/team-membership.oracle.test.ts) · IAM-MEM-01
 
 ## project
 

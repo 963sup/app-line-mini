@@ -6,7 +6,7 @@ import { operationResponse } from '../../../../infrastructure/http/middleware/se
 import { operationOutputFor } from '../../../../core/operation/contract.ts'
 import { resourceFieldSchema } from '../../../../core/resource/input.ts'
 import { performProjectChange } from '../../../../bootstrap/operations/project/index.server.ts'
-import { manageProjectContract } from '../../../../contexts/project/contracts/operations/project/manage-project.contract.ts'
+import { manageProjectContract } from '../../../../contexts/collaboration/project/contracts/operations/project/manage-project.contract.ts'
 
 const rpcInput = v.intersect([
   manageProjectContract.input,

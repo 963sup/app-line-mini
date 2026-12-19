@@ -1,5 +1,5 @@
 import { StepSuggestions } from './step-suggestions'
-import type { Issue } from '../../../../contexts/repository/contracts/client.ts'
+import type { Issue } from '../../../../contexts/collaboration/repository/contracts/client.ts'
 import * as m from '@/app/i18n/generated/messages.js'
 import {
   Collapsible,

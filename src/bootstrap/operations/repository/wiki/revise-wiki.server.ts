@@ -4,9 +4,9 @@ import { resolveRepositoryOperationScope } from '../access.server.ts'
 import {
   reviseWiki,
   withRepositoryAccess,
-} from '../../../../contexts/repository/contracts/application.ts'
+} from '../../../../contexts/collaboration/repository/contracts/application.ts'
 import { firestoreWiki } from '../../../dependencies/repository/firestore/wiki.server.ts'
-import type { WikiEdit } from '../../../../contexts/repository/contracts/application.ts'
+import type { WikiEdit } from '../../../../contexts/collaboration/repository/contracts/application.ts'
 
 export function reviseWikiForActor(
   actor: Principal,

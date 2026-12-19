@@ -1,7 +1,7 @@
 import { matchesRequiredSubject } from '../../../../core/authorization/expected-subject.ts'
 import type { Principal } from '../../../../core/identity/principal.ts'
 import { adminFirestore } from '../../../../infrastructure/integrations/firebase-admin/firestore/firestore.server.ts'
-import { setFollow } from '../../../../contexts/iam/contracts/application.ts'
+import { setFollow } from '../../../../contexts/governance/iam/contracts/application.ts'
 import { setFirestoreFollow } from '../../../../infrastructure/persistence/iam/firestore/follow.server.ts'
 
 export async function setFollowForActor(

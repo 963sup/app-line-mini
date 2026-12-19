@@ -1,4 +1,4 @@
-import type { ProjectListSelection } from '../../../contexts/project/contracts/client.ts'
+import type { ProjectListSelection } from '../../../contexts/collaboration/project/contracts/client.ts'
 
 /** Project commands use the stable ID. Directory routes select by owner-local number. */
 export type ProjectScope = { subject: string; ownerId: string; projectId: string }

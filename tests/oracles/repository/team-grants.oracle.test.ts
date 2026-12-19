@@ -17,7 +17,7 @@
 
 ## Authority
 
-REPO-TEAM-01 依據 [來源契約](../../../src/contexts/repository/domain/repository/AGENTS.md)。
+REPO-TEAM-01 依據 [來源契約](../../../src/contexts/collaboration/repository/domain/repository/AGENTS.md)。
 
 ## Invariants
 
@@ -50,7 +50,7 @@ import {
   changeRepositoryTeamGrant,
   repositoryTeamChange,
   repositoryTeamDirectory,
-} from '../../../src/contexts/repository/domain/repository/grants.ts'
+} from '../../../src/contexts/collaboration/repository/domain/repository/grants.ts'
 
 const ownerId = 'organization:o'
 const sibling = { id: 's', incarnation: 's' }
@@ -65,16 +65,16 @@ oracleProperty<typeof histories extends fc.Arbitrary<infer H> ? H : never, unkno
   law: {
     statement:
       '團隊授權只屬於同帳戶的指定團隊世代，重建後舊授權失效且舊撤銷不影響新授權。管理清單與受影響名冊均依當前世代判定，提交時重驗指定角色、Owner 與所要求版本。',
-    authority: 'src/contexts/repository/domain/repository/AGENTS.md',
+    authority: 'src/contexts/collaboration/repository/domain/repository/AGENTS.md',
     limits: '以已讀取的 IAM 快照與角色事實驗證，不驗證快照隔離或實際寫入。',
   },
   owns: [
-    'src/contexts/repository/domain/repository/grants.ts#acceptsRepositoryScope',
-    'src/contexts/repository/domain/repository/grants.ts#changeRepositoryTeamGrant',
-    'src/contexts/repository/domain/repository/grants.ts#repositoryTeamChange',
-    'src/contexts/repository/domain/repository/grants.ts#repositoryTeamDirectory',
-    'src/contexts/repository/domain/repository/grants.ts#currentGrants',
-    'src/contexts/repository/domain/repository/grants.ts#assignedTeams',
+    'src/contexts/collaboration/repository/domain/repository/grants.ts#acceptsRepositoryScope',
+    'src/contexts/collaboration/repository/domain/repository/grants.ts#changeRepositoryTeamGrant',
+    'src/contexts/collaboration/repository/domain/repository/grants.ts#repositoryTeamChange',
+    'src/contexts/collaboration/repository/domain/repository/grants.ts#repositoryTeamDirectory',
+    'src/contexts/collaboration/repository/domain/repository/grants.ts#currentGrants',
+    'src/contexts/collaboration/repository/domain/repository/grants.ts#assignedTeams',
   ],
   histories: {
     arbitrary: histories,

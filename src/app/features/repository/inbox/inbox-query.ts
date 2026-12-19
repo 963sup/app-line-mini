@@ -1,6 +1,6 @@
 import { useRepository } from '../use-repository'
 import { queryOptions } from '@tanstack/react-query'
-import type { InboxFilter } from '../../../../contexts/repository/contracts/client'
+import type { InboxFilter } from '../../../../contexts/collaboration/repository/contracts/client'
 import { run as readInbox } from '../../../../routes/functions/repository/inbox/read-inbox.functions'
 import { inboxKey } from './inbox-query-key.ts'
 

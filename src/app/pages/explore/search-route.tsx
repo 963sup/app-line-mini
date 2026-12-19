@@ -3,8 +3,8 @@ import type { SearchSort } from '../../features/account/search-sort'
 import { lazy } from 'react'
 import { renderResourceLink } from '../../layouts/mini-app/resource-navigation'
 import { createFileRoute } from '@tanstack/react-router'
-import { isSearchKind, searchTermLimit } from '../../../contexts/iam/contracts/client'
-import type { SearchHit } from '../../../contexts/iam/contracts/client'
+import { isSearchKind, searchTermLimit } from '../../../contexts/governance/iam/contracts/client'
+import type { SearchHit } from '../../../contexts/governance/iam/contracts/client'
 import { useMiniAppContext } from '../../layouts/mini-app/mini-app-context'
 
 const SearchPage = lazy(async () => ({

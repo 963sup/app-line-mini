@@ -7,8 +7,8 @@ import type {
   SetVisibility,
   Transfer,
   VersionState,
-} from '../../../../contexts/repository/contracts/persistence.ts'
-import type { RepositoryAccessTarget } from '../../../../contexts/repository/contracts/index.ts'
+} from '../../../../contexts/collaboration/repository/contracts/persistence.ts'
+import type { RepositoryAccessTarget } from '../../../../contexts/collaboration/repository/contracts/index.ts'
 import {
   queryDocuments,
   readSnapshots,
@@ -16,17 +16,15 @@ import {
 import { storeHistory } from './version-bodies.server.ts'
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
 import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/native-transaction.server.ts'
-import type {
-  AccountOwnershipFacts,
-  RepositoryRole,
-} from '../../../../contexts/iam/contracts/index.ts'
+import type { AccountOwnershipFacts } from '../../../../contexts/governance/organization/contracts/index.ts'
+import type { RepositoryRole } from '../../../../contexts/governance/iam/contracts/index.ts'
 import {
   disclosedTeams,
   evaluateResourceOwnerAccess,
   isAccountMember,
   repositoryTeamIncarnations,
-} from '../../../../contexts/iam/contracts/persistence.ts'
-import { repositoryRoles } from '../../../../contexts/iam/contracts/index.ts'
+} from '../../../../contexts/governance/organization/contracts/persistence.ts'
+import { repositoryRoles } from '../../../../contexts/governance/iam/contracts/index.ts'
 import {
   acceptsRepositoryScope,
   canListRepository,
@@ -48,7 +46,7 @@ import {
   repositoryTeamDirectory,
   transferRepositoryOwnership,
   validRepositoryCreation,
-} from '../../../../contexts/repository/contracts/persistence.ts'
+} from '../../../../contexts/collaboration/repository/contracts/persistence.ts'
 import { FieldPath, FieldValue } from 'firebase-admin/firestore'
 import type { Firestore, Query, Transaction } from 'firebase-admin/firestore'
 import {

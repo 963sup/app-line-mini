@@ -1,4 +1,7 @@
-import { coordinates, distanceInKm } from '../../../../contexts/repository/contracts/client'
+import {
+  coordinates,
+  distanceInKm,
+} from '../../../../contexts/collaboration/repository/contracts/client'
 import type { RepositoryDirectoryEntry } from '../repository/repository-directory'
 
 export type Point = {

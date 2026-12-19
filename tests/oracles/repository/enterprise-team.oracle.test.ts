@@ -22,7 +22,7 @@ IAM 當前資格、儲存庫授權目錄、單庫角色與授權世代。
 ## Authority
 
 REPO-ET-01 依據 [GitHub Enterprise teams](https://docs.github.com/en/enterprise-cloud@latest/admin/managing-accounts-and-repositories/managing-users-in-your-enterprise/create-enterprise-teams)。
-REPO-ET-02 依據 [RG-01、RG-04、RG-05](../../../src/contexts/domain-map.md) 與 [IAM 模型](../../../src/contexts/iam/model.md)。
+REPO-ET-02 依據 [RG-01、RG-04、RG-05](../../../src/contexts/domain-map.md) 與 [IAM 模型](../../../src/contexts/governance/iam/model.md)。
 
 ## Invariants
 
@@ -53,15 +53,15 @@ import * as fc from 'fast-check'
 import {
   nextLinkVersions,
   repositoryLink,
-} from '../../../src/contexts/iam/domain/relationship/repository-links.ts'
-import { effectiveMembership } from '../../../src/contexts/iam/domain/relationship/membership.ts'
-import { disclosedTeams } from '../../../src/contexts/iam/domain/account/team.ts'
-import { effectiveRepositoryPermission } from '../../../src/contexts/repository/contracts/repository-permission.ts'
-import { repositoryTeamIncarnations } from '../../../src/contexts/iam/domain/relationship/permission.ts'
+} from '../../../src/contexts/governance/organization/domain/structure/repository-links.ts'
+import { effectiveMembership } from '../../../src/contexts/governance/organization/domain/membership/membership.ts'
+import { disclosedTeams } from '../../../src/contexts/governance/organization/domain/account/team.ts'
+import { effectiveRepositoryPermission } from '../../../src/contexts/collaboration/repository/contracts/repository-permission.ts'
+import { repositoryTeamIncarnations } from '../../../src/contexts/governance/organization/domain/structure/team-eligibility.ts'
 import {
   repositoryTeamChange,
   repositoryTeamDirectory,
-} from '../../../src/contexts/repository/domain/repository/grants.ts'
+} from '../../../src/contexts/collaboration/repository/domain/repository/grants.ts'
 
 const ownerId = 'organization:o'
 const enterpriseId = 'enterprise:e'
@@ -175,10 +175,12 @@ oracleProperty<History, unknown>({
   id: 'REPO-ET-01',
   law: {
     statement: '有效連結團隊可取得單庫追加角色，失效資格不得貢獻角色。',
-    authority: 'src/contexts/iam/model.md',
+    authority: 'src/contexts/governance/iam/model.md',
     limits: '領域快照，不含交易。',
   },
-  owns: ['src/contexts/iam/domain/relationship/repository-links.ts#repositoryLink'],
+  owns: [
+    'src/contexts/governance/organization/domain/structure/repository-links.ts#repositoryLink',
+  ],
   histories: {
     arbitrary: histories,
     fixedSeeds: [42],
@@ -238,10 +240,12 @@ oracleProperty<History, unknown>({
   id: 'REPO-ET-02',
   law: {
     statement: '解除連結後只保留獨立授權，舊世代不復活。',
-    authority: 'src/contexts/iam/model.md',
+    authority: 'src/contexts/governance/iam/model.md',
     limits: '領域快照，不含交易。',
   },
-  owns: ['src/contexts/iam/domain/relationship/repository-links.ts#nextLinkVersions'],
+  owns: [
+    'src/contexts/governance/organization/domain/structure/repository-links.ts#nextLinkVersions',
+  ],
   histories: {
     arbitrary: histories,
     fixedSeeds: [42],

@@ -6,7 +6,10 @@ import type { ReactNode } from 'react'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import { Button } from '@/shadcn/components/ui/button'
 import { failureText } from '@/app/feedback/failure-text'
-import type { CloseReason, Issue } from '../../../../contexts/repository/contracts/client'
+import type {
+  CloseReason,
+  Issue,
+} from '../../../../contexts/collaboration/repository/contracts/client'
 
 export const issueCloseLabels = {
   completed: msg.issue_completed,

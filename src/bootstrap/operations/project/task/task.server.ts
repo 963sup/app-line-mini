@@ -3,8 +3,8 @@ import type { Principal } from '../../../../core/identity/principal.ts'
 import {
   operateTaskForActor,
   preparePersonalTaskDraft,
-} from '../../../../contexts/project/contracts/application.ts'
-import type { TaskRequest } from '../../../../contexts/project/contracts/operations/task/task.contract.ts'
+} from '../../../../contexts/collaboration/project/contracts/application.ts'
+import type { TaskRequest } from '../../../../contexts/collaboration/project/contracts/operations/task/task.contract.ts'
 import { adminFirestore } from '../../../../infrastructure/integrations/firebase-admin/firestore/firestore.server.ts'
 import { firestoreUnitOfWork } from '../../../../infrastructure/integrations/firebase-admin/firestore/unit-of-work.server.ts'
 import { directTaskOperations } from '../../../../infrastructure/persistence/project/firestore/task.server.ts'

@@ -6,7 +6,7 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from '@/shadcn/components/ui/collapsible'
-import type { CommentRevision } from '../../../contexts/repository/contracts/client'
+import type { CommentRevision } from '../../../contexts/collaboration/repository/contracts/client'
 import { RepositoryMarkdown } from './repository-markdown'
 
 /** Show actual previous versions; older unrecorded or expired revisions are explicitly unknown. */

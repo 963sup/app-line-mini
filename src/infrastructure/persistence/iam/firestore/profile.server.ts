@@ -1,3 +1,4 @@
+import { gistLibraryRef } from '../../gist/firestore/gists.server.ts'
 import { prepareChatRemoval } from './chat-link.server.ts'
 import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/native-transaction.server.ts'
 import type { TransactionScope } from '../../../../core/transaction/scope.ts'
@@ -5,13 +6,13 @@ import { FieldValue } from 'firebase-admin/firestore'
 import {
   decideProfileStatus,
   isInterfaceLocale,
-} from '../../../../contexts/iam/contracts/persistence.ts'
+} from '../../../../contexts/governance/iam/contracts/persistence.ts'
 import type {
   InterfaceLocale,
   ProfileStatus,
   ProfileStatusCommand,
-} from '../../../../contexts/iam/contracts/persistence.ts'
-import { ownershipInScope } from './ownership.server.ts'
+} from '../../../../contexts/governance/iam/contracts/persistence.ts'
+import { ownershipInScope } from '../../organization/firestore/ownership.server.ts'
 import { deleteLineIdentity } from './line-identity.server.ts'
 import { adminFirestore } from '../../../integrations/firebase-admin/firestore/firestore.server.ts'
 import { firestoreTransaction } from '../../../integrations/firebase-admin/firestore/transaction-scope.server.ts'
@@ -108,7 +109,7 @@ export function profileRemovalStore(scope: TransactionScope, uid: string) {
         const { transaction: tx } = firestoreTransaction(scope)
         tx.delete(reference)
         removeChat()
-        tx.delete(db.collection('accountGistLibraries').doc(uid))
+        tx.delete(gistLibraryRef(db, uid))
         if (bindingId !== undefined) deleteLineIdentity(db, tx, bindingId)
         for (const edge of [...incoming.docs, ...outgoing.docs]) tx.delete(edge.ref)
       }

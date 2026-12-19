@@ -3,7 +3,7 @@ import type { TransactionScope } from '../../../../core/transaction/scope.ts'
 import type {
   AccessInvitation,
   InvitationCommand,
-} from '../../../../contexts/iam/contracts/persistence.ts'
+} from '../../../../contexts/governance/iam/contracts/persistence.ts'
 import { firestoreTransaction } from '../../../integrations/firebase-admin/firestore/transaction-scope.server.ts'
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
 

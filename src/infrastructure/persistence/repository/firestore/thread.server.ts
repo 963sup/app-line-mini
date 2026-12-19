@@ -6,7 +6,7 @@ import type {
   CollaborationFact,
   ThreadAssignment,
   ThreadState,
-} from '../../../../contexts/repository/contracts/persistence.ts'
+} from '../../../../contexts/collaboration/repository/contracts/persistence.ts'
 
 function threadId(repositoryId: string, issueId: string, recipientId: string) {
   return stableTupleKey(['notification.thread', repositoryId, issueId, recipientId])

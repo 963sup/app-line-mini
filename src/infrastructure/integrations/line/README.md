@@ -8,7 +8,7 @@ MINI App enters through TanStack routing and LIFF, while Official Account intera
 
 ## Current Entry Points and Operations
 
-[Directories and Runtimes](#目錄責任與執行環境) · [Account Group Binding](../../../contexts/iam/CONTEXT.md#渠道綁定與交互) · [Group Attendance](messaging/group/README.md)
+[Directories and Runtimes](#目錄責任與執行環境) · [Account Group Binding](../../../contexts/governance/iam/CONTEXT.md#渠道綁定與交互) · [Group Attendance](messaging/group/README.md)
 
 The [User and Platform Configuration Manual](../../../../docs/development/integrations/line/README.md) covers Console, environment variables, operation steps, and acceptance. If a Webhook is rejected, first check the raw body and Messaging Channel secret; if LINE identity cannot be mapped, check Provider, Channel, and Account registration. For extensions, use the contracts below to locate existing entry points and tests. Specification types may be prepared beforehand; add Runtime Adapters only when delivering actual use cases.
 

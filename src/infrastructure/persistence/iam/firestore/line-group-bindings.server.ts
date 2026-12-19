@@ -8,14 +8,14 @@ import {
   advancesGroupEvidence,
   canConsumeGroupLookup,
   presentSinceLookup,
-} from '../../../../contexts/iam/contracts/persistence.ts'
+} from '../../../../contexts/governance/iam/contracts/persistence.ts'
 import { createHash, randomUUID } from 'node:crypto'
 import type { Firestore, Transaction } from 'firebase-admin/firestore'
 import type {
   GroupBinding,
   GroupBindingSettings,
   LineBindingInput,
-} from '../../../../contexts/iam/contracts/persistence.ts'
+} from '../../../../contexts/governance/iam/contracts/persistence.ts'
 import type { ResourceScope } from '../../../../core/resource/scope.ts'
 
 const hash = (value: string) => createHash('sha256').update(value).digest('hex')

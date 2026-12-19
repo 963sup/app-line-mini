@@ -12,8 +12,8 @@ Only an authorized, valid transition records a receipt and publishes its access 
 Matching retries have no effects. No management action grants access.
 
 ## Authority
-[IAM model](../../../src/contexts/iam/model.md) and the existing
-[command contract](../../../src/contexts/iam/application/commands/grant/access-invitation.ts).
+[IAM model](../../../src/contexts/governance/iam/model.md) and the existing
+[command contract](../../../src/contexts/governance/iam/application/commands/grant/access-invitation.ts).
 The table characterizes current behavior without adding policy.
 
 ## Invariants

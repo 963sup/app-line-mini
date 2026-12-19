@@ -1,4 +1,4 @@
-import type { IssueProjectItem } from '../../../../contexts/project/contracts/client.ts'
+import type { IssueProjectItem } from '../../../../contexts/collaboration/project/contracts/client.ts'
 
 export type Direction = 'upstream' | 'downstream' | 'parent' | 'children'
 

@@ -2,7 +2,7 @@ import * as v from 'valibot'
 import type { Principal } from '../../../../core/identity/principal.ts'
 import { matchesExpectedSubject } from '../../../../core/authorization/expected-subject.ts'
 import { operationOutputFor } from '../../../../core/operation/contract.ts'
-import { manageGroupBindingContract } from '../../../../contexts/iam/contracts/operations/ownership/manage-group-binding.contract.ts'
+import { manageGroupBindingContract } from '../../../../contexts/governance/iam/contracts/operations/ownership/manage-group-binding.contract.ts'
 import { operateGroupSettings } from '../../line-messaging/line-group-notifications.server.ts'
 
 export async function manageGroupBindingForActor(

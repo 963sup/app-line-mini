@@ -1,7 +1,7 @@
 import * as m from '@/app/i18n/generated/messages.js'
 import { Button } from '@/shadcn/components/ui/button'
 import { useEffect, useRef, useState } from 'react'
-import { coordinates } from '../../../../contexts/repository/contracts/client'
+import { coordinates } from '../../../../contexts/collaboration/repository/contracts/client'
 import {
   browserKey,
   loadMapMarker,

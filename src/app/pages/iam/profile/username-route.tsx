@@ -2,7 +2,7 @@ import { PublicAccountSummary, loadNamedTitle } from '../../../features/account/
 import { NotFoundPage } from '../../not-found-page'
 import * as m from '@/app/i18n/generated/messages.js'
 import { Link, Navigate, createFileRoute, notFound } from '@tanstack/react-router'
-import { parseUsername } from '../../../../contexts/iam/contracts/client'
+import { parseUsername } from '../../../../contexts/governance/iam/contracts/client'
 import { useMiniAppContext } from '../../../layouts/mini-app/mini-app-context'
 import { useUsernameAddress } from '../../../features/account/username'
 import { PublicProfile } from '../../../features/account/public-profile'

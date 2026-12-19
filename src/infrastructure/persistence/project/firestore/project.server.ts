@@ -1,4 +1,4 @@
-import { issueGraphLimits } from '../../../../contexts/repository/contracts/index.ts'
+import { issueGraphLimits } from '../../../../contexts/collaboration/repository/contracts/index.ts'
 import { FieldPath } from 'firebase-admin/firestore'
 import type { DocumentSnapshot, Firestore, Transaction } from 'firebase-admin/firestore'
 import {
@@ -14,7 +14,7 @@ import type {
   ReadVisibleIssueSources,
   ReadableIssueSource,
   RepositoryAccessTarget,
-} from '../../../../contexts/repository/contracts/index.ts'
+} from '../../../../contexts/collaboration/repository/contracts/index.ts'
 import {
   canLinkRepository,
   changeFieldDefinition,
@@ -31,7 +31,7 @@ import {
   sharesProjectOwner,
   validProjectField,
   viewUsesField,
-} from '../../../../contexts/project/contracts/persistence.ts'
+} from '../../../../contexts/collaboration/project/contracts/persistence.ts'
 import type {
   ApplyDraftConversion,
   Conversion,
@@ -50,7 +50,7 @@ import type {
   StoredView,
   ViewWriter,
   WriteRepositoryLink,
-} from '../../../../contexts/project/contracts/persistence.ts'
+} from '../../../../contexts/collaboration/project/contracts/persistence.ts'
 import { firestoreTransaction } from '../../../integrations/firebase-admin/firestore/transaction-scope.server.ts'
 import { projectRepositoryLinks } from './repository-links.server.ts'
 

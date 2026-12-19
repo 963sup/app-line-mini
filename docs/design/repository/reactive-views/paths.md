@@ -91,10 +91,10 @@ Paths are relative to repository root. Create only files with real consumers. An
 | `src/app/query/refresh.ts`                                | Coalesce invalidation, cancellation and follow-up reads by scope. Do not centralize all business intents in one switch.               |
 | `src/app/pages/repository/<view>/`                        | Render states, charts, lists and navigation. Own no authoritative counts and do not fetch independently.                              |
 | `src/app/layouts/repository/repository-route.tsx`         | Resolve path and search parameters and mount scope. Prefetch obeys the same read permissions and source keys.                         |
-| `src/contexts/repository/contracts/`                      | Public contracts for named reads, commands and events.                                                                                |
-| `src/contexts/repository/domain/`                         | Domain semantics for state transitions, invariants, events and official metrics.                                                      |
-| `src/contexts/repository/application/{queries,commands}/` | Source authorization, named reads and transaction coordination.                                                                       |
-| `src/contexts/repository/application/ports/out/`          | Source-defined external persistence and read requirements.                                                                            |
+| `src/contexts/collaboration/repository/contracts/`                      | Public contracts for named reads, commands and events.                                                                                |
+| `src/contexts/collaboration/repository/domain/`                         | Domain semantics for state transitions, invariants, events and official metrics.                                                      |
+| `src/contexts/collaboration/repository/application/{queries,commands}/` | Source authorization, named reads and transaction coordination.                                                                       |
+| `src/contexts/collaboration/repository/application/ports/out/`          | Source-defined external persistence and read requirements.                                                                            |
 | `src/infrastructure/persistence/repository/firestore/`    | Implement source Ports, serialization, indexes, pagination and atomic commits.                                                        |
 | Shared technical integration (not enabled)                | Extract only when a second provable cross-resource reuse need exists. No business conditions or permission decisions.                 |
 

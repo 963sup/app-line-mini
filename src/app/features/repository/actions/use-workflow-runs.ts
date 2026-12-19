@@ -1,6 +1,6 @@
 import { workflowRoot } from './workflow-root'
 import { useRepository } from '../use-repository'
-import type { ManualRun } from '../../../../contexts/repository/contracts/client'
+import type { ManualRun } from '../../../../contexts/collaboration/repository/contracts/client'
 
 export function useWorkflowRuns(
   subject: string,

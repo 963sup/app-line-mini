@@ -4,7 +4,7 @@ import { withPrincipal } from '../../../../bootstrap/index.server.ts'
 import { repositorySubscriptionForActor } from '../../../../bootstrap/operations/repository/index.server.ts'
 import { createServerFn } from '@tanstack/react-start'
 import { operationResponse } from '../../../../infrastructure/http/middleware/server-function-middleware.ts'
-import { readSubscriptionContract } from '../../../../contexts/repository/contracts/operations/subscription/read-subscription.contract.ts'
+import { readSubscriptionContract } from '../../../../contexts/collaboration/repository/contracts/operations/subscription/read-subscription.contract.ts'
 
 export const run = createServerFn({ method: 'GET' })
   .middleware([operationResponse])

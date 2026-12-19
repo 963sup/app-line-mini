@@ -1,9 +1,9 @@
 import { firestoreUnitOfWork } from '../../../../infrastructure/integrations/firebase-admin/firestore/unit-of-work.server.ts'
-import { stageAccountRemoval } from '../../../../contexts/iam/contracts/application.ts'
+import { stageAccountRemoval } from '../../../../contexts/governance/organization/contracts/application.ts'
 import {
   accountRemovalStore,
   firestoreOwnership,
-} from '../../../../infrastructure/persistence/iam/firestore/ownership.server.ts'
+} from '../../../../infrastructure/persistence/organization/firestore/ownership.server.ts'
 import type { Firestore } from 'firebase-admin/firestore'
 import { hasOwnedProjects } from '../../project/collaboration.server.ts'
 import { hasOwnedRepositories } from '../../repository/collaboration.server.ts'

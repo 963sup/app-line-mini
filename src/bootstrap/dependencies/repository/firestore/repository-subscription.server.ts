@@ -1,5 +1,5 @@
-import { manageWatch } from '../../../../contexts/repository/contracts/application.ts'
-import type { WatchChange } from '../../../../contexts/repository/contracts/application.ts'
+import { manageWatch } from '../../../../contexts/collaboration/repository/contracts/application.ts'
+import type { WatchChange } from '../../../../contexts/collaboration/repository/contracts/application.ts'
 import {
   readWatch,
   saveWatch,

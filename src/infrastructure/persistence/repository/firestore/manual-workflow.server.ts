@@ -9,8 +9,8 @@ import type {
   WorkflowReceipt,
   WorkflowStore,
   WorkflowTriggerConfiguration,
-} from '../../../../contexts/repository/contracts/persistence.ts'
-import { matchesSnapshotTrigger } from '../../../../contexts/repository/contracts/persistence.ts'
+} from '../../../../contexts/collaboration/repository/contracts/persistence.ts'
+import { matchesSnapshotTrigger } from '../../../../contexts/collaboration/repository/contracts/persistence.ts'
 import type { RepositoryProvider } from './repository.server.ts'
 
 export function firestoreManualWorkflow(

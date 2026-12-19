@@ -1,6 +1,6 @@
 import { matchesRequiredSubject } from '../../../../core/authorization/expected-subject.ts'
 import type { Principal } from '../../../../core/identity/principal.ts'
-import { readActionsUsage } from '../../../../contexts/repository/contracts/application.ts'
+import { readActionsUsage } from '../../../../contexts/collaboration/repository/contracts/application.ts'
 import { adminFirestore } from '../../../../infrastructure/integrations/firebase-admin/firestore/firestore.server.ts'
 import { firestoreActionRunCount } from '../../../dependencies/repository/firestore/action-run.server.ts'
 

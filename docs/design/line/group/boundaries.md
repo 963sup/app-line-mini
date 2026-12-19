@@ -6,11 +6,11 @@ Start with the decision that can fail. A valid group binding identifies a possib
 
 | Decision                                             | Authority                                                                      | Evidence of success                                                               |
 | ---------------------------------------------------- | ------------------------------------------------------------------------------ | --------------------------------------------------------------------------------- |
-| Which identity, binding and capability window apply? | [IAM.Account](../../../../src/contexts/iam/CONTEXT.md)                         | Current identity, presence, binding revision and applicable time window           |
+| Which identity, binding and capability window apply? | [IAM.Account](../../../../src/contexts/governance/iam/CONTEXT.md)                         | Current identity, presence, binding revision and applicable time window           |
 | Which participation target is eligible?              | [Resource.Human](../../../../src/contexts/resource/ports.md)                   | Interaction outcome for the destination and event. An app link is only a handoff. |
 | Can a message be used for this purpose?              | [Resource.Intangible](../../../../src/contexts/resource/CONTEXT.md#群聊與證據) | Valid policy generation, authorized evidence and source version                   |
-| Can a collaboration result be recorded or disclosed? | [Repository](../../../../src/contexts/repository/CONTEXT.md)                   | Accepted Activity, publication or delivery decision under current source access   |
-| Can a confirmed suggestion become work?              | [Project](../../../../src/contexts/project/ports.md)                           | Accepted task under the destination contract                                      |
+| Can a collaboration result be recorded or disclosed? | [Repository](../../../../src/contexts/collaboration/repository/CONTEXT.md)                   | Accepted Activity, publication or delivery decision under current source access   |
+| Can a confirmed suggestion become work?              | [Project](../../../../src/contexts/collaboration/project/ports.md)                           | Accepted task under the destination contract                                      |
 
 Apply [Domain Map](../../../../src/contexts/domain-map.md) RG-01 through RG-08. The laws below define acceptance. Source contracts determine authorization.
 
@@ -40,7 +40,7 @@ flowchart TD
     I --> J[LINE Adapter sends the notification]
 ```
 
-[Group interaction transaction](interaction.md) · [Source policy](message-policy.md) · [Conversation transaction](../conversation/architecture.md) · [Repository notifications](../../../../src/contexts/repository/CONTEXT.md). Group notifications and conversational direct-message summaries retain separate contracts.
+[Group interaction transaction](interaction.md) · [Source policy](message-policy.md) · [Conversation transaction](../conversation/architecture.md) · [Repository notifications](../../../../src/contexts/collaboration/repository/CONTEXT.md). Group notifications and conversational direct-message summaries retain separate contracts.
 
 **Wired to-do handover.** When a policy reviewer [confirms a to-do candidate](../../../../src/contexts/resource/application/commands/intangible/conversation/prepare-conversation-operation.ts), Conversation checks version and evidence and calls a named Project operation via [Bootstrap](../../../../src/bootstrap/operations/line-messaging/conversation-tools.server.ts). Project decides task adoption in the same transaction as conversation confirmation. New types require approval of both contracts.
 
@@ -69,7 +69,7 @@ Follow the [Oracles exploration method](../../../development/workflow/codex.md#t
 
 ### B — Binding lifecycle (P0)
 
-Based on [binding model](../../../../src/contexts/iam/domain/group-binding/resource-group.ts) and [time cases (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/iam/tests/domain/ownership/group-time.test.ts).
+Based on [binding model](../../../../src/contexts/governance/iam/domain/group-binding/resource-group.ts) and [time cases (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/iam/tests/domain/ownership/group-time.test.ts).
 
 - B01 After disablement or departure, delayed events cannot add operations using the original binding.
 - B02 Transfer to another Owner invalidates the old pairing.
@@ -82,7 +82,7 @@ Based on [binding model](../../../../src/contexts/iam/domain/group-binding/resou
 
 ### I — Channel capabilities and interaction (P0)
 
-Based on [capability window](../../../../src/contexts/iam/domain/group-binding/active-line-capability.ts) and [group acceptance (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/line-group-interaction.test.ts).
+Based on [capability window](../../../../src/contexts/governance/iam/domain/group-binding/active-line-capability.ts) and [group acceptance (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/line-group-interaction.test.ts).
 
 - I01 Reject if required capability is missing.
 - I02 Event time must reach both binding and capability effectiveness. Test both chronological orders: one millisecond before the later time is rejected; equality passes time check.
@@ -143,7 +143,7 @@ Based on [digest selection](../../../../src/contexts/resource/domain/intangible/
 | Platform integration and authorization  | Do not add connection management, generic dispatch or platform modules without a concrete use case. Candidate handovers do not register as current direct dependencies.             |
 | Existing result and current eligibility | Committed effects remain unique; rereads and new effects follow current eligibility. D01 cannot override D05 or D06; I04 cannot override B01.                                       |
 
-[Group binding](../../../../src/contexts/iam/contracts/operations/ownership/manage-group-binding.contract.ts) and [digest subscription](../../../../src/contexts/repository/contracts/operations/digest-subscription/digest-subscription.contract.ts) retain eight existing operation IDs. Historical prefixes identify published contracts. Resolve new operations through the deciding source. HTTP paths, Webhook, collection and document keys, policy generation, binding revision and event identities retain original contracts; no data migration or dual writes.
+[Group binding](../../../../src/contexts/governance/iam/contracts/operations/ownership/manage-group-binding.contract.ts) and [digest subscription](../../../../src/contexts/collaboration/repository/contracts/operations/digest-subscription/digest-subscription.contract.ts) retain eight existing operation IDs. Historical prefixes identify published contracts. Resolve new operations through the deciding source. HTTP paths, Webhook, collection and document keys, policy generation, binding revision and event identities retain original contracts; no data migration or dual writes.
 
 On change, verify consumer and source responsibilities against the [current architecture](../../../development/architecture.md) and check rules with independent models and fault injection. Use Emulator for transactions, concurrency, redelivery and reread after rejection; verify actual platform delivery separately.
 
@@ -151,7 +151,7 @@ On change, verify consumer and source responsibilities against the [current arch
 
 ## Root collections and handover conditions
 
-[IAM](../../../../src/contexts/iam/firestore-collections.json), [Resource](../../../../src/contexts/resource/firestore-collections.json) and [Repository](../../../../src/contexts/repository/firestore-collections.json) register data stewardship. [REG-01](../../../../src/contexts/responsibility-transfer.md) records the seven corrected mappings. Historical Adapter paths, document keys, operation IDs and transaction scopes remain unchanged.
+[IAM](../../../../src/contexts/governance/iam/firestore-collections.json), [Resource](../../../../src/contexts/resource/firestore-collections.json) and [Repository](../../../../src/contexts/collaboration/repository/firestore-collections.json) register data stewardship. [REG-01](../../../../src/contexts/responsibility-transfer.md) records the seven corrected mappings. Historical Adapter paths, document keys, operation IDs and transaction scopes remain unchanged.
 
 | Collection                                         | Decision owner      | Handover or regression acceptance                                                                                                                                                                |
 | -------------------------------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |

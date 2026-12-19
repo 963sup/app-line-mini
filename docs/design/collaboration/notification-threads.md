@@ -10,10 +10,10 @@ Repository owns Issues, Pull Requests, Discussions and their committed collabora
 
 | User action                      | Source of truth                                                                        | Independent check                                                                                    |
 | -------------------------------- | -------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| Mark a collaboration thread Done | [Repository inbox](../../../src/contexts/repository/model.md#收件者的通知串)           | The underlying Issue can remain open.                                                                |
-| Read an announcement             | [IAM.Account receipt](../../../src/contexts/iam/ports.md#個人提醒)                     | The source still decides whether the reader may see that revision.                                   |
+| Mark a collaboration thread Done | [Repository inbox](../../../src/contexts/collaboration/repository/model.md#收件者的通知串)           | The underlying Issue can remain open.                                                                |
+| Read an announcement             | [IAM.Account receipt](../../../src/contexts/governance/iam/ports.md#個人提醒)                     | The source still decides whether the reader may see that revision.                                   |
 | Confirm a group candidate        | [Resource.Intangible](../../../src/contexts/resource/ports.md#群聊與證據)              | A read flag cannot confirm a candidate. Recheck the source version and reviewer before accepting it. |
-| Deliver an Issue closure notice  | [Repository group delivery](../../../src/contexts/repository/CONTEXT.md#line-群組通知) | A personal read receipt cannot authorize delivery to a group.                                        |
+| Deliver an Issue closure notice  | [Repository group delivery](../../../src/contexts/collaboration/repository/CONTEXT.md#line-群組通知) | A personal read receipt cannot authorize delivery to a group.                                        |
 
 ### Thread identity
 
@@ -38,7 +38,7 @@ flowchart TD
     F --> G
 ```
 
-[Assignments and mentions](../../../src/contexts/repository/domain/inbox/thread.ts) compare versions separately. If a mention thread already exists, the first assignment must also check subscription and receipt start.
+[Assignments and mentions](../../../src/contexts/collaboration/repository/domain/inbox/thread.ts) compare versions separately. If a mention thread already exists, the first assignment must also check subscription and receipt start.
 
 Manual toggles change only the specified flag. Inbox lists only items not marked done; undoing Done returns them without altering source state or assignment. Saved and Done may overlap, and both support unread filtering. [Domain model section 17](../platform/domain-model.md#17-通知訂閱與收件匣notification--inbox) · [GitHub notification contract](https://docs.github.com/en/rest/activity/notifications)
 
@@ -46,7 +46,7 @@ Manual toggles change only the specified flag. Inbox lists only items not marked
 
 ### Subscription and pagination
 
-Subscription determines eligibility for subsequent events and can be toggled in Inbox. Assignment may activate an individual resource subscription; opting out remains effective, and Watch alone does not automatically subscribe. [Events, policy, receipt windows and bounded delivery](../../../src/contexts/repository/CONTEXT.md)
+Subscription determines eligibility for subsequent events and can be toggled in Inbox. Assignment may activate an individual resource subscription; opting out remains effective, and Watch alone does not automatically subscribe. [Events, policy, receipt windows and bounded delivery](../../../src/contexts/collaboration/repository/CONTEXT.md)
 
 At most 40 threads per page; revalidate source permission for each page in the current transaction. When access is revoked or the source disappears, restrict names, details, counts, operations and navigation. The Cursor retains the Firestore query time and last visible Thread sort key; restart from the first page when the snapshot expires.
 

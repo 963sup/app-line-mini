@@ -15,7 +15,10 @@ import {
   DropdownMenuTrigger,
 } from '@/shadcn/components/ui/dropdown-menu'
 import { useQueryClient } from '@tanstack/react-query'
-import type { WatchKind, WatchPolicy } from '../../../../contexts/repository/contracts/client.ts'
+import type {
+  WatchKind,
+  WatchPolicy,
+} from '../../../../contexts/collaboration/repository/contracts/client.ts'
 import { run as readSubscription } from '../../../../routes/functions/repository/subscription/read-subscription.functions'
 import { run as setSubscription } from '../../../../routes/functions/repository/subscription/set-subscription.functions'
 import { repositoryWatchKey, watchViews } from '../query-keys'

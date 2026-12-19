@@ -60,7 +60,7 @@
 | Human       | 人員參照、技能、需求時段、人數、具名配置、實際場次           | 本人簽到不證明已排班。個人班表依指定日曆版本投影，配置與發布權責待定。現行請假與參與紀錄不推定工時                                           |
 | Financial   | 預算作用域與世代、單位、額度、用途、預留或釋放結果、交易參照 | 預算可支用量與帳本餘額可能不同。沿用 [Finance](domain/financial/model.md#budget) 與 [Points](domain/financial/points/model.md)，避免雙重扣減 |
 | Physical    | 設備識別、治理範圍、可用時段、預約識別、作業參照             | 排他競爭以同設備與重疊時段判定。耗材按數量處理，無法直接套用設備預約                                                                         |
-| Information | 來源、資產識別、固定版次、用途及作業引用                     | 版本可固定，讀權會改變。內容與修訂沿用 [Content](../repository/CONTEXT.md) 或 [Repository](../repository/CONTEXT.md)                         |
+| Information | 來源、資產識別、固定版次、用途及作業引用                     | 版本可固定，讀權會改變。內容與修訂沿用 [Content](../collaboration/repository/CONTEXT.md) 或 [Repository](../collaboration/repository/CONTEXT.md)                         |
 
 ## 啟用條件
 

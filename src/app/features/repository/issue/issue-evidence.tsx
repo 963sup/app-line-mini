@@ -5,7 +5,10 @@ import { failureText } from '@/app/feedback/failure-text'
 import type { ReactNode } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { Button } from '../../../../shadcn/components/ui/button'
-import type { Issue, IssueEvidence } from '../../../../contexts/repository/contracts/client'
+import type {
+  Issue,
+  IssueEvidence,
+} from '../../../../contexts/collaboration/repository/contracts/client'
 import { run } from '../../../../routes/functions/repository/issue/manage-issue-evidence.functions'
 
 export function IssueEvidenceReferences({

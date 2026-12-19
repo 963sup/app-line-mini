@@ -6,7 +6,7 @@ import {
   popularRepositories,
   repositoryRows,
 } from '../../../dependencies/repository/firestore/stars.server.ts'
-import { readStars } from '../../../../contexts/repository/contracts/application.ts'
+import { readStars } from '../../../../contexts/collaboration/repository/contracts/application.ts'
 
 export async function readStarsForActor(
   actor: Principal,

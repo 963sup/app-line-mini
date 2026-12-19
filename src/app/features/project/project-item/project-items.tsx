@@ -10,7 +10,7 @@ import type {
   IssueProjectItem,
   ProjectItem,
   ProjectListEntry,
-} from '../../../../contexts/project/contracts/client.ts'
+} from '../../../../contexts/collaboration/project/contracts/client.ts'
 
 /** Keeps the item detail panel aligned with workspace surfaces while preserving the sticky layout. */
 export function ProjectItems({

@@ -2,7 +2,7 @@ import { chatLinks } from './chat-link.server.ts'
 import { readSnapshots } from '../../../integrations/firebase-admin/firestore/query-documents.server.ts'
 import type { TransactionScope } from '../../../../core/transaction/scope.ts'
 import { firestoreTransaction } from '../../../integrations/firebase-admin/firestore/transaction-scope.server.ts'
-import { firestoreUsernames } from './username.server.ts'
+import { firestoreUsernames } from '../../organization/firestore/username.server.ts'
 
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
 import {
@@ -12,12 +12,12 @@ import {
   resolveLineBinding,
   selectedActivityDestination,
   validObservationTime,
-} from '../../../../contexts/iam/contracts/persistence.ts'
+} from '../../../../contexts/governance/iam/contracts/persistence.ts'
 import type {
   PrivateDestination,
   RegistrationStep,
   RegistrationStore,
-} from '../../../../contexts/iam/contracts/persistence.ts'
+} from '../../../../contexts/governance/iam/contracts/persistence.ts'
 import { lineEntries } from '../../../../environments/line.ts'
 import type { DocumentReference, Firestore, Transaction } from 'firebase-admin/firestore'
 import { adminFirestore } from '../../../integrations/firebase-admin/firestore/firestore.server.ts'

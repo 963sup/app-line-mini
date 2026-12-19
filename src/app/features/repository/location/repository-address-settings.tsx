@@ -3,7 +3,7 @@ import * as m from '@/app/i18n/generated/messages.js'
 import {
   coordinates,
   maximumAdditionalSites,
-} from '../../../../contexts/repository/contracts/client'
+} from '../../../../contexts/collaboration/repository/contracts/client'
 import { Button } from '@/shadcn/components/ui/button'
 import { Input } from '@/shadcn/components/ui/input'
 import { Checkbox } from '@/shadcn/components/ui/checkbox'

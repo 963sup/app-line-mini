@@ -4,7 +4,7 @@ import { firestoreInvitations } from '../../../dependencies/iam/firestore/invita
 import type {
   InvitationCommand,
   InvitationQuery,
-} from '../../../../contexts/iam/contracts/application.ts'
+} from '../../../../contexts/governance/iam/contracts/application.ts'
 import * as repositories from '../../repository/invitation-access.server.ts'
 
 export function readInvitationsForActor(actor: Principal, input: InvitationQuery) {

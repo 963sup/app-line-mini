@@ -1,6 +1,6 @@
 import type { Principal } from '../principal.server.ts'
-import { changeUserProfile as changeProfile } from '../../../../contexts/iam/contracts/application.ts'
-import type { ProfileChange } from '../../../../contexts/iam/contracts/application.ts'
+import { changeUserProfile as changeProfile } from '../../../../contexts/governance/iam/contracts/application.ts'
+import type { ProfileChange } from '../../../../contexts/governance/iam/contracts/application.ts'
 import {
   renameFirestoreProfile,
   writeFirestoreInterfaceLocale,

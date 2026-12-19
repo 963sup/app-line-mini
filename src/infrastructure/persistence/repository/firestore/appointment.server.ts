@@ -6,7 +6,7 @@ import { documentIdPage } from '../../firestore/document-id-page.server.ts'
 import type {
   Appointment,
   AppointmentStore,
-} from '../../../../contexts/repository/contracts/persistence.ts'
+} from '../../../../contexts/collaboration/repository/contracts/persistence.ts'
 
 const appointments = (db: Firestore) => db.collection('scheduleAppointments')
 const scopeKey = (

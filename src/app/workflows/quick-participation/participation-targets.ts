@@ -1,4 +1,4 @@
-import { isOrganizationId } from '../../../contexts/iam/contracts/client'
+import { isOrganizationId } from '../../../contexts/governance/organization/contracts/client'
 
 export type QuickParticipationIntent =
   | 'check-in'

@@ -1,6 +1,6 @@
 import * as v from 'valibot'
 import { resourceFieldSchema } from '../../../core/resource/input.ts'
-import { isOrganizationId } from '../../iam/contracts/index.ts'
+import { isOrganizationId } from '../../governance/organization/contracts/index.ts'
 import { parseActivity } from './activity.ts'
 import type { ActivityInput } from './activity.ts'
 

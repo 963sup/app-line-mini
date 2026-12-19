@@ -25,9 +25,9 @@
 
 ## Authority
 
-- IAM-INV-01 依據 [IAM 邀請契約](../../../src/contexts/iam/CONTEXT.md) 與維護者核准的截止及終態語意。
-- IAM-INV-02 依據 [IAM 交易與驗收](../../../src/contexts/iam/ports.md) 與維護者核准的封存語意。
-- IAM-INV-03 依據 [邀請用例](../../../src/contexts/iam/application/commands/grant/access-invitation.ts) 與維護者核准的建立契約。
+- IAM-INV-01 依據 [IAM 邀請契約](../../../src/contexts/governance/iam/CONTEXT.md) 與維護者核准的截止及終態語意。
+- IAM-INV-02 依據 [IAM 交易與驗收](../../../src/contexts/governance/iam/ports.md) 與維護者核准的封存語意。
+- IAM-INV-03 依據 [邀請用例](../../../src/contexts/governance/iam/application/commands/grant/access-invitation.ts) 與維護者核准的建立契約。
 
 ## Invariants
 
@@ -68,7 +68,7 @@ import {
   hasInvitationAuthority,
   invitationState,
   newInvitation,
-} from '../../../src/contexts/iam/domain/relationship/invitation.ts'
+} from '../../../src/contexts/governance/iam/domain/invitation/invitation.ts'
 
 // Exceptions are observable failures, including when a mutant reads a missing source.
 function record(
@@ -91,12 +91,12 @@ oracleProperty<number, unknown>({
   id: expiry,
   law: {
     statement: 'New invitations expire at seven days. Terminal states remain unchanged.',
-    authority: 'src/contexts/iam/CONTEXT.md and approved IAM-INV-01',
+    authority: 'src/contexts/governance/iam/CONTEXT.md and approved IAM-INV-01',
     limits: 'Integer millisecond timestamps, no transaction or persistence.',
   },
   owns: [
-    'src/contexts/iam/domain/relationship/invitation.ts#newInvitation',
-    'src/contexts/iam/domain/relationship/invitation.ts#invitationState',
+    'src/contexts/governance/iam/domain/invitation/invitation.ts#newInvitation',
+    'src/contexts/governance/iam/domain/invitation/invitation.ts#invitationState',
   ],
   histories: {
     arbitrary: fc.integer({ min: 0, max: Date.UTC(2100, 0, 1) }),
@@ -152,10 +152,10 @@ oracleProperty<number, Array<boolean>>({
   id: authority,
   law: {
     statement: 'Only an existing active source of the original generation qualifies.',
-    authority: 'src/contexts/iam/ports.md and approved IAM-INV-02',
+    authority: 'src/contexts/governance/iam/ports.md and approved IAM-INV-02',
     limits: 'Source qualification alone does not authorize redemption.',
   },
-  owns: ['src/contexts/iam/domain/relationship/invitation.ts#hasInvitationAuthority'],
+  owns: ['src/contexts/governance/iam/domain/invitation/invitation.ts#hasInvitationAuthority'],
   histories: {
     arbitrary: fc.integer({ min: 1, max: 2147483646 }),
     fixedSeeds: [732],
@@ -218,7 +218,7 @@ oracleProperty<Creation, unknown>({
     authority: 'Maintainer approval IAM-INV-03 and IAM access-invitation command',
     limits: 'Initial record only. No persistence, redelivery or eligibility claims.',
   },
-  owns: ['src/contexts/iam/domain/relationship/invitation.ts#newInvitation'],
+  owns: ['src/contexts/governance/iam/domain/invitation/invitation.ts#newInvitation'],
   histories: {
     arbitrary: inputs,
     fixedSeeds: [733],

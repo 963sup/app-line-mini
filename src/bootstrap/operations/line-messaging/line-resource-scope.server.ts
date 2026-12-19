@@ -1,6 +1,7 @@
+import { readResourceOwnerAccess } from '../../../contexts/governance/organization/contracts/application.ts'
 import type { TransactionScope } from '../../../core/transaction/scope.ts'
 import type { ResourceScope } from '../../../core/resource/scope.ts'
-import { resolveLineResourceFromFacts } from '../../../contexts/iam/contracts/application.ts'
+import { resolveLineResourceFromFacts } from '../../../contexts/governance/iam/contracts/application.ts'
 import { accountUserExists, readAccountOwnership } from '../account/collaboration.server.ts'
 import { readRepositoryScopeState } from '../repository/collaboration.server.ts'
 
@@ -12,6 +13,9 @@ export async function resolveLineResource(
   subject: string,
 ) {
   return resolveLineResourceFromFacts(resource, subject, {
+    canManageProjectOwner: async (ownerId) =>
+      (await readResourceOwnerAccess(subject, ownerId, (id) => readAccountOwnership(id, scope)))
+        ?.canManage === true,
     project: (id) => readProjectBindingScope(scope, id),
     userExists: (id) => accountUserExists(scope, id),
     account: (id) => readAccountOwnership(id, scope),

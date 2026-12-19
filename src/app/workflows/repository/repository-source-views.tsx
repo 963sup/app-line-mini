@@ -1,5 +1,5 @@
 import * as m from '@/app/i18n/generated/messages.js'
-import { snapshotWorkflow } from '../../../contexts/repository/contracts/client'
+import { snapshotWorkflow } from '../../../contexts/collaboration/repository/contracts/client'
 import { useState } from 'react'
 import { Button } from '@/shadcn/components/ui/button'
 import {

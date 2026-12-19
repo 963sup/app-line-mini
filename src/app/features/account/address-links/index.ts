@@ -1,7 +1,11 @@
 import type { ReactNode } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import type { QueryClient } from '@tanstack/react-query'
-import type { AddressTarget, PublicAddress } from '../../../../contexts/iam/contracts/client'
+import type {
+  AddressTarget,
+  PublicAddress,
+} from '../../../../contexts/governance/organization/contracts/client'
+
 import { run } from '../../../../routes/functions/iam/addresses/list-addresses.functions'
 import { addressBatch } from './address-batch'
 import { addressScope } from '../query-keys'

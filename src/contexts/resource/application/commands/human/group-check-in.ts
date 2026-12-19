@@ -1,4 +1,4 @@
-import { activeLineCapability } from '../../../../iam/contracts/index.ts'
+import { activeLineCapability } from '../../../../governance/iam/contracts/index.ts'
 import type { GroupParticipation, GroupSources } from '../../ports/out/human/group-check-in.ts'
 import type {
   GroupCheckInIntent,

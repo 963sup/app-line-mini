@@ -17,7 +17,7 @@
 
 ## Authority
 
-[Repository Issue 關係圖](../../../src/contexts/repository/domain/issue-relation-graph/README.md#spec)
+[Repository Issue 關係圖](../../../src/contexts/collaboration/repository/domain/issue-relation-graph/README.md#spec)
 
 ## Invariants
 
@@ -44,7 +44,7 @@
 本範圍無待決事項。
 */
 import { differs, oracleProperty, pass } from '@tanstack/oracles'
-import { permitsIssueRelation } from '../../../src/contexts/repository/domain/issue-relation-graph/issue-relations.ts'
+import { permitsIssueRelation } from '../../../src/contexts/collaboration/repository/domain/issue-relation-graph/issue-relations.ts'
 
 const id = 'REPO-GRAPH-01'
 const edge = (sourceId: string, targetId: string) => ({ sourceId, targetId })
@@ -124,7 +124,7 @@ oracleProperty<(typeof histories)[number], unknown>({
     limits: 'Valid same-kind snapshot without the replaced edge.',
   },
   owns: [
-    'src/contexts/repository/domain/issue-relation-graph/issue-relations.ts#permitsIssueRelation',
+    'src/contexts/collaboration/repository/domain/issue-relation-graph/issue-relations.ts#permitsIssueRelation',
   ],
   histories,
   label: (s) =>

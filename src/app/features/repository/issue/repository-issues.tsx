@@ -35,13 +35,13 @@ import { Button } from '../../../../shadcn/components/ui/button'
 import {
   isIssueCloseReason,
   selectIssueView,
-} from '../../../../contexts/repository/contracts/client.ts'
-import type { IssueView } from '../../../../contexts/repository/contracts/client.ts'
+} from '../../../../contexts/collaboration/repository/contracts/client.ts'
+import type { IssueView } from '../../../../contexts/collaboration/repository/contracts/client.ts'
 import type {
   Issue,
   IssueEvidence,
   IssueRelation,
-} from '../../../../contexts/repository/contracts/client'
+} from '../../../../contexts/collaboration/repository/contracts/client'
 import { IssueEvidenceReferences } from './issue-evidence'
 
 import { IssueCreateForm } from './issue-create-form'

@@ -2,7 +2,7 @@ import { runFirestoreTransaction } from '../../../integrations/firebase-admin/fi
 import { firestoreTransaction } from '../../../integrations/firebase-admin/firestore/transaction-scope.server.ts'
 import type { TransactionScope } from '../../../../core/transaction/scope.ts'
 import type { Firestore } from 'firebase-admin/firestore'
-import type { IdentityDeletionDelivery } from '../../../../contexts/iam/contracts/persistence.ts'
+import type { IdentityDeletionDelivery } from '../../../../contexts/governance/iam/contracts/persistence.ts'
 
 const leaseDuration = 5 * 60_000
 

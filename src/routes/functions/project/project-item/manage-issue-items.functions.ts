@@ -3,7 +3,7 @@ import { createServerFn } from '@tanstack/react-start'
 import { getRequest } from '@tanstack/react-start/server'
 import { operationResponse } from '../../../../infrastructure/http/middleware/server-function-middleware.ts'
 import * as v from 'valibot'
-import { manageIssueItemsContract } from '../../../../contexts/project/contracts/operations/project-item/manage-issue-items.contract.ts'
+import { manageIssueItemsContract } from '../../../../contexts/collaboration/project/contracts/operations/project-item/manage-issue-items.contract.ts'
 import { manageIssueItemsForActor } from '../../../../bootstrap/operations/project/index.server.ts'
 import { withPrincipal } from '../../../../bootstrap/index.server.ts'
 

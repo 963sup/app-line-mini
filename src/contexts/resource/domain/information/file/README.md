@@ -21,7 +21,7 @@ Verify full Repository read access and data in same snapshot (readable empty Rep
 
 - Only effective source Owner may upload files to an active Repository to create files or append immutable revisions. Append carries expected revision; replay returns the same revision. Inputs and boundaries follow [write contract](../../../application/commands/information/write-file.ts) and [query contract](../../../application/queries/information/read-files.ts).
 
-Issue details evidence selection, fixed revisions, and removal follow [reference contract](../../../../repository/application/commands/issue/manage-issue-evidence.ts).
+Issue details evidence selection, fixed revisions, and removal follow [reference contract](../../../../collaboration/repository/application/commands/issue/manage-issue-evidence.ts).
 
 [Corresponding verification (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/resource/tests/integration/information/write-file.test.ts) · [Corresponding verification (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/repository/tests/integration/issue/manage-issue-evidence.test.ts)
 

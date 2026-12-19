@@ -21,7 +21,7 @@ import {
 import type {
   ActivityInput,
   RepositoryEventBus,
-} from '../../../contexts/repository/contracts/index.ts'
+} from '../../../contexts/collaboration/repository/contracts/index.ts'
 import {
   activityReader,
   participationCommand,

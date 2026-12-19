@@ -2,7 +2,7 @@ import {
   mayWriteWiki,
   sameWikiRename,
   sameWikiRevision,
-} from '../../../../contexts/repository/contracts/persistence.ts'
+} from '../../../../contexts/collaboration/repository/contracts/persistence.ts'
 import { canAdvanceVersion } from '../../../../core/resource/version.ts'
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
 import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/native-transaction.server.ts'
@@ -12,7 +12,7 @@ import type {
   RenameWiki,
   SaveWikiRevision,
   WikiReader,
-} from '../../../../contexts/repository/contracts/persistence.ts'
+} from '../../../../contexts/collaboration/repository/contracts/persistence.ts'
 
 type Page = { repositoryId: string; slug: string; version: number; pathVersion: number }
 

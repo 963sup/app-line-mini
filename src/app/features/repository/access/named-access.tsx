@@ -3,14 +3,17 @@ import { useRepository } from '../use-repository'
 import * as m from '@/app/i18n/generated/messages.js'
 import { Button } from '@/shadcn/components/ui/button'
 import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
-import { isRepositoryRole, repositoryRoles } from '../../../../contexts/iam/contracts/client'
-import type { RepositoryRole } from '../../../../contexts/iam/contracts/client'
+import {
+  isRepositoryRole,
+  repositoryRoles,
+} from '../../../../contexts/governance/iam/contracts/client'
+import type { RepositoryRole } from '../../../../contexts/governance/iam/contracts/client'
 import { RepositoryAccessSettings } from './repository-access'
 import { useState } from 'react'
 import type { ComponentType, ReactNode } from 'react'
 import { RepositoryPeopleList, repositoryRoleLabels } from './repository-people'
 import { useQueryClient } from '@tanstack/react-query'
-import type { NamedAccessCommand } from '../../../../contexts/repository/contracts/client.ts'
+import type { NamedAccessCommand } from '../../../../contexts/collaboration/repository/contracts/client.ts'
 import { failureText } from '@/app/feedback/failure-text'
 import { repositoryAccessOptions, submitAccess } from './named-access-query'
 

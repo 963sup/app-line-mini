@@ -2,7 +2,10 @@ import * as m from '@/app/i18n/generated/messages.js'
 import type { ReactNode } from 'react'
 import { GlobalResources } from '../../widgets/resource-list'
 import { useMiniAppContext } from '../../layouts/mini-app/mini-app-context'
-import type { GlobalResource, ResourceView } from '../../../contexts/iam/contracts/client'
+import type {
+  GlobalResource,
+  ResourceView,
+} from '../../../contexts/governance/iam/contracts/client'
 import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
 
 export function BrowsePage({

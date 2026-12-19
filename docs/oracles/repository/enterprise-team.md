@@ -21,7 +21,7 @@ IAM 當前資格、儲存庫授權目錄、單庫角色與授權世代。
 ## Authority
 
 REPO-ET-01 依據 [GitHub Enterprise teams](https://docs.github.com/en/enterprise-cloud@latest/admin/managing-accounts-and-repositories/managing-users-in-your-enterprise/create-enterprise-teams)。
-REPO-ET-02 依據 [RG-01、RG-04、RG-05](../../../src/contexts/domain-map.md) 與 [IAM 模型](../../../src/contexts/iam/model.md)。
+REPO-ET-02 依據 [RG-01、RG-04、RG-05](../../../src/contexts/domain-map.md) 與 [IAM 模型](../../../src/contexts/governance/iam/model.md)。
 
 ## Invariants
 

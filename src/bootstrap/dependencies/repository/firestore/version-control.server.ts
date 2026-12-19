@@ -1,4 +1,4 @@
-import { collaborationRoutes } from '../../../../contexts/repository/contracts/index.ts'
+import { collaborationRoutes } from '../../../../contexts/collaboration/repository/contracts/index.ts'
 import { firestoreEventPublisher } from '../../../../infrastructure/messaging/event-bus/repository/repository-event-bus.server.ts'
 import { firestoreVersionControl } from '../../../../infrastructure/persistence/repository/firestore/version-control.server.ts'
 import { firestoreRepositories } from './repository.server.ts'

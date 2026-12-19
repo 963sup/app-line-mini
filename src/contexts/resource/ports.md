@@ -16,7 +16,7 @@
 
 ## Human 參與配對
 
-[Repository Activity](../repository/contracts/operations/activity/repository-activity.contract.ts) 沿用原操作 ID，輸入輸出依 [Human 契約](contracts/participation-schemas.ts)。[群組命令](application/commands/human/group-check-in.ts)與 MINI App 共用[寫入用例](application/commands/human/record-participation.ts)。
+[Repository Activity](../collaboration/repository/contracts/operations/activity/repository-activity.contract.ts) 沿用原操作 ID，輸入輸出依 [Human 契約](contracts/participation-schemas.ts)。[群組命令](application/commands/human/group-check-in.ts)與 MINI App 共用[寫入用例](application/commands/human/record-participation.ts)。
 
 [直接操作](application/commands/human/operate-participation.ts)先核對可選的預期身分，錯配時讀寫均不開交易。每次嘗試重驗參與資格。唯讀查詢不建寫入介面。寫入時，只有明示要求本人通知、預期身分相符且指定歸屬世代的新事件可附加通知意圖。當前授權與預期世代通過後先核對收據。新操作依序核對封存、圍籬及有效配對。透過[交易內的讀寫介面](application/ports/out/human/participation.ts)共同提交場次、指標、收據、事件和必要待送工作。
 
@@ -24,7 +24,7 @@
 
 ### 本人有效場次查詢
 
-`repository.activity.readOwnActive` 經 [Repository RPC](../../routes/functions/repository/activity/read-own-active.functions.ts) 與 [公開契約](../repository/contracts/operations/activity/read-own-active.contract.ts) 取得已驗證本人身分。輸入為空物件，不接受任意主體或作用域。Human 用例透過 Bootstrap 注入的查詢介面，在同一唯讀交易讀取 ActiveCheckIn、當前參與資格、Owner 世代及場次，且不修改指標、收據或事件。
+`repository.activity.readOwnActive` 經 [Repository RPC](../../routes/functions/repository/activity/read-own-active.functions.ts) 與 [公開契約](../collaboration/repository/contracts/operations/activity/read-own-active.contract.ts) 取得已驗證本人身分。輸入為空物件，不接受任意主體或作用域。Human 用例透過 Bootstrap 注入的查詢介面，在同一唯讀交易讀取 ActiveCheckIn、當前參與資格、Owner 世代及場次，且不修改指標、收據或事件。
 
 | 結果                        | 語意                                                                                                  |
 | --------------------------- | ----------------------------------------------------------------------------------------------------- |
@@ -38,7 +38,7 @@
 
 ### 本人可參與作業探索
 
-`repository.activity.listEligible` 經 [RPC](../../routes/functions/repository/activity/list-eligible.functions.ts) 與 [契約](../repository/contracts/operations/activity/list-eligible.contract.ts) 從可信本人身分，在同一唯讀快照探索個人庫及現行組織成員庫。沿用來源可見清單，再以既有 Human 參與資格排除無完整讀權、非成員及封存庫。只回傳 ownerId、repositoryId、name、ownerGeneration、canManage（本人審批資格），空清單代表沒有合資格候選。定位及有效配對仍在原簽到交易判定；候選不是寫入授權或保留。
+`repository.activity.listEligible` 經 [RPC](../../routes/functions/repository/activity/list-eligible.functions.ts) 與 [契約](../collaboration/repository/contracts/operations/activity/list-eligible.contract.ts) 從可信本人身分，在同一唯讀快照探索個人庫及現行組織成員庫。沿用來源可見清單，再以既有 Human 參與資格排除無完整讀權、非成員及封存庫。只回傳 ownerId、repositoryId、name、ownerGeneration、canManage（本人審批資格），空清單代表沒有合資格候選。定位及有效配對仍在原簽到交易判定；候選不是寫入授權或保留。
 
 [查詢](application/queries/human/eligible-participation.ts) · [交易驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/activity.test.ts)。
 
@@ -65,7 +65,7 @@
 
 ## 人力操作
 
-[Resource RPC](../../routes/functions/resource/human/human.functions.ts)使用[具名契約](contracts/operations/human/human.contract.ts)。[Repository.Action](../../bootstrap/operations/repository/actions/human-action.server.ts)調用 Human，[Repository.Activity](../repository/application/queries/activity/project-human-activity.ts)依申請時間由新到舊映射授權結果，不另存副本。從打卡紀錄展開「人力參與與申請」。時間欄依裝置時區輸入，傳送 Unix 毫秒。LINE 仍僅支援既有打卡。
+[Resource RPC](../../routes/functions/resource/human/human.functions.ts)使用[具名契約](contracts/operations/human/human.contract.ts)。[Repository.Action](../../bootstrap/operations/repository/actions/human-action.server.ts)調用 Human，[Repository.Activity](../collaboration/repository/application/queries/activity/project-human-activity.ts)依申請時間由新到舊映射授權結果，不另存副本。從打卡紀錄展開「人力參與與申請」。時間欄依裝置時區輸入，傳送 Unix 毫秒。LINE 仍僅支援既有打卡。
 
 | resource.human 操作                                   | 輸入與結果                                                                      |
 | ----------------------------------------------------- | ------------------------------------------------------------------------------- |
@@ -190,7 +190,7 @@ conversation-query 的 history 可帶 query 搜尋，不與 before 併用。先�
 
 [審核與 Tools](application/queries/intangible/conversation/read-conversation-projections.ts) 消費 [ReadConversationRows](application/ports/out/intangible/conversation/read-conversation-rows.ts)。Bootstrap 在原有分頁與來源交易核對主體、政策、資源資格與綁定世代。設定、Webhook 和 Cron 沿用既有 URL，摘要派送前重新核對收件者及來源。[操作入口](../../routes/api/line/group-notifications/route.ts) · [交付](application/commands/intangible/conversation/deliver-conversation-response.ts)
 
-[模型](../repository/model.md) · [操作清冊](../../../docs/development/operations.md)
+[模型](../collaboration/repository/model.md) · [操作清冊](../../../docs/development/operations.md)
 
 [來源處理 Port](application/ports/out/intangible/conversation/source-processing.ts)分別提供有權快照、版次核對後的交易寫入、取檔、解析及受阻診斷。下載前、送往供應商前及寫回前都核對原來源。[來源處理用例](application/commands/intangible/conversation/process-conversation-sources.ts)
 

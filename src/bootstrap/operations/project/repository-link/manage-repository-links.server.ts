@@ -2,8 +2,8 @@ import type { Principal } from '../../../../core/identity/principal.ts'
 import { adminFirestore } from '../../../../infrastructure/integrations/firebase-admin/firestore/firestore.server.ts'
 import { readRepositoryOwner } from '../../repository/collaboration.server.ts'
 import { readResourceOwnerAccess } from '../../iam/resource-owner-access.server.ts'
-import { manageRepositoryLinksForActor as apply } from '../../../../contexts/project/contracts/application.ts'
-import type { RepositoryLink } from '../../../../contexts/project/contracts/application.ts'
+import { manageRepositoryLinksForActor as apply } from '../../../../contexts/collaboration/project/contracts/application.ts'
+import type { RepositoryLink } from '../../../../contexts/collaboration/project/contracts/application.ts'
 import { firestoreProjects } from '../../../dependencies/project/firestore/project.server.ts'
 
 export function manageRepositoryLinksForActor(

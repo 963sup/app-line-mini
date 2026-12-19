@@ -8,7 +8,10 @@ import { failureText } from '@/app/feedback/failure-text'
 import type { ReactNode } from 'react'
 import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Button } from '../../../../shadcn/components/ui/button'
-import type { FollowList, PublicProfileSummary } from '../../../../contexts/iam/contracts/client'
+import type {
+  FollowList,
+  PublicProfileSummary,
+} from '../../../../contexts/governance/iam/contracts/client'
 import { run as readProfile } from '../../../../routes/functions/iam/profile/read-public-profile.functions'
 import { run as setFollow } from '../../../../routes/functions/iam/follow/set-follow.functions'
 

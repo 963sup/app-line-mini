@@ -49,8 +49,8 @@ Every valid redemption or preview returns without throwing for supported transac
 
 ## Authority
 
-[Named redemption](../../../src/contexts/iam/model.md#邀請與核銷) governs 01, 04, 05 and 07.
-[Source eligibility](../../../src/contexts/iam/CONTEXT.md) and the [link contract](../../../src/contexts/iam/domain/relationship/invitation/README.md) govern 02–04 and 06.
+[Named redemption](../../../src/contexts/governance/iam/model.md#邀請與核銷) governs 01, 04, 05 and 07.
+[Source eligibility](../../../src/contexts/governance/iam/CONTEXT.md) and the [link contract](../../../src/contexts/governance/iam/domain/invitation/decisions/README.md) govern 02–04 and 06.
 Decision by 963sup (GitHub 963sup), 2026-12-18. Temporary loss permits retry on the same generation. Observed archival and changed generation are terminal on redemption.
 
 ## Invariants
@@ -84,11 +84,11 @@ An archive never observed during redemption is outside the available snapshot.
 
 No additional rule for exceptional provider failures or for invalid external command payloads.
 */
-import { permitsDirectRole } from '../../../src/contexts/repository/domain/repository/grants.ts'
+import { permitsDirectRole } from '../../../src/contexts/collaboration/repository/domain/repository/grants.ts'
 import { differs, oracleProperty, pass } from '@tanstack/oracles'
-import { changeAccessInvitation } from '../../../src/contexts/iam/application/commands/grant/access-invitation.ts'
-import type { AccessInvitation } from '../../../src/contexts/iam/domain/relationship/invitation.ts'
-import type { InvitationCommand } from '../../../src/contexts/iam/application/ports/in/grant/invitations.ts'
+import { changeAccessInvitation } from '../../../src/contexts/governance/iam/application/commands/grant/access-invitation.ts'
+import type { AccessInvitation } from '../../../src/contexts/governance/iam/domain/invitation/invitation.ts'
+import type { InvitationCommand } from '../../../src/contexts/governance/iam/application/ports/in/grant/invitations.ts'
 
 type Kind = 'named' | 'link' | 'account'
 type Condition = 'ok' | 'lost' | 'archive' | 'transfer' | 'missing' | 'deny' | 'unnamed'
@@ -382,7 +382,9 @@ oracleProperty<History, Expected>({
     authority: authority + 'IAM model.md:27–30,197',
     limits,
   },
-  owns: ['src/contexts/iam/application/commands/grant/access-invitation.ts#changeAccessInvitation'],
+  owns: [
+    'src/contexts/governance/iam/application/commands/grant/access-invitation.ts#changeAccessInvitation',
+  ],
   histories: cases(named, 'named account bob eve old current'),
   reached,
   model,
@@ -406,7 +408,9 @@ oracleProperty<History, Expected>({
     authority: authority + 'IAM CONTEXT.md:25,77 and terminal decision',
     limits,
   },
-  owns: ['src/contexts/iam/application/commands/grant/access-invitation.ts#changeAccessInvitation'],
+  owns: [
+    'src/contexts/governance/iam/application/commands/grant/access-invitation.ts#changeAccessInvitation',
+  ],
   histories: cases(
     eligibility,
     'account named link absent failed revoked lost transfer archive missing deny deadline live expired',
@@ -433,7 +437,9 @@ oracleProperty<History, Expected>({
     authority: authority + 'Recovery decision and IAM CONTEXT.md:25',
     limits,
   },
-  owns: ['src/contexts/iam/application/commands/grant/access-invitation.ts#changeAccessInvitation'],
+  owns: [
+    'src/contexts/governance/iam/application/commands/grant/access-invitation.ts#changeAccessInvitation',
+  ],
   histories: cases(recovery, 'lost ok transfer archive missing deny bob eve alice deadline'),
   reached,
   model,
@@ -457,7 +463,9 @@ oracleProperty<History, Expected>({
     authority: authority + 'IAM model.md:27–28 and invitation README.md:19,24',
     limits,
   },
-  owns: ['src/contexts/iam/application/commands/grant/access-invitation.ts#changeAccessInvitation'],
+  owns: [
+    'src/contexts/governance/iam/application/commands/grant/access-invitation.ts#changeAccessInvitation',
+  ],
   histories: cases(replay, 'named account link lost bob eve expired old deadline'),
   reached,
   model,
@@ -480,7 +488,9 @@ oracleProperty<History, Expected>({
     authority: authority + 'IAM model.md:30,40',
     limits,
   },
-  owns: ['src/contexts/iam/application/commands/grant/access-invitation.ts#changeAccessInvitation'],
+  owns: [
+    'src/contexts/governance/iam/application/commands/grant/access-invitation.ts#changeAccessInvitation',
+  ],
   histories: cases(denial, 'named account link deny ok'),
   reached,
   model,
@@ -504,7 +514,9 @@ oracleProperty<History, Expected>({
     authority: authority + 'IAM CONTEXT.md:25 and invitation README.md:19–20',
     limits,
   },
-  owns: ['src/contexts/iam/application/commands/grant/access-invitation.ts#changeAccessInvitation'],
+  owns: [
+    'src/contexts/governance/iam/application/commands/grant/access-invitation.ts#changeAccessInvitation',
+  ],
   histories: cases(preview, 'preview ok lost transfer archive unnamed deadline'),
   reached,
   model,
@@ -528,7 +540,9 @@ oracleProperty<History, Expected>({
     authority: authority + 'InvitationCommand and IAM model.md:27–32',
     limits,
   },
-  owns: ['src/contexts/iam/application/commands/grant/access-invitation.ts#changeAccessInvitation'],
+  owns: [
+    'src/contexts/governance/iam/application/commands/grant/access-invitation.ts#changeAccessInvitation',
+  ],
   histories: cases(total, 'named account link preview redeem expired old current'),
   reached,
   model: (h) => h.steps.map(() => ({ checkpoint: 'command', value: { returned: true } })),

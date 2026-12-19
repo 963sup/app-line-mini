@@ -1,7 +1,7 @@
 import type { Principal } from '../../../../core/identity/principal.ts'
-import { manageTeams } from '../../../../contexts/iam/contracts/application.ts'
-import type { TeamCommand } from '../../../../contexts/iam/contracts/application.ts'
-import { validatedTeamCommand } from '../../../../contexts/iam/contracts/operations/team/manage-teams.input.ts'
+import { manageTeams } from '../../../../contexts/governance/organization/contracts/application.ts'
+import type { TeamCommand } from '../../../../contexts/governance/organization/contracts/application.ts'
+import { validatedTeamCommand } from '../../../../contexts/governance/organization/contracts/operations/team/manage-teams.input.ts'
 import { platformTeams } from '../teams.server.ts'
 
 export async function manageTeamsForActor({ subject }: Principal, input: TeamCommand) {

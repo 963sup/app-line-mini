@@ -30,8 +30,8 @@ import { Button } from '../../../../shadcn/components/ui/button'
 import { Input } from '../../../../shadcn/components/ui/input'
 import { run as read } from '../../../../routes/functions/repository/discussion/read-discussions.functions'
 import { run as write } from '../../../../routes/functions/repository/discussion/manage-discussions.functions'
-import type { DiscussionAnnouncementReadInput } from '../../../../contexts/iam/contracts/operations/read-receipt/discussion-announcement-read.contract'
-import type { DiscussionCommand } from '../../../../contexts/repository/contracts/client.ts'
+import type { DiscussionAnnouncementReadInput } from '../../../../contexts/governance/iam/contracts/operations/read-receipt/discussion-announcement-read.contract'
+import type { DiscussionCommand } from '../../../../contexts/collaboration/repository/contracts/client.ts'
 
 type DiscussionFilters = {
   category?: string

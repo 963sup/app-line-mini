@@ -9,8 +9,8 @@ import { failureText } from '../../../feedback/failure-text'
 import { refreshFamilies } from '../../../query/refresh'
 import { useRepository } from '../use-repository'
 import { run } from '../../../../routes/functions/repository/actions/appointment.functions'
-import { appointmentContract } from '../../../../contexts/repository/contracts/operations/actions/appointment.contract'
-import type { AppointmentInput } from '../../../../contexts/repository/contracts/operations/actions/appointment.contract'
+import { appointmentContract } from '../../../../contexts/collaboration/repository/contracts/operations/actions/appointment.contract'
+import type { AppointmentInput } from '../../../../contexts/collaboration/repository/contracts/operations/actions/appointment.contract'
 
 type Scope = Pick<AppointmentInput, 'subject' | 'ownerId' | 'repositoryId'>
 type Command = Exclude<AppointmentInput, { action: 'list' }>

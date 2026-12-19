@@ -4,7 +4,7 @@ import { triggerIssueClosureWorkflow } from '../dependencies/repository/firestor
 import {
   collaborationRoutes,
   repositorySubscriptions,
-} from '../../contexts/repository/contracts/index.ts'
+} from '../../contexts/collaboration/repository/contracts/index.ts'
 import { receiveRepositoryCollaboration } from '../operations/repository/receive-collaboration.server.ts'
 import { receiveIssueEdited } from '../operations/repository/receive-issue-edited.server.ts'
 import { receiveIssueAssignment } from '../operations/repository/receive-issue-assignment.server.ts'
@@ -15,7 +15,7 @@ import {
   repositoryEvents,
 } from '../operations/repository/collaboration.server.ts'
 import { applyIssueAchievement } from '../operations/account/collaboration.server.ts'
-import type { RepositoryEventSubscription } from '../../contexts/repository/contracts/index.ts'
+import type { RepositoryEventSubscription } from '../../contexts/collaboration/repository/contracts/index.ts'
 import type { TransactionScope } from '../../core/transaction/scope.ts'
 
 export const repositoryEventSubscribers: Array<RepositoryEventSubscription<TransactionScope>> = [

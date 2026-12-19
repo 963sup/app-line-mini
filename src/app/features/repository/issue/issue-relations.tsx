@@ -7,8 +7,11 @@ import type { ReactNode } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { Button } from '../../../../shadcn/components/ui/button'
 import { Input } from '../../../../shadcn/components/ui/input'
-import { parseResourceNumber } from '../../../../contexts/repository/contracts/client'
-import type { Issue, IssueRelation } from '../../../../contexts/repository/contracts/client'
+import { parseResourceNumber } from '../../../../contexts/collaboration/repository/contracts/client'
+import type {
+  Issue,
+  IssueRelation,
+} from '../../../../contexts/collaboration/repository/contracts/client'
 import { run } from '../../../../routes/functions/repository/issue/manage-issue-relations.functions'
 import { refreshIssueRelations } from './refresh-issue'
 

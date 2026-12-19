@@ -1,4 +1,7 @@
-import type { Issue, IssueRelation } from '../../../../contexts/repository/contracts/client.ts'
+import type {
+  Issue,
+  IssueRelation,
+} from '../../../../contexts/collaboration/repository/contracts/client.ts'
 
 export type Question = 'all' | 'upstream' | 'downstream' | 'children' | 'parent'
 

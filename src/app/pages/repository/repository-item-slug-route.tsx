@@ -1,6 +1,6 @@
 import { Navigate, createFileRoute, notFound, useLocation } from '@tanstack/react-router'
-import { parseSlug, parseUsername } from '../../../contexts/iam/contracts/client'
-import { parseResourceNumber } from '../../../contexts/repository/contracts/client'
+import { parseSlug, parseUsername } from '../../../contexts/governance/iam/contracts/client'
+import { parseResourceNumber } from '../../../contexts/collaboration/repository/contracts/client'
 import { itemLocation, publicItemLocation } from '../../layouts/mini-app/resource-navigation'
 import {
   repositoryDetail,

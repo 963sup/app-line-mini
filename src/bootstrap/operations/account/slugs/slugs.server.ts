@@ -1,13 +1,13 @@
 import type { Principal } from '../../../../core/identity/principal.ts'
-import { operateAccountSlug } from '../../../../contexts/iam/contracts/application.ts'
-import type { SlugInput } from '../../../../contexts/iam/contracts/operations/slugs/slugs.input.ts'
+import { operateAccountSlug } from '../../../../contexts/governance/organization/contracts/application.ts'
+import type { SlugInput } from '../../../../contexts/governance/organization/contracts/operations/slugs/slugs.input.ts'
 import { adminFirestore } from '../../../../infrastructure/integrations/firebase-admin/firestore/firestore.server.ts'
 import {
   firestoreUnitOfWork,
   readFirestoreSnapshot,
 } from '../../../../infrastructure/integrations/firebase-admin/firestore/unit-of-work.server.ts'
-import { firestoreUsernames } from '../../../../infrastructure/persistence/iam/firestore/username.server.ts'
-import { firestoreSlugs } from '../../../../infrastructure/persistence/iam/firestore/slug.server.ts'
+import { firestoreUsernames } from '../../../../infrastructure/persistence/organization/firestore/username.server.ts'
+import { firestoreSlugs } from '../../../../infrastructure/persistence/organization/firestore/slug.server.ts'
 import { repositoryReader } from '../../../../infrastructure/persistence/repository/firestore/repository.server.ts'
 import { firestoreRepositories } from '../../../dependencies/repository/firestore/repository.server.ts'
 import { readAccountOwnership } from '../collaboration.server.ts'

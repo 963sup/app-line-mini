@@ -6,4 +6,4 @@
 - 已確認事項與日期保留來源版本。摘要依訂閱與目前資格派送。
 - Repository 提供未封存的組織儲存庫與管理資格，IAM 提供現行群組綁定。Information 提供固定檔案版次。採納結果由目的用例裁決。
 
-沿用原有操作識別、Firestore 路徑、交易與 LINE 投遞。模型呼叫在交易外執行，寫回前重新驗證來源。詳見[來源協作規則](../../../repository/CONTEXT.md#群聊與證據)。
+沿用原有操作識別、Firestore 路徑、交易與 LINE 投遞。模型呼叫在交易外執行，寫回前重新驗證來源。詳見[來源協作規則](../../../collaboration/repository/CONTEXT.md#群聊與證據)。

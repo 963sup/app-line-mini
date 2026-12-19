@@ -3,17 +3,17 @@ import { firestoreTransaction } from '../../../integrations/firebase-admin/fires
 import { readSnapshots } from '../../../integrations/firebase-admin/firestore/query-documents.server.ts'
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
 import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/native-transaction.server.ts'
-import { ownershipInScope } from './ownership.server.ts'
+import { ownershipInScope } from '../../organization/firestore/ownership.server.ts'
 import {
   activeProfileStatus,
   canFollowProfile,
   visibleProfileStatus,
-} from '../../../../contexts/iam/contracts/persistence.ts'
+} from '../../../../contexts/governance/iam/contracts/persistence.ts'
 import type {
   ProfileRead,
   ProfileStatus,
   SetFollow,
-} from '../../../../contexts/iam/contracts/persistence.ts'
+} from '../../../../contexts/governance/iam/contracts/persistence.ts'
 import type { Firestore, QueryDocumentSnapshot } from 'firebase-admin/firestore'
 
 function publicDetails(doc: { get: (field: string) => unknown }) {

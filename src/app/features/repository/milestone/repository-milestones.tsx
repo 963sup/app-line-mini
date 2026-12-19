@@ -12,7 +12,10 @@ import { Input } from '../../../../shadcn/components/ui/input'
 import { Button } from '../../../../shadcn/components/ui/button'
 import { run as read } from '../../../../routes/functions/repository/milestone/read-milestones.functions'
 import { run as write } from '../../../../routes/functions/repository/milestone/manage-milestones.functions'
-import type { Milestone, MilestoneWrite } from '../../../../contexts/repository/contracts/client.ts'
+import type {
+  Milestone,
+  MilestoneWrite,
+} from '../../../../contexts/collaboration/repository/contracts/client.ts'
 
 type Scope = { subject: string; repositoryId: string }
 const milestoneKey = ({ subject, repositoryId }: Scope) =>
