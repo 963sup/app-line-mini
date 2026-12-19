@@ -10,7 +10,7 @@ type Errors = {
 type Stage = 'access' | 'metadata' | 'storage' | 'stream' | 'recognition'
 
 /** Flatten wrapped PDF cells before applying the strict single-line preview contract. */
-export function parseWorkItems(raw: unknown, workItems: v.GenericSchema<unknown, Items>) {
+function parseWorkItems(raw: unknown, workItems: v.GenericSchema<unknown, Items>) {
   const cell = v.pipe(
     v.string(),
     v.transform((text) => text.replace(/[\r\n]+/g, ' ')),
@@ -23,7 +23,7 @@ export function parseWorkItems(raw: unknown, workItems: v.GenericSchema<unknown,
 }
 
 /** Return only safe recovery codes. Provider responses can contain document text. */
-export function extractionFailure(stage: Stage, error: unknown, errors: Errors) {
+function extractionFailure(stage: Stage, error: unknown, errors: Errors) {
   if (error instanceof Error && error.name === 'TimeoutError') return 'timeout'
   if (stage === 'access') return 'access-unavailable'
   if (stage === 'metadata') return 'metadata-unavailable'

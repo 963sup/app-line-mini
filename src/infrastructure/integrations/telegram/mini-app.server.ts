@@ -2,7 +2,7 @@ import { telegramToken } from './bot.server.ts'
 import { createHmac, timingSafeEqual } from 'node:crypto'
 
 /** Verify the exact Telegram initData. Proof is short-lived, reusable and never a session. */
-export function verifyMiniAppData(raw: string, token: string, now = Math.floor(Date.now() / 1000)) {
+function verifyMiniAppData(raw: string, token: string, now = Math.floor(Date.now() / 1000)) {
   if (
     telegramToken(token) !== token ||
     !Number.isSafeInteger(now) ||

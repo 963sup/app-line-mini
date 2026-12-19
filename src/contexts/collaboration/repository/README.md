@@ -12,7 +12,7 @@ Issue decisions, collaboration and announcement adoption. Start with the [mandat
 
 [Management and Removal](application/commands/repository/manage-repository.ts) · [Issue Coordination](application/commands/issue/manage-issue.ts) · [Scheduling](application/commands/actions/appointment.ts) · [Collaboration Events](application/event-handlers/inbox/receive-collaboration.ts) · [Private-message Revalidation](application/event-handlers/delivery/private-activity.ts)
 
-Repository retains repository and collaboration facts, role assignments, and source results; Resource.Human decides workforce pairing, and relationship rules come from IAM Relationship. Content owns announcements. [Resource.Intangible](../../operations/resource/ports.md) owns group chats, confirmed items and digests; Resource.Information maintains files and knowledge entries.
+Repository retains repository and collaboration facts, role assignments, and source results; Workforce decides workforce pairing, and Issue relationships are decided by Repository. Content owns announcements. [Channel](../../communication/channel/ports.md) owns conversations and confirmed items. Notification decides digest eligibility; Resource.Information maintains files and knowledge entries.
 
 <a id="diagram-overview"></a>
 
@@ -59,7 +59,7 @@ Repository ownership → Repository work, collaboration, and activity; Repositor
 
 See [Account](../../governance/iam/CONTEXT.md#渠道綁定與交互) for group matching and presence checks.
 
-Within Resource.Intangible, `conversation` maintains policies, sources, and human decisions; `confirmed-item` derives usable items from valid evidence and maintains confirmed conversation dates and reminders; `daily-digest` manages subscriptions and digest windows. Repository supplies current repository eligibility. Resource.Intangible checks source evidence and subscription windows. For collection and review start with [Conversation Use Cases](../../communication/channel/application/commands/conversation-services/conversation); for reads and disclosures consult [Queries](../../communication/channel/application/queries/conversation-services/conversation). See [Conversation Architecture](../../../../docs/design/line/conversation/architecture.md) for cross-module transactions.
+Within Channel, `conversation` maintains policies, sources, and human decisions; `confirmed-item` derives usable items from valid evidence and maintains confirmed conversation dates and reminders. Notification’s `daily-digest` manages subscriptions and digest windows. Repository supplies current repository eligibility. Channel checks evidence, Notification checks subscription windows, and Resource.Intangible enforces inference budgets. For collection and review start with [Conversation Use Cases](../../communication/channel/application/commands/conversation-services/conversation); for reads and disclosures consult [Queries](../../communication/channel/application/queries/conversation-services/conversation). See [Conversation Architecture](../../../../docs/design/line/conversation/architecture.md) for cross-module transactions.
 
 <a id="公告時間排序切換"></a>
 
@@ -257,7 +257,7 @@ Arrows indicate usage relationships. Coordinator represents application use case
 - Geofence：checkGeofence(radius,distance,accuracy)；Activity：checkInOutDecision(active,intent,now)；Coordinator ⇢ Action : receives。
 - Coordinator ⇢ Location : resolves；Coordinator ⇢ Geofence : checks；Coordinator ⇢ Activity : decides。
 
-Read current authorization and in-transaction snapshots before passing pure values. Geofence does not query repositories, Location does not determine eligibility, and the proposed Action module does not write events. Resource.Human owns the pairing decision and requires atomic writes.
+Read current authorization and in-transaction snapshots before passing pure values. Geofence does not query repositories, Location does not determine eligibility, and the proposed Action module does not write events. Workforce owns the pairing decision and requires atomic writes.
 
 <a id="施工順序"></a>
 

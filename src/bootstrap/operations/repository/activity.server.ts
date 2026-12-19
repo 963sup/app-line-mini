@@ -58,7 +58,7 @@ export function listEligibleRepositoryActivities({ subject }: Principal, db = ad
 }
 
 /** Bind the common Human command and snapshot to Repository sessions and event delivery. */
-export function activity(
+function activity(
   db: ReturnType<typeof adminFirestore>,
   authorize: (attempt: TransactionScope, target: ActivityScope) => Promise<Access | undefined>,
   bus: Pick<RepositoryEventBus<TransactionScope>, 'publish' | 'dispatch'>,

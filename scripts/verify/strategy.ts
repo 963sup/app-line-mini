@@ -53,8 +53,9 @@ for (const arg of process.argv.slice(2)) {
   assert(arg.startsWith('--report='))
   const report = JSON.parse(read(arg.slice(9)))
   assert(report.provisional === false && report.nondeterministic.length === 0)
+  assert(report.results.length > 0, 'Empty mutation report')
   for (const mutant of report.results) {
-    if (mutant.outcome !== 'killed') continue
+    assert.equal(mutant.outcome, 'killed', 'Unresolved mutant ' + mutant.id)
     // A work-bound failure can carry a diagnostic label instead of a registered Law.
     // Resolve only exact Vitest suite names, never a substring of the failure message.
     const declared: Array<string> = mutant.laws.filter((id: string) => evidence.has(id))
@@ -174,15 +175,34 @@ if (compare) {
     'Public contract metadata changed',
   )
   assert.deepEqual(
-    operations.map(({ intent, kind, contract }) => ({ intent, kind, contract })),
-    prior.operations.map(({ intent, kind, contract }) => ({ intent, kind, contract })),
+    operations.map(({ intent, kind, contract, operationId }) => ({
+      intent,
+      kind,
+      contract,
+      operationId,
+    })),
+    prior.operations.map(({ intent, kind, contract, operationId }) => ({
+      intent,
+      kind,
+      contract,
+      operationId,
+    })),
     'Operation inventory changed',
   )
   const byIntent = new Map(operations.map((row) => [row.intent, row.laws]))
-  for (const row of prior.operations)
+  const current = new Set(
+    operations.filter((row) => row.status === 'Current').map((row) => row.intent),
+  )
+  for (const row of prior.operations) {
+    if (row.status === 'Current')
+      assert(current.has(row.intent), row.intent + ' lost current evidence')
     for (const id of row.laws)
       assert(byIntent.get(row.intent)?.includes(id), row.intent + ' lost ' + id)
+  }
   for (const [id, law] of Object.entries(prior.laws)) {
+    for (const owned of law.owns) assert(laws[id]?.owns.includes(owned), id + ' lost ' + owned)
+    if (law.calibrationFactory)
+      assert.equal(laws[id]?.calibrationFactory, law.calibrationFactory, id)
     assert.equal(laws[id]?.invariant, law.invariant, id)
     if (law.calibrations !== null) assert((laws[id].calibrations ?? 0) >= law.calibrations, id)
   }

@@ -21,7 +21,7 @@ export function bounds(index: number, columns = 3) {
   }
 }
 
-export function menuDefinition(columns: number, actions: Array<messagingApi.Action>) {
+function menuDefinition(columns: number, actions: Array<messagingApi.Action>) {
   return {
     size: { width: size.width, height: Math.ceil(actions.length / columns) * 843 },
     selected: true,

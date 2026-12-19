@@ -178,7 +178,7 @@ Account 的帳戶種類為 User、Enterprise、Organization，分別由 `user`�
 
 ### 渠道綁定與交互
 
-支援子域「業務交互治理」。Account 擁有渠道綁定與能力窗口。Resource.Human 維護群組打卡收據，Repository 維護簽到簽退活動紀錄，Repository 收件匣決定事件通知，Resource.Intangible 持有群聊證據、審核與摘要。 [模型](model.md) · [操作與驗收](ports.md) · [子域與跨域關係](../../domain-map.md)
+支援子域「業務交互治理」。Channel 擁有渠道綁定、能力窗口、群聊證據與審核。Workforce 維護打卡收據與場次，Notification 裁決通知與摘要。 [模型](model.md) · [操作與驗收](ports.md) · [子域與跨域關係](../../domain-map.md)
 
 Account 管理外部介面與穩定資源識別之間的綁定。現行 LINE 群組可對 User、Enterprise、Organization、Team、Project、Repository 綁定；已交付的簽到簽退及 Issue 關閉通知能力僅適用符合政策的 Repository。簽到簽退能力識別為 `check-in-out`，只表示渠道可提出簽到簽退意圖，不認定出勤或工時。依本次核定的空資料庫前提直接替換舊能力鍵，不設相容別名、雙寫或資料遷移；其他環境若仍有舊綁定，須先經授權確認切換及外部消費者相容性。
 

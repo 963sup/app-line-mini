@@ -18,7 +18,7 @@ import { applyIssueAchievement } from '../operations/account/collaboration.serve
 import type { RepositoryEventSubscription } from '../../contexts/collaboration/repository/contracts/index.ts'
 import type { TransactionScope } from '../../core/transaction/scope.ts'
 
-export const repositoryEventSubscribers: Array<RepositoryEventSubscription<TransactionScope>> = [
+const repositoryEventSubscribers: Array<RepositoryEventSubscription<TransactionScope>> = [
   { ...repositorySubscriptions.checkout, handle: receiveRepositoryCheckout },
   { ...repositorySubscriptions.privateCheckIn, handle: enqueuePrivateActivity },
   { ...repositorySubscriptions.privateCheckOut, handle: enqueuePrivateActivity },

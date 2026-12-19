@@ -2,7 +2,7 @@ import { requiredProviderKey } from '../../../environments/server.server.ts'
 import { readBoundedBody } from '../../http/request/bounded-body.server.ts'
 import { discardUpstreamBody, upstream } from '../../http/request/upstream.server.ts'
 
-export async function distanceMap(a: string, b: string, signal?: AbortSignal) {
+async function distanceMap(a: string, b: string, signal?: AbortSignal) {
   const url = new URL('https://maps.googleapis.com/maps/api/staticmap')
   url.search = new URLSearchParams([
     ['size', '560x320'],

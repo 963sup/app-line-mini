@@ -10,7 +10,7 @@
 
 Start with [checkInOutDecision](../../../../operations/workforce/domain/attendance/participation.ts) and [Eligibility Decision](../../../../operations/workforce/domain/attendance/check-in-access.ts).
 
-From top to bottom, inspect eligibility, geofencing, session pairing, receipts, and group commands. This order describes the files. Resource.Human owns eligibility, geofencing and pairing. The named source use case coordinates execution.
+From top to bottom, inspect eligibility, geofencing, session pairing, receipts, and group commands. This order describes the files. Workforce owns eligibility, geofencing and pairing. The named source use case coordinates execution.
 
 The file structure follows the [Current Resource/Human Source](../../../../operations/resource/domain/human); Repository Activity retains operational intent and result mapping.
 

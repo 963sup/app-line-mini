@@ -20,7 +20,7 @@ export type LineGroupMessage = {
   text: string
 }
 
-export async function handleGroupEvents(
+async function handleGroupEvents(
   payload: WebhookBatch,
   identifyCommand: string,
   handlers: {

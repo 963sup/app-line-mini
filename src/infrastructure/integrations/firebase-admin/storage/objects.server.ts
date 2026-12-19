@@ -3,7 +3,7 @@ import { createHash, randomUUID } from 'node:crypto'
 import { firebaseServerEnvironment } from '../environment.server.ts'
 import { adminApp } from '../app.server.ts'
 
-export class StorageHttpError extends Error {
+class StorageHttpError extends Error {
   readonly status: number
   constructor(status: number) {
     super('Cloud Storage HTTP ' + status)
@@ -30,7 +30,7 @@ async function objectRequest(path: string, init: RequestInit, upload = false) {
   )
 }
 
-export async function saveObject(path: string, file: File) {
+async function saveObject(path: string, file: File) {
   const response = await objectRequest(
     '?uploadType=media&ifGenerationMatch=0&name=' + encodeURIComponent(path),
     { method: 'POST', headers: { 'content-type': 'application/octet-stream' }, body: file },

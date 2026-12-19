@@ -4,7 +4,7 @@ import type { Locale } from './generated/runtime.js'
 const explicitChoice = 'APP_LOCALE_EXPLICIT'
 
 /** Map only supported device languages; an unsupported language falls back to normal resolution. */
-export function supportedDeviceLocale(value: string): Locale | undefined {
+function supportedDeviceLocale(value: string): Locale | undefined {
   const language = value.toLowerCase().replaceAll('_', '-')
   if (
     language === 'zh' ||

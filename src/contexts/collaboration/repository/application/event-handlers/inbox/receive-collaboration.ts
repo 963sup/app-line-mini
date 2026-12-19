@@ -73,7 +73,7 @@ export async function receiveCollaboration(
 
 /** Legacy facts without a collaboration revision cannot manufacture a new notification.
  * Assignment and edit consumers already own their direct recipients. */
-export function collaborationFact(event: RepositoryEvent): CollaborationFact | undefined {
+function collaborationFact(event: RepositoryEvent): CollaborationFact | undefined {
   return 'resourceKind' in event
     ? event
     : event.type === 'issue.closed' && event.collaborationRevision !== undefined

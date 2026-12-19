@@ -1,9 +1,9 @@
 import { discardUpstreamBody, upstreamResponse } from '../../../http/request/upstream.server.ts'
 import { lineApiOrigin } from '../config/api-origin.server.ts'
 
-export type LineActor = { subject: string; displayName: string | null }
+type LineActor = { subject: string; displayName: string | null }
 
-export function lineVerifier(channelId: string) {
+function lineVerifier(channelId: string) {
   return async (idToken: string, nonce?: string): Promise<LineActor | null> => {
     const res = await upstreamResponse(
       lineApiOrigin() + '/oauth2/v2.1/verify',

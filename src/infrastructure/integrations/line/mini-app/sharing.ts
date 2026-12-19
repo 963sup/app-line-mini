@@ -5,10 +5,7 @@ import type { Liff } from '@line/liff'
 type Picker = Pick<Liff, 'isApiAvailable' | 'shareTargetPicker'>
 
 // Call during a user gesture. LINE may close the picker without confirming an outcome.
-export async function shareMessages(
-  liff: Picker,
-  messages: Parameters<Liff['shareTargetPicker']>[0],
-) {
+async function shareMessages(liff: Picker, messages: Parameters<Liff['shareTargetPicker']>[0]) {
   if (!liff.isApiAvailable('shareTargetPicker')) return 'unavailable'
   const result = await liff.shareTargetPicker(messages)
   return result?.status === 'success' ? 'sent' : 'unconfirmed'

@@ -39,7 +39,7 @@ function sameSnapshotEntry(a: SnapshotEntry | undefined, b: SnapshotEntry | unde
 }
 
 /** Three-way merge on logical resource identity, never inventing a text conflict resolution. */
-export function mergeSnapshots(ancestor: Commit, base: Commit, head: Commit) {
+function mergeSnapshots(ancestor: Commit, base: Commit, head: Commit) {
   const maps = [ancestor, base, head].map(
     (c) => new Map(c.snapshot.map((e) => [snapshotEntryKey(e), e])),
   )

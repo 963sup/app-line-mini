@@ -11,8 +11,6 @@ import { verifyLineEntry } from '../../../infrastructure/integrations/line/authe
 
 import { receiveLineLogin } from '../../../adapters/in/line/login.server.ts'
 
-export { parseLineTokenExchangeInput } from '../../../adapters/in/line/login.server.ts'
-
 export function exchangeLineToken(request: Request) {
   return receiveLineLogin(
     request,

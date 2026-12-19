@@ -1,4 +1,4 @@
-export function parseLineTokenExchangeInput(input: unknown): { idToken: string } {
+function parseLineTokenExchangeInput(input: unknown): { idToken: string } {
   if (
     !input ||
     typeof input !== 'object' ||

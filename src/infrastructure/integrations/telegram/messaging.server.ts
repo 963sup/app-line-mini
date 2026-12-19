@@ -2,7 +2,7 @@ import { createTelegramBot, telegramToken } from './bot.server.ts'
 import type { Bot } from 'grammy'
 
 /** Send plain text once to a caller-authorized chat. Propagate API failures without blind retries. */
-export async function sendTelegramText(bot: Bot, chatId: number | string, text: string) {
+async function sendTelegramText(bot: Bot, chatId: number | string, text: string) {
   const message = await bot.api.sendMessage(chatId, text)
   return message.message_id
 }
@@ -25,7 +25,7 @@ export function configuredTelegramSender(value: string | undefined) {
   }
 }
 
-export function sendPingButton(bot: Bot, chatId: number) {
+function sendPingButton(bot: Bot, chatId: number) {
   return bot.api.sendMessage(chatId, 'pong', {
     reply_markup: {
       inline_keyboard: [
@@ -37,6 +37,6 @@ export function sendPingButton(bot: Bot, chatId: number) {
     },
   })
 }
-export function acknowledgePing(bot: Bot, queryId: string) {
+function acknowledgePing(bot: Bot, queryId: string) {
   return bot.api.answerCallbackQuery(queryId, { text: 'pong' })
 }

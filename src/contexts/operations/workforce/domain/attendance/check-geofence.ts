@@ -1,4 +1,4 @@
-export function checkGeofence(radius: number, distance: number | undefined, accuracy: number) {
+function checkGeofence(radius: number, distance: number | undefined, accuracy: number) {
   if (
     !Number.isSafeInteger(radius) ||
     radius <= 0 ||

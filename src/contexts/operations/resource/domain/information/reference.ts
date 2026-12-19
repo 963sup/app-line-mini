@@ -10,7 +10,7 @@ export type SourceVersion = Readonly<{
 export type WorkReference = SourceVersion & Readonly<{ workId: string; purpose: string }>
 
 /** Call only with current source facts for this viewer and the requested revision. */
-export function canUseReference(ref: WorkReference, current: SourceVersion | undefined) {
+function canUseReference(ref: WorkReference, current: SourceVersion | undefined) {
   return (
     current !== undefined &&
     [ref.scope.id, ref.assetId, ref.revision, ref.workId, ref.purpose].every((id) => id.trim()) &&

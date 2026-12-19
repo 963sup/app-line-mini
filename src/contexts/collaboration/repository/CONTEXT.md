@@ -7,7 +7,7 @@
 讓作業發起人與協作者在有明確歸屬的容器內建立、關聯及追蹤工作。
 
 - **自主決策**　Repository 管理來源歸屬及授權。Issue 持有工作，關係圖持有相依，Actions 協調流程，Content 管理公告。
-- **協作邊界**　IAM 提供資格。Resource 提供參與判定、檔案與群聊證據。Project 決定收錄。公告採納不轉移原始證據。
+- **協作邊界**　IAM 提供資格。Workforce 提供參與判定，Resource 提供檔案，Channel 提供群聊證據。Project 決定收錄。公告採納不轉移原始證據。
 - **生效依據**　由[模型](model.md)界定成立條件，由[契約](ports.md)確認已開放的操作。候選、歷史及遷移說明不授予新能力。
 
 ## 業務情境與驗收依據
@@ -330,7 +330,7 @@ Location 提供庫位置與圍籬設定，Human 判定簽到、簽退、圍籬�
 
 ## Content
 
-- Repository.Content 持有公告。Resource.Intangible 持有群聊證據、確認事項與摘要，Repository 提供來源授權；Resource.Information 持有固定檔案版次。
+- Repository.Content 持有公告。Channel 持有群聊證據與確認事項，Notification 裁決摘要，Repository 提供來源授權；Resource.Information 持有固定檔案版次。
 - Resource.Information 持有知識條目；固定檔案版次 （提供證據）→ 知識條目；知識條目 → 保存驗證與發布決定。
 
 [知識條目](#知識條目)
@@ -360,7 +360,7 @@ Tools 的協作公告直接使用 Repository Discussion 的公告分類及版本
 
 ### 群聊與證據
 
-[Resource.Intangible](../../operations/resource/CONTEXT.md#群聊與證據) 持有群聊政策及來源證據。Repository 重驗來源庫資格，獨立裁決公告與工作採納。
+[Channel](../../communication/channel/ports.md#群聊與證據) 持有群聊政策及來源證據。Repository 重驗來源庫資格，獨立裁決公告與工作採納。
 
 ### 對話日期與提醒
 

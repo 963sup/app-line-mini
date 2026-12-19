@@ -1,6 +1,6 @@
 import { isPositivePoints } from './receipt.ts'
 import type { Capacity } from './capacity.ts'
-import { availableBudget, isValidCapacity } from './capacity.ts'
+import { isValidCapacity } from './capacity.ts'
 /** An allocation identifies a resource path, not a Points account. */
 export type BudgetScope = {
   enterpriseId: string
@@ -22,8 +22,6 @@ export type Budget = BudgetIdentity &
     checkoutRate?: CheckoutRate
     version: number
   }
-
-export { availableBudget }
 
 function isNonNegativeSafeInteger(value: number) {
   return Number.isSafeInteger(value) && value >= 0

@@ -41,7 +41,7 @@ function packCandidates(record: Conversation) {
 }
 
 /** 政策與內容限同一個有期限的快照，交易可同時檢查綁定及摘要版本。 */
-export function conversations(db: Firestore, destination: string, groupId: string) {
+function conversations(db: Firestore, destination: string, groupId: string) {
   const id = stableTupleKey([destination, groupId])
   const ref = db.collection('lineConversations').doc(id)
   return {

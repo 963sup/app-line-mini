@@ -7,8 +7,8 @@
 3. 入站 Adapter 解析外部意圖。出站 Port 由消費者定義需求，Infrastructure 實現持久化和外部 I/O。組裝層注入實作。Domain 不接觸外部連線。
 4. 已成立的事實才發布領域事件。跨域通知經明確契約轉譯，必要待投遞工作與來源共同提交。獨立消費者將效果與確認同提交，重送不能重複生效。
 
-| 公開入口範例                                | 使用者與限制                                             |
-| ------------------------------------------- | -------------------------------------------------------- |
+| 公開入口範例                                           | 使用者與限制                                             |
+| ------------------------------------------------------ | -------------------------------------------------------- |
 | [client](governance/iam/contracts/client.ts)           | 瀏覽器可用的契約與值，禁止傳遞引入持久化實作或伺服器憑證 |
 | [application](governance/iam/contracts/application.ts) | 伺服器用例與組裝，依操作重新確認資格                     |
 | [persistence](governance/iam/contracts/persistence.ts) | 儲存 Adapter 所需的來源型別與轉換，不能作為 UI 入口      |
@@ -55,12 +55,12 @@ Domain 只引用本域 Domain 與獲准的 Core 協定。Application 在執行�
 
 [身分與治理模型](governance/iam/model.md) 將帳戶寫入、關係判定與操作准入分開。
 
-| 模組                                          | 一致性與責任                                                                                                            |
-| --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| user、identity、username、profile             | 自然人識別延續。登入綁定、可變名稱與公開資料各有生效條件，名稱不可取代穩定 ID。                                         |
-| enterprise、organization、ownership、team     | 每個治理帳戶以自身版本保護名冊、有效 Owner 與 Team。Team 是帳戶內實體，重建後須區分世代。組織歸附及團隊連結須核對兩端。 |
-| relationship                                  | 判定治理資格與有效角色。Repository 判定來源操作與 Issue 參與。Team 變更消費父子政策。邀請核銷由來源交易連同授權一起提交。                                       |
-| follow、sponsors、achievement、reminder | 追蹤、個人內容、刊登、成就及提醒依各自的身分與來源判定。首次成就只消費已提交的 Issue 事實。                             |
+| 模組                                      | 一致性與責任                                                                                                              |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| user、identity、username、profile         | 自然人識別延續。登入綁定、可變名稱與公開資料各有生效條件，名稱不可取代穩定 ID。                                           |
+| enterprise、organization、ownership、team | 每個治理帳戶以自身版本保護名冊、有效 Owner 與 Team。Team 是帳戶內實體，重建後須區分世代。組織歸附及團隊連結須核對兩端。   |
+| relationship                              | 判定治理資格與有效角色。Repository 判定來源操作與 Issue 參與。Team 變更消費父子政策。邀請核銷由來源交易連同授權一起提交。 |
+| follow、sponsors、achievement、reminder   | 追蹤、個人內容、刊登、成就及提醒依各自的身分與來源判定。首次成就只消費已提交的 Issue 事實。                               |
 
 ## Project
 
@@ -77,27 +77,27 @@ Domain 只引用本域 Domain 與獲准的 Core 協定。Application 在執行�
 
 [協作模型](collaboration/repository/model.md#模組裁定) 以穩定庫 ID 定位資料。庫內的業務資源各自維護版本與合法轉移。
 
-| 模組                                             | 一致性與責任                                                                                                                                             |
-| ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| repository、location                             | 容器控制歸屬、封存與來源 Grant。移轉保留識別並重驗兩端。建立容器與合法初始分支必須一起成功，因此 version-state.ts 留在建立模型。位置只提供值與計算。     |
-| issue、issue-relation-graph                      | 單筆 Issue 的工作、內容及留言各自核對版本。跨庫關係按種類核對整圖與兩端資格。IAM 提供主體資格，Repository 判定圖規則並持有圖版本、寫入及揭露。           |
-| discussion、label、milestone、wiki、announcement | 討論控制答案與回覆。標籤及里程碑可獨立維護，指派限同庫。Wiki 頁面身分與 slug 分離。公告須依來源重新授權。                                                |
+| 模組                                             | 一致性與責任                                                                                                                                                           |
+| ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| repository、location                             | 容器控制歸屬、封存與來源 Grant。移轉保留識別並重驗兩端。建立容器與合法初始分支必須一起成功，因此 version-state.ts 留在建立模型。位置只提供值與計算。                   |
+| issue、issue-relation-graph                      | 單筆 Issue 的工作、內容及留言各自核對版本。跨庫關係按種類核對整圖與兩端資格。IAM 提供主體資格，Repository 判定圖規則並持有圖版本、寫入及揭露。                         |
+| discussion、label、milestone、wiki、announcement | 討論控制答案與回覆。標籤及里程碑可獨立維護，指派限同庫。Wiki 頁面身分與 slug 分離。公告須依來源重新授權。                                                              |
 | version-control                                  | [六個子模組](collaboration/repository/domain/version-control/README.md) 共用提交血緣。分支移動核對預期 HEAD，標籤引用固定提交，Fork 有新庫識別，合併提案核對兩端快照。 |
-| actions、delivery、subscription、inbox           | 工作流程、執行與嘗試保留各自語意。訂閱、收件者通知串和群組送達分別處理撤銷、重送及未知結果。                                                             |
-| contribution、pulse、traffic                     | 期間統計、活動量與訪問觀測分別計算。投影不持有原始 Issue 或成員資格。                                                                                    |
+| actions、delivery、subscription、inbox           | 工作流程、執行與嘗試保留各自語意。訂閱、收件者通知串和群組送達分別處理撤銷、重送及未知結果。                                                                           |
+| contribution、pulse、traffic                     | 期間統計、活動量與訪問觀測分別計算。投影不持有原始 Issue 或成員資格。                                                                                                  |
 
-僅有文件的 [action](collaboration/repository/domain/action/README.md) 與 [geofence](collaboration/repository/domain/geofence/README.md) 是候選設計。[activity](collaboration/repository/domain/activity/README.md) 說明跨域流程。現行簽到與圍欄判定歸 Resource.Human。複數 actions 是自動化流程。
+僅有文件的 [action](collaboration/repository/domain/action/README.md) 與 [geofence](collaboration/repository/domain/geofence/README.md) 是候選設計。[activity](collaboration/repository/domain/activity/README.md) 說明跨域流程。現行簽到與圍欄判定歸 Workforce。複數 actions 是自動化流程。
 
 ## Resource
 
 [五類資源模型](operations/resource/model.md) 各自定義身分、計量單位、承諾與證據。跨類別提交須逐一確認來源，沒有共用的 Resource 聚合。
 
-| 模組                                                | 一致性與責任                                                                                                                |
-| --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| [Workforce](operations/workforce/domain/attendance/model.md)             | 以全域 User 配對進行中的場次。簽到指標、場次、必要收據及事件一起提交。無有效場次不得簽退。                                  |
-| [financial](operations/resource/domain/financial/model.md)     | 父子預算調撥共同守住容量。費用申請、補件、核銷及撥款各有轉移條件。Points 帳戶餘額與不可變交易共同維持帳本一致性。           |
-| [physical](operations/resource/domain/physical/model.md)       | Item 管理持有位置、保管人及數量。異動保留證據。設備預約另核對可用時段與排他性。                                             |
-| [information](operations/resource/domain/information/model.md) | File 以固定 Revision 提供可驗證引用。附件、知識條目及工項擷取依當前來源資格採用結果。                                       |
+| 模組                                                           | 一致性與責任                                                                                                                        |
+| -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| [Workforce](operations/workforce/domain/attendance/model.md)   | 以全域 User 配對進行中的場次。簽到指標、場次、必要收據及事件一起提交。無有效場次不得簽退。                                          |
+| [financial](operations/resource/domain/financial/model.md)     | 父子預算調撥共同守住容量。費用申請、補件、核銷及撥款各有轉移條件。Points 帳戶餘額與不可變交易共同維持帳本一致性。                   |
+| [physical](operations/resource/domain/physical/model.md)       | Item 管理持有位置、保管人及數量。異動保留證據。設備預約另核對可用時段與排他性。                                                     |
+| [information](operations/resource/domain/information/model.md) | File 以固定 Revision 提供可驗證引用。附件、知識條目及工項擷取依當前來源資格採用結果。                                               |
 | [intangible](operations/resource/domain/intangible/model.md)   | Resource 管理推論額度。Channel 管理收集政策和證據。確認事項保留來源版本，摘要核對訂閱及當前資格。外部推論在交易外，採用前重驗來源。 |
 
 ## Repository 多地點

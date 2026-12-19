@@ -2,11 +2,7 @@ import { Worker, isMainThread, parentPort, workerData } from 'node:worker_thread
 import { setTimeout as wait, setImmediate as yieldToEventLoop } from 'node:timers/promises'
 
 /** Run one poll at a time. Stop between polls, allowing in-flight work to finish. */
-export async function pollUntilStopped(
-  poll: () => Promise<boolean>,
-  signal: AbortSignal,
-  idleMs: number,
-) {
+async function pollUntilStopped(poll: () => Promise<boolean>, signal: AbortSignal, idleMs: number) {
   const shouldContinuePolling = () => !signal.aborted
   while (shouldContinuePolling()) {
     const worked = await poll()

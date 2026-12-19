@@ -19,7 +19,7 @@ const replies = {
   ],
 } as const
 
-export type RegistrationCard =
+type RegistrationCard =
   | {
       step: 'confirm'
       title: string

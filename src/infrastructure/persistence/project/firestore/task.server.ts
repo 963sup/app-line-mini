@@ -53,7 +53,7 @@ export async function listNativeTasks(
 }
 
 /** Retains deleted IDs so a delayed create cannot restore a deleted task. */
-export function userTaskStore(
+function userTaskStore(
   db: Firestore,
   tx: Transaction,
   ownerId: string,
@@ -74,12 +74,7 @@ export function userTaskStore(
   }
 }
 
-export async function listUserTasks(
-  db: Firestore,
-  tx: Transaction,
-  ownerId: string,
-  cursor?: string,
-) {
+async function listUserTasks(db: Firestore, tx: Transaction, ownerId: string, cursor?: string) {
   const base = db.collection('projectTasks').where('userId', '==', ownerId)
   const page = await documentIdPage(tx, base, cursor)
   return {

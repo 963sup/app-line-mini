@@ -1,6 +1,7 @@
 {
   "$schema": "https://unpkg.com/knip@6.55.0/schema.json",
   "entry": [
+    "tests/properties/**/*.test.ts",
     "tests/oracles/**/*.oracle.test.ts",
     "tests/rich-menu-native.test.ts",
     "src/infrastructure/integrations/openai/*/*.test.ts",
@@ -11,8 +12,8 @@
     "scripts/verify/oracle-run.ts",
     "src/bootstrap/index.server.ts!",
     "src/bootstrap/operations/line-messaging/line-worker-entry.server.ts!",
-    "src/bootstrap/operations/{iam/account-access,repository/collaboration}.server.ts!",
-    "src/contexts/{*,*/*}/contracts/{index,application,persistence,client}.ts!",
+    "src/bootstrap/operations/repository/collaboration.server.ts!",
+    "src/contexts/*/*/contracts/{index,application,persistence,client}.ts!",
     "src/infrastructure/integrations/line/**/*protocol.ts",
     "src/infrastructure/integrations/line/messaging/messages/flex/{bubble,carousel,message}.ts",
     "src/routes/__root.tsx!",

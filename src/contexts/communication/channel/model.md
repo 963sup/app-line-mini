@@ -4,13 +4,15 @@
 
 驗證情境包括過期挑戰、重送、離群後再加入、撤回後索引命中、推論後來源版本改變。
 
-## Intangible · 群聊模型
+<a id="intangible--群聊模型"></a>
+
+## Channel · 群聊模型
 
 ### 群組與政策作用域
 
 [綁定查核](application/queries/group-binding/find-present-group-binding.ts)回傳當前在席的啟用綁定。綁定保存的 Owner 與歸屬世代使用同一比對規則；政策授權、來源和候選版次由 [對話模型](#交談證據與後續效果)裁定。
 
-[根集合登記](../../collaboration/repository/firestore-collections.json) · [操作與驗收](../../collaboration/repository/ports.md)
+[根集合登記](firestore-collections.json) · [操作與驗收](ports.md)
 
 配對包含完整 Scope、Owner 與資源世代；相同群組可出現在多個配對。 [群組綁定設計](../../../../docs/design/line/group/interaction.md)
 
@@ -30,7 +32,7 @@
 
 [摘要選取](../notification/domain/daily-digest/digest-items.ts)以時段在當前群組政策時區的曆日為準，未設定時採 UTC。提交時重讀有權查看的來源，排除已結項目。行程只取當日，待辦與提醒取無日期、到期或逾期項目。固定 UTC 排程不改變當地曆日。[跨日測試 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/repository/tests/domain/daily-digest/digest-items.test.ts)
 
-[根集合登記](../../collaboration/repository/firestore-collections.json) · [操作與驗收](../../collaboration/repository/ports.md)
+[根集合登記](firestore-collections.json) · [操作與驗收](ports.md)
 
 ### 已確認的日期與提醒
 
@@ -42,7 +44,7 @@
 | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
 | conversation 內分出來源與審核 | 以政策世代區隔快照，訊息及 Candidate 為根內實體。CandidateFields 是欄位值，抽取提案經領域規則比對、去重、產生版本。ConversationEvent 是渠道輸入的紀錄形狀，提交後的對外整合事件另需具名契約。                       | 收回或編輯使依賴的來源失效；人工決定與來源版本共同核對。外部解析不可持有交易。                        |
 | 區分事項讀取與完成命令        | [confirmed-tools](domain/confirmed-item/confirmed-tools.ts) 依有效來源投影已確認事項。[移交命令](application/commands/conversation-services/conversation/prepare-conversation-operation.ts)核對該訊息或候選的版本。 | 指定來源、世代、版本及類型才能將結案命令交給 Project 或本域的提醒用例。重送由目的域保留首次完成時間。 |
-| 摘要時段歸入摘要訂閱          | [每日摘要時段](../notification/domain/daily-digest/digest-window.ts)供訂閱決策與排程用例共用。摘要從同一份已確認事項投影選取到期項目。                                                                                   | 訂閱版次、游標與本期工作需一致；派送前還要重驗接收者及來源。游標、技術租約、已確認候選是三種狀態。    |
+| 摘要時段歸入摘要訂閱          | [每日摘要時段](../notification/domain/daily-digest/digest-window.ts)供訂閱決策與排程用例共用。摘要從同一份已確認事項投影選取到期項目。                                                                              | 訂閱版次、游標與本期工作需一致；派送前還要重驗接收者及來源。游標、技術租約、已確認候選是三種狀態。    |
 
 即時回答攜帶推論時的 Conversation 版次。私訊保留後若主體、綁定、政策或版次改變，停止發送。已接受的相同事件重送不再生成或派送。
 
@@ -88,4 +90,4 @@
 
 ### 綁定與交互
 
-[Group Binding](domain/group-binding/resource-group.ts)記錄渠道群組、資源定位、歸屬世代、能力起點及修訂。[能力表](domain/group-binding/capabilities.ts)列出各種資源可啟用的動作。[能力判定](domain/group-binding/active-line-capability.ts)核對事件是否落在有效窗口。[Human](../../operations/workforce/application/commands/participation/group-check-in.ts)解析簽到簽退目標並記錄結果。
+[Group Binding](domain/group-binding/resource-group.ts)記錄渠道群組、資源定位、歸屬世代、能力起點及修訂。[能力表](domain/group-binding/capabilities.ts)列出各種資源可啟用的動作。[能力判定](domain/group-binding/active-line-capability.ts)核對事件是否落在有效窗口。[Workforce](../../operations/workforce/application/commands/participation/group-check-in.ts)解析簽到簽退目標並記錄結果。

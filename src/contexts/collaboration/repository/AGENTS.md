@@ -8,7 +8,7 @@
 
 ## Ownership and containment
 
-- **MUST** Own collaboration, grants, Issue state, announcements and the decision to adopt evidence. Obtain group message evidence from Resource.Intangible under the [Domain Map](../../domain-map.md). Consume IAM eligibility and Resource file revisions through admitted contracts. Never copy roster or file authority.
+- **MUST** Own collaboration, grants, Issue state, announcements and the decision to adopt evidence. Obtain group message evidence from Channel under the [Domain Map](../../domain-map.md). Consume IAM eligibility and Resource file revisions through admitted contracts. Never copy roster or file authority.
 
 - **MUST** Distinguish stable identity, container, Owner and eligibility. Define how creation, transfer, archival, restoration and deletion affect references, grants and historical reads. Verify stale generations after handover.
 - **MUST NOT** Use a name or location as permanent identity or acquire related resources through containment.

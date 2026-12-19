@@ -7,7 +7,7 @@ import { projectKeys } from '../../features/project/query-keys.ts'
 import { resourceDirectoryScope } from '../../features/account/query-keys.ts'
 
 /** Both owners can change, but the selected viewer's projections alone are revalidated. */
-export function refreshAfterRepositoryTransfer(client: QueryClient, subject: string) {
+function refreshAfterRepositoryTransfer(client: QueryClient, subject: string) {
   return refreshMatching(
     client,
     viewerQueries(subject, (operation) => operation.startsWith('account.')),

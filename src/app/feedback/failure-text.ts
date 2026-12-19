@@ -10,7 +10,7 @@ const publicFailures = {
 } as const
 
 /** Read a machine-readable source status without translating it or serializing the payload. */
-export function failureCode(failure: unknown): string | undefined {
+function failureCode(failure: unknown): string | undefined {
   if (
     failure &&
     typeof failure === 'object' &&

@@ -1,5 +1,5 @@
 /** Direct-owner intent. Existing accounts carry the version the actor inspected. */
-export type OwnerCommand =
+type OwnerCommand =
   | { action: 'create'; accountId: string; name?: string; organizationId?: string }
   | { action: 'visibility'; accountId: string; expectedVersion: number; visible: boolean }
   | { action: 'rename'; accountId: string; expectedVersion: number; name: string }
