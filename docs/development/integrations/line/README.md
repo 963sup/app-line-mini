@@ -2,7 +2,17 @@
 
 The Messaging API handles webhooks, replies, push messages, and Rich Menus. LINE Login verifies LINE identities, and LIFF launches the MINI App. See `../../../../src/infrastructure/integrations/line/AGENTS.md` for platform and Channel responsibilities. Check the [lockfile](../../../../pnpm-lock.yaml) for the versions of `@line/bot-sdk`, `@line/liff`, and `@line/liff-mock` when consulting the SDKs. Refer to LINE platform documentation for remote webhook, token, and Rich Menu contracts.
 
-[Group interaction design](../../../design/line/group/interaction.md) · [Group capabilities and UI integration](group-integration.md)
+## Task references
+
+For capability-specific work, open [Messaging API](messaging-api/README.md), [Conversation](conversation/README.md), or [LIFF and MINI App](liff/README.md) and follow its document index.
+
+- [SPEC](SPEC.md): interaction vocabulary, platform capability and entry selection.
+- [POLICIES](POLICIES.md): selection and trust boundaries.
+- [WORKFLOW](WORKFLOW.md): design a named LINE command or interaction.
+- [CHECKLIST](CHECKLIST.md): applicable acceptance evidence.
+- [ORACLES](ORACLES.md): existing behavioral evidence and candidate gaps.
+
+[Group interaction design](../../../design/line/group/interaction.md) · [Group capabilities and UI integration](messaging-api/chat/group/README.md)
 
 <a id="本機開發"></a>
 
@@ -31,7 +41,7 @@ export FIREBASE_STORAGE_EMULATOR_HOST=127.0.0.1:9199
 export LINE_MOCK_PLATFORM_URL='http://127.0.0.1:<port>'
 ```
 
-[LIFF Mock test identities](liff-mock.md)
+[LIFF Mock test identities](liff/mock/README.md)
 
 To reuse exported emulator data, run the Firebase CLI with `pnpm dev:firebase --import .data/firebase/workspace --export-on-exit .data/firebase/workspace`. For the first export, only `--export-on-exit .data/firebase/workspace` is needed.
 
@@ -69,7 +79,7 @@ Management, [rendering, and publishing](#rich-menu-本機產物及發布) share 
 | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1:1 registration | Open a private chat with the official account, enter “註冊” (register), then provide a display name and public ID in order.                                                   | Account creates the LINE binding, account, and public ID together, then creates the Firebase Auth user. Registered users are prompted to open the MINI App. [Identity checks (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/firebase/line-identity.spec.ts) |
 | MINI App         | Open the LIFF endpoint from the configured LINE URI, initialize LIFF, and complete the Firebase identity exchange.                                                            | Registered users obtain a session and return to their destination. Follow the on-screen prompts to retry a failed exchange. [Login journey (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/e2e/session.spec.ts)                                              |
-| Group Chat       | Mention the bot using a native mention in the selected group and send a command.                                                                                              | Complete verification, binding, and capability configuration before use. [Group operations](group-integration.md#使用者操作)                                                                                                                                                                                         |
+| Group Chat       | Mention the bot using a native mention in the selected group and send a command.                                                                                              | Complete verification, binding, and capability configuration before use. [Group operations](messaging-api/chat/group/WORKFLOW.md#使用者操作)                                                                                                                                                                         |
 | Webhook          | In the [LINE Developers Console](https://developers.line.biz/console/), set the Messaging API webhook to the HTTPS `/api/line/webhook` endpoint, enable it, and click Verify. | Verify the signature against the raw body before parsing. Trace test events by event ID. For a signature mismatch, check the Messaging Channel secret first. [Webhook checks (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/webhook.test.ts)    |
 | Rich Menu        | Open `/rich-menu` in the MINI App to edit and export. Render versioned settings using the CLI described here.                                                                 | URI cells open URLs, text cells send messages, and switch cells change menus. After export, the publishing workflow updates the target Channel. [Browser checks (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/browser/rich-menu.spec.ts)                   |
 | Flex Message     | The Flex builder and transport are available. The builder supports an optional URI. Integration with product commands or an editor is still pending.                          | SDK transport is testable. Existing webhook tests cover Flex delivery through the inbox and worker. [Webhook checks (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/webhook.test.ts)                                                             |
@@ -137,6 +147,8 @@ The Worker processes commands, replies, and push messages separately. Immediate 
 <a id="公開入口與動態路由"></a>
 
 ### Public entry points and dynamic routing
+
+See [application entry selection](SPEC.md#application-entries) before configuring endpoints.
 
 The MINI App keeps its original route and serves as the default when there is no entry hint. In LINE Developers Console, set endpoints for Full, Tall, and Compact on their corresponding LINE Login Channels, appending `?lineEntry=full`, `?lineEntry=tall`, and `?lineEntry=compact` respectively. Internal resource paths are supported. Select the LIFF ID by entry point and generate the official URI with `miniAppUrl(entry)`.
 

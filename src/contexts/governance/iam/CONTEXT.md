@@ -188,7 +188,7 @@ Repository 通知設定的既有 POST 格式與具名資源設定共用群組綁
 
 LINE 1:1 Chat 的帳戶連結仍由 Account 流程處理。Rich Menu、Quick Reply 及 Flex 是訊息介面，URI 動作可進入 MINI App，postback 由已驗簽的 Webhook 接收。各介面新增業務入口時應沿用來源 Operation，並以來源操作的契約定義意圖。
 
-[資料所有權、交易與責任矩陣](../../../../docs/design/line/group/interaction.md) · [接入與驗收](../../../../docs/development/integrations/line/group-integration.md) · [時間邊界 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/iam/tests/domain/ownership/group-time.test.ts) · [交互與重送 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/line-group-interaction.test.ts)
+[資料所有權、交易與責任矩陣](../../../../docs/design/line/group/interaction.md) · [接入與驗收](../../../../docs/development/integrations/line/messaging-api/chat/group/README.md) · [時間邊界 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/iam/tests/domain/ownership/group-time.test.ts) · [交互與重送 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/line-group-interaction.test.ts)
 
 [交互入口與驗收](../../../../docs/design/line/group/interaction.md#交互入口與驗收)
 

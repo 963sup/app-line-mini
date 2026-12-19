@@ -48,7 +48,7 @@ Source use cases use server Adapters through injected Ports. Immediate Reply ope
 
 ## Receiving LINE Webhooks
 
-On failure, identify the last committed fact. If the source transaction rolled back, retry the same event with its original deduplication key. If a receipt exists, inspect pending reply work and token validity before attempting delivery. A failed reply cannot reopen a committed participation decision. For a failed attachment or digest job, follow the [processing and delivery checks](../integrations/line/conversation.md#diagnostics-and-retries). Recheck eligibility before sending. Never replay a subscription command to repair delivery.
+On failure, identify the last committed fact. If the source transaction rolled back, retry the same event with its original deduplication key. If a receipt exists, inspect pending reply work and token validity before attempting delivery. A failed reply cannot reopen a committed participation decision. For a failed attachment or digest job, follow the [processing and delivery checks](../integrations/line/conversation/WORKFLOW.md#diagnostics-and-retries). Recheck eligibility before sending. Never replay a subscription command to repair delivery.
 
 [Bootstrap](../../../src/bootstrap/operations/line-messaging/line-webhook.server.ts) injects named callbacks, and [wiring](../../../src/bootstrap/operations/line-messaging/receive.server.ts) provides signature verification and job selection. The [receiver](../../../src/adapters/in/line/receive.server.ts) can invoke them at runtime without importing Bootstrap.
 

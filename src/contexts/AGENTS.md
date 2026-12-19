@@ -147,13 +147,12 @@ Trace each decision through five conceptual levels. The bounded context defines 
 
 ## Source facts and independent consumers
 
-- **MUST** Stage immutable facts only for accepted business occurrences. Commit the transition, immutable event and required pending deliveries atomically. Schedule delivery only for named independent reactions. Preserve history even when no delivery is needed. Consumer failure cannot revoke the source fact.
-- **MUST** Commit consumer effects and acknowledgment together; preserve stable event identity, current source eligibility and replay.
+- **MUST** Apply [shared source invariants](INVARIANTS.md#source-facts-and-independent-consumers) and the applicable source model before changing source facts, events or independent consumers.
 
 ## Documentation authority
 
 - **DG-01** **MUST** Assign each claim a canonical home. Strategy belongs in the Domain Map, implementation boundaries in ARCHITECTURE, transfer evidence in the transfer register and open gaps in TODO.
-- **DG-02** **MUST** Use the same roles across Contexts. AGENTS governs decisions, CONTEXT defines mandate and exclusions, language defines terms, model defines behavior, ports defines interactions and README routes readers.
+- **DG-02** **MUST** Use the same roles across Contexts. AGENTS governs decisions, CONTEXT defines mandate and exclusions, language defines terms, model defines behavior, INVARIANTS defines extracted source commitments, ports defines interactions and README routes readers.
 - **DG-03** **MUST** Place knowledge by the question it answers, regardless of which team or adapter produced it.
 - **DG-04** **MUST NOT** Maintain parallel authoritative definitions. Link summaries and examples to the deciding source.
 - **DG-05** **MUST NOT** Infer authority from imports, paths, prefixes or historical operation names.

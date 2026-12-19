@@ -69,7 +69,7 @@ Repository Owner 是 ownerId 指向的使用者或組織。組織 Owner 是對�
 
 Conversation Scope 是聊天來源，Interaction Surface 是呈現介面，Interaction Trigger 是觸發動作，Transport Adapter 是協定邊界。業務能力與資源範圍依來源操作定義。`check-in-out` 是簽到簽退渠道能力；`check-in`、`check-out` 是具名意圖，正式場次及位置由 Repository Activity 決定。
 
-「啟用群組」指配對狀態，「啟用能力」指該配對的特定能力生效。操作者的來源權限在執行時另行核對。按鈕與指令見[使用者操作](../../../../docs/development/integrations/line/group-integration.md#使用者操作)。
+「啟用群組」指配對狀態，「啟用能力」指該配對的特定能力生效。操作者的來源權限在執行時另行核對。按鈕與指令見[使用者操作](../../../../docs/development/integrations/line/messaging-api/chat/group/WORKFLOW.md#使用者操作)。
 
 **綁定作用域**以資源的現行 Owner 和歸屬世代查核綁定。**在席綁定**同時處於啟用狀態且 Bot 仍在群內。
 
@@ -85,9 +85,9 @@ Conversation Scope 是聊天來源，Interaction Surface 是呈現介面，Inter
 | -------------------- | ---------------------------------------------------------- |
 | Membership 成員資格  | 當前名冊中的直接資格或依來源連結推導的有效資格             |
 | Ownership 所有權     | 明確歸屬與直接 Owner 指派；有效 Owner 必須同時符合直接名冊 |
-| Access 存取          | 帳戶、團隊與 Owner 名稱空間的進入資格                     |
+| Access 存取          | 帳戶、團隊與 Owner 名稱空間的進入資格                      |
 | Role 角色            | 具名角色值及來源指派，不等於某個 Action 的准許             |
-| Permission 權限      | 依名冊、作用域與有效世代推導角色及其來源         |
+| Permission 權限      | 依名冊、作用域與有效世代推導角色及其來源                   |
 | Affiliation 歸屬分類 | 組織的企業歸附、來源 Team 連結；不轉移所有權               |
 | Invitation 邀請      | 有期限、發行 attempt 和來源世代的待核銷意圖                |
 | Hierarchy 階層       | 同一組織內的團隊父子關係與授權繼承路徑                     |

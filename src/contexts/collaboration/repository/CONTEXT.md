@@ -280,7 +280,7 @@ Repository Watch 由 收件匣以 UID 與 Repository ID 的唯一組合保存政
 
 來源庫或帳戶刪除時，同交易清理關聯。事件重送只產生一次通知，發送與開啟時都重驗來源可見性。
 
-Issue 關閉的群組通知只派給明確綁定、公開且未封存的來源庫；離群、解綁、移轉、封存或改為私有後重查尚未派送的工作。群組成員資格、Star、指派與活動均無法授予資源權或推定 Watch。部署驗收以實際簽章、Channel、Cron 與真實群組送達為證。[派送與測試](../../../../docs/development/integrations/line/group-integration.md)
+Issue 關閉的群組通知只派給明確綁定、公開且未封存的來源庫；離群、解綁、移轉、封存或改為私有後重查尚未派送的工作。群組成員資格、Star、指派與活動均無法授予資源權或推定 Watch。部署驗收以實際簽章、Channel、Cron 與真實群組送達為證。[派送與測試](../../../../docs/development/integrations/line/messaging-api/chat/group/README.md)
 
 新增通知原因須有具名來源事件、可解析收件者、去重依據與撤權後讀取規則。已接入的指派與關閉依[操作表](ports.md)驗收。
 
@@ -346,7 +346,7 @@ Tools 的協作公告直接使用 Repository Discussion 的公告分類及版本
 
 [公告集合查詢契約](ports.md#公告集合查詢)。
 
-儲存庫 Owner 明示授權並告知後，有效群組政策中的新 LINE 附件可匯入庫內 File。原始下載與發布前重驗來源及綁定；已提交檔案依 Resource.Information 與儲存庫權限查閱。[啟用方式](../../../../docs/development/integrations/line/conversation.md#群組文字與已確認事項)
+儲存庫 Owner 明示授權並告知後，有效群組政策中的新 LINE 附件可匯入庫內 File。原始下載與發布前重驗來源及綁定；已提交檔案依 Resource.Information 與儲存庫權限查閱。[啟用方式](../../../../docs/development/integrations/line/conversation/WORKFLOW.md#群組文字與已確認事項)
 
 ### 擴展與生效條件
 

@@ -69,7 +69,7 @@ The literal commands "簽到" (check-in) or "簽退" (checkout) locate Repositor
 
 A failed transaction leaves no partial writes. The LINE inbox tracks the pending reply independently of the later MINI App operation. Deduplicate by LINE destination and `webhookEventId`. Audits retain source group, Firebase UID, resolved resource, capability, action, event time and outcome. Fields stay empty when unresolved or no unique target. Existing inbox tracks LINE reply status subject to reply token expiry.
 
-[Account charter](../../../../src/contexts/governance/iam/CONTEXT.md) · [Integration guide](../../../development/integrations/line/group-integration.md)
+[Account charter](../../../../src/contexts/governance/iam/CONTEXT.md) · [Integration guide](../../../development/integrations/line/messaging-api/chat/group/README.md)
 
 <a id="責任與資料所有權"></a>
 

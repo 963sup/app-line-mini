@@ -50,7 +50,7 @@ flowchart TD
     Read -->|Authorization and transactions| Test["Production entry points and isolated tests"]
 ```
 
-At the root of the target repository, check the branch, HEAD, worktree diff, and graph version. In Box, run `source /workspace/home/activate` first. Preserve uncommitted changes before updating. Use the fixed output location below so MCP can read it.
+At the root of the target repository, check the branch, HEAD, worktree diff, and graph version. A matching HEAD alone does not establish freshness: check relevant tracked and untracked changes and the indexed scope. If freshness or completeness cannot be established, use the graph only as a discovery lead, refresh on demand or inspect current source directly. Missing graph edges do not prove absence of dependencies. Confirm consequential findings against current source and native semantic analysis. In Box, run `source /workspace/home/activate` first. Preserve uncommitted changes before updating. Use the fixed output location below so MCP can read it.
 
 ```sh
 GRAPHIFY_OUT="$PWD/graphify-out" graphify update .

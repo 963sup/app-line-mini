@@ -23,11 +23,19 @@ Before editing files for a substantial task:
 - **MUST NOT** Transfer authority through an import, directory, projection, route, collection rename or strategy label. Preserve RG-01–08 and existing ADR obligations.
 - **SHOULD** Compare the smallest counterexample that distinguishes the proposed owners. Reconsider the boundary from first principles when their decisions overlap.
 
-GitHub supplies the collaboration semantics for enterprise governance, ERP, knowledge management and document versioning. Preserve applicable concepts, resource relationships, behavior, lifecycles and governance guarantees. Exclude only software-development-specific uses. Adapt only as business needs require and keep governance independent of implementation. The platform uses TanStack Start and Firebase. Verify LINE and Telegram delivery separately.
+## Project mission
+
+Build a unified enterprise collaboration and resource governance platform that integrates organizational governance, ERP, knowledge management and document versioning. Enable individuals, teams, organizations and enterprises to coordinate work, manage resources, enforce policies and maintain traceable business outcomes through a consistent governance model.
+
+GitHub supplies the collaboration semantics. Preserve applicable concepts, resource relationships, behavior, lifecycles and governance guarantees. Exclude only software-development-specific uses. Adapt only as business needs require and keep governance independent of implementation.
+
+Apply Strategic DDD, Tactical DDD, Hexagonal Architecture, Modular Monolith, CQRS and Thin Core. Maintain explicit domain ownership, shared language, stable contracts and source-level business invariants. The platform uses TanStack Start and Firebase, with LINE MINI App and messaging integrations as interaction surfaces. Verify LINE and Telegram delivery separately.
+
+Leverage TypeScript native semantic tooling and TanStack Oracles throughout development. Use compiler diagnostics, language services, symbol resolution, reference analysis and type-safe refactoring to verify structural correctness and assess change impact. Use TanStack Oracles to verify business invariants, authorization, state transitions, data consistency and replay behavior through independent expectations, reproducible counterexamples and mutation analysis. Combine static semantic analysis with behavioral verification to preserve domain contracts and ensure evidence-based development.
 
 ## Product and architecture
 
-- **MUST** Use strategic DDD for ownership, tactical DDD for invariants and Ports and Adapters for dependencies. Preserve Modular Monolith, CQRS, Thin Core, authorized MINI App, Messaging API, official operations and LINE identity/channel contracts.
+- **MUST** Use Strategic DDD for ownership, Tactical DDD for invariants and Hexagonal Architecture (Ports and Adapters) for dependencies. Preserve Modular Monolith, CQRS, Thin Core, shared domain language, stable contracts, authorized MINI App, Messaging API, official operations and LINE identity/channel contracts.
 - **MUST** Apply [Unified Resource Governance](src/contexts/domain-map.md#統一治理模型) (RG-01–RG-08) and [Context governance](src/contexts/AGENTS.md) to business design, changes and review regardless of edit location.
 - **MUST** Apply the [source implementation rules](src/AGENTS.md#product-implementation) to implementation decisions across paths.
 - **MUST** Assign one owner per fact and invariant. Preserve published commitments, challenge misplaced decisions at their source and explicitly verify any handover.
@@ -62,7 +70,7 @@ GitHub supplies the collaboration semantics for enterprise governance, ERP, know
 
 ## Task scope and authority
 
-- **MUST** Read the [task matrix](docs/development/README.md#任務路由矩陣) and rules for affected paths, source owners and cross-directory consumers.
+- **MUST** Use the [Development Guide](docs/development/README.md#任務路由矩陣) as the primary task and tool router; read applicable rules for affected paths, source owners and cross-directory consumers.
 - **MUST** Use charters for business rules and source instructions for placement. Update owning guides before changing tooling, verification or boundaries.
 - **MUST** Record decisions and pending conditions once. Keep history in Git.
 - **SHOULD** Follow only task-relevant sections and references.
@@ -90,15 +98,18 @@ GitHub supplies the collaboration semantics for enterprise governance, ERP, know
 
 - **MUST** Check consumers, compatibility and retention before removing in-scope redundancy and obsolete paths. Verify outcomes. Report material external risks, impact and remedies.
 - **MUST NOT** Merge distinct semantics or sacrifice safeguards, testability or verification to reduce line or file counts. Counts alone cannot establish simplicity.
-- **MUST** For behavioral changes, Oracles requests, counterexample searches and exploratory defect or coverage analysis, follow the [Oracles selection and isolation rules](docs/development/workflow/codex.md#tanstack-oracles).
+
+## Semantic and behavioral verification
+
+- **MUST** Apply TypeScript native semantic tooling for applicable compiler diagnostics, language services, symbol resolution, reference analysis, change-impact assessment and type-safe refactoring. Select the applicable [native tooling and TanStack skills](docs/development/workflow/codex.md#semantic-tooling-skills), including for TanStack API questions.
+- **MUST** Apply TanStack Oracles to applicable business invariants, authorization, state transitions, data consistency and replay behavior using independent expectations, reproducible counterexamples and mutation analysis. Follow the [Oracles selection and isolation rules](docs/development/workflow/codex.md#tanstack-oracles) for behavioral changes, Oracles requests, counterexample searches and exploratory defect or coverage analysis.
+- **MUST** Combine structural and behavioral evidence where both are relevant to preserve domain contracts and verify development outcomes.
 
 <a id="autonomous-codebase-governance"></a>
 <a id="naming-consistency"></a>
 <a id="type-safety-and-automated-refactoring"></a>
 
 ## Scoped execution
-
-- **MUST** Select the applicable [native tooling and TanStack skills](docs/development/workflow/codex.md#semantic-tooling-skills) for compiler diagnostics, semantic analysis, automated refactoring and TanStack API questions.
 
 - **MUST** Apply [execution constraints](docs/development/workflow/codex.md#scoped-execution-constraints) for governance, naming and type-safe edits across paths; use the [semantic refactoring procedure](docs/development/tooling/typescript-native/refactoring.md) for automated TypeScript edits.
 

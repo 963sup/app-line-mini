@@ -198,14 +198,14 @@ For exploration only, report any counterexample with its contract and reproducti
 
 Use named commands from [package.json](../../../package.json) and the [pnpm verification entry points](pnpm.md#驗收入口). Identify the claim to prove before choosing evidence. Do not add a general-purpose verification orchestrator.
 
-| Question                              | Existing sources of evidence                                                                                             |
-| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| Dependencies, contracts, or ownership | [AST](../verification/ast.md), architecture checks, and public contracts at the source                                   |
-| Types and references                  | [TypeScript LSP](../tooling/typescript-native-lsp.md) and typecheck                                                      |
-| Data, authorization, and transactions | [Firebase Emulator](../integrations/firebase.md) and targeted integration cases                                          |
-| LINE behavior                         | [LINE guide](../integrations/line/README.md), [LIFF Mock](../integrations/line/liff-mock.md), and the existing simulator |
-| UI behavior                           | [Playwright](../verification/playwright.md), DOM, screenshots, and actual production operation results                   |
-| Remote failures                       | Corresponding SHA, job, step, and logs on [GitHub](github.md)                                                            |
+| Question                              | Existing sources of evidence                                                                                                    |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Dependencies, contracts, or ownership | [AST](../verification/ast.md), architecture checks, and public contracts at the source                                          |
+| Types and references                  | [TypeScript LSP](../tooling/typescript-native-lsp.md) and typecheck                                                             |
+| Data, authorization, and transactions | [Firebase Emulator](../integrations/firebase.md) and targeted integration cases                                                 |
+| LINE behavior                         | [LINE guide](../integrations/line/README.md), [LIFF Mock](../integrations/line/liff/mock/README.md), and the existing simulator |
+| UI behavior                           | [Playwright](../verification/playwright.md), DOM, screenshots, and actual production operation results                          |
+| Remote failures                       | Corresponding SHA, job, step, and logs on [GitHub](github.md)                                                                   |
 
 Before starting services, check the data environment, ports, processes, and artifact locations. Run sequentially if isolation is uncertain. Never use production credentials or expand permissions independently. Retain the first actionable error and relevant logs. Distinguish environment, contract, and business failures. After fixing a failure, rerun checks according to impact. If a tool is unavailable, use a reliable alternative and report any loss of coverage. Never treat an unexecuted check as passed.
 

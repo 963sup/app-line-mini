@@ -8,7 +8,7 @@
 
 ## Task routing matrix
 
-Follow applicable instructions and the matching skill or [playbook](playbooks.md). Use the decision strategies and tools below by need. Open only relevant [specialized guides](#專項指南).
+Follow applicable instructions and the matching skill or [playbook](playbooks.md). For tracked-file changes, follow [worktree isolation](workflow/worktree.md) before editing and [GitHub delivery](workflow/github.md) when delivering. For external API questions, use [Context7 and official documentation](tooling/mcp.md#外部文件技能與來源封裝) with installed-version checks. For architecture discovery, use [Graphify](tooling/graphify.md#查詢規則) only with verified freshness and scope; use native semantic tooling directly for known symbols. Use the decision strategies and tools below by need. Open only relevant [specialized guides](#專項指南).
 
 <a id="diagram-01"></a>
 
@@ -36,6 +36,10 @@ For changes across Contexts, check contracts and transactions on both sides. If 
 <a id="專項指南"></a>
 
 ## Specialized guides
+
+For LINE interaction design, commands, UI flows, Rich Menu, Flex Message, notifications, or launch links, read [LINE SPEC](integrations/line/SPEC.md) and [POLICIES](integrations/line/POLICIES.md). For new or changed commands or multi-step interactions, use [WORKFLOW](integrations/line/WORKFLOW.md). For behavioral changes, use [ORACLES](integrations/line/ORACLES.md); for completion, use the applicable [CHECKLIST](integrations/line/CHECKLIST.md).
+
+For capability-specific LINE work, use the [LINE capability index](integrations/line/README.md#task-references).
 
 For LINE group settings, participation and digests, match the [entry point](operations.md) to its [source decision](../architecture/adr/0002-line-operation-authority.md) and [Oracle case](../oracles/integration/line-operations.md#invariants). Track [device and deployment checks](integrations/line/README.md#verification-gaps) separately.
 

@@ -6,7 +6,7 @@ Run `pnpm test:e2e` after [workspace setup](../workflow/environment.md) and `pnp
 
 ## Identity and access
 
-The browser selects an identity through the [LIFF mock](../integrations/line/liff-mock.md). The LINE adapter verifies the token through the simulator. IAM owns the resulting identity and session. The browser can observe the account but cannot grant access. Keep the real application, HTTP handlers, session cookies and Firebase adapters in the path. Never inject trusted actors or replay captured tokens.
+The browser selects an identity through the [LIFF mock](../integrations/line/liff/mock/README.md). The LINE adapter verifies the token through the simulator. IAM owns the resulting identity and session. The browser can observe the account but cannot grant access. Keep the real application, HTTP handlers, session cookies and Firebase adapters in the path. Never inject trusted actors or replay captured tokens.
 
 | Transition               | Evidence                                                                                     | Regression caught                          |
 | ------------------------ | -------------------------------------------------------------------------------------------- | ------------------------------------------ |

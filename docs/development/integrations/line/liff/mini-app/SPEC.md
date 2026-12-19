@@ -1,0 +1,9 @@
+# Application launch and navigation
+
+Official references: [Adding LIFF apps](https://developers.line.biz/en/docs/liff/registering-liff-apps/), [Opening LIFF apps](https://developers.line.biz/en/docs/liff/opening-liff-app/), [MINI App Console](https://developers.line.biz/en/docs/line-mini-app/discover/console-guide/) and [Permanent links](https://developers.line.biz/en/docs/line-mini-app/develop/permanent-links/).
+
+The project has one configured MINI App entry and three LINE Login LIFF entries. The MINI App internal Developing, Review and Published channels are a different concept, not the three window sizes. The Login LIFF sizes are Full, Tall and Compact. A Full-to-LIFF transition stays Full; a Tall or Compact origin closes before the destination opens. An external browser may open instead of a LIFF browser. Do not design these entries as a stack of modal windows.
+
+Use official LIFF URLs for Login LIFF and MINI App permanent links for sharing MINI App pages. Preserve the destination relative to the configured endpoint and initialize before changing SDK callback parameters. The primary redirect uses the registered endpoint; additional destination information is carried through the LIFF redirect flow. SDK availability depends on scopes and client context. `liff.sendMessages()` is user-initiated, not official-account delivery; Flex or Template sent through it does not generate a message webhook.
+
+Reuse [public entry configuration](../../../../../../src/environments/line.ts), [initialization](../../../../../../src/infrastructure/integrations/line/mini-app/initialize.ts) and [URL builder](../../../../../../src/infrastructure/integrations/line/mini-app/url.ts). Follow [endpoint and identity verification](../../README.md#公開入口與動態路由). Actual Console settings and device behavior require independent verification.

@@ -68,7 +68,7 @@ Architecture checks should verify Adapter dependency direction, authoritative co
 
 [Current group interactions](interaction.md) · [LINE Webhook event specification](https://developers.line.biz/en/reference/messaging-api/#webhook-event-objects)
 
-[Minimal loop, API and test guide](../../../development/integrations/line/conversation.md)
+[Minimal loop, API and test guide](../../../development/integrations/line/conversation/README.md)
 
 [Group conversation transaction design](../conversation/architecture.md)
 

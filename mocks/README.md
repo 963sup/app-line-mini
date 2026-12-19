@@ -153,4 +153,4 @@ Simulate required success, rejection, retries, and unsupported cases; fail immed
 
 ## Verification
 
-Follow [LINE](../docs/development/integrations/line/README.md) and [LIFF Mock](../docs/development/integrations/line/liff-mock.md) guidance for acceptance; production write credentials and real data are prohibited.
+Follow [LINE](../docs/development/integrations/line/README.md) and [LIFF Mock](../docs/development/integrations/line/liff/mock/README.md) guidance for acceptance; production write credentials and real data are prohibited.

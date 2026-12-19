@@ -1,8 +1,4 @@
-<a id="line-conversation-操作"></a>
-
-# LINE Conversation operations
-
-Conversation adopts group summaries, private delivery, and source citations from two reference projects. It maintains usage policies and snapshots and reuses Account bindings, Firebase persistence, and the LINE integration. [Private summary reference](https://github.com/kkdai/LINE-Bot-ChatSummarizer) · [Structured summaries and source citations reference](https://github.com/kiras0518/Line-Summary-Bot)
+# Conversation Workflow
 
 <a id="啟用與停用"></a>
 
@@ -31,7 +27,7 @@ flowchart TD
     C --> D["Set OPENAI_API_KEY on the server and POST to /api/line/group-notifications using the existing Firebase session"]
 ```
 
-Follow the [group instructions](group-integration.md#使用者操作) to bind the group. Replace the identifiers in this example for text summaries and Q&A with actual values.
+Follow the [group instructions](../messaging-api/chat/group/WORKFLOW.md#使用者操作) to bind the group. Replace the identifiers in this example for text summaries and Q&A with actual values.
 
 ```json
 {
@@ -63,46 +59,11 @@ The group ID comes from a signature-verified check. The webhook’s bot user ID 
 | `conversation-tools`            | Read confirmed tool projections that remain accessible to the current session.                                                                                                             |
 
 Inbox and tool queries use the verified identity to locate readable sources. The client sends `expectedSubject` to guard against account switches. Other group operations send `action`, `resource`, `groupId`, and `destination` along with their operation-specific fields. Alternatively, mention the bot in the LINE group using a native mention and enter “群組摘要” (group summary). The verified administrator receives the result privately. The group receives only the status. Private delivery may depend on whether the recipient is friends with the official account.
-
-<a id="邊界與驗收"></a>
-
-## Boundaries and verification
-
-<a id="diagram-02"></a>
-
-```mermaid
-flowchart TD
-  LINE --> Signed[Verify webhook signature]
-  Signed --> Policy[Source authorization and collection policy]
-  Policy --> Store[Conversation snapshot]
-  Store --> Op[Manual summary operation]
-  Op --> AI[AI Provider Port]
-  AI --> Review[Recheck source citations, authorization, and version]
-  Review --> Store
-  Store --> Query[Authorized query]
-  Query --> DM[Private LINE message]
-```
-
-Collect only text without mentions from allowlisted members, up to 1,000 characters per message and 100 messages per snapshot. Edits must match a collected source. Edits, deletions, and unsends invalidate earlier summaries. At capacity, eligible messages rotate out of the processing window. When all slots are reserved, new evidence enters history only. Use conversation-query with history.policyId and the returned before cursor to page through authorized sources. Automatic private summaries require the daily subscription authorization described below. Version checks prevent slow AI responses from overwriting newer data. Retry the original operation after a provider failure or version conflict. A LINE retry key derived from the event ID prevents duplicate private messages.
-
-Resource.Intangible owns the Firestore `lineConversations` collection, keyed by bot and group IDs. Expiration immediately blocks reads and processing. Configured Firestore TTL removes data asynchronously. Invalid authorization or bindings immediately block reads and generation. The next event clears the invalid snapshot, or TTL removes it if no event arrives. The summary provider uses `store: false`. Verify external retention against the deployed OpenAI data handling settings. LINE manages messages already delivered to its platform.
-
-> Historical procedure only. These test runners were removed. Preserve the scenarios below for isolated verification and record missing coverage.
-
-```text
-pnpm firebase:exec 'node --test tests/integration/line-conversation.test.ts tests/integration/webhook.test.ts'
-node --test src/contexts/repository/tests/domain/conversation/conversation.test.ts
-```
-
-Emulator tests verify replies using a substitute provider and LINE client. Verify actual LINE private messages, AI credentials, and physical deletion by Firestore TTL after deployment.
-
-[Input contract](../../../../src/contexts/communication/channel/contracts/operations/conversation.input.ts) · [Summary use case](../../../../src/contexts/communication/channel/application/commands/conversation-services/conversation/summarize-conversation.ts) · [Data governance](../../../design/line/group/message-policy.md)
-
 <a id="在通知收件匣確認群組事項"></a>
 
 ## Confirming group items in the notification inbox
 
-Once collection is enabled, an author covered by the policy sends “待確認：核對日期” (pending confirmation — check the date) as plain text in the bound group without mentioning the bot. The policy administrator signs in to the MINI App, opens Notifications → Inbox → Group items awaiting confirmation, and clicks “Confirm.” The item leaves the pending list. Redelivery of the same event preserves the original decision. Once the source is unsent, its previous version can no longer be confirmed. The inbox reads pending items and source evidence from [Conversation](../../../../src/contexts/communication/channel/application/queries/conversation-services/conversation/read-conversation-projections.ts) and rechecks read eligibility against the current policy and [IAM.Account group binding](../../../../src/contexts/communication/channel/CONTEXT.md#渠道綁定與交互). It stores no separate copy of the notification body.
+Once collection is enabled, an author covered by the policy sends “待確認：核對日期” (pending confirmation — check the date) as plain text in the bound group without mentioning the bot. The policy administrator signs in to the MINI App, opens Notifications → Inbox → Group items awaiting confirmation, and clicks “Confirm.” The item leaves the pending list. Redelivery of the same event preserves the original decision. Once the source is unsent, its previous version can no longer be confirmed. The inbox reads pending items and source evidence from [Conversation](../../../../../src/contexts/resource/application/queries/intangible/conversation/read-conversation-projections.ts) and rechecks read eligibility against the current policy and [IAM.Account group binding](../../../../../src/contexts/governance/iam/CONTEXT.md#渠道綁定與交互). It stores no separate copy of the notification body.
 
 <a id="群組文字與已確認事項"></a>
 
@@ -146,7 +107,7 @@ LIVE_CONVERSATION_AI=1 pnpm firebase:exec "pnpm exec playwright test tests/e2e/l
 
 The test submits greetings, a scheduled event, and a rescheduling message through a signed webhook. It checks human review, the calendar, and the timeline. Verify production LINE event delivery separately on a device.
 
-For capacity regression, reproduce the archived scenario. It fills the group to its limit, reverses message order, and rereads all candidates to verify that byte references still resolve to the same messages. For production load, measure snapshot size per active group, transaction retries, model retries, and TTL deletion lag. See [group snapshot capacity and contention](../../../design/line/conversation/architecture.md#群組快照容量與競爭) for local measurements.
+For capacity regression, reproduce the archived scenario. It fills the group to its limit, reverses message order, and rereads all candidates to verify that byte references still resolve to the same messages. For production load, measure snapshot size per active group, transaction retries, model retries, and TTL deletion lag. See [group snapshot capacity and contention](../../../../design/line/conversation/architecture.md#群組快照容量與競爭) for local measurements.
 
 <a id="讓群組附件進入人工把關"></a>
 
@@ -171,7 +132,6 @@ The policy administrator uses the existing authenticated `POST /api/line/group-n
 2. For transient media download or model failures, send `{"action":"conversation-retry","policyId":"UUID returned by the query"}`, wait for completion, and query the status again. Completed work does not regenerate candidates. Query again after expiration or a policy generation mismatch. In `media`, the status `excluded` indicates exclusion. You cannot force collection.
 
 When member notice and authorization also cover administrators asking questions about parsed text, set `processAttachmentContent: true`, `candidateTimeZone`, and `includeMediaInAnswers: true` together in a new policy. The policy administrator can mention the bot in the group and enter “問答：辦公室為什麼關閉？” (Q&A — why is the office closed?) or send `conversation-ask` with `question` to the same HTTP endpoint. Compare the returned topic’s `sources` with the announcement attachment ID. After unsending the only attachment supporting the answer, repeat the question and verify that no answer is available. Q&A leaves the saved summary intact. Existing policies retain their original purposes.
-
 <a id="每日摘要未結事項與結案"></a>
 
 ## Daily summaries, open items, and closure
@@ -198,30 +158,7 @@ On the reminders page, “Daily group summaries and reminders · Group ID” lis
 - At 03:00 UTC, collect the preceding 24 hours of text for the digest. The first period starts when the subscription takes effect. The business day uses the candidate time zone, defaulting to UTC.
 - The message lists the group, Repository, actual time window, AI summary, and source message IDs. Original conversation proposals appear only in the AI summary. A separate section lists up to five official open items or events for the day and the total count. Skip delivery when there is no text and no due or open item.
 - Include undated tasks until closure, dated tasks and reminders when due or overdue, and events only on the day they occur. Recheck identity, authorization, binding, expiration, and sources before each delivery. Messages already delivered to LINE cannot be recalled.
-
-<a id="操作契約"></a>
-
-### Operation contracts
-
-Reuse the authenticated `POST /api/line/group-notifications` endpoint with `resource`, `destination`, and `groupId`. Include `expectedSubject` when switching sessions.
-
-- Use `conversation-tools` with `includeDigestGroups: true` to read your active policies. The reminders page loads settings for each group as needed.
-- Use `conversation-digest-settings` to read `policyId`, the subscription `version`, and `nextAt`. Send `conversation-set-digest` with the ID, version, `recipient`, and `notice`. Set `recipient: null` to cancel. A stale version returns 409. Query again before deciding.
-- Send `conversation-complete-item` with the `conversation-tools` result fields `origin`, `itemId`, `sourceVersion`, and `policyId`. Reject unconfirmed or invalid candidates and candidates from another resource.
-
-<a id="部署與排程"></a>
-
-### Deployment and scheduling
-
-Deployment requires a valid `CRON_SECRET`, LINE push permissions, the corresponding linked LINE account, and OpenAI configuration. Deploy the existing Firestore indexes and TTL settings. The protected `GET /api/internal/retry-repository-events` endpoint uses `Authorization: Bearer <CRON_SECRET>`. Daily digest windows close at 03:00 UTC. Vercel Hobby temporarily uses the daily schedule `0 3 * * *` (triggered between 11:00 and 11:59 Taipei time). Once the plan supports higher frequencies, change the `vercel.json` file’s `schedule` back to `*/15 * * * *` to resume delivery and retries every 15 minutes. Each run processes up to 60 due periods and 20 LINE deliveries. Unprocessed periods retain their original cursors and can resume through the same scheduling endpoint within the period. Cron HTTP 200 indicates that the scan returned. Check `lineDeliveries.state` for that time slot and look for `accepted` to verify LINE acceptance. Neither account passwords nor query strings authorize this operation. Verify deployment and actual reachability of LINE friends separately.
-
-> Historical procedure only. These test runners were removed. Preserve the scenarios below for isolated verification and record missing coverage.
-
-```text
-LIVE_CONVERSATION_AI=1 pnpm firebase:exec "pnpm exec playwright test tests/e2e/line-group-notifications.spec.ts -g '每日群組摘要'"
-```
-
-<a id="診斷與重送"></a>
+  <a id="診斷與重送"></a>
 
 ## Diagnostics and retries
 
@@ -248,7 +185,7 @@ stateDiagram-v2
 
 ### Attachment and candidate retries
 
-Under a given policy, each attachment authorized for parsing changes state according to the [source model](../../../../src/contexts/communication/channel/domain/conversation/conversation.ts). Old results cannot restore a source after it is unsent or the policy becomes invalid.
+Under a given policy, each attachment authorized for parsing changes state according to the [source model](../../../../../src/contexts/resource/domain/intangible/conversation/conversation.ts). Old results cannot restore a source after it is unsent or the policy becomes invalid.
 
 <a id="diagram-05"></a>
 
@@ -267,7 +204,7 @@ stateDiagram-v2
     P --> R : Valid parsed text passes transactional revalidation
 ```
 
-After [processing leave events, unsends, and collection transactions in the same batch](../../../design/line/conversation/architecture.md#資料流與提交點), reply to any group ID checks first, then process sources by group.
+After [processing leave events, unsends, and collection transactions in the same batch](../../../../design/line/conversation/architecture.md#資料流與提交點), reply to any group ID checks first, then process sources by group.
 
 <a id="diagram-06"></a>
 
@@ -286,7 +223,7 @@ flowchart TD
     G -->|No| H["Finish processing this group’s sources"]
 ```
 
-Each [processing run](../../../../src/contexts/communication/channel/application/commands/conversation-services/conversation/process-conversation-sources.ts) allows up to two candidate inference attempts. Discard results on a version mismatch. Later sources continue through their own events. Both platform redelivery and administrator retries recheck current authorization. For `media`, the `blocked` state includes a safe HTTP status or a missing-credential marker. Retain unknown HTTP 400 errors for investigation. After correcting the configuration, the policy administrator can [retry](#恢復待處理來源及查問附件).
+Each [processing run](../../../../../src/contexts/resource/application/commands/intangible/conversation/process-conversation-sources.ts) allows up to two candidate inference attempts. Discard results on a version mismatch. Later sources continue through their own events. Both platform redelivery and administrator retries recheck current authorization. For `media`, the `blocked` state includes a safe HTTP status or a missing-credential marker. Retain unknown HTTP 400 errors for investigation. After correcting the configuration, the policy administrator can [retry](#恢復待處理來源及查問附件).
 
 <a id="停用與回執"></a>
 

@@ -11,4 +11,4 @@
 | Conversation snapshots, source messages, and candidates | [Content module](../../../contexts/collaboration/repository/CONTEXT.md)'s [conversation records](../channel/firestore/conversation.server.ts)                                                       |
 | Confirmed dates and reminders                           | [Conversation calendar](../channel/firestore/calendar-entry.server.ts) preserves `scheduleCalendarEntries`, document keys, and ownership generation; does not write unconfirmed items |
 
-See [group capability integration](../../../../docs/development/integrations/line/group-integration.md) for configuration and Emulator test commands. When diagnosing redelivery, first check interaction records and LINE reply jobs, then verify whether source activity committed.
+See [group capability integration](../../../../docs/development/integrations/line/messaging-api/chat/group/README.md) for configuration and Emulator test commands. When diagnosing redelivery, first check interaction records and LINE reply jobs, then verify whether source activity committed.
