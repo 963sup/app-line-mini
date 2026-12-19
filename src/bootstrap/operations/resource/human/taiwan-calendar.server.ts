@@ -1,0 +1,19 @@
+import { taiwanEdition } from '../../../../adapters/out/integrations/taiwan-calendar.server.ts'
+import { cachedCalendar } from '../../../../contexts/resource/contracts/application.ts'
+import { fetchTaiwanHolidays } from '../../../../infrastructure/integrations/google-calendar/taiwan.server.ts'
+import { adminFirestore } from '../../../../infrastructure/integrations/firebase-admin/firestore/firestore.server.ts'
+import { firestoreTaiwanCalendar } from '../../../../infrastructure/persistence/resource/firestore/calendar-cache.server.ts'
+
+export function taiwanCalendarSegments(
+  observation: { from: number; until: number },
+  signal?: AbortSignal,
+  version?: string,
+) {
+  return cachedCalendar(
+    observation,
+    version,
+    firestoreTaiwanCalendar(adminFirestore()),
+    () => taiwanEdition(fetchTaiwanHolidays, signal),
+    Date.now,
+  )
+}

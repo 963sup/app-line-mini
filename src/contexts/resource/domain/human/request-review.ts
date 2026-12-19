@@ -1,4 +1,4 @@
-import { isParticipationTime } from './participation.ts'
+import { isParticipationTime } from './time-interval.ts'
 
 const decisions = {
   approveLeave: ['leave', 'approved'],

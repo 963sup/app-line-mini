@@ -153,3 +153,6 @@ export { memberAnswer } from '../application/queries/intangible/conversation/mem
 export { personal } from '../application/commands/intangible/conversation/personal.ts'
 export { dailyBudget } from '../application/commands/intangible/conversation/daily-budget.ts'
 export { checkAssistant } from '../application/commands/intangible/conversation/check-assistant.ts'
+export { projectParticipationCalendar } from '../application/queries/human/participation-calendar.ts'
+export { cachedCalendar } from '../application/commands/human/calendar-cache.ts'
+export { readSchedule } from '../application/queries/human/schedule.ts'

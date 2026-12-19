@@ -1,3 +1,5 @@
+import { intervalDuration, isParticipationTime } from './time-interval.ts'
+
 export type ParticipationIntent =
   | { action: 'check-in' }
   | { action: 'check-out'; sessionId?: string; requestedAt?: number }
@@ -12,11 +14,6 @@ export type ActivityLocation = {
   longitude: number
   accuracy: number
   capturedAt: number
-}
-
-/** Human observations and requests use nonnegative, representable Date milliseconds. */
-export function isParticipationTime(time: number) {
-  return Number.isSafeInteger(time) && time >= 0 && time <= 8.64e15
 }
 
 /** A check-in with an optional observed checkout, not a determination of work hours or employee presence. */
@@ -185,8 +182,8 @@ export function correctParticipation(
     !subject.trim() ||
     !input.id.trim() ||
     !input.reason.trim() ||
-    ![checkedInAt, checkedOutAt, now].every(isParticipationTime) ||
-    checkedInAt >= checkedOutAt ||
+    !isParticipationTime(now) ||
+    !intervalDuration({ from: checkedInAt, until: checkedOutAt }) ||
     checkedOutAt > now
   )
     return { status: 'invalid' } as const

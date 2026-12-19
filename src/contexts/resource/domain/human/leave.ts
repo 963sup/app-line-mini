@@ -1,4 +1,4 @@
-import { isParticipationTime } from './participation.ts'
+import { intervalDuration, isParticipationTime } from './time-interval.ts'
 
 type LeaveRequest = {
   id: string
@@ -13,8 +13,8 @@ export function requestLeave(request: LeaveRequest) {
   if (
     !id.trim() ||
     !subject.trim() ||
-    ![from, until, requestedAt].every(isParticipationTime) ||
-    from >= until
+    !isParticipationTime(requestedAt) ||
+    !intervalDuration(request)
   )
     return { status: 'invalid' } as const
   return {

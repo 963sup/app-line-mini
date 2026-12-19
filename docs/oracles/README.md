@@ -18,6 +18,7 @@
 - [access-delivery](integration/access-delivery.md) · [Oracle](../../tests/oracles/integration/access-delivery.oracle.test.ts) · reader, delivery, personal-role, grant-boundary, admission
 - [conversation](integration/conversation.md) · [Oracle](../../tests/oracles/integration/conversation.oracle.test.ts) · CONV-CHECK-01, CONV-SUMMARY-01, CONV-CANDIDATE-01, CONV-MEDIA-01
 - [dispatch](integration/dispatch.md) · [Oracle](../../tests/oracles/integration/dispatch.oracle.test.ts) · MSG-DISPATCH-01
+- [google-calendar](integration/google-calendar.md) · [Oracle](../../tests/oracles/integration/google-calendar.oracle.test.ts) · GOOGLE-CALENDAR-01
 - [line-command-help](integration/line-command-help.md) · [Oracle](../../tests/oracles/integration/line-command-help.oracle.test.ts) · LINE-HELP-01
 - [line-events](integration/line-events.md) · [Oracle](../../tests/oracles/integration/line-events.oracle.test.ts) · LINE-EVENT-01
 - [transaction-scope](integration/transaction-scope.md) · [Oracle](../../tests/oracles/integration/transaction-scope.oracle.test.ts) · TX-SCOPE-01
@@ -38,8 +39,12 @@
 ## resource
 
 - [budget](resource/budget.md) · [Oracle](../../tests/oracles/resource/budget.oracle.test.ts) · RES-BUD-01
+- [calendar-cache](resource/calendar-cache.md) · [Oracle](../../tests/oracles/resource/calendar-cache.oracle.test.ts) · HUMAN-CALENDAR-CACHE-01
+- [calendar](resource/calendar.md) · [Oracle](../../tests/oracles/resource/calendar.oracle.test.ts) · HUMAN-CALENDAR-01
 - [expense-claim](resource/expense-claim.md) · [Oracle](../../tests/oracles/resource/expense-claim.oracle.test.ts) · RES-EXP-01
 - [geofence](resource/geofence.md) · [Oracle](../../tests/oracles/resource/geofence.oracle.test.ts) · SITE-FENCE-01, ATT-LOC-01
 - [group-recording](resource/group-recording.md) · [Oracle](../../tests/oracles/resource/group-recording.oracle.test.ts) · GROUP-RECORD-01
 - [movement](resource/movement.md) · [Oracle](../../tests/oracles/resource/movement.oracle.test.ts) · ATT-MOVE-01
 - [points](resource/points.md) · [Oracle](../../tests/oracles/resource/points.oracle.test.ts) · RES-PTS-01
+- [schedule](resource/schedule.md) · [Oracle](../../tests/oracles/resource/schedule.oracle.test.ts) · HUMAN-SCHEDULE-01
+- [time-interval](resource/time-interval.md) · [Oracle](../../tests/oracles/resource/time-interval.oracle.test.ts) · HUMAN-TIME-01

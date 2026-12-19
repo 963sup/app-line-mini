@@ -119,3 +119,5 @@ export type {
   AssistantCheck,
 } from '../application/ports/out/intangible/conversation/assistant-check.ts'
 export { conversationScope, digestNotice, digestRevision } from './operations/conversation.input.ts'
+export type { CalendarEdition } from '../domain/human/calendar.ts'
+export type { Schedule } from '../domain/human/schedule.ts'

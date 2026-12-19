@@ -97,3 +97,4 @@ export { searchableSource } from '../domain/intangible/conversation/media-eviden
 export { currentVector, vectorKey } from '../domain/intangible/conversation/vector-state.ts'
 export type { Session as PersonalSession } from '../domain/intangible/conversation/personal.ts'
 export type { DailySpend } from '../application/ports/out/intangible/conversation/daily-spend.ts'
+export type { CalendarCache } from '../application/ports/out/human/calendar-cache.ts'
