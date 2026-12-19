@@ -439,7 +439,7 @@ Activity Log shows collaboration history. Policies are mandatory governance rule
 
 Parent-child relationships describe decomposition; dependencies describe work that blocks other work. Referencing another Issue alone establishes neither.
 
-**Current** Both parent-child and blocking relationships may cross workplaces; verify eligibility at both ends on creation. Each relationship type rejects self-reference and cycles separately. A sub-issue has at most one direct parent; one Issue may be blocked by multiple Issues. Removing a relationship preserves both Issues.
+**Current** Both parent-child and blocking relationships may cross workplaces; verify eligibility at both ends on creation. Repository checks self-reference and cycles separately for each relationship type. IAM supplies actor eligibility. A sub-issue has at most one direct parent; one Issue may be blocked by multiple Issues. Removing a relationship preserves both Issues.
 
 **Candidate** Duplicate Of points to the original Issue. Current `duplicate` closure reason explains why it was closed but cannot identify the original Issue.
 
@@ -890,7 +890,7 @@ Sections 18–21 summarize relationships, questions and rules above. Relationshi
 
 - Account (Sections 1–4) · [Direct roster and department links](../../../src/contexts/iam/model.md)
 - IAM (Sections 2–4, 7–10, 15) · [Eligibility calculation](../../../src/contexts/iam/model.md#資格計算), [Invitations and redemption](../../../src/contexts/iam/model.md#邀請與核銷), [Invitation and outside collaborator classification acceptance (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/access-invitations.test.ts)
-- Repository (Sections 5–6, 11–13, 16) · [Assignment and closure](../../../src/contexts/repository/domain/issue/issue.ts), [Repository relationship graph](../../../src/contexts/repository/domain/issue-relation-graph/README.md) · [IAM hierarchy rules](../../../src/contexts/iam/domain/relationship/issue-hierarchy.ts)
+- Repository (Sections 5–6, 11–13, 16) · [Assignment and closure](../../../src/contexts/repository/domain/issue/issue.ts), [Repository relationship graph](../../../src/contexts/repository/domain/issue-relation-graph/README.md) · [Issue graph policy](../../../src/contexts/repository/domain/issue-relation-graph/issue-relations.ts)
 - Project (Sections 14–15) · [Inclusion and draft conversion](../../../src/contexts/project/domain/project-item/README.md)
 - Resource inputs · [File revisions, participation and confirmed evidence](../../../src/contexts/resource/model.md) retain their own identities when linked to a workplace.
 - Repository inbox (Section 17) · [Subscription and delivery](../../../src/contexts/repository/CONTEXT.md#訂閱與派送), [Notification thread status and acceptance](../collaboration/notification-threads.md)

@@ -90,6 +90,6 @@ Conversation Scope 是聊天來源，Interaction Surface 是呈現介面，Inter
 | Affiliation 歸屬分類 | 組織的企業歸附、來源 Team 連結；不轉移所有權               |
 | Invitation 邀請      | 有期限、發行 attempt 和來源世代的待核銷意圖                |
 | Assignment 指派      | 具名工作目前交付的對象；不自行授予讀寫權                   |
-| Hierarchy 階層       | 具方向的父子及依賴邊，使用來源專屬範圍及不變量             |
+| Hierarchy 階層       | 同一組織內的團隊父子關係與授權繼承路徑                     |
 
 關係的兩端使用既有來源識別。未建立的政策不從詞彙推導；見[模型](model.md)。

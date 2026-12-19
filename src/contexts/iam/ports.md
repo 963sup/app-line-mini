@@ -118,7 +118,7 @@
 
 [contracts/index.ts](contracts/index.ts) 提供純關係型別及具名規則。已登記的外部 Context 透過 IAM 契約消費，不複製實作。
 
-純 Relationship 模型不提供 I/O Port、Operation、持久化 Adapter 或通用 Graph 查詢。Account 授權快照以實際來源 ID 綁定目標，版本只在同一來源內比較；不可用呼叫參數補造來源身分。授權、資料披露、版本重驗、事件與提交由各來源用例完成。
+團隊階層由 IAM 判定。Issue 關係異動使用 IAM 的有效資格，由 [Repository 關係圖](../repository/domain/issue-relation-graph/README.md) 判定邊是否合法。純 Relationship 模型不提供 I/O Port、Operation、持久化 Adapter 或通用 Graph 查詢。Account 授權快照以實際來源 ID 綁定目標，版本只在同一來源內比較；不可用呼叫參數補造來源身分。授權、資料披露、版本重驗、事件與提交由各來源用例完成。
 
 [直接跨域登記](../context-mapping.json) · [模型與驗收](model.md)
 

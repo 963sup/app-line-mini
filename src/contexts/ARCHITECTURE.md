@@ -84,7 +84,7 @@ Domain 只引用本域 Domain 與獲准的 Core 協定。Application 在執行�
 | 模組                                             | 一致性與責任                                                                                                                                             |
 | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | repository、location                             | 容器控制歸屬、封存與來源 Grant。移轉保留識別並重驗兩端。建立容器與合法初始分支必須一起成功，因此 version-state.ts 留在建立模型。位置只提供值與計算。     |
-| issue、issue-relation-graph                      | 單筆 Issue 的工作、內容及留言各自核對版本。跨庫關係按種類核對整圖與兩端資格。IAM 提供循環與階層判定，Repository 持有圖版本、寫入及揭露。                 |
+| issue、issue-relation-graph                      | 單筆 Issue 的工作、內容及留言各自核對版本。跨庫關係按種類核對整圖與兩端資格。IAM 提供主體資格，Repository 判定圖規則並持有圖版本、寫入及揭露。           |
 | discussion、label、milestone、wiki、announcement | 討論控制答案與回覆。標籤及里程碑可獨立維護，指派限同庫。Wiki 頁面身分與 slug 分離。公告須依來源重新授權。                                                |
 | version-control                                  | [六個子模組](repository/domain/version-control/README.md) 共用提交血緣。分支移動核對預期 HEAD，標籤引用固定提交，Fork 有新庫識別，合併提案核對兩端快照。 |
 | actions、delivery、subscription、inbox           | 工作流程、執行與嘗試保留各自語意。訂閱、收件者通知串和群組送達分別處理撤銷、重送及未知結果。                                                             |

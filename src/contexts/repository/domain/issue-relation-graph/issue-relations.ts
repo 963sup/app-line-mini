@@ -9,7 +9,6 @@ export function permitsIssueRelation(
   child: string,
   subIssue: boolean,
 ) {
-  if (parent === child) return false
   const down = new Map<string, Array<string>>()
   const parents = new Map<string, string>()
   for (const edge of edges) {
@@ -19,23 +18,24 @@ export function permitsIssueRelation(
     parents.set(edge.targetId, edge.sourceId)
   }
   if (subIssue && (parents.has(child) || (down.get(parent)?.length ?? 0) >= 100)) return false
-  const pending = [{ id: child, depth: 0 }]
-  const visited = new Set<string>()
+  // A Map iterator visits newly discovered keys once. A sub-issue has one
+  // path from its root. For blocking edges only reachability matters.
+  const reachable = new Map([[child, 0]])
   let deepest = 0
-  while (pending.length) {
-    const { id, depth } = pending.pop()!
+  for (const [id, depth] of reachable) {
     if (id === parent) return false
-    if (visited.has(id)) continue
-    visited.add(id)
     deepest = Math.max(deepest, depth)
-    for (const successor of down.get(id) ?? []) pending.push({ id: successor, depth: depth + 1 })
+    for (const successor of down.get(id) ?? []) reachable.set(successor, depth + 1)
   }
   if (!subIssue) return true
-  let ancestor = parents.get(parent)
-  let ancestors = 0
-  while (ancestor && ancestors <= 8) {
+
+  // Count the new edge and both sides of the moved subtree.
+  let depth = deepest
+  let ancestor: string | undefined = parent
+  while (ancestor !== undefined) {
+    depth++
+    if (depth > 8) return false
     ancestor = parents.get(ancestor)
-    ancestors++
   }
-  return ancestors + deepest + 1 <= 8
+  return true
 }

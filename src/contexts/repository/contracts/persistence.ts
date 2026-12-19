@@ -58,7 +58,7 @@ export {
   initialIssueState,
 } from '../domain/issue/issue.ts'
 export { mentionedAccounts } from '../domain/issue/mentions.ts'
-export { permitsIssueRelation } from '../../iam/contracts/index.ts'
+export { permitsIssueRelation } from '../domain/issue-relation-graph/issue-relations.ts'
 export {
   repositoryRetentionChecks,
   isValidRepositoryCreation as validRepositoryCreation,

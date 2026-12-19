@@ -14,13 +14,17 @@
 
 ### Trace callers
 
-The [graph rule](../../../iam/domain/relationship/issue-hierarchy.ts) checks one relation kind against the transaction snapshot. [Persistence contract](../../contracts/persistence.ts) · [Write port](../../application/ports/out/issue-relation-graph/manage-issue-relations.ts). Read references: [ports/out/insights/read-insights.ts](../../application/ports/out/insights/read-insights.ts), [queries/insights/read-insights.ts](../../application/queries/insights/read-insights.ts).
+Repository owns the [graph rule](issue-relations.ts). IAM supplies actor eligibility. The [command](../../application/commands/issue-relation-graph/manage-issue-relations.ts) resolves both endpoints and any replacement parent. The [writer](../../../../infrastructure/persistence/repository/firestore/relations.server.ts) rechecks access, resolves stable Issue IDs and checks the same-kind graph in one transaction. For reparenting, exclude only the replaced edge from the candidate snapshot. Commit its removal, the new edge and the graph version together.
+
+[Persistence contract](../../contracts/persistence.ts) · [Write port](../../application/ports/out/issue-relation-graph/manage-issue-relations.ts). Read references: [ports/out/insights/read-insights.ts](../../application/ports/out/insights/read-insights.ts), [queries/insights/read-insights.ts](../../application/queries/insights/read-insights.ts).
 
 <a id="spec"></a>
 
 <a id="驗收規格"></a>
 
 ## Verification specification
+
+Reject self-links and directed cycles within each kind. A sub-issue has at most one parent. A parent may have 100 direct children. The longest resulting root-to-leaf path may contain eight edges, including the new edge and the deepest path below the child. Blocking relationships can have multiple incoming edges and do not inherit these tree limits.
 
 <a id="驗收案例"></a>
 
@@ -34,16 +38,19 @@ The [graph rule](../../../iam/domain/relationship/issue-hierarchy.ts) checks one
 
 Existing same-type edges A → B → C (add C → A) → Cycle: reject both parent-child and dependency; Existing same-type edges A → B → C (add D → B as second parent) → Reject in parent-child mode; Existing same-type edges A → B → C (add D → B as acyclic dependency) → Allow in dependency mode.
 
-[Responsibility boundary](#architecture) · [issue-hierarchy.ts](../../../iam/domain/relationship/issue-hierarchy.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/repository/tests/integration/issue/manage-issue-relations.test.ts)
+[Responsibility boundary](#architecture) · [REPO-GRAPH-01](../../../../../docs/oracles/repository/issue-relations.md) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/repository/tests/integration/issue/manage-issue-relations.test.ts)
 
 <a id="施工順序"></a>
 
 ## Implementation sequence
 
+Resolve endpoint permissions, check the versioned snapshot, then commit the accepted change. A repeated link to an existing edge succeeds without advancing the version. A rejected move preserves the original parent.
+
 <a id="待核對"></a>
 
 ## Pending verification
 
-- [ ] Check handling of cycles in parent-child or dependency relationships, including operation and test paths.
+- [x] [Graph Oracle](../../../../../tests/oracles/repository/issue-relations.oracle.test.ts) checks ordered and reversed snapshots, self-links, cycles, parent count, width and depth.
+- [ ] Verify the public operations with real actor eligibility, including concurrent revocation. The pure Oracle covers only the graph decision.
 
 [Dependency endpoints](dependency-insights.ts) compare authorized Repositories with actual Issue ownership; unknown legacy state is not counted as closed. [Verification (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/repository/tests/domain/source-insights.test.ts)

@@ -8,6 +8,14 @@
 2. **切換**　凍結或隔離舊寫入，核對版本及水位，驗證允許、拒絕、重送與跨域失敗。共同交易不得部分成立。
 3. **驗收或復原**　以新舊身分重讀，核對權限、完整性和無重複效果。失敗時停止新寫入，對帳並重放差額後再恢復單一來源。保留稽核證據。
 
+## GRAPH-01 Issue 關係圖判定
+
+**已移交純規則，未遷移資料。** 父子與阻擋邊的合法性取決於同種 Issue 圖。由 IAM Relationship 移至 [Repository 關係圖](repository/domain/issue-relation-graph/README.md)，移除 IAM 的圖判定匯出。IAM 仍提供操作者資格與團隊階層判定。[Repository 持久化契約](repository/contracts/persistence.ts) 保留 permitsIssueRelation 及既有參與者查詢依賴。
+
+- 保留五個 Issue 關係操作、端點權限、issueRelations 鍵及 issueGraphVersions 分類版本。寫入者及交易邊界不變，改掛失敗不得移除原邊。
+- [圖規則驗收](../../docs/oracles/repository/issue-relations.md) 覆蓋同種邊判定。遷移時以四個節點的有效圖比對新舊判定，另以 Firestore 模擬器及替代資格資料核對重送、拒絕、改掛與競爭寫入。未驗證部署授權。
+- 如判定不一致，停止切換並一併回復政策及匯出路徑。先核對已寫入的邊與圖版本，保留單一寫入者。
+
 ## REG-01 集合清冊校正
 
 **已校正登記，未遷移資料。** 原 Repository 清冊依歷史 Adapter 分組。按實際決策與寫入契約改列 [Resource](resource/firestore-collections.json)。

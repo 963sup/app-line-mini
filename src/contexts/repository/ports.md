@@ -70,7 +70,7 @@ Issue detail 依當前 Owner、Repository ID 及庫內編號在來源讀取交�
 
 **Issue 關係模組的拆分驗收。** 保留既有 `manage-issue-relations` 入口；測跨庫改掛時舊父項、新父項與子項的權限，兩筆同時掛接只能形成一個父項。失敗後重讀圖與來源 Issue，不能留下半次改掛。測試應走現行寫入 Port，保留按關係種類競爭的交易。[整合案例 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/repository/tests/integration/issue/manage-issue-relations.test.ts)
 
-**模組接線。** [關係圖寫入 Port](application/ports/out/issue-relation-graph/manage-issue-relations.ts)接收端點及關係意圖。[圖規則](../iam/domain/relationship/issue-hierarchy.ts)檢查同類邊；[交易組裝](../../bootstrap/dependencies/repository/firestore/relations.server.ts)提供兩端事實、當前授權及版本。對外 Operation 仍以既有 Issue 路徑接入。
+**模組接線。** [關係圖寫入 Port](application/ports/out/issue-relation-graph/manage-issue-relations.ts)接收端點及關係意圖。[圖規則](domain/issue-relation-graph/issue-relations.ts)由 [Repository 持久化契約](contracts/persistence.ts) 匯出。[交易組裝](../../bootstrap/dependencies/repository/firestore/relations.server.ts) 接入[寫入端](../../infrastructure/persistence/repository/firestore/relations.server.ts)，在同次交易重驗端點資格、讀取同種邊並提交圖版本。對外 Operation 仍以既有 Issue 路徑接入。
 
 [來源協作契約](../../bootstrap/operations/repository/collaboration.server.ts)提供具授權 Repository 快照、固定 File Revision、來源 Issue 結果及建立能力。渠道範圍查詢提供來源事實，由各消費者決定相應資格。
 

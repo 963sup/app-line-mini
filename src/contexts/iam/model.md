@@ -177,7 +177,7 @@ Relationship 是十類關係規則的唯一實作位置。它不擁有來源文�
 | Affiliation   | [affiliation](domain/relationship/affiliation.ts)                                                                                                                                                               | Organization 版本及 Enterprise 端資格；解除歸附清理連結             |
 | Invitation    | [invitation](domain/relationship/invitation.ts)                                                                                                                                                                 | IAM attempt、世代與期限；核銷和來源 Grant 同一交易                  |
 | Assignment    | [assignment](domain/relationship/assignment.ts)                                                                                                                                                                 | Repository 目前 Issue 指派；用例另驗指派資格                        |
-| Hierarchy     | [Team](domain/relationship/hierarchy.ts)、[Issue](domain/relationship/issue-hierarchy.ts)                                                                                                                       | Account 版本化 Team；Repository 同類關係圖與兩端授權                |
+| Hierarchy     | [Team](domain/relationship/hierarchy.ts)                                                                                                                                                                        | Account 版本化 Team 與同組織父團隊                                  |
 
 ### 不變量
 
@@ -185,7 +185,7 @@ Relationship 是十類關係規則的唯一實作位置。它不擁有來源文�
 - 組織有效成員 = 直接名冊 ∪（企業名冊 ∩ 當前有效連結團隊成員）；不因此成為直接 Owner。
 - Account 授權快照須攜帶來源 ID；只有目標組織的當前快照可貢獻組織成員、Owner、基礎或團隊授權。錯誤作用域的快照不可貢獻任何 Account 授權，獨立的直接角色與具名摘要仍依來源事實判定。
 - Repository 有效角色取目前各授權來源的最高角色；摘要讀者不授予完整資源操作。封存依既有契約限制異動。
-- 團隊父子關係限同一組織且無循環。Issue 關係圖按關係種類檢查循環，父子另受唯一父項、深度與廣度限制。
+- 團隊父子關係限同一組織且無循環。Issue 父子與阻擋關係由 [Repository](../repository/domain/issue-relation-graph/README.md) 判定。
 - 邀請的到期、撤銷、核銷與發行 attempt 不可由查詢或舊授權重建；來源核銷和 Grant 一起提交。
 - 參與、工作指派、通知、歸屬、父子關係與邀請都不自行授予另一來源的讀寫權。
 
@@ -245,7 +245,7 @@ Relationship 是十類關係規則的唯一實作位置。它不擁有來源文�
 - **MUST** Bind Account-derived access to the identity of the requested source account; reject foreign snapshots without discarding independent resource grants.
 - **MUST** Evaluate Owner namespace entry separately from individual resource action eligibility; derive roles and permissions from current source facts and matching team incarnations.
 - **MUST** Separate summary-only access, roles, and action permissions; re-evaluate after revocation, transfer, archival, hierarchy or affiliation changes.
-- **MUST** Reject unauthorized or cyclic hierarchy edges and preserve each source's graph/version invariants; enterprise detachment clears enterprise team links.
+- **MUST** Reject unauthorized or cyclic team hierarchy edges against the current Account version. Enterprise detachment clears enterprise team links.
 - **MUST** Treat expired or mismatched invitation generations and attempts according to the invitation contract; source use cases retain atomic redemption and grant writes.
 - **MUST NOT** Introduce storage, duplicate source facts, generic relationship CRUD, new Operation IDs, or independent writes through pure models.
 - **MUST** Preserve existing source snapshots, transaction boundaries and public contracts. Verify affected callers, negative cases and replay through the owning source.
