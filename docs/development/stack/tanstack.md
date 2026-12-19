@@ -86,7 +86,7 @@ flowchart TD
     B -->|Missing dependency| E["Record the missing dependency"]
 ```
 
-For `@tanstack/start-client-core`, use `start-core/server-functions` for Server Functions and `start-core/server-routes` for external HTTP. Preview the full mapping for dependency changes with `pnpm exec intent install --map --dry-run`.
+For `@tanstack/start-client-core`, use `start-core/server-functions` for Server Functions and `start-core/server-routes` for external HTTP. Use `pnpm exec intent install --dry-run` to preview the official dynamic loading guidance and `pnpm exec intent install` to refresh its managed block in AGENTS.md. Preserve the existing allowlist. Dynamic discovery avoids maintaining a second static skill inventory.
 
 <a id="實際技能載入與證據"></a>
 

@@ -114,9 +114,22 @@ Use Git diffs, dependency analysis, contracts, and targeted tests to show what c
 
 <a id="tanstack-任務路由"></a>
 
+### Semantic tooling skills
+
+Select only the relevant repository skill from `.agents/skills/`:
+
+| Intent                                              | Skill                 |
+| --------------------------------------------------- | --------------------- |
+| Compiler, configuration, build or watch diagnostics | `typescript-native`   |
+| Symbols, types, references or syntax analysis       | `typescript-semantic` |
+| Rename, code actions or cross-file semantic edits   | `typescript-refactor` |
+| TanStack API, version or framework guidance         | `tanstack-docs`       |
+
+These are entry points to existing guides and tools, not new verification workflows. Apply the Oracles routing below independently when behavior or owned code is affected. Recheck installed capabilities on upgrades; distinguish advertised methods from executed evidence.
+
 ### Routing TanStack tasks
 
-Trace the actual importer and pinned version first. Use `intent list --json` to select the smallest applicable skill, then read the corresponding package skill and its required prerequisites. If the API differs from that version, inspect the installed source. The [TanStack guide](../stack/tanstack.md#intent) maintains the skill index, Source MCP, and CLI entry points. Trace a Router Loader, Query key, or DB Collection to the actual data reader. Reproduce the behavior using browser request counts or a specific Devtools panel before deciding which paths to change.
+Trace the actual importer and pinned version first. Follow the Intent-managed Skill Loading block in the root AGENTS.md. Use `pnpm exec intent list --json` to select the smallest applicable skill, then read the corresponding package skill and its required prerequisites. If the API differs from that version, inspect the installed source. The [TanStack guide](../stack/tanstack.md#intent) maintains the skill index, Source MCP, and CLI entry points. Trace a Router Loader, Query key, or DB Collection to the actual data reader. Reproduce the behavior using browser request counts or a specific Devtools panel before deciding which paths to change.
 
 ### TanStack Oracles
 

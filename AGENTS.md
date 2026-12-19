@@ -1,3 +1,18 @@
+<!-- intent-skills:start -->
+
+## Skill Loading
+
+Use the repository’s installed Intent. If it is unavailable, report the missing dependency instead of downloading a replacement.
+Before editing files for a substantial task:
+
+- Run `pnpm exec intent list` from the workspace root to see available local skills.
+- If a listed skill matches the task, run `pnpm exec intent load <package>#<skill>` before changing files.
+- Use the loaded `SKILL.md` guidance while making the change.
+- Monorepos: when working across packages, run the skill check from the workspace root and prefer the local skill for the package being changed.
+- Multiple matches: prefer the most specific local skill for the package or concern you are changing; load additional skills only when the task spans multiple packages or concerns.
+
+<!-- intent-skills:end -->
+
 # LINE MINI App Collaboration Platform
 
 GitHub supplies the collaboration semantics for enterprise governance, ERP, knowledge management and document versioning. Preserve applicable concepts, resource relationships, behavior, lifecycles and governance guarantees. Exclude only software-development-specific uses. Adapt only as business needs require and keep governance independent of implementation. The platform uses TanStack Start and Firebase. Verify LINE and Telegram delivery separately.
@@ -74,6 +89,8 @@ GitHub supplies the collaboration semantics for enterprise governance, ERP, know
 <a id="type-safety-and-automated-refactoring"></a>
 
 ## Scoped execution
+
+- **MUST** Select the applicable [native tooling and TanStack skills](docs/development/workflow/codex.md#semantic-tooling-skills) for compiler diagnostics, semantic analysis, automated refactoring and TanStack API questions.
 
 - **MUST** Apply [execution constraints](docs/development/workflow/codex.md#scoped-execution-constraints) for governance, naming and type-safe edits across paths; use the [semantic refactoring procedure](docs/development/tooling/typescript-native/refactoring.md) for automated TypeScript edits.
 

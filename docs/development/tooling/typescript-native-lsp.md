@@ -30,7 +30,7 @@ Semantic consistency allows differences in code structure. Before consolidating 
 
 ## Pinned versions and native capabilities
 
-Verify versions against [package.json](../../../package.json), the lockfile, and the actual installation. The current TypeScript 7.1.1-rc provides a native LSP, Compiler API, AST, Type Guards, and Factory. No additional TypeScript installation, dedicated cloud Snapshot, or global toolchain is required. When you need an executable environment, follow [environment setup](../workflow/pnpm.md#新工作階段的環境準備) to use an isolated worktree with pinned dependencies.
+Verify versions against [package.json](../../../package.json), the lockfile, and the actual installation. The current the pinned TypeScript 7 release provides a native LSP, Compiler API, AST, Type Guards, and Factory. No additional TypeScript installation, dedicated cloud Snapshot, or global toolchain is required. When you need an executable environment, follow [environment setup](../workflow/pnpm.md#新工作階段的環境準備) to use an isolated worktree with pinned dependencies.
 
 Run these checks from the repository root.
 
@@ -41,7 +41,7 @@ pnpm exec tsc --version
 node -p 'JSON.stringify(require("typescript/package.json").exports, null, 2)'
 ```
 
-TypeScript 7.1.1-rc provides the following capabilities and entry points.
+the pinned TypeScript 7 release provides the following capabilities and entry points.
 
 - LSP — Run `pnpm exec tsc --lsp --stdio` for symbols, types, definitions, references, diagnostics, and supported semantic edits through typescript-go.
 - Synchronous Compiler API — Use `typescript/sync` to access the AST, symbols, types, diagnostics, and program information through the project and type checker.
@@ -51,7 +51,7 @@ TypeScript 7.1.1-rc provides the following capabilities and entry points.
 - Factory — `typescript/ast/factory` creates or updates syntax nodes.
 - Scanner and Visitor — Choose `typescript/ast/scanner` or `typescript/ast/visitor` according to syntax scanning or traversal needs.
 
-The `unstable` label indicates that API compatibility may change. On upgrades, recheck actual exports, bundled type declarations, and a minimal runnable example. Avoid assuming API paths or method signatures from other versions apply. Run Node, pnpm, and the project’s TypeScript in the same worktree environment. RC diagnostics alone cannot replace formal verification.
+The `unstable` label indicates that API compatibility may change. On upgrades, recheck actual exports, bundled type declarations, and a minimal runnable example. Avoid assuming API paths or method signatures from other versions apply. Run Node, pnpm, and the project’s TypeScript in the same worktree environment. Editor diagnostics alone cannot replace formal verification.
 
 <a id="語意優先的工具選擇"></a>
 

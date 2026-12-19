@@ -2,7 +2,7 @@
 
 <a id="compiler-apiast-與-factory"></a>
 
-In TypeScript 7.1.1-rc, use `API.createSnapshot({ openProjects: [...] })` to obtain current project analysis state. This Snapshot is a Compiler API project state object unrelated to Upstash or other cloud environment snapshots. Use `project.program` for the native AST and diagnostics and `project.checker` for symbols and types. After worktree changes, refresh the project state or reopen the analysis and release resources you own.
+In the pinned TypeScript 7 release, use `API.createSnapshot({ openProjects: [...] })` to obtain current project analysis state. This Snapshot is a Compiler API project state object unrelated to Upstash or other cloud environment snapshots. Use `project.program` for the native AST and diagnostics and `project.checker` for symbols and types. After worktree changes, refresh the project state or reopen the analysis and release resources you own.
 
 Run this read-only example from the repository root with the pinned Node version. Replace the target file as needed and generate any required files and types first.
 
