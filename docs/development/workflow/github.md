@@ -22,7 +22,7 @@ In Upstash Box, use the existing Git connection to fetch and push commits. Use a
 
 ## Oracle documentation
 
-The Oracle workflow checks all derived references and runs an isolated full campaign for pull requests, work pushes, manual dispatch and nightly at 19:17 UTC (03:17 Taipei). It uploads summary.md and results.json from the current run for 14 days, or 30 days for scheduled campaigns. Use synthetic inputs only. No release jobs or production credentials. Scheduled execution requires the workflow on the default branch and Actions enabled.
+The Oracle workflow installs the isolated Oracle ESLint toolchain, enforces its official presets, checks all derived references and runs an isolated full campaign for pull requests, work pushes, manual dispatch and nightly at 19:17 UTC (03:17 Taipei). It uploads summary.md and results.json from the current run for 14 days, or 30 days for scheduled campaigns. Use synthetic inputs only. No release jobs or production credentials. Scheduled execution requires the workflow on the default branch and Actions enabled.
 
 ### Oracle review
 

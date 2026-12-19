@@ -112,14 +112,6 @@
       "source": "sickn33/agentic-awesome-skills",
       "sourceType": "github"
     },
-    "oracles-explore": {
-      "commit": "442421d09b95ef231b358308218a1085ec9b3524",
-      "computedHash": "e61ea7607daab3c849147b2a974f4ab89deb33df0d7a6677f0028036d752fdb6",
-      "installMode": "copy",
-      "skillPath": "packages/oracles/skills/oracles-explore/SKILL.md",
-      "source": "TanStack/oracles",
-      "sourceType": "github"
-    },
     "playwright-skill": {
       "commit": "13e67550c81d8cfe1c0efb678570a48eec667562",
       "computedHash": "7b831710cb9f31f58b4bec9c7fd5661c1ee05e04ac1ad9345e64357f5301637a",

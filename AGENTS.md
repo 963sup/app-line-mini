@@ -67,7 +67,7 @@ GitHub supplies the collaboration semantics for enterprise governance, ERP, know
 
 - **MUST** Check consumers, compatibility and retention before removing in-scope redundancy and obsolete paths. Verify outcomes. Report material external risks, impact and remedies.
 - **MUST NOT** Merge distinct semantics or sacrifice safeguards, testability or verification to reduce line or file counts. Counts alone cannot establish simplicity.
-- **MUST** For Oracles requests, counterexample searches and exploratory defect or coverage analysis, follow the [Oracles selection and isolation rules](docs/development/workflow/codex.md#tanstack-oracles).
+- **MUST** For behavioral changes, Oracles requests, counterexample searches and exploratory defect or coverage analysis, follow the [Oracles selection and isolation rules](docs/development/workflow/codex.md#tanstack-oracles).
 
 <a id="autonomous-codebase-governance"></a>
 <a id="naming-consistency"></a>

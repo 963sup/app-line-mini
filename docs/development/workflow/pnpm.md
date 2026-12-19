@@ -57,6 +57,10 @@ Run `pnpm check:oracle-docs` after generation. The read-only check requires one 
 3. Run `pnpm check:oracle-docs` independently of the mutation CLI. Run `pnpm test:oracles --seed 42` for the full isolated campaign. Vitest discovers files and oracle-gaps selects owners from the union of declared sources. Reports under .data/oracle-reports are local. Any missing baseline, failed or skipped test, nondeterminism, provisional report or surviving mutant requires investigation.
 4. If CI fails, reproduce from the same commit and seed. Use the report replay command for diagnosis. A docs-only check never substitutes for a failed campaign. Keep prior reports outside Git and remove local runs after review. No production accounts, external credentials or emulator services are needed.
 
+### Oracle lint
+
+Run `pnpm lint:oracles` with the official recommended and production presets. The separate `tooling/oracle-lint` npm lockfile pins ESLint 10, its TypeScript parser and TypeScript 6 for syntax analysis only; the application retains its pinned native TypeScript 7 compiler. Install that toolchain with `npm ci --prefix tooling/oracle-lint --ignore-scripts`. Do not force incompatible peers or disable Oracle rules. Exclude the generated TanStack route tree and Paraglide output, which are not maintained source. Ordinary LINE operation integration cases run separately through `tests/properties/vitest.config.ts`; the actor law remains in the Oracle suite.
+
 ### Regression thresholds
 
 The reviewable [baseline](../../../tests/oracles/baseline.json) records minimum passing tests and detected mutants and maximum gaps and unowned mutants per existing source. New sources start with zero allowed gaps and unowned mutants. Do not relax limits to pass a run. Review source changes and evidence before revising the baseline. Totals cannot detect two mutations trading places. Inspect individual gaps in the artifact.

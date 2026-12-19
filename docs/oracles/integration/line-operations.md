@@ -20,7 +20,7 @@
 
 ## Invariants
 
-下表每列以 LINE-ACTOR-01 為共同條件。最後一欄是同檔的行為案例，涵蓋該條件以外的來源規則。
+下表每列以 LINE-ACTOR-01 為共同條件。最後一欄是獨立入口整合測試 `tests/properties/line-operations.test.ts` 的行為案例，涵蓋該條件以外的來源規則。
 
 | Operation 或 HTTP 路徑 | 來源不變量 | 驗證案例 |
 | --- | --- | --- |

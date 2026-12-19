@@ -38,6 +38,7 @@
     "analyze:duplication": "jscpd --fail-on-empty",
     "check:dependencies": "depcruise --config .dependency-cruiser.mjs src",
     "test:e2e": "pnpm i18n:compile && pnpm firebase:exec \"pnpm dev:seed && pnpm exec playwright test\"",
+    "lint:oracles": "node tooling/oracle-lint/node_modules/eslint/bin/eslint.js --config tooling/oracle-lint/eslint.config.mjs --no-inline-config tests/oracles src",
     "test:oracles": "node scripts/verify/oracle-run.ts",
     "docs:oracles": "node scripts/verify/oracle-catalog.ts --write",
     "check:oracle-docs": "node scripts/verify/oracle-catalog.ts",
@@ -125,7 +126,7 @@
     "oxlint-tsgolint": "7.0.2009",
     "skills": "1.10.1",
     "tailwindcss": "^4.3.5",
-    "typescript": "7.1.1-rc",
+    "typescript": "7.1.2",
     "vite": "8.4.1",
     "vitest": "5.1.2"
   },

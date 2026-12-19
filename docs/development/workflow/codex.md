@@ -120,9 +120,21 @@ Trace the actual importer and pinned version first. Use `intent list --json` to 
 
 ### TanStack Oracles
 
-- **MUST** Use `$oracles-explore` on request or to find counterexamples across inputs, state transitions or replays.
-- **SHOULD** Consider `$oracles-explore` for latent defects, inconsistent behavior or coverage gaps when a few examples cannot establish the expected behavior.
-- **MUST** Follow this section for dependencies and isolation of checks, mutations and test data. Report actions and reproducible findings.
+- **MUST** Select the applicable version-matched official Oracle skill for behavioral changes, including business logic, authorization, state transitions, data consistency, replay and behavioral refactoring.
+- **MUST** Reuse applicable maintained oracles before creating new ones; use ordinary checks for changes without behavioral impact.
+- **MUST** Choose one precise observable promise per law, identify its authority, checkpoints and limits, and obtain maintainer approval before adopting or changing a law.
+- **MUST** Establish reproducible probes, independent expectations and calibration; demonstrate confirmed defects on unchanged production before fixing them.
+- **MUST NOT** Weaken laws, quarantine tests, shrink ownership to hide gaps, or silently waive surviving mutants.
+
+| Task                                                            | Official skill            |
+| --------------------------------------------------------------- | ------------------------- |
+| Explicit exploration, unknown behavior or latent defects        | `oracles-explore`         |
+| Create or change an oracle, or change its owned production code | `oracles-design`          |
+| Install, upgrade or configure                                   | `oracles-setup`           |
+| Review oracle quality                                           | `oracles-review`          |
+| Evaluate review findings before acting                          | `oracles-evaluate-review` |
+
+Read the selected skill in full from `node_modules/@tanstack/oracles/skills/` and follow its required references. Repository pointers expose the same installed version to agents. The pnpm lockfile is the authority for these package-distributed skills; do not fetch independent copies from main. Restore missing dependencies with `pnpm install --frozen-lockfile`. Upgrade tools and skills together in a reviewed change.
 
 <a id="語意路由"></a>
 
@@ -145,15 +157,15 @@ flowchart TD
 
 Use the requested scope. If no area is named, start with public behaviors relevant to the task. Expand to the whole repository only for a repository-wide request or when impact cannot be bounded. Rank candidates by user impact, input complexity, coverage gaps and cost. Distinguish inspected behavior from verified behavior.
 
-Use the [upstream exploration guide](https://raw.githubusercontent.com/TanStack/oracles/main/packages/oracles/skills/oracles-explore/SKILL.md) for reference. Follow the [skill lockfile and recovery rules](#外部文件技能與來源封裝) to load `$oracles-explore` and restore it from the lockfile if missing. Before probing, apply [product alignment](../foundations/product-alignment.md) and [foundational models](../foundations/foundational-models.md) to relevant collaboration behavior. Derive candidate invariants from authoritative contracts and existing tests. Distinguish semantic drift or unnecessary adaptation from a demonstrated contract violation; reference behavior alone does not authorize a new law or policy. Retain reproducible inputs.
+Before probing, apply [product alignment](../foundations/product-alignment.md) and [foundational models](../foundations/foundational-models.md) to relevant collaboration behavior. Derive candidate invariants from authoritative contracts and existing tests. Existing implementation is evidence, not authority; reference behavior alone does not authorize a new law or policy. Retain reproducible inputs.
 
 <a id="隔離與驗證"></a>
 
 #### Isolation and verification
 
-Manage tools separately from exploration data. The project pins `@tanstack/oracles`, `fast-check`, and `vitest` in `devDependencies` and the pnpm lockfile. Restore them with `pnpm install --frozen-lockfile` without creating a separate Box tooling project. The skill lockfile pins guidance only. Knip tracks the maintained Oracle tests and dedicated Vitest config as entries. See the [IAM invitation commands](pnpm.md#behavioral-oracles) for isolated verification and derived documentation. During exploration, check the matching skill in the installed package first. Use an isolated exploration directory and preserve the relative paths of the pure modules under test. Independent packages use their own node_modules and can share the pnpm store. Avoid linking the entire node_modules directory to the main worktree because pnpm could rewrite its installation metadata.
+Manage tools separately from exploration data. The project pins `@tanstack/oracles`, `fast-check`, and `vitest` in `devDependencies` and the pnpm lockfile. Restore them with `pnpm install --frozen-lockfile` without creating a separate Box tooling project. The package lockfile also pins the official Oracle guidance. Knip tracks the maintained Oracle tests and dedicated Vitest config as entries. See the [IAM invitation commands](pnpm.md#behavioral-oracles) for isolated verification and derived documentation. During exploration, check the matching skill in the installed package first. Use an isolated exploration directory and preserve the relative paths of the pure modules under test. Independent packages use their own node_modules and can share the pnpm store. Avoid linking the entire node_modules directory to the main worktree because pnpm could rewrite its installation metadata.
 
-Run exploration files, synthetic data, and mutation checks only in an isolated directory. Derive independent expectations from source contracts and confirm that deliberately incorrect observations are detected. Limit exploratory probes to one boundary. Maintained suites use native discovery in a separate scratch package. Verify the baseline first, then check for surviving mutations with `pnpm exec oracle-gaps --package . --source <source> --seed 42 --contexts 1`. Record the source commit, tool versions, seed, minimal counterexample, and uncovered scope. If using Vitest, restrict it to named oracle cases and avoid rerunning tests already covered by Node or Playwright.
+Run exploration files, synthetic data, and mutation checks only in an isolated directory. Derive independent expectations from source contracts and confirm that deliberately incorrect observations are detected. Limit exploratory probes to one boundary. Maintained suites use native discovery in a separate scratch package. Verify the baseline first, then check for surviving mutations with `pnpm exec oracle-gaps --package . --source <source> --seed 42 --contexts 1`. Record the source commit, tool versions, seed, minimal counterexample, and uncovered scope. Run maintained oracles through the gap check, not Vitest alone. Run the official Oracle lint through `pnpm lint:oracles` after editing oracle or owned production files. Avoid rerunning tests already covered by Node or Playwright.
 
 For exploration only, report any counterexample with its contract and reproduction steps. If none appears, state the tested scope and remaining gaps. When the task includes a fix, add the smallest confirmed contract violation to the existing tests, reproduce it before fixing it, then rerun the established verification entry points. Clean up temporary directories after exploration.
 
