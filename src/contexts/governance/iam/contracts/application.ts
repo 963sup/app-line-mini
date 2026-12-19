@@ -17,6 +17,7 @@ export {
   exchangeLineCredential,
   exchangeLineLogin,
 } from '../application/commands/identity/exchange-line-credential.ts'
+export { sessionIdentity } from '../application/services/identity/session-identity.ts'
 export { registeredLineIdentity } from '../application/services/identity/registered-line-identity.ts'
 
 export {
@@ -26,7 +27,4 @@ export {
 export { listDirectoryPage } from '../application/queries/directory/list-directory-page.ts'
 export type { ResourcePageInput } from './index.ts'
 
-export {
-  registerVerifiedLineIdentity,
-  updateLinePreference,
-} from '../application/commands/identity/register-line.ts'
+export { registerVerifiedLineIdentity } from '../application/commands/identity/register-line.ts'

@@ -1,10 +1,8 @@
+import { updatePrivateDelivery } from '../../../contexts/communication/notification/contracts/application.ts'
 import type { RegistrationReply } from '../../../adapters/in/line/registration.server.ts'
 import { configuredChatLink } from '../account/chat-link.server.ts'
 import { randomUUID } from 'node:crypto'
-import {
-  registerLineChat,
-  updateLinePreference,
-} from '../../../contexts/governance/iam/contracts/application.ts'
+import { registerLineChat } from '../../../contexts/governance/iam/contracts/application.ts'
 import { firestoreUnitOfWork } from '../../../infrastructure/integrations/firebase-admin/firestore/unit-of-work.server.ts'
 import { ensureFirebaseUser } from '../../../infrastructure/integrations/firebase-admin/auth/identity.server.ts'
 import { principalForLineAccount } from '../account/principal.server.ts'
@@ -22,8 +20,8 @@ import type { WebhookBatch } from '../../../adapters/in/line/payload.ts'
 
 export { lineAccountRegistration } from '../../../adapters/in/line/registration.server.ts'
 
-export function setLineNotification(input: Parameters<typeof updateLinePreference>[0]) {
-  return updateLinePreference(input, {
+export function setLineNotification(input: Parameters<typeof updatePrivateDelivery>[0]) {
+  return updatePrivateDelivery(input, {
     principal: principalForLineAccount,
     work: firestoreUnitOfWork,
     record: recordPrivateLinePreference,

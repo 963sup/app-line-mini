@@ -1,5 +1,8 @@
 {
   "facts": [
+    ["private-consent", "notification/subscription", "個人私訊意願、觀測時間及選用的連結世代", "lineIdentities", "src/infrastructure/persistence/iam/firestore/line-identity.server.ts#privateBinding"],
+    ["username", "organization/username", "帳戶現行名稱與歷史指向", "accountUsernames", "src/infrastructure/persistence/organization/firestore/username.server.ts#firestoreUsernames"],
+    ["address", "organization/username", "擁有者範圍內的資源網址與世代", "accountSlugs", "src/infrastructure/persistence/organization/firestore/slug.server.ts#firestoreSlugs"],
     ["principal", "iam/identity", "已識別的執行主體"],
     ["locale", "preference/localization", "本人選擇的介面語言", "users", "src/infrastructure/persistence/iam/firestore/profile.server.ts#writeFirestoreInterfaceLocale"],
     ["endpoint", "channel/endpoint", "綁定與最近觀測時刻", "accountChatLinks", "src/infrastructure/persistence/channel/firestore/chat-link.server.ts#chatLinks"],
@@ -37,6 +40,12 @@
     ["schedule", "workforce/scheduling", "班段、工作日性質與調移約定"]
   ],
   "decisions": [
+    ["resolve-visible-name", "當前讀者能否解析該帳戶名稱？", "read", ["principal", "username", "membership"], ["username.address-access"], ["account/resolve-username", "account/list-addresses", "account/slugs/resolve"]],
+    ["resolve-team-address", "本次獲准使用哪個帳戶的團隊世代？", "policy", ["principal", "membership", "owner", "structure", "address"], ["username.address-access"], ["account/list-addresses", "account/slugs/resolve", "account/slugs/read", "account/slugs/change"]],
+    ["disclose-roster", "讀者當前可見哪些名冊成員及角色？", "read", ["principal", "membership", "structure", "owner"], ["membership.disclosure"], ["iam/read-members"]],
+    ["publish-membership", "是否可變更本人公開性，或在移除時收回？", "change", ["principal", "membership"], ["membership.disclosure"], ["iam/membership/change-owner-eligibility/membership-visibility", "iam/membership/change-owner-eligibility/remove-member"]],
+    ["record-consent", "此觀測是否可更新、重送或撤銷既有私訊選擇？", "change", ["principal", "private-consent", "endpoint"], ["subscription.private-delivery"]],
+    ["deliver-privately", "此刻是否有受同意及有效綁定支持的目的地？", "policy", ["principal", "private-consent", "endpoint"], ["subscription.private-delivery"]],
     ["choose-locale", "能否為此主體設定介面語言？", "change", ["principal", "locale"], ["preference.subject-locale"]],
     ["observe-endpoint", "端點觀測是否仍有效？", "policy", ["endpoint"], ["endpoint.fresh-observation"]],
     ["activate-group", "綁定是否適用且應否重開生效窗口？", "change", ["group"], ["binding.current-window"]],
@@ -50,7 +59,7 @@
     ["preview-link", "預覽可否揭露目標與期限？", "read", ["principal", "invitation"], ["invitation.preview-read-only"]],
     ["respond-redemption", "交易回覆能否完整轉為預覽或兌換結果？", "protocol", ["invitation"], ["invitation.response-totality"]],
     ["expire-invitation", "邀請是否應當到期？", "policy", ["invitation"], ["invitation.validity-window"]],
-    ["trust-issuer", "來源是否仍屬發行時的有效世代？", "policy", ["invitation", "repository"], ["invitation.live-source"]],
+    ["trust-issuer", "來源是否仍屬發行時的有效世代？", "policy", ["invitation", "repository", "owner", "membership"], ["invitation.live-source"]],
     ["issue-invitation", "發行時必須保存哪些事實？", "change", ["invitation", "principal"], ["invitation.issuance-facts"]],
     ["confirm-registration", "當次草稿能否提交占名及建帳？", "commit", ["enrollment", "principal"], ["registration.primary-evidence"]],
     ["resolve-teams", "哪些團隊世代可貢獻資格？", "read", ["structure", "membership"], ["team.current-incarnation"]],

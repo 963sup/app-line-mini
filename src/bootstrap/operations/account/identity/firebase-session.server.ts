@@ -3,8 +3,10 @@ import {
   manageFirebaseSession as manage,
   firebaseSessionPrincipal as principal,
 } from '../../../../infrastructure/integrations/firebase-admin/auth/session-http.server.ts'
+import { sessionIdentity } from '../../../../contexts/governance/iam/contracts/application.ts'
 import { readIdentityProfile } from '../../../../infrastructure/persistence/iam/firestore/line-identity.server.ts'
 
-export const firebaseSessionPrincipal = (request: Request) =>
-  principal(request, readIdentityProfile)
-export const manageFirebaseSession = (request: Request) => manage(request, readIdentityProfile)
+const identity = sessionIdentity(readIdentityProfile)
+
+export const firebaseSessionPrincipal = (request: Request) => principal(request, identity)
+export const manageFirebaseSession = (request: Request) => manage(request, identity)

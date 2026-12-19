@@ -1,4 +1,3 @@
-import type { PrivateDestination } from '../../../domain/identity/line-binding.ts'
 import type { UnitOfWork } from '../../../../../../core/transaction/unit-of-work.ts'
 import type { TransactionScope } from '../../../../../../core/transaction/scope.ts'
 import type { RegistrationStore } from '../../ports/out/identity/register-line.ts'
@@ -32,17 +31,4 @@ export async function registerVerifiedLineIdentity(
   })
   await ports.ensureUser(uid)
   return uid
-}
-
-export async function updateLinePreference(
-  input: PrivateDestination,
-  ports: {
-    principal: (to: string) => Promise<{ subject: string } | undefined>
-    work: () => UnitOfWork
-    record: (scope: TransactionScope, id: string, input: PrivateDestination) => Promise<boolean>
-  },
-) {
-  const actor = await ports.principal(input.to)
-  if (!actor) return false
-  return ports.work().run((scope) => ports.record(scope, actor.subject, input))
 }

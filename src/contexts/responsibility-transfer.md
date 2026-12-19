@@ -10,6 +10,10 @@
 2. **切換**　凍結或隔離舊寫入，核對版本及水位，驗證允許、拒絕、重送與跨域失敗。共同交易不得部分成立。
 3. **驗收或復原**　以新舊身分重讀，核對權限、完整性和無重複效果。失敗時停止新寫入，對帳並重放差額後再恢復單一來源。保留稽核證據。
 
+## GOV-06-8 決策與資料保管
+
+見 [ADR-0010](../../docs/architecture/adr/0010-governance-authority.md)。工作階段資格從 Firebase HTTP 介面收回 IAM，成員公開性和網址資格由 Organization 共用模型判定。私訊同意及目的地由 Notification 判定，綁定文件仍由 IAM 保管。內部庫公開摘要的登錄決策權回到 Repository。保留原始鍵、交易及 Law 識別，許可與拒絕須在相同輸入重驗。
+
 ## IAM-04-6 帳戶治理與群組綁定
 
 [Account](governance/organization/domain/account/README.md) 收納 User、Organization、Enterprise、Team 與治理初始化。Team 的異動使用所屬帳戶版本。組織歸附仍驗證兩個治理根。[Relationship](governance/iam/domain/authorization/README.md) 判定指派、邀請與有效資格，邀請核銷與來源授權在同一次交易提交。撤銷邀請不能代替撤回既有授權。
@@ -22,7 +26,7 @@
 
 ## IAM-04-4 目錄與公開識別
 
-IAM 決定[本人讀取與名冊資格](governance/iam/ports.md#目錄讀取與資格判定)、組織別名的成員資格及追蹤者的公開讀取資格。回呼只能限縮。Bootstrap 接入資料來源，Repository 與 Project 各自篩選搜尋結果。快照與寫入交易邊界不變。
+Organization 決定[本人讀取與名冊資格](governance/organization/ports.md)、組織別名的成員資格及追蹤者的公開讀取資格。回呼只能限縮。Bootstrap 接入資料來源，Repository 與 Project 各自篩選搜尋結果。快照與寫入交易邊界不變。
 
 ## IAM-04-3 邀請、來源授權與歸附
 

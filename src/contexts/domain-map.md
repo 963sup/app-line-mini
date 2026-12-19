@@ -8,7 +8,7 @@
 
 | 業務問題                     | 決策來源                                          | 下游能採用的事實                     | 不隨事實移轉的權力           |
 | ---------------------------- | ------------------------------------------------- | ------------------------------------ | ---------------------------- |
-| 誰以何種資格參與？           | [IAM](governance/iam/CONTEXT.md)                  | 身分、關係、有效資格                 | 來源作業的最終裁決           |
+| 誰以何種資格參與？           | [IAM](governance/iam/CONTEXT.md)                  | 身分、邀請、有效資格                 | 來源作業的最終裁決           |
 | 工作如何納入計畫？           | [Project](collaboration/project/CONTEXT.md)       | 收錄、欄位、計畫狀態                 | 修改或關閉來源工作           |
 | 何項作業已成立？             | [Repository](collaboration/repository/CONTEXT.md) | 工作狀態、協作及公告版本             | 核定營運投入                 |
 | 哪些投入可承諾、使用或引用？ | [Resource](operations/resource/CONTEXT.md)        | 參與、額度、物品、固定版次、群聊證據 | 自動建立來源作業或取得查閱權 |
@@ -58,7 +58,7 @@
 | 業務資源管理       | Core       | Repository                                                       | 提供來源資源、穩定識別、歸屬及協作邊界                    |
 | 工作規劃與協作     | Core       | Project；Repository 提供來源工作                                 | 跨資源組織工作並保留來源所有權                            |
 | 帳戶與組織治理     | Supporting | Organization                                                     | 供應帳戶、組織及所有者結構                                |
-| 存取與權限治理     | Supporting | IAM                                                              | 維護本產品的資源存取與成員、角色規則；屬安全關鍵能力      |
+| 存取與權限治理     | Supporting | IAM                                                              | 維護身分、邀請與有效角色規則；屬安全關鍵能力      |
 | 業務交互治理       | Supporting | Channel                                                          | 維護外部介面綁定與能力窗口                                |
 | 對話理解與證據把關 | Core       | Channel.Conversation                                             | 讓非結構化聯繫能轉化為可核對、可撤回的業務意圖            |
 | 業務流程自動化     | Supporting | Repository 庫內 Actions                                          | 具名跨資源重複作業需要可約束的委派與結果                  |
@@ -89,7 +89,7 @@ Generic 指通用問題，不指 SDK 本身是子域。Firestore、TanStack、Op
 | Recognition  | 成就判定與首次授予                                                                                                                         | 來源領域的其他操作權                                                         | [章程](engagement/recognition/CONTEXT.md)                                                  |
 | Channel      | 端點、配對、綁定、會話與證據                                                                                                               | 來源領域的其他操作權                                                         | [章程](communication/channel/CONTEXT.md)                                                   |
 | Preference | 私人介面語言 | 公開狀態、業務時區及訂閱 | [章程](platform/preference/CONTEXT.md) |
-| Notification | 訂閱、提醒、摘要、收件匣與已讀                                                                                                             | 來源領域的其他操作權                                                         | [章程](communication/notification/CONTEXT.md)                                              |
+| Notification | 私訊同意、訂閱、提醒、摘要、收件匣與已讀                                                                                                             | 來源領域的其他操作權                                                         | [章程](communication/notification/CONTEXT.md)                                              |
 | Resource     | Financial、Human、Information、Intangible、Physical 的容量與使用證據                                                                       | 出勤核定、薪資、會話及訂閱                                                   | [章程](operations/resource/CONTEXT.md)                                                     |
 
 Payroll 與 Sponsorship 僅保留目標。採用[移交矩陣](responsibility-transfer.md#phase-5-12--5-14)解讀切換前的歷史案例。
@@ -183,7 +183,7 @@ Tasks 直接選取獲授權 Project 並操作其 Item、Draft Issue 及 Field Va
 | Lifecycle、Revision、Generation | Lifecycle 描述合法狀態與轉移；Revision 描述同一事實的競爭版本；Generation 區隔不同歸屬或身分世代。三者依來源規則獨立判定。                                            |
 | Reference、Intent               | Reference 以來源認可的穩定身分定位資源或固定版次；Intent 表示具名業務決定及其重送身分，不等同傳輸請求或技術執行嘗試。                                                 |
 
-實作使用 [IAM 名稱空間政策](governance/organization/domain/ownership/access-owner.ts) 及[有效角色](governance/iam/domain/authorization/permission.ts)與 [Repository 來源操作](collaboration/repository/domain/repository/access.ts)。Bootstrap 注入名冊和資源查詢。來源用例在同一次交易嘗試內重驗資格，持久化端依來源決定執行條件寫入。Project 草稿轉正同時要求 Project 管理與 Repository 建立 Issue，來源與 Item 在同一交易成立。[Project 章程](collaboration/project/CONTEXT.md)
+實作使用 [Organization 名稱空間政策](governance/organization/domain/ownership/access-owner.ts) 及[有效角色](governance/iam/domain/authorization/permission.ts)與 [Repository 來源操作](collaboration/repository/domain/repository/access.ts)。Bootstrap 注入名冊和資源查詢。來源用例在同一次交易嘗試內重驗資格，持久化端依來源決定執行條件寫入。Project 草稿轉正同時要求 Project 管理與 Repository 建立 Issue，來源與 Item 在同一交易成立。[Project 章程](collaboration/project/CONTEXT.md)
 
 ### Resource Scope 與 Business Capability
 

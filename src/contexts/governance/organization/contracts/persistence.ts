@@ -2,7 +2,7 @@ export { affiliationChange } from '../domain/structure/affiliation.ts'
 export { nextLinkVersions } from '../domain/structure/repository-links.ts'
 export { mayManageOwners } from '../domain/ownership/ownership.ts'
 
-/** Pure IAM policies used by source adapters with the current authorization facts. */
+/** Pure Organization policies used by source adapters with the current authorization facts. */
 export { repositoryTeamIncarnations } from '../domain/structure/team-eligibility.ts'
 export { evaluateResourceOwnerAccess } from '../domain/ownership/access-owner.ts'
 export {
@@ -11,6 +11,7 @@ export {
   isAccountMember,
 } from '../domain/membership/membership.ts'
 export type { AccountAccess } from '../application/ports/out/directory/read-account.ts'
+export { retainedPublicMembers } from '../domain/membership/disclosure.ts'
 export { compatibleTeams, disclosedTeams } from '../domain/account/team.ts'
 export type { Team } from '../domain/account/team.ts'
 export type { OwnershipFacts } from '../domain/ownership/ownership.ts'

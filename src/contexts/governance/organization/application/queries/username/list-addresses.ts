@@ -4,9 +4,10 @@ import { resourceRefKey } from '../../../../../../core/resource/ref.ts'
 import type { AccountOwnershipFacts } from '../../../contracts/index.ts'
 import { usernameTarget } from '../../../domain/username/username.ts'
 import { isOrganizationId } from '../../../domain/account/governed-account.ts'
-import { canEnterTeam } from '../../../domain/membership/access-directory.ts'
-import { canReadPublicProfile } from '../../../domain/account/access-account.ts'
-import { isAccountMember } from '../../../domain/membership/membership.ts'
+import {
+  canResolveUsername,
+  teamAddressGeneration,
+} from '../../../domain/username/address-access.ts'
 import { addressBatchLimit, slugTarget } from '../../../domain/username/address.ts'
 import type { AddressTarget, ChildScope, PublicAddress } from '../../../domain/username/address.ts'
 import type { UsernameTarget } from '../../../domain/username/username.ts'
@@ -59,10 +60,7 @@ export async function listAddresses(
     const visible = owners.map((o) => {
       if (!o) return
       const account = names.get(resourceRefKey(o))
-      if (
-        account &&
-        (o.kind === 'User' ? canReadPublicProfile(subject) : isAccountMember(subject, account))
-      )
+      if (account && canResolveUsername(subject, o, account))
         return { owner: o, username: account.name }
     })
     const ids = new Set<string>(),
@@ -76,15 +74,6 @@ export async function listAddresses(
       readableMany([...ids], subject),
       readAccounts([...orgs]),
     ])
-    const teams = new Map<string, string>()
-    for (const [ownerId, facts] of accounts)
-      for (const team of facts.teams ?? []) {
-        if (
-          team.ownerAccountId === ownerId &&
-          canEnterTeam(subject, facts.members, facts.members, team.members)
-        )
-          teams.set(team.id, team.incarnation ?? team.id)
-      }
     const children = input.targets.map((t, i): Child | undefined => {
       const owner = visible[i]?.owner
       if (!owner) return
@@ -99,7 +88,13 @@ export async function listAddresses(
           }
       }
       if (t.kind === 'Team' && owner.kind === 'Organization') {
-        const generation = teams.get(owner.id + '/' + id)
+        const generation = teamAddressGeneration(
+          subject,
+          owner.id,
+          id,
+          accounts.get(owner.id),
+          'resolve',
+        )
         if (generation)
           return {
             scope: { owner: { kind: 'Organization', id: owner.id }, collection: 'Team' },

@@ -1,6 +1,6 @@
 import { repositoryTeamIncarnations } from '../structure/team-eligibility.ts'
 import { mayManageOwners } from '../ownership/ownership.ts'
-import { effectiveMembership } from '../membership/membership.ts'
+import { effectiveMaintainers, effectiveMembership } from '../membership/membership.ts'
 import { canEstablishEnterprise } from './organization.ts'
 import type { Team } from './team.ts'
 import { governedAccountKind } from './governance-namespace.ts'
@@ -101,9 +101,7 @@ export function retainedTeams(current: GovernedAccount, members: ReadonlyArray<s
   return current.teams?.map((team) => ({
     ...team,
     ...(team.maintainers && {
-      maintainers: team.maintainers.filter(
-        (uid) => team.members.includes(uid) && members.includes(uid),
-      ),
+      maintainers: effectiveMaintainers(team, members),
     }),
     members: team.members.filter((subject) => members.includes(subject)),
   }))

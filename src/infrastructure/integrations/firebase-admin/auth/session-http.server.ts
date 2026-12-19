@@ -6,9 +6,15 @@ import {
   verifyFirebaseSessionCookie,
 } from './identity.server.ts'
 
-type ReadProfile = (
-  uid: string,
-) => Promise<{ exists: boolean; displayName?: string; interfaceLocale?: string }>
+// The provider adapter requires only these decisions, supplied at composition.
+type Verified = { uid: string }
+type SessionIdentity = {
+  principal: (actor: Verified | undefined) => Promise<string | undefined>
+  projection: (
+    actor: Verified | undefined,
+  ) => Promise<{ uid: string; displayName: string; interfaceLocale?: string } | undefined>
+  mayRevokeAll: (session: Verified, token: Verified) => Promise<boolean>
+}
 
 const cookieName = 'firebase_session'
 const lifetime = 5 * 24 * 60 * 60 * 1000
@@ -36,15 +42,13 @@ function accountHeaders(profile: { displayName: string; interfaceLocale?: string
   }
 }
 
-export async function firebaseSessionPrincipal(request: Request, readProfile: ReadProfile) {
+export async function firebaseSessionPrincipal(request: Request, identity: SessionIdentity) {
   const value = sessionValue(request)
   if (!value) return undefined
-  const decoded = await verifyFirebaseSessionCookie(value)
-  if (!decoded) return undefined
-  return (await readProfile(decoded.uid)).exists ? decoded.uid : undefined
+  return identity.principal(await verifyFirebaseSessionCookie(value))
 }
 
-export async function manageFirebaseSession(request: Request, readProfile: ReadProfile) {
+export async function manageFirebaseSession(request: Request, identity: SessionIdentity) {
   const headers = { 'cache-control': 'private, no-store' }
   if (request.headers.get('origin') !== new URL(request.url).origin)
     return new Response(null, { status: 403, headers })
@@ -60,7 +64,7 @@ export async function manageFirebaseSession(request: Request, readProfile: ReadP
         verifyFirebaseSessionCookie(cookie),
         verifyFirebaseIdToken(authorization.slice(7)),
       ])
-      if (!actor || !token || actor.uid !== token.uid || !(await readProfile(actor.uid)).exists)
+      if (!actor || !token || !(await identity.mayRevokeAll(actor, token)))
         return new Response(null, { status: 401, headers })
       const started = performance.now()
       await revokeFirebaseSessions(actor.uid, Math.max(actor.auth_time, token.auth_time))
@@ -94,33 +98,23 @@ export async function manageFirebaseSession(request: Request, readProfile: ReadP
       return new Response(null, { status: 400, headers })
     const value = sessionValue(request)
     const actor = value ? await verifyFirebaseSessionCookie(value) : undefined
-    const profile = actor ? await readProfile(actor.uid) : undefined
+    const profile = await identity.projection(actor)
     return new Response(null, {
       status: 204,
       headers: {
         ...headers,
         'server-timing': 'session_resume;dur=' + (performance.now() - started).toFixed(1),
         ...(value ? { 'x-session-present': '1' } : {}),
-        ...(actor && profile?.exists && typeof profile.displayName === 'string'
-          ? {
-              'x-session-uid': encodeURIComponent(actor.uid),
-              ...accountHeaders({
-                displayName: profile.displayName,
-                interfaceLocale: profile.interfaceLocale,
-              }),
-            }
+        ...(profile
+          ? { 'x-session-uid': encodeURIComponent(profile.uid), ...accountHeaders(profile) }
           : {}),
       },
     })
   }
   if (typeof body?.idToken !== 'string' || body.idToken.length > 8192 || !body.idToken)
     return new Response(null, { status: 400, headers })
-  const decoded = await verifyFirebaseIdToken(body.idToken)
-  if (!decoded) return new Response(null, { status: 401, headers })
-  const profile = await readProfile(decoded.uid)
-  const name = profile.displayName
-  if (!profile.exists || typeof name !== 'string')
-    return new Response(null, { status: 401, headers })
+  const profile = await identity.projection(await verifyFirebaseIdToken(body.idToken))
+  if (!profile) return new Response(null, { status: 401, headers })
   const session = await createFirebaseSessionCookie(body.idToken, lifetime)
   if (!session) return new Response(null, { status: 401, headers })
   return new Response(null, {
@@ -129,7 +123,7 @@ export async function manageFirebaseSession(request: Request, readProfile: ReadP
       ...headers,
       'set-cookie': cookieHeader(request, session, lifetime / 1000),
       'server-timing': 'session_issue;dur=' + (performance.now() - started).toFixed(1),
-      ...accountHeaders({ displayName: name, interfaceLocale: profile.interfaceLocale }),
+      ...accountHeaders(profile),
     },
   })
 }

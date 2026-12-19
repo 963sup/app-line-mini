@@ -1,9 +1,9 @@
-import { governedAccountKind, mayManageOwners } from '../../../../organization/contracts/index.ts'
+import { governedAccountKind } from '../../../../organization/contracts/index.ts'
 import { hasInvitationAuthority, invitationState } from '../../../domain/invitation/invitation.ts'
 import type { AccessInvitation } from '../../../domain/invitation/invitation.ts'
 import type { InvitationQuery } from '../../ports/in/grant/invitations.ts'
 import type { InvitationDirectory } from '../../ports/out/grant/invitation-transaction.ts'
-import { invitationAuthority } from '../../services/grant/invitation-authority.ts'
+import { invitationAuthority, invitationRoster } from '../../services/grant/invitation-authority.ts'
 
 /** Project the inbox or governance view from current facts. Never grant access from a listed row. */
 export async function readInvitations(
@@ -12,6 +12,18 @@ export async function readInvitations(
   sources: InvitationDirectory,
   now: number,
 ) {
+  // The read snapshot is shared by viewer, issuers and collaborator projection.
+  // Never cache permissions or carry facts into a later query or grant attempt.
+  const accounts = new Map<string, ReturnType<InvitationDirectory['ownership']>>()
+  const snapshot = {
+    userExists: sources.userExists,
+    inspect: sources.inspect,
+    ownership(id: string) {
+      const facts = accounts.get(id) ?? sources.ownership(id)
+      accounts.set(id, facts)
+      return facts
+    },
+  }
   const rows: Array<{
     id: string
     invitation: AccessInvitation
@@ -29,7 +41,7 @@ export async function readInvitations(
       const state = invitationState(invitation, now)
       const currentAuthority =
         state === 'pending' && !invitation.viaLink && invitation.uid
-          ? await invitationAuthority(sources, invitation.inviter, invitation)
+          ? await invitationAuthority(snapshot, invitation.inviter, invitation)
           : undefined
       const canAccept =
         hasInvitationAuthority(invitation, currentAuthority) &&
@@ -45,8 +57,8 @@ export async function readInvitations(
   if (inputQuery.view === 'inbox') await collect('uid', subject)
   else {
     const { target } = inputQuery
-    if (!(await invitationAuthority(sources, subject, target)))
-      return { status: 'forbidden' } as const
+    const viewer = await invitationAuthority(snapshot, subject, target)
+    if (!viewer) return { status: 'forbidden' } as const
     const ids = [target.ownerId]
     if (!target.repositoryId && governedAccountKind(target.ownerId) === 'Enterprise')
       ids.push(
@@ -57,10 +69,12 @@ export async function readInvitations(
     for (const ownerId of ids) {
       await collect('ownerId', ownerId, target.repositoryId)
       if (target.repositoryId || governedAccountKind(ownerId) !== 'Organization') continue
-      const org = await sources.ownership(ownerId)
-      if (org?.id !== ownerId) continue
+      const org =
+        ownerId === target.ownerId
+          ? viewer.roster
+          : await invitationRoster(snapshot, subject, ownerId)
+      if (!org) continue
       const members = new Set(org.members)
-      const canManage = mayManageOwners(subject, org)
       for (const repo of await sources.collaborators(ownerId)) {
         for (const uid of repo.collaborators) {
           if (members.has(uid)) continue
@@ -68,7 +82,7 @@ export async function readInvitations(
           currentSources.push({
             ownerId,
             repositoryId: repo.repositoryId,
-            canManage,
+            canManage: org.canManage,
           })
           outsiders.set(uid, currentSources)
         }

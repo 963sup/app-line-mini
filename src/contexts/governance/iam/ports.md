@@ -35,7 +35,7 @@
 
 [模型與一致性邊界](model.md) · [對外操作清冊](../../../../docs/development/operations.md)
 
-**跨模組並行驗收。** Account 移轉 Owner 與 IAM 移除成員若使用同一舊版本，兩者須經同一名冊條件寫入。另一條用例驗證兩名登入者同時核銷單次分享連結時，成功方的來源資格與 accepted 紀錄一致。
+**跨模組並行驗收。** Organization 移轉 Owner 與移除成員若使用同一舊版本，兩者須經同一名冊條件寫入。另一條用例驗證兩名登入者同時核銷單次分享連結時，成功方的來源資格與 accepted 紀錄一致。
 
 **模組接線。** [團隊治理](../organization/application/commands/team/manage-teams.ts)在委派結構轉移前先核對目標帳戶身分、權限與版次，涉及歸附時另核對指定企業。治理清單和團隊名稱均不得由同版本的錯置快照提供。[驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/iam/tests/application/team/manage-teams.test.ts)
 
@@ -44,6 +44,8 @@
 團隊成員命令向 `TeamMembershipStore` 讀取同版名冊與團隊後呼叫[純資格轉移](../organization/domain/membership/membership.ts)。Port 的版本條件決定是否可提交，授權政策依同一份來源資料判定。
 
 ## Account 操作、契約與驗收
+
+[工作階段](application/services/identity/session-identity.ts)對已由供應端驗證的憑證查核帳戶是否存在。只有簽發及續用投影需要顯示名稱。撤銷全部工作階段必須核對同主體和現存帳戶。
 
 名冊與名稱由 [Organization](../organization/ports.md) 維護，個人發布由 [Gist](../../collaboration/gist/ports.md) 維護。IAM 核對身分及邀請資格。
 
@@ -87,7 +89,7 @@
 
 [contracts/index.ts](contracts/index.ts) 提供純關係型別及具名規則。已登記的外部 Context 透過 IAM 契約消費，不複製實作。
 
-團隊階層由 IAM 判定。Issue 關係異動使用 IAM 的有效資格，由 [Repository 關係圖](../../collaboration/repository/domain/issue-relation-graph/README.md) 判定邊是否合法。純 Relationship 模型不提供 I/O Port、Operation、持久化 Adapter 或通用 Graph 查詢。Account 授權快照以實際來源 ID 綁定目標，版本只在同一來源內比較；不可用呼叫參數補造來源身分。授權、資料披露、版本重驗、事件與提交由各來源用例完成。
+團隊階層由 Organization 判定。Issue 關係異動使用 IAM 的有效資格，由 [Repository 關係圖](../../collaboration/repository/domain/issue-relation-graph/README.md) 判定邊是否合法。純 Relationship 模型不提供 I/O Port、Operation、持久化 Adapter 或通用 Graph 查詢。Account 授權快照以實際來源 ID 綁定目標，版本只在同一來源內比較；不可用呼叫參數補造來源身分。授權、資料披露、版本重驗、事件與提交由各來源用例完成。
 
 [直接跨域登記](../../context-mapping.json) · [模型與驗收](model.md)
 

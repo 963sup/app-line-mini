@@ -66,6 +66,89 @@ import { transferRepositoryOwnership } from '../../../src/contexts/collaboration
 
 const ownerId = 'organization:a'
 const enterpriseId = 'enterprise:e'
+
+// Keep the original 0..63 replay grammar (subject, direct write, detached,
+// foreign owner and stale affiliation). Each law also explores those inputs
+// with a distinct variation. The upper bit identifies a changed business fact.
+const renewed = 64
+const member = 128
+const lostQualification = 256
+const otherEnterprise = 512
+const legacyPublicFlag = 1024
+
+function histories(axis: number, name: string, sample = axis) {
+  return {
+    arbitrary: fc.oneof(fc.integer({ min: 0, max: 63 }), fc.integer({ min: axis, max: axis + 63 })),
+    fixedSeeds: [42],
+    runs: 100,
+    fixed: [
+      { name: 'qualified', history: 0 },
+      { name: 'revoked', history: 3 },
+      { name, history: sample },
+      ...(axis === lostQualification
+        ? [{ name: 'same subject lost enterprise without a grant', history: axis }]
+        : []),
+    ],
+  }
+}
+
+// The enterprise contribution is read-only, independent of the base grant.
+// A direct write survives loss of qualification. Neither grant publishes a summary.
+function model(mask: number) {
+  const invalid = 1 | 4 | 8 | 16 | lostQualification | otherEnterprise
+  return {
+    role: mask & 2 ? 'write' : mask & invalid ? 'none' : 'read',
+    publicSummary: false,
+    transferred: false,
+  }
+}
+
+function driver(mask: number, observe: (checkpoint: string, value: unknown) => void) {
+  const generation = mask & renewed ? 7 : 0
+  const repository = {
+    ownerId,
+    archived: false,
+    visibility: {
+      visible: Boolean(mask & legacyPublicFlag),
+      version: 1,
+      kind: 'internal' as const,
+      enterpriseId,
+      affiliationVersion: generation,
+    },
+    directRoles: mask & 2 ? [{ uid: 'u', role: 'write' as const }] : [],
+  }
+  const account = {
+    id: mask & 8 ? 'organization:foreign' : ownerId,
+    members: mask & member ? ['u'] : [],
+    directOwners: [],
+    enterpriseId: mask & 4 ? null : mask & otherEnterprise ? 'enterprise:other' : enterpriseId,
+    enterpriseAffiliationVersion: mask & 16 ? generation + 1 : generation,
+    repositoryBasePermission: 'none' as const,
+  }
+  const qualification = {
+    subject: mask & 1 ? 'other' : 'u',
+    enterprises: new Set([mask & lostQualification ? 'enterprise:other' : enterpriseId]),
+  }
+  try {
+    const permission = effectiveRepositoryPermission(repository, 'u', account, qualification)
+    const moved = transferRepositoryOwnership(repository, {
+      sourceOwnerId: ownerId,
+      destinationOwnerId: 'organization:b',
+    })
+    observe('access', {
+      role: permission.role ?? 'none',
+      publicSummary: permission.publicSummary,
+      transferred: moved?.visibility.visible ?? true,
+    })
+  } catch (error) {
+    observe('access', { threw: error instanceof Error ? error.name : 'unknown' })
+  }
+}
+
+function wrong(role: string, publicSummary = false, transferred = false) {
+  return () => [{ checkpoint: 'access', value: { role, publicSummary, transferred } }]
+}
+
 oracleProperty<number, unknown>({
   id: 'REPO-VIS-01',
   law: {
@@ -75,59 +158,9 @@ oracleProperty<number, unknown>({
     limits: 'Domain snapshots',
   },
   owns: ['src/contexts/governance/iam/domain/authorization/permission.ts#resolveRepositoryRole'],
-  histories: {
-    arbitrary: fc.integer({ min: 0, max: 63 }),
-    fixedSeeds: [42],
-    runs: 64,
-    fixed: [
-      { name: 'qualified', history: 0 },
-      { name: 'revoked', history: 3 },
-    ],
-  },
-  model(mask) {
-    const eligible = !(mask & 1) && !(mask & 4) && !(mask & 8) && !(mask & 16)
-    return {
-      role: mask & 2 ? 'write' : eligible ? 'read' : 'none',
-      publicSummary: false,
-      transferred: false,
-    }
-  },
-  driver(mask, observe) {
-    const repository = {
-      ownerId,
-      archived: false,
-      visibility: {
-        visible: false,
-        version: 1,
-        kind: 'internal' as const,
-        enterpriseId,
-        affiliationVersion: 0,
-      },
-      directRoles: mask & 2 ? [{ uid: 'u', role: 'write' as const }] : [],
-    }
-    const account = {
-      id: mask & 8 ? 'organization:foreign' : ownerId,
-      members: [],
-      directOwners: [],
-      enterpriseId: mask & 4 ? null : enterpriseId,
-      enterpriseAffiliationVersion: mask & 16 ? 1 : 0,
-      repositoryBasePermission: 'none' as const,
-    }
-    const qualification = {
-      subject: mask & 1 ? 'other' : 'u',
-      enterprises: new Set([enterpriseId]),
-    }
-    const permission = effectiveRepositoryPermission(repository, 'u', account, qualification)
-    const moved = transferRepositoryOwnership(repository, {
-      sourceOwnerId: ownerId,
-      destinationOwnerId: 'organization:b',
-    })
-    observe('access', {
-      role: permission.role ?? 'none',
-      publicSummary: permission.publicSummary,
-      transferred: moved?.visibility.visible ?? true,
-    })
-  },
+  histories: histories(renewed, 'current nonzero generation'),
+  model,
+  driver,
   check: (_, trace, expected) =>
     differs('access', 'REPO-VIS-01', trace, [{ checkpoint: 'access', value: expected }]) ?? pass,
   calibrations: [
@@ -135,17 +168,17 @@ oracleProperty<number, unknown>({
       name: 'wrong read',
       law: 'REPO-VIS-01',
       history: { fixed: 'qualified' },
-      corrupt() {
-        return [
-          {
-            checkpoint: 'access',
-            value: { role: 'none', publicSummary: false, transferred: false },
-          },
-        ]
-      },
+      corrupt: wrong('none'),
+    },
+    {
+      name: 'enterprise reader granted write',
+      law: 'REPO-VIS-01',
+      history: { fixed: 'current nonzero generation' },
+      corrupt: wrong('write'),
     },
   ],
 })
+
 oracleProperty<number, unknown>({
   id: 'REPO-VIS-02',
   law: {
@@ -155,59 +188,9 @@ oracleProperty<number, unknown>({
     limits: 'Domain snapshots',
   },
   owns: ['src/contexts/governance/iam/domain/authorization/permission.ts#resolveRepositoryRole'],
-  histories: {
-    arbitrary: fc.integer({ min: 0, max: 63 }),
-    fixedSeeds: [42],
-    runs: 64,
-    fixed: [
-      { name: 'qualified', history: 0 },
-      { name: 'revoked', history: 3 },
-    ],
-  },
-  model(mask) {
-    const eligible = !(mask & 1) && !(mask & 4) && !(mask & 8) && !(mask & 16)
-    return {
-      role: mask & 2 ? 'write' : eligible ? 'read' : 'none',
-      publicSummary: false,
-      transferred: false,
-    }
-  },
-  driver(mask, observe) {
-    const repository = {
-      ownerId,
-      archived: false,
-      visibility: {
-        visible: false,
-        version: 1,
-        kind: 'internal' as const,
-        enterpriseId,
-        affiliationVersion: 0,
-      },
-      directRoles: mask & 2 ? [{ uid: 'u', role: 'write' as const }] : [],
-    }
-    const account = {
-      id: mask & 8 ? 'organization:foreign' : ownerId,
-      members: [],
-      directOwners: [],
-      enterpriseId: mask & 4 ? null : enterpriseId,
-      enterpriseAffiliationVersion: mask & 16 ? 1 : 0,
-      repositoryBasePermission: 'none' as const,
-    }
-    const qualification = {
-      subject: mask & 1 ? 'other' : 'u',
-      enterprises: new Set([enterpriseId]),
-    }
-    const permission = effectiveRepositoryPermission(repository, 'u', account, qualification)
-    const moved = transferRepositoryOwnership(repository, {
-      sourceOwnerId: ownerId,
-      destinationOwnerId: 'organization:b',
-    })
-    observe('access', {
-      role: permission.role ?? 'none',
-      publicSummary: permission.publicSummary,
-      transferred: moved?.visibility.visible ?? true,
-    })
-  },
+  histories: histories(member, 'member with no base grant'),
+  model,
+  driver,
   check: (_, trace, expected) =>
     differs('access', 'REPO-VIS-02', trace, [{ checkpoint: 'access', value: expected }]) ?? pass,
   calibrations: [
@@ -215,17 +198,17 @@ oracleProperty<number, unknown>({
       name: 'wrong read',
       law: 'REPO-VIS-02',
       history: { fixed: 'qualified' },
-      corrupt() {
-        return [
-          {
-            checkpoint: 'access',
-            value: { role: 'none', publicSummary: false, transferred: false },
-          },
-        ]
-      },
+      corrupt: wrong('none'),
+    },
+    {
+      name: 'base none suppressed internal read',
+      law: 'REPO-VIS-02',
+      history: { fixed: 'member with no base grant' },
+      corrupt: wrong('none'),
     },
   ],
 })
+
 oracleProperty<number, unknown>({
   id: 'REPO-VIS-03',
   law: {
@@ -235,59 +218,13 @@ oracleProperty<number, unknown>({
     limits: 'Domain snapshots',
   },
   owns: ['src/contexts/governance/iam/domain/authorization/permission.ts#resolveRepositoryRole'],
-  histories: {
-    arbitrary: fc.integer({ min: 0, max: 63 }),
-    fixedSeeds: [42],
-    runs: 64,
-    fixed: [
-      { name: 'qualified', history: 0 },
-      { name: 'revoked', history: 3 },
-    ],
-  },
-  model(mask) {
-    const eligible = !(mask & 1) && !(mask & 4) && !(mask & 8) && !(mask & 16)
-    return {
-      role: mask & 2 ? 'write' : eligible ? 'read' : 'none',
-      publicSummary: false,
-      transferred: false,
-    }
-  },
-  driver(mask, observe) {
-    const repository = {
-      ownerId,
-      archived: false,
-      visibility: {
-        visible: false,
-        version: 1,
-        kind: 'internal' as const,
-        enterpriseId,
-        affiliationVersion: 0,
-      },
-      directRoles: mask & 2 ? [{ uid: 'u', role: 'write' as const }] : [],
-    }
-    const account = {
-      id: mask & 8 ? 'organization:foreign' : ownerId,
-      members: [],
-      directOwners: [],
-      enterpriseId: mask & 4 ? null : enterpriseId,
-      enterpriseAffiliationVersion: mask & 16 ? 1 : 0,
-      repositoryBasePermission: 'none' as const,
-    }
-    const qualification = {
-      subject: mask & 1 ? 'other' : 'u',
-      enterprises: new Set([enterpriseId]),
-    }
-    const permission = effectiveRepositoryPermission(repository, 'u', account, qualification)
-    const moved = transferRepositoryOwnership(repository, {
-      sourceOwnerId: ownerId,
-      destinationOwnerId: 'organization:b',
-    })
-    observe('access', {
-      role: permission.role ?? 'none',
-      publicSummary: permission.publicSummary,
-      transferred: moved?.visibility.visible ?? true,
-    })
-  },
+  histories: histories(
+    lostQualification,
+    'same subject lost enterprise with direct grant',
+    lostQualification | 2,
+  ),
+  model,
+  driver,
   check: (_, trace, expected) =>
     differs('access', 'REPO-VIS-03', trace, [{ checkpoint: 'access', value: expected }]) ?? pass,
   calibrations: [
@@ -295,17 +232,23 @@ oracleProperty<number, unknown>({
       name: 'wrong read',
       law: 'REPO-VIS-03',
       history: { fixed: 'qualified' },
-      corrupt() {
-        return [
-          {
-            checkpoint: 'access',
-            value: { role: 'none', publicSummary: false, transferred: false },
-          },
-        ]
-      },
+      corrupt: wrong('none'),
+    },
+    {
+      name: 'revocation removed direct write',
+      law: 'REPO-VIS-03',
+      history: { fixed: 'same subject lost enterprise with direct grant' },
+      corrupt: wrong('none'),
+    },
+    {
+      name: 'loss of qualification retained read',
+      law: 'REPO-VIS-03',
+      history: { fixed: 'same subject lost enterprise without a grant' },
+      corrupt: wrong('read'),
     },
   ],
 })
+
 oracleProperty<number, unknown>({
   id: 'REPO-VIS-04',
   law: {
@@ -315,59 +258,9 @@ oracleProperty<number, unknown>({
     limits: 'Domain snapshots',
   },
   owns: ['src/contexts/governance/iam/domain/authorization/permission.ts#resolveRepositoryRole'],
-  histories: {
-    arbitrary: fc.integer({ min: 0, max: 63 }),
-    fixedSeeds: [42],
-    runs: 64,
-    fixed: [
-      { name: 'qualified', history: 0 },
-      { name: 'revoked', history: 3 },
-    ],
-  },
-  model(mask) {
-    const eligible = !(mask & 1) && !(mask & 4) && !(mask & 8) && !(mask & 16)
-    return {
-      role: mask & 2 ? 'write' : eligible ? 'read' : 'none',
-      publicSummary: false,
-      transferred: false,
-    }
-  },
-  driver(mask, observe) {
-    const repository = {
-      ownerId,
-      archived: false,
-      visibility: {
-        visible: false,
-        version: 1,
-        kind: 'internal' as const,
-        enterpriseId,
-        affiliationVersion: 0,
-      },
-      directRoles: mask & 2 ? [{ uid: 'u', role: 'write' as const }] : [],
-    }
-    const account = {
-      id: mask & 8 ? 'organization:foreign' : ownerId,
-      members: [],
-      directOwners: [],
-      enterpriseId: mask & 4 ? null : enterpriseId,
-      enterpriseAffiliationVersion: mask & 16 ? 1 : 0,
-      repositoryBasePermission: 'none' as const,
-    }
-    const qualification = {
-      subject: mask & 1 ? 'other' : 'u',
-      enterprises: new Set([enterpriseId]),
-    }
-    const permission = effectiveRepositoryPermission(repository, 'u', account, qualification)
-    const moved = transferRepositoryOwnership(repository, {
-      sourceOwnerId: ownerId,
-      destinationOwnerId: 'organization:b',
-    })
-    observe('access', {
-      role: permission.role ?? 'none',
-      publicSummary: permission.publicSummary,
-      transferred: moved?.visibility.visible ?? true,
-    })
-  },
+  histories: histories(otherEnterprise, 'other owner enterprise'),
+  model,
+  driver,
   check: (_, trace, expected) =>
     differs('access', 'REPO-VIS-04', trace, [{ checkpoint: 'access', value: expected }]) ?? pass,
   calibrations: [
@@ -375,17 +268,17 @@ oracleProperty<number, unknown>({
       name: 'wrong read',
       law: 'REPO-VIS-04',
       history: { fixed: 'qualified' },
-      corrupt() {
-        return [
-          {
-            checkpoint: 'access',
-            value: { role: 'none', publicSummary: false, transferred: false },
-          },
-        ]
-      },
+      corrupt: wrong('none'),
+    },
+    {
+      name: 'foreign enterprise still admitted',
+      law: 'REPO-VIS-04',
+      history: { fixed: 'other owner enterprise' },
+      corrupt: wrong('read'),
     },
   ],
 })
+
 oracleProperty<number, unknown>({
   id: 'REPO-VIS-05',
   law: {
@@ -394,60 +287,13 @@ oracleProperty<number, unknown>({
       'https://docs.github.com/en/enterprise-cloud@latest/repositories/creating-and-managing-repositories/about-repositories',
     limits: 'Domain snapshots',
   },
-  owns: ['src/contexts/governance/iam/domain/authorization/permission.ts#resolveRepositoryRole'],
-  histories: {
-    arbitrary: fc.integer({ min: 0, max: 63 }),
-    fixedSeeds: [42],
-    runs: 64,
-    fixed: [
-      { name: 'qualified', history: 0 },
-      { name: 'revoked', history: 3 },
-    ],
-  },
-  model(mask) {
-    const eligible = !(mask & 1) && !(mask & 4) && !(mask & 8) && !(mask & 16)
-    return {
-      role: mask & 2 ? 'write' : eligible ? 'read' : 'none',
-      publicSummary: false,
-      transferred: false,
-    }
-  },
-  driver(mask, observe) {
-    const repository = {
-      ownerId,
-      archived: false,
-      visibility: {
-        visible: false,
-        version: 1,
-        kind: 'internal' as const,
-        enterpriseId,
-        affiliationVersion: 0,
-      },
-      directRoles: mask & 2 ? [{ uid: 'u', role: 'write' as const }] : [],
-    }
-    const account = {
-      id: mask & 8 ? 'organization:foreign' : ownerId,
-      members: [],
-      directOwners: [],
-      enterpriseId: mask & 4 ? null : enterpriseId,
-      enterpriseAffiliationVersion: mask & 16 ? 1 : 0,
-      repositoryBasePermission: 'none' as const,
-    }
-    const qualification = {
-      subject: mask & 1 ? 'other' : 'u',
-      enterprises: new Set([enterpriseId]),
-    }
-    const permission = effectiveRepositoryPermission(repository, 'u', account, qualification)
-    const moved = transferRepositoryOwnership(repository, {
-      sourceOwnerId: ownerId,
-      destinationOwnerId: 'organization:b',
-    })
-    observe('access', {
-      role: permission.role ?? 'none',
-      publicSummary: permission.publicSummary,
-      transferred: moved?.visibility.visible ?? true,
-    })
-  },
+  owns: [
+    'src/contexts/collaboration/repository/domain/repository/access.ts#canReadPublicRepositorySummary',
+    'src/contexts/governance/iam/domain/authorization/permission.ts#resolveRepositoryRole',
+  ],
+  histories: histories(legacyPublicFlag, 'legacy visible flag'),
+  model,
+  driver,
   check: (_, trace, expected) =>
     differs('access', 'REPO-VIS-05', trace, [{ checkpoint: 'access', value: expected }]) ?? pass,
   calibrations: [
@@ -455,14 +301,19 @@ oracleProperty<number, unknown>({
       name: 'wrong read',
       law: 'REPO-VIS-05',
       history: { fixed: 'qualified' },
-      corrupt() {
-        return [
-          {
-            checkpoint: 'access',
-            value: { role: 'none', publicSummary: false, transferred: false },
-          },
-        ]
-      },
+      corrupt: wrong('none'),
+    },
+    {
+      name: 'internal summary was public',
+      law: 'REPO-VIS-05',
+      history: { fixed: 'legacy visible flag' },
+      corrupt: wrong('read', true),
+    },
+    {
+      name: 'transfer retained public visibility',
+      law: 'REPO-VIS-05',
+      history: { fixed: 'legacy visible flag' },
+      corrupt: wrong('read', false, true),
     },
   ],
 })

@@ -26,3 +26,4 @@ export {
 } from '../application/commands/read-receipt/mark-announcement-read.ts'
 
 export { manageWatch } from '../application/commands/subscription/manage-watch.ts'
+export { updatePrivateDelivery } from '../application/commands/subscription/private-delivery.ts'

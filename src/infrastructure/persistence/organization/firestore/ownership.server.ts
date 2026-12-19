@@ -20,6 +20,7 @@ import {
   membershipDirectory,
   permitsGovernancePatch,
   preservesOwner,
+  retainedPublicMembers,
   retainedTeams,
   teamAccessChanges,
 } from '../../../../contexts/governance/organization/contracts/persistence.ts'
@@ -316,10 +317,7 @@ function ownershipDocuments(db: Firestore) {
         const teams = retainedTeams(current, facts.members)
         if (!(await invalidateTeamAccess(transaction, current, teams))) return false
         transaction.update(accounts.doc(id), {
-          ...(current.kind === 'Organization' &&
-            current.publicMembers && {
-              publicMembers: current.publicMembers.filter((uid) => facts.members.includes(uid)),
-            }),
+          ...retainedPublicMembers(current, facts.members),
           members: facts.members,
           directOwners: facts.directOwners,
           ...(teams && { teams }),

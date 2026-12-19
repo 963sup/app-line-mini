@@ -21,6 +21,14 @@ export type MembershipRoster = OwnershipFacts & {
 
 /** Team assignment requires the target to be in the account roster at the same version. */
 export type TeamMemberRole = 'member' | 'maintainer'
+
+/** Both rosters must still support a maintainer, including during roster replacement. */
+export function effectiveMaintainers(team: TeamMembership, members: ReadonlyArray<string>) {
+  return (
+    team.maintainers?.filter((uid) => team.members.includes(uid) && members.includes(uid)) ?? []
+  )
+}
+
 export function maintainsTeam(
   subject: string,
   state: Pick<MembershipRoster, 'id' | 'members' | 'teams'>,
@@ -28,13 +36,11 @@ export function maintainsTeam(
 ) {
   return (
     governedAccountKind(state.id) === 'Organization' &&
-    state.members.includes(subject) &&
     !!state.teams?.some(
       (t) =>
         t.ownerAccountId === state.id &&
         t.id === teamId &&
-        t.members.includes(subject) &&
-        t.maintainers?.includes(subject),
+        effectiveMaintainers(t, state.members).includes(subject),
     )
   )
 }
@@ -57,9 +63,7 @@ export function updateTeamMembership(
       !['member', 'maintainer'].includes(role))
   )
     return
-  const maintainers = new Set(
-    team.maintainers?.filter((uid) => team.members.includes(uid) && accountMembers.includes(uid)),
-  )
+  const maintainers = new Set(effectiveMaintainers(team, accountMembers))
   if (role === 'maintainer') maintainers.add(userId)
   if (role === 'member' || action === 'revoke') maintainers.delete(userId)
   const members = new Set(team.members)

@@ -1146,6 +1146,113 @@
       "observations": {
         "interaction/groupBinding/compatibility": "舊入口分流"
       }
+    },
+    {
+      "file": "tests/properties/gov-account.test.ts",
+      "title": "historical and canonical names require the same live account in all lookup modes",
+      "digest": "367e38aff65c49cdbb20fadf1ce7b57c61e59165f78e0a2be09989877fa657f2",
+      "observations": {
+        "account/resolve-username": "別名與現行名稱須綁定同一目標",
+        "account/read-username": "管理讀取驗證兩個名稱指向同一帳戶"
+      }
+    },
+    {
+      "file": "tests/properties/gov-account.test.ts",
+      "title": "rename replay reports the prior version without restoring an alias or surviving revocation",
+      "digest": "e6e3875acd67a20d83dae34aa7b407d453d209ab8a0c9b25c6a2e4b946980a0d",
+      "observations": {
+        "account/change-username": "有效同名收據不重寫，失去直屬擁有權後拒絕重播"
+      }
+    },
+    {
+      "file": "tests/properties/gov-account.test.ts",
+      "title": "bulk team lookup cannot borrow another roster even if a malformed row has the requested team id",
+      "digest": "20aa219b9425bc05b4daf82b6811dfdfb619b98f6d391e98811cc31a118c067f",
+      "observations": {
+        "account/list-addresses": "其他帳戶不得代供團隊世代"
+      }
+    },
+    {
+      "file": "tests/properties/gov-account.test.ts",
+      "title": "slug lookup verifies the same account and live team incarnation before reading the canonical slug",
+      "digest": "172bf1bac52397dc76c398e67e14750baf1d46a0fda5751ea74f65b599e27ce1",
+      "observations": {
+        "account/slugs/resolve": "錯置名冊、舊世代、失去團隊資格皆不可反查"
+      }
+    },
+    {
+      "file": "tests/properties/gov-identity.test.ts",
+      "title": "only a live account can issue or resume a projected session",
+      "digest": "d4c955b9735f8810255ae7a85aa37d34264608e7022aa5e57ae4643df421c829",
+      "observations": {
+        "account/session.create": "簽發及續用只投影目前存在的帳戶，缺失時不重發"
+      }
+    },
+    {
+      "file": "tests/properties/gov-identity.test.ts",
+      "title": "a principal needs a live profile while only session projection needs a display name",
+      "digest": "0b9cc609d88f736ed61c347bac5aade059a8c1828d443f7e18d7b3c6310f3ab2",
+      "observations": {
+        "account/session.create": "主體與呈現資料條件分開，名稱缺漏不揭露投影"
+      }
+    },
+    {
+      "file": "tests/properties/gov-identity.test.ts",
+      "title": "revoke all requires matching live identities before applying the latest authentication time",
+      "digest": "b42909737d555a8042556ca4525ce4a57f29f5757ad97ce6d510139946daca70",
+      "observations": {
+        "account/session.end": "全域撤銷要求兩份同主體證明且帳戶仍存在，採較新認證時間"
+      }
+    },
+    {
+      "file": "tests/properties/gov-invitation.test.ts",
+      "title": "invitation governance shares roster facts within one read and discards them on revocation",
+      "digest": "f2bcf0ba939f2c96aa3c6c38af8dfc29fdc31fa1c039d10a74cae306798353a5",
+      "observations": {
+        "iam/invitation/read-invitations/governance": "同次查詢共用組織快照，下次撤權立即拒絕"
+      }
+    },
+    {
+      "file": "tests/properties/gov-invitation.test.ts",
+      "title": "enterprise oversight cannot substitute for an organization owner or a missing child roster",
+      "digest": "c6b29ad527f12784c2b835642a84e564863a1e2a3215d783bfc3b853b62d9685",
+      "observations": {
+        "iam/invitation/read-invitations/governance": "企業可監督但不可代管，錯置子名冊不得供應資格"
+      }
+    },
+    {
+      "file": "tests/properties/gov-invitation.test.ts",
+      "title": "an inbox hint cannot grant after the issuer loses authority at the same numeric version",
+      "digest": "ceebf2b00e369857e357575ba59305ccf6aaa12a77f93cec078d47e42faf8f89",
+      "observations": {
+        "iam/invitation/read-invitations/inbox": "收件提示只代表讀取當下",
+        "iam/invitation/manage-invitation/accept": "不同來源同版本於接受時拒絕，未寫成員"
+      }
+    },
+    {
+      "file": "tests/properties/gov-membership.test.ts",
+      "title": "only a current member can change their own visibility at the observed version",
+      "digest": "fd457f0e6eb6189cd1d8ca61c3e14ffde7d79ba01b60bb0fd97f8af4bb1083d8",
+      "observations": {
+        "iam/membership/change-owner-eligibility/membership-visibility": "僅本人可變更，拒絕過期版本及儲存競爭"
+      }
+    },
+    {
+      "file": "tests/properties/gov-membership.test.ts",
+      "title": "a roster reader cannot recover hidden or expired memberships from disclosure markers",
+      "digest": "206d31519129d335857bf38e5b4c286aba26fa38713ee13954b1ca88e33703d7",
+      "observations": {
+        "iam/read-members": "非管理者不可讀取已隱藏或已失效的成員身分"
+      }
+    },
+    {
+      "file": "tests/properties/gov-membership.test.ts",
+      "title": "maintainers require concurrent account and team membership at read, grant and revoke",
+      "digest": "1899dd72b818f5f638bf9378ddb1ee9194ddb35d6429de1c4859150cf57077a9",
+      "observations": {
+        "iam/read-members": "團隊名冊與維護者受目前帳戶名冊限制",
+        "iam/membership/change-team-membership/grant": "失效資格不可委任，允許管理者加入有效成員"
+      }
     }
   ]
 }

@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { compareTrace, traceDecisions } from './decisions.ts'
 import { obligations } from './obligations.ts'
 import { traceInvariants } from './invariants.ts'
@@ -188,7 +189,7 @@ assert(
   operations.length && new Set(operations.map((row) => row.intent)).size === operations.length,
   'Missing or duplicate intents',
 )
-assert(operations.filter((row) => !row.laws.length).length <= 293, 'Unmapped operation regression')
+assert(operations.filter((row) => !row.laws.length).length <= 279, 'Unmapped operation regression')
 assert(operations.filter((row) => row.status === 'Pending').length <= 333, 'Pending regression')
 const duties = obligations(
   JSON.parse(read('scripts/verify/obligations.json')),
@@ -201,6 +202,19 @@ const trace = traceDecisions(
   duties,
   new Set(modules),
   collections,
+)
+// ADR-0010. IAM supplies eligibility. Repository alone decides public disclosure.
+const disclosure = catalog.find((entry) => entry.id === 'visibility.private-disclosure')
+assert(
+  disclosure?.authority === 'repository/repository' &&
+    disclosure.sources.includes(
+      'src/contexts/collaboration/repository/domain/repository/access.ts#canReadPublicRepositorySummary',
+    ) &&
+    disclosure.checks.includes(
+      'tests/properties/gov-visibility.test.ts#internal suppresses a public flag and transfer clears the visibility scope',
+    ) &&
+    (laws['REPO-VIS-05']?.calibrations ?? 0) >= 3,
+  'Missing disclosure transfer evidence',
 )
 const snapshot = {
   trace,
@@ -241,10 +255,18 @@ if (compare) {
     })),
     'Operation inventory changed',
   )
+  // Compare only the exact d5475df trace through this one-way transfer.
+  // Keep the original snapshot intact. Retire when the pre-transfer baseline leaves use.
+  const transfer =
+    createHash('sha256')
+      .update(JSON.stringify([prior.catalog, prior.trace]))
+      .digest('hex') === '6d6ea6f511d541cae8e07d82c7a0ba08f3f5ac2463a837bdd4e1a3084f43970e'
   for (const before of prior.catalog ?? []) {
+    const authority: string =
+      transfer && before.id === disclosure.id ? disclosure.authority : before.authority
     const row = catalog.find((entry) => entry.id === before.id)
     assert(
-      row && row.authority === before.authority && row.kind === before.kind,
+      row && row.authority === authority && row.kind === before.kind,
       'Decision changed ' + before.id,
     )
     for (const field of ['lawIds', 'operations', 'checks'] as const)
@@ -257,7 +279,15 @@ if (compare) {
     for (const row of prior.routes)
       assert(observed.has(row.identity), 'Missing baseline mutant ' + row.identity)
   }
-  if (prior.trace) compareTrace(prior.trace, trace)
+  if (prior.trace) {
+    const expected = structuredClone(prior.trace)
+    if (transfer) {
+      const decision = expected.decisions.find((item) => item.id === 'disclose-internal')
+      assert(decision)
+      decision.authority = disclosure.authority
+    }
+    compareTrace(expected, trace)
+  }
   const indexed = new Map(duties.map((row) => [row.intent, row]))
   for (const before of prior.obligations ?? []) {
     const after = indexed.get(before.intent)

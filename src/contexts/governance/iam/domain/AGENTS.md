@@ -23,7 +23,7 @@
 
 ## Membership and ownership transitions
 
-- **MUST** Protect the last effective Owner at the point where the governed roster changes. For invitation redemption, distinguish the invitation's validity and recipient from the membership or grant it creates. Verify the permitted use count and the resulting authority together.
+- **MUST** Require [Organization](../../organization/domain/AGENTS.md) to protect the last effective Owner when its roster changes. For invitation redemption, distinguish the invitation's validity and recipient from the membership or grant it creates. Verify the permitted use count and the resulting authority together.
 - **MUST NOT** Count an unaccepted invitation, inherited access or a stale appointment as a replacement Owner.
 - **SHOULD** Exercise two competing removals against the same roster and acceptance racing revocation. Inspect the committed roster, invitation and receipts after each outcome.
 
@@ -36,7 +36,7 @@
 ## Eligibility evidence
 
 - **MUST** Use the [model](../model.md) to determine identity, roster membership, relationships, and action-specific eligibility separately. Change the scope or generation for the same Actor and verify that old evidence becomes invalid while independently valid authorization remains effective.
-- **MUST** Determine group presence evidence separately from resource operation eligibility. Verify that older or simultaneous presence events cannot overwrite existing evidence and that restored presence cannot restore revoked resource permissions.
+- **MUST** Obtain current presence evidence from Channel separately from resource operation eligibility. Verify that older or simultaneous presence events cannot overwrite existing evidence and that restored presence cannot restore revoked resource permissions.
 - **MUST** For Relationship changes, apply the matching [access](authorization/access/AGENTS.md), [invitation](invitation/decisions/AGENTS.md), [membership](../../organization/domain/membership/AGENTS.md) or [team](../../organization/domain/account/AGENTS.md) rules to the implementing policies.
 
 ## L4 and L5 acceptance

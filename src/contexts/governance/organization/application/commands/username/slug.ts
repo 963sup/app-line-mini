@@ -4,11 +4,11 @@ import { matchesRequiredSubject } from '../../../../../../core/authorization/exp
 import type { AccountOwnershipFacts } from '../../../contracts/index.ts'
 import { decideName, usernameTarget } from '../../../domain/username/username.ts'
 import { isEnterpriseId, isOrganizationId } from '../../../domain/account/governed-account.ts'
-import { canEnterTeam } from '../../../domain/membership/access-directory.ts'
 import { isAccountMember } from '../../../domain/membership/membership.ts'
 import { mayManageOwners } from '../../../domain/ownership/ownership.ts'
 import type { UsernameStore } from '../../ports/out/username/username-store.ts'
 import { readUsername, resolveUsername } from '../../queries/username/read-username.ts'
+import { teamAddressGeneration } from '../../../domain/username/address-access.ts'
 import { slugTarget } from '../../../domain/username/address.ts'
 import { namespaceEntry, resolveName } from '../../../../../../core/resource/namespace.ts'
 import type { Namespace } from '../../../../../../core/resource/namespace.ts'
@@ -153,7 +153,7 @@ export async function accessAccountSlug(
       const id = 'enterprise:' + uuid
       const facts = await readAccount(id)
       if (
-        !facts ||
+        facts?.id !== id ||
         !(input.action === 'resolve'
           ? isAccountMember(subject, facts)
           : mayManageOwners(subject, facts))
@@ -182,20 +182,8 @@ export async function accessAccountSlug(
       { owner: { kind: 'Enterprise', id: ownerId }, collection: 'Team' },
       parent.slug,
       store,
-      async (id) => {
-        const facts = await readAccount(ownerId)
-        const team = facts?.teams?.find(
-          (t) => t.ownerAccountId === ownerId && t.id === ownerId + '/' + id,
-        )
-        if (
-          !facts ||
-          !team ||
-          (input.action === 'resolve' &&
-            !canEnterTeam(subject, facts.members, facts.members, team.members))
-        )
-          return
-        return team.incarnation ?? team.id
-      },
+      async (id) =>
+        teamAddressGeneration(subject, ownerId, id, await readAccount(ownerId), input.action),
     )
   }
   const managed =
@@ -232,14 +220,7 @@ export async function accessAccountSlug(
     { owner: { kind: 'Organization', id: owner.id }, collection: 'Team' },
     username,
     store,
-    async (id) => {
-      const facts = await readAccount(owner.id)
-      const team = facts?.teams?.find(
-        (t) => t.ownerAccountId === owner.id && t.id === owner.id + '/' + id,
-      )
-      if (!facts || !team || !canEnterTeam(subject, facts.members, facts.members, team.members))
-        return
-      return team.incarnation ?? team.id
-    },
+    async (id) =>
+      teamAddressGeneration(subject, owner.id, id, await readAccount(owner.id), input.action),
   )
 }

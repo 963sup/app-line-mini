@@ -26,7 +26,7 @@
 
 依 GitHub Enterprise Cloud 的 [Abilities of roles in an enterprise](https://docs.github.com/en/enterprise-cloud@latest/admin/managing-accounts-and-repositories/managing-roles-in-your-enterprise/abilities-of-roles)，一般使用者在企業旗下任一組織具有有效成員或 Owner 資格，即具有該企業的組織成員資格。[Enterprise teams](https://docs.github.com/en/enterprise-cloud@latest/admin/managing-accounts-and-repositories/managing-users-in-your-enterprise/create-enterprise-teams) 指派也可建立這項來源。
 
-[enterpriseMembershipSources](../organization/domain/account/effective-membership.ts) 消費同一次 IAM 成員查詢的快照，依本人、當前企業歸屬和組織 ID 去重。每次重讀重新計算，不持久化衍生名冊。直接加入與團隊指派同時存在時，失去其中一條路徑仍保留該組織。跨組織撤權只移除失效的來源，組織改隸後依新歸屬計算。空集合不成立。企業直接名冊、獨立單庫授權均不能單獨建立此資格。
+[enterpriseMembershipSources](../organization/domain/account/effective-membership.ts) 消費同一次 Organization 成員查詢的快照，依本人、當前企業歸屬和組織 ID 去重。每次重讀重新計算，不持久化衍生名冊。直接加入與團隊指派同時存在時，失去其中一條路徑仍保留該組織。跨組織撤權只移除失效的來源，組織改隸後依新歸屬計算。空集合不成立。企業直接名冊、獨立單庫授權均不能單獨建立此資格。
 
 此結果不授予企業管理權、其他組織的進入權或儲存庫讀權。特殊管理角色、Managed Users、Guest Collaborator 與 Internal Repository 政策尚未納入。未來授權須在來源操作重新取得當前事實，不得信任目錄回傳值。
 
@@ -57,9 +57,9 @@ IAM 管理發行、到期、收件人及單次核銷。帳戶加入依直接名�
 
 ## 資格與授權寫入的分工
 
-- **authorization** 由 Relationship 提供無狀態 Domain Service。Repository Role 及其來源是此次決策值；名冊、Team 世代、庫歸屬與封存狀態來自本次來源讀取。查權不產生可延用的授權事件。
+- **authorization** 由 IAM 提供無狀態 Domain Service。Repository Role 及其來源是此次決策值；名冊、Team 世代、庫歸屬與封存狀態來自本次來源讀取。查權不產生可延用的授權事件。
 - **membership** 的輸出 Port 只接受增減成員及移除直接 Owner 的意圖。相容動作 `revoke-owner` 映射為 Account 的 `remove`，IAM 不組裝替代名冊。[資格用例](../organization/application/commands/membership/change-owner-eligibility.ts) · [交易組裝](../../../bootstrap/operations/iam/membership/change-owner-eligibility.server.ts)
-- **存取邀請與核銷**的根是 AccessInvitation。目標 Scope 和 Attempt 定位一次發行，逾期是依時間判斷的狀態。Relationship 定義邀請純模型；IAM 管理邀請紀錄與核銷生命週期。Repository 持有具名摘要讀權與個人直接角色，Account 持有成員事實。核銷、寫入資格及記錄結果共用交易；獨立提交 accepted 會使拒絕與成功紀錄矛盾。
+- **存取邀請與核銷**的根是 AccessInvitation。目標 Scope 和 Attempt 定位一次發行，逾期是依時間判斷的狀態。Invitation 定義邀請純模型；IAM 管理邀請紀錄與核銷生命週期。Repository 持有具名摘要讀權與個人直接角色，Account 持有成員事實。核銷、寫入資格及記錄結果共用交易；獨立提交 accepted 會使拒絕與成功紀錄矛盾。
 
 **Repository 角色與優先順序。** Relationship 的[角色值](domain/authorization/role.ts)供[授權評估](domain/authorization/permission.ts)與公開驗證使用。[Repository 角色接點](../../collaboration/repository/contracts/repository-role.ts)由[授權輸入](../../collaboration/repository/contracts/operations/access/manage-access.input.ts)和[寫入 Port](../../collaboration/repository/application/ports/out/access/manage-access.ts)共用。
 
@@ -84,28 +84,21 @@ IAM 管理發行、到期、收件人及單次核銷。帳戶加入依直接名�
 
 ### 模組裁定
 
-每個模組依其有權接受或拒絕的業務變更劃分。原 User、Organization、Enterprise、Team 是帳戶種類或內部實體。原 Ownership 涵蓋治理初始化與群組配對，兩者有不同的版本及終止條件，分屬 Account 與 Group Binding。直接 Owner 的指派和失效由 Relationship 判定。
+IAM 以可拒絕的決策劃分三個模組。關係是描述角色來源的詞彙。目錄查詢、Session 投影和憑證格式均無需另立治理根。
 
-| 模組               | 權威、角色與一致性                                                                                                                                                                                                                                                   |
-| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| account            | 共用規則作用於各個獨立的 Enterprise／Organization 治理根。直接 Owner 是名冊上的指派，Team 是有身分的實體。改父團隊檢查整條祖先鏈；成員與 Owner 的交集須在相同帳戶版本成立。Directory 組合讀取，沒有自己的名冊。                                                      |
-| identity           | 綁定以已驗證身分解析 UID，登入及群組操作共用解析。個人刪除與技術清理可分次完成。保留 Account，其他登入渠道依 [來源章程](CONTEXT.md) 的身分映射與衝突條件核定。                                                                                                       |
-| profile            | Profile Status 是依時限及觀看者評估的值。修改顯示名稱不影響登入與公開名稱的綁定。                                                                                                                                                                                    |
-| follow             | 兩個 UID 識別一條有向關係，建立或取消追蹤不修改個人檔案，也不授予資源資格。                                                                                                                                                                                          |
-| username           | 以穩定 ID 主張名稱。改名保留歷史綁定，不改變身分、名冊或授權。Address 依現行來源資格解析，沒有獨立的帳戶生命週期。                                                                                                                                                   |
-| relationship       | 依現行名冊與來源世代判定邀請、成員和授權。核銷與來源異動共同提交。已生效的授權由其來源撤回。                                                                                                                                                                         |
-| group-binding      | 依資源、群組與來源世代決定配對、停用與解除。群組在席證據不取代個人身分驗證或來源管理權。                                                                                                                                                                             |
-| reminder           | 使用者管理訂閱與已讀狀態。期限由來源持有，發送前重查資格與日期。                                                                                                                                                                                                     |
-| achievement        | 以來源關閉事實判定是否取得個人徽章，首次取得結果屬 Account。Repository 依自己的訂閱另記 Run。                                                                                                                                                                        |
-| sponsors（贊助頁） | 刊登資料屬 User／Organization，收藏集合屬登入者。[贊助頁用例](../../engagement/social/application/commands/sponsors/manage-sponsors.ts)以當前組織 Owner 資格決定刊登權；[收藏政策](../../engagement/social/domain/sponsors/sponsor-page.ts)依交易所讀的刊登狀態與收藏 ID 判定每人 100 筆上限。下架後查詢隱去舊收藏。 |
+| L4 | 決策與證據 | 一致性及限制 |
+| --- | --- | --- |
+| Identity | [綁定](domain/identity/line-binding.ts)核對主識別與替代入口。[工作階段用例](application/services/identity/session-identity.ts)讀取當前帳戶。 | 登入、續用和全部撤銷各自重查。雙憑證須同一 UID。Cookie 格式與外部撤銷留在技術端。 |
+| Authorization | [有效角色](domain/authorization/permission.ts)以目前名冊、來源和世代計算可用資格。 | 同一快照內評估獨立來源。公開摘要與移交重設由 [Repository](../../collaboration/repository/domain/repository/access.ts) 決定。 |
+| Invitation | [邀請](domain/invitation/invitation.ts)定位目標、發行次別、核銷資格及結果。 | [清單](application/queries/grant/read-invitations.ts)只在單次讀取共用同帳戶事實。接受時重新判定，來源寫入與核銷共同提交。 |
 
-贊助頁公開 URL、描述及刊登狀態已有明確語意；外站付款沒有回寫本域的成交事實。
+帳戶、團隊和公開名稱的決策查 [Organization](../organization/model.md)。個人展示和追蹤查 [Social](../../engagement/social/model.md)，端點與私訊同意分別查 [Channel](../../communication/channel/model.md) 及 [Notification](../../communication/notification/model.md)。
 
 [治理帳戶](../organization/domain/account/governed-account.ts)比較名冊、父團隊與團隊世代，決定失效範圍。即使名冊相同，重設父團隊仍可能改變有效授權。唯有歸附變更才推進歸附世代。[撤權驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/iam/tests/domain/ownership/direct-owners.test.ts)
 
 **企業歸附與團隊連結。** [歸附規則](../organization/domain/structure/affiliation.ts)以組織狀態與企業團隊快照裁定歸附、解除與連結。Organization 持有歸附，Enterprise 提供受版本保護的來源。建立企業、重新歸附或解離時，組織在同一次寫入推進歸附世代並清空團隊連結及其世代。單獨增刪連結保留其他連結的世代，重建的連結使用下一個組織版本。
 
-首次完成 Issue 成就是 Account 依已提交的 Repository 關閉事實授予。授予時以同一交易查核該操作者仍有 Profile，延遲的消費在 Profile 移除後不寫入徽章。Repository 的庫內 Workflow Run 各自保存來源執行結果。[成就](../../engagement/recognition/domain/achievement/issue-achievement.ts)
+首次完成 Issue 成就是 Recognition 依已提交的 Repository 關閉事實授予。授予時以同一交易查核該操作者仍有 Profile，延遲的消費在 Profile 移除後不寫入徽章。Repository 的庫內 Workflow Run 各自保存來源執行結果。[成就](../../engagement/recognition/domain/achievement/issue-achievement.ts)
 
 User、Enterprise、Organization 與 Team 的群組設定沿用 Account 的識別與歸屬事實；Bootstrap 將有效治理資料提供給 IAM。 [群組綁定契約](../../../../docs/design/line/group/interaction.md)
 
@@ -171,7 +164,7 @@ Relationship 判定治理關係與有效角色。它不擁有來源文件、資�
 
 [存取及權限純模型驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/iam/tests/domain/relationship/can-read-repository.test.ts)核對外域快照、獨立直接角色、摘要讀權、有效團隊世代及失效階層；[本人讀取 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/iam/tests/domain/relationship/can-read-account.test.ts)核對身分邊界。
 
-[Account 交易與治理](ports.md)、[IAM 資格及核銷](ports.md)、[Repository 來源與關係圖](../../collaboration/repository/ports.md)保有正式入口與交易證據。純模型使用 TypeScript Native AST/LSP 核對定義與引用，依專案 Oracles 規則探測反例；不以純模型驗證取代交易或平台驗收。
+[Account 交易與治理](../organization/ports.md)、[IAM 資格及核銷](ports.md)、[Repository 來源與關係圖](../../collaboration/repository/ports.md)保有正式入口與交易證據。純模型使用 TypeScript Native AST/LSP 核對定義與引用，依專案 Oracles 規則探測反例；不以純模型驗證取代交易或平台驗收。
 
 [治理關係總覽圖](README.md#diagram-overview)只表示語意分類，不決定 Aggregate、集合、Operation 或授權繼承關係。
 
@@ -191,14 +184,14 @@ Relationship 判定治理關係與有效角色。它不擁有來源文件、資�
 
 ### Agent constraints: Access
 
-- **MUST** Apply the [Relationship model](model.md#語意與所有權) to current facts. Resolve write ownership and the observed Account version in IAM Application, never in Bootstrap.
+- **MUST** Apply the [Relationship model](model.md#語意與所有權) to current facts. Organization supplies the observed roster and version. IAM rechecks issuer authority for the current attempt. Bootstrap wires both parties.
 - **MUST** Accept invitations and write grants in one transaction; after resend, verify an old attempt cannot accept the new invitation.
 - **MUST** Use roster and Team from the same Account version for team eligibility transfers; commands retain Account version-conditional writes.
 
 ### Agent constraints: Channel binding and interaction
 
 - **MUST** For binding or channel changes, check Bot, group, resource generation and actor separately and verify departure followed by replay. Shared binding checks use Owner, ownership generation, enabled state and presence. Pass evidence to [source use cases](ports.md#渠道綁定與交互) without granting resource access.
-- **MUST** Establish each bindable type's source-owned eligibility, binding lifecycle and invalidation contract; reuse existing configuration transactions, operation contracts and UI only where those semantics are identical and the source capability is admitted. Account owns the current binding facts, not the bound resource's Grant or business capability. Keep provider identity and event time distinct from the source decision time; pass a consistent explicit decision time through the same attempt for lookup consumption and activation.
+- **MUST** Establish each bindable type's source-owned eligibility, binding lifecycle and invalidation contract; reuse existing configuration transactions, operation contracts and UI only where those semantics are identical and the source capability is admitted. Channel owns the current binding facts, not the bound resource's Grant or business capability. Keep provider identity and event time distinct from the source decision time; pass a consistent explicit decision time through the same attempt for lookup consumption and activation.
 - **MUST NOT** List capabilities without source Operations in the matrix.
 
 ### Agent constraints: Account changes
@@ -217,7 +210,7 @@ Relationship 判定治理關係與有效角色。它不擁有來源文件、資�
 
 ### Agent constraints: Relationship
 
-- **MUST** Keep identity, membership and role resolution in IAM. Repository owns Issue participation and repository actions. External consumers use registered IAM contracts.
+- **MUST** IAM resolves identity and scoped roles. Organization decides membership and direct ownership. Repository owns Issue participation and repository actions. External consumers use registered IAM contracts.
 - **MUST NOT** Treat membership, assignment, collaboration, affiliation, hierarchy, an invitation, or summary access as authorization to a different action or resource.
 - **MUST** Evaluate effective Owner as direct assignment intersected with the current direct roster; never promote inherited membership into direct Owner.
 - **MUST** Bind Account-derived access to the identity of the requested source account; reject foreign snapshots without discarding independent resource grants.

@@ -1,3 +1,4 @@
+import { sessionIdentity } from './session-identity.ts'
 import type { resolveLineBinding } from '../../../domain/identity/line-binding.ts'
 
 /** 登入與群組指令共用有效帳戶判定。只有仍具個人檔案且啟用的綁定可交換登入憑證。 */
@@ -8,9 +9,13 @@ export function registeredLineIdentity(ports: {
   customToken: (uid: string) => Promise<string>
   verifyIdToken: (token: string) => Promise<{ uid: string } | null | undefined>
 }) {
+  const identityPolicy = sessionIdentity(ports.profile)
   async function eligible(uid: string) {
-    const [profile, enabled] = await Promise.all([ports.profile(uid), ports.enabled(uid)])
-    return profile.exists && enabled
+    const [current, enabled] = await Promise.all([
+      identityPolicy.principal({ uid }),
+      ports.enabled(uid),
+    ])
+    return current !== undefined && enabled
   }
   async function tokenForBoundUid(uid: string) {
     return (await eligible(uid)) ? ports.customToken(uid) : undefined
@@ -30,9 +35,7 @@ export function registeredLineIdentity(ports: {
     },
     async verifiedFirebaseUid(idToken: string) {
       if (!idToken || idToken.length > 8192) return undefined
-      const decoded = await ports.verifyIdToken(idToken)
-      if (!decoded) return undefined
-      return (await ports.profile(decoded.uid)).exists ? decoded.uid : undefined
+      return identityPolicy.principal(await ports.verifyIdToken(idToken))
     },
   }
 }

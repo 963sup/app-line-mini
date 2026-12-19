@@ -2,6 +2,22 @@ import { governedAccountKind, mayManageOwners } from '../../../../organization/c
 import type { InvitationTarget } from '../../../domain/invitation/invitation.ts'
 import type { InvitationSources } from '../../ports/out/grant/invitation-transaction.ts'
 
+/** Enterprise oversight can reveal collaborators without granting local management. */
+export async function invitationRoster(
+  sources: InvitationSources,
+  subject: string,
+  ownerId: string,
+) {
+  if (!governedAccountKind(ownerId)) return
+  const account = await sources.ownership(ownerId)
+  if (account?.id !== ownerId) return
+  return {
+    version: account.version,
+    members: account.members,
+    canManage: mayManageOwners(subject, account),
+  }
+}
+
 /** Re-evaluate the named actor against the target. Callers decide which states allow their action. */
 export async function invitationAuthority(
   sources: InvitationSources,
@@ -23,8 +39,6 @@ export async function invitationAuthority(
       archived: result.archived === true,
     }
   }
-  if (!governedAccountKind(target.ownerId)) return
-  const account = await sources.ownership(target.ownerId)
-  if (account?.id === target.ownerId && mayManageOwners(subject, account))
-    return { version: account.version, generation: 0, archived: false }
+  const roster = await invitationRoster(sources, subject, target.ownerId)
+  if (roster?.canManage) return { version: roster.version, generation: 0, archived: false, roster }
 }

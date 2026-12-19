@@ -1,4 +1,4 @@
-import { canAdvanceVersion } from '../../../../../../core/resource/version.ts'
+import { changeDisclosure } from '../../../domain/membership/disclosure.ts'
 import type { TeamManagement } from '../../ports/out/team/manage-teams.ts'
 import type { EligibilityCommand } from '../../ports/in/membership/change-owner-eligibility.ts'
 import type { ChangeEligibility } from '../../ports/out/membership/change-owner-eligibility.ts'
@@ -22,19 +22,10 @@ export async function setMembershipVisibility(
 ) {
   const { accountId, expectedVersion } = input
   const state = await store.read(accountId)
-  if (
-    input.userId !== subject ||
-    state?.id !== accountId ||
-    state.kind !== 'Organization' ||
-    !state.members.includes(subject)
-  )
-    return { status: 'forbidden' } as const
-  if (state.version !== expectedVersion || !canAdvanceVersion(expectedVersion))
-    return { status: 'conflict' } as const
-  const publicMembers = new Set(state.publicMembers?.filter((uid) => state.members.includes(uid)))
-  if (input.visible) publicMembers.add(subject)
-  else publicMembers.delete(subject)
-  return (await store.save(accountId, expectedVersion, { publicMembers: [...publicMembers] }))
+  if (state?.id !== accountId) return { status: 'forbidden' } as const
+  const decision = changeDisclosure(subject, state, input)
+  if (decision.status !== 'ok') return decision
+  return (await store.save(accountId, expectedVersion, { publicMembers: decision.publicMembers }))
     ? ({ status: 'ok', version: expectedVersion + 1 } as const)
     : ({ status: 'conflict' } as const)
 }

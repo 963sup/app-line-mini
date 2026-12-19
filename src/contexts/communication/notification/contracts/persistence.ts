@@ -18,3 +18,8 @@ export type {
   WatchPolicy,
   WatchKind,
 } from '../domain/subscription/repository-watch.ts'
+export {
+  privatePreferenceChange,
+  selectedActivityDestination,
+  type PrivateDestination,
+} from '../domain/subscription/private-delivery.ts'

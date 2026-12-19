@@ -36,11 +36,14 @@
 ## notification
 
 - [notice](notification/notice.md) · [Oracle](../../tests/oracles/notification/notice.oracle.test.ts) · NTF-01
+- [private-delivery](notification/private-delivery.md) · [Oracle](../../tests/oracles/notification/private-delivery.oracle.test.ts) · NOTIFY-CONSENT-01
 
 ## organization
 
+- [address-access](organization/address-access.md) · [Oracle](../../tests/oracles/organization/address-access.oracle.test.ts) · ORG-ADDR-01
 - [affiliation](organization/affiliation.md) · [Oracle](../../tests/oracles/organization/affiliation.oracle.test.ts) · IAM-AFF-01
 - [directory-entry](organization/directory-entry.md) · [Oracle](../../tests/oracles/organization/directory-entry.oracle.test.ts) · IAM-DIR-01
+- [disclosure](organization/disclosure.md) · [Oracle](../../tests/oracles/organization/disclosure.oracle.test.ts) · ORG-DISCLOSE-01
 - [enterprise-membership](organization/enterprise-membership.md) · [Oracle](../../tests/oracles/organization/enterprise-membership.oracle.test.ts) · IAM-ENT-01
 - [governance-state](organization/governance-state.md) · [Oracle](../../tests/oracles/organization/governance-state.oracle.test.ts) · IAM-ROOT-01
 - [owner-access](organization/owner-access.md) · [Oracle](../../tests/oracles/organization/owner-access.oracle.test.ts) · IAM-AUTH-01

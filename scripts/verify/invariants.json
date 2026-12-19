@@ -1,5 +1,15 @@
 [
-  ["preference.subject-locale","preference/localization","domain",["PREF-LOCALE-01"],["account/profile/user-profile/set-interface-locale"],["tests/properties/preference.test.ts#private language selection","tests/e2e/preference.spec.ts#private language survives session resume and rejects a stale account"]],
+  [
+    "preference.subject-locale",
+    "preference/localization",
+    "domain",
+    ["PREF-LOCALE-01"],
+    ["account/profile/user-profile/set-interface-locale"],
+    [
+      "tests/properties/preference.test.ts#private language selection",
+      "tests/e2e/preference.spec.ts#private language survives session resume and rejects a stale account"
+    ]
+  ],
   ["endpoint.fresh-observation", "channel/endpoint", "domain", ["CH-END-01"], [], []],
   [
     "binding.current-window",
@@ -108,7 +118,9 @@
       "iam/invitation/manage-invitation/previewLink",
       "iam/invitation/manage-invitation/redeemLink",
       "iam/invitation/manage-invitation/revoke",
-      "iam/invitation/manage-invitation/send"
+      "iam/invitation/manage-invitation/send",
+      "iam/invitation/read-invitations/governance",
+      "iam/invitation/read-invitations/inbox"
     ],
     []
   ],
@@ -117,8 +129,17 @@
     "iam/invitation",
     "authorization",
     ["IAM-INV-02"],
-    ["iam/invitation/manage-invitation/accept", "iam/invitation/manage-invitation/redeemLink"],
-    []
+    [
+      "iam/invitation/manage-invitation/accept",
+      "iam/invitation/manage-invitation/redeemLink",
+      "iam/invitation/read-invitations/governance",
+      "iam/invitation/read-invitations/inbox"
+    ],
+    [
+      "tests/properties/gov-invitation.test.ts#invitation governance shares roster facts within one read and discards them on revocation",
+      "tests/properties/gov-invitation.test.ts#enterprise oversight cannot substitute for an organization owner or a missing child roster",
+      "tests/properties/gov-invitation.test.ts#an inbox hint cannot grant after the issuer loses authority at the same numeric version"
+    ]
   ],
   [
     "invitation.issuance-facts",
@@ -212,7 +233,21 @@
     ["repository/notice.setBatchState", "repository/notice.setState"],
     []
   ],
-  ["affiliation.link-reset", "organization/structure", "domain", ["IAM-AFF-01"], [], []],
+  [
+    "affiliation.link-reset",
+    "organization/structure",
+    "domain",
+    ["IAM-AFF-01"],
+    [
+      "account/team/manage-teams/affiliate",
+      "account/team/manage-teams/detach",
+      "account/team/manage-teams/link",
+      "account/team/manage-teams/unlink"
+    ],
+    [
+      "tests/e2e/repository.spec.ts#enterprise team write ends at unlink and cannot revive on relink"
+    ]
+  ],
   [
     "directory.viewer-scope",
     "organization/membership",
@@ -223,7 +258,16 @@
       "tests/e2e/business.spec.ts#my directory recomputes enterprise qualification across organizations without expanding account access"
     ]
   ],
-  ["enterprise.distinct-sources", "organization/account", "domain", ["IAM-ENT-01"], [], []],
+  [
+    "enterprise.distinct-sources",
+    "organization/account",
+    "domain",
+    ["IAM-ENT-01"],
+    ["account/list-my-accounts"],
+    [
+      "tests/e2e/business.spec.ts#my directory recomputes enterprise qualification across organizations without expanding account access"
+    ]
+  ],
   [
     "account.founding-roster",
     "organization/account",
@@ -253,7 +297,8 @@
       "account/ownership/manage-owners/remove",
       "iam/compatibility/revoke-owner",
       "iam/membership/change-owner-eligibility/add-member",
-      "iam/membership/change-owner-eligibility/remove-member"
+      "iam/membership/change-owner-eligibility/remove-member",
+      "account/ownership/manage-owners/transfer"
     ],
     ["tests/e2e/business.spec.ts#only owners can change membership, teams and governance"]
   ],
@@ -263,7 +308,9 @@
     "domain",
     ["IAM-MEM-01"],
     ["iam/membership/change-team-membership/grant", "iam/membership/change-team-membership/revoke"],
-    []
+    [
+      "tests/properties/gov-membership.test.ts#maintainers require concurrent account and team membership at read, grant and revoke"
+    ]
   ],
   [
     "project.link-eligibility",
@@ -302,17 +349,62 @@
     "organization/structure",
     "authorization",
     ["REPO-ET-02"],
-    [],
+    ["account/team/manage-teams/link", "account/team/manage-teams/unlink"],
     [
       "tests/e2e/repository.spec.ts#enterprise team write ends at unlink and cannot revive on relink"
     ]
   ],
   ["delivery.repository-eligibility", "repository/delivery", "domain", ["REPO-GROUP-01"], [], []],
-  ["visibility.enterprise", "iam/authorization", "authorization", ["REPO-VIS-01"], [], []],
-  ["visibility.base-none", "iam/authorization", "authorization", ["REPO-VIS-02"], [], []],
-  ["visibility.qualification-loss", "iam/authorization", "authorization", ["REPO-VIS-03"], [], []],
-  ["visibility.current-source", "iam/authorization", "authorization", ["REPO-VIS-04"], [], []],
-  ["visibility.private-disclosure", "iam/authorization", "authorization", ["REPO-VIS-05"], [], []],
+  [
+    "visibility.enterprise",
+    "iam/authorization",
+    "authorization",
+    ["REPO-VIS-01"],
+    [],
+    [
+      "tests/properties/gov-visibility.test.ts#enterprise access grants only read to a qualified nonmember"
+    ]
+  ],
+  [
+    "visibility.base-none",
+    "iam/authorization",
+    "authorization",
+    ["REPO-VIS-02"],
+    [],
+    [
+      "tests/properties/gov-visibility.test.ts#base none removes the member grant without suppressing internal read"
+    ]
+  ],
+  [
+    "visibility.qualification-loss",
+    "iam/authorization",
+    "authorization",
+    ["REPO-VIS-03"],
+    [],
+    [
+      "tests/properties/gov-visibility.test.ts#losing enterprise qualification drops only the internal source for the same subject"
+    ]
+  ],
+  [
+    "visibility.current-source",
+    "iam/authorization",
+    "authorization",
+    ["REPO-VIS-04"],
+    [],
+    [
+      "tests/properties/gov-visibility.test.ts#internal read requires the current owner and affiliation generation"
+    ]
+  ],
+  [
+    "visibility.private-disclosure",
+    "repository/repository",
+    "authorization",
+    ["REPO-VIS-05"],
+    [],
+    [
+      "tests/properties/gov-visibility.test.ts#internal suppresses a public flag and transfer clears the visibility scope"
+    ]
+  ],
   ["issue.participants", "repository/issue", "domain", ["REPO-ISSUE-ACTORS-01"], [], []],
   [
     "issue.acyclic-edges",
@@ -430,5 +522,47 @@
     []
   ],
   ["schedule.day-segments", "workforce/scheduling", "domain", ["HUMAN-SCHEDULE-01"], [], []],
-  ["time.interval-union", "workforce/working-time", "domain", ["HUMAN-TIME-01"], [], []]
+  ["time.interval-union", "workforce/working-time", "domain", ["HUMAN-TIME-01"], [], []],
+  [
+    "username.address-access",
+    "organization/username",
+    "authorization",
+    ["ORG-ADDR-01"],
+    [
+      "account/resolve-username",
+      "account/list-addresses",
+      "account/slugs/resolve",
+      "account/slugs/read",
+      "account/slugs/change"
+    ],
+    [
+      "tests/properties/gov-account.test.ts#historical and canonical names require the same live account in all lookup modes",
+      "tests/properties/gov-account.test.ts#bulk team lookup cannot borrow another roster even if a malformed row has the requested team id",
+      "tests/properties/gov-account.test.ts#slug lookup verifies the same account and live team incarnation before reading the canonical slug"
+    ]
+  ],
+  [
+    "membership.disclosure",
+    "organization/membership",
+    "domain",
+    ["ORG-DISCLOSE-01"],
+    [
+      "iam/read-members",
+      "iam/membership/change-owner-eligibility/membership-visibility",
+      "iam/membership/change-owner-eligibility/remove-member"
+    ],
+    [
+      "tests/properties/gov-membership.test.ts#only a current member can change their own visibility at the observed version",
+      "tests/properties/gov-membership.test.ts#a roster reader cannot recover hidden or expired memberships from disclosure markers",
+      "tests/properties/gov-membership.test.ts#maintainers require concurrent account and team membership at read, grant and revoke"
+    ]
+  ],
+  [
+    "subscription.private-delivery",
+    "notification/subscription",
+    "domain",
+    ["NOTIFY-CONSENT-01"],
+    [],
+    []
+  ]
 ]

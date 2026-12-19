@@ -7,14 +7,15 @@ import { firestoreUsernames } from '../../organization/firestore/username.server
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
 import { isInterfaceLocale } from '../../../../contexts/platform/preference/contracts/index.ts'
 import {
-  ownsLineBinding,
   privatePreferenceChange,
-  resolveLineBinding,
   selectedActivityDestination,
-  validObservationTime,
+} from '../../../../contexts/communication/notification/contracts/persistence.ts'
+import type { PrivateDestination } from '../../../../contexts/communication/notification/contracts/persistence.ts'
+import {
+  ownsLineBinding,
+  resolveLineBinding,
 } from '../../../../contexts/governance/iam/contracts/persistence.ts'
 import type {
-  PrivateDestination,
   RegistrationStep,
   RegistrationStore,
 } from '../../../../contexts/governance/iam/contracts/persistence.ts'
@@ -172,22 +173,17 @@ export async function recordPrivateLinePreference(
   uid: string,
   input: PrivateDestination,
 ) {
-  if (
-    !lineUser.test(input.to) ||
-    !lineUser.test(input.destination) ||
-    !validObservationTime(input.observedAt)
-  )
-    return false
+  if (!lineUser.test(input.to) || !lineUser.test(input.destination)) return false
   const binding = await privateBinding(scope, uid, input.to)
   if (!binding) return false
-  if (input.channel === 'telegram') {
-    const link = await chatLinks(scope).account(uid)
-    if (link?.state !== 'linked' || input.observedAt <= link.changed) return false
-    input = { ...input, generation: link.generation }
-  }
-  const decision = privatePreferenceChange(binding.preference, input)
-  if (decision !== 'record') return decision === 'replay'
-  firestoreTransaction(scope).transaction.update(binding.ref, { privatePush: input })
+  const link = input.channel === 'telegram' ? await chatLinks(scope).account(uid) : undefined
+  const decision = privatePreferenceChange(
+    binding.preference,
+    input,
+    link?.state === 'linked' ? link : undefined,
+  )
+  if (typeof decision === 'string') return decision === 'replay'
+  firestoreTransaction(scope).transaction.update(binding.ref, { privatePush: decision.record })
   return true
 }
 

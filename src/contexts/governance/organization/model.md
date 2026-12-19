@@ -43,3 +43,11 @@ LINE 身分解析以主綁定決定是否已註冊，替代識別與主 UID 不�
 [Username 目標](domain/username/username.ts)只接受個人 UID 或組織識別。Profile 顯示名稱與 LINE 綁定不參與目標識別。沿用 [Core 命名規格](../../../core/README.md#公開名稱與轉址規格)。`users` 或 `accounts` 的 `username` 欄位持有現名與獨立版本，缺欄位代表尚未設定、版本 0。實際改名才加一，與組織治理版本分開。每個正規化名稱只占用一個 `accountUsernames/{name}` 文件，值為固定 kind 和 ID。新增綁定只可建立，不能覆寫。讀取歷史名稱時核對目標存續、權限和現名反向綁定。刪除帳戶後保留名稱，停止解析，穩定 ID 不得重用。
 
 `accountUsernameReceipts` 以登入者與 requestId 的穩定 tuple 雜湊為鍵，保存目標、正規化名稱、預期版本與結果版本。成功及同名確認都寫收據，同名不更新現名。完全相同的重送回傳當時結果，不回寫舊版本。後續狀態須重讀。相同請求鍵換意圖、競爭失敗或版本過期回傳 conflict。必要綁定缺失回傳 inconsistent。這些拒絕均無寫入。結果未確認時使用原鍵重送。收據及歷史綁定不設自動過期，尚無獨立事件消費者。
+
+## 名冊公開與網址資格
+
+[公開性](domain/membership/disclosure.ts)是帳戶名冊上的選擇。本人在目前版本公開或隱藏，移除成員同時清理公開標記。團隊查詢取帳戶和團隊名冊的交集。維護者必須仍在兩份名冊，角色指派另需直接 Owner 資格。單次讀取不授予後續異動權。
+
+[網址資格](domain/username/address-access.ts)由 Username 使用來源帳戶和團隊事實判定。單筆與批次查詢都以來源 ID、完整團隊 ID 和當前世代組合識別。企業管理與一般解析分開授權。重用同名團隊不得重用舊世代。公開名稱的現行與歷史指向在同一快照驗證。Repository 自行決定庫的讀取與移轉資格。
+
+[名冊反例](../../../../tests/properties/gov-membership.test.ts) · [網址反例](../../../../tests/properties/gov-account.test.ts)

@@ -1,7 +1,6 @@
 # Governance · L2
 
-- **MUST** Apply the [shared decision procedure](../AGENTS.md) to this target partition. IAM authenticates principals and evaluates grants. Organization would decide rosters, affiliation, invitation to membership and owner eligibility.
-- **MUST NOT** Infer grant from membership or allow a token to decide a resource transition.
-- **SHOULD** Revoke one membership while another grant survives.
-
-- **MUST NOT** infer a platform operator from organization ownership or a language choice from authentication. See [Platform](../platform/AGENTS.md).
+- **MUST** Follow the [shared rules](../AGENTS.md) and [decision record](../../../docs/architecture/adr/0010-governance-authority.md). [IAM](iam/AGENTS.md) resolves principals, scoped roles and invitation validity. [Organization](organization/AGENTS.md) governs accounts, membership, direct ownership, structure and names. The source accepts or refuses its own change.
+- **MUST** Bind each decision to the actual source identity, revision and generation. Recheck the facts in the committing attempt. Keep invitation redemption, the source change and its outcome atomic.
+- **MUST NOT** Grant access from a session, projected directory, membership marker, invitation preview or matching version in a different account. Keep language choice in [Preference](../platform/AGENTS.md) and delivery consent in [Notification](../communication/notification/AGENTS.md).
+- **SHOULD** Change one fact at a time. Remove a roster entry while preserving an independent grant, replace the source at the same revision and replay a stale invitation after revocation.
