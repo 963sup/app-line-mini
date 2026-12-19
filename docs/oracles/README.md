@@ -1,6 +1,6 @@
 # Oracle Catalog
 
-[Decision registry](../../scripts/verify/invariants.json) · [Operation evidence](../../docs/development/operations.md) · Run `pnpm check:strategy --list` for scoped laws and open obligations. A registered law alone never closes an operation.
+[Decisions and facts](../../scripts/verify/decisions.json) · [Invariant registry](../../scripts/verify/invariants.json) · [Operation evidence](../../docs/development/operations.md) · Run `pnpm check:strategy --list` for scoped laws and open obligations. A registered law alone never closes an operation.
 
 由測試檔頭生成。修改核准規則後執行 `pnpm docs:oracles`。
 

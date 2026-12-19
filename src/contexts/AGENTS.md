@@ -195,3 +195,10 @@ Trace each decision through five conceptual levels. The bounded context defines 
 - **SHOULD** Prefer a discriminating negative case and a positive control over duplicate examples. Compare neighboring consumers when correcting a classification.
 
 - **MUST** Distinguish the owner of a composite HTTP contract from the authority for each command. [Platform](platform/AGENTS.md) has the same dependency restrictions as every other L2.
+
+## Four dimensions of alignment
+
+- **MUST** Trace each scoped decision to one deciding authority, its model or boundary, the facts and consistency window it relies on, and an observable verification requirement. Include workers and event consumers. Follow [ADR-0009](../../docs/architecture/adr/0009-decision-trace.md).
+- **MUST** Check writers and projections separately from custody. Identify the input version, revocation window and joint commit participants before changing ownership.
+- **MUST NOT** Assign authority from a reviewer, route, provider, physical collection or Law location. A technical check remains at its boundary. Keep unsupported links open.
+- **SHOULD** Reuse a rule across questions when its scope is unchanged. Narrow the affected intents where observations differ. Prefer existing values and behaviors over one model per question.

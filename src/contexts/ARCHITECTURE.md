@@ -1,5 +1,7 @@
 # 業務邊界 · 目標架構
 
+[Decision, source fact and verification trace](../../docs/architecture/adr/0009-decision-trace.md)
+
 ## 模組化單體的設計順序
 
 1. 從業務結果找決策者。依身分延續辨識 Entity，依值相等辨識 Value Object。由 Aggregate Root 守住同時必須成立的條件。純判定放 Policy，跨模型且無自然持有者的領域運算才放 Domain Service。

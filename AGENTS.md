@@ -115,3 +115,9 @@ GitHub supplies the collaboration semantics for enterprise governance, ERP, know
 - **MUST** Use the existing authorized branch for direct commits. For authorized or existing PRs, follow the [PR lifecycle and regression gates](docs/development/workflow/pnpm.md#pr-生命週期與回歸門檻).
 
 - **MUST** Check [ADR-0007](docs/architecture/adr/0007-platform.md) before assigning a shared mechanism to a business subdomain.
+
+## Decision trace
+
+- **MUST** Apply [ADR-0009](docs/architecture/adr/0009-decision-trace.md) to changes in decision authority, model scope, source facts or verification. Locate the first incorrect assumption and correct every affected link.
+- **MUST NOT** Hide disagreement behind another adapter, policy copy, weaker test or inventory exception.
+- **SHOULD** Reuse the smallest existing model and proof that distinguish the business outcomes.

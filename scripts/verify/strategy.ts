@@ -1,3 +1,4 @@
+import { compareTrace, traceDecisions } from './decisions.ts'
 import { obligations } from './obligations.ts'
 import { traceInvariants } from './invariants.ts'
 import assert from 'node:assert/strict'
@@ -194,7 +195,15 @@ const duties = obligations(
   operations,
   new Set(modules),
 )
+const trace = traceDecisions(
+  JSON.parse(read('scripts/verify/decisions.json')),
+  catalog,
+  duties,
+  new Set(modules),
+  collections,
+)
 const snapshot = {
+  trace,
   obligations: duties,
   catalog,
   declarations,
@@ -209,7 +218,7 @@ const snapshot = {
 const compare = process.argv.find((arg) => arg.startsWith('--compare='))
 if (compare) {
   const prior: Pick<typeof snapshot, 'contracts' | 'collections' | 'operations' | 'laws'> &
-    Partial<Pick<typeof snapshot, 'catalog' | 'obligations' | 'routes'>> = JSON.parse(
+    Partial<Pick<typeof snapshot, 'catalog' | 'obligations' | 'routes' | 'trace'>> = JSON.parse(
     read(compare.slice(10)),
   )
   assert.deepEqual(
@@ -248,6 +257,7 @@ if (compare) {
     for (const row of prior.routes)
       assert(observed.has(row.identity), 'Missing baseline mutant ' + row.identity)
   }
+  if (prior.trace) compareTrace(prior.trace, trace)
   const indexed = new Map(duties.map((row) => [row.intent, row]))
   for (const before of prior.obligations ?? []) {
     const after = indexed.get(before.intent)
@@ -293,6 +303,9 @@ else
     obligations: duties.length,
     pending: operations.filter((row) => row.status === 'Pending').length,
     reviewedScenarios: duties.filter((row) => row.checks.length).length,
+    decisions: trace.decisions.length,
+    facts: trace.facts.length,
+    unresolved: trace.alignment.filter((row) => !row.decisions.length).length,
     partial: operations.filter((row) => row.laws.length).length,
     collections: collections.size,
     dependencies: Object.keys(mapping).length,

@@ -28,3 +28,5 @@ Each run uses a new draft and temporary data. See VERIFICATION.txt for the recor
 ## Strategic decision
 
 Start with the product outcome. Trace rejection authority before selecting an integration pattern. [ADR-0003](adr/0003-strategic-boundaries.md) · [Current and target map](../../src/contexts/domain-map.md)
+
+[Trace decision authority, model scope, source facts and verification](adr/0009-decision-trace.md)

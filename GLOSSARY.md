@@ -61,3 +61,7 @@ Business Domain (L1) names the product outcome. Subdomain (L2) names a business 
 ## Verification obligation
 
 A scoped claim about the behavior an actor must be able to rely on, including refusals and preserved state. The [review assignment](docs/architecture/adr/0008-verification-obligations.md) identifies who checks it. Current and Pending classify evidence sources. Neither measures completeness.
+
+## Business decision and fact
+
+A business decision determines an outcome for an actor and target given a defined scope and facts. A business fact is an observation with an authoritative origin and applicable time. An invariant constrains legal states or outcomes. A reviewer, execution adapter and storage custodian can all differ from the decision authority. See [the trace contract](docs/architecture/adr/0009-decision-trace.md).

@@ -123,3 +123,17 @@ Run `pnpm test:oracles --seed 42` for the complete campaign and set REPORT to it
 Run `pnpm check:strategy` and inspect `node scripts/verify/strategy.ts --list | jq '.obligations[] | select(.risk=="P0")'`. Join operations, catalog and obligations on intent as described in [ADR-0008](../docs/architecture/adr/0008-verification-obligations.md). Review every change to a profile challenge or test observation. If a scenario changes, inspect the digest mismatch in the strategy assertion and verify the entire affected case before accepting a new digest.
 
 Capture the pre-change list outside tracked files. Run `pnpm test:oracles --seed 42` and supply its complete results file to `node scripts/verify/strategy.ts --compare="$BASE" --report="$RESULTS" --list`. A baseline containing mutation routes requires a report. Check the run inputs and source revision separately. A narrow replay is diagnostic only. Keep the original comparison file when recording a successor.
+
+## Decision trace
+
+From the repository root use Node with installed dependencies. The existing strategy command reads [reviewed scope](verify/decisions.json) and emits derived relationships to stdout. It writes no application data. See [ADR-0009](../docs/architecture/adr/0009-decision-trace.md) for the tuple format and [verification obligations](#verification-obligations) for comparison inputs.
+
+```sh
+node scripts/verify/strategy.ts --list > "$SNAPSHOT"
+jq '.trace.decisions[] | select(.authority=="iam/invitation")' "$SNAPSHOT"
+jq '.trace.facts[] | select(.authority=="preference/localization")' "$SNAPSHOT"
+jq '.trace.alignment[] | select(.decisions|length==0)' "$SNAPSHOT"
+jq '.trace.decisions[] | select(.mode=="review" or (.intents|length==0))' "$SNAPSHOT"
+```
+
+Use a fresh ignored snapshot path. Structural violations and baseline losses return nonzero. Review candidates are visible even on success. For a mutation baseline pass the complete same-revision report. Preserve the previous snapshot rather than regenerating it from the proposed tree.

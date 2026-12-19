@@ -2,6 +2,8 @@
 
 # Design index
 
+[Decision, source fact and verification trace](../architecture/adr/0009-decision-trace.md)
+
 [Decision identity, authority and evidence](../architecture/adr/0006-semantic-evidence.md)
 
 [Current architecture baseline](../development/architecture.md#現行架構基準) · [Overall dependency graph](../development/architecture.md#整體依賴圖) · [Cross-boundary dependency matrix](../development/architecture.md#跨邊界依賴矩陣)

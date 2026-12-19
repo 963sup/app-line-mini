@@ -2,6 +2,8 @@
 
 # Adding and migrating Operations
 
+[Decision, source fact and verification trace](../architecture/adr/0009-decision-trace.md)
+
 An Operation represents an actor’s intent to act on a business resource. The Context that owns the use case and its invariants maintains the Operation. A stable operationId identifies the intent. HTTP and RPC share the same input, result, and authorization policy.
 
 <a id="操作開發步驟"></a>

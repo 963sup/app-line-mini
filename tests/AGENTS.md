@@ -21,3 +21,5 @@
 - **MUST** Review the actor, action, observable outcome and remaining counterexample under [ADR-0008](../docs/architecture/adr/0008-verification-obligations.md) before changing a verification source or renewing a scenario digest.
 - **MUST NOT** Promote a source based on imports, test titles, code execution or a shared mutation alone.
 - **SHOULD** Reuse a reviewed scenario for distinct observations only when its assertions distinguish the relevant actions.
+
+- **MUST** For [decision trace](../docs/architecture/adr/0009-decision-trace.md) changes test a valid reuse and a failing counterexample. Compare stable links individually. Keep the first reported failure separate from proof of every assertion.

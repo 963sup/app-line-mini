@@ -345,3 +345,5 @@ Find source charters and acceptance cases through the [Domain Documentation Read
 ## Review order
 
 Read the [current facts](domain-map.md), [target membership](strategy.json), then [handover obligations](responsibility-transfer.md). A charter-only L2 directory supplies review rules. It cannot host an application service or grant access.
+
+See the [decision trace](../../docs/architecture/adr/0009-decision-trace.md) and [review queries](../../scripts/README.md#decision-trace) before transferring responsibility. Unresolved profiles remain review work.
