@@ -2,15 +2,23 @@
 
 # LINE group responsibilities and acceptance
 
-Account manages group bindings, Content manages conversation evidence, and Repository Activity manages check-ins. Group collection and command parsing share active binding checks; channel capability grants no collection permission.
+Start with the decision that can fail. A valid group binding identifies a possible scope. It does not authorize message collection, prove attendance or guarantee delivery.
 
-Responsibilities follow the [charter](../../../../src/contexts/repository/CONTEXT.md), [model](../../../../src/contexts/repository/model.md) and [Domain Map](../../../../src/contexts/domain-map.md) RG-01 through RG-08. Laws define acceptance; authorization follows source contracts.
+| Decision                                             | Authority                                                                      | Evidence of success                                                               |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------ | --------------------------------------------------------------------------------- |
+| Which identity, binding and capability window apply? | [IAM.Account](../../../../src/contexts/iam/CONTEXT.md)                         | Current identity, presence, binding revision and applicable time window           |
+| Which participation target is eligible?              | [Resource.Human](../../../../src/contexts/resource/ports.md)                   | Interaction outcome for the destination and event. An app link is only a handoff. |
+| Can a message be used for this purpose?              | [Resource.Intangible](../../../../src/contexts/resource/CONTEXT.md#群聊與證據) | Valid policy generation, authorized evidence and source version                   |
+| Can a collaboration result be recorded or disclosed? | [Repository](../../../../src/contexts/repository/CONTEXT.md)                   | Accepted Activity, publication or delivery decision under current source access   |
+| Can a confirmed suggestion become work?              | [Project](../../../../src/contexts/project/ports.md)                           | Accepted task under the destination contract                                      |
+
+Apply [Domain Map](../../../../src/contexts/domain-map.md) RG-01 through RG-08. The laws below define acceptance. Source contracts determine authorization.
 
 <a id="模組與串接"></a>
 
 ## Modules and integration
 
-Content shares policy snapshots, filters authorized unresolved items by time zone and limits each enqueue batch.
+Resource.Intangible shares policy snapshots, filters authorized unresolved items by time zone and limits each enqueue batch.
 
 - `conversation` manages policies, sources, candidates, human decisions and versions.
 - `confirmed-item` derives the Tools view from effective items and maintains confirmed conversation dates and reminders.
@@ -23,8 +31,9 @@ Routes receive [Webhook](../../../../src/bootstrap/operations/line-messaging/lin
 ```mermaid
 flowchart TD
     A[Explicit command] --> B[Account resolves identity and checks presence, binding, capability and event time]
-    B -->|Select unique target under current source authorization| C[Repository decides and reconciles using existing receipts]
-    D[Conversation] --> E[Verify binding, policy and author in transaction; persist authorized source]
+    B --> C[Human checks source access and selects a target]
+    C --> K[Record outcome and stage reply]
+    D[Intangible conversation] --> E[Verify binding, policy and author in transaction; persist authorized source]
     E -->|Download and infer outside transaction| F[Revalidate generation, source version and revocation before commit]
     F -->|After human confirmation| G[Derive item]
     H[Repository publishes IssueClosed] --> I[Repository checks valid binding and source eligibility; decides delivery]
@@ -134,7 +143,7 @@ Based on [digest selection](../../../../src/contexts/resource/domain/intangible/
 | Platform integration and authorization  | Do not add connection management, generic dispatch or platform modules without a concrete use case. Candidate handovers do not register as current direct dependencies.             |
 | Existing result and current eligibility | Committed effects remain unique; rereads and new effects follow current eligibility. D01 cannot override D05 or D06; I04 cannot override B01.                                       |
 
-[Group binding](../../../../src/contexts/iam/contracts/operations/ownership/manage-group-binding.contract.ts) and [digest subscription](../../../../src/contexts/repository/contracts/operations/digest-subscription/digest-subscription.contract.ts) retain eight existing operation IDs. New operations use the `account` or `content` prefix by source. HTTP paths, Webhook, collection and document keys, policy generation, binding revision and event identities retain original contracts; no data migration or dual writes.
+[Group binding](../../../../src/contexts/iam/contracts/operations/ownership/manage-group-binding.contract.ts) and [digest subscription](../../../../src/contexts/repository/contracts/operations/digest-subscription/digest-subscription.contract.ts) retain eight existing operation IDs. Historical prefixes identify published contracts. Resolve new operations through the deciding source. HTTP paths, Webhook, collection and document keys, policy generation, binding revision and event identities retain original contracts; no data migration or dual writes.
 
 On change, verify consumer and source responsibilities against the [current architecture](../../../development/architecture.md) and check rules with independent models and fault injection. Use Emulator for transactions, concurrency, redelivery and reread after rejection; verify actual platform delivery separately.
 
@@ -142,12 +151,16 @@ On change, verify consumer and source responsibilities against the [current arch
 
 ## Root collections and handover conditions
 
-[Account registry](../../../../src/contexts/iam/firestore-collections.json), [Content registry](../../../../src/contexts/repository/firestore-collections.json) and [Repository registry](../../../../src/contexts/repository/firestore-collections.json) each map to a sole writer. Handover does not change collections, document IDs or HTTP contracts.
+[IAM](../../../../src/contexts/iam/firestore-collections.json), [Resource](../../../../src/contexts/resource/firestore-collections.json) and [Repository](../../../../src/contexts/repository/firestore-collections.json) register data stewardship. [REG-01](../../../../src/contexts/responsibility-transfer.md) records the seven corrected mappings. Historical Adapter paths, document keys, operation IDs and transaction scopes remain unchanged.
 
-| Collection                                         | Current responsibility                     | Handover or regression acceptance                                                                                                     |
-| -------------------------------------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `lineGroupInteractions`                            | Repository Activity                        | destination and event ID retain original hash. Old receipts, parallel redelivery and reply write failure must not duplicate check-in. |
-| `lineGroupBindings`, `lineGroupBindingChanges`     | Account binding settings                   | Settings and change tracking share a transaction. Check shared reads for check-in, notifications and conversation.                    |
-| `lineGroupLookups`, `lineGroupDepartures`          | Account group lookup                       | One-time proof and ten-minute expiration, and invalidation of old events after departure must be verified with binding.               |
-| `lineConversations`, `lineConversationRevocations` | Content conversation policies and evidence | Revalidate authorization, policy generation, source version, unsend and summaries in one transaction.                                 |
-| `scheduleCalendarEntries`                          | Content confirmed items                    | Accept only confirmed conversation sources; check version for rescheduling, reminder completion and unsend.                           |
+| Collection                                         | Decision owner      | Handover or regression acceptance                                                                                                                                                                |
+| -------------------------------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `lineGroupBindings`, `lineGroupBindingChanges`     | IAM.Account         | Commit settings and change history together. Recheck capability windows independently.                                                                                                           |
+| `lineGroupLookups`, `lineGroupDepartures`          | IAM.Account         | Enforce one-time proof, ten-minute expiry and invalidation of older events on departure.                                                                                                         |
+| `lineGroupInteractions`                            | Resource.Human      | Preserve the destination and event ID hash. A rejected or redirected interaction has a receipt without an attendance write. Concurrent replay and reply failure cannot repeat the source effect. |
+| `lineConversations`, `lineConversationRevocations` | Resource.Intangible | Recheck generation and revocation before committing derived work.                                                                                                                                |
+| `lineConversationEvidence`                         | Resource.Intangible | Isolate evidence by source and generation. Recheck unsend and expiry before disclosure.                                                                                                          |
+| `lineConversationSpend`                            | Resource.Intangible | Isolate daily inference usage by Bot and group. Verify budget exhaustion independently of read access.                                                                                           |
+| `linePersonalSessions`                             | Resource.Intangible | Check the intended private recipient before using session state.                                                                                                                                 |
+| `scheduleCalendarEntries`                          | Resource.Intangible | Require a confirmed source and verify version on reschedule, reminder completion and unsend.                                                                                                     |
+| `notificationThreads`, `repositorySubscriptions`   | Repository          | Recheck source visibility on read and delivery. A subscription grants no additional access.                                                                                                      |
