@@ -5,6 +5,7 @@ import type { TransactionScope } from '../../../core/transaction/scope.ts'
 import { repositoryInvitationAccess } from '../../../infrastructure/persistence/repository/firestore/repository.server.ts'
 import { firestoreRepositories } from '../../dependencies/repository/firestore/repository.server.ts'
 
+export { permitsDirectRole } from '../../../contexts/repository/contracts/application.ts'
 export { repositoryDirectCollaborators } from '../../../infrastructure/persistence/repository/firestore/repository.server.ts'
 
 export function inspectInvitationRepository(

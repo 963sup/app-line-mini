@@ -18,7 +18,6 @@ import {
   governedAccountKind,
   initialGovernance,
   membershipDirectory,
-  nextLinkVersions,
   permitsGovernancePatch,
   preservesOwner,
   retainedTeams,
@@ -187,9 +186,10 @@ function ownershipDocuments(db: Firestore) {
           !canEstablishEnterprise(current)
         )
           return false
+        const affiliation = { enterpriseId: id, linkedTeams: [] }
         transaction.update(organizationRef, {
-          enterpriseId: id,
-          enterpriseAffiliationVersion: current.version + 1,
+          ...affiliation,
+          ...affiliationChange(current, affiliation),
           version: current.version + 1,
         })
         markAccountAccessChange(db, transaction, organization.id)
@@ -242,15 +242,9 @@ function ownershipDocuments(db: Firestore) {
         : undefined
     if (!(await invalidateTeamAccess(transaction, current, patch.teams))) return false
     initialize?.()
-    const affiliation = affiliationChange(current, patch)
-    const links =
-      patch.linkedTeams && current.kind === 'Organization'
-        ? { teamLinkVersions: nextLinkVersions(current, patch.linkedTeams) }
-        : {}
     transaction.update(accounts.doc(id), {
       ...patch,
-      ...affiliation,
-      ...links,
+      ...affiliationChange(current, patch),
       version: version + 1,
     })
     markAccountAccessChange(db, transaction, id)

@@ -44,6 +44,8 @@
 
 ## 邀請與核銷
 
+IAM 管理發行、到期、收件人及單次核銷。帳戶加入依直接名冊政策。庫角色的允許範圍由 [Repository](../repository/domain/repository/grants.ts) 決定，發邀請與提交直接授權共用同一判定。既有核銷收據不能恢復後來撤銷的授權。
+
 - 接受具名邀請 → 存在且本人為受邀人？；存在且本人為受邀人？ （否）→ forbidden；存在且本人為受邀人？ （是）→ attempt 相符？。
 - attempt 相符？ （否）→ conflict；attempt 相符？ （是）→ 當前狀態；當前狀態 （accepted）→ 回既有成功。
 - 當前狀態 （非 pending）→ conflict；當前狀態 （pending）→ 發起權、歸屬世代、未封存且受邀帳戶存在？；發起權、歸屬世代、未封存且受邀帳戶存在？ （否）→ 記 failed 並回 conflict。
@@ -126,7 +128,7 @@ Gist 以 ID 識別，欄位內容、公開性及 revision 共同描述一版。�
 
 [治理帳戶](domain/ownership/governed-account.ts)比較名冊、父團隊與團隊世代，決定失效範圍。即使名冊相同，重設父團隊仍可能改變有效授權。唯有歸附變更才推進歸附世代。[撤權驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/iam/tests/domain/ownership/direct-owners.test.ts)
 
-**企業歸附與團隊連結。** [歸附規則](domain/relationship/affiliation.ts)以組織狀態與企業團隊快照裁定歸附、解除與連結。Organization 是歸附狀態的寫入根，Enterprise 是受版本防護的來源；Team Link 只保留來源識別。雙端管理權與版本護欄由用例取得，歸附與連結更新由同一寫入提交。
+**企業歸附與團隊連結。** [歸附規則](domain/relationship/affiliation.ts)以組織狀態與企業團隊快照裁定歸附、解除與連結。Organization 持有歸附，Enterprise 提供受版本保護的來源。建立企業、重新歸附或解離時，組織在同一次寫入推進歸附世代並清空團隊連結及其世代。單獨增刪連結保留其他連結的世代，重建的連結使用下一個組織版本。
 
 首次完成 Issue 成就是 Account 依已提交的 Repository 關閉事實授予。授予時以同一交易查核該操作者仍有 Profile，延遲的消費在 Profile 移除後不寫入徽章。Repository 的庫內 Workflow Run 各自保存來源執行結果。[成就](domain/achievement/issue-achievement.ts)
 

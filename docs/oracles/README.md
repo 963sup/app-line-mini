@@ -4,6 +4,7 @@
 
 ## iam
 
+- [affiliation](iam/affiliation.md) · [Oracle](../../tests/oracles/iam/affiliation.oracle.test.ts) · IAM-AFF-01
 - [directory-entry](iam/directory-entry.md) · [Oracle](../../tests/oracles/iam/directory-entry.oracle.test.ts) · IAM-DIR-01
 - [enterprise-membership](iam/enterprise-membership.md) · [Oracle](../../tests/oracles/iam/enterprise-membership.oracle.test.ts) · IAM-ENT-01
 - [governance-state](iam/governance-state.md) · [Oracle](../../tests/oracles/iam/governance-state.oracle.test.ts) · IAM-ROOT-01

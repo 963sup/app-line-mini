@@ -143,7 +143,7 @@ A member is a person with membership in a specific organization. Direct and inhe
 **Current** Accepting a governed-account invitation joins that account's roster. Workplace invitations grant access to a single workplace only and do not alter company membership. Two outcomes depend on invitation content.
 
 - Named invitations without a role and one-time share links grant summary read access only.
-- Named invitations with a role grant the individual direct role in the invitation. Personal workplaces support Write; company workplaces support current roles in Section 8.3.
+- Named invitations with a role grant the individual direct role in the invitation. Repository applies the [same role policy](../../../src/contexts/repository/domain/repository/grants.ts) at invitation and grant. Personal workplaces support Write. Company workplaces support current roles in Section 8.3.
 
 <a id="43-成員異動"></a>
 

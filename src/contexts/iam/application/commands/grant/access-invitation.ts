@@ -22,6 +22,14 @@ export async function changeAccessInvitation(
     ports.publishAccessChange(value.ownerId)
     if (value.uid && value.reason !== 'recipient-unregistered') ports.publishAccessChange(value.uid)
   }
+  function fail(invitation: AccessInvitation) {
+    record({
+      ...invitation,
+      state: 'failed',
+      updatedAt: now,
+      reason: 'authority-or-target-changed',
+    })
+  }
   async function grant(value: AccessInvitation, version: number) {
     if (!value.repositoryId) return ports.joinAccount(value.ownerId, value.uid, version)
     return (await ports.acceptRepository(value, value.repositoryId, version)).status === 'ok'
@@ -61,14 +69,7 @@ export async function changeAccessInvitation(
     const auth = await invitationAuthority(ports, current.inviter, current)
     if (!auth) return { status: 'conflict' } as const
     if (!hasInvitationAuthority(current, auth)) {
-      if (command.action === 'redeem-link') {
-        record({
-          ...current,
-          state: 'failed',
-          updatedAt: now,
-          reason: 'authority-or-target-changed',
-        })
-      }
+      if (command.action === 'redeem-link') fail(current)
       return { status: 'conflict' } as const
     }
     if (command.action === 'preview-link')
@@ -102,7 +103,7 @@ export async function changeAccessInvitation(
     if (
       command.role &&
       (!target.repositoryId ||
-        (!target.ownerId.startsWith('organization:') && command.role !== 'write'))
+        !ports.permitsDirectRole(target.ownerId.startsWith('organization:'), command.role))
     )
       return { status: 'invalid' } as const
     if (current?.attempt === attempt)
@@ -134,12 +135,7 @@ export async function changeAccessInvitation(
   if (command.action === 'accept') {
     const auth = await invitationAuthority(ports, current.inviter, current)
     if (!hasInvitationAuthority(current, auth) || !(await ports.userExists(current.uid))) {
-      record({
-        ...current,
-        state: 'failed',
-        updatedAt: now,
-        reason: 'authority-or-target-changed',
-      })
+      fail(current)
       return { status: 'conflict' } as const
     }
     const granted = await grant(current, auth.version)

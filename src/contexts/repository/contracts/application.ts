@@ -1,3 +1,4 @@
+export { permitsDirectRole } from '../domain/repository/grants.ts'
 export {
   grantTeamAccess,
   readAccessPolicy,

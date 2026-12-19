@@ -84,6 +84,7 @@ An archive never observed during redemption is outside the available snapshot.
 
 No additional rule for exceptional provider failures or for invalid external command payloads.
 */
+import { permitsDirectRole } from '../../../src/contexts/repository/domain/repository/grants.ts'
 import { differs, oracleProperty, pass } from '@tanstack/oracles'
 import { changeAccessInvitation } from '../../../src/contexts/iam/application/commands/grant/access-invitation.ts'
 import type { AccessInvitation } from '../../../src/contexts/iam/domain/relationship/invitation.ts'
@@ -270,6 +271,7 @@ function run(returnOnly: boolean) {
           () => Promise.resolve(row),
           now,
           {
+            permitsDirectRole,
             inspect: (who, owner, repo) =>
               Promise.resolve(
                 who !== 'alice' || owner !== ownerId || repo !== 'repo' || c === 'lost'

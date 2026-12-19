@@ -1,8 +1,12 @@
-import type { EnterpriseAffiliation } from './affiliation.ts'
+export type EnterpriseTeamLinks = {
+  linkedTeams?: Array<string>
+  /** Organization version at link creation. Pre-existing links use generation zero. */
+  teamLinkVersions?: Record<string, number>
+}
 
 /** Each link has its own lifetime. Editing another link preserves this one's grants. */
 export function nextLinkVersions(
-  current: EnterpriseAffiliation & { version: number },
+  current: EnterpriseTeamLinks & { version: number },
   ids: Array<string>,
 ) {
   const previous = new Set(current.linkedTeams)
@@ -26,7 +30,7 @@ export type RepositoryLink = {
 }
 
 export function repositoryLink(
-  organization: EnterpriseAffiliation & { id?: string },
+  organization: EnterpriseTeamLinks & { id?: string },
   team: {
     id: string
     name?: string

@@ -1,6 +1,7 @@
 import type { RepositoryRole } from '../../../../domain/relationship/role.ts'
 
 export type InvitationRepositories<TScope> = {
+  permitsDirectRole: (organization: boolean, role: RepositoryRole) => boolean
   inspectInvitationRepository: (
     scope: TScope,
     subject: string,

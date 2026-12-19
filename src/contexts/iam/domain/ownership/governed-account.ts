@@ -97,16 +97,6 @@ export function membershipDirectory(
     }))
 }
 
-/** Advancing a generation invalidates delegation only when the affiliation actually changed. */
-export function affiliationChange(
-  current: GovernedAccount,
-  patch: { enterpriseId?: string | null },
-) {
-  return Object.hasOwn(patch, 'enterpriseId') && patch.enterpriseId !== current.enterpriseId
-    ? { enterpriseAffiliationVersion: current.version + 1 }
-    : {}
-}
-
 export function retainedTeams(current: GovernedAccount, members: ReadonlyArray<string>) {
   return current.teams?.map((team) => ({
     ...team,

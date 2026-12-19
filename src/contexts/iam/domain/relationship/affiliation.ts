@@ -1,10 +1,10 @@
+import { nextLinkVersions } from './repository-links.ts'
+import type { EnterpriseTeamLinks } from './repository-links.ts'
+
 /** Affiliation and enterprise team references belong to the Organization. */
-export type EnterpriseAffiliation = {
+export type EnterpriseAffiliation = EnterpriseTeamLinks & {
   enterpriseId?: string | null
   enterpriseAffiliationVersion?: number
-  linkedTeams?: Array<string>
-  /** Organization version at link creation. Pre-existing links use generation zero. */
-  teamLinkVersions?: Record<string, number>
 }
 
 export type AffiliationChange =
@@ -20,15 +20,16 @@ export function changeEnterpriseAffiliation(
   enterpriseTeams: ReadonlyArray<{ id: string; ownerAccountId: string }>,
   change: AffiliationChange,
 ): { status: 'ok'; patch: Affiliation } | { status: 'conflict' | 'invalid' | 'not-found' } {
-  if (change.action === 'affiliate')
-    return organization.enterpriseId
-      ? { status: 'conflict' }
-      : { status: 'ok', patch: { enterpriseId } }
-  if (change.action === 'detach')
+  if ('enterpriseId' in change) {
+    if (change.enterpriseId !== enterpriseId) return { status: 'invalid' }
+    if (change.action === 'affiliate')
+      return organization.enterpriseId
+        ? { status: 'conflict' }
+        : { status: 'ok', patch: { enterpriseId, linkedTeams: [] } }
     return organization.enterpriseId === enterpriseId
       ? { status: 'ok', patch: { enterpriseId: null, linkedTeams: [] } }
       : { status: 'not-found' }
-  if (!('teamId' in change)) return { status: 'invalid' }
+  }
   const { teamId } = change
   const linkedTeams = organization.linkedTeams ?? []
   if (change.action === 'unlink')
@@ -42,4 +43,18 @@ export function changeEnterpriseAffiliation(
     return { status: 'invalid' }
   if (linkedTeams.includes(teamId)) return { status: 'conflict' }
   return { status: 'ok', patch: { linkedTeams: [...linkedTeams, teamId] } }
+}
+
+/** Derive generations from the same versioned snapshot as the affiliation write. */
+export function affiliationChange(
+  current: EnterpriseAffiliation & { version: number },
+  patch: Affiliation,
+) {
+  return {
+    ...(Object.hasOwn(patch, 'enterpriseId') &&
+      patch.enterpriseId !== current.enterpriseId && {
+        enterpriseAffiliationVersion: current.version + 1,
+      }),
+    ...(patch.linkedTeams && { teamLinkVersions: nextLinkVersions(current, patch.linkedTeams) }),
+  }
 }

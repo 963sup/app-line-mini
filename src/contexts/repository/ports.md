@@ -76,7 +76,7 @@ Issue detail 依當前 Owner、Repository ID 及庫內編號在來源讀取交�
 
 討論、標籤、里程碑、Wiki 與 Issue 證據共用[庫範圍查詢](application/queries/repository/read-operation-scope.ts)。身分不符即拒絕，沒有讀權與不存在同樣回傳 `not-found`。成功後才綁定讀寫能力，交易仍須重驗角色與歸屬世代。Issue 連結與解除證據都在該次交易由 [Resource.Information](../resource/application/queries/information/resolve-reference.ts)核對固定版次、檔案與庫。
 
-角色欄位依 [IAM 角色契約](../iam/contracts/index.ts) 驗證。Repository 的[角色接點](contracts/repository-role.ts)供授權輸入與寫入 Port 共用，角色指派與庫版本仍由 Repository 提交。
+角色欄位依 [IAM 角色契約](../iam/contracts/index.ts) 驗證。Repository 的[角色接點](contracts/repository-role.ts)供授權輸入與寫入 Port 共用，[直接角色規則](domain/repository/grants.ts)以 permitsDirectRole 經 [Application 契約](contracts/application.ts)提供 IAM。個人庫只接受 write，組織庫接受已驗證的角色。Repository 在核銷交易重驗來源資格與版本並提交指派。
 
 來源查詢與授權由 Bootstrap 在綁定交易中組裝。 [群組綁定契約](../../../docs/design/line/group/interaction.md)
 

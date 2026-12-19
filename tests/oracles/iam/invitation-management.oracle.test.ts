@@ -35,6 +35,7 @@ Checks requested effects, not durable commits or concurrent execution.
 ## Unresolved Design Decisions
 No claim about future retry policies.
 */
+import { permitsDirectRole } from '../../../src/contexts/repository/domain/repository/grants.ts'
 import { differs, oracleProperty, pass } from '@tanstack/oracles'
 import { changeAccessInvitation } from '../../../src/contexts/iam/application/commands/grant/access-invitation.ts'
 import type { AccessInvitation } from '../../../src/contexts/iam/domain/relationship/invitation.ts'
@@ -124,7 +125,10 @@ oracleProperty<Scenario, Trace>({
     authority: 'IAM model and InvitationTransaction',
     limits: 'Synthetic serial commands.',
   },
-  owns: ['src/contexts/iam/application/commands/grant/access-invitation.ts#changeAccessInvitation'],
+  owns: [
+    'src/contexts/repository/domain/repository/grants.ts#permitsDirectRole',
+    'src/contexts/iam/application/commands/grant/access-invitation.ts#changeAccessInvitation',
+  ],
   histories: { enumerated: cases, states: ['send', 'create-link', 'revoke'] },
   reached: (h) => [h.command.action],
   model: ({ status, write, current, command }) => {
@@ -142,6 +146,7 @@ oracleProperty<Scenario, Trace>({
     const effects: Array<unknown> = []
     try {
       const result = await changeAccessInvitation('alice', command, current, 1, {
+        permitsDirectRole,
         inspect: () =>
           Promise.resolve(
             condition === 'lost'

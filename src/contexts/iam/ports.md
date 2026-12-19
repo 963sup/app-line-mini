@@ -18,7 +18,11 @@
 
 邀請查詢與核銷共用發起資格 （查詢）→ 單一唯讀快照判定收件、治理範圍與外部協作者；邀請查詢與核銷共用發起資格 （寫入）→ 交易重讀資格與世代；交易重讀資格與世代 （成員異動）→ 組裝注入 Account 版本化名冊服務；Firestore Adapter → 僅負責邀請鍵、查詢、保存當前與歷次紀錄。
 
-依邀請與核銷契約驗收邀請狀態與授權效果。邀請、群組在席及先前投影都不足以推定目前資格。授權判定本身不產生成功事件。
+| Operation | Invariant | Oracle |
+| --- | --- | --- |
+| iam.invitation.send、iam.invitation.createLink、iam.invitation.revoke | 發行與撤銷核對資格及 attempt。具名庫角色透過 [Repository 埠](application/ports/out/grant/invitation-repositories.ts) 驗證，發行不授權。 | [IAM-MGT-01](../../../docs/oracles/iam/invitation-management.md) |
+| iam.invitation.previewLink、iam.invitation.redeemLink、iam.invitation.accept | 預覽唯讀。授權及收據原子提交，重送只確認結果。連結暫時查無權限時保留待處理，核銷觀察到封存或世代失配時記錄失敗。 | [IAM-RED-01 至 07](../../../docs/oracles/iam/invitation-redemption.md) |
+| account.enterprise.create、account.enterpriseAffiliation.attach、account.enterpriseAffiliation.detach、account.enterpriseTeamLink.create、account.enterpriseTeamLink.delete | 歸附與連結世代由組織持有。既有雙方均須驗證 Owner 與版本。 | [IAM-AFF-01](../../../docs/oracles/iam/affiliation.md) 驗證狀態與世代，雙端交易另以模擬器驗證。 |
 
 [版本化名冊服務](application/services/ownership/ownership.ts) · [邀請查詢](application/queries/grant/read-invitations.ts) · [發起資格](application/services/grant/invitation-authority.ts) · [邀請與核銷](model.md#邀請與核銷) · [邀請出站契約](application/ports/out/grant/invitation-repositories.ts) · [名冊查詢](application/queries/membership/read-members.ts)
 

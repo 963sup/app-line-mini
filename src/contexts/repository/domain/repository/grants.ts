@@ -8,6 +8,10 @@ export type DirectGrantIntent<TRole> = { uid: string; version: number } & (
   | { action: 'grant-direct' | 'revoke-direct' }
 )
 
+export function permitsDirectRole(organization: boolean, role: string | null) {
+  return organization || role === 'write'
+}
+
 /** Grants require a current account. Removing a stale grant is legal even after archival or account deletion. */
 export function changeDirectGrant<TRole extends string>(
   current: AccessState & {
@@ -26,7 +30,7 @@ export function changeDirectGrant<TRole extends string>(
     return { status: 'conflict' } as const
   if (command.uid === current.ownerId && (grant || command.action === 'set-role'))
     return { status: 'invalid' } as const
-  if (command.action === 'set-role' && grant && !organization && command.role !== 'write')
+  if (command.action === 'set-role' && grant && !permitsDirectRole(organization, command.role))
     return { status: 'invalid' } as const
   if (grant && userExists === undefined) return { status: 'check-user' } as const
   if (grant && !userExists) return { status: 'invalid' } as const

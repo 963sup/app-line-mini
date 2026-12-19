@@ -60,6 +60,7 @@ export function firestoreInvitations(
         const { current, usedAttempt, record } = invitationSnapshot(scope, input)
         return changeAccessInvitation(subject, input, current, now, {
           ...sources(scope),
+          permitsDirectRole: repositories.permitsDirectRole,
           usedAttempt,
           record,
           publishAccessChange: (id) => publishAccountAccessChange(scope, id),

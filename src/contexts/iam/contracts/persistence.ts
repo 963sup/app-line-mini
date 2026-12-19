@@ -1,3 +1,4 @@
+export { affiliationChange } from '../domain/relationship/affiliation.ts'
 export { nextLinkVersions } from '../domain/relationship/repository-links.ts'
 export type { InvitationCommand } from '../application/ports/in/grant/invitations.ts'
 export type { AccessInvitation } from '../domain/relationship/invitation.ts'
@@ -69,7 +70,6 @@ export {
   teamAccessChanges,
   retainedTeams,
   accessChangeRecipients,
-  affiliationChange,
   membershipDirectory,
 } from '../domain/ownership/governed-account.ts'
 export {

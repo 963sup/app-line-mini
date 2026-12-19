@@ -34,6 +34,7 @@ export type InvitationDirectory = InvitationSources & {
 
 /** Record a decision in the same attempt as its source grant and access notifications. */
 export type InvitationTransaction = InvitationSources & {
+  permitsDirectRole: RepositorySources['permitsDirectRole']
   usedAttempt: (attempt: string) => Promise<boolean>
   record: (invitation: AccessInvitation, previous?: AccessInvitation) => void
   publishAccessChange: (id: string) => void
