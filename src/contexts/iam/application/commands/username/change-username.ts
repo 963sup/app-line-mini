@@ -1,7 +1,6 @@
 import type { UnitOfWork } from '../../../../../core/transaction/unit-of-work.ts'
 import type { TransactionScope } from '../../../../../core/transaction/scope.ts'
 import { usernameTarget } from '../../../contracts/index.ts'
-import { mayManageOwners } from '../../../domain/relationship/ownership.ts'
 import { namespaceEntry } from '../../../../../core/resource/namespace.ts'
 import { matchesRequiredSubject } from '../../../../../core/authorization/expected-subject.ts'
 import { decideUsername } from '../../../domain/username/username.ts'
@@ -24,7 +23,7 @@ export async function changeUsername(
   subject: string,
   input: UsernameChange,
   store: UsernameStore,
-  mayManage: (subject: string, facts: OwnershipFacts) => boolean,
+  mayManage?: (subject: string, facts: OwnershipFacts) => boolean,
 ) {
   if (!matchesRequiredSubject(subject, input.subject)) return { status: 'forbidden' } as const
   const { target, expectedVersion, requestId } = input
@@ -64,7 +63,5 @@ export async function claimUsername(
 ) {
   const target = usernameTarget(input.target)
   if (!target) return { status: 'invalid' } as const
-  return work.run((scope) =>
-    changeUsername(subject, { ...input, target }, names(scope), mayManageOwners),
-  )
+  return work.run((scope) => changeUsername(subject, { ...input, target }, names(scope)))
 }

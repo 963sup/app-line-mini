@@ -130,6 +130,21 @@ An active LINE principal issues a five-minute challenge. A private Telegram upda
 
 The private check-in preference stores the selected link generation. Rebinding does not refresh consent. A stale enable event cannot revive a revoked destination. Verify with the [cross-channel flow (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/line-review.test.ts) and [concurrent pairing test (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/telegram-receipts.test.ts).
 
+## 直接名冊與存取決策
+
+| Operation | Invariant | Oracle |
+| --- | --- | --- |
+| iam.member.add、iam.member.remove | 僅有效直接 Owner 可操作。新增須確認使用者存在，失效指派拒絕加入。移除不得使有效 Owner 歸零。 | [IAM-ROSTER-01](../../../docs/oracles/iam/ownership-transition.md) |
+| account.owner.grant、account.owner.remove、account.owner.transfer | 授予與轉移以直接在籍為前提。revoke-owner 沿用 remove。當前版本下結果集合相同則不寫入。 | [IAM-ROSTER-01](../../../docs/oracles/iam/ownership-transition.md) |
+| iam.invitation.accept 的帳戶加入路徑 | 先核對邀請與來源資格，再沿用同一加入規則。失敗不得完成核銷或發出資格變更。 | [邀請狀態](../../../docs/oracles/iam/invitation.md)及 [IAM-ROSTER-01](../../../docs/oracles/iam/ownership-transition.md) 的加入埠 |
+| iam.teamMembership.grant、iam.teamMembership.revoke | 維護者只得執行授權範圍內的團隊成員異動，不能授予直接 Owner。 | [IAM-MEM-01](../../../docs/oracles/iam/team-membership.md) |
+
+[服務](application/services/ownership/ownership.ts)核對來源 ID、操作者及版本，取得使用者存在證據。[領域判定](domain/relationship/ownership.ts)回傳無效、最後 Owner、無變更或替換。舊版本回 conflict，即使異動意圖相同也不略過版本檢查。直接新增遇到殘留指派回 invalid，邀請加入埠回 false。
+
+[提交端](../../infrastructure/persistence/iam/firestore/ownership.server.ts)重讀帳戶版本並重驗新增使用者，原子提交名冊、團隊清理、受影響的連結組織版本及存取變更標記。任一必要版本無法推進時整筆拒絕。上述 Oracle 觀察服務與領域結果，交易需另以模擬器驗證。
+
+帳戶維護、團隊管理、贊助頁及組織使用者名稱沿用直接 Owner 判定。既有回呼只可限縮 Owner 路徑。團隊維護者的更名與可見性資格另行判定。
+
 ## 目錄讀取與資格判定
 
 [AccountDirectory](application/ports/out/directory/list-my-accounts.ts) 提供本人資料、成員證據與團隊查詢。[帳戶目錄](application/queries/directory/list-my-accounts.ts)先核對 memberId，拒絕不在本人清單內的選取，不讀取其團隊。[團隊目錄](application/queries/team/visible-teams.ts)在同一讀取範圍核對團隊歸屬、企業連結與三份名冊。額外回呼可拒絕符合資格的結果，省略時仍執行 IAM 判定。公開列名沿用原規則，不取得團隊入口。見[目錄驗證](../../../docs/oracles/iam/directory-entry.md)。

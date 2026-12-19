@@ -210,7 +210,7 @@ export async function accessAccountSlug(
     input.action === 'resolve'
       ? await resolveUsername(subject, input.username, names, canReadPublicProfile, isAccountMember)
       : managed
-        ? await readUsername(subject, managed, names, mayManageOwners)
+        ? await readUsername(subject, managed, names)
         : missing
   if (result.status === 'unassigned') return result
   if (!('target' in result)) return missing

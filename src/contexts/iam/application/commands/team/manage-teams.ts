@@ -1,3 +1,4 @@
+import { permitsOwnerAction } from '../../../domain/relationship/ownership.ts'
 import { canAdvanceVersion } from '../../../../../core/resource/version.ts'
 import type { TeamCommand } from '../../ports/in/team/manage-teams.ts'
 import { changeEnterpriseAffiliation } from '../../../domain/relationship/affiliation.ts'
@@ -17,7 +18,7 @@ export async function manageTeams(
   const state = await services.read(accountId)
   if (
     state?.id !== accountId ||
-    (!services.mayManage(subject, state) &&
+    (!permitsOwnerAction(subject, state, services.mayManage) &&
       !(
         (input.action === 'rename' || input.action === 'visibility') &&
         maintainsTeam(subject, state, input.teamId)
@@ -56,7 +57,7 @@ export async function manageTeams(
     if (
       enterprise?.id !== enterpriseId ||
       enterprise.kind !== 'Enterprise' ||
-      !services.mayManage(subject, enterprise)
+      !permitsOwnerAction(subject, enterprise, services.mayManage)
     )
       return { status: 'forbidden' }
     guard = { id: enterpriseId, version: enterprise.version }

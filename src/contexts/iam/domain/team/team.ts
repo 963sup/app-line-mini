@@ -1,3 +1,4 @@
+import { mayManageOwners } from '../relationship/ownership.ts'
 import type { RepositoryLink } from '../relationship/repository-links.ts'
 import { permitsTeamParent, reparentTeam } from '../relationship/hierarchy.ts'
 
@@ -112,20 +113,18 @@ export function disclosedTeams<T extends Pick<Team, 'ownerAccountId' | 'members'
   },
 ) {
   if (!account?.members.includes(subject)) return []
+  const owner = mayManageOwners(subject, account)
   const linked =
     account.repositoryLinks?.filter(
       (link) =>
-        link.grantScope === account.id &&
-        (link.visible || link.members.includes(subject) || account.directOwners.includes(subject)),
+        link.grantScope === account.id && (link.visible || link.members.includes(subject) || owner),
     ) ?? []
   return [
     ...linked,
     ...(account.teams?.filter(
       (team) =>
         team.ownerAccountId === account.id &&
-        (team.visible === true ||
-          team.members.includes(subject) ||
-          account.directOwners.includes(subject)),
+        (team.visible === true || team.members.includes(subject) || owner),
     ) ?? []),
   ]
 }

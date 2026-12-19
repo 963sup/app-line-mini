@@ -1,7 +1,6 @@
 import type { UnitOfWork } from '../../../../../core/transaction/unit-of-work.ts'
 import type { TransactionScope } from '../../../../../core/transaction/scope.ts'
 import { usernameTarget } from '../../../contracts/index.ts'
-import { mayManageOwners } from '../../../domain/relationship/ownership.ts'
 import { parseUsername, resolveName } from '../../../../../core/resource/namespace.ts'
 import type { UsernameTarget } from '../../../domain/username/username.ts'
 import type { OwnershipFacts } from '../../../domain/relationship/ownership.ts'
@@ -13,7 +12,7 @@ export async function readUsername(
   subject: string,
   lookup: UsernameTarget | string,
   store: UsernameStore,
-  mayManage: (subject: string, facts: OwnershipFacts) => boolean,
+  mayManage?: (subject: string, facts: OwnershipFacts) => boolean,
 ) {
   const missing = { status: 'not-found' } as const
   const name = typeof lookup === 'string' ? parseUsername(lookup) : undefined
@@ -94,5 +93,5 @@ export async function lookupManagedUsername(
 ) {
   const target = typeof lookup === 'string' ? lookup : usernameTarget(lookup)
   if (!target) return { status: 'not-found' } as const
-  return snapshot((scope) => readUsername(subject, target, names(scope), mayManageOwners))
+  return snapshot((scope) => readUsername(subject, target, names(scope)))
 }

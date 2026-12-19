@@ -12,6 +12,7 @@
 - [invitation](iam/invitation.md) · [Oracle](../../tests/oracles/iam/invitation.oracle.test.ts) · IAM-INV-01, IAM-INV-02, IAM-INV-03
 - [line-registration](iam/line-registration.md) · [Oracle](../../tests/oracles/iam/line-registration.oracle.test.ts) · IAM-REG-01
 - [owner-access](iam/owner-access.md) · [Oracle](../../tests/oracles/iam/owner-access.oracle.test.ts) · IAM-AUTH-01
+- [ownership-transition](iam/ownership-transition.md) · [Oracle](../../tests/oracles/iam/ownership-transition.oracle.test.ts) · IAM-ROSTER-01
 - [repository-permission](iam/repository-permission.md) · [Oracle](../../tests/oracles/iam/repository-permission.oracle.test.ts) · IAM-REPO-TEAM-01, IAM-REPO-ACCESS-01
 - [team-membership](iam/team-membership.md) · [Oracle](../../tests/oracles/iam/team-membership.oracle.test.ts) · IAM-MEM-01
 

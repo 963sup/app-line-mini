@@ -1,3 +1,4 @@
+import { permitsOwnerAction } from '../../../domain/relationship/ownership.ts'
 import { matchesRequiredSubject } from '../../../../../core/authorization/expected-subject.ts'
 import { changeSavedSponsors } from '../../../domain/sponsors/sponsor-page.ts'
 import type { SponsorProfile } from '../../../domain/sponsors/sponsor-page.ts'
@@ -8,8 +9,8 @@ type Authority = (subject: string, facts: OwnershipFacts) => boolean
 type PageTarget = { subject: string; organizationId?: string }
 type BookmarkTarget = { subject: string; accountId: string }
 
-export function listSponsorPages(subject: string, pages: SponsorPages, mayManage: Authority) {
-  return pages.list(subject, (facts) => mayManage(subject, facts))
+export function listSponsorPages(subject: string, pages: SponsorPages, mayManage?: Authority) {
+  return pages.list(subject, (facts) => permitsOwnerAction(subject, facts, mayManage))
 }
 
 export function listSponsorBookmarks(subject: string, pages: SponsorPages) {
@@ -22,11 +23,11 @@ function changePublication(
   target: PageTarget,
   profile: SponsorProfile | null,
   pages: SponsorPages,
-  mayManage: Authority,
+  mayManage?: Authority,
 ) {
   if (!matchesRequiredSubject(subject, target.subject)) return { status: 'forbidden' } as const
   return pages.publish(subject, target.organizationId, profile, (facts) =>
-    mayManage(subject, facts),
+    permitsOwnerAction(subject, facts, mayManage),
   )
 }
 
@@ -34,7 +35,7 @@ export function publishSponsorPage(
   subject: string,
   target: PageTarget & SponsorProfile,
   pages: SponsorPages,
-  mayManage: Authority,
+  mayManage?: Authority,
 ) {
   return changePublication(
     subject,
@@ -49,7 +50,7 @@ export function unpublishSponsorPage(
   subject: string,
   target: PageTarget,
   pages: SponsorPages,
-  mayManage: Authority,
+  mayManage?: Authority,
 ) {
   return changePublication(subject, target, null, pages, mayManage)
 }
@@ -88,17 +89,17 @@ export function manageSponsors(
   subject: string,
   command: SponsorIntent,
   pages: SponsorPages,
-  mayManageOwners: Authority,
+  restrict?: Authority,
 ) {
   switch (command.action) {
     case 'list':
-      return listSponsorPages(subject, pages, mayManageOwners)
+      return listSponsorPages(subject, pages, restrict)
     case 'listBookmarks':
       return listSponsorBookmarks(subject, pages)
     case 'publish':
-      return publishSponsorPage(subject, command, pages, mayManageOwners)
+      return publishSponsorPage(subject, command, pages, restrict)
     case 'unpublish':
-      return unpublishSponsorPage(subject, command, pages, mayManageOwners)
+      return unpublishSponsorPage(subject, command, pages, restrict)
     case 'bookmark':
       return bookmarkSponsorPage(subject, command, pages)
     case 'removeBookmark':

@@ -1,8 +1,5 @@
-import {
-  effectiveDirectOwners,
-  effectiveMembership,
-} from '../../../domain/relationship/membership.ts'
-import { mayManageOwners } from '../../../domain/relationship/ownership.ts'
+import { effectiveMembership } from '../../../domain/relationship/membership.ts'
+import { effectiveDirectOwners, mayManageOwners } from '../../../domain/relationship/ownership.ts'
 import type { GovernedAccount } from '../../../domain/ownership/governed-account.ts'
 import type { OwnershipFacts } from '../../../domain/relationship/ownership.ts'
 

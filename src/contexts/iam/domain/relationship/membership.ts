@@ -1,3 +1,4 @@
+import { effectiveDirectOwners } from './ownership.ts'
 import { repositoryLink } from './repository-links.ts'
 import type { RepositoryLink } from './repository-links.ts'
 import { governedAccountKind } from './governance-namespace.ts'
@@ -72,14 +73,6 @@ export function isAccountMember(
   facts?: { members: ReadonlyArray<string> },
 ): boolean {
   return facts?.members.includes(subject) === true
-}
-
-/** Filter direct assignments against the original roster before adding inherited members. */
-export function effectiveDirectOwners(account: {
-  members: ReadonlyArray<string>
-  directOwners: ReadonlyArray<string>
-}) {
-  return account.directOwners.filter((uid) => isAccountMember(uid, account))
 }
 
 type EnterpriseRoster = {

@@ -8,7 +8,8 @@ export type TeamStructure = Pick<EnterpriseAffiliation, 'enterpriseId' | 'linked
 }
 export interface TeamManagement {
   read: (id: string) => Promise<GovernedAccount | undefined>
-  mayManage: (subject: string, state: GovernedAccount) => boolean
+  /** Optional additional restriction on the direct Owner path. */
+  mayManage?: (subject: string, state: GovernedAccount) => boolean
   removeTeam: (id: string, version: number, teamId: string, teams: Array<Team>) => Promise<boolean>
   save: (
     id: string,

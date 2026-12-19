@@ -8,6 +8,12 @@
 2. **切換**　凍結或隔離舊寫入，核對版本及水位，驗證允許、拒絕、重送與跨域失敗。共同交易不得部分成立。
 3. **驗收或復原**　以新舊身分重讀，核對權限、完整性和無重複效果。失敗時停止新寫入，對帳並重放差額後再恢復單一來源。保留稽核證據。
 
+## IAM-04-2 名冊異動與 Owner 授權
+
+**IAM 內部移交。** 有效 Owner 由直接在籍與指派共同決定。Membership 在合併繼承成員前先取得 Ownership 的有效指派。應用服務將名冊替換、最後 Owner 及無異動判定交回 [Relationship](iam/domain/relationship/ownership.ts)。Bootstrap 只接線讀寫能力，不能授予資格。
+
+[契約與驗證](iam/ports.md)保留 Operation、版本、邀請核銷及衝突映射。原 accounts、users、accessInvitations 與 workspaceAccessChanges 的鍵及寫入者不變。無回填。切換前須核對正常名冊結果與寫入意圖、拒絕失效指派並驗證競爭提交。若須回復接線，保留直接 Owner 守衛及失效指派拒絕規則，核對帳戶與連結組織版本後再開放異動。
+
 ## IAM-04 帳戶初始化與目錄入口
 
 **IAM 內部移交。** 版本、名稱與初始名冊隨帳戶建立，由 [Ownership](iam/domain/ownership/governance-state.ts) 建立初始狀態。Relationship 保留當前 Owner 判定及名冊變更規則。公開契約、建立交易、資料鍵及集合不變。

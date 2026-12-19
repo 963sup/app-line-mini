@@ -179,6 +179,10 @@ Relationship 判定治理關係與有效角色。它不擁有來源文件、資�
 
 ### 不變量
 
+- [直接名冊異動](domain/relationship/ownership.ts)以單一 Enterprise 或 Organization 的原始名冊與直接指派判定。先求有效 Owner，再投影企業團隊帶來的成員。治理寫入不得採用合併後的有效名冊。
+- 新增成員或接受邀請不得啟用失效 Owner 指派。若目標不在直接名冊但仍有指派，拒絕加入。有效 Owner 可先撤銷殘留指派，再依新版本加入。系統不自行修補歷史文件。
+- 撤銷指派保留成員。移除成員同時清理其指派、公開名冊及團隊資格。轉移只改變直接指派，受讓者須已直接在籍。異動後至少保留一名有效 Owner。
+
 - [帳戶入口](domain/relationship/access-account-entry.ts)核對本人與名冊證據。[團隊入口](domain/relationship/access-team-entry.ts)要求本人同時在選定帳戶、團隊來源帳戶及團隊名冊內。查詢可額外限縮結果，不能以外部回呼取代任一資格判定。
 - 有效 Owner = 直接名冊與直接 Owner 指派的交集；來源寫入須保留至少一位有效 Owner。
 - 組織有效成員 = 直接名冊 ∪（企業名冊 ∩ 當前有效連結團隊成員）；不因此成為直接 Owner。

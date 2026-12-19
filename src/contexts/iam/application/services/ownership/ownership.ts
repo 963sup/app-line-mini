@@ -4,16 +4,13 @@ import { canAdvanceVersion } from '../../../../../core/resource/version.ts'
 import { governanceCreationKind } from '../../../domain/ownership/governed-account.ts'
 import type { GovernedAccount } from '../../../domain/ownership/governed-account.ts'
 import { canEstablishEnterprise } from '../../../domain/organization/organization.ts'
-import { changeOwnership, preservesOwner } from '../../../domain/relationship/ownership.ts'
+import {
+  admitDirectMember,
+  decideRosterChange,
+  permitsOwnerAction,
+} from '../../../domain/relationship/ownership.ts'
 import type { OwnershipFacts } from '../../../domain/relationship/ownership.ts'
 import type { OwnershipRecord, OwnershipServices } from '../../ports/out/ownership/manage-owners.ts'
-
-function sameMembers(left: Array<string>, right: Array<string>) {
-  if (left === right) return true
-  if (left.length !== right.length) return false
-  const ids = new Set(left)
-  return right.every((id) => ids.delete(id))
-}
 
 type OwnershipStore = {
   read: (id: string) => Promise<GovernedAccount | undefined>
@@ -47,7 +44,7 @@ type OwnershipStore = {
 
 export function ownershipServices(
   store: OwnershipStore,
-  mayManageOwners: (subject: string, facts: OwnershipFacts) => boolean,
+  restrict: ((subject: string, facts: OwnershipFacts) => boolean) | undefined,
   userExists: (id: string) => Promise<boolean>,
 ): OwnershipServices {
   async function mutate(
@@ -57,7 +54,7 @@ export function ownershipServices(
     write: () => Promise<boolean>,
   ) {
     const current = await store.read(id)
-    if (current?.id !== id || !mayManageOwners(subject, current))
+    if (current?.id !== id || !permitsOwnerAction(subject, current, restrict))
       return { status: 'forbidden' } as const
     if (current.version !== version || !canAdvanceVersion(version) || !(await write()))
       return { status: 'conflict' } as const
@@ -75,7 +72,7 @@ export function ownershipServices(
         if (
           org?.id !== organizationId ||
           org.kind !== 'Organization' ||
-          !mayManageOwners(subject, org)
+          !permitsOwnerAction(subject, org, restrict)
         )
           return { status: 'forbidden' }
         const created =
@@ -95,7 +92,7 @@ export function ownershipServices(
     remove: (subject, id, version) => mutate(subject, id, version, () => store.remove(id, version)),
     async inspect(id, subject) {
       const ownership = await store.read(id)
-      if (ownership?.id !== id || !mayManageOwners(subject, ownership))
+      if (ownership?.id !== id || !permitsOwnerAction(subject, ownership, restrict))
         return { status: 'forbidden' }
       const { version, name, members, directOwners } = ownership
       return {
@@ -105,25 +102,16 @@ export function ownershipServices(
     },
     async change(subject, { accountId: id, expectedVersion: version, action, userId }) {
       const current = await store.read(id)
-      if (current?.id !== id || !mayManageOwners(subject, current)) return { status: 'forbidden' }
+      if (current?.id !== id || !permitsOwnerAction(subject, current, restrict))
+        return { status: 'forbidden' }
       if (version !== current.version) return { status: 'conflict' }
       const userToVerify = action === 'add-member' ? userId : undefined
       if (action === 'add-member' && !(await userExists(userId))) return { status: 'invalid' }
-      const next = changeOwnership(
-        { members: current.members, directOwners: current.directOwners },
-        action,
-        subject,
-        userId,
-      )
-      if (!next) return { status: 'invalid' }
-      if (!preservesOwner(next)) return { status: 'last-owner' }
-      if (
-        sameMembers(current.members, next.members) &&
-        sameMembers(current.directOwners, next.directOwners)
-      )
-        return { status: 'ok', version }
+      const decision = decideRosterChange(current, action, subject, userId)
+      if (decision.status === 'unchanged') return { status: 'ok', version }
+      if (decision.status !== 'replace') return { status: decision.status }
       if (!canAdvanceVersion(version)) return { status: 'conflict' }
-      return (await store.replace(id, version, next, userToVerify))
+      return (await store.replace(id, version, decision.next, userToVerify))
         ? { status: 'ok', version: version + 1 }
         : { status: 'conflict' }
     },
@@ -148,7 +136,9 @@ export async function joinInvitedMembership(
   if (current?.id !== accountId || current.version !== version) return false
   if (current.members.includes(uid)) return true
   if (!canAdvanceVersion(version)) return false
-  const saved = await ports.save(accountId, version, [...current.members, uid])
+  const next = admitDirectMember(current, uid)
+  if (!next) return false
+  const saved = await ports.save(accountId, version, next.members)
   if (saved) ports.publishAccessChange(uid)
   return saved
 }
