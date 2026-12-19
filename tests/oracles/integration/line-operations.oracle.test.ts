@@ -3,11 +3,11 @@
 
 ## Purpose
 
-驗證群組設定、簽到簽退與摘要訂閱的公開入口。操作名稱保留相容性，權威依實際決策分配。
+驗證已認證主體的選用與必要身分綁定判定。公開入口的拒絕及來源效果由獨立整合測試驗證。
 
 ## Scope
 
-十二個 RPC 動作及一個 HTTP 相容入口。以合成 principal、記憶體 Port 和框架註冊替身執行原始驗證器、處理函式與來源決策。
+Oracle 直接呼叫 matchesExpectedSubject 與 matchesRequiredSubject，使用四個列舉輸入，在 actor checkpoint 比較兩個布林判定。十二個 RPC 動作及一個 HTTP 相容入口由 tests/properties/line-operations.test.ts 以合成 principal、記憶體 Port 和框架註冊替身另行驗證。
 
 ## Laws
 
@@ -65,6 +65,7 @@ import {
   matchesRequiredSubject,
 } from '../../../src/core/authorization/expected-subject.ts'
 
+// The four contract cases state expected decisions independently of the production predicates.
 const law = 'LINE-ACTOR-01'
 type Case = { value?: string; optional: boolean; required: boolean }
 oracleProperty<Case, unknown>({
