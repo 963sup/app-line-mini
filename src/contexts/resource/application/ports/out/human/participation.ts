@@ -1,3 +1,4 @@
+import type { Movement } from '../../../../domain/human/movement.ts'
 import type { HumanRecords } from './human-records.ts'
 import type { FenceObservation } from '../../../../domain/human/check-geofence.ts'
 import type { Access, ActivityScope, CheckInOutEvent } from '../../../../contracts/index.ts'
@@ -5,7 +6,7 @@ import type { ActiveCheckIn, CheckInSession } from '../../../../domain/human/par
 
 /** Bound to one authenticated actor, target and transaction, including reauthorization. */
 type Endpoint = ActivityScope & { ownerGeneration: number }
-export type Movement = { id: string; origin: Endpoint; destination: Endpoint; from: number }
+export type { Movement }
 export type ParticipationSource = {
   movement: () => Promise<Movement | undefined>
   pointer: () => Promise<Record<string, unknown> | undefined>

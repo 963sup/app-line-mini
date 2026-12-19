@@ -1,3 +1,4 @@
+import { matchesMovement } from '../../../domain/human/movement.ts'
 import type { Access, ActivityWrite } from '../../../contracts/index.ts'
 import type { Movement, ParticipationCommand } from '../../ports/out/human/participation.ts'
 import { changeParticipationInterval } from '../../../domain/human/participation.ts'
@@ -42,6 +43,8 @@ export async function prepareMovement(
       source.setMovement(movement)
     }
   }
+  if (input.expectedMovementId !== undefined && input.expectedMovementId !== current?.id)
+    return false
   if (!current) return
   const { origin, destination, from } = current
   if (
@@ -54,14 +57,7 @@ export async function prepareMovement(
     return false
   const records = source.movementRecords(origin)
   const row = await records.open(subject, 'movement')
-  if (
-    !row ||
-    row.from !== from ||
-    row.destination?.repositoryId !== destination.repositoryId ||
-    row.destination.ownerId !== destination.ownerId ||
-    row.destination.ownerGeneration !== destination.ownerGeneration
-  )
-    return false
+  if (!row || !matchesMovement(current, row, origin)) return false
   const result = changeParticipationInterval(
     row,
     { id, subject, kind: 'movement', endId: current.id },

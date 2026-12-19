@@ -2,6 +2,7 @@ import { Link } from '@tanstack/react-router'
 import { formText } from '@/shadcn/lib/form-text'
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { repositoryKeys } from '../../repository/query-keys'
 import { refreshSources } from '../../../query/refresh'
 import * as m from '@/app/i18n/generated/messages.js'
 import { formatDateTime } from '@/app/i18n/formatting'
@@ -17,7 +18,8 @@ type Props = {
   repositoryId: string
   generation: number
   sessions: Array<{ id: string; checkedInAt: number }>
-  intent?: 'movement' | 'break' | 'leave' | 'correction' | 'review'
+  movementId?: string
+  intent?: 'cancel-movement' | 'movement' | 'break' | 'leave' | 'correction' | 'review'
   onConfirmed?: () => void
 }
 const time = (value: number) => formatDateTime(value, { dateStyle: 'medium', timeStyle: 'short' })
@@ -39,6 +41,7 @@ function Records({
   generation,
   sessions,
   intent,
+  movementId,
   onConfirmed,
 }: Props) {
   const scope = {
@@ -78,7 +81,7 @@ function Records({
     },
     onError: () => setMessage(m.human_unknown()),
     async onSettled(result) {
-      await refreshSources(client, [queryKey])
+      await refreshSources(client, [queryKey, repositoryKeys.activeParticipation(subject)])
       if (result?.status === 'ok') onConfirmed?.()
     },
   })
@@ -111,6 +114,50 @@ function Records({
     )
   if (intent === 'review' && (!data.canManage || !data.organization || data.archived))
     return <p role="alert">{m.human_denied()}</p>
+  if (intent === 'cancel-movement') {
+    const current = data.rows.find(
+      (row) =>
+        row.subject === subject &&
+        row.id === movementId &&
+        row.kind === 'movement' &&
+        row.requiresArrival &&
+        row.status === 'open',
+    )
+    return (
+      <div className="grid gap-3">
+        {current && !data.archived ? (
+          <>
+            <p>
+              {time(current.from)} · {m.move_cancel_notice()}
+            </p>
+            <Button
+              type="button"
+              disabled={locked}
+              data-operation-id={humanContract.actions.cancelMovement.operationId}
+              onClick={() =>
+                submit({
+                  ...scope,
+                  action: 'cancelMovement',
+                  targetId: current.id,
+                  requestId: crypto.randomUUID(),
+                })
+              }
+            >
+              {m.move_cancel_confirm()}
+            </Button>
+          </>
+        ) : (
+          <p>{m.move_none()}</p>
+        )}
+        {unresolved && (
+          <Button disabled={busy} onClick={() => change.mutate(change.variables)}>
+            {m.replay_operation()}
+          </Button>
+        )}
+        <p role="status">{message}</p>
+      </div>
+    )
+  }
   const rows = data.rows.filter(
     (row) =>
       !intent ||
@@ -156,17 +203,31 @@ function Records({
                 (r) => r.subject === subject && r.kind === kind && r.status === 'open',
               )
               const moving = kind === 'movement'
-              if (moving && (!active || active.requiresArrival))
+              if (moving && active?.requiresArrival)
+                return (
+                  <div key={kind} className="flex gap-3">
+                    <Link to="/quick/participation" search={{ action: 'check-in' }}>
+                      {m.move_arrive()}
+                    </Link>
+                    <Link
+                      to="/quick/participation"
+                      search={{ action: 'cancel-movement', repositoryId }}
+                    >
+                      {m.move_cancel()}
+                    </Link>
+                  </div>
+                )
+              if (moving && !active)
                 return (
                   <Link
                     key={kind}
                     to="/quick/participation"
                     search={{
-                      action: active ? 'check-in' : 'movement',
-                      ...(!active && { repositoryId }),
+                      action: 'movement',
+                      repositoryId,
                     }}
                   >
-                    {active ? m.move_arrive() : m.human_start_move()}
+                    {m.human_start_move()}
                   </Link>
                 )
               const start = moving ? 'startMovement' : 'startBreak'

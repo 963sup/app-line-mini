@@ -1,3 +1,4 @@
+import { activeParticipationPointer } from './active-participation.server.ts'
 import type { TransactionScope } from '../../../../core/transaction/scope.ts'
 import { firestoreTransaction } from '../../../integrations/firebase-admin/firestore/transaction-scope.server.ts'
 import type { HumanRecords } from '../../../../contexts/resource/contracts/persistence.ts'
@@ -21,6 +22,8 @@ export function humanRecords(
   const get = async (id: string) =>
     (await tx.get(records.doc(id))).data() as HumanRecord | undefined
   return {
+    movement: (subject) => activeParticipationPointer(db, tx, subject).movement(),
+    clearMovement: (subject) => activeParticipationPointer(db, tx, subject).setMovement(undefined),
     key: stableTupleKey,
     session,
     get,
@@ -57,7 +60,8 @@ export function humanRecords(
       if (id === row.id) tx.create(ref, row)
       else tx.set(ref, row)
       if (row.status === 'open') tx.create(active(row.subject, row.kind), { id: row.id })
-      if (row.status === 'closed') tx.delete(active(row.subject, row.kind))
+      if (row.status === 'closed' || (row.kind === 'movement' && row.status === 'cancelled'))
+        tx.delete(active(row.subject, row.kind))
       tx.create(receipts.doc(id), { fingerprint, target: row.id, record: row })
     },
   }

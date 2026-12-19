@@ -14,11 +14,13 @@ const replies: Readonly<Record<string, string>> = {
 export function lineGroupReply(intent: GroupCheckInIntent, result: GroupCheckInResult) {
   if (result.status === 'open-app' && intent.action !== 'break') {
     const text =
-      intent.action === 'movement'
-        ? '請選擇目的地並定位簽退出發地，抵達後再定位簽到。'
-        : intent.action === 'check-in'
-          ? '請開啟 MINI App 定位簽到。'
-          : '請開啟 MINI App 定位簽退。'
+      intent.action === 'cancel-movement'
+        ? '請開啟 MINI App 確認取消本人移動，原簽退紀錄會保留。'
+        : intent.action === 'movement'
+          ? '請選擇目的地並定位簽退出發地，抵達後再定位簽到。'
+          : intent.action === 'check-in'
+            ? '請開啟 MINI App 定位簽到。'
+            : '請開啟 MINI App 定位簽退。'
     const target = intent.target ? '&repositoryId=' + encodeURIComponent(intent.target) : ''
     return { type: 'text', text: text + '\n' + participationUrl(intent.action) + target } as const
   }

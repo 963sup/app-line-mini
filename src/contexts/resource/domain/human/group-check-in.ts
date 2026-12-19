@@ -2,7 +2,7 @@ import type { ResourceScope } from '../../../../core/resource/scope.ts'
 
 export type GroupCheckInIntent = {
   capability: 'check-in-out'
-  action: 'check-in' | 'check-out' | 'break' | 'movement'
+  action: 'check-in' | 'check-out' | 'break' | 'movement' | 'cancel-movement'
   target?: string
 }
 

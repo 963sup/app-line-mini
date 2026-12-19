@@ -3,6 +3,7 @@ const shortcuts = {
   簽退: 'check-out',
   休息: 'break',
   移動: 'movement',
+  取消移動: 'cancel-movement',
   請假: 'leave',
   補卡: 'correction',
   出勤: 'history',

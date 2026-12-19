@@ -6,6 +6,7 @@ export function participationPath(
     | 'check-in'
     | 'check-out'
     | 'movement'
+    | 'cancel-movement'
     | 'break'
     | 'leave'
     | 'correction'

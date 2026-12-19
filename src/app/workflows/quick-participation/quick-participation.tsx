@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
 import * as m from '@/app/i18n/generated/messages.js'
 import { Button } from '@/shadcn/components/ui/button'
@@ -52,7 +53,11 @@ function Discovery({
   repositoryId?: string
   choose: (target: Target) => void
 }) {
-  const pairing = intent === 'movement' || intent === 'check-in' || intent === 'check-out'
+  const pairing =
+    intent === 'cancel-movement' ||
+    intent === 'movement' ||
+    intent === 'check-in' ||
+    intent === 'check-out'
   const { active, eligible } = useParticipationDiscovery(subject, pairing)
   const plan =
     eligible.data?.status === 'ok'
@@ -86,7 +91,17 @@ function Discovery({
     (pairing && (active.isPending || active.isFetching))
   )
     return <p role="status">{m.human_loading()}</p>
+  if ((intent === 'movement' || intent === 'check-in') && active.data?.status === 'cancel-only')
+    return (
+      <>
+        <p role="alert">{m.quick_no_source()}</p>
+        <Link to="/quick/participation" search={{ action: 'cancel-movement' }}>
+          {m.move_cancel()}
+        </Link>
+      </>
+    )
   if (!plan || plan.status === 'denied') return <p role="alert">{m.human_denied()}</p>
+  if (plan.status === 'no-movement') return <p role="status">{m.move_none()}</p>
   if (plan.status === 'active') return <p role="status">{m.check_in_active_elsewhere()}</p>
   if (plan.status === 'no-active') return <p role="status">{m.quick_no_active()}</p>
   if (plan.status === 'no-source') return <p role="status">{m.quick_no_source()}</p>
@@ -100,6 +115,11 @@ function Discovery({
             : m.move_choose()
           : m.select_repository()}
       </p>
+      {intent === 'movement' && active.data?.status === 'moving' && active.data.origin && (
+        <Link to="/quick/participation" search={{ action: 'cancel-movement' }}>
+          {m.move_cancel()}
+        </Link>
+      )}
       {plan.candidates.map((c) => (
         <Button
           type="button"
@@ -156,16 +176,19 @@ function Operation({ subject, intent, target, onConfirmed }: Props & { target: T
           intent={intent === 'movement' ? 'check-in' : intent}
           expectedGeneration={target.ownerGeneration}
           expectedSessionId={target.sessionId}
+          expectedMovementId={target.movementId}
           onConfirmed={confirm}
         />
-      ) : intent === 'review' ? (
+      ) : intent === 'review' || intent === 'cancel-movement' ? (
         <HumanPanel
           subject={subject}
           ownerId={target.ownerId}
           repositoryId={target.repositoryId}
           generation={target.ownerGeneration}
           sessions={[]}
-          intent="review"
+          intent={intent}
+          movementId={target.movementId}
+          onConfirmed={intent === 'cancel-movement' ? confirm : undefined}
         />
       ) : (
         <HumanOperation subject={subject} intent={intent} target={target} onConfirmed={confirm} />

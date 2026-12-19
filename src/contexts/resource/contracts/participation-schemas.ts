@@ -98,6 +98,7 @@ export const participationSchemas = {
         notifySelf: v.optional(v.literal(true)),
         location: v.optional(v.nullable(location)),
         action: v.literal('check-in'),
+        expectedMovementId: v.optional(v.pipe(v.string(), v.regex(/^[a-f0-9]{64}$/))),
       }),
     ),
     output: changeOutput,

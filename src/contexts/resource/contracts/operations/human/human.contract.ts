@@ -53,6 +53,11 @@ const actions = {
     input: v.strictObject({ ...command, action: v.literal('startMovement') }),
     output: change,
   },
+  cancelMovement: {
+    operationId: 'resource.human.cancelMovement',
+    input: v.strictObject({ ...command, action: v.literal('cancelMovement'), targetId: id }),
+    output: change,
+  },
   endMovement: {
     operationId: 'resource.human.endMovement',
     input: v.strictObject({ ...command, action: v.literal('endMovement'), targetId: id }),
@@ -118,6 +123,7 @@ const actions = {
 const input = v.variant('action', [
   actions.list.input,
   actions.startMovement.input,
+  actions.cancelMovement.input,
   actions.endMovement.input,
   actions.startBreak.input,
   actions.endBreak.input,

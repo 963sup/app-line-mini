@@ -8,6 +8,8 @@ export function resolveLineCommand(text: string): GroupCheckInIntent | undefined
   switch (command) {
     case '休息':
       return { capability: 'check-in-out', action: 'break', target }
+    case '取消移動':
+      return { capability: 'check-in-out', action: 'cancel-movement', target }
     case '移動':
       return { capability: 'check-in-out', action: 'movement', target }
     case '簽到':

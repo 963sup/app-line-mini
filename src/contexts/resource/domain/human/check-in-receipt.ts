@@ -6,6 +6,7 @@ import type { ActivityLocation, ParticipationIntent } from './participation.ts'
  */
 export function checkInReceiptIntent(
   input: ParticipationIntent & {
+    expectedMovementId?: string
     location?: ActivityLocation | null
     destination?: { ownerId: string; repositoryId: string; ownerGeneration: number }
   },
@@ -25,6 +26,7 @@ export function checkInReceiptIntent(
       input.location?.longitude ?? null,
       input.location?.accuracy ?? null,
       input.location?.capturedAt ?? null,
+      ...(input.expectedMovementId ? ['arrival', input.expectedMovementId] : []),
       ...(input.destination
         ? [
             'movement',

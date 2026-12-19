@@ -40,6 +40,7 @@ type CheckInScope = {
   expectedGeneration?: number
   destination?: Extract<Command, { action: 'check-out' }>['destination']
   expectedSessionId?: string
+  expectedMovementId?: string
   onConfirmed?: () => void
 }
 
@@ -63,6 +64,7 @@ function AuthorizedCheckIn({
   intent,
   expectedGeneration,
   expectedSessionId,
+  expectedMovementId,
   destination,
   onConfirmed,
 }: CheckInScope) {
@@ -149,7 +151,7 @@ function AuthorizedCheckIn({
     change.mutate(
       action === 'check-out' && current
         ? { ...identity, action, sessionId: current.id, ...(destination && { destination }) }
-        : { ...identity, action: 'check-in' },
+        : { ...identity, action: 'check-in', ...(expectedMovementId && { expectedMovementId }) },
     )
   }
 

@@ -1,7 +1,10 @@
+import type { Movement } from '../../../../domain/human/movement.ts'
 import type { CheckInSession, HumanRecord } from '../../../../contracts/index.ts'
 
 /** All methods share the caller's transaction and current repository ownership generation. */
 export type HumanRecords = {
+  movement: (subject: string) => Promise<Movement | undefined>
+  clearMovement: (subject: string) => void
   list: (subject?: string) => Promise<Array<HumanRecord>>
   get: (id: string) => Promise<HumanRecord | undefined>
   session: (id: string) => Promise<CheckInSession | undefined>

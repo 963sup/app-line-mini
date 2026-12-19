@@ -46,15 +46,24 @@ export async function readOwnActiveParticipation(source: ParticipationSource, su
   if (result.status === 'none') {
     const movement = await source.movement()
     if (movement) {
-      const { destination } = movement
+      const { destination, origin, id: movementId } = movement
+      const sourceAccess = await source.authorize(origin)
+      const cancel =
+        sourceAccess &&
+        !sourceAccess.archived &&
+        sourceAccess.ownerGeneration === origin.ownerGeneration
+          ? { origin, movementId }
+          : undefined
       const permission = await source.authorize(destination)
       if (
         !permission ||
         permission.archived ||
         permission.ownerGeneration !== destination.ownerGeneration
       )
-        return { status: 'conflict' } as const
-      return { status: 'moving', ...destination } as const
+        return cancel
+          ? ({ status: 'cancel-only', ...cancel } as const)
+          : ({ status: 'conflict' } as const)
+      return { status: 'moving', ...destination, movementId, ...(cancel && { origin }) } as const
     }
   }
   if (result.status !== 'ok') return { status: result.status }

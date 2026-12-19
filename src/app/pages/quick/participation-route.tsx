@@ -11,6 +11,7 @@ const intents = [
   'check-in',
   'check-out',
   'movement',
+  'cancel-movement',
   'break',
   'leave',
   'correction',
@@ -62,6 +63,7 @@ function ParticipationPage({
     'check-in': m.check_in,
     'check-out': m.check_out,
     movement: m.human_movement,
+    'cancel-movement': m.move_cancel,
     break: m.human_break,
     leave: m.human_leave,
     correction: m.human_correction,
@@ -75,12 +77,21 @@ function ParticipationPage({
       {confirmed ? (
         <>
           <p role="status">
-            {m.operation_completed()} · {confirmed.name}
+            {intent === 'cancel-movement' ? m.move_cancelled() : m.operation_completed()} ·{' '}
+            {confirmed.name}
           </p>
           {confirmed.origin && (
-            <Link to="/quick/participation" search={{ action: 'check-in' }}>
-              {m.move_arrive()}
-            </Link>
+            <>
+              <Link to="/quick/participation" search={{ action: 'check-in' }}>
+                {m.move_arrive()}
+              </Link>
+              <Link
+                to="/quick/participation"
+                search={{ action: 'cancel-movement', repositoryId: confirmed.origin.repositoryId }}
+              >
+                {m.move_cancel()}
+              </Link>
+            </>
           )}
           <Link
             to="/repositories/$ownerId/$repositoryId/actions/activity"

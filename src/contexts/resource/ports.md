@@ -62,7 +62,7 @@
 | approveLeave、rejectLeave、cancelLeave                | targetId 指定待審請假                                                           |
 | approveCorrection、rejectCorrection、cancelCorrection | targetId 指定待審補卡                                                           |
 
-新移動由帶 destination 的定位簽退開始，在指定庫定位簽到時結束。
+新移動由帶 destination 的定位簽退開始，在指定庫定位簽到時結束。本人亦可在出發庫以 cancelMovement 指定該趟 targetId，原簽退保留，不建立簽到。
 
 命令另帶 requestId。成功回傳 ok 及紀錄 ID。未登入、無權、狀態衝突與時間無效分別回傳 unauthenticated、forbidden、conflict、invalid。格式錯誤在入口拒絕。[授權與轉移](README.md#spec-第一版操作政策) · [交易驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/human.test.ts) · [畫面驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/e2e/activity.spec.ts)
 

@@ -4,6 +4,7 @@ export type QuickParticipationIntent =
   | 'check-in'
   | 'check-out'
   | 'movement'
+  | 'cancel-movement'
   | 'break'
   | 'leave'
   | 'correction'
@@ -19,10 +20,20 @@ export type Candidate = {
 export type Target = Candidate & {
   sessionId?: string
   origin?: Candidate & { sessionId: string }
+  movementId?: string
   arrival?: boolean
 }
+type Origin = Pick<Candidate, 'ownerId' | 'repositoryId' | 'ownerGeneration'>
 type Active =
-  | { status: 'moving'; ownerId: string; repositoryId: string; ownerGeneration: number }
+  | { status: 'cancel-only'; origin: Origin; movementId: string }
+  | {
+      status: 'moving'
+      origin?: Origin
+      movementId: string
+      ownerId: string
+      repositoryId: string
+      ownerGeneration: number
+    }
   | {
       status: 'ok'
       ownerId: string
@@ -39,6 +50,23 @@ export function participationTargets(
   active?: Active,
   repositoryId?: string,
 ) {
+  if (intent === 'cancel-movement') {
+    if (active?.status !== 'moving' && active?.status !== 'cancel-only')
+      return { status: 'no-movement' } as const
+    const origin = active.origin
+    const target =
+      origin &&
+      eligible.find(
+        (c) =>
+          c.ownerId === origin.ownerId &&
+          c.repositoryId === origin.repositoryId &&
+          c.ownerGeneration === origin.ownerGeneration &&
+          (!repositoryId || repositoryId === c.repositoryId),
+      )
+    return target
+      ? { status: 'ok' as const, candidates: [{ ...target, movementId: active.movementId }] }
+      : { status: 'no-source' as const }
+  }
   if (intent === 'movement' || intent === 'check-in' || intent === 'check-out') {
     if (active?.status === 'moving') {
       if (intent === 'check-out') return { status: 'no-active' } as const
@@ -50,7 +78,10 @@ export function participationTargets(
           (!repositoryId || repositoryId === c.repositoryId),
       )
       return target
-        ? { status: 'ok' as const, candidates: [{ ...target, arrival: true }] }
+        ? {
+            status: 'ok' as const,
+            candidates: [{ ...target, arrival: true, movementId: active.movementId }],
+          }
         : { status: 'no-source' as const }
     }
     if (intent === 'movement') {

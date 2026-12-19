@@ -1,3 +1,4 @@
+import { matchesMovement } from '../../../domain/human/movement.ts'
 import { decideRequest, requiresReviewer } from '../../../domain/human/request-review.ts'
 import type { Access, HumanInput, HumanRecord } from '../../../contracts/index.ts'
 import type { HumanRecords } from '../../ports/out/human/human-records.ts'
@@ -49,7 +50,28 @@ export async function manageHuman(
   // Old start receipts may replay, but new journeys must check out atomically.
   if (access.archived || action === 'startMovement') return conflict
   let row: HumanRecord
-  if (action === 'endMovement' || action === 'startBreak' || action === 'endBreak') {
+  if (action === 'cancelMovement') {
+    const journey = await store.movement(subject)
+    const current = await store.open(subject, 'movement')
+    if (
+      !journey ||
+      !current ||
+      !matchesMovement(journey, current, {
+        ownerId: input.ownerId,
+        repositoryId: input.repositoryId,
+        ownerGeneration: access.ownerGeneration,
+      })
+    )
+      return conflict
+    const result = changeParticipationInterval(
+      current,
+      { id, subject, kind: 'movement', endId: input.targetId },
+      now,
+    )
+    if (result.status !== 'ok') return conflict
+    row = { ...current, status: 'cancelled', until: now }
+    store.clearMovement(subject)
+  } else if (action === 'endMovement' || action === 'startBreak' || action === 'endBreak') {
     const kind = action === 'endMovement' ? 'movement' : 'break'
     const current = await store.open(subject, kind)
     if (action === 'endMovement' && current?.destination) return conflict

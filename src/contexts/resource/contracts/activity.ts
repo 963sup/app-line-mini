@@ -28,6 +28,7 @@ export type ActivityInput = {
   | { action: 'participation'; member?: string; from?: number; until?: number }
   | {
       action: 'check-in'
+      expectedMovementId?: string
       requestId: string
       expectedOwnerGeneration?: number
       notifySelf?: true
