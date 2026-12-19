@@ -36,7 +36,7 @@
 
 組織成員依同一份名冊中直接加入的團隊，繼承同組織祖先團隊的儲存庫角色。授權世代須符合授權來源團隊，斷鏈或循環不產生繼承。繼承不授予祖先團隊成員資格。解除父子關係後，下次讀取依當前名冊重算，保留其他有效來源。[單庫、團隊清單與分頁驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/global-resource-pages.test.ts)
 
-[有效權限](domain/relationship/permission.ts)是純領域服務，輸入為 UID、來源庫及當前 Account 快照。owner、有效直接角色、組織基礎權限及相符世代的團隊授權可分別貢獻有效角色；公開標題與具名摘要另行判定。封存限制可異動的操作。結果可重算，不另存一份有效成員或有效角色清單。[有效 Owner](domain/relationship/ownership.ts)要求同一帳戶上的直接 Owner 指派與直接名冊資格同時成立。
+[有效角色推導](domain/relationship/permission.ts)是純領域服務，輸入為 UID、來源庫及當前 Account 快照。owner、有效直接角色、組織基礎權限及相符世代的團隊授權可分別貢獻有效角色；公開標題與具名摘要另行判定。封存限制可異動的操作。結果可重算，不另存一份有效成員或有效角色清單。[有效 Owner](domain/relationship/ownership.ts)要求同一帳戶上的直接 Owner 指派與直接名冊資格同時成立。
 
 [資格異動](application/commands/membership/change-owner-eligibility.ts)以版本化名冊為邊界。團隊清單與名冊只呈現歸屬該帳戶的 Team。加入與移除團隊成員均須核對 Team 歸屬與 User 的直接名冊資格；交易核對帳戶版本且須能安全推進版本。任一受影響的連結組織無法更新時，整筆成員異動回傳衝突。Account 也可透過其 Owner 命令改變直接指派。兩條路徑作用於同一組事實。[成員命令](application/commands/membership/change-team-membership.ts)
 
@@ -164,19 +164,17 @@ User、Enterprise、Organization 與 Team 的群組設定沿用 Account 的識�
 
 ### 語意與所有權
 
-Relationship 是十類關係規則的唯一實作位置。它不擁有來源文件、資料集合或命令交易；以下來源仍各自擁有事實和可提交的狀態。
+Relationship 判定治理關係與有效角色。它不擁有來源文件、資料集合或命令交易；以下來源仍各自擁有事實和可提交的狀態。
 
 | 語意          | 純模型／規則                                                                                                                                                                                                    | 來源與一致性邊界                                                    |
 | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
 | Membership    | [membership](domain/relationship/membership.ts)                                                                                                                                                                 | Account 版本化名冊與 Team；IAM 委派操作                             |
 | Ownership     | [ownership](domain/relationship/ownership.ts)、[名稱空間](domain/relationship/governance-namespace.ts)                                                                                                          | Account 版本、直接 Owner 與最後有效 Owner；各資源來源保存當前 Owner |
-| Collaboration | [collaboration](domain/relationship/collaboration.ts)                                                                                                                                                           | Repository Issue 作者、指派與留言；來源事件與收件匣獨立             |
 | Access        | [Account](domain/relationship/access-account.ts)、[入口](domain/relationship/access-account-entry.ts)、[Team](domain/relationship/access-team-entry.ts)、[Owner namespace](domain/relationship/access-owner.ts) | IAM／來源用例以當前可信 Principal 和來源快照決策                    |
 | Role          | [role](domain/relationship/role.ts)                                                                                                                                                                             | Account 基礎權限與 Repository 直接／Team 角色指派                   |
-| Permission    | [permission](domain/relationship/permission.ts)                                                                                                                                                                 | 當前角色、Owner、來源狀態及團隊世代；摘要不授予完整讀權             |
+| Permission    | [permission](domain/relationship/permission.ts)                                                                                                                                                                 | 當前角色、Owner、企業資格及團隊世代。操作由 [Repository](../repository/domain/repository/access.ts) 決定             |
 | Affiliation   | [affiliation](domain/relationship/affiliation.ts)                                                                                                                                                               | Organization 版本及 Enterprise 端資格；解除歸附清理連結             |
 | Invitation    | [invitation](domain/relationship/invitation.ts)                                                                                                                                                                 | IAM attempt、世代與期限；核銷和來源 Grant 同一交易                  |
-| Assignment    | [assignment](domain/relationship/assignment.ts)                                                                                                                                                                 | Repository 目前 Issue 指派；用例另驗指派資格                        |
 | Hierarchy     | [Team](domain/relationship/hierarchy.ts)                                                                                                                                                                        | Account 版本化 Team 與同組織父團隊                                  |
 
 ### 不變量
@@ -195,7 +193,7 @@ Relationship 是十類關係規則的唯一實作位置。它不擁有來源文�
 
 [Account 交易與治理](ports.md)、[IAM 資格及核銷](ports.md)、[Repository 來源與關係圖](../repository/ports.md)保有正式入口與交易證據。純模型使用 TypeScript Native AST/LSP 核對定義與引用，依專案 Oracles 規則探測反例；不以純模型驗證取代交易或平台驗收。
 
-[十類關係總覽圖](README.md#diagram-overview)只表示語意分類，不表示十個 Aggregate、集合、Operation 或授權繼承關係。
+[治理關係總覽圖](README.md#diagram-overview)只表示語意分類，不決定 Aggregate、集合、Operation 或授權繼承關係。
 
 ### 團隊治理與成員身分公開性
 
@@ -239,12 +237,12 @@ Relationship 是十類關係規則的唯一實作位置。它不擁有來源文�
 
 ### Agent constraints: Relationship
 
-- **MUST** Keep the ten relationship semantics in the pure relationship module. External consumers use registered IAM contracts.
+- **MUST** Keep identity, membership and role resolution in IAM. Repository owns Issue participation and repository actions. External consumers use registered IAM contracts.
 - **MUST NOT** Treat membership, assignment, collaboration, affiliation, hierarchy, an invitation, or summary access as authorization to a different action or resource.
 - **MUST** Evaluate effective Owner as direct assignment intersected with the current direct roster; never promote inherited membership into direct Owner.
 - **MUST** Bind Account-derived access to the identity of the requested source account; reject foreign snapshots without discarding independent resource grants.
-- **MUST** Evaluate Owner namespace entry separately from individual resource action eligibility; derive roles and permissions from current source facts and matching team incarnations.
-- **MUST** Separate summary-only access, roles, and action permissions; re-evaluate after revocation, transfer, archival, hierarchy or affiliation changes.
+- **MUST** Evaluate Owner namespace entry separately from individual resource action eligibility; derive roles from current source facts and matching team incarnations.
+- **MUST** Recompute roles after revocation, transfer, hierarchy or affiliation changes. Leave summary disclosure and archival restrictions to Repository.
 - **MUST** Reject unauthorized or cyclic team hierarchy edges against the current Account version. Enterprise detachment clears enterprise team links.
 - **MUST** Treat expired or mismatched invitation generations and attempts according to the invitation contract; source use cases retain atomic redemption and grant writes.
 - **MUST NOT** Introduce storage, duplicate source facts, generic relationship CRUD, new Operation IDs, or independent writes through pure models.

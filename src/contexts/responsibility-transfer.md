@@ -8,9 +8,22 @@
 2. **切換**　凍結或隔離舊寫入，核對版本及水位，驗證允許、拒絕、重送與跨域失敗。共同交易不得部分成立。
 3. **驗收或復原**　以新舊身分重讀，核對權限、完整性和無重複效果。失敗時停止新寫入，對帳並重放差額後再恢復單一來源。保留稽核證據。
 
+## REL-01 IAM 治理關係與 Repository 來源規則
+
+**已移交純判定。** 以能使判定失效的事實決定權責。原 IAM Relationship 依下表收斂。
+
+| 失效條件 | 決策者與不變量 |
+| --- | --- |
+| 名冊、直接指派或治理作用域改變 | IAM Membership、Ownership、Access 守住直接 Owner 與有效名冊交集及最後 Owner。 |
+| 隸屬解除、團隊重建、階層改變或邀請核銷 | IAM Affiliation、Team Links、Hierarchy、Invitation 管理連結世代、無環階層及一次核銷。 |
+| 有效授權來源改變 | IAM Role、Permission 依當前資格推導角色。Repository 依[來源狀態](repository/domain/repository/access.ts)判定摘要、讀寫與封存限制。 |
+| Issue 改派或留言變更 | Assignment、Collaboration 移至 [Repository Issue](repository/domain/issue/participants.ts)。參與不授權。 |
+
+[來源契約](repository/ports.md)接手權限組合與參與者查詢。沿用 Operation、集合、資料鍵、寫入者與原交易，邀請核銷和授權仍共同提交。無資料搬移。切換以[權限](../../docs/oracles/iam/repository-permission.md)及[參與者](../../docs/oracles/repository/issue-participation.md)驗證與新舊判定一致為條件。若結果不符，整批回復政策、契約及呼叫端，不建立第二條寫入路徑。
+
 ## GRAPH-01 Issue 關係圖判定
 
-**已移交純規則，未遷移資料。** 父子與阻擋邊的合法性取決於同種 Issue 圖。由 IAM Relationship 移至 [Repository 關係圖](repository/domain/issue-relation-graph/README.md)，移除 IAM 的圖判定匯出。IAM 仍提供操作者資格與團隊階層判定。[Repository 持久化契約](repository/contracts/persistence.ts) 保留 permitsIssueRelation 及既有參與者查詢依賴。
+**已移交純規則，未遷移資料。** 父子與阻擋邊的合法性取決於同種 Issue 圖。由 IAM Relationship 移至 [Repository 關係圖](repository/domain/issue-relation-graph/README.md)，移除 IAM 的圖判定匯出。IAM 仍提供操作者資格與團隊階層判定。[Repository 持久化契約](repository/contracts/persistence.ts) 保留 permitsIssueRelation。參與者查詢見 REL-01。
 
 - 保留五個 Issue 關係操作、端點權限、issueRelations 鍵及 issueGraphVersions 分類版本。寫入者及交易邊界不變，改掛失敗不得移除原邊。
 - [圖規則驗收](../../docs/oracles/repository/issue-relations.md) 覆蓋同種邊判定。遷移時以四個節點的有效圖比對新舊判定，另以 Firestore 模擬器及替代資格資料核對重送、拒絕、改掛與競爭寫入。未驗證部署授權。

@@ -116,9 +116,8 @@ export { canEnterAccount } from '../domain/relationship/access-account-entry.ts'
 export { canEnterTeam } from '../domain/relationship/access-team-entry.ts'
 export { canReadAccount, canReadPublicProfile } from '../domain/relationship/access-account.ts'
 export {
-  canReadPublicRepositorySummary,
-  canReadRepository,
-  effectiveRepositoryPermission,
+  resolveRepositoryRole,
+  type RepositoryGrants,
   repositoryTeamIncarnations,
   type RepositoryAccessFacts,
 } from '../domain/relationship/permission.ts'
@@ -160,8 +159,6 @@ export {
 } from '../domain/relationship/affiliation.ts'
 export { permitsTeamParent, reparentTeam } from '../domain/relationship/hierarchy.ts'
 export { governedAccountKind } from '../domain/relationship/governance-namespace.ts'
-export { listIssueParticipants } from '../domain/relationship/collaboration.ts'
-export { isAssignedTo, type IssueAssignment } from '../domain/relationship/assignment.ts'
 export { trialRecipient } from '../domain/enterprise/verification.ts'
 export { isTrialParticipant } from '../domain/enterprise/verification.ts'
 

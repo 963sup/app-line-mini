@@ -28,7 +28,7 @@ Evidence references are restricted to the same repository.
 - Private source transferred to a public repository? (Yes) → Reject; Private source transferred to a public repository? (No) → Handle repository-local relationships invalidated by the transfer before committing; Handle repository-local relationships invalidated by the transfer before committing → Retain stable ID and assign a number in the destination repository.
 - Retain stable ID and assign a number in the destination repository → Reauthorize the source; historical acceptance retains its original evidence.
 
-[Issue Read Model](read-model.ts) retains independent revisions for source work, comments, and timeline. [Views](select-issue-view.ts) filter only authorized data; [Participants](../../../iam/domain/relationship/collaboration.ts) aggregate known authors, current assignees, and comment authors without granting read eligibility.
+[Issue Read Model](read-model.ts) retains independent revisions for source work, comments, and timeline. [Views](select-issue-view.ts) filter only authorized data; [Participants](participants.ts) aggregate known authors, current assignees, and comment authors without granting read eligibility.
 
 <a id="驗收"></a>
 
@@ -93,3 +93,5 @@ Successful CloseIssue on IssueDetail produces IssueClosed; successful ReopenIssu
 ## Pending verification
 
 - [ ] Compare states of same-numbered Issues in two repositories to confirm that closure only affects the target Issue, including operation and test paths.
+
+[Participation Oracle](../../../../../docs/oracles/repository/issue-participation.md) checks assignment selection and stable participant IDs independently of access.

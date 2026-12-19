@@ -18,7 +18,7 @@ IAM manages accounts, relationships, and access. Account writes rosters, Relatio
 flowchart LR
     Root["IAM"]
     Root --> Account["Account · Accounts, identities, and rosters"]
-    Root --> Relationship["Relationship · Pure model of ten relationship types"]
+    Root --> Relationship["Relationship · Governance and effective roles"]
     Root --> Access["Access · Eligibility use cases and invitation redemption"]
     Account --> Binding["Group bindings and capability windows"]
     Account --> Personal["Profiles, follows, Gist, sponsorship, and reminders"]
@@ -38,7 +38,7 @@ flowchart LR
 - The [Identity Entry Point](../../adapters/in/http/principal.server.ts) delivers a Principal only after verifying source and credentials. Login and registration distinguish natural-person accounts (`user`), LINE identities (`identity`), and public names (`username`) first.
 - When adjusting membership, check direct Owner and roster from `ownership`, then check affiliation relationships in `enterprise`, `organization`, and `team`. Ownership checks scope and capability windows. Identity validates presence evidence.
 - Profiles, follows, Gist, sponsorship, achievements, and reminders are managed by `profile`, `follow`, `gist`, `sponsors`, `achievement`, and `reminder`, respectively.
-- To determine whether a resource is currently readable or manageable, inspect effective roles and operation eligibility through the [Relationship Pure Authorization Model](model.md), then verify the source through named IAM use cases.
+- To determine whether a resource is currently readable or manageable, resolve [current roles](model.md) and apply [Repository action rules](../repository/domain/repository/access.ts) to the same snapshot.
 - For member or Owner eligibility changes, inspect constraints in [Relationship Membership](domain/relationship/membership.ts), then return to the roster owner to confirm writes.
 - For invitations, inspect expiration in [Relationship Invitation](domain/relationship/invitation.ts) and recheck conditions through IAM redemption use cases. Actual access after acceptance is still determined by current eligibility.
 
@@ -111,7 +111,7 @@ Source IDs, versions, Team generations, and current eligibility must be verified
 
 ### Repository Permission Decisions
 
-Implementation follows [effectiveRepositoryPermission](domain/relationship/permission.ts), [Owner namespace](domain/relationship/access-owner.ts), and [Membership](domain/relationship/membership.ts). The branches below describe pure model decision semantics, not new I/O or transaction ordering. Personal Owner management eligibility is independent; organization-derived authorization must use an organization snapshot matching the target ID. Team authorization checks effective membership and incarnation; valid ancestors only grant repository roles, not ancestor membership.
+Implementation follows [resolveRepositoryRole](domain/relationship/permission.ts), [effectiveRepositoryPermission](../repository/contracts/repository-permission.ts), [Owner namespace](domain/relationship/access-owner.ts), and [Membership](domain/relationship/membership.ts). The branches below describe pure model decision semantics, not new I/O or transaction ordering. Personal Owner management eligibility is independent; organization-derived authorization must use an organization snapshot matching the target ID. Team authorization checks effective membership and incarnation; valid ancestors only grant repository roles, not ancestor membership.
 
 <a id="architecture-case-scoped-permission"></a>
 

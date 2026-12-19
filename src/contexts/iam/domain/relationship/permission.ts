@@ -70,26 +70,19 @@ export function repositoryTeamIncarnations(
   return result
 }
 
-type RepositoryAccess = {
+export type RepositoryGrants = {
   ownerId: string
   visibility?: {
-    visible: boolean
     kind?: 'internal'
     enterpriseId?: string
     affiliationVersion?: number
   }
-  archived?: boolean
-  directReaders?: ReadonlyArray<string>
   directRoles?: Array<{ uid: string; role: RepositoryRole }>
   teamReads?: Array<{ id: string; incarnation: string; role?: RepositoryRole }>
 }
 
-export function canReadPublicRepositorySummary(repository: Pick<RepositoryAccess, 'visibility'>) {
-  return repository.visibility?.kind !== 'internal' && repository.visibility?.visible === true
-}
-
-export function effectiveRepositoryPermission(
-  repository: RepositoryAccess,
+export function resolveRepositoryRole(
+  repository: RepositoryGrants,
   subject: string,
   account?: RepositoryAccessFacts,
   qualification?: { subject: string; enterprises: ReadonlySet<string> },
@@ -135,41 +128,14 @@ export function effectiveRepositoryPermission(
   const role = [...repositoryRoles]
     .reverse()
     .find((candidate) => sources.some((source) => source.role === candidate))
-  const triageRole = Boolean(role && role !== 'read')
-  const maintainRole = role === 'maintain' || role === 'admin'
-  const writeRole = role === 'write' || maintainRole
-  const summary = repository.directReaders?.includes(subject) === true
   return {
     role,
     owner,
     organizationMember: member,
-    publicSummary: canReadPublicRepositorySummary(repository),
     sources,
-    triageRole,
-    writeRole,
-    maintainRole,
-    summaryOnly: summary && !role,
-    canRead: Boolean(role),
-    canTriage: !repository.archived && triageRole,
-    canWrite: !repository.archived && writeRole,
-    canMaintain: !repository.archived && maintainRole,
-    canManageAccess: role === 'admin',
     outsideCollaborator:
       repository.ownerId.startsWith('organization:') &&
       !member &&
       sources.some((s) => s.source === 'direct'),
   }
-}
-
-/**
- * 以同一份當前授權事實判斷完整庫讀權。摘要讀權由摘要查詢另行判斷。
- * @param _directReaders - 僅保留舊呼叫簽名，傳入的摘要名單不參與授權。
- */
-export function canReadRepository(
-  repository: RepositoryAccess,
-  subject: string,
-  account?: RepositoryAccessFacts,
-  _directReaders: ReadonlyArray<string> = [],
-) {
-  return effectiveRepositoryPermission(repository, subject, account).canRead
 }

@@ -7,8 +7,3 @@ export { canEnterAccount } from '../../../contexts/iam/contracts/application.ts'
 export { isAccountMember, mayManageOwners } from '../../../contexts/iam/contracts/application.ts'
 export { canEnterTeam } from '../../../contexts/iam/contracts/application.ts'
 export { canReadPublicProfile } from '../../../contexts/iam/contracts/application.ts'
-export {
-  canReadPublicRepositorySummary,
-  canReadRepository,
-  effectiveRepositoryPermission,
-} from '../../../contexts/iam/contracts/application.ts'

@@ -1,10 +1,10 @@
+import { isAssignedTo } from './participants.ts'
 import type { Issue } from './read-model.ts'
 
 export type IssueView = 'all' | 'assigned' | 'created' | 'mentioned' | 'recent'
 
 /** Project only already readable Issues. Count before state filtering. Recent spans both states and includes both time bounds. */
 export function selectIssueView(
-  isAssignedTo: (issue: Issue, subject: string) => boolean,
   source: ReadonlyArray<Issue>,
   subject: string,
   list: { view: IssueView; term: string; closed: boolean },

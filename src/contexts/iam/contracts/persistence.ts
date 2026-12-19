@@ -4,12 +4,7 @@ export type { AccessInvitation } from '../domain/relationship/invitation.ts'
 export { mayManageOwners } from '../domain/relationship/ownership.ts'
 
 /** Pure IAM policies used by source adapters with the current authorization facts. */
-export {
-  canReadPublicRepositorySummary,
-  canReadRepository,
-  effectiveRepositoryPermission,
-  repositoryTeamIncarnations,
-} from '../domain/relationship/permission.ts'
+export { repositoryTeamIncarnations } from '../domain/relationship/permission.ts'
 export { evaluateResourceOwnerAccess } from '../domain/relationship/access-owner.ts'
 export {
   effectiveMembership,

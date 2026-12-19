@@ -8,13 +8,13 @@ import type { TransactionScope } from '../../../../core/transaction/scope.ts'
 import type { AccountOwnershipFacts } from '../../../../contexts/iam/contracts/index.ts'
 import {
   disclosedTeams,
-  effectiveRepositoryPermission,
   mayManageOwners,
   repositoryTeamIncarnations,
 } from '../../../../contexts/iam/contracts/persistence.ts'
 import type { Firestore } from 'firebase-admin/firestore'
 import {
   compareRepositoryNames,
+  effectiveRepositoryPermission,
   repositoryTeamChange,
   repositoryTeamDirectory,
 } from '../../../../contexts/repository/contracts/persistence.ts'

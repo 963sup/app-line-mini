@@ -1,9 +1,3 @@
-import { isAssignedTo } from '../../iam/contracts/index.ts'
-import { selectIssueView as selectAuthorizedIssues } from '../domain/issue/select-issue-view.ts'
-
-/** The source supplies authorized Issues. Assignment filters that set without granting access. */
-export const selectIssueView = selectAuthorizedIssues.bind(null, isAssignedTo)
-
 export {
   parseResourceNumber,
   repositoryPath,
@@ -19,7 +13,7 @@ export type { Milestone } from '../application/ports/out/milestone/read-mileston
 export type { StarredRepository } from '../application/ports/out/star/read-stars.ts'
 export type { WikiEdit } from '../application/ports/out/wiki/revise-wiki.ts'
 export { isIssueCloseReason, type CloseReason } from '../domain/issue/issue.ts'
-export type { IssueView } from '../domain/issue/select-issue-view.ts'
+export { selectIssueView, type IssueView } from '../domain/issue/select-issue-view.ts'
 export type { ActivityInput, ActivityLocation, ActivityResult } from './activity.ts'
 export type { LabelTarget } from '../domain/label/label.ts'
 export { repositoryAddress } from '../domain/location/address.ts'

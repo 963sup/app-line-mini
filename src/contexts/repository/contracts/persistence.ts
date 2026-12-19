@@ -27,7 +27,9 @@ export type { SetStar } from '../application/ports/out/star/set-star.ts'
 export type { WikiReader } from '../application/ports/out/wiki/read-wiki.ts'
 export type { RenameWiki } from '../application/ports/out/wiki/rename-wiki.ts'
 export type { SaveWikiRevision } from '../application/ports/out/wiki/revise-wiki.ts'
-export { listIssueParticipants } from '../../iam/contracts/index.ts'
+export { listIssueParticipants } from '../domain/issue/participants.ts'
+export { canReadPublicRepositorySummary } from '../domain/repository/access.ts'
+export { canReadRepository, effectiveRepositoryPermission } from './repository-permission.ts'
 export {
   contributionDays,
   contributionInterval,

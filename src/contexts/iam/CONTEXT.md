@@ -24,7 +24,7 @@ Repository 持有單庫角色指派。Access 以來源授權和 Account 名冊�
 
 成員清單由 IAM 套用管理權並投影成員與團隊摘要。IAM 組裝接入 Account 提供的已版本化資料，查詢與異動共用同一資料來源。[成員查詢](application/queries/membership/read-members.ts) · [成員資格驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/team-membership.test.ts)
 
-具名摘要讀權只涵蓋單庫摘要，不授予 Read 角色或成員資格。企業 Administrators 首版只列同時在企業直接名冊且具直接 Owner 指派者。[讀權決策](domain/relationship/permission.ts) · [具名讀權驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/repository-named-access.test.ts)
+具名摘要讀權只涵蓋單庫摘要，不授予 Read 角色或成員資格。企業 Administrators 首版只列同時在企業直接名冊且具直接 Owner 指派者。[角色推導](domain/relationship/permission.ts)與[讀權決策](../repository/domain/repository/access.ts) · [具名讀權驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/repository-named-access.test.ts)
 
 IAM 持有 accessInvitations 與歷次重發紀錄。已驗證 Principal 可查本人收件匣或可治理範圍。邀請七日內可接受，接受、撤銷、重送均比對 attempt，重發保留前次紀錄。
 

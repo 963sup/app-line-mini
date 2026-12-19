@@ -40,6 +40,6 @@
 
 Transfer preserves Repository ID and clears Teams, direct roles, and summary read rights of the old source. Reevaluate summary and activity eligibility separately under the new source. Users with only original organization baseline permissions lose access.
 
-[Responsibility boundary](#architecture) · [IAM effective permissions](../../../iam/domain/relationship/permission.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/repository/tests/integration/repository/transfer-repository.test.ts)
+[Responsibility boundary](#architecture) · [IAM roles](../../../iam/domain/relationship/permission.ts) · [Repository actions](access.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/repository/tests/integration/repository/transfer-repository.test.ts)
 
 [Removal rules](repository.ts) first exclude versions belonging to other Repositories and history that must be retained. Adapter checks one record per rule, stopping at the first blocking fact. On passing, [use case](../../application/commands/repository/manage-repository.ts) must still verify cross-source evidence and prepare dereferencing. [History and retention verification (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/repository/tests/domain/repository/repository.test.ts)

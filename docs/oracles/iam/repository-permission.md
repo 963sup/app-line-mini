@@ -1,4 +1,4 @@
-# IAM 的 Repository 有效權限
+# IAM 有效角色與 Repository 操作政策
 
 ## Purpose
 
@@ -20,7 +20,7 @@
 
 ## Authority
 
-IAM model 的 Relationship 不變量及 Repository 存取契約。角色矩陣分開描述管理存取、內容讀取及封存限制。
+IAM Relationship 提供有效角色，Repository 依來源狀態決定摘要及操作。角色矩陣分開描述管理存取、內容讀取及封存限制。
 
 ## Invariants
 

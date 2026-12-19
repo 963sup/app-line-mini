@@ -137,7 +137,22 @@
       "maxUnowned": 0
     },
     "src/contexts/iam/domain/relationship/permission.ts": {
-      "minKilled": 174,
+      "minKilled": 133,
+      "maxGaps": 0,
+      "maxUnowned": 0
+    },
+    "src/contexts/repository/domain/repository/access.ts": {
+      "minKilled": 41,
+      "maxGaps": 0,
+      "maxUnowned": 0
+    },
+    "src/contexts/repository/contracts/repository-permission.ts": {
+      "minKilled": 4,
+      "maxGaps": 0,
+      "maxUnowned": 0
+    },
+    "src/contexts/repository/domain/issue/participants.ts": {
+      "minKilled": 10,
       "maxGaps": 0,
       "maxUnowned": 0
     }

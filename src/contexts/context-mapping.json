@@ -6,7 +6,6 @@
   "repository/application/event-handlers/delivery/line-group-issue-closed.ts": ["iam"],
   "repository/application/queries/pulse/read-pulse.ts": ["resource"],
   "repository/contracts/activity.ts": ["resource"],
-  "repository/contracts/client.ts": ["iam"],
   "repository/contracts/index.ts": ["resource"],
   "repository/contracts/operations/access/manage-access.contract.ts": ["iam"],
   "repository/contracts/operations/access/manage-access.input.ts": ["iam"],
@@ -15,7 +14,7 @@
     "resource"
   ],
   "repository/contracts/operations/repository/manage-repository.contract.ts": ["iam"],
-  "repository/contracts/persistence.ts": ["iam"],
+  "repository/contracts/repository-permission.ts": ["iam"],
   "repository/contracts/repository-role.ts": ["iam"],
   "resource/application/commands/human/group-check-in.ts": ["iam"],
   "resource/application/queries/human/authorize-bound-check-in.ts": ["iam"],

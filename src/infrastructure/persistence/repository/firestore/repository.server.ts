@@ -21,10 +21,7 @@ import type {
   RepositoryRole,
 } from '../../../../contexts/iam/contracts/index.ts'
 import {
-  canReadPublicRepositorySummary,
-  canReadRepository,
   disclosedTeams,
-  effectiveRepositoryPermission,
   evaluateResourceOwnerAccess,
   isAccountMember,
   repositoryTeamIncarnations,
@@ -33,10 +30,13 @@ import { repositoryRoles } from '../../../../contexts/iam/contracts/index.ts'
 import {
   acceptsRepositoryScope,
   canListRepository,
+  canReadPublicRepositorySummary,
+  canReadRepository,
   changeDirectGrant,
   changeRepositoryPublication,
   changeRepositoryTeamGrant,
   compareRepositoryNames,
+  effectiveRepositoryPermission,
   isUnbornVersionHistory,
   matchesRepositoryCreation,
   matchesRepositoryMove,

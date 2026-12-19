@@ -1,5 +1,5 @@
 /*
-# IAM 的 Repository 有效權限
+# IAM 有效角色與 Repository 操作政策
 
 ## Purpose
 
@@ -21,7 +21,7 @@
 
 ## Authority
 
-IAM model 的 Relationship 不變量及 Repository 存取契約。角色矩陣分開描述管理存取、內容讀取及封存限制。
+IAM Relationship 提供有效角色，Repository 依來源狀態決定摘要及操作。角色矩陣分開描述管理存取、內容讀取及封存限制。
 
 ## Invariants
 
@@ -47,13 +47,13 @@ IAM model 的 Relationship 不變量及 Repository 存取契約。角色矩陣�
 
 本次權限契約範圍內無未決事項。
 */
+import { canReadPublicRepositorySummary } from '../../../src/contexts/repository/domain/repository/access.ts'
 import { differs, oracleProperty, pass } from '@tanstack/oracles'
 import {
-  canReadPublicRepositorySummary,
   canReadRepository,
   effectiveRepositoryPermission,
-  repositoryTeamIncarnations,
-} from '../../../src/contexts/iam/domain/relationship/permission.ts'
+} from '../../../src/contexts/repository/contracts/repository-permission.ts'
+import { repositoryTeamIncarnations } from '../../../src/contexts/iam/domain/relationship/permission.ts'
 import type { RepositoryAccessFacts } from '../../../src/contexts/iam/domain/relationship/permission.ts'
 import type { RepositoryRole } from '../../../src/contexts/iam/domain/relationship/role.ts'
 
@@ -507,13 +507,15 @@ oracleProperty<Array<Decision>, unknown>({
   law: {
     statement:
       'Re-evaluate the strongest current grant, summary visibility and each action on every read.',
-    authority: 'IAM Relationship repository role, affiliation and archive contracts',
+    authority: 'IAM role and affiliation evidence, Repository disclosure and archive policy',
     limits: 'Pure decisions on supplied facts. No persistence.',
   },
   owns: [
-    'src/contexts/iam/domain/relationship/permission.ts#effectiveRepositoryPermission',
-    'src/contexts/iam/domain/relationship/permission.ts#canReadRepository',
-    'src/contexts/iam/domain/relationship/permission.ts#canReadPublicRepositorySummary',
+    'src/contexts/iam/domain/relationship/permission.ts#resolveRepositoryRole',
+    'src/contexts/repository/contracts/repository-permission.ts#effectiveRepositoryPermission',
+    'src/contexts/repository/contracts/repository-permission.ts#canReadRepository',
+    'src/contexts/repository/domain/repository/access.ts#repositoryActions',
+    'src/contexts/repository/domain/repository/access.ts#canReadPublicRepositorySummary',
   ],
   histories,
   label: (steps) => steps[0].name,

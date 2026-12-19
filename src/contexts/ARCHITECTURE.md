@@ -63,7 +63,7 @@ Domain 只引用本域 Domain 與獲准的 Core 協定。Application 在執行�
 | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
 | user、identity、username、profile             | 自然人識別延續。登入綁定、可變名稱與公開資料各有生效條件，名稱不可取代穩定 ID。                                         |
 | enterprise、organization、ownership、team     | 每個治理帳戶以自身版本保護名冊、有效 Owner 與 Team。Team 是帳戶內實體，重建後須區分世代。組織歸附及團隊連結須核對兩端。 |
-| relationship                                  | 集中十類關係的純判定。Team 變更消費父子政策。邀請核銷由來源交易連同授權一起提交。                                       |
+| relationship                                  | 判定治理資格與有效角色。Repository 判定來源操作與 Issue 參與。Team 變更消費父子政策。邀請核銷由來源交易連同授權一起提交。                                       |
 | follow、gist、sponsors、achievement、reminder | 追蹤、個人內容、刊登、成就及提醒依各自的身分與來源判定。首次成就只消費已提交的 Issue 事實。                             |
 
 ## Project

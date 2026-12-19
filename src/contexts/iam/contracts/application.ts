@@ -11,11 +11,6 @@ export { readMembers } from '../application/queries/membership/read-members.ts'
 export { canEnterAccount } from '../domain/relationship/access-account-entry.ts'
 export { canEnterTeam } from '../domain/relationship/access-team-entry.ts'
 export { canReadAccount, canReadPublicProfile } from '../domain/relationship/access-account.ts'
-export {
-  canReadPublicRepositorySummary,
-  canReadRepository,
-  effectiveRepositoryPermission,
-} from '../domain/relationship/permission.ts'
 export { evaluateResourceOwnerAccess } from '../domain/relationship/access-owner.ts'
 export { isAccountMember } from '../domain/relationship/membership.ts'
 export { mayManageOwners } from '../domain/relationship/ownership.ts'
