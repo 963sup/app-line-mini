@@ -1,5 +1,7 @@
 # 共同詞彙｜治理與協作
 
+[Decision identity, authority and evidence](docs/architecture/adr/0006-semantic-evidence.md)
+
 本表供跨領域討論。來源專有用語由 [IAM](src/contexts/governance/iam/language.md)、[Organization](src/contexts/governance/organization/language.md)、[Gist](src/contexts/collaboration/gist/language.md)、[Repository](src/contexts/collaboration/repository/language.md)、[Project](src/contexts/collaboration/project/language.md)、[Workforce](src/contexts/operations/workforce/language.md)、[Social](src/contexts/engagement/social/language.md)、[Recognition](src/contexts/engagement/recognition/language.md)、[Channel](src/contexts/communication/channel/language.md)、[Notification](src/contexts/communication/notification/language.md) 與 [Resource](src/contexts/operations/resource/language.md) 維護。詞彙出現在此處不代表已建立同名程式型別。
 
 ## 主體與關係

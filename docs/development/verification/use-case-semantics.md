@@ -2,6 +2,8 @@
 
 # Verifying use case semantics
 
+[Decision identity, authority and evidence](../../architecture/adr/0006-semantic-evidence.md)
+
 Locate the production entry point in the [Operation inventory](../operations.md#傳輸入口與意圖的雙向對照) or [Internal entry points](../operations.md#internal-的事件作業及維運入口), then trace it to the source Context, public contract, Application, transaction, and Adapter. Git retains previous case reviews and test records. They cannot establish acceptance for the current SHA.
 
 <a id="證明責任"></a>

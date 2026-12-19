@@ -1,0 +1,433 @@
+[
+  ["endpoint.fresh-observation", "channel/endpoint", "domain", ["CH-END-01"], [], []],
+  [
+    "binding.current-window",
+    "channel/group-binding",
+    "domain",
+    ["BIND-01"],
+    [
+      "account/groupBinding/bind",
+      "account/groupBinding/set-state",
+      "account/groupBinding/set-capability"
+    ],
+    ["tests/properties/line-operations.test.ts#binding lifecycle"]
+  ],
+  [
+    "recording.authorized-change",
+    "channel/conversation",
+    "application",
+    ["GROUP-RECORD-01"],
+    [],
+    []
+  ],
+  [
+    "publication.visibility-revision",
+    "gist/publication",
+    "domain",
+    ["GIST-01"],
+    ["account/gists/list", "account/gists/create", "account/gists/edit", "account/gists/delete"],
+    []
+  ],
+  [
+    "invitation.manage-authority",
+    "iam/invitation",
+    "application",
+    ["IAM-MGT-01"],
+    [
+      "iam/invitation/manage-invitation/createLink",
+      "iam/invitation/manage-invitation/revoke",
+      "iam/invitation/manage-invitation/send"
+    ],
+    []
+  ],
+  [
+    "invitation.named-recipient",
+    "iam/invitation",
+    "application",
+    ["IAM-RED-01"],
+    ["iam/invitation/manage-invitation/accept"],
+    []
+  ],
+  [
+    "invitation.pending-grant",
+    "iam/invitation",
+    "application",
+    ["IAM-RED-02"],
+    ["iam/invitation/manage-invitation/accept", "iam/invitation/manage-invitation/redeemLink"],
+    []
+  ],
+  [
+    "invitation.link-redemption",
+    "iam/invitation",
+    "application",
+    ["IAM-RED-03"],
+    ["iam/invitation/manage-invitation/redeemLink"],
+    []
+  ],
+  [
+    "invitation.acceptance-effect",
+    "iam/invitation",
+    "application",
+    ["IAM-RED-04"],
+    ["iam/invitation/manage-invitation/accept", "iam/invitation/manage-invitation/redeemLink"],
+    []
+  ],
+  [
+    "invitation.failed-grant-rollback",
+    "iam/invitation",
+    "application",
+    ["IAM-RED-05"],
+    ["iam/invitation/manage-invitation/accept", "iam/invitation/manage-invitation/redeemLink"],
+    []
+  ],
+  [
+    "invitation.preview-read-only",
+    "iam/invitation",
+    "application",
+    ["IAM-RED-06"],
+    ["iam/invitation/manage-invitation/previewLink"],
+    []
+  ],
+  [
+    "invitation.response-totality",
+    "iam/invitation",
+    "application",
+    ["IAM-RED-07"],
+    ["iam/invitation/manage-invitation/previewLink", "iam/invitation/manage-invitation/redeemLink"],
+    []
+  ],
+  [
+    "invitation.validity-window",
+    "iam/invitation",
+    "domain",
+    ["IAM-INV-01"],
+    [
+      "iam/invitation/manage-invitation/accept",
+      "iam/invitation/manage-invitation/createLink",
+      "iam/invitation/manage-invitation/previewLink",
+      "iam/invitation/manage-invitation/redeemLink",
+      "iam/invitation/manage-invitation/revoke",
+      "iam/invitation/manage-invitation/send"
+    ],
+    []
+  ],
+  [
+    "invitation.live-source",
+    "iam/invitation",
+    "authorization",
+    ["IAM-INV-02"],
+    ["iam/invitation/manage-invitation/accept", "iam/invitation/manage-invitation/redeemLink"],
+    []
+  ],
+  [
+    "invitation.issuance-facts",
+    "iam/invitation",
+    "domain",
+    ["IAM-INV-03"],
+    ["iam/invitation/manage-invitation/send"],
+    []
+  ],
+  ["registration.primary-evidence", "iam/identity", "application", ["IAM-REG-01"], [], []],
+  [
+    "team.current-incarnation",
+    "organization/structure",
+    "authorization",
+    ["IAM-REPO-TEAM-01"],
+    [],
+    []
+  ],
+  [
+    "permission.effective-repository",
+    "iam/authorization",
+    "authorization",
+    ["IAM-REPO-ACCESS-01"],
+    [],
+    []
+  ],
+  ["grant.current-version", "repository/repository", "domain", ["reader"], [], []],
+  ["delivery.retry-identity", "infrastructure/integrations", "technical", ["delivery"], [], []],
+  ["grant.personal-role", "repository/repository", "domain", ["personal-role"], [], []],
+  ["grant.owner-boundary", "repository/repository", "domain", ["grant-boundary"], [], []],
+  ["postback.active-only", "infrastructure/integrations", "technical", ["admission"], [], []],
+  ["assistant.fixed-answer", "adapters/out", "contract", ["CONV-CHECK-01"], [], []],
+  ["summary.source-citation", "adapters/out", "contract", ["CONV-SUMMARY-01"], [], []],
+  ["candidate.reference-integrity", "adapters/out", "contract", ["CONV-CANDIDATE-01"], [], []],
+  ["media.download-scope", "adapters/out", "contract", ["CONV-MEDIA-01"], [], []],
+  ["dispatch.current-reservation", "adapters/out", "technical", ["MSG-DISPATCH-01"], [], []],
+  [
+    "calendar.lossless-decoding",
+    "infrastructure/integrations",
+    "contract",
+    ["GOOGLE-CALENDAR-01"],
+    [],
+    []
+  ],
+  ["help.conversation-scope", "adapters/in", "technical", ["LINE-HELP-01"], [], []],
+  [
+    "webhook.subscription-filter",
+    "infrastructure/integrations",
+    "technical",
+    ["LINE-EVENT-01"],
+    [],
+    []
+  ],
+  [
+    "actor.subject-match",
+    "core/authorization",
+    "technical",
+    ["LINE-ACTOR-01"],
+    [
+      "account/groupBinding/bind",
+      "account/groupBinding/inspect",
+      "account/groupBinding/remove",
+      "account/groupBinding/set-state",
+      "account/groupBinding/set-capability",
+      "repository/activity/repository-activity/checkIn",
+      "repository/activity/repository-activity/checkOut",
+      "repository/activity/repository-activity/list",
+      "repository/activity/repository-activity/participation",
+      "content/digest-subscription/read",
+      "content/digest-subscription/subscribe",
+      "content/digest-subscription/cancel",
+      "interaction/groupBinding/compatibility"
+    ],
+    [
+      "tests/properties/line-operations.test.ts#all twelve RPC actions reject mismatched subjects before source effects"
+    ]
+  ],
+  [
+    "transaction.attempt-isolation",
+    "infrastructure/integrations",
+    "persistence",
+    ["TX-SCOPE-01"],
+    [],
+    []
+  ],
+  [
+    "notice.mutable-flags",
+    "notification/inbox",
+    "domain",
+    ["NTF-01"],
+    ["repository/notice.setBatchState", "repository/notice.setState"],
+    []
+  ],
+  ["affiliation.link-reset", "organization/structure", "domain", ["IAM-AFF-01"], [], []],
+  [
+    "directory.viewer-scope",
+    "organization/membership",
+    "authorization",
+    ["IAM-DIR-01"],
+    ["account/list-my-accounts"],
+    [
+      "tests/e2e/business.spec.ts#my directory recomputes enterprise qualification across organizations without expanding account access"
+    ]
+  ],
+  ["enterprise.distinct-sources", "organization/account", "domain", ["IAM-ENT-01"], [], []],
+  [
+    "account.founding-roster",
+    "organization/account",
+    "domain",
+    ["IAM-ROOT-01"],
+    [
+      "account/ownership/manage-owners/createOrganization",
+      "account/ownership/manage-owners/createEnterprise"
+    ],
+    []
+  ],
+  [
+    "ownership.effective-eligibility",
+    "organization/ownership",
+    "authorization",
+    ["IAM-AUTH-01"],
+    [],
+    []
+  ],
+  [
+    "roster.last-owner",
+    "organization/ownership",
+    "domain",
+    ["IAM-ROSTER-01"],
+    [
+      "account/ownership/manage-owners/grant",
+      "account/ownership/manage-owners/remove",
+      "iam/compatibility/revoke-owner",
+      "iam/membership/change-owner-eligibility/add-member",
+      "iam/membership/change-owner-eligibility/remove-member"
+    ],
+    ["tests/e2e/business.spec.ts#only owners can change membership, teams and governance"]
+  ],
+  [
+    "membership.maintainer-limit",
+    "organization/membership",
+    "domain",
+    ["IAM-MEM-01"],
+    ["iam/membership/change-team-membership/grant", "iam/membership/change-team-membership/revoke"],
+    []
+  ],
+  [
+    "project.link-eligibility",
+    "project/repository-link",
+    "domain",
+    ["PRJ-LINK-01"],
+    [
+      "project/repository-link/manage-repository-links/link",
+      "project/repository-link/manage-repository-links/unlink"
+    ],
+    []
+  ],
+  [
+    "project.version-transition",
+    "project/planning",
+    "domain",
+    ["PRJ-REV-01"],
+    [
+      "project/project/manage-project/close",
+      "project/project/manage-project/reopen",
+      "project/set-visibility"
+    ],
+    []
+  ],
+  [
+    "achievement.completion",
+    "recognition/achievement",
+    "domain",
+    ["REC-01"],
+    ["repository/issue/manage-issue/close"],
+    []
+  ],
+  ["team.link-eligibility", "organization/structure", "authorization", ["REPO-ET-01"], [], []],
+  [
+    "team.unlink-generation",
+    "organization/structure",
+    "authorization",
+    ["REPO-ET-02"],
+    [],
+    [
+      "tests/e2e/repository.spec.ts#enterprise team write ends at unlink and cannot revive on relink"
+    ]
+  ],
+  ["delivery.repository-eligibility", "repository/delivery", "domain", ["REPO-GROUP-01"], [], []],
+  ["visibility.enterprise", "iam/authorization", "authorization", ["REPO-VIS-01"], [], []],
+  ["visibility.base-none", "iam/authorization", "authorization", ["REPO-VIS-02"], [], []],
+  ["visibility.qualification-loss", "iam/authorization", "authorization", ["REPO-VIS-03"], [], []],
+  ["visibility.current-source", "iam/authorization", "authorization", ["REPO-VIS-04"], [], []],
+  ["visibility.private-disclosure", "iam/authorization", "authorization", ["REPO-VIS-05"], [], []],
+  ["issue.participants", "repository/issue", "domain", ["REPO-ISSUE-ACTORS-01"], [], []],
+  [
+    "issue.acyclic-edges",
+    "repository/issue-relation-graph",
+    "domain",
+    ["REPO-GRAPH-01"],
+    [
+      "repository/issue/manage-issue-relations/linkSubIssue",
+      "repository/issue/manage-issue-relations/linkDependency",
+      "repository/issue/manage-issue-relations/reparent"
+    ],
+    []
+  ],
+  ["location.disclosure", "repository/location", "domain", ["ORG-MAP-01"], [], []],
+  ["grant.team-generation", "repository/repository", "domain", ["REPO-TEAM-01"], [], []],
+  [
+    "budget.capacity-conservation",
+    "resource/financial",
+    "domain",
+    ["RES-BUD-01"],
+    ["finance/budget/adjust", "finance/budget/allocate", "finance/budget/reclaim"],
+    []
+  ],
+  ["inference.daily-reservation", "resource/intangible", "domain", ["RES-CAP-01"], [], []],
+  [
+    "expense.independent-approval",
+    "resource/financial",
+    "authorization",
+    ["RES-EXP-01"],
+    [
+      "finance/expense-claim/read",
+      "finance/expense-claim/submitPersonal",
+      "finance/expense-claim/approvePersonal",
+      "finance/expense-claim/rejectPersonal",
+      "finance/expense-claim/submit",
+      "finance/expense-claim/approve",
+      "finance/expense-claim/reject"
+    ],
+    [
+      "tests/e2e/business.spec.ts#a member submits evidence and only an independent manager can approve"
+    ]
+  ],
+  [
+    "points.bounded-balance",
+    "resource/financial",
+    "domain",
+    ["RES-PTS-01"],
+    ["points/points/grant", "points/points/deduct", "points/points/reverse"],
+    []
+  ],
+  [
+    "bookmark.published-sponsor",
+    "social/sponsors",
+    "domain",
+    ["SPN-01"],
+    ["account/sponsors/bookmark", "account/sponsors/removeBookmark"],
+    []
+  ],
+  [
+    "follow.distinct-subject",
+    "social/follow",
+    "domain",
+    ["SOC-01"],
+    ["account/set-follow"],
+    [
+      "tests/properties/iam-access.test.ts#follow requires a viewer and honors a narrower consumer veto before writing"
+    ]
+  ],
+  [
+    "calendar.revision-cache",
+    "workforce/scheduling",
+    "domain",
+    ["HUMAN-CALENDAR-CACHE-01"],
+    [],
+    []
+  ],
+  [
+    "calendar.segment-conservation",
+    "workforce/scheduling",
+    "domain",
+    ["HUMAN-CALENDAR-01"],
+    [],
+    []
+  ],
+  [
+    "attendance.fence-accuracy",
+    "workforce/attendance",
+    "domain",
+    ["SITE-FENCE-01"],
+    ["repository/activity/repository-activity/checkIn"],
+    []
+  ],
+  [
+    "attendance.fresh-location",
+    "workforce/attendance",
+    "domain",
+    ["ATT-LOC-01"],
+    ["repository/activity/repository-activity/checkIn"],
+    []
+  ],
+  [
+    "leave.request-identity",
+    "workforce/leave",
+    "domain",
+    ["WFL-01"],
+    ["resource/human/human/requestLeave"],
+    []
+  ],
+  [
+    "movement.endpoint-pair",
+    "workforce/movement",
+    "domain",
+    ["ATT-MOVE-01"],
+    ["resource/human/human/endMovement", "resource/human/human/cancelMovement"],
+    []
+  ],
+  ["schedule.day-segments", "workforce/scheduling", "domain", ["HUMAN-SCHEDULE-01"], [], []],
+  ["time.interval-union", "workforce/working-time", "domain", ["HUMAN-TIME-01"], [], []]
+]

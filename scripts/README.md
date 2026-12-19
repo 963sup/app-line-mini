@@ -101,3 +101,19 @@ From the repository root run `pnpm check:strategy` after dependency preparation.
 Capture `node scripts/verify/strategy.ts --list > /tmp/before.json` before a move. After the move run `node scripts/verify/strategy.ts --compare=/tmp/before.json --list > /tmp/after.json`. Compare mapping, modules and collection paths separately with jq and diff. Contract metadata, operation identities, Current evidence retention, prior Law ownership, invariant text, calibration factories and enumerated calibration floors are checked automatically. Review intentional differences before rebasing.
 
 Supply `--report=<path-to-results.json>` from the same revision and seed to attach killed mutant IDs by Law. Empty reports and non-killed outcomes fail this check. Keep the original run and revision with each snapshot. Null means no direct count or observed kill supplied. It never proves zero gaps. The Oracle runner enforces mutation floors and complete baseline coverage independently.
+
+## Semantic evidence
+
+Use the [review contract](../docs/architecture/adr/0006-semantic-evidence.md). Run from the root with installed dependencies. Use a new temporary directory for each comparison.
+
+```sh
+tmp=$(mktemp -d)
+node scripts/verify/strategy.ts --list > "$tmp/before.json"
+# After the proposed change, use results.json from the same code and seed.
+node scripts/verify/strategy.ts --compare="$tmp/before.json" --report="$REPORT" --list > "$tmp/after.json"
+jq '.operations[] | select(.coverage=="unverified")' "$tmp/after.json"
+jq '.catalog[] | {id,authority,kind,lawIds,operations,checks,sources}' "$tmp/after.json"
+jq '.routes | group_by(.route) | map({route:.[0].route,count:length})' "$tmp/after.json"
+```
+
+Run `pnpm test:oracles --seed 42` for the complete campaign and set REPORT to its printed result path. A check reference is a declared scenario, not its result. Inspect failure, owners and law together. For a missing attribution compare the owned targets against every route before proposing a new calibration. The dependency gate validates the current registry. Run the explicit base comparison before push to detect a lost link even when another operation gains one.

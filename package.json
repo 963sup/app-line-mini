@@ -37,7 +37,7 @@
     "i18n:compile": "paraglide-js compile --project ./project.inlang",
     "analyze:knip": "pnpm i18n:compile && knip --no-progress",
     "analyze:duplication": "jscpd --fail-on-empty",
-    "check:dependencies": "depcruise --config .dependency-cruiser.mjs src",
+    "check:dependencies": "depcruise --config .dependency-cruiser.mjs src && node scripts/verify/strategy.ts",
     "test:e2e": "pnpm i18n:compile && pnpm firebase:exec \"pnpm dev:seed && pnpm exec playwright test\"",
     "lint:oracles": "node tooling/oracle-lint/node_modules/eslint/bin/eslint.js --config tooling/oracle-lint/eslint.config.mjs --no-inline-config tests/oracles src",
     "test:oracles": "node scripts/verify/oracle-run.ts",

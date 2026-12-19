@@ -1,8 +1,9 @@
+import { traceInvariants } from './invariants.ts'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { globSync, readFileSync } from 'node:fs'
 import { activeRoots, contractKey } from '../operation/context-path.ts'
-import { operationRows, readOperationContracts } from '../operation/operation-contracts.ts'
+import { operationRows, readOperationContracts, syntax } from '../operation/operation-contracts.ts'
 import { inventory } from './oracle-catalog.ts'
 
 const read = (file: string) => readFileSync(file, 'utf8')
@@ -47,6 +48,14 @@ const contracts = readOperationContracts()
   .map(({ file, ...contract }) => ({ ...contract, file: contractKey(file) }))
   .sort((a, b) => a.id.localeCompare(b.id))
 const { evidence } = inventory()
+const routes: Array<{
+  identity: string
+  law: string
+  owners: Array<string>
+  route: string
+  failure: string
+}> = []
+const seenMutants = new Set<string>()
 const killed = new Map<string, Set<string>>()
 for (const arg of process.argv.slice(2)) {
   if (arg === '--list' || arg.startsWith('--compare=')) continue
@@ -58,15 +67,27 @@ for (const arg of process.argv.slice(2)) {
     assert.equal(mutant.outcome, 'killed', 'Unresolved mutant ' + mutant.id)
     // A work-bound failure can carry a diagnostic label instead of a registered Law.
     // Resolve only exact Vitest suite names, never a substring of the failure message.
+    const identity = mutant.source + '#' + mutant.id
+    assert(!seenMutants.has(identity), 'Duplicate mutant ' + identity)
+    seenMutants.add(identity)
     const declared: Array<string> = mutant.laws.filter((id: string) => evidence.has(id))
     const suites: Array<string> = mutant.by
       .map((name: string) => name.split(' > ')[0])
       .filter((id: string) => evidence.has(id))
     const matches = declared.length ? declared : suites
     assert(matches.length, 'Unresolved mutation ' + mutant.id)
-    for (const law of matches) {
+    for (const law of new Set(matches)) {
+      const owners = [...evidence]
+        .filter(
+          ([, v]) =>
+            v.owns.includes(mutant.source + '#' + mutant.function) ||
+            v.owns.includes(mutant.source),
+        )
+        .map(([key]) => key)
+      const route = owners.includes(law) ? (owners.length > 1 ? 'shared' : 'direct') : 'indirect'
+      routes.push({ identity, law, owners, route, failure: mutant.by[0] })
       const ids = killed.get(law) ?? new Set<string>()
-      ids.add(mutant.source + '#' + mutant.id)
+      ids.add(identity)
       killed.set(law, ids)
     }
   }
@@ -82,70 +103,62 @@ const laws = Object.fromEntries(
   }),
 )
 const currentOwner = new Map(contracts.map((entry) => [entry.id, entry.file.split('/')[2]]))
-const operations = [...operationRows('docs/development/operations.md')].map(
+const domainFiles = roots.flatMap((root) => globSync(root + '/domain/*/**/*.ts')).sort()
+const modules = domainFiles.map((file) => ownerOf(file) + '/' + file.split('/')[5])
+// Record syntax and proof independently. Only model review can assign a tactical role.
+const declarations = domainFiles.flatMap((file, index) =>
+  syntax(file)
+    .filter((node) =>
+      [
+        'FunctionDeclaration',
+        'TSTypeAliasDeclaration',
+        'TSInterfaceDeclaration',
+        'TSEnumDeclaration',
+        'ClassDeclaration',
+      ].includes(node.type),
+    )
+    .map((node) => {
+      const source = file + '#' + node.id.name
+      return {
+        module: modules[index],
+        source,
+        syntax: node.type,
+        lawIds: [...evidence].filter(([, law]) => law.owns.includes(source)).map(([key]) => key),
+      }
+    }),
+)
+const inventoryRows = [...operationRows('docs/development/operations.md')]
+const { catalog, mapped } = traceInvariants(
+  JSON.parse(read('scripts/verify/invariants.json')),
+  laws,
+  [...new Set(modules)],
+  new Set(inventoryRows.map((row) => row.intent)),
+)
+const operations = inventoryRows.map(
   ({ intent, kind, disposition: contract, evidence: status, id: operationId }) => {
     if (operationId) assert(currentOwner.has(operationId), intent)
-    const ids: Array<string> = []
-    if (status.includes('/integration/line-operations.oracle.test.ts')) ids.push('LINE-ACTOR-01')
-    if (/^resource\/human\/human\/(endMovement|cancelMovement)$/.test(intent))
-      ids.push('ATT-MOVE-01')
-    if (/^account\/ownership\/manage-owners\/(createOrganization|createEnterprise)$/.test(intent))
-      ids.push('IAM-ROOT-01')
-    if (
-      /^account\/ownership\/manage-owners\/(grant|remove)$/.test(intent) ||
-      intent === 'iam/compatibility/revoke-owner'
+    const ids = [...(mapped.get(intent) ?? [])]
+    if (status.includes('/integration/line-operations.oracle.test.ts'))
+      assert(ids.includes('LINE-ACTOR-01'), intent)
+    assert(
+      status.startsWith('Current ') || status === 'Pending' || status.startsWith('Pending '),
+      intent,
     )
-      ids.push('IAM-ROSTER-01')
-    if (/^iam\/membership\/change-owner-eligibility\/(add-member|remove-member)$/.test(intent))
-      ids.push('IAM-ROSTER-01')
-    if (intent.startsWith('iam/invitation/manage-invitation/')) {
-      const action = intent.split('/').at(-1)
-      ids.push('IAM-INV-01')
-      if (action === 'send') ids.push('IAM-INV-03')
-      if (action === 'accept') ids.push('IAM-RED-01')
-      if (action === 'previewLink') ids.push('IAM-RED-06', 'IAM-RED-07')
-      if (action === 'redeemLink') ids.push('IAM-RED-03', 'IAM-RED-07')
-      if (action === 'redeemLink' || action === 'accept')
-        ids.push('IAM-INV-02', 'IAM-RED-02', 'IAM-RED-04', 'IAM-RED-05')
-      if (action === 'send' || action === 'createLink' || action === 'revoke')
-        ids.push('IAM-MGT-01')
-    }
-    if (intent.startsWith('project/repository-link/')) ids.push('PRJ-LINK-01')
-    if (/^project\/(project\/manage-project\/(close|reopen)|set-visibility)$/.test(intent))
-      ids.push('PRJ-REV-01')
-    if (
-      /^repository\/issue\/manage-issue-relations\/(linkSubIssue|linkDependency|reparent)$/.test(
-        intent,
-      )
-    )
-      ids.push('REPO-GRAPH-01')
-    if (intent === 'repository/activity/repository-activity/checkIn')
-      ids.push('SITE-FENCE-01', 'ATT-LOC-01')
-    if (/^finance\/budget\/(adjust|allocate|reclaim)$/.test(intent)) ids.push('RES-BUD-01')
-    if (/^finance\/expense-claim\/(read|approve|reject|submit)(Personal)?$/.test(intent))
-      ids.push('RES-EXP-01')
-    if (/^points\/points\/(grant|deduct|reverse)$/.test(intent)) ids.push('RES-PTS-01')
-    if (/^account\/groupBinding\/(bind|set-state|set-capability)$/.test(intent)) ids.push('BIND-01')
-    if (intent === 'account/set-follow') ids.push('SOC-01')
-    if (intent === 'account/sponsors/bookmark' || intent === 'account/sponsors/removeBookmark')
-      ids.push('SPN-01')
-    if (intent === 'repository/issue/manage-issue/close') ids.push('REC-01')
-    if (intent === 'repository/notice.setState' || intent === 'repository/notice.setBatchState')
-      ids.push('NTF-01')
-    if (intent === 'resource/human/human/requestLeave') ids.push('WFL-01')
-    if (intent.startsWith('account/gists/')) ids.push('GIST-01')
-    if (intent === 'account/list-my-accounts') ids.push('IAM-DIR-01')
-    if (intent.startsWith('iam/membership/change-team-membership/')) ids.push('IAM-MEM-01')
-    for (const id of ids) assert(evidence.has(id), id)
+    assert(!status.startsWith('Current ') || ids.length, intent + ' missing evidence')
     return {
       intent,
       kind,
       contract,
+      verificationSource: status,
       status: status.split(' ')[0],
       operationId: operationId ?? null,
       owner: operationId ? currentOwner.get(operationId) : null,
       scope: ids.length ? 'partial' : 'unmapped',
       laws: ids,
+      invariants: catalog
+        .filter((entry) => entry.operations.includes(intent))
+        .map((entry) => entry.id),
+      coverage: ids.length ? 'partial' : 'unverified',
     }
   },
 )
@@ -153,12 +166,12 @@ assert(
   operations.length && new Set(operations.map((row) => row.intent)).size === operations.length,
   'Missing or duplicate intents',
 )
-const modules = roots.flatMap((root) =>
-  globSync(root + '/domain/*/**/*.ts')
-    .map((file) => file.slice(root.length + 8).split('/')[0])
-    .map((name) => ownerOf(root + '/domain') + '/' + name),
-)
+assert(operations.filter((row) => !row.laws.length).length <= 294, 'Unmapped operation regression')
+assert(operations.filter((row) => row.status === 'Pending').length <= 343, 'Pending regression')
 const snapshot = {
+  catalog,
+  declarations,
+  routes,
   contracts,
   operations,
   collections: Object.fromEntries(collections),
@@ -168,7 +181,8 @@ const snapshot = {
 }
 const compare = process.argv.find((arg) => arg.startsWith('--compare='))
 if (compare) {
-  const prior: typeof snapshot = JSON.parse(read(compare.slice(10)))
+  const prior: Pick<typeof snapshot, 'contracts' | 'collections' | 'operations' | 'laws'> &
+    Partial<Pick<typeof snapshot, 'catalog'>> = JSON.parse(read(compare.slice(10)))
   assert.deepEqual(
     JSON.parse(JSON.stringify(contracts)),
     prior.contracts,
@@ -189,6 +203,17 @@ if (compare) {
     })),
     'Operation inventory changed',
   )
+  for (const before of prior.catalog ?? []) {
+    const row = catalog.find((entry) => entry.id === before.id)
+    assert(
+      row && row.authority === before.authority && row.kind === before.kind,
+      'Decision changed ' + before.id,
+    )
+    for (const field of ['lawIds', 'operations', 'checks'] as const)
+      for (const ref of before[field]) assert(row[field].includes(ref), before.id + ' lost ' + ref)
+  }
+  for (const [name, owner] of Object.entries(prior.collections))
+    assert.equal(snapshot.collections[name], owner, 'Collection changed ' + name)
   const byIntent = new Map(operations.map((row) => [row.intent, row.laws]))
   const current = new Set(
     operations.filter((row) => row.status === 'Current').map((row) => row.intent),
@@ -210,6 +235,7 @@ if (compare) {
 if (process.argv.includes('--list')) console.log(JSON.stringify(snapshot, null, 2))
 else
   console.log({
+    invariants: catalog.length,
     contracts: contracts.length,
     operations: operations.length,
     partial: operations.filter((row) => row.laws.length).length,

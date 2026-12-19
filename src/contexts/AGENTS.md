@@ -2,13 +2,13 @@
 
 ## L1–L5 decision procedure
 
-| Level | MUST identify | MUST NOT infer |
-| --- | --- | --- |
-| L1 Business Domain | Outcome for people coordinating work and resources | An application framework |
-| L2 Subdomain | Coherent business problem and vocabulary | A shared write authority |
-| L3 Bounded Context | Sole authority for each fact, rejection, lifecycle and published language | Ownership from storage or caller |
-| L4 Domain Module | Related decisions with a common reason to change | A module per entity or transport |
-| L5 Domain Model | Identity or value equality, valid transitions and invariant keeper | Aggregate status from a type or file |
+| Level              | MUST identify                                                             | MUST NOT infer                       |
+| ------------------ | ------------------------------------------------------------------------- | ------------------------------------ |
+| L1 Business Domain | Outcome for people coordinating work and resources                        | An application framework             |
+| L2 Subdomain       | Coherent business problem and vocabulary                                  | A shared write authority             |
+| L3 Bounded Context | Sole authority for each fact, rejection, lifecycle and published language | Ownership from storage or caller     |
+| L4 Domain Module   | Related decisions with a common reason to change                          | A module per entity or transport     |
+| L5 Domain Model    | Identity or value equality, valid transitions and invariant keeper        | Aggregate status from a type or file |
 
 - **MUST** Use [strategy.json](strategy.json) for target membership. Apply the registered L2 charter even to a flat current root. Treat local rules as additions. Re-derive misclassified decisions from the business outcome, changing fact, counterexample and atomicity requirement. Repair the source and all consumers.
 - **MUST NOT** Share domain internals across contexts, including peers under one L2. Do not instantiate dormant contexts. Preserve one writer and validate revocation, replay, failure and recovery.
@@ -167,3 +167,29 @@ Trace each decision through five conceptual levels. The bounded context defines 
 - **DG-13** **MUST** Update affected canonical definitions, consumer routes and acceptance evidence with a contract or model change.
 - **DG-14** **SHOULD** Automate repeatable checks for stale references, duplicate ownership and missing dependency edges.
 - **DG-15** **MUST** Apply GR-00 at the first conflicting definition and verify downstream references. Record unresolved external discrepancies in TODO.
+
+## Semantic review contract
+
+### Semantic Identity
+
+- **MUST** Name the L1 outcome, L2 problem and L3 deciding language. Use one term for synonyms within that language. Qualify homonyms by the fact and lifetime they denote. Distinguish Established (live authority), Candidate (hypothesis), Planned (accepted direction without a writer), Migrating (named old and new owners with one writer per fact and a cutover test), and Historical (retained evidence only).
+- **MUST** Admit an L4 module for a coherent capability. Record its purpose, changing facts, vocabulary, deciding authority, lifecycle, invariants, consistency boundary and reason to change. State one sibling classification axis and compare the nearest peer and a counterexample. An exception needs an ADR explaining independent decisions.
+- **MUST NOT** Mix resource kind, algorithm, data structure, screen, vendor, action and business concept on one axis by default. A table, transport, type, function, CRUD operation or equal directory size cannot justify a peer.
+- **SHOULD** Split independently changing decisions, merge synonymous decisions sharing a lifetime and downgrade projections or mechanisms to their consuming layer. Transfer authority with contract, revocation, replay, version and rollback evidence. Retire a module or model only after checking static, dynamic and external consumers, retained data, delayed messages and the compatibility sunset.
+
+### Decision Authority
+
+- **MUST** Assign one decision maker per fact and rejection. State the L5 model's identity or equality, admissible inputs, transition, failure and owner. Reuse the same decision at every entry. A Policy chooses an outcome, a Specification expresses a composable predicate, a Factory guarantees valid creation. Admit a Domain Service only for an independent decision without a natural entity or value owner.
+- **MUST NOT** Infer a model from a declaration. An Application Service sequences work, a Command requests change, a Query requests facts, a Repository Port constrains access, a Read Model serves a query and a Projection derives it. DTOs carry values, Contracts define interchange, Adapters translate and Technical Types support execution. None gains decision authority by copying data.
+- **SHOULD** Use the simplest representation preserving the rule, including pure functions, immutable values, discriminated unions or branded types. Require a distinct change reason or counterexample for an abstraction. Do not mirror role names in folders or class hierarchies.
+
+### Consistency Ownership
+
+- **MUST** Derive the Aggregate Root from facts that must commit or fail together under competition. Keep Entity identity through transitions. Compare a Value Object by its validated contents. A Domain Event records an accepted occurrence. Publish only the admitted external representation as an Integration Event. Check version, generation, time, retry identity and failure recovery at the deciding boundary.
+- **MUST NOT** Split a joint commit simply because two contexts contribute decisions. Do not promote a command, asynchronous delivery or UI state to an authoritative event.
+
+### Verification Ownership
+
+- **MUST** Follow [ADR-0006](../../docs/architecture/adr/0006-semantic-evidence.md). Identify the counterexample and observable refusal before adding an invariant. Use the existing owner and law when the same decision is consumed again. Register independent proof at the narrowest boundary that can fail.
+- **MUST NOT** Count a condition, import, successful build, static mapping or shared route as a passing behavior. Keep uncertainty explicit. Reproduce before changing an evidence claim.
+- **SHOULD** Prefer a discriminating negative case and a positive control over duplicate examples. Compare neighboring consumers when correcting a classification.

@@ -1,5 +1,7 @@
 # DDD × Hexagonal Architecture · V3
 
+[Decision identity, authority and evidence](adr/0006-semantic-evidence.md)
+
 <a id="diagram-01"></a>
 
 ```mermaid

@@ -17,6 +17,8 @@ Before editing files for a substantial task:
 
 ## Business decision boundaries
 
+- **MUST** Apply the [semantic review contract](src/contexts/AGENTS.md#semantic-review-contract) to boundary, model and verification changes. Compare accepted evidence before moving a decision.
+
 - **MUST** Start at the L1 business outcome and follow the [five semantic levels](src/contexts/AGENTS.md) and [ADR-0003](docs/architecture/adr/0003-strategic-boundaries.md). State the current deciding source, consuming port and commit participants before editing a rule.
 - **MUST NOT** Transfer authority through an import, directory, projection, route, collection rename or strategy label. Preserve RG-01–08 and existing ADR obligations.
 - **SHOULD** Compare the smallest counterexample that distinguishes the proposed owners. Reconsider the boundary from first principles when their decisions overlap.

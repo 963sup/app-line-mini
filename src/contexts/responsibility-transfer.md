@@ -1,5 +1,7 @@
 # Bounded Context 職責移交映射
 
+[Decision identity, authority and evidence](../../docs/architecture/adr/0006-semantic-evidence.md)
+
 ## 移交判準與復原
 
 現行決策權查 [Domain Map](domain-map.md)。每筆新移交記錄識別、原因、原主與承接者、事實及不變量、契約及資料鍵、權限、切換條件、驗證、復原方式與狀態。盤點記錄不等於核准切換。
