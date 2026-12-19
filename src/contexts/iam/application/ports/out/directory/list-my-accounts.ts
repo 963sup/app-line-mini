@@ -13,7 +13,8 @@ export interface AccountDirectory {
       }
     >
   >
-  canEnterAccount: (subject: string, memberId: string) => boolean
+  /** Optional consumer restriction. IAM always verifies the roster first. */
+  canEnterAccount?: (subject: string, memberId: string) => boolean
   listTeams: (
     subject: string,
     accountId: string,

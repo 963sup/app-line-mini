@@ -1,5 +1,7 @@
 {
   "tests": {
+    "tests/oracles/iam/directory-entry.oracle.test.ts": 10,
+    "tests/oracles/iam/governance-state.oracle.test.ts": 8,
     "tests/oracles/iam/enterprise-membership.oracle.test.ts": 12,
     "tests/oracles/iam/invitation.oracle.test.ts": 28,
     "tests/oracles/integration/access-delivery.oracle.test.ts": 45,
@@ -21,6 +23,21 @@
     "tests/oracles/iam/repository-permission.oracle.test.ts": 61
   },
   "sources": {
+    "src/contexts/iam/domain/ownership/governance-state.ts": {
+      "minKilled": 7,
+      "maxGaps": 0,
+      "maxUnowned": 0
+    },
+    "src/contexts/iam/domain/relationship/access-team-entry.ts": {
+      "minKilled": 6,
+      "maxGaps": 0,
+      "maxUnowned": 0
+    },
+    "src/contexts/iam/domain/relationship/access-account-entry.ts": {
+      "minKilled": 2,
+      "maxGaps": 0,
+      "maxUnowned": 0
+    },
     "src/contexts/iam/domain/enterprise/effective-membership.ts": {
       "minKilled": 18,
       "maxGaps": 0,

@@ -1,3 +1,4 @@
+import { canEnterAccount } from '../../../domain/relationship/access-account-entry.ts'
 import { enterpriseMembershipSources } from '../../../domain/enterprise/effective-membership.ts'
 import type { AccountDirectory } from '../../ports/out/directory/list-my-accounts.ts'
 import type { AccountDirectoryEntry } from '../../../contracts/index.ts'
@@ -9,8 +10,10 @@ async function visibleAccounts(subject: string, directory: AccountDirectory) {
   const accounts: Array<AccountDirectoryEntry> = [
     { id: subject, name: personal.displayName || '個人帳戶', kind: 'User' },
   ]
-  const memberships = (await directory.memberships(subject)).filter((row) =>
-    directory.canEnterAccount(subject, row.memberId),
+  const memberships = (await directory.memberships(subject)).filter(
+    (row) =>
+      canEnterAccount(subject, row.memberId) &&
+      (!directory.canEnterAccount || directory.canEnterAccount(subject, row.memberId)),
   )
   const sources = enterpriseMembershipSources(subject, memberships)
   const visible = new Set(memberships.map((row) => row.id))

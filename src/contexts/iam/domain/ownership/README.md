@@ -10,6 +10,8 @@
 
 ## Architecture and responsibilities
 
+[Governance state](governance-state.ts) starts each Enterprise or Organization at version 1 with the creator as its only direct member and direct Owner. A missing name stays absent. Each account owns its own roster and version. [Relationship](../relationship/ownership.ts) checks current direct assignments against the roster and protects the last effective Owner. See the [initial state Oracle](../../../../../docs/oracles/iam/governance-state.md).
+
 <a id="追查呼叫端"></a>
 
 ### Trace callers

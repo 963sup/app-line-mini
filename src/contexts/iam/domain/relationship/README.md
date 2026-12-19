@@ -11,3 +11,5 @@
 Existing verification cases: [Access](access/README.md#spec) · [Membership](membership/README.md#spec) · [Invitation](invitation/README.md#spec).
 
 [Team links](repository-links.ts) follow organization affiliation and team generation. IAM resolves the current role. Repository decides [source actions](../../../repository/domain/repository/access.ts) and derives [Issue participants](../../../repository/domain/issue/participants.ts).
+
+Directory queries enforce [account](access-account-entry.ts) and [team](access-team-entry.ts) entry before optional consumer filters. [Ownership](ownership.ts) evaluates current assignments. Account creation and versioned state belong to [governance state](../ownership/governance-state.ts).

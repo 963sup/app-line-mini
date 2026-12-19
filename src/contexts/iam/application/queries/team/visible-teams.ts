@@ -1,3 +1,4 @@
+import { canEnterTeam } from '../../../domain/relationship/access-team-entry.ts'
 import { maintainsTeam } from '../../../domain/relationship/membership.ts'
 import type { TeamManagement } from '../../ports/out/team/manage-teams.ts'
 import type { TeamSummary } from '../../../contracts/index.ts'
@@ -6,7 +7,7 @@ export async function visibleTeams(
   subject: string,
   accountId: string,
   read: TeamManagement['read'],
-  canEnter: (
+  restrictEntry?: (
     subject: string,
     selectedAccountMembers: Array<string>,
     owner: Array<string>,
@@ -33,7 +34,16 @@ export async function visibleTeams(
     for (const team of owner.teams ?? []) {
       if (team.ownerAccountId !== owner.id) continue
       if (owner !== selectedAccount && !selectedAccount.linkedTeams?.includes(team.id)) continue
-      if (canEnter(subject, selectedAccount.members, owner.members, team.members))
+      if (
+        canEnterTeam(subject, selectedAccount.members, owner.members, team.members) &&
+        (!restrictEntry ||
+          restrictEntry(
+            subject,
+            [...selectedAccount.members],
+            [...owner.members],
+            [...team.members],
+          ))
+      )
         result.push({
           id: team.id,
           name: team.name,

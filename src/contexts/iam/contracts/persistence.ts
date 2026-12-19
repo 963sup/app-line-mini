@@ -19,9 +19,10 @@ export type { ProfileRead } from '../application/ports/out/profile/read-public-p
 export { compatibleTeams, disclosedTeams } from '../domain/team/team.ts'
 export type { Team } from '../domain/team/team.ts'
 export { canFollowProfile } from '../domain/follow/follow.ts'
-export type { OwnershipFacts, GovernanceState } from '../domain/relationship/ownership.ts'
+export type { OwnershipFacts } from '../domain/relationship/ownership.ts'
 export { governedAccountKind } from '../domain/relationship/governance-namespace.ts'
-export { initialGovernance, preservesOwner } from '../domain/relationship/ownership.ts'
+export { initialGovernance, type GovernanceState } from '../domain/ownership/governance-state.ts'
+export { preservesOwner } from '../domain/relationship/ownership.ts'
 export {
   governanceCreationKind,
   permitsGovernancePatch,

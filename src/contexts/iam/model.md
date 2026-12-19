@@ -85,7 +85,7 @@ Account 是 User、Enterprise、Organization 三種來源模型的聯合，不�
 | [user](domain/user/user.ts)                         | User                                             | 平台 UID 識別自然人；本人帳戶及註冊／移除的身分生命週期。Profile、LineBinding、Gist 等仍按原有不變量各自維護，不納入一個巨型聚合。                             |
 | [enterprise](domain/enterprise/enterprise.ts)       | Enterprise                                       | 每個企業 ID／version 是獨立治理根，含企業名冊、Owner、Team；企業必須由獨立 Organization 建立，不隸屬其他企業。旗下組織由其歸附事實推導，不保存第二份組織名單。 |
 | [organization](domain/organization/organization.ts) | Organization、EnterpriseAffiliation              | 每個組織 ID／version 是獨立治理根，含自己的名冊、Owner、Team、可選企業歸附及獨立歸附世代。庫的基礎權限設定也是組織來源事實，由 IAM 評估。                      |
-| [ownership](domain/ownership/governed-account.ts)   | GovernedAccount、GovernanceState、OwnershipFacts | Enterprise／Organization 共用治理規則及初始有效 Owner；不為 User 建立成員名冊。建立及寫入檢查種類，不能將組織專屬欄位寫入 Enterprise。                         |
+| [ownership](domain/ownership/governed-account.ts)   | GovernedAccount、[GovernanceState](domain/ownership/governance-state.ts) | Enterprise／Organization 共用治理規則及初始有效 Owner；不為 User 建立成員名冊。建立及寫入檢查種類，不能將組織專屬欄位寫入 Enterprise。                         |
 | [team](domain/team/team.ts)                         | Team、Team Link、Parent Team                     | Team 歸屬其 Enterprise 或 Organization；父子關係僅適用組織。企業團隊連結引用來源 Team，不複製名冊。                                                            |
 
 組織成員頁僅編輯 `members` 直接名冊。企業團隊資格由團隊或組織連結管理。資源授權與本人目錄各依一致快照中的企業歸附、團隊連結與名冊推導[有效資格](model.md#資格計算)，不得回寫聯集。企業團隊名冊變更須同交易更新連結組織版本，使舊版命令衝突。僅透過企業團隊加入者以個人存取訊號更新目錄。
@@ -179,6 +179,7 @@ Relationship 判定治理關係與有效角色。它不擁有來源文件、資�
 
 ### 不變量
 
+- [帳戶入口](domain/relationship/access-account-entry.ts)核對本人與名冊證據。[團隊入口](domain/relationship/access-team-entry.ts)要求本人同時在選定帳戶、團隊來源帳戶及團隊名冊內。查詢可額外限縮結果，不能以外部回呼取代任一資格判定。
 - 有效 Owner = 直接名冊與直接 Owner 指派的交集；來源寫入須保留至少一位有效 Owner。
 - 組織有效成員 = 直接名冊 ∪（企業名冊 ∩ 當前有效連結團隊成員）；不因此成為直接 Owner。
 - Account 授權快照須攜帶來源 ID；只有目標組織的當前快照可貢獻組織成員、Owner、基礎或團隊授權。錯誤作用域的快照不可貢獻任何 Account 授權，獨立的直接角色與具名摘要仍依來源事實判定。

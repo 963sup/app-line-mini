@@ -8,6 +8,12 @@
 2. **切換**　凍結或隔離舊寫入，核對版本及水位，驗證允許、拒絕、重送與跨域失敗。共同交易不得部分成立。
 3. **驗收或復原**　以新舊身分重讀，核對權限、完整性和無重複效果。失敗時停止新寫入，對帳並重放差額後再恢復單一來源。保留稽核證據。
 
+## IAM-04 帳戶初始化與目錄入口
+
+**IAM 內部移交。** 版本、名稱與初始名冊隨帳戶建立，由 [Ownership](iam/domain/ownership/governance-state.ts) 建立初始狀態。Relationship 保留當前 Owner 判定及名冊變更規則。公開契約、建立交易、資料鍵及集合不變。
+
+[目錄查詢](iam/ports.md)直接執行 Relationship 的資格判定。Bootstrap 提供快照讀取，既有篩選回呼只可限縮。以 [IAM-DIR-01](../../docs/oracles/iam/directory-entry.md) 驗證放行回呼無法擴權，以 [IAM-ROOT-01](../../docs/oracles/iam/governance-state.md) 驗證建立結果。若須回復初始化位置，連同契約匯出一起回復，保留目錄資格檢查。
+
 ## REL-01 IAM 治理關係與 Repository 來源規則
 
 **已移交純判定。** 以能使判定失效的事實決定權責。原 IAM Relationship 依下表收斂。

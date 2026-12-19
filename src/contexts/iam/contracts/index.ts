@@ -1,6 +1,6 @@
 import type { RepositoryLink } from '../domain/relationship/repository-links.ts'
 import type { Account } from '../domain/ownership/governed-account.ts'
-import type { GovernanceState } from '../domain/relationship/ownership.ts'
+import type { GovernanceState } from '../domain/ownership/governance-state.ts'
 import type { Team } from '../domain/team/team.ts'
 import type { Organization } from '../domain/organization/organization.ts'
 import type { ProfileStatus } from '../domain/profile/status.ts'
@@ -142,12 +142,11 @@ export {
   updateTeamMembership,
   type TeamMembership,
 } from '../domain/relationship/membership.ts'
+export { initialGovernance, type GovernanceState } from '../domain/ownership/governance-state.ts'
 export {
-  initialGovernance,
   preservesOwner,
   mayManageOwners,
   changeOwnership,
-  type GovernanceState,
   type OwnershipFacts,
   type OwnershipAction,
 } from '../domain/relationship/ownership.ts'

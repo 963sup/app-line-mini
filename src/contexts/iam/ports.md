@@ -129,3 +129,7 @@
 An active LINE principal issues a five-minute challenge. A private Telegram update presents it once to the configured bot. A second code must return to the same signed LINE principal within the original deadline. Account owns both the subject and bot/chat keys in accountChatLinks. Concurrent owners cannot confirm the same chat. Unlinking or account removal clears the reverse key. An expired pending key is reclaimable without allowing its previous owner to delete a newer mapping.
 
 The private check-in preference stores the selected link generation. Rebinding does not refresh consent. A stale enable event cannot revive a revoked destination. Verify with the [cross-channel flow (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/line-review.test.ts) and [concurrent pairing test (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/telegram-receipts.test.ts).
+
+## 目錄讀取與資格判定
+
+[AccountDirectory](application/ports/out/directory/list-my-accounts.ts) 提供本人資料、成員證據與團隊查詢。[帳戶目錄](application/queries/directory/list-my-accounts.ts)先核對 memberId，拒絕不在本人清單內的選取，不讀取其團隊。[團隊目錄](application/queries/team/visible-teams.ts)在同一讀取範圍核對團隊歸屬、企業連結與三份名冊。額外回呼可拒絕符合資格的結果，省略時仍執行 IAM 判定。公開列名沿用原規則，不取得團隊入口。見[目錄驗證](../../../docs/oracles/iam/directory-entry.md)。
