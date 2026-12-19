@@ -2,6 +2,9 @@
 
 ## Boundary review
 
+- **MUST** Identify the planning decision that changes and apply the [Project domain decisions](domain/AGENTS.md). Separate the proposed scope, priority, dates and required inputs from the source work and any actual resource commitment.
+- **MUST NOT** Let a planning assignment create a membership, reserve capacity or authorize execution.
+- **SHOULD** Change the plan while holding the source work constant, then change the source while holding the plan constant. Check what each viewer can still see.
 - **MUST** Check planning transitions independently from Issue closure and personal Todo completion.
 
 - **MUST** Own planning Items, drafts, fields, views and independent ProjectTask lists. Follow [GitHub Projects](https://docs.github.com/en/issues/planning-and-tracking-with-projects/learning-about-projects/about-projects) for Issue references and [draft conversion](https://docs.github.com/en/issues/planning-and-tracking-with-projects/managing-items-in-your-project/converting-draft-issues-to-issues) for destination selection. Consume current IAM and Repository contracts. Inclusion never transfers Issue ownership or grants source access. [Charter](CONTEXT.md) · [Ports](ports.md)

@@ -12,20 +12,31 @@
 - **MUST NOT** Treat existing code, directory layout, migration cost or precedent as proof of ownership. Do not hide a conflict behind a special case, duplicate model, wrapper or permanent compatibility layer.
 - **SHOULD** Choose the simplest correction that removes the cause and can be verified independently.
 
-## Classification and scope
+<a id="classification-and-scope"></a>
+
+## Semantic classification
 
 Trace each decision through five conceptual levels. The bounded context defines meaning and authority. A domain module groups related business responsibilities. A capability names a business outcome. A domain model expresses the concepts and behavior needed for that outcome. Tactical building blocks implement the model and protect its rules. These distinctions describe responsibilities and do not prescribe directory depth.
 
-- **GR-01** **MUST** State one classification question for each sibling group. Every member must answer that question.
+- **GR-01** **MUST** Start with the outcome for an actor, the fact that would prove it and the decision that can accept or reject it. State one classification question for each sibling group. Every member must answer that question.
 - **GR-02** **MUST NOT** List a category, a capability, its model and an internal component as peers.
-- **GR-03** **MUST** Trace each concept to its capability, module and context even when a single implementation covers several roles.
+- **GR-03** **MUST** Trace each concept to its capability, module and Context even when a single implementation covers several roles. Separate the requested change, the established fact and its projection. **SHOULD** Compare a counterexample where the request succeeds but a downstream decision refuses it.
+
+## Decision authority
+
 - **GR-04** **MUST** Name one authoritative owner for each business fact and invariant. Distinguish custody, decision authority, permission to act and permission to read.
 - **GR-05** **MUST** Distinguish what each peer decides from what it observes. Resolve overlapping decision rights before extending either peer.
 - **GR-06** **MUST** Account for every in-scope responsibility. **SHOULD** Describe exclusions by naming the responsible neighbor.
 
-## Granularity
+- **MUST** For a shared journey, identify each decision separately. Name who supplies eligibility, who can refuse the transition, who commits the result and who may disclose it. Identify the source contract and the evidence that expires on revocation or transfer.
+- **MUST NOT** Transfer decision rights through a shared transaction, an event subscription, a caller's identity or custody of a record.
+- **SHOULD** Test the same intent before and after one authority changes while holding other facts constant. Show which independent rights survive.
 
-- **GR-07** **MUST** Give each capability one cohesive business purpose and a recognizable outcome.
+<a id="granularity"></a>
+
+## Model granularity
+
+- **GR-07** **MUST** Give each capability one cohesive business purpose and a recognizable outcome. Group capabilities into a Domain Module by the decisions that change together. Define each Domain Model by the identity or value, behavior and rules it contributes to that outcome.
 - **GR-08** **MUST** Identify the business meaning that warrants a distinct model. **MUST NOT** Promote a field, status or technical operation solely because it has a name.
 - **GR-09** **SHOULD** Keep rules that change for the same business reason together. Separate decisions that can evolve independently when their invariants permit it.
 - **GR-10** **MUST** Compare identity, creation, transitions, termination and history before drawing boundaries. **SHOULD** Evaluate independent lifecycles separately. A storage record alone cannot justify an aggregate.
@@ -42,7 +53,13 @@ Trace each decision through five conceptual levels. The bounded context defines 
 - **GR-18** **MUST** Separate independently varying kinds, roles, states, periods, eligibility, actions, policies and results. **MUST NOT** Encode coexisting facts as mutually exclusive alternatives or enumerate their combinations as new types.
 - **GR-19** **MUST NOT** Classify business concepts by SDK, cache, transport, storage or delivery platform.
 
-## Facts, decisions and results
+<a id="facts-decisions-and-results"></a>
+
+## Invariant ownership
+
+- **MUST** State what must remain true before and after each relevant transition. Name the deciding aggregate or policy, its trusted inputs, the affected identity and version, and the writes that must succeed together. For a derived read, identify the source eligibility and which fields, rows and counts must remain hidden.
+- **MUST NOT** Infer an invariant from a successful example, a passing schema check or an observed implementation. A model test alone cannot prove authorization, transaction rollback or external delivery.
+- **SHOULD** Express each critical rule as a falsifiable example. Change one input, race two individually valid decisions or replay a prior intent. Compare the observed facts and forbidden effects against an expectation derived independently of the implementation.
 
 - **GR-20** **MUST** Distinguish observations from the policies that interpret them. Preserve the original evidence when interpretation changes.
 - **GR-21** **MUST** Distinguish policy definition, application and result. Retain the applicable version and decision inputs when historical reproduction is required.
@@ -65,7 +82,7 @@ Trace each decision through five conceptual levels. The bounded context defines 
 - **GR-32** **MUST** Trace each affected child vertically to the parent outcome. Resolve missing, misplaced or out-of-scope decisions.
 - **GR-33** **MUST** Check terms against definitions, examples, contracts and observable behavior for ambiguity and drift.
 - **GR-34** **MUST** Trace each fact, transition and invariant to its deciding owner. Verify any transfer with the previous and new owner identified.
-- **GR-35** **MUST** Verify cross-boundary rejection in both consistency modes. An independent downstream refusal preserves the established upstream fact. A failed joint commit leaves no partial result. For behavioral changes, exercise applicable Oracle checks against real entry points with reproducible inputs and independent expectations. **SHOULD** Include boundary cases, illegal transitions, denied access, replay and historical policy versions where relevant.
+- **GR-35** **MUST** Verify cross-boundary rejection in both consistency modes. An independent downstream refusal preserves the established upstream fact. A failed joint commit leaves no partial result. For behavioral changes, trace the affected Operation, event, job or direct client action to its invariant and executable Oracle or acceptance case. Exercise the real decision with reproducible inputs and independent expectations. Record the tested boundary, substitutes and unverified effects separately. **SHOULD** Include boundary cases, illegal transitions, denied access, replay and historical policy versions where relevant.
 - **GR-36** **MUST** Apply GR-31 through GR-35 before adding, changing, splitting, merging, moving, renaming or removing a model. For an addition, explain why the existing owner cannot express the distinct concept. **MUST NOT** Extend a known misclassification.
 - **GR-37** **MUST** Apply GR-00 to every mismatch. Correct the cause within scope and align affected definitions, contracts, implementation and verification. For work outside authorization, record the cause, impact, owner, target and migration path. **MUST NOT** Report unresolved alignment as complete.
 
@@ -105,7 +122,11 @@ Trace each decision through five conceptual levels. The bounded context defines 
 
 - **MUST** Apply [operation and resource constraints](../../docs/development/operations/development.md#operation-and-resource-boundaries) to named operations and their consumers regardless of edit location.
 
-## Repository and Resource responsibilities
+<a id="repository-and-resource-responsibilities"></a>
+
+## Context-specific decisions
+
+- **MUST** Apply [IAM rules](iam/AGENTS.md) to principal and eligibility decisions and [Project rules](project/AGENTS.md) to planning decisions, including consumers outside those directories.
 
 - **MUST** Apply [Repository collaboration rules](repository/AGENTS.md) to Action, Activity and their source consumers.
 - **MUST** Apply the [Resource rules](resource/AGENTS.md) to all five resource categories and their cross-context consumers.

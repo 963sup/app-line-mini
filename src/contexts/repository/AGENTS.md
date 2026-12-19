@@ -2,7 +2,9 @@
 
 ## Boundary review
 
-- **MUST** Verify adoption against the evidence version and verify withdrawal against the publication identity.
+- **MUST** Identify the collaboration fact that changes and apply the [Repository domain decisions](domain/AGENTS.md). Distinguish work state, source relationships, publication and accepted observations from their downstream uses.
+- **MUST NOT** Treat a source reference as ownership of the plan, evidence or resource it identifies.
+- **SHOULD** Compare two independent consumers of one source fact. Changing one consumer's decision should leave the source and the other consumer intact unless a joint invariant requires otherwise.
 
 ## Ownership and containment
 

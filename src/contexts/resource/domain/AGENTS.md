@@ -9,6 +9,16 @@
 - **MUST NOT** Impose one Activity state machine or a common arithmetic balance on all five categories. Referencing a revision need not consume it. Observing participation cannot by itself establish payable time.
 - **SHOULD** Describe the effect of reservation, release, expiry and reversal only where the input supports them.
 
+## Decisions by input category
+
+- **MUST** For Human, distinguish planned availability, observed participation, movement, breaks and adjudicated requests. Pair intervals by person, operation and kind. Preserve overlapping kinds and unresolved endpoints. A correction must remain attributable to the original evidence and deciding actor.
+- **MUST NOT** Infer a deductible break from an unassigned interval or treat elapsed time, a schedule or a checkout estimate as a determination of working time, overtime or pay.
+- **MUST** For Financial, distinguish budget capacity, allocation, expense approval, disbursement and ledger posting. Check amount, unit, applicable generation and original transaction when reversing a posting. Preserve the rate and version used for a reproducible estimate.
+- **MUST** For Physical, identify the item or quantity, scope and period that competing claims share. Validate the equipment snapshot and conflicting commitments together. Keep custody transfers distinct from consumption.
+- **MUST** For Information, distinguish an asset, immutable revision, reference and publication decision. For Intangible, distinguish conversation evidence, interpretation, a proposed change and the human decision that accepts it. If a confirmed result becomes a separately governed document, retain its provenance and identify the new asset's revision and disclosure authority.
+- **MUST NOT** Promote a candidate, citation, summary or cached answer into an approved fact or let a derived copy bypass source withdrawal.
+- **SHOULD** Probe each affected category with a competing or invalidated input. Examples include interleaved movement and breaks, two debits against the last available unit, overlapping equipment reservations, a pinned revision after an edit and a revoked message during summary generation.
+
 ## Verify transfers
 
 - **MUST** Name the source fact, destination decision and commitment that survives a handover. Verify that an independent refusal of settlement preserves accepted usage. For a jointly required debit and credit, verify that a rejected credit leaves no debit. Test replay against the same identity, units and versions.

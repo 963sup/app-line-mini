@@ -8,12 +8,24 @@
 - **MUST NOT** Equate principals by display name or mutable email alone. Authentication, provider identity and credential claims cannot confer permanent resource access.
 - **SHOULD** Keep principal identity stable when sign-in methods change.
 
+## Identity, governance and eligibility decisions
+
+- **MUST** Distinguish an account's stable identity from its public names and provider bindings. Model the relationship that establishes a role separately from the effective permissions derived for a particular target.
+- **MUST NOT** Create a new principal on rename or let reuse of a public name recover a former principal's grants.
+- **SHOULD** Verify a rename followed by a provider change and an old-name lookup. Check both the resolved principal and the grants actually available.
+
 ## Relationships and effective permission
 
 - **MUST** Specify relationship direction, scope and validity. Distinguish invitation, acceptance, active membership, departure, removal and loss of eligibility. Define how role assignment, inherited grants, restrictions, conflicts and revocation determine effective permission.
 - **MUST** Evaluate the principal, action, resource, scope and current policy conditions. Deny when required trusted evidence is missing. Supply only the facts needed by the source decision.
 - **MUST NOT** Infer unrelated membership or downstream rights from organization membership, role names or a successful business operation. Never union grants across scopes without an applicable policy.
 - **SHOULD** Use least privilege and retain the provenance of relationship and grant changes.
+
+## Membership and ownership transitions
+
+- **MUST** Protect the last effective Owner at the point where the governed roster changes. For invitation redemption, distinguish the invitation's validity and recipient from the membership or grant it creates. Verify the permitted use count and the resulting authority together.
+- **MUST NOT** Count an unaccepted invitation, inherited access or a stale appointment as a replacement Owner.
+- **SHOULD** Exercise two competing removals against the same roster and acceptance racing revocation. Inspect the committed roster, invitation and receipts after each outcome.
 
 ## Delegation and revocation
 

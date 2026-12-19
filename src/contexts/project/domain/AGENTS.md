@@ -14,6 +14,12 @@
 - **MUST NOT** Rewrite execution history when replanning, infer a resource commitment from a schedule or duplicate source dependency authority.
 - **SHOULD** Retain the rationale for significant changes to scope, dependencies or dates.
 
+## Planning values and resource demand
+
+- **MUST** Locate a planning value by Project, Item and field definition. Distinguish field configuration, an Item's value and the view that selects it. Represent a resource request by its required input, unit and period where relevant. Leave confirmation of availability and use to Resource.
+- **MUST NOT** Introduce a separate lifecycle for a date, objective or progress label solely because a view displays it. Require an independent planning decision before promoting a field to a model.
+- **SHOULD** Exercise two Projects with different dates or priorities for the same Issue. Change one field and remove a view. Verify the other Project's values, the source Issue and confirmed allocations remain unchanged.
+
 ## Progress, delivery and views
 
 - **MUST** Define denominators, weights, completion criteria and the treatment of added, removed, cancelled and reopened work. Distinguish work completion, milestone attainment, delivery and acceptance.
