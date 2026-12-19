@@ -1,3 +1,4 @@
+import { activeParticipationKey } from '../../query/active-participation'
 import type { QueryFilters } from '@tanstack/react-query'
 import type { InboxFilter, NoticeState } from '../../../contexts/repository/contracts/client'
 import type { readSourceInsightsContract } from '../../../contexts/repository/contracts/operations/insights/read-source-insights.contract'
@@ -31,7 +32,7 @@ export const repositoryKeys = {
     ['repository.access', subject, organizationId] as const,
   activity: (subject: string, ownerId: string) =>
     ['repository.activity', subject, ownerId] as const,
-  activeParticipation: (subject: string) => ['repository.activity.readOwnActive', subject] as const,
+  activeParticipation: activeParticipationKey,
   eligibleParticipation: (subject: string) =>
     ['repository.activity.listEligible', subject] as const,
   actions: (subject: string, ownerId: string) => ['repository.actions', subject, ownerId] as const,

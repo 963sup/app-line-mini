@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router'
 import { formText } from '@/shadcn/lib/form-text'
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { repositoryKeys } from '../../repository/query-keys'
+import { activeParticipationKey } from '../../../query/active-participation'
 import { refreshSources } from '../../../query/refresh'
 import * as m from '@/app/i18n/generated/messages.js'
 import { formatDateTime } from '@/app/i18n/formatting'
@@ -81,7 +81,7 @@ function Records({
     },
     onError: () => setMessage(m.human_unknown()),
     async onSettled(result) {
-      await refreshSources(client, [queryKey, repositoryKeys.activeParticipation(subject)])
+      await refreshSources(client, [queryKey, activeParticipationKey(subject)])
       if (result?.status === 'ok') onConfirmed?.()
     },
   })
