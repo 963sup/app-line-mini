@@ -1,5 +1,9 @@
 # Project
 
+## Boundary review
+
+- **MUST** Check planning transitions independently from Issue closure and personal Todo completion.
+
 - **MUST** Own planning Items, drafts, fields, views and independent ProjectTask lists. Follow [GitHub Projects](https://docs.github.com/en/issues/planning-and-tracking-with-projects/learning-about-projects/about-projects) for Issue references and [draft conversion](https://docs.github.com/en/issues/planning-and-tracking-with-projects/managing-items-in-your-project/converting-draft-issues-to-issues) for destination selection. Consume current IAM and Repository contracts. Inclusion never transfers Issue ownership or grants source access. [Charter](CONTEXT.md) · [Ports](ports.md)
 - **MUST** Resolve Project management and the current Owner version in Application. Verify the same version at commit. Keep lifecycle, draft, field and view replay decisions in Domain. Test stale writes and replay after source revocation.
 - **MUST** Keep conversion coordination and viewer-specific Item projection in Application. Verify details and counts at both source read-eligibility levels, including revoked and archived items across pages. Preserve Item identity.

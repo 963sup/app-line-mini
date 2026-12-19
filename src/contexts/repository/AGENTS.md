@@ -1,5 +1,9 @@
 # Repository
 
+## Boundary review
+
+- **MUST** Verify adoption against the evidence version and verify withdrawal against the publication identity.
+
 ## Ownership and containment
 
 - **MUST** Own collaboration, grants, Issue state, announcements and the decision to adopt evidence. Obtain group message evidence from Resource.Intangible under the [Domain Map](../domain-map.md). Consume IAM eligibility and Resource file revisions through admitted contracts. Never copy roster or file authority.

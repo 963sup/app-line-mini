@@ -2,6 +2,10 @@
 
 # Project Development Guide
 
+## Find a decision
+
+Item inclusion, draft conversion and visible progress. Start with the [mandate and exclusions](CONTEXT.md), resolve [terms](language.md), then locate the [decision and invariant](model.md) and [operation and rejection case](ports.md). Check the [collection register](firestore-collections.json) for storage stewardship. Use the examples below to locate implementation and verification entry points.
+
 <a id="路徑責任總覽"></a>
 
 ## Directory responsibility overview

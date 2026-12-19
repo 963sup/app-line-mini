@@ -1,5 +1,9 @@
 # IAM
 
+## Boundary review
+
+- **MUST** Test the same principal under two scopes and distinguish revocation of one grant from loss of all eligibility.
+
 - **MUST** Account owns accounts, rosters and group bindings. Relationship supplies pure rules. Access coordinates invitations and current eligibility. Supply current identity and eligibility to the source use case. Leave Project planning rights, Repository grants and Resource transitions with their owners. Verify withdrawal before commit and on replay. [Charter](CONTEXT.md) · [Ports](ports.md)
 
 ## Scoped IAM governance

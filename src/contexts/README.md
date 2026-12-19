@@ -2,11 +2,23 @@
 
 # Bounded Context Directory
 
+## Choose the authority
+
+| Decision                                  | Start here                                                                                        |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Identify the business owner               | [Domain Map](domain-map.md), then the charter below                                               |
+| Place a component or verify a transaction | [Architecture](ARCHITECTURE.md)                                                                   |
+| Identify a direct consumer                | [Static imports](context-mapping.json). Follow the named contracts below for runtime composition. |
+| Change responsibility                     | [Handover evidence](responsibility-transfer.md)                                                   |
+| Resolve an outstanding discrepancy        | [Open gaps](TODO.md)                                                                              |
+
+Use the cases below as navigation examples. For current terms, decisions and published behavior, follow the owning Context's language, model and ports.
+
 <a id="路徑責任總覽"></a>
 
 ## Directory responsibility overview
 
-Start with the [Domain file trees and consistency boundaries](ARCHITECTURE.md). Use the Domain Map and source contracts to verify dependencies and transactions.
+Start with the [Architecture and consistency boundaries](ARCHITECTURE.md). Use the Domain Map and source contracts to verify dependencies and transactions.
 
 <a id="diagram-overview"></a>
 
@@ -14,9 +26,9 @@ Start with the [Domain file trees and consistency boundaries](ARCHITECTURE.md). 
 flowchart LR
     Root["Bounded Contexts"]
     Root --> N2["IAM · Accounts, relationships, access, and invitations"]
-    Root --> N4["Repository · Repositories, work, collaboration, announcements, and conversations"]
+    Root --> N4["Repository · Repositories, work, collaboration and announcements"]
     Root --> N5["Project · Inclusion and planning"]
-    Root --> N9["Resource · Operational inputs"]
+    Root --> N9["Resource · Five inputs including AI assistance"]
 ```
 
 Subpaths: [iam](iam/README.md#diagram-overview) · [project](project/README.md#diagram-overview) · [repository](repository/README.md#diagram-overview) · [resource](resource/README.md#diagram-overview).
@@ -32,7 +44,7 @@ Account, Relationship, and Access are capabilities within IAM. Repository owns a
 | IAM / Current                  | `iam/AGENTS.md`        | [Charter](iam/CONTEXT.md)        | [Terminology](iam/language.md)        | [Model](iam/model.md)        | [Port](iam/ports.md)        | [Inventory](iam/firestore-collections.json)        |
 | Repository / Current           | `repository/AGENTS.md` | [Charter](repository/CONTEXT.md) | [Terminology](repository/language.md) | [Model](repository/model.md) | [Port](repository/ports.md) | [Inventory](repository/firestore-collections.json) |
 | Project / Current              | `project/AGENTS.md`    | [Charter](project/CONTEXT.md)    | [Terminology](project/language.md)    | [Model](project/model.md)    | [Port](project/ports.md)    | [Inventory](project/firestore-collections.json)    |
-| Resource / Four Resource Types | `resource/AGENTS.md`   | [Charter](resource/CONTEXT.md)   | [Terminology](resource/language.md)   | [Model](resource/model.md)   | [Port](resource/ports.md)   | [Inventory](resource/firestore-collections.json)   |
+| Resource / Five Resource Types | `resource/AGENTS.md`   | [Charter](resource/CONTEXT.md)   | [Terminology](resource/language.md)   | [Model](resource/model.md)   | [Port](resource/ports.md)   | [Inventory](resource/firestore-collections.json)   |
 
 [Domain Map](domain-map.md) maintains strategy and implementation sequence. Charters cover scenarios, boundaries, delivery, and activation criteria; language documents cover naming and translation; models cover invariants, state, and persistence; Ports cover operation traceability, contracts, wiring, and acceptance. Current published behavior follows source code contracts and tests; collections follow each Context's firestore-collections.json. Responsibility changes must follow [Migration Acceptance](../../docs/development/architecture.md#變更與驗收).
 
@@ -58,7 +70,7 @@ Published IDs retain original prefixes. One prefix may correspond to different s
 | Operation ID                                                                            | Current Source and Change Entry Point                                                                                                                                                                                                                                                                                                                                    |
 | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `interaction.groupBinding.*`                                                            | [IAM Ownership](iam/ports.md#渠道綁定與交互) manages capability windows; the LINE adapter handles platform protocols.                                                                                                                                                                                                                                                    |
-| `conversation.digestSubscription.*`                                                     | [Repository Group Chat Summaries](repository/ports.md#群聊摘要) manages subscriptions and summaries.                                                                                                                                                                                                                                                                     |
+| `conversation.digestSubscription.*`                                                     | [Resource.Intangible](resource/ports.md) manages subscriptions and summaries.                                                                                                                                                                                                                                                                                            |
 | `explore.resources.browse`                                                              | [Repository Public Browsing](repository/application/queries/repository/browse-resources.ts) determines publishable summaries.                                                                                                                                                                                                                                            |
 | `explore.resources.search`, `explore.resources.listGlobal`                              | [Account Directory](iam/application/queries/directory/) provides candidate scope and list cursors. Bootstrap composes source queries for [Search](../bootstrap/operations/account/search/search-resources.server.ts) and [Lists](../bootstrap/operations/account/all/list-global-resources.server.ts) separately, with Repository and Project independently authorizing. |
 | `notification.inbox.read`, `notification.setNoticeState`, `notification.subscription.*` | [Repository Collaboration Inbox and Watch](repository/CONTEXT.md#協作收件匣與關注) manages notification threads, personal state, and repository watching.                                                                                                                                                                                                                |
@@ -111,7 +123,7 @@ Source entry points: [Named Use Cases](repository/application/commands/issue/man
 
 ## Directory Structure
 
-Create components as needed. Domain rules reside in `domain/<business-module>/`. The same module's writes, reads, and event handling are placed in `application/commands/`, `application/queries/`, and `application/event-handlers/`, respectively. In-domain use case coordination resides in `application/services/`, interfaces in `application/ports/{in,out}/`, and externally exposed types and operations in `contracts/`. Place tests under `tests/` by domain, use case, or integration scope.
+See [Architecture](ARCHITECTURE.md#單一-context-的內部結構).
 
 <a id="職責矩陣"></a>
 
@@ -129,32 +141,13 @@ Verify against the [Cross-boundary Dependency Matrix](../../docs/development/arc
 
 ## Internal Component Classification
 
-| Component                         | Placement and Responsibility                                                 |
-| --------------------------------- | ---------------------------------------------------------------------------- |
-| Aggregate / Entity / Value Object | domain/ business module; classify by lifecycle, identity, and invariants     |
-| Domain Policy / Service           | domain/; expresses business rules, no I/O                                    |
-| Domain Event                      | events/ under owning domain/ module; internal source semantics               |
-| Command / Query / Event Handler   | application/; named use cases, queries, event consumption                    |
-| Inbound / Outbound Port           | application/ports/{in,out}/; defined by the Context requiring the capability |
-| Integration Event                 | Published by source Context via contracts/index.ts                           |
-| Transport Contract                | contracts/operations/; Valibot schema, stable Operation ID                   |
-| Tests / Charter / Language        | tests/, CONTEXT.md, language.md; verify and define business boundaries       |
-
-- **MUST** name domain files using the Context's ubiquitous language. Place internal events under `domain/<domain-module>/events/`. When publishing to other Contexts, define integration events in `contracts/events/` and export from `contracts/index.ts`.
-- **MAY** select subdirectories in the diagram as needed for protocol and implementation. Create directories when adding the first implementation.
-
-Do not divide Aggregates by database table or technical SDK, or create empty directories, generic Aggregate Base Classes, or global Buses for formal completeness.
+See [Architecture](ARCHITECTURE.md#構件放置與職責).
 
 <a id="程式安置決策樹"></a>
 
 ## Code Placement Decision Tree
 
-- Add or change a component → Specific business fact or use case?; Specific business fact or use case? (No) → Choose Core / App / Routes / Infrastructure / Environments by responsibility; Specific business fact or use case? (Yes) → Select source Context by charter and ubiquitous language.
-- Select source Context by charter and ubiquitous language → Rule, model, or legal state transition?; Rule, model, or legal state transition? (Yes) → domain/; Rule, model, or legal state transition? (No) → Named operation, query, or event consumption?
-- Named operation, query, or event consumption? (Yes) → application/; Named operation, query, or event consumption? (No) → Needs external capability or I/O interface?; Needs external capability or I/O interface? (Yes) → application/ports/; implementation remains external.
-- Needs external capability or I/O interface? (No) → Other consumers need public contract?; Other consumers need public contract? (Yes) → contracts/; select entry point by consumer; Other consumers need public contract? (No) → Stay in original business module or reassess responsibility.
-
-For cross-domain work, first identify fact owners, consumers, contract direction, authorization, consistency, errors, and tests, then confirm using [Named Cross-domain Contracts](#具名跨域契約). Do not move business rules to Bootstrap or Core merely because an operation involves two domains. New Contexts require recognizable business language and responsibility boundaries; do not create one merely for a new tool, page, or technical platform.
+See [Architecture](ARCHITECTURE.md#依賴邊界).
 
 <a id="公開入口"></a>
 
@@ -210,15 +203,15 @@ Root data collection ownership follows each Context's firestore-collections.json
 - [Check-out Rates](resource/domain/financial/governance.md#簽退費率) are configured by Finance in repository budgets, with estimates fixed in pending review cases.
 - Finance budgets and financial intents use Account affiliation, IAM Owner evaluation, Repository ownership and full read rights, and Resource.Information fixed revisions in one transaction. Points accepts named financial transaction sources; direct issuance checks root budget activation and does not access private Points data. Production activation follows charters and release acceptance. [Finance Port](resource/domain/financial/ports.md) · [Points Port](resource/domain/financial/points/ports.md)
 
-- Content checks bindings and presence through Account in the same transaction, with conversation module determining collection scope and source version. Group chat policies, review, and summaries retain the original transaction. [Wiring](../bootstrap/operations/line-messaging/line-conversation.server.ts) · [Port](repository/ports.md)
-- Content and Finance use the same Repository snapshot to verify full read access, Owner eligibility, and ownership generation. Resource.Information [Knowledge Entries](resource/domain/information/knowledge-entry/README.md) and Finance receipts verify fixed file revisions in the same repository under their respective rules.
+- Resource.Intangible checks bindings and presence through Account in the same transaction, with conversation module determining collection scope and source version. Group chat policies, review, and summaries retain the original transaction. [Wiring](../bootstrap/operations/line-messaging/line-conversation.server.ts) · [Port](repository/ports.md)
+- Resource.Intangible and Financial use the same Repository snapshot to verify full read access, Owner eligibility, and ownership generation. Resource.Information [Knowledge Entries](resource/domain/information/knowledge-entry/README.md) and Finance receipts verify fixed file revisions in the same repository under their respective rules.
 - Repository.Issue saves cross-repository follow-up work receipts and destination Issues in one commit. Project draft conversion uses the same source creation contract. [Cross-repository Follow-up Work](repository/ports.md#跨庫後續工作)
 
 <a id="account-群組綁定與來源用例"></a>
 
 ### Account Group Binding and Source Use Cases
 
-Ownership manages [resource groups](iam/application/commands/ownership/manage-line-group.ts) and resolves [Resource Scope](iam/application/queries/ownership/resolve-line-resource.ts). Bootstrap injects capabilities within the same transaction. IAM evaluates management eligibility from Account ownership facts. Content determines [Group Chat Collection Scope](repository/CONTEXT.md#群聊與證據) by valid bindings and presence, Human determines [Check-in Eligibility](resource/application/queries/human/authorize-bound-check-in.ts), and Repository determines [Group Notification Eligibility](repository/CONTEXT.md#line-群組通知). Failure of any source read aborts that query.
+Ownership manages [resource groups](iam/application/commands/ownership/manage-line-group.ts) and resolves [Resource Scope](iam/application/queries/ownership/resolve-line-resource.ts). Bootstrap injects capabilities within the same transaction. IAM evaluates management eligibility from Account ownership facts. Resource.Intangible determines [Group Chat Collection Scope](resource/CONTEXT.md#群聊與證據) by valid bindings and presence, Human determines [Check-in Eligibility](resource/application/queries/human/authorize-bound-check-in.ts), and Repository determines [Group Notification Eligibility](repository/CONTEXT.md#line-群組通知). Failure of any source read aborts that query.
 
 ### Account × IAM
 
@@ -308,14 +301,14 @@ Repository provides lists by Owner and minimal search summaries obtained through
 
 ## Development Examples
 
-| Requirement                                | Placement                                                                              |
-| ------------------------------------------ | -------------------------------------------------------------------------------------- |
-| Valid Issue closure and source events      | Repository Domain / Application                                                        |
-| Project includes source Issue              | Project Application; validate under source contract                                    |
-| Owner and role eligibility                 | IAM Account facts, Access policies, and source transactions                            |
-| LINE group binding and collection policies | Account binding, Content collection policies; platform protocols remain Infrastructure |
-| IssueClosed notification                   | Repository Event Handler; Repository public events                                     |
-| Search result authorization                | Repository and Project independently decide under source rules and IAM eligibility     |
+| Requirement                                | Placement                                                                                          |
+| ------------------------------------------ | -------------------------------------------------------------------------------------------------- |
+| Valid Issue closure and source events      | Repository Domain / Application                                                                    |
+| Project includes source Issue              | Project Application; validate under source contract                                                |
+| Owner and role eligibility                 | IAM Account facts, Access policies, and source transactions                                        |
+| LINE group binding and collection policies | Account binding, Resource.Intangible collection policies; platform protocols remain Infrastructure |
+| IssueClosed notification                   | Repository Event Handler; Repository public events                                                 |
+| Search result authorization                | Repository and Project independently decide under source rules and IAM eligibility                 |
 
 <a id="變更與驗收流程"></a>
 

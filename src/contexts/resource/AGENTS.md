@@ -1,5 +1,9 @@
 # Resource
 
+## Boundary review
+
+- **MUST** Verify the unit and applicable period of each input before combining availability or usage.
+
 - **MUST** Consume IAM eligibility and source facts via named Ports. Human resolves group targets and chooses participation scope, reauthorization and private-result intent. Financial owns claim access across single reads, lists and totals. Information owns publication, replay, cleanup and per-batch generation checks. File custody grants no access to Repository content or recipients. [Charter](CONTEXT.md) · [Ports](ports.md)
 
 - **MUST** Keep models, use cases and contracts in Human, Financial, Physical, Information or Intangible according to demand, availability, commitment, usage and evidence. Preserve source lifecycles, named Ports and original consistency boundaries.
@@ -16,6 +20,6 @@
 ## Scoped governance
 
 - **MUST** Read and apply [Financial and Points constraints](domain/financial/governance.md#applicable-agent-constraints) for any financial or ledger decision, including Application, Adapters and cross-Context consumers.
-<a id="knowledge-entries"></a>
+  <a id="knowledge-entries"></a>
 
 - **MUST** Read and apply [knowledge constraints](domain/information/model.md#applicable-agent-constraints) for knowledge publication, eligibility and disclosure regardless of edit location.

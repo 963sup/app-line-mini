@@ -1,5 +1,17 @@
 # Project 操作、契約與驗收
 
+## 邊界決策與拒絕語意
+
+| 操作語意 | 所需依據               | 成立結果           | 拒絕或重送                       |
+| -------- | ---------------------- | ------------------ | -------------------------------- |
+| 收錄工作 | 管理者、專案、來源識別 | 獨立 Item          | 無來源資格時拒絕                 |
+| 轉正草稿 | 草稿、目的庫與意圖     | Issue 與引用同提交 | 相同意圖重送不重建，衝突不得覆寫 |
+| 查詢視圖 | 讀者與篩選條件         | 授權後的頁面及統計 | 撤權後不得由計數洩露來源         |
+
+表內為契約語意索引。下列具名操作保留發布識別、方向和相容格式。外部依賴由[章程](CONTEXT.md)指定來源。驗收以來源重讀、授權失效與重送後效果為準。
+
+## 操作追溯與驗收
+
 正式 HTTP 與 RPC 共用輸入輸出依操作清冊。 [編輯用例](application/services/project/project-access.ts)核對主體及 IAM 名冊。[寫入端](../../infrastructure/persistence/project/firestore/project.server.ts)在同一嘗試重驗 Owner 版本並套用領域決策。
 
 [期限查詢](application/queries/project/read-project-date-deadline.ts)先讀同一批 Project、Item、Field，取得 IAM 資格和必要的 Repository Issue 讀權後才讀 Status。[待辦移交](application/commands/task/manage-project-task.ts)與來源收據共用同一次交易。重送時若草稿已轉正，須重驗 Issue 可見性。[撤權與延遲讀取驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/project/tests/application/project-item/manage-issue-items.test.ts)

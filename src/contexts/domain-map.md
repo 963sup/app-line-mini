@@ -1,5 +1,18 @@
 # Domain Map（領域地圖）
 
+## 業務成果與決策邊界
+
+先問誰能拒絕一項業務承諾，再辨識其成立後不可被其他領域改寫的事實。下表按決策分類，模組細分見各章程。後文路徑供追溯，候選能力須另行核定。
+
+| 業務問題                     | 決策來源                            | 下游能採用的事實                     | 不隨事實移轉的權力           |
+| ---------------------------- | ----------------------------------- | ------------------------------------ | ---------------------------- |
+| 誰以何種資格參與？           | [IAM](iam/CONTEXT.md)               | 身分、關係、有效資格                 | 來源作業的最終裁決           |
+| 工作如何納入計畫？           | [Project](project/CONTEXT.md)       | 收錄、欄位、計畫狀態                 | 修改或關閉來源工作           |
+| 何項作業已成立？             | [Repository](repository/CONTEXT.md) | 工作狀態、協作及公告版本             | 核定營運投入                 |
+| 哪些投入可承諾、使用或引用？ | [Resource](resource/CONTEXT.md)     | 參與、額度、物品、固定版次、群聊證據 | 自動建立來源作業或取得查閱權 |
+
+**跨域不變量**　資格須在來源操作生效時成立。共同承諾一併成立或一併失敗。獨立採納遭拒時，來源事實仍有效。移交紀錄見[權責移轉](responsibility-transfer.md)。
+
 **閱讀範圍**　日常開發查[現行權責](#bounded-contexts界限上下文)、[協作](#context-map上下文關係)及[模組](#domain-module-map)。候選、目標及建議僅供已核定的設計或遷移任務參考，不授予實作、移轉資料或新增依賴的權限。
 
 本文件是 DDD Strategic Design 的權威：定義業務問題空間、子域分類、界限上下文及戰略協作關係。從業務目的與不變量推導架構，不以 UI、資料表、SDK 或目錄數量反推領域。
@@ -45,7 +58,7 @@
 | 帳戶與組織治理     | Supporting | IAM.Account                                                      | 供應帳戶、組織及所有者結構                                |
 | 存取與權限治理     | Supporting | IAM                                                              | 維護本產品的資源存取與成員、角色規則；屬安全關鍵能力      |
 | 業務交互治理       | Supporting | IAM.Account                                                      | 維護外部介面綁定與能力窗口                                |
-| 對話理解與證據把關 | Core       | Repository.Content                                               | 讓非結構化聯繫能轉化為可核對、可撤回的業務意圖            |
+| 對話理解與證據把關 | Core       | Resource.Intangible                                              | 讓非結構化聯繫能轉化為可核對、可撤回的業務意圖            |
 | 業務流程自動化     | Supporting | Repository 庫內 Actions                                          | 具名跨資源重複作業需要可約束的委派與結果                  |
 | 受治理的內容資產   | Supporting | Repository.Content 公告；Resource.Information 檔案與固定版次     | 獨立保管用途具版控、重用與保存生命週期                    |
 | 費用核銷與結算     | Supporting | Resource.Financial 費用申請與核銷                                | 支出、核准與實付需可查證的不同決定                        |
@@ -87,7 +100,7 @@ Calendar、Scheduling、Work、Tasks、Reminders 與 Announcements 是產品入�
 
 | 入口          | 來源所有者及模型                                                        | 不得混淆的事實                                               |
 | ------------- | ----------------------------------------------------------------------- | ------------------------------------------------------------ |
-| Calendar      | Project 的 Date Field、Iteration、Roadmap View；Repository 的 Milestone | Content 持有已確認的對話日期                                 |
+| Calendar      | Project 的 Date Field、Iteration、Roadmap View；Repository 的 Milestone | Resource.Intangible 持有已確認的對話日期                     |
 | Scheduling    | Repository Actions 的 Workflow Trigger；Project 的 Iteration            | 工作週期不是執行觸發；跨庫後續工作歸 Repository.Issue        |
 | Work / Tasks  | Project、Project Item、Draft Issue；Repository Issue 與關係圖           | Project 規劃狀態不等於 Issue 結案，收錄不移轉來源            |
 | Reminders     | Account 評估具名來源期限並管理訂閱及派送                                | 提醒意圖及已讀／送達不修改來源工作                           |
@@ -99,11 +112,11 @@ Table、Board、Roadmap 是同一組已授權 Project Items 的視圖版型；It
 
 Tasks 直接選取獲授權 Project 並操作其 Item、Draft Issue 及 Field Value；Calendar 使用同一 Project 的 Date／Iteration 投影與已儲存視圖，以及當前庫的 Milestone、Actions。Announcements 以 Repository 的 announcement 分類操作原始 Discussion，包含關閉但未撤回的公告；Reminders 讀取 Account 的來源期限訂閱及實際送達收據。這些入口沿用正式來源契約，不寫入另一份行事曆、待辦或公告副本，不建立新的跨域資料所有者。
 
-| 保留模型             | 不可直接替換的事實／保存義務                                                                                                      |
-| -------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| ProjectTask          | 不屬於專案收錄的獨立待辦、指派文字、完成時間、重開及刪除後的識別保存；群組確認亦可採納此事項。Project Status 與這些事實並不等價。 |
-| Content Announcement | 獨立發布及撤回、版次、來源引用、既有個人收件匣及 Conversation 群組確認。Discussion 的作者、互動與個人閱讀收據具有不同契約。       |
-| Content 確認事項     | 原始來源、人工確認及後續修正／撤回規則；投影不得把確認事項重新建立為另一個來源。                                                  |
+| 保留模型                     | 不可直接替換的事實／保存義務                                                                                                      |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| ProjectTask                  | 不屬於專案收錄的獨立待辦、指派文字、完成時間、重開及刪除後的識別保存；群組確認亦可採納此事項。Project Status 與這些事實並不等價。 |
+| Content Announcement         | 獨立發布及撤回、版次、來源引用、既有個人收件匣及 Conversation 群組確認。Discussion 的作者、互動與個人閱讀收據具有不同契約。       |
+| Resource.Intangible 確認事項 | 原始來源、人工確認及後續修正／撤回規則；投影不得把確認事項重新建立為另一個來源。                                                  |
 
 後續退役候選依 GitHub 公開資源設計逐筆評估：ProjectTask → 個人或組織 Project 的 Draft Issue／Repository Issue；直接 Content Announcement → Discussion Announcement。Conversation 的原始來源與人工確認保持所有權。個別候選須先明示目的 Project／Repository、原始身分、完成及撤回等終態、權限與讀取收據映射；限制來源的群聊公告不可直接轉為一般 Repository 讀者可見的 Discussion。
 
@@ -233,15 +246,15 @@ Team 與 Repository 的治理語意由當前父資源或所有者解析，沿用
 
 以規劃與費用為例，提供方與消費方可分屬不同 Context，也可在同一 Context 內協作。
 
-- IAM.Account（名冊與直接 Owner）→ IAM.Access；IAM.Account（群組綁定）→ Repository.Content；IAM.Access（資格）→ Repository。
-- Repository.Content（確認的待辦來源）→ Project；Repository（工項識別）→ Project；Resource.Information（固定收據版次）→ Resource.Financial。
+- IAM.Account（名冊與直接 Owner）→ IAM.Access；IAM.Account（群組綁定）→ Resource.Intangible；IAM.Access（資格）→ Repository。
+- Resource.Intangible（確認的待辦來源）→ Project；Repository（工項識別）→ Project；Resource.Information（固定收據版次）→ Resource.Financial。
 - Repository （簽退事件）→ Resource.Financial；Financial 預算、意圖與 Points 帳本同交易。
 
 | 提供方                                     | 消費方或協作者                                                           | 供需事實及邊界                                                                                                                                                                                   |
 | ------------------------------------------ | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | IAM.Account ↔ IAM.Access（域內）           | 雙方                                                                     | 帳戶與組織結構、成員資格及 Owner 治理；共同維持有效 Owner 不變量                                                                                                                                 |
 | IAM.Account                                | Repository、Project                                                      | 所有者類型、存在性及版本；寫入交易依既有契約查核                                                                                                                                                 |
-| IAM                                        | Repository.Content                                                       | 帳戶與組織識別、管理資格；Account 提供有效綁定，Content 判定收集資格                                                                                                                             |
+| IAM                                        | Resource.Intangible                                                      | 帳戶與組織識別、管理資格；Account 提供有效綁定，Intangible 判定收集資格                                                                                                                          |
 | Repository、Project ↔ IAM                  | 雙方                                                                     | 來源容器提供當前歸屬、可見性與授權事實；IAM 提供資格決定，來源命令決定可提交的轉移。                                                                                                             |
 | IAM                                        | IAM.Account、Repository                                                  | 同交易核銷：IAM 驗本次邀請的狀態與世代，Account 或 Repository 寫入各自的授權事實，結果與授權共同成立。                                                                                           |
 | IAM                                        | Repository 收件匣、資源查詢                                              | 當下來源授權；撤權不因通知或搜尋索引延遲而失效                                                                                                                                                   |
@@ -252,9 +265,9 @@ Team 與 Repository 的治理語意由當前父資源或所有者解析，沿用
 | IAM.Account、Repository、Project           | [全域資源檢視](../../docs/design/collaboration/global-resource-views.md) | Account 提供候選 Owner。Repository 提供公開瀏覽與直接授權摘要，並與 Project 各自核對讀權。IAM 目錄用例依類別選擇來源，Bootstrap 注入查詢，App 負責顯示排序。                                     |
 | Repository、Project                        | IAM.Account                                                              | 來源提供有權讀取的 Milestone 或 Item Date Field。Account 同交易重驗來源、判斷 UTC 期限並更新個人訂閱與應用內收據。[期限接線](../bootstrap/operations/account/reminder/source-reminder.server.ts) |
 | Project（候選協作）                        | 通知（候選）                                                             | 啟動 Project 事件通知前須核定事件與消費者；涉及來源項目時須重驗讀權。現行指派與關閉通知的來源是 Repository                                                                                       |
-| Repository.Content                         | Project、Resource.Financial                                              | 確認與採納共用交易。來源提供政策世代與版本，Project 裁定待辦，Finance 裁定費用草稿，公告由 Content 自行裁定。[採納接線](../bootstrap/operations/line-messaging/conversation-tools.server.ts)     |
-| Project                                    | Repository.Content                                                       | 摘要提交時重讀有權查看的目的域狀態，Content 核對訂閱並依群組政策時區選取未結項目。[摘要接線](../bootstrap/operations/line-messaging/conversation-digest.server.ts)                               |
-| Repository.Content                         | Notifications／Tools 畫面                                                | 具名入口依當前有效來源呈現審核、事項與摘要設定。                                                                                                                                                 |
+| Resource.Intangible                        | Project、Resource.Financial                                              | 確認與採納共用交易。來源提供政策世代與版本，Project 裁定待辦，Finance 裁定費用草稿，公告由 Content 自行裁定。[採納接線](../bootstrap/operations/line-messaging/conversation-tools.server.ts)     |
+| Project                                    | Resource.Intangible                                                      | 摘要提交時重讀有權查看的目的域狀態，Intangible 核對訂閱並依群組政策時區選取未結項目。[摘要接線](../bootstrap/operations/line-messaging/conversation-digest.server.ts)                            |
+| Resource.Intangible                        | Notifications／Tools 畫面                                                | 具名入口依當前有效來源呈現審核、事項與摘要設定。                                                                                                                                                 |
 | IAM、Repository                            | Resource                                                                 | 同一來源讀取取得 Repository 歸屬世代、完整讀權與有效 Owner 資格。Resource.Financial 與 Resource.Information 的知識條目模組依各自用途驗證固定 File Revision。                                     |
 | IAM                                        | Points                                                                   | 當前 User、名冊、企業歸附世代與有效 Owner；Points 裁定發放、扣除、沖銷及帳本讀權。                                                                                                               |
 | Resource.Financial ↔ Points ledger（同域） | 雙方                                                                     | Finance 持有根預算生效、額度與財務意圖；Points 持有合法餘額及不可變交易。已啟用的發放與完整沖銷在同一 TransactionScope 提交；直接入口不得繞過預算治理。                                          |
@@ -355,12 +368,12 @@ Activity、收件匣、本人 Points 帳本共用本人查詢。Finance 提供�
 
 下表依[來源章程](README.md#領域文件閱讀索引)列出各域的不變量與後續驗證問題。歷次移交見[職責移交映射](responsibility-transfer.md)。
 
-| Context    | 可識別的業務所有權與獨立不變量                                                                                                                                                           | 判定與後續問題                                                                                                      |
-| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| IAM        | 三種帳戶模型；企業與組織各自名冊、Team 及版本；User 身分與 Profile 生命週期；最後有效 Owner 不可移除。當前資格評估、邀請的版本、世代及單次核銷。十類純關係語意與具名規則；無獨立資料寫入 | Account 負責名冊版本，Relationship 評估純規則，Access 協調邀請與來源授權同提交。帳戶刪除保留來源清理協作。          |
-| Repository | 來源庫、Issue、Discussion、Wiki、固定提交、分支與庫內 Actions。公告、群聊政策與證據、已確認事項、日期與摘要訂閱                                                                          | 保留；庫內版本與 Resource.Information 原檔版次仍不同模型，需另驗證分支化範圍。 群聊確認與目的操作有各自的合法條件。 |
-| Project    | Item 身分、收錄、欄位與視圖；收錄／解除不改來源 Issue                                                                                                                                    | 保留；草稿轉正需要 Repository 來源建立與 Item 同提交。                                                              |
-| Resource   | Human、Financial（含 Points）、Physical、Information；檔案固定版次與知識條目                                                                                                             | 保留；檔案保存與知識驗證分屬不同聚合，財務與帳本不變量依共同交易驗證，Wiki 仍歸 Repository。                        |
+| Context    | 可識別的業務所有權與獨立不變量                                                                                                                                                           | 判定與後續問題                                                                                             |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| IAM        | 三種帳戶模型；企業與組織各自名冊、Team 及版本；User 身分與 Profile 生命週期；最後有效 Owner 不可移除。當前資格評估、邀請的版本、世代及單次核銷。十類純關係語意與具名規則；無獨立資料寫入 | Account 負責名冊版本，Relationship 評估純規則，Access 協調邀請與來源授權同提交。帳戶刪除保留來源清理協作。 |
+| Repository | 來源庫、Issue、Discussion、Wiki、固定提交、分支與庫內 Actions。公告及來源資格                                                                                                            | 保留；庫內版本與 Resource.Information 原檔版次仍不同模型，需另驗證分支化範圍。                             |
+| Project    | Item 身分、收錄、欄位與視圖；收錄／解除不改來源 Issue                                                                                                                                    | 保留；草稿轉正需要 Repository 來源建立與 Item 同提交。                                                     |
+| Resource   | Human、Financial（含 Points）、Physical、Information、Intangible；檔案版次、知識、群聊證據、確認事項與摘要訂閱                                                                           | 保留；檔案保存與知識驗證分屬不同聚合，財務與帳本不變量依共同交易驗證，Wiki 仍歸 Repository。               |
 
 ### 靜態依賴與執行期協作
 
@@ -423,9 +436,9 @@ Resource.Intangible 持有[群組訊息證據](resource/domain/intangible/conver
 
 Resource.Intangible 的 Conversation 決定可引用的證據、候選變更與私訊資格。[AI Adapter](../adapters/out/integrations/conversation-providers.server.ts) 投影必要欄位並轉換模型失敗。[LINE Adapter](../adapters/out/messaging/line/conversation-response.server.ts) 依原事件派送，Infrastructure 負責供應商格式、重送期限與接受證明。
 
-Conversation 的附件政策與提交授權由 Repository 持有。[輸出 Adapter](../adapters/out/integrations/conversation-media.server.ts) 依歸檔及解析用途轉換結果。[LINE 下載](../infrastructure/integrations/line/messaging/group/conversation-content.server.ts) 與 [AI 解析](../infrastructure/integrations/openai/files/documents.server.ts) 與 [音訊轉錄](../infrastructure/integrations/openai/audio/transcription.server.ts) 各自解讀供應商協定及錯誤。
+Resource.Intangible 判定附件政策並在提交時重驗 Repository 來源授權。[輸出 Adapter](../adapters/out/integrations/conversation-media.server.ts) 依歸檔及解析用途轉換結果。[LINE 下載](../infrastructure/integrations/line/messaging/group/conversation-content.server.ts) 與 [AI 解析](../infrastructure/integrations/openai/files/documents.server.ts) 與 [音訊轉錄](../infrastructure/integrations/openai/audio/transcription.server.ts) 各自解讀供應商協定及錯誤。
 
-以 [全域文件矩陣](README.md#領域文件閱讀索引) 查各域的現行／候選定位與六類文件。從 [LINE Conversation 接線](../bootstrap/operations/line-messaging/line-conversation.server.ts)回查[已確認投影](resource/domain/intangible/confirmed-item/confirmed-tools.ts)、[摘要用例](resource/application/commands/intangible/conversation/summarize-conversation.ts)與 [Firestore Adapter](../infrastructure/persistence/repository/firestore/conversation.server.ts)。
+以 [全域文件矩陣](README.md#領域文件閱讀索引) 查各域的現行／候選定位與七類文件。從 [LINE Conversation 接線](../bootstrap/operations/line-messaging/line-conversation.server.ts)回查[已確認投影](resource/domain/intangible/confirmed-item/confirmed-tools.ts)、[摘要用例](resource/application/commands/intangible/conversation/summarize-conversation.ts)與 [Firestore Adapter](../infrastructure/persistence/repository/firestore/conversation.server.ts)。
 
 [LINE 設定](../routes/api/line/group-notifications/route.ts)與 [Webhook](../routes/api/line/webhook/route.ts)是現行接入。快照世代、期限、附件解析與候選決定依 [現行交易文件](../../docs/design/line/conversation/architecture.md)，佐以 [Webhook 測試 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/webhook.test.ts)、[群聊整合測試 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/line-conversation.test.ts)與[正式瀏覽器旅程 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/e2e/line-group-notifications.spec.ts)。其餘既有能力證據由各候選章程連至來源模型、契約及測試。上述案例支撐現行判定，候選的目標驗收依各 Port 執行。
 

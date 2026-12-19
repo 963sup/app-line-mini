@@ -2,13 +2,17 @@
 
 # Repository Development Guide
 
+## Find a decision
+
+Issue decisions, collaboration and announcement adoption. Start with the [mandate and exclusions](CONTEXT.md), resolve [terms](language.md), then locate the [decision and invariant](model.md) and [operation and rejection case](ports.md). Check the [collection register](firestore-collections.json) for storage stewardship. Use the examples below to locate implementation and verification entry points.
+
 <a id="路徑責任總覽"></a>
 
 ## Directory responsibility overview
 
 [Management and Removal](application/commands/repository/manage-repository.ts) · [Issue Coordination](application/commands/issue/manage-issue.ts) · [Scheduling](application/commands/actions/appointment.ts) · [Collaboration Events](application/event-handlers/inbox/receive-collaboration.ts) · [Private-message Revalidation](application/event-handlers/delivery/private-activity.ts)
 
-Repository retains repository and collaboration facts, role assignments, and source results; Resource.Human decides workforce pairing, and relationship rules come from IAM Relationship. Content refers to this domain's announcements, group chats, confirmed items, and summary modules; Resource.Information maintains files and knowledge entries.
+Repository retains repository and collaboration facts, role assignments, and source results; Resource.Human decides workforce pairing, and relationship rules come from IAM Relationship. Content owns announcements. [Resource.Intangible](../resource/ports.md) owns group chats, confirmed items and digests; Resource.Information maintains files and knowledge entries.
 
 <a id="diagram-overview"></a>
 
@@ -21,7 +25,7 @@ flowchart LR
     Root --> N4["action / actions / activity / location / geofence · Operations and results"]
     Root --> N5["inbox / subscription / delivery · Notifications and watching"]
     Root --> N6["pulse / contribution / traffic · Statistics"]
-    Root --> N7["Content · Announcements, group chats, confirmed items, daily summaries"]
+    Root --> N7["Content · Announcement publication and withdrawal"]
     Root --> N8["Resource / IAM · Named source rules"]
 ```
 
@@ -55,7 +59,7 @@ Repository ownership → Repository work, collaboration, and activity; Repositor
 
 See [Account](../iam/CONTEXT.md#渠道綁定與交互) for group matching and presence checks.
 
-`conversation` maintains policies, sources, and human decisions; `confirmed-item` derives usable items from valid evidence and maintains confirmed conversation dates and reminders; `daily-digest` manages subscriptions and digest windows. Repository supplies current repository eligibility. Resource.Intangible checks source evidence and subscription windows. For collection and review start with [Conversation Use Cases](../resource/application/commands/intangible/conversation/); for reads and disclosures consult [Queries](../resource/application/queries/intangible/conversation/). See [Conversation Architecture](../../../docs/design/line/conversation/architecture.md) for cross-module transactions.
+Within Resource.Intangible, `conversation` maintains policies, sources, and human decisions; `confirmed-item` derives usable items from valid evidence and maintains confirmed conversation dates and reminders; `daily-digest` manages subscriptions and digest windows. Repository supplies current repository eligibility. Resource.Intangible checks source evidence and subscription windows. For collection and review start with [Conversation Use Cases](../resource/application/commands/intangible/conversation/); for reads and disclosures consult [Queries](../resource/application/queries/intangible/conversation/). See [Conversation Architecture](../../../docs/design/line/conversation/architecture.md) for cross-module transactions.
 
 <a id="公告時間排序切換"></a>
 

@@ -1,5 +1,20 @@
 # 業務邊界 · 目標架構
 
+## 模組化單體的設計順序
+
+1. 從業務結果找決策者。依身分延續辨識 Entity，依值相等辨識 Value Object。由 Aggregate Root 守住同時必須成立的條件。純判定放 Policy，跨模型且無自然持有者的領域運算才放 Domain Service。
+2. 寫入由 Command 協調授權、冪等與交易。Query 按讀者資格投影，不透過讀取改變業務狀態。兩者可共用儲存。跨用例重用且需來源 Port 的協調才放 application/services，例如 [IAM 邀請](iam/application/services/grant/invitation-authority.ts)。
+3. 入站 Adapter 解析外部意圖。出站 Port 由消費者定義需求，Infrastructure 實現持久化和外部 I/O。組裝層注入實作。Domain 不接觸外部連線。
+4. 已成立的事實才發布領域事件。跨域通知經明確契約轉譯，必要待投遞工作與來源共同提交。獨立消費者將效果與確認同提交，重送不能重複生效。
+
+| 公開入口範例                                | 使用者與限制                                             |
+| ------------------------------------------- | -------------------------------------------------------- |
+| [client](iam/contracts/client.ts)           | 瀏覽器可用的契約與值，禁止傳遞引入持久化實作或伺服器憑證 |
+| [application](iam/contracts/application.ts) | 伺服器用例與組裝，依操作重新確認資格                     |
+| [persistence](iam/contracts/persistence.ts) | 儲存 Adapter 所需的來源型別與轉換，不能作為 UI 入口      |
+
+**驗證**　雙向比對[靜態引用](context-mapping.json)，另查動態注入。以拒絕、重送、過期來源與中途失敗檢查交易界線。集合登記代表資料責任，實體路徑可因相容性保留舊名。
+
 從要保護的業務事實決定歸屬，再依同一次提交必須成立的條件劃定聚合。模組是閱讀及修改的單位。一個模組可以包含多個聚合，純查詢也可以沒有寫入根。業務語意與跨域交接以 [Domain Map](domain-map.md#domain-module-map) 和各域模型為準。
 
 ## 目標目錄
@@ -30,7 +45,7 @@ src/contexts/
     └── operations/       對外操作的輸入與結果
 ```
 
-只建立有消費者的目錄。以下逐域列出完整 Domain TypeScript 檔案樹，省略治理文件、說明文件與純設計目錄。檔名反映業務詞彙。共用同一識別、版本與轉移條件的規則放在一起。只有新增獨立生命週期或需要集中維護的規則時才拆分。
+只建立有消費者的目錄。下方按一致性需求列出責任。查實作清冊可執行 `git ls-files "src/contexts/*/domain/*.ts"`。共用同一識別、版本與轉移條件的規則放在一起。只有新增獨立生命週期或需要集中維護的規則時才拆分。
 
 ## 依賴邊界
 
@@ -51,61 +66,6 @@ Domain 只引用本域 Domain 與獲准的 Core 協定。Application 在執行�
 | relationship                                  | 集中十類關係的純判定。Team 變更消費父子政策。邀請核銷由來源交易連同授權一起提交。                                       |
 | follow、gist、sponsors、achievement、reminder | 追蹤、個人內容、刊登、成就及提醒依各自的身分與來源判定。首次成就只消費已提交的 Issue 事實。                             |
 
-```text
-src/contexts/iam/domain/
-├── achievement/
-│   └── issue-achievement.ts
-├── enterprise/
-│   ├── effective-membership.ts
-│   ├── enterprise.ts
-│   └── verification.ts
-├── follow/
-│   └── follow.ts
-├── gist/
-│   └── gist.ts
-├── identity/
-│   ├── group-evidence.ts
-│   └── line-binding.ts
-├── organization/
-│   └── organization.ts
-├── ownership/
-│   ├── active-line-capability.ts
-│   ├── capabilities.ts
-│   ├── governed-account.ts
-│   └── resource-group.ts
-├── profile/
-│   ├── interface-locale.ts
-│   └── status.ts
-├── relationship/
-│   ├── access-account-entry.ts
-│   ├── access-account.ts
-│   ├── access-owner.ts
-│   ├── access-team-entry.ts
-│   ├── affiliation.ts
-│   ├── assignment.ts
-│   ├── collaboration.ts
-│   ├── governance-namespace.ts
-│   ├── hierarchy.ts
-│   ├── invitation.ts
-│   ├── issue-hierarchy.ts
-│   ├── membership.ts
-│   ├── ownership.ts
-│   ├── permission.ts
-│   ├── repository-links.ts
-│   └── role.ts
-├── reminder/
-│   └── source-reminder.ts
-├── sponsors/
-│   └── sponsor-page.ts
-├── team/
-│   └── team.ts
-├── user/
-│   └── user.ts
-└── username/
-    ├── address.ts
-    └── username.ts
-```
-
 ## Project
 
 [規劃模型](project/model.md) 區分容器、規劃狀態與被引用的工作。六個模組各有明確消費者。
@@ -116,22 +76,6 @@ src/contexts/iam/domain/
 | project-item、project-field、project-view | Item 是專案內實體。欄位值依當前定義驗證，視圖以自己的版本防止覆寫。草稿轉正保留 Item ID 與欄位值，並與 Repository 建立 Issue 共同提交。 |
 | repository-link                           | 導覽連結限同 Owner。解除連結不會刪除 Item，也不會改變 Issue。                                                                           |
 | task                                      | 個人或庫內清單的工作有自己的完成狀態。移交草稿保留終止收據，重送不得復活工作。規劃完成與 Issue 關閉各自判定。                           |
-
-```text
-src/contexts/project/domain/
-├── project/
-│   └── project.ts
-├── project-field/
-│   └── project-field.ts
-├── project-item/
-│   └── project-item.ts
-├── project-view/
-│   └── project-view.ts
-├── repository-link/
-│   └── repository-link.ts
-└── task/
-    └── task.ts
-```
 
 ## Repository
 
@@ -148,93 +92,6 @@ src/contexts/project/domain/
 
 僅有文件的 [action](repository/domain/action/README.md) 與 [geofence](repository/domain/geofence/README.md) 是候選設計。[activity](repository/domain/activity/README.md) 說明跨域流程。現行簽到與圍欄判定歸 Resource.Human。複數 actions 是自動化流程。
 
-```text
-src/contexts/repository/domain/
-├── actions/
-│   ├── appointment.ts
-│   ├── attempt-timing.ts
-│   ├── automations.ts
-│   ├── delivery-attempt.ts
-│   ├── manual-workflow.ts
-│   ├── public-metrics.ts
-│   ├── run-metrics.ts
-│   └── workflows.ts
-├── announcement/
-│   ├── announcement.ts
-│   └── restricted-announcement.ts
-├── contribution/
-│   └── period.ts
-├── delivery/
-│   └── group-delivery.ts
-├── discussion/
-│   ├── contribution-insights.ts
-│   └── discussion.ts
-├── inbox/
-│   ├── collaboration.ts
-│   ├── notice-state.ts
-│   └── thread.ts
-├── issue/
-│   ├── follow-up.ts
-│   ├── issue.ts
-│   ├── mentions.ts
-│   ├── publication.ts
-│   ├── read-model.ts
-│   ├── select-issue-view.ts
-│   └── work-state.ts
-├── issue-relation-graph/
-│   └── dependency-insights.ts
-├── label/
-│   └── label.ts
-├── location/
-│   ├── address.ts
-│   └── location.ts
-├── milestone/
-│   └── milestone.ts
-├── pulse/
-│   └── pulse.ts
-├── repository/
-│   ├── collaboration-event.ts
-│   ├── comment-history.ts
-│   ├── comment-reactions.ts
-│   ├── directory.ts
-│   ├── governance.ts
-│   ├── grants.ts
-│   ├── metadata.ts
-│   ├── repository.ts
-│   ├── star.ts
-│   └── version-state.ts
-├── subscription/
-│   └── repository-watch.ts
-├── traffic/
-│   └── traffic.ts
-├── version-control/
-│   ├── branches/
-│   │   ├── branch.ts
-│   │   └── lifecycle.ts
-│   ├── commits/
-│   │   ├── blocks.ts
-│   │   ├── commit.ts
-│   │   ├── community-standards.ts
-│   │   ├── data-document.ts
-│   │   ├── history-steps.ts
-│   │   ├── issue-source.ts
-│   │   ├── line-changes.ts
-│   │   ├── merge.ts
-│   │   ├── version-insights.ts
-│   │   └── work-steps.ts
-│   ├── fork/
-│   │   └── fork.ts
-│   ├── pull/
-│   │   ├── pull-request.ts
-│   │   └── review.ts
-│   ├── push/
-│   │   └── push.ts
-│   └── tags/
-│       └── tag.ts
-└── wiki/
-    └── wiki.ts
-```
-
 ## Resource
 
 [五類資源模型](resource/model.md) 各自定義身分、計量單位、承諾與證據。跨類別提交須逐一確認來源，沒有共用的 Resource 聚合。
@@ -247,71 +104,6 @@ src/contexts/repository/domain/
 | [information](resource/domain/information/model.md) | File 以固定 Revision 提供可驗證引用。附件、知識條目及工項擷取依當前來源資格採用結果。                                       |
 | [intangible](resource/domain/intangible/model.md)   | Conversation 管理收集政策、證據與推論預算。確認事項保留來源版本，摘要核對訂閱及當前資格。外部推論在交易外，採用前重驗來源。 |
 
-```text
-src/contexts/resource/domain/
-├── financial/
-│   ├── points/
-│   │   ├── account/
-│   │   │   └── points-account.ts
-│   │   ├── authorization/
-│   │   │   └── points-authorization.ts
-│   │   ├── program/
-│   │   │   └── points-program.ts
-│   │   └── transaction/
-│   │       └── points-transaction.ts
-│   ├── budget.ts
-│   ├── capacity.ts
-│   ├── disbursement.ts
-│   ├── expense-amount.ts
-│   ├── expense-claim.ts
-│   ├── expense-draft.ts
-│   └── receipt.ts
-├── human/
-│   ├── check-geofence.ts
-│   ├── check-in-access.ts
-│   ├── check-in-receipt.ts
-│   ├── group-check-in.ts
-│   ├── leave.ts
-│   ├── participation.ts
-│   └── request-review.ts
-├── information/
-│   ├── asset.ts
-│   ├── extraction-sources.ts
-│   ├── file.ts
-│   ├── knowledge-entry.ts
-│   └── reference.ts
-├── intangible/
-│   ├── confirmed-item/
-│   │   ├── calendar-entry.ts
-│   │   └── confirmed-tools.ts
-│   ├── conversation/
-│   │   ├── candidate.ts
-│   │   ├── citation.ts
-│   │   ├── confirmed-answer.ts
-│   │   ├── conversation-item.ts
-│   │   ├── conversation.ts
-│   │   ├── daily-budget.ts
-│   │   ├── embedding.ts
-│   │   ├── evidence.ts
-│   │   ├── group-knowledge.ts
-│   │   ├── index-state.ts
-│   │   ├── knowledge-state.ts
-│   │   ├── media-evidence.ts
-│   │   ├── note-state.ts
-│   │   ├── personal.ts
-│   │   ├── private-access.ts
-│   │   ├── review-candidates.ts
-│   │   └── vector-state.ts
-│   └── daily-digest/
-│       ├── digest-items.ts
-│       ├── digest-subscription.ts
-│       └── digest-window.ts
-└── physical/
-    ├── item.ts
-    ├── record.ts
-    └── reservation.ts
-```
-
 ## Repository 多地點
 
 [地點設定](repository/domain/location/address.ts) 沿用 set-address。additionalSites 省略時保持原值，空陣列表示清除附加地點。替換必須攜帶 expectedVersion，主地址不可獨自清除。每筆附加地點需要地址與合法中心，正整數半徑可省略。沒有啟用半徑的地點不參與 [圍欄判定](resource/domain/human/check-geofence.ts)。
@@ -319,3 +111,21 @@ src/contexts/resource/domain/
 ## 組織地圖
 
 組織地圖是 repository.repository.list 的具名 RPC 查詢模式。登入主體須與預期身分相符，且具備組織成員資格。交易內重新檢查成員與來源授權。[投影規則](repository/domain/location/organization-map.ts) 排除外部組織、已封存、僅摘要和無讀權資料。附加地點只提供給具維護權的讀者。未提供座標的地址不在瀏覽器自動送往外部服務。
+
+## 構件放置與職責
+
+| Component                         | Placement and Responsibility                                                 |
+| --------------------------------- | ---------------------------------------------------------------------------- |
+| Aggregate / Entity / Value Object | domain/ business module; classify by lifecycle, identity, and invariants     |
+| Domain Policy / Service           | domain/; expresses business rules, no I/O                                    |
+| Domain Event                      | events/ under owning domain/ module; internal source semantics               |
+| Command / Query / Event Handler   | application/; named use cases, queries, event consumption                    |
+| Inbound / Outbound Port           | application/ports/{in,out}/; defined by the Context requiring the capability |
+| Integration Event                 | Published by source Context via contracts/index.ts                           |
+| Transport Contract                | contracts/operations/; Valibot schema, stable Operation ID                   |
+| Tests / Charter / Language        | tests/, CONTEXT.md, language.md; verify and define business boundaries       |
+
+- **MUST** name domain files using the Context's ubiquitous language. Place internal events under `domain/<domain-module>/events/`. When publishing to other Contexts, define integration events in `contracts/events/` and export from `contracts/index.ts`.
+- **MAY** select subdirectories in the diagram as needed for protocol and implementation. Create directories when adding the first implementation.
+
+Do not divide Aggregates by database table or technical SDK, or create empty directories, generic Aggregate Base Classes, or global Buses for formal completeness.

@@ -1,5 +1,15 @@
 # Repository
 
+## 使命與責任邊界
+
+讓作業發起人與協作者在有明確歸屬的容器內建立、關聯及追蹤工作。
+
+- **自主決策**　Repository 管理來源歸屬及授權。Issue 持有工作，關係圖持有相依，Actions 協調流程，Content 管理公告。
+- **協作邊界**　IAM 提供資格。Resource 提供參與判定、檔案與群聊證據。Project 決定收錄。公告採納不轉移原始證據。
+- **生效依據**　由[模型](model.md)界定成立條件，由[契約](ports.md)確認已開放的操作。候選、歷史及遷移說明不授予新能力。
+
+## 業務情境與驗收依據
+
 Repository 涵蓋業務資源管理及[內容治理](#content)。庫內工作與對話共用來源識別、讀權和歸屬世代。公告、群聊證據、已確認事項與摘要各守自己的版本與狀態，採納仍由目的用例決定。
 
 Repository 提供來源身分與歸屬 → 庫內工作、活動及已成立事件；Resource.Information 持有庫內檔案與固定版次 （證據來源）→ Repository 持有 Issue 證據引用與來源庫授權；庫內工作、活動及已成立事件 → Project 依自身用例採用；庫內工作、活動及已成立事件 → Repository 收件匣依自身用例採用。
@@ -348,31 +358,11 @@ Tools 的協作公告直接使用 Repository Discussion 的公告分類及版本
 
 ### 群聊與證據
 
-核心子域「對話理解與證據把關」由 [Resource.Intangible](../resource/domain/intangible/model.md) 持有。對話模組擁有政策、有效群聊來源與解析、候選、人工決定、已確認事項及完成時間、摘要訂閱與游標。群組作者提供證據，政策管理者核准用途，審核者判定候選，有資格的讀者查閱當前有效來源。[Account](../iam/CONTEXT.md#渠道綁定與交互)提供群組綁定、Bot 在席與資源世代；LINE 與 OpenAI 提供技術接入。[模組](model.md) · [Port](ports.md)
-
-群組訊息治理以對話模組的收集政策及用途授權為準。手動啟用後，對話模組可收集有限的授權文字、產生摘要並以私訊交付。 [群組訊息治理](../../../docs/design/line/group/message-policy.md)
-
-對話模組是現有及舊世代快照的唯一寫入方。開啟自然語言抽取的群聊維護候選、支持來源與審核決定。每次確認重新核對目前的政策、操作者、修訂與支持來源；無法查證的候選不得確認或列入 Tools。Notifications 畫面接入對話模組的人工決策，Tools 合併已確認來源與目的域資源。詳見[一般訊息候選的交易邊界](../../../docs/design/line/conversation/architecture.md#一般訊息的候選與人工決策)。
-
-對話模組以獨立授權處理圖片、短檔與語音。解析後的文字與一般訊息共同支持候選，解析結果僅在來源仍有效時原子提交。[來源交易與保存](../../../docs/design/line/conversation/architecture.md#媒體來源的交易與保存) · [跨來源驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/e2e/line-group-notifications.spec.ts)
-
-政策管理者可在同一世代恢復未完成的來源處理。媒體問答需另授權，回答在現行政策與來源版本核對後交付。[對照清單與驗收](../../../docs/design/line/conversation/architecture.md#能力採用邊界)
-
-每個群組政策可授權管理者訂閱每日私訊。對話模組界定可引用的文字窗口，提交時依群組政策時區與目的域當前未結狀態選取摘要項目，派送工作保存定位及請求指紋，詳見[每日摘要與未結提醒](../../../docs/design/line/conversation/architecture.md#每日摘要與未結提醒)。
-
-停用針對查詢回傳的政策世代。新綁定只可接替已失效的舊政策。Tools 與提醒依各筆正式事項的來源決定可見性；其他來源等待處理不影響已確認事項。
-
-撤銷政策時，以政策 ID 唯一記錄操作者、提交時間及結果；來源快照同時刪除。來源的解析失敗依可恢復性個別處理，詳見[操作與驗收](../../../docs/development/integrations/line/conversation.md#診斷與重送)。
-
-每日摘要訂閱僅由收集政策管理者讀取、啟用及取消。變更綁定政策識別與訂閱版本；緊接一次相同變更的重送可成功，其他過時請求保留原狀。[用例](../resource/application/commands/intangible/conversation/prepare-conversation-operation.ts) · [決策驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/repository/tests/domain/conversation/digest-subscription.test.ts)
-
-對話模組的確認成立對話判斷。Repository 的 Issue、Finance 的核銷及知識條目的發布，各由目的端按自己的身分與不變量提交。Notifications 提供審核畫面，技術派送結果由 LINE 交付記錄保存。[Domain Map](../domain-map.md) · [移交映射](../responsibility-transfer.md)
-
-可以開始或繼續收集的範圍為具管理資格、在席已綁定且未封存的組織 Repository。外部附件呼叫沿用原政策及實際來源版本。[收集範圍](../resource/application/queries/intangible/conversation/permits-conversation-policy.ts)
+[Resource.Intangible](../resource/CONTEXT.md#群聊與證據) 持有群聊政策及來源證據。Repository 重驗來源庫資格，獨立裁決公告與工作採納。
 
 ### 對話日期與提醒
 
-僅處理已確認的對話來源。沿用原有 scheduleCalendarEntries 文件鍵及歸屬世代，拒絕讀寫無對話來源的舊資料。行程可待定日期，提醒需要有效日期。取消或完成後禁止改期。獨立行程、獨立提醒及正式時段 API 已移除，歷史資料保留並繼續阻止空庫刪除。
+[確認日期與提醒](../resource/CONTEXT.md#對話日期與提醒) 沿用來源版本。Repository 的 Milestone 與排程操作各自判定期限。
 
 ### 知識條目
 

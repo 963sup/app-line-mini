@@ -9,9 +9,16 @@
   "holidayCalendars",
   "humanParticipation",
   "knowledgeEntries",
+  "lineConversationEvidence",
+  "lineConversationRevocations",
+  "lineConversationSpend",
+  "lineConversations",
+  "lineGroupInteractions",
+  "linePersonalSessions",
   "physicalInventory",
   "pointsAccounts",
   "pointsAuthorizations",
   "pointsPrograms",
-  "pointsTransactions"
+  "pointsTransactions",
+  "scheduleCalendarEntries"
 ]

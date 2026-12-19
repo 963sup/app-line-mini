@@ -1,5 +1,15 @@
 # IAM
 
+## 使命與責任邊界
+
+讓來源操作能辨認可信主體及當前資格。帳戶管理者維護名冊，受邀者決定是否接受。
+
+- **自主決策**　Account 持有身分、名冊與綁定。Relationship 判定關係。Access 協調資格。
+- **協作邊界**　提供主體、關係及有效世代。來源仍須判定作業、資源狀態與操作權。
+- **生效依據**　由[模型](model.md)界定成立條件，由[契約](ports.md)確認已開放的操作。候選、歷史及遷移說明不授予新能力。
+
+## 業務情境與驗收依據
+
 IAM（Identity and Access Management）統一帳戶、關係與存取治理。Account 持有名冊等可版本化事實，Relationship 定義純規則，Access 協調資格與邀請。三者共用身分及治理語言，各自保留必要的一致性邊界。
 
 Repository 持有單庫角色指派。Access 以來源授權和 Account 名冊判定有效資格，來源用例在交易內重驗操作與狀態。詳見[帳戶](#account)、[關係](model.md#語意與所有權)及[責任邊界](#iam-收斂目標與責任邊界)。
@@ -166,7 +176,7 @@ Account 的帳戶種類為 User、Enterprise、Organization，分別由 `user`�
 
 ### 渠道綁定與交互
 
-支援子域「業務交互治理」。Account 擁有渠道綁定與能力窗口。Repository 維護群組打卡結果及簽到簽退紀錄，Repository 收件匣決定事件通知，Repository 的 Content 模組持有群聊證據、審核與摘要。 [模型](model.md) · [操作與驗收](ports.md) · [子域與跨域關係](../domain-map.md)
+支援子域「業務交互治理」。Account 擁有渠道綁定與能力窗口。Resource.Human 維護群組打卡收據，Repository 維護簽到簽退活動紀錄，Repository 收件匣決定事件通知，Resource.Intangible 持有群聊證據、審核與摘要。 [模型](model.md) · [操作與驗收](ports.md) · [子域與跨域關係](../domain-map.md)
 
 Account 管理外部介面與穩定資源識別之間的綁定。現行 LINE 群組可對 User、Enterprise、Organization、Team、Project、Repository 綁定；已交付的簽到簽退及 Issue 關閉通知能力僅適用符合政策的 Repository。簽到簽退能力識別為 `check-in-out`，只表示渠道可提出簽到簽退意圖，不認定出勤或工時。依本次核定的空資料庫前提直接替換舊能力鍵，不設相容別名、雙寫或資料遷移；其他環境若仍有舊綁定，須先經授權確認切換及外部消費者相容性。
 

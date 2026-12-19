@@ -2,6 +2,10 @@
 
 # Resource · Operational Resources
 
+## Find a decision
+
+Participation, expenses, inventory, evidence and AI assistance. Start with the [mandate and exclusions](CONTEXT.md), resolve [terms](language.md), then locate the [decision and invariant](model.md) and [operation and rejection case](ports.md). Check the [collection register](firestore-collections.json) for storage stewardship. Use the examples below to locate implementation and verification entry points.
+
 <a id="路徑責任總覽"></a>
 
 ## Directory responsibility overview
@@ -17,9 +21,10 @@ flowchart LR
     Root --> N2["Financial · Budget, allocation, expenditure, settlement, Points ledger"]
     Root --> N3["Physical · Physical resources"]
     Root --> N4["Information · Files, revisions, knowledge, retrieval, and reference use cases"]
+    Root --> N5["Intangible · Conversation evidence, confirmed items and digests"]
 ```
 
-[Human Operational Participation Use Cases](domain/human/model.md) are available, [Physical Inventory](domain/physical/model.md#物品與異動) has an internal transaction skeleton, and [Equipment Reservations](domain/physical/model.md#排他預約判定) remain a candidate. [Information](ports.md#資訊來源) is integrated with Content.File inventory and Issue evidence writes. [Financial](ports.md#財務純契約) unifies budget, allocation, expenditure, settlement, and receipt models and named use cases; Information unifies file, revision, retrieval, and knowledge state transitions and use cases. Finance and Points contracts, models, use cases, and collection ownership belong to Resource, preserving compatibility of existing Operation IDs, collection names, data paths, and transaction wiring. Confirm four resource types and source boundaries in the [Charter](CONTEXT.md), then consult [Terminology](language.md), [Model](model.md), and [Contracts and Acceptance](ports.md).
+[Human Operational Participation Use Cases](domain/human/model.md) are available, [Physical Inventory](domain/physical/model.md#物品與異動) has an internal transaction skeleton, and [Equipment Reservations](domain/physical/model.md#排他預約判定) remain a candidate. [Information](ports.md#資訊來源) is integrated with Resource.Information file inventory and Issue evidence writes. [Financial](ports.md#財務純契約) unifies budget, allocation, expenditure, settlement, and receipt models and named use cases; Information unifies file, revision, retrieval, and knowledge state transitions and use cases. Finance and Points contracts, models, use cases, and collection ownership belong to Resource, preserving compatibility of existing Operation IDs, collection names, data paths, and transaction wiring. Confirm five resource types and source boundaries in the [Charter](CONTEXT.md), then consult [Terminology](language.md), [Model](model.md), and [Contracts and Acceptance](ports.md).
 
 | Question to Answer                                              | Document                                                    |
 | --------------------------------------------------------------- | ----------------------------------------------------------- |
@@ -177,21 +182,7 @@ The above are traceable test entry points. Candidate capabilities have no delive
 
 ### Minimal Human Model
 
-This section corresponds to [Human Operations](ports.md#人力操作). See [Current Operations](#spec-現行操作) for existing check-in and check-out. Retain only Participation and Leave, without deriving wages, working hours, or schedules.
-
-| Behavior                  | Inputs and Preconditions                                      | After Success                                                                                          | Rejection Scenarios                                                              |
-| ------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
-| StartMovement, StartBreak | Self, operation, interval kind, trusted operation time        | Record start time                                                                                      | Time moving backwards, same-kind interval unfinished                             |
-| EndMovement, EndBreak     | Self, same operation, started same-kind interval              | Preserve start/end times; may start again                                                              | Not started, mismatched kind, already ended                                      |
-| CorrectParticipation      | Self, correction start/end, reason, optional original session | Preserve original observation and correction evidence; standalone correction if entire session missing | Reversed interval, future time, blank reason, impersonation of another's session |
-| RequestLeave              | Self, start and end times                                     | Create pending application                                                                             | Empty interval, reversed interval, invalid time                                  |
-| ApproveLeave, RejectLeave | Authorized reviewer, pending identifier                       | Store decision maker and time                                                                          | Unauthorized, repeated disposition                                               |
-| CancelLeave               | Applicant and pending identifier                              | Preserve cancellation fact                                                                             | Not applicant or already closed                                                  |
-
-- **MUST** execute using source-confirmed self and scope. Trusted side verifies identifiers and times, using Unix milliseconds.
-- **MUST** retain original check-in and check-out evidence. Corrections do not fabricate real-time location, republish original events, or automatically rewrite financial outcomes.
-- **MUST NOT** treat leave as check-out or infer completed shift reassignment from approval.
-- **MUST** preserve original state on rejection. In production wiring, operations, immutable facts, and retry receipts must commit together.
+See [model and acceptance cases](model.md#minimal-human-model).
 
 <a id="spec-第一版操作政策"></a>
 
@@ -199,10 +190,7 @@ This section corresponds to [Human Operations](ports.md#人力操作). See [Curr
 
 #### First-version Operation Policies
 
-- **MUST** pair movement and breaks separately, allowing overlaps and interleaved ends. Check-out is not blocked by unfinished intervals and does not fill missing end times. Intervals belong to the person and operation and can be used without a check-in session.
-- **MUST** have applicants submit their own attendance correction and leave in organization repositories. Only another person currently eligible to manage may approve or reject. Applicants may withdraw only their own pending applications.
-- **MUST** retain applicant, content, decision maker, and time for closed applications. Approved attendance correction appears as an independent correction record; unapproved applications do not count as valid corrections.
-- **MUST** allow detail reads only by the person and current organization repository managers. Isolate by current Owner generation after transfer; archival prevents new mutations.
+See [model and acceptance cases](model.md#first-version-operation-policies).
 
 <a id="spec-資訊清冊與固定引用"></a>
 
@@ -210,11 +198,7 @@ This section corresponds to [Human Operations](ports.md#人力操作). See [Curr
 
 ### Information Inventory and Fixed References
 
-- **MUST** query according to trusted identity and current source permissions first. Readable empty repositories return empty inventories; lack of permission retains the source's invisible result.
-- **MUST** project file identifier, title, current revision identifier, and revision number from Content.File, sorted by title then file identifier. The inventory contains neither body content, object paths, nor authorization snapshots.
-- **MUST** verify source, scope, asset, and revision for fixed references. Reject incorrect repository, incorrect file, missing revision, and revocation; do not substitute the latest revision.
-- **MUST** retain relationship ownership in Issue, verifying operation, source permissions, ownership generation, and specified revision in the same write transaction. Revalidate according to current source policy after transfer; historical references grant no new permissions.
-- **MUST NOT** change operation identifiers or data shapes of existing File lists, history, downloads, or Issue evidence.
+See [model and acceptance cases](model.md#information-inventory-and-fixed-references).
 
 <a id="spec-財務容量與交易證據"></a>
 
@@ -222,8 +206,4 @@ This section corresponds to [Human Operations](ports.md#人力操作). See [Curr
 
 ### Financial Capacity and Transaction Evidence
 
-- **MUST** calculate available points as nonnegative safe integers under the same budget identifier and generation. Capacity must not be negative after deducting unreclaimed child allocations and direct consumption; previously consumed child amounts are not deducted again from the parent.
-- **MUST** project only budget scope, two generations, version, capacity, allocation, direct consumption, and available quota in the capacity summary. Finance separately authorizes current and historical rates.
-- **MUST** have Points verify current eligibility, issuer, and holder within the original transaction, then check transaction ID, source organization, and financial intent. Named reconciliation receipts disclose only transaction identifiers, types, deltas, and original transaction references.
-- **MUST** check issuance identifiers, positive safe integer amounts, and direction. Reversal requires a different identifier, equal opposite delta, and correct original transaction reference. Unauthorized or absent receipts retain forbidden; contradictory evidence returns mismatch.
-- **MUST NOT** adjust budget and ledger write boundaries, authorization, retries, reversal restoration, or original-currency settlement policy. Financial does not introduce ledgers or cross-domain writes.
+See [model and acceptance cases](model.md#financial-capacity-and-transaction-evidence).

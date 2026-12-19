@@ -114,3 +114,21 @@ Trace each decision through five conceptual levels. The bounded context defines 
 
 - **MUST** Stage immutable facts only for accepted business occurrences. Commit the transition, immutable event and required pending deliveries atomically. Schedule delivery only for named independent reactions. Preserve history even when no delivery is needed. Consumer failure cannot revoke the source fact.
 - **MUST** Commit consumer effects and acknowledgment together; preserve stable event identity, current source eligibility and replay.
+
+## Documentation authority
+
+- **DG-01** **MUST** Assign each claim a canonical home. Strategy belongs in the Domain Map, implementation boundaries in ARCHITECTURE, transfer evidence in the transfer register and open gaps in TODO.
+- **DG-02** **MUST** Use the same roles across Contexts. AGENTS governs decisions, CONTEXT defines mandate and exclusions, language defines terms, model defines behavior, ports defines interactions and README routes readers.
+- **DG-03** **MUST** Place knowledge by the question it answers, regardless of which team or adapter produced it.
+- **DG-04** **MUST NOT** Maintain parallel authoritative definitions. Link summaries and examples to the deciding source.
+- **DG-05** **MUST NOT** Infer authority from imports, paths, prefixes or historical operation names.
+- **DG-06** **MUST** Distinguish strategic boundaries from local aggregates, transitions and consistency rules.
+- **DG-07** **SHOULD** Keep implementation evidence adjacent to its verification route and express business outcomes independently of technology.
+- **DG-08** **MUST** Label current, proposed, migrating and retired behavior separately. Examples cannot activate a capability.
+- **DG-09** **MUST** Verify relative links and preserve referenced anchors or update incoming references.
+- **DG-10** **MUST** Reconcile both ends of a conflicting ownership claim before declaring alignment.
+- **DG-11** **MUST** Distinguish decision authority, data stewardship and storage location. Register each collection once with the accountable source, including retained historical data.
+- **DG-12** **SHOULD** Derive inventories from the source tree instead of maintaining parallel file lists.
+- **DG-13** **MUST** Update affected canonical definitions, consumer routes and acceptance evidence with a contract or model change.
+- **DG-14** **SHOULD** Automate repeatable checks for stale references, duplicate ownership and missing dependency edges.
+- **DG-15** **MUST** Apply GR-00 at the first conflicting definition and verify downstream references. Record unresolved external discrepancies in TODO.
