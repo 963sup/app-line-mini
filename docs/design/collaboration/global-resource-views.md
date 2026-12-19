@@ -125,7 +125,7 @@ Cross-context query wiring resides in `bootstrap/operations`, event subscription
 | Dashboard          | Personal open assigned Issues and unread counts; selected organization's visible repository and project counts                              | `app/pages/global` composes cross-context widgets and reuses source queries                                                                                                                               |
 | To-do and calendar | Home personal to-dos link to `/tasks`; LINE menu schedule links to `/calendar` with Repository-scoped deep links                            | Project owns tasks and plan dates. Resource.Intangible owns confirmed conversation dates and reminders. Repository owns milestone deadlines. Read or change each through its authorized source operation. |
 
-Home and Feed share authorized Conversation confirmed-item queries and timeline, with no extra activity storage. Home to-do previews only first source page; do not declare all complete when further pages exist. Dashboard reads neither personal to-do nor timeline. Do not build placeholders or fake data for AI assistant or recent usage without trustworthy sources.
+Home and Feed read the same [Resource.Intangible confirmed items](../../../src/contexts/resource/model.md#已確認的日期與提醒). Recheck visibility on each read. When a source becomes unavailable, neither surface may retain its old text or expose it through a count. An independently adopted Project task follows its own authorization and lifecycle. Home to-do previews only first source page; do not declare all complete when further pages exist. Dashboard reads neither personal to-do nor timeline. Do not build placeholders or fake data for AI assistant or recent usage without trustworthy sources.
 
 Lists distinguish loading, complete empty, partial results and query failure. Dashboard blocks retry independently. Saved Table views within Project follow item and field contracts. [Project views](../../../src/app/features/project/views/README.md)
 
@@ -151,14 +151,12 @@ Current A/B global lists use fixed traversal by source ID, listing by source typ
 
 ### A/B read costs and production acceptance
 
-Fix synthetic data distribution covering multiple Owners, sparse Team/direct grants, summary permission, revocation and empty sets. Use existing baseline and browser cases:
+Fix synthetic data distribution covering multiple Owners, sparse Team/direct grants, summary permission, revocation and empty sets. Use the same data, viewer and page size for both runs.
 
-> Historical procedure only. These test runners were removed. Preserve the scenarios below for isolated verification and record missing coverage.
-
-```text
-pnpm firebase:exec 'GLOBAL_RESOURCE_BASELINE=1 node --import ./tests/support/node-suite.ts --test tests/integration/global-resource-baseline.test.ts'
-pnpm firebase:exec 'pnpm exec playwright test tests/browser/mini-app-navigation.spec.ts --grep "全域入口|Dashboard 冷導航" --repeat-each=3 --retries=0 --reporter=line,json'
-```
+1. Start a fresh browser session. Open the global list, navigate to Dashboard and capture source calls and returned IDs. Repeat three times per variant with cold caches.
+2. Include a viewer who can read a container summary but cannot open its contents. Verify that restricted details never appear in rows, counts or search results.
+3. Remove the viewer’s direct grant between pages. Repeat the read and check the page, continuation and empty state against the remaining effective grants. A revoked grant must not erase independent access.
+4. Compare visible IDs and authorization outcomes before comparing performance. The archived baseline and browser runners are no longer available. Preserve the fixture and measurements with the verification report.
 
 Measure SDK-delivered query/point-read documents, source calls, amplification, P50/P95, cold shell, RPC and rendering; express zero-row cases by absolute reads. Emulator cannot establish billed reads, index scans or server retries; production Query Explain and monitoring verify separately. Repository uses directReaders, directRoles and teamReads native indexes to narrow candidates, retaining legacy Team format and current-generation authorization. Prove read volume and actual bottleneck before considering projections; Git retains historical metrics and fixes.
 

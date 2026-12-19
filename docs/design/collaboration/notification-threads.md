@@ -6,6 +6,17 @@
 
 Repository owns Issues, Pull Requests, Discussions and their committed collaboration events. Personal inbox and LINE group delivery have separate lifecycles.
 
+### Which action changed?
+
+| User action                      | Source of truth                                                                        | Independent check                                                                                    |
+| -------------------------------- | -------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Mark a collaboration thread Done | [Repository inbox](../../../src/contexts/repository/model.md#收件者的通知串)           | The underlying Issue can remain open.                                                                |
+| Read an announcement             | [IAM.Account receipt](../../../src/contexts/iam/ports.md#個人提醒)                     | The source still decides whether the reader may see that revision.                                   |
+| Confirm a group candidate        | [Resource.Intangible](../../../src/contexts/resource/ports.md#群聊與證據)              | A read flag cannot confirm a candidate. Recheck the source version and reviewer before accepting it. |
+| Deliver an Issue closure notice  | [Repository group delivery](../../../src/contexts/repository/CONTEXT.md#line-群組通知) | A personal read receipt cannot authorize delivery to a group.                                        |
+
+### Thread identity
+
 - Thread key = recipient Firebase UID + Repository ID + source type + stable resource ID (Issue retains its original identifier).
 - Operations use Thread ID, source reads use typed resource ID, and source facts are identified by event ID.
 

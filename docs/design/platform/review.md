@@ -2,7 +2,7 @@
 
 # Platform review MVP | Enterprise verification and LINE journey
 
-**P0 selected B, not yet activated.** This document aligns product, engineering and acceptance staff on one journey. Roles, fields, operations, transitions and tests below are candidates; they grant no permissions, publish no APIs and promise no launch. Record business decisions separately in [Account](../../../src/contexts/iam/CONTEXT.md), [IAM](../../../src/contexts/iam/CONTEXT.md) and [review notifications (candidate)](../../../src/contexts/iam/CONTEXT.md#平台審核通知候選未啟用), following the [unified governance model](../../../src/contexts/domain-map.md#統一治理模型).
+**P0 selected B, not yet activated.** This document aligns product, engineering and acceptance staff on one journey. Roles, fields, operations, transitions and tests below are candidates; they grant no permissions, publish no APIs and promise no launch. Record business decisions separately in [IAM.Account](../../../src/contexts/iam/CONTEXT.md) and [review notifications (candidate)](../../../src/contexts/iam/CONTEXT.md#平台審核通知候選未啟用), following the [unified governance model](../../../src/contexts/domain-map.md#統一治理模型).
 
 <a id="1-產品目的與邊界"></a>
 
@@ -18,9 +18,9 @@ Applicants need to know which data revision was accepted, what is missing and th
 
 Run `pnpm dev:line-review` and open the local URL printed in the terminal. Left and right simulate the two people's LINE direct messages. Follow the diagram; stopping the process clears data.
 
-The [pilot page](../../../scripts/dev/line-review.ts) uses a [synthetic journey (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/support/line-review.ts) to verify signatures, Account state transitions and local Messaging API push. Buttons carry only choice and case ID; forwarding grants no access. Two fixed test identities share a process without real registry lookup, production IAM, persistence or delivery recovery. YES only records a passed test revision check; "申請開通" (apply for activation) changes no account or service permissions. Production chat decisions remain inactive.
+The [pilot page](../../../scripts/dev/line-review.ts) uses a [local synthetic journey](../../../mocks/line/review-trial.ts) to verify signatures, Account state transitions and local Messaging API push. Buttons carry only choice and case ID; forwarding grants no access. Two fixed test identities share a process without real registry lookup, production IAM, persistence or delivery recovery. YES only records a passed test revision check; "申請開通" (apply for activation) changes no account or service permissions. Production chat decisions remain inactive.
 
-Run `node --test tests/contract/line-review.test.ts` to reverify signature rejection, role isolation, redelivery, old buttons, races and notification recipients. [Contract cases (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/contract/line-review.test.ts) prove only the local flow, not production Webhook routing or real-device acceptance.
+For a manual check, submit a synthetic case and compare both views after the reviewer decides. Retry the original action and verify the accepted revision stays unchanged. Signature rejection, role isolation, concurrent decisions and recipient checks still require executable evidence. [Contract cases (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/contract/line-review.test.ts) prove only the local flow, not production Webhook routing or real-device acceptance.
 
 Scores in the diagram are UX assumptions for locating friction after rejection, not collected user ratings.
 

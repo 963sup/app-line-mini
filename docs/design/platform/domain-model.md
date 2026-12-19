@@ -6,7 +6,7 @@
 
 **Status** · Candidate domain model. "Current" reflects charters and source contracts in the [domain documentation index](../../../src/contexts/README.md#領域文件閱讀索引); "GitHub" denotes external references; all other content is candidate design.
 
-This document maps enterprises, companies and departments to Account's Enterprise, Organization and Team. "Company limited by shares" and "limited company" are product scenario terms; legal entity type alone cannot determine governance or authorization. Workplaces (Repositories) contain work items (Issues). Projects, modeled after GitHub Projects v2, plan and track work across workplaces.
+This document maps enterprises, companies and departments to Enterprise, Organization and Team within IAM.Account. "Company limited by shares" and "limited company" are product scenario terms; legal entity type alone cannot determine governance or authorization. Workplaces (Repositories) contain work items (Issues). Projects, modeled after GitHub Projects v2, plan and track work across workplaces.
 
 For implementation see [current project evidence](#216-專案現行依據); for GitHub comparisons see [external references](#215-章節依據與適用邊界).
 
@@ -890,6 +890,7 @@ Sections 18–21 summarize relationships, questions and rules above. Relationshi
 
 - Account (Sections 1–4) · [Direct roster and department links](../../../src/contexts/iam/model.md)
 - IAM (Sections 2–4, 7–10, 15) · [Eligibility calculation](../../../src/contexts/iam/model.md#資格計算), [Invitations and redemption](../../../src/contexts/iam/model.md#邀請與核銷), [Invitation and outside collaborator classification acceptance (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/access-invitations.test.ts)
-- Repository (Sections 5–6, 11–13, 16) · [Assignment and closure](../../../src/contexts/repository/domain/issue/issue.ts), [Relationship graph](../../../src/contexts/iam/domain/relationship/issue-hierarchy.ts)
+- Repository (Sections 5–6, 11–13, 16) · [Assignment and closure](../../../src/contexts/repository/domain/issue/issue.ts), [Repository relationship graph](../../../src/contexts/repository/domain/issue-relation-graph/README.md) · [IAM hierarchy rules](../../../src/contexts/iam/domain/relationship/issue-hierarchy.ts)
 - Project (Sections 14–15) · [Inclusion and draft conversion](../../../src/contexts/project/domain/project-item/README.md)
+- Resource inputs · [File revisions, participation and confirmed evidence](../../../src/contexts/resource/model.md) retain their own identities when linked to a workplace.
 - Repository inbox (Section 17) · [Subscription and delivery](../../../src/contexts/repository/CONTEXT.md#訂閱與派送), [Notification thread status and acceptance](../collaboration/notification-threads.md)

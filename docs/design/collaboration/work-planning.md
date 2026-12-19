@@ -87,12 +87,12 @@ When viewing work items by completion status, present incomplete and completed i
 
 ## Responsibilities and dependencies
 
-| Business decision                                                                              | Owner      | Allowed dependencies                                                                                       |
-| ---------------------------------------------------------------------------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------- |
-| File and fixed revision                                                                        | Content    | Authorized file reads                                                                                      |
-| Documents, blocks, template positions, labels, Issues, parent-child and blocking relationships | Repository | Branch commits, creation intent and same-repository assignment transactions                                |
-| Inclusion, archive, fields, views and statistics                                               | Project    | Authorized Repository source projections, without querying raw documents or reconstructing classifications |
-| Presentation and navigation                                                                    | App        | Named queries and commands; retain results of each step in multi-step workflows                            |
+| Business decision                                                                              | Owner                                                                 | Allowed dependencies                                                                                       |
+| ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| File and fixed revision                                                                        | [Resource.Information](../../../src/contexts/resource/ports.md#files) | Resolve the requested revision under current source access. Never substitute the latest version.           |
+| Documents, blocks, template positions, labels, Issues, parent-child and blocking relationships | Repository                                                            | Branch commits, creation intent and same-repository assignment transactions                                |
+| Inclusion, archive, fields, views and statistics                                               | Project                                                               | Authorized Repository source projections, without querying raw documents or reconstructing classifications |
+| Presentation and navigation                                                                    | App                                                                   | Named queries and commands; retain results of each step in multi-step workflows                            |
 
 <a id="批次開立"></a>
 
@@ -184,6 +184,10 @@ Original-text AI, historical analogy, Issue creation, parent-child and blocker a
 
 ### Boundaries and invalidation
 
-Repository owns versions, classifications, Issues, file evidence relationships and source read access. Project owns inclusions and views. The view performs bounded queries only on the latest successful snapshot, hiding old answers on error or during reread. Exploration uses stable Issue IDs to avoid cycles and limits depth, visits and entries per page. Identical numbers in different repositories are not merged. Revoked, archived, filtered or missing intermediate nodes cannot be traversed. Distinguish absent evidence, truncated scope, read failure and unclear questions.
+Resource.Information owns file revisions. Repository owns document versions, classifications, Issues, evidence relationships and source access. Project owns inclusions and views.
+
+**Acceptance example.** Link revision A to an Issue and include it in a Project. Publish revision B. The evidence link still resolves A for an authorized reader. Revoke file access and verify the view discloses neither revision through the link. Removing the Project Item leaves the Issue and its evidence relationship intact.
+
+The view performs bounded queries only on the latest successful snapshot, hiding old answers on error or during reread. Exploration uses stable Issue IDs to avoid cycles and limits depth, visits and entries per page. Identical numbers in different repositories are not merged. Revoked, archived, filtered or missing intermediate nodes cannot be traversed. Distinguish absent evidence, truncated scope, read failure and unclear questions.
 
 Use local constrained Chinese and English question patterns without sending project data to language models. This does not answer unstated occupational safety dependencies or infer edges from similar names. Cross-project search, arbitrary-language inference, model quality evaluation and persistent graph indexes require separate needs before evaluation.
