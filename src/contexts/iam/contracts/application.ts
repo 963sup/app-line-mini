@@ -95,7 +95,7 @@ export {
   resolveLineResource,
 } from '../application/queries/ownership/resolve-line-resource.ts'
 export { findPresentGroupBinding } from '../application/queries/ownership/find-present-group-binding.ts'
-export type { GroupBinding } from '../domain/ownership/resource-group.ts'
+export type { GroupBinding } from '../domain/group-binding/resource-group.ts'
 export type { LineBindingInput } from '../application/ports/in/ownership/group-settings.ts'
 
 export {

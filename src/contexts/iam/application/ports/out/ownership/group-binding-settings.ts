@@ -1,7 +1,7 @@
 import type { ResourceScope } from '../../../../../../core/resource/scope.ts'
-import type { GroupBinding } from '../../../../domain/ownership/resource-group.ts'
+import type { GroupBinding } from '../../../../domain/group-binding/resource-group.ts'
 import type { LineBindingInput } from '../../../../application/ports/in/ownership/group-settings.ts'
-import type { LineCapability } from '../../../../domain/ownership/capabilities.ts'
+import type { LineCapability } from '../../../../domain/group-binding/capabilities.ts'
 
 export type ManagedLineResource = {
   ownerId: string

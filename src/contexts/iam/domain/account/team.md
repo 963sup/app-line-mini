@@ -1,6 +1,6 @@
 <a id="iam--team--團隊治理--readme"></a>
 
-# iam / team · Team governance · README
+# IAM / Account · Team governance
 
 [Charter](../../CONTEXT.md) · [Domain model](../../model.md) · [Operations and verification](../../ports.md)
 

@@ -1,4 +1,4 @@
-import type { User } from '../../../../domain/user/user.ts'
+import type { User } from '../../../../domain/account/user.ts'
 
 export type AccountAccess = {
   canRead?: (principalId: string, accountId: string) => boolean

@@ -1,6 +1,6 @@
 <a id="iam--ownership--直接所有權--readme"></a>
 
-# iam / ownership · Direct ownership · README
+# iam / account · Account governance · README
 
 [Charter](../../CONTEXT.md) · [Domain model](../../model.md) · [Operations and verification](../../ports.md)
 
@@ -10,13 +10,15 @@
 
 ## Architecture and responsibilities
 
+[User](user.md) retains a UID across profile edits. [Organization](organization.md) and [Enterprise](enterprise.md) each own an independent versioned roster. [Team](team.md) changes within its parent account. A cross-account link changes the organization without transferring ownership of the enterprise team.
+
 [Governance state](governance-state.ts) starts each Enterprise or Organization at version 1 with the creator as its only direct member and direct Owner. A missing name stays absent. Each account owns its own roster and version. [Relationship](../relationship/ownership.ts) checks current direct assignments against the roster and protects the last effective Owner. See the [initial state Oracle](../../../../../docs/oracles/iam/governance-state.md).
 
 <a id="追查呼叫端"></a>
 
 ### Trace callers
 
-Direct references: [manage-line-group.ts](../../application/commands/ownership/manage-line-group.ts), [manage-sponsors.ts](../../application/commands/sponsors/manage-sponsors.ts), [manage-teams.ts](../../application/commands/team/manage-teams.ts).
+Trace [creation and ownership](../../application/services/ownership/ownership.ts) and [team changes](../../application/commands/team/manage-teams.ts).
 
 <a id="spec"></a>
 

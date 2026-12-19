@@ -1,6 +1,6 @@
 <a id="iam--enterprise--企業治理--readme"></a>
 
-# iam / enterprise · Enterprise governance · README
+# IAM / Account · Enterprise governance
 
 [Charter](../../CONTEXT.md) · [Domain model](../../model.md) · [Operations and verification](../../ports.md)
 
@@ -36,7 +36,7 @@ Direct references: [commands/enterprise/review-trial.ts](../../application/comma
 
 A is affiliated with E; B remains independent (detach A from E) → Check affiliation generation and update only A's affiliation and links; after that update (recheck A) → A retains governance rights, not transferred to E; after that update (recheck B) → B is unaffected and remains independent.
 
-[Responsibility boundary](#architecture) · [organization.ts](../organization/organization.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/team-membership.test.ts)
+[Responsibility boundary](#architecture) · [organization.ts](./organization.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/team-membership.test.ts)
 
 <a id="施工順序"></a>
 

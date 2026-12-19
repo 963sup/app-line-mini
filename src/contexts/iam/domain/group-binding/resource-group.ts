@@ -34,3 +34,22 @@ export function activateGroupBinding(
 ): GroupBinding {
   return { ...input, capturedAt, state: 'active', revision, activatedAt: decisionTime }
 }
+
+export type BindingChange =
+  | { action: 'set-state'; enabled: boolean }
+  | { action: 'set-capability'; enabled: boolean; capability: LineCapability }
+
+/** An unchanged setting preserves its eligibility window and delivery revision. */
+export function changeBinding(binding: GroupBinding, change: BindingChange, now: number) {
+  if (change.action === 'set-state') {
+    const state: GroupBinding['state'] = change.enabled ? 'active' : 'disabled'
+    if (binding.state === state) return
+    return { ...binding, state, activatedAt: change.enabled ? now : binding.activatedAt }
+  }
+  const { capability, enabled } = change
+  if ((binding.capabilities[capability] !== undefined) === enabled) return
+  const capabilities = { ...binding.capabilities }
+  if (enabled) capabilities[capability] = now
+  else delete capabilities[capability]
+  return { ...binding, capabilities }
+}

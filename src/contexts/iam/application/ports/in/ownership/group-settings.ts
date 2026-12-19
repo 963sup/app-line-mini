@@ -1,12 +1,12 @@
+import type { BindingChange } from '../../../../domain/group-binding/resource-group.ts'
 import type { ResourceScope } from '../../../../../../core/resource/scope.ts'
-import type { LineCapability } from '../../../../domain/ownership/capabilities.ts'
+import type { LineCapability } from '../../../../domain/group-binding/capabilities.ts'
 
 export type LineBindingInput = { resource: ResourceScope } & (
   | { action: 'inspect' }
   | { action: 'bind'; groupId: string }
   | { action: 'remove'; groupId: string }
-  | { action: 'set-state'; groupId: string; enabled: boolean }
-  | { action: 'set-capability'; groupId: string; enabled: boolean; capability: LineCapability }
+  | ({ groupId: string } & BindingChange)
 )
 
 export type LineBindingView = {

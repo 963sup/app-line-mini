@@ -1,5 +1,5 @@
 import type { OwnershipFacts } from '../relationship/ownership.ts'
-import type { Team } from '../team/team.ts'
+import type { Team } from './team.ts'
 
 /** Shared governance facts, versioned separately for each owning account. */
 export type GovernanceState = OwnershipFacts & {

@@ -69,7 +69,7 @@ Follow the [Oracles exploration method](../../../development/workflow/codex.md#t
 
 ### B — Binding lifecycle (P0)
 
-Based on [binding model](../../../../src/contexts/iam/domain/ownership/resource-group.ts) and [time cases (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/iam/tests/domain/ownership/group-time.test.ts).
+Based on [binding model](../../../../src/contexts/iam/domain/group-binding/resource-group.ts) and [time cases (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/iam/tests/domain/ownership/group-time.test.ts).
 
 - B01 After disablement or departure, delayed events cannot add operations using the original binding.
 - B02 Transfer to another Owner invalidates the old pairing.
@@ -82,7 +82,7 @@ Based on [binding model](../../../../src/contexts/iam/domain/ownership/resource-
 
 ### I — Channel capabilities and interaction (P0)
 
-Based on [capability window](../../../../src/contexts/iam/domain/ownership/active-line-capability.ts) and [group acceptance (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/line-group-interaction.test.ts).
+Based on [capability window](../../../../src/contexts/iam/domain/group-binding/active-line-capability.ts) and [group acceptance (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/line-group-interaction.test.ts).
 
 - I01 Reject if required capability is missing.
 - I02 Event time must reach both binding and capability effectiveness. Test both chronological orders: one millisecond before the later time is rejected; equality passes time check.

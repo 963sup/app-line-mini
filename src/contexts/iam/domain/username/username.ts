@@ -1,4 +1,4 @@
-import { isOrganizationId } from '../ownership/governed-account.ts'
+import { isOrganizationId } from '../account/governed-account.ts'
 import { planNameChange } from '../../../../core/resource/namespace.ts'
 import type { NameBindings, Namespace } from '../../../../core/resource/namespace.ts'
 import { sameResourceRef } from '../../../../core/resource/ref.ts'

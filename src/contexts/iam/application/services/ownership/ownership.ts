@@ -3,9 +3,9 @@ import { governedAccountKind } from '../../../domain/relationship/governance-nam
 import { evaluateResourceOwnerAccess } from '../../../domain/relationship/access-owner.ts'
 import type { AccountOwnershipFacts } from '../../../contracts/index.ts'
 import { canAdvanceVersion } from '../../../../../core/resource/version.ts'
-import { governanceCreationKind } from '../../../domain/ownership/governed-account.ts'
-import type { GovernedAccount } from '../../../domain/ownership/governed-account.ts'
-import { canEstablishEnterprise } from '../../../domain/organization/organization.ts'
+import { governanceCreationKind } from '../../../domain/account/governed-account.ts'
+import type { GovernedAccount } from '../../../domain/account/governed-account.ts'
+import { canEstablishEnterprise } from '../../../domain/account/organization.ts'
 import {
   admitDirectMember,
   decideRosterChange,

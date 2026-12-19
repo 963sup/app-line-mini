@@ -17,22 +17,22 @@ export type { IdentityDeletionDelivery } from '../application/ports/out/identity
 export type { AccountAccess } from '../application/ports/out/directory/read-account.ts'
 export type { SetFollow } from '../application/ports/out/follow/set-follow.ts'
 export type { ProfileRead } from '../application/ports/out/profile/read-public-profile.ts'
-export { compatibleTeams, disclosedTeams } from '../domain/team/team.ts'
-export type { Team } from '../domain/team/team.ts'
+export { compatibleTeams, disclosedTeams } from '../domain/account/team.ts'
+export type { Team } from '../domain/account/team.ts'
 export { canFollowProfile } from '../domain/follow/follow.ts'
 export type { OwnershipFacts } from '../domain/relationship/ownership.ts'
 export { governedAccountKind } from '../domain/relationship/governance-namespace.ts'
-export { initialGovernance, type GovernanceState } from '../domain/ownership/governance-state.ts'
+export { initialGovernance, type GovernanceState } from '../domain/account/governance-state.ts'
 export { preservesOwner } from '../domain/relationship/ownership.ts'
 export {
   governanceCreationKind,
   permitsGovernancePatch,
   type GovernedAccount,
-} from '../domain/ownership/governed-account.ts'
-export { canEstablishEnterprise } from '../domain/organization/organization.ts'
-export type { Organization } from '../domain/organization/organization.ts'
+} from '../domain/account/governed-account.ts'
+export { canEstablishEnterprise } from '../domain/account/organization.ts'
+export type { Organization } from '../domain/account/organization.ts'
 export type { RepositoryBasePermission } from '../domain/relationship/role.ts'
-export type { User } from '../domain/user/user.ts'
+export type { User } from '../domain/account/user.ts'
 export { activeProfileStatus } from '../domain/profile/status.ts'
 export type { ProfileStatus, ProfileStatusCommand } from '../domain/profile/status.ts'
 export type { GistLibrary } from '../application/ports/out/gist/gist-library.ts'
@@ -55,8 +55,8 @@ export {
   advancesGroupEvidence,
   canConsumeGroupLookup,
   hasRemainedPresentSinceLookup as presentSinceLookup,
-} from '../domain/identity/group-evidence.ts'
-export { activateGroupBinding, type GroupBinding } from '../domain/ownership/resource-group.ts'
+} from '../domain/group-binding/group-evidence.ts'
+export { activateGroupBinding, type GroupBinding } from '../domain/group-binding/resource-group.ts'
 export type { LineBindingInput } from '../application/ports/in/ownership/group-settings.ts'
 export type { GroupBindingSettings } from '../application/ports/out/ownership/group-binding-settings.ts'
 
@@ -71,7 +71,7 @@ export {
   retainedTeams,
   accessChangeRecipients,
   membershipDirectory,
-} from '../domain/ownership/governed-account.ts'
+} from '../domain/account/governed-account.ts'
 export {
   selectedActivityDestination,
   activePrivateDestination,

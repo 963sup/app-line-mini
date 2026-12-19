@@ -1,6 +1,6 @@
 import type { GroupBindingSettings } from '../../ports/out/ownership/group-binding-settings.ts'
 import type { ResourceScope } from '../../../../../core/resource/scope.ts'
-import { matchesBindingScope } from '../../../domain/ownership/resource-group.ts'
+import { matchesBindingScope } from '../../../domain/group-binding/resource-group.ts'
 
 /** Resolves the enabled binding for the current resource ownership generation and verifies Bot presence. */
 export async function findPresentGroupBinding(

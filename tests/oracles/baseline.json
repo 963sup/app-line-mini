@@ -42,7 +42,7 @@
       "maxGaps": 0,
       "maxUnowned": 0
     },
-    "src/contexts/iam/domain/ownership/governance-state.ts": {
+    "src/contexts/iam/domain/account/governance-state.ts": {
       "minKilled": 7,
       "maxGaps": 0,
       "maxUnowned": 0
@@ -57,7 +57,7 @@
       "maxGaps": 0,
       "maxUnowned": 0
     },
-    "src/contexts/iam/domain/enterprise/effective-membership.ts": {
+    "src/contexts/iam/domain/account/effective-membership.ts": {
       "minKilled": 18,
       "maxGaps": 0,
       "maxUnowned": 0

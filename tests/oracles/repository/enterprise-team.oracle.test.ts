@@ -55,7 +55,7 @@ import {
   repositoryLink,
 } from '../../../src/contexts/iam/domain/relationship/repository-links.ts'
 import { effectiveMembership } from '../../../src/contexts/iam/domain/relationship/membership.ts'
-import { disclosedTeams } from '../../../src/contexts/iam/domain/team/team.ts'
+import { disclosedTeams } from '../../../src/contexts/iam/domain/account/team.ts'
 import { effectiveRepositoryPermission } from '../../../src/contexts/repository/contracts/repository-permission.ts'
 import { repositoryTeamIncarnations } from '../../../src/contexts/iam/domain/relationship/permission.ts'
 import {

@@ -78,7 +78,7 @@
 
 **贊助頁交易驗收。** `sponsorsForActor` 呼叫 [Account 用例](application/commands/sponsors/manage-sponsors.ts)，由 [Port](application/ports/out/sponsors/sponsor-pages.ts) 的 Adapter 在同一交易提供最新名冊、刊登與收藏狀態。既有整合案例覆蓋組織所有權和下架；另驗證已有 99 筆收藏時並行收藏兩個不同目標，最多一筆新增。[入口](../../bootstrap/operations/account/sponsors/sponsors.server.ts) · [現有驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/account-gists-sponsors.test.ts)
 
-**模組接線。** 治理讀取 Port 提供具名 Enterprise／Organization 模型，個人讀取提供 User；公開目錄及 IAM 只消費所需事實。既有 Firestore 識別和文件形狀不變。[治理模型](domain/ownership/governed-account.ts) · [來源 Adapter](../../infrastructure/persistence/iam/firestore/ownership.server.ts) · [類別及不變量驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/iam/tests/domain/ownership/direct-owners.test.ts) · [交易驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/ownership.test.ts)。管理歸附時，由[組織與團隊命令](application/commands/team/manage-teams.ts)查兩側帳戶、各自管理資格與版本。[條件寫入 Port](application/ports/out/team/manage-teams.ts)交付來源作用域及版本；[領域規則](domain/relationship/affiliation.ts)產生組織 Patch。解除歸附與清除 Team Link 共用交易。
+**模組接線。** 治理讀取 Port 提供具名 Enterprise／Organization 模型，個人讀取提供 User；公開目錄及 IAM 只消費所需事實。既有 Firestore 識別和文件形狀不變。[治理模型](domain/account/governed-account.ts) · [來源 Adapter](../../infrastructure/persistence/iam/firestore/ownership.server.ts) · [類別及不變量驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/iam/tests/domain/ownership/direct-owners.test.ts) · [交易驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/ownership.test.ts)。管理歸附時，由[組織與團隊命令](application/commands/team/manage-teams.ts)查兩側帳戶、各自管理資格與版本。[條件寫入 Port](application/ports/out/team/manage-teams.ts)交付來源作用域及版本；[領域規則](domain/relationship/affiliation.ts)產生組織 Patch。解除歸附與清除 Team Link 共用交易。
 
 來源查詢與授權由 Bootstrap 在綁定交易中組裝。 [群組綁定契約](../../../docs/design/line/group/interaction.md)
 
@@ -104,7 +104,7 @@
 | ------------ | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 管理群組綁定 | 具來源管理權的操作者用已驗簽事件產生的查核憑據選定資源、群組及能力。能力起點與綁定版本限制舊事件。 | [manage-line-group](application/commands/ownership/manage-line-group.ts) · [契約](contracts/operations/group-binding.input.ts) | [接線](../../infrastructure/persistence/iam/firestore/line-group-bindings.server.ts) · [驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/line-group-interaction.test.ts) |
 
-[群組證據](domain/identity/group-evidence.ts)只接受較新的觀測，重送不得重開已核銷的憑據或回退離群時間。有效綁定查核供對話模組取得當前群組及在席。Repository 群組派送需要綁定識別、能力時點及在席證據，Ownership 持有綁定設定及操作者。群組管理作用域查詢提供管理資格與資源世代。入口沿用群組設定與已驗簽 Webhook。[綁定查核](application/queries/ownership/find-present-group-binding.ts)
+[群組證據](domain/group-binding/group-evidence.ts)只接受較新的觀測，重送不得重開已核銷的憑據或回退離群時間。有效綁定查核供對話模組取得當前群組及在席。Repository 群組派送需要綁定識別、能力時點及在席證據，Group Binding 持有綁定設定及操作者。[狀態轉換](domain/group-binding/resource-group.ts)決定有效變更，無變更時不更新版本或記錄。啟用、停用與能力窗口由[入口測試](../../../tests/properties/line-operations.test.ts)驗證。群組管理作用域查詢提供管理資格與資源世代。入口沿用群組設定與已驗簽 Webhook。[綁定查核](application/queries/ownership/find-present-group-binding.ts)
 
 ### 個人提醒
 
@@ -118,7 +118,7 @@
 
 ### 帳戶可見性
 
-[管理入口](contracts/operations/ownership/manage-owners.contract.ts)以 `inspect` 取得版本和可見性，`visibility` 提交目標布林值與預期版本。[匿名摘要](contracts/operations/directory/read-public-summary.contract.ts)依[直接所有權規格](domain/ownership/README.md#spec-public-與-private)只回傳公開名稱。
+[管理入口](contracts/operations/ownership/manage-owners.contract.ts)以 `inspect` 取得版本和可見性，`visibility` 提交目標布林值與預期版本。[匿名摘要](contracts/operations/directory/read-public-summary.contract.ts)依[直接所有權規格](domain/account/README.md#spec-public-與-private)只回傳公開名稱。
 
 ## Relationship · 公開契約
 

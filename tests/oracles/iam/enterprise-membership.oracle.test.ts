@@ -45,10 +45,10 @@ Managed Users、Guest Collaborator 及特殊管理角色另案決定。
 */
 import { differs, oracleProperty, pass } from '@tanstack/oracles'
 import * as fc from 'fast-check'
-import { enterpriseMembershipSources } from '../../../src/contexts/iam/domain/enterprise/effective-membership.ts'
-import { membershipDirectory } from '../../../src/contexts/iam/domain/ownership/governed-account.ts'
-import type { GovernedAccount } from '../../../src/contexts/iam/domain/ownership/governed-account.ts'
-import type { Organization } from '../../../src/contexts/iam/domain/organization/organization.ts'
+import { enterpriseMembershipSources } from '../../../src/contexts/iam/domain/account/effective-membership.ts'
+import { membershipDirectory } from '../../../src/contexts/iam/domain/account/governed-account.ts'
+import type { GovernedAccount } from '../../../src/contexts/iam/domain/account/governed-account.ts'
+import type { Organization } from '../../../src/contexts/iam/domain/account/organization.ts'
 import { canEnterAccount } from '../../../src/contexts/iam/domain/relationship/access-directory.ts'
 import { effectiveRepositoryPermission } from '../../../src/contexts/repository/contracts/repository-permission.ts'
 import { listMyAccounts } from '../../../src/contexts/iam/application/queries/directory/list-my-accounts.ts'
@@ -126,7 +126,7 @@ oracleProperty<Array<number>, unknown>({
     authority: 'src/contexts/iam/model.md',
     limits: '一般使用者的資格，非 Internal 讀權。',
   },
-  owns: ['src/contexts/iam/domain/enterprise/effective-membership.ts#enterpriseMembershipSources'],
+  owns: ['src/contexts/iam/domain/account/effective-membership.ts#enterpriseMembershipSources'],
   histories: {
     arbitrary: fc.array(fc.integer({ min: 0, max: 63 }), { minLength: 1, maxLength: 8 }),
     fixedSeeds: [42],

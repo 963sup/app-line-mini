@@ -1,8 +1,8 @@
 import type { RepositoryLink } from '../domain/relationship/repository-links.ts'
-import type { Account } from '../domain/ownership/governed-account.ts'
-import type { GovernanceState } from '../domain/ownership/governance-state.ts'
-import type { Team } from '../domain/team/team.ts'
-import type { Organization } from '../domain/organization/organization.ts'
+import type { Account } from '../domain/account/governed-account.ts'
+import type { GovernanceState } from '../domain/account/governance-state.ts'
+import type { Team } from '../domain/account/team.ts'
+import type { Organization } from '../domain/account/organization.ts'
 import type { ProfileStatus } from '../domain/profile/status.ts'
 import type { InferOutput } from 'valibot'
 import type { searchHit } from './resource-hit.ts'
@@ -89,8 +89,8 @@ export type {
   TrialIntent,
   TrialParticipants,
 } from '../application/ports/in/enterprise/review-trial.ts'
-export { matchesBindingScope, type GroupBinding } from '../domain/ownership/resource-group.ts'
-export { isLineCapabilityActiveAt as activeLineCapability } from '../domain/ownership/active-line-capability.ts'
+export { matchesBindingScope, type GroupBinding } from '../domain/group-binding/resource-group.ts'
+export { isLineCapabilityActiveAt as activeLineCapability } from '../domain/group-binding/active-line-capability.ts'
 
 export type SearchHit = InferOutput<typeof searchHit>
 
@@ -141,7 +141,7 @@ export {
   updateTeamMembership,
   type TeamMembership,
 } from '../domain/relationship/membership.ts'
-export { initialGovernance, type GovernanceState } from '../domain/ownership/governance-state.ts'
+export { initialGovernance, type GovernanceState } from '../domain/account/governance-state.ts'
 export {
   preservesOwner,
   mayManageOwners,
@@ -149,7 +149,7 @@ export {
   type OwnershipFacts,
   type OwnershipAction,
 } from '../domain/relationship/ownership.ts'
-export { type Team } from '../domain/team/team.ts'
+export { type Team } from '../domain/account/team.ts'
 export {
   changeEnterpriseAffiliation,
   type AffiliationChange,
@@ -157,8 +157,8 @@ export {
 } from '../domain/relationship/affiliation.ts'
 export { permitsTeamParent, reparentTeam } from '../domain/relationship/hierarchy.ts'
 export { governedAccountKind } from '../domain/relationship/governance-namespace.ts'
-export { trialRecipient } from '../domain/enterprise/verification.ts'
-export { isTrialParticipant } from '../domain/enterprise/verification.ts'
+export { trialRecipient } from '../domain/account/verification.ts'
+export { isTrialParticipant } from '../domain/account/verification.ts'
 
 export type {
   RegistrationInput,

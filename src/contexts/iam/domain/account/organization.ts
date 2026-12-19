@@ -1,5 +1,5 @@
 import type { EnterpriseAffiliation } from '../relationship/affiliation.ts'
-import type { GovernanceState } from '../ownership/governance-state.ts'
+import type { GovernanceState } from './governance-state.ts'
 import type { RepositoryBasePermission } from '../relationship/role.ts'
 
 /**

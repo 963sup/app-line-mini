@@ -1,6 +1,6 @@
 import { effectiveMembership } from '../../../domain/relationship/membership.ts'
 import { effectiveDirectOwners, mayManageOwners } from '../../../domain/relationship/ownership.ts'
-import type { GovernedAccount } from '../../../domain/ownership/governed-account.ts'
+import type { GovernedAccount } from '../../../domain/account/governed-account.ts'
 import type { OwnershipFacts } from '../../../domain/relationship/ownership.ts'
 
 type AffiliatedOrganization = OwnershipFacts & {

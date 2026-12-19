@@ -35,8 +35,8 @@ export {
   type AddressTarget,
   type PublicAddress,
 } from '../domain/username/address.ts'
-export { lineCapabilities } from '../domain/ownership/capabilities.ts'
-export type { LineCapability } from '../domain/ownership/capabilities.ts'
+export { lineCapabilities } from '../domain/group-binding/capabilities.ts'
+export type { LineCapability } from '../domain/group-binding/capabilities.ts'
 export type { ResourceScope } from '../../../core/resource/scope.ts'
 export type {
   LineBindingInput,

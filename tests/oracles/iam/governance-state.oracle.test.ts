@@ -17,7 +17,7 @@
 
 ## Authority
 
-[治理狀態](../../../src/contexts/iam/domain/ownership/README.md)
+[治理狀態](../../../src/contexts/iam/domain/account/README.md)
 
 ## Invariants
 
@@ -45,7 +45,7 @@
 */
 import { differs, oracleProperty, pass } from '@tanstack/oracles'
 import * as fc from 'fast-check'
-import { initialGovernance } from '../../../src/contexts/iam/domain/ownership/governance-state.ts'
+import { initialGovernance } from '../../../src/contexts/iam/domain/account/governance-state.ts'
 
 const law = 'IAM-ROOT-01'
 const choices = ['personal', 'named', 'empty', 'other'] as const
@@ -54,10 +54,10 @@ oracleProperty<Array<(typeof choices)[number]>, unknown>({
   id: law,
   law: {
     statement: '建立時版本為一，建立者是唯一直接成員與 Owner。',
-    authority: 'src/contexts/iam/domain/ownership/README.md',
+    authority: 'src/contexts/iam/domain/account/README.md',
     limits: '限初始快照。',
   },
-  owns: ['src/contexts/iam/domain/ownership/governance-state.ts#initialGovernance'],
+  owns: ['src/contexts/iam/domain/account/governance-state.ts#initialGovernance'],
   histories: {
     arbitrary: histories,
     fixedSeeds: [42],

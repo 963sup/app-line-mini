@@ -1,6 +1,6 @@
 <a id="iam--organization--組織歸附--readme"></a>
 
-# iam / organization · Organization affiliation · README
+# IAM / Account · Organization affiliation
 
 [Charter](../../CONTEXT.md) · [Domain model](../../model.md) · [Operations and verification](../../ports.md)
 

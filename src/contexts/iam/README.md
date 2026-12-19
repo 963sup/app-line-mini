@@ -10,21 +10,19 @@ Invitation redemption and effective eligibility. Start with the [mandate and exc
 
 ## Directory responsibility overview
 
-IAM manages accounts, relationships, and access. Account writes rosters, Relationship evaluates pure rules, and Access manages invitations and redemption.
+Account owns each versioned roster. Relationship evaluates eligibility. The invitation use case coordinates redemption with the source that grants access.
 
 <a id="diagram-overview"></a>
 
 ```mermaid
 flowchart LR
-    Root["IAM"]
-    Root --> Account["Account · Accounts, identities, and rosters"]
-    Root --> Relationship["Relationship · Governance and effective roles"]
-    Root --> Access["Access · Eligibility use cases and invitation redemption"]
-    Account --> Binding["Group bindings and capability windows"]
-    Account --> Personal["Profiles, follows, Gist, sponsorship, and reminders"]
-    Account -->|Governance facts| Access
-    Relationship -->|Rules| Access
-    Repository["Repository · Repository roles and assignments"] -->|Current source authorization| Access
+    Account["Account"] -->|Roster and version| Relationship["Relationship"]
+    Relationship -->|Eligibility| Redeem["Redeem invitation"]
+    Repository["Repository"] -->|Current source authorization| Redeem
+    Redeem -->|Conditional write| Commit["Grant and record acceptance together"]
+    Identity["Identity"] -->|Verified principal| Manage["Manage binding"]
+    Group["Group Binding"] -->|Presence and capability window| Manage
+    Repository -->|Resource generation and authority| Manage
 ```
 
 [Current architecture · Domain module development baseline](../../../docs/development/architecture.md#領域模組的開發基線)
@@ -35,8 +33,9 @@ flowchart LR
 
 ## Code placement
 
-- The [Identity Entry Point](../../adapters/in/http/principal.server.ts) delivers a Principal only after verifying source and credentials. Login and registration distinguish natural-person accounts (`user`), LINE identities (`identity`), and public names (`username`) first.
-- When adjusting membership, check direct Owner and roster from `ownership`, then check affiliation relationships in `enterprise`, `organization`, and `team`. Ownership checks scope and capability windows. Identity validates presence evidence.
+- The [Identity Entry Point](../../adapters/in/http/principal.server.ts) delivers a Principal only after verifying source and credentials. Login and registration distinguish personal accounts (`account`), LINE identities (`identity`), and public names (`username`) first.
+- Check direct assignments and affiliations in [Relationship](domain/relationship/README.md) against the same [Account](domain/account/README.md) snapshot.
+- Check group presence, resource generation and capability activation in [Group Binding](domain/group-binding/README.md).
 - Profiles, follows, Gist, sponsorship, achievements, and reminders are managed by `profile`, `follow`, `gist`, `sponsors`, `achievement`, and `reminder`, respectively.
 - To determine whether a resource is currently readable or manageable, resolve [current roles](model.md) and apply [Repository action rules](../repository/domain/repository/access.ts) to the same snapshot.
 - For member or Owner eligibility changes, inspect constraints in [Relationship Membership](domain/relationship/membership.ts), then return to the roster owner to confirm writes.
@@ -62,24 +61,22 @@ flowchart LR
 
 ## Select modules by verification goal
 
+The eleven modules group decisions by the fact that changes. A module can contain several independent aggregates. The [model](model.md) defines the transaction boundaries.
+
 - [achievement](domain/achievement/README.md) — Check initial records on retry of achievement events.
-- [enterprise](domain/enterprise/README.md) — Check management scope for enterprise and affiliated organizations.
 - [follow](domain/follow/README.md) — Check relationship count after repeated follows.
 - [gist](domain/gist/README.md) — Verify read scope for non-owners.
-- [Resource groups](domain/ownership/groups.md) — Check old capability windows after unbinding.
+- [Account](domain/account/README.md) — Stable identity, independent governance roots and their teams.
+- [Group binding](domain/group-binding/README.md) — Check old capability windows after unbinding.
 - [identity](domain/identity/README.md) — Check repeated binding of the same external identity.
-- [organization](domain/organization/README.md) — Verify permissions at both endpoints when changing affiliation.
-- [ownership](domain/ownership/README.md) — Distinguish direct Owner from derived roles.
 - [profile](domain/profile/README.md) — Verify visible fields according to reader eligibility.
 - [reminder](domain/reminder/README.md) — Reevaluate reminders when source deadlines change.
 - [sponsors](domain/sponsors/README.md) — Distinguish bookmarking from listing management eligibility.
-- [team](domain/team/README.md) — Recheck effective eligibility after removing team links.
-- [user](domain/user/README.md) — Distinguish account identity from mutable names.
 - [username](domain/username/README.md) — Verify historical name ownership after renaming.
-
-- [access-invitation](domain/relationship/invitation/README.md) — Check retry results for redeemed invitations.
-- [authorization](domain/relationship/access/README.md) — Recheck the same operation after role revocation.
-- [membership](domain/relationship/membership/README.md) — Distinguish delegation operations from roster writes.
+- [Relationship](domain/relationship/README.md) — Separate invitations, assignments, current membership and effective permissions.
+  - [access-invitation](domain/relationship/invitation/README.md) — Check retry results for redeemed invitations.
+  - [authorization](domain/relationship/access/README.md) — Recheck the same operation after role revocation.
+  - [membership](domain/relationship/membership/README.md) — Distinguish delegation operations from roster writes.
 
 <a id="architecture"></a>
 

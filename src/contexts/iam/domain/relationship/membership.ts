@@ -4,7 +4,7 @@ import { effectiveDirectOwners } from './ownership.ts'
 import { repositoryLink } from './repository-links.ts'
 import type { RepositoryLink } from './repository-links.ts'
 import { governedAccountKind } from './governance-namespace.ts'
-import type { Team } from '../team/team.ts'
+import type { Team } from '../account/team.ts'
 
 /** Membership uses only the roster-bearing fields of its source team. */
 export type TeamMembership = Pick<

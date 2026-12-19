@@ -1,5 +1,5 @@
 import type { AccountDirectoryEntry, TeamSummary } from '../../../../contracts/index.ts'
-import type { User } from '../../../../domain/user/user.ts'
+import type { User } from '../../../../domain/account/user.ts'
 
 /** Membership evidence stays internal. Only the selected account can trigger a team snapshot. */
 export interface AccountDirectory {

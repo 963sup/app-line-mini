@@ -5,18 +5,14 @@ import {
 } from '../../../core/resource/input.ts'
 import { usernameTarget } from '../domain/username/username.ts'
 
-import {
-  isOrganizationId,
-  isOwnerAccountId,
-  isTeamId,
-} from '../domain/ownership/governed-account.ts'
+import { isOrganizationId, isOwnerAccountId, isTeamId } from '../domain/account/governed-account.ts'
 
 export {
   isOrganizationId,
   isOwnerAccountId,
   isTeamId,
   isEnterpriseId,
-} from '../domain/ownership/governed-account.ts'
+} from '../domain/account/governed-account.ts'
 
 export { isAccountId, usernameTarget }
 export const usernameScope = {

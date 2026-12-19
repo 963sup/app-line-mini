@@ -8,6 +8,12 @@
 2. **切換**　凍結或隔離舊寫入，核對版本及水位，驗證允許、拒絕、重送與跨域失敗。共同交易不得部分成立。
 3. **驗收或復原**　以新舊身分重讀，核對權限、完整性和無重複效果。失敗時停止新寫入，對帳並重放差額後再恢復單一來源。保留稽核證據。
 
+## IAM-04-6 帳戶治理與群組綁定
+
+[Account](iam/domain/account/README.md) 收納 User、Organization、Enterprise、Team 與治理初始化。Team 的異動使用所屬帳戶版本。組織歸附仍驗證兩個治理根。[Relationship](iam/domain/relationship/README.md) 判定指派、邀請與有效資格，邀請核銷與來源授權在同一次交易提交。撤銷邀請不能代替撤回既有授權。
+
+[Group Binding](iam/domain/group-binding/README.md) 承接原 Identity 的群組在席證據及原 Ownership 的配對與能力窗口。Identity 保留個人綁定，憑證與工作階段由既有驗證端查核。Profile 的顯示資料與 Username 的歷史綁定分別維護。操作名稱、集合與跨域契約均沿用。
+
 ## IAM-04-5 名冊授權與識別
 
 [Relationship](iam/domain/relationship/access-directory.ts) 決定名冊管理資格。用例載入同一版本的事實、限定可見欄位及條件提交。[Username](iam/domain/username/username.ts) 判定穩定目標，契約沿用此判定。[OwnershipRequest](iam/application/ports/in/ownership/manage-owners.ts) 由輸入 Port 定義，提供給操作契約與 Bootstrap。資料歸屬與跨域依賴不變。
@@ -30,7 +36,7 @@ IAM 決定[本人讀取與名冊資格](iam/ports.md#目錄讀取與資格判定
 
 ## IAM-04 帳戶初始化與目錄入口
 
-**IAM 內部移交。** 版本、名稱與初始名冊隨帳戶建立，由 [Ownership](iam/domain/ownership/governance-state.ts) 建立初始狀態。Relationship 保留當前 Owner 判定及名冊變更規則。公開契約、建立交易、資料鍵及集合不變。
+**IAM 內部移交。** 版本、名稱與初始名冊隨帳戶建立，由 [Ownership](iam/domain/account/governance-state.ts) 建立初始狀態。Relationship 保留當前 Owner 判定及名冊變更規則。公開契約、建立交易、資料鍵及集合不變。
 
 [目錄查詢](iam/ports.md)直接執行 Relationship 的資格判定。Bootstrap 提供快照讀取，既有篩選回呼只可限縮。以 [IAM-DIR-01](../../docs/oracles/iam/directory-entry.md) 驗證放行回呼無法擴權，以 [IAM-ROOT-01](../../docs/oracles/iam/governance-state.md) 驗證建立結果。若須回復初始化位置，連同契約匯出一起回復，保留目錄資格檢查。
 
@@ -75,7 +81,7 @@ IAM 接管原 Account 與 Relationship 的公開契約。Repository 接管原 Co
 
 | #   | 原盤點能力           | 來源能力及權威證據                                                                                                                                                                                                               | 裁定與生效範圍                                                                                                                                                                                  |
 | --- | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | Account              | LINE 綁定、在席、資源世代及渠道資格由 [Account 綁定](iam/domain/ownership/resource-group.ts) 管理。                                                                                                                              | **IAM 的 Account 模組**。Ownership 管理資源關聯與世代，Identity 判斷在席證據。對話模組每次按用途與資源資格重查。                                                                                |
+| 1   | Account              | LINE 綁定、在席、資源世代及渠道資格由 [Account 綁定](iam/domain/group-binding/resource-group.ts) 管理。                                                                                                                          | **IAM 的 Account 模組**。Ownership 管理資源關聯與世代，Identity 判斷在席證據。對話模組每次按用途與資源資格重查。                                                                                |
 | 2   | Content              | 原文、收回、附件解析結果、候選與人工決定共用原政策世代及 [交易](../infrastructure/persistence/repository/firestore/conversation.server.ts)。                                                                                     | **直接遷移**。整體移交 Resource.Intangible，原文件鍵、世代、版次、撤回及重送交易維持。                                                                                                          |
 | 3   | Content              | [審核收件匣與 Tools](resource/application/queries/intangible/conversation/read-conversation-projections.ts) 只呈現當前可讀來源。通知 畫面提供入口。                                                                              | **拆分遷移**。Resource.Intangible 擁有投影、公開輸出與完成命令，Bootstrap 接入當前授權及分頁，Notifications 提供呈現入口。                                                                      |
 | 4   | Content              | [摘要、答覆與附件](resource/ports.md) 依同一用途授權和快照，模型只提供結果。                                                                                                                                                     | **跨域協作**。Resource.Intangible 擁有用途政策、摘要、問答與附件處理狀態。OpenAI 與 LINE 保留技術接入，目的端以自己的命令建立正式事實。                                                         |

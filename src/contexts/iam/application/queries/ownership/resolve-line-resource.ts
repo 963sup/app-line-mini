@@ -6,9 +6,9 @@ import {
   isOrganizationId,
   isOwnerAccountId,
   isTeamId,
-} from '../../../domain/ownership/governed-account.ts'
-import { capabilitiesFor } from '../../../domain/ownership/capabilities.ts'
-import type { LineCapability } from '../../../domain/ownership/capabilities.ts'
+} from '../../../domain/account/governed-account.ts'
+import { capabilitiesFor } from '../../../domain/group-binding/capabilities.ts'
+import type { LineCapability } from '../../../domain/group-binding/capabilities.ts'
 import type { ManagedLineResource } from '../../ports/out/ownership/group-binding-settings.ts'
 
 /** 在呼叫者提供的同一交易視圖判定群組可管理範圍；個人身分不能替代組織管理權。 */

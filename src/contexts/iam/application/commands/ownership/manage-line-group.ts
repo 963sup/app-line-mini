@@ -1,10 +1,10 @@
 import type { ResourceScope } from '../../../../../core/resource/scope.ts'
 import { bindingSettingsTarget } from '../../queries/ownership/resolve-line-resource.ts'
 import type { resolveLineResource } from '../../queries/ownership/resolve-line-resource.ts'
-import { isOrganizationId } from '../../../domain/ownership/governed-account.ts'
-import { matchesBindingScope } from '../../../domain/ownership/resource-group.ts'
+import { isOrganizationId } from '../../../domain/account/governed-account.ts'
+import { changeBinding, matchesBindingScope } from '../../../domain/group-binding/resource-group.ts'
 import type { LineBindingInput } from '../../../application/ports/in/ownership/group-settings.ts'
-import type { LineCapability } from '../../../domain/ownership/capabilities.ts'
+import type { LineCapability } from '../../../domain/group-binding/capabilities.ts'
 import type {
   GroupBindingSettings,
   ManagedLineResource,
@@ -106,27 +106,17 @@ export async function manageLineGroup(
   }
   if (!binding) return { status: 'not-found' } as const
   if (input.action === 'remove') settings.remove(resource, groupId)
-  else if (input.action === 'set-state') {
-    if (input.enabled && !(await settings.isPresent(binding)))
-      return { status: 'conflict' } as const
-    const state = input.enabled ? 'active' : 'disabled'
-    if (binding.state === state) return { status: 'ok' } as const
-
-    settings.update(
-      { ...binding, state, activatedAt: input.enabled ? now : binding.activatedAt },
-      true,
+  else {
+    if (
+      input.enabled &&
+      (input.action === 'set-state'
+        ? !(await settings.isPresent(binding))
+        : !target.allowed.includes(input.capability))
     )
-  } else {
-    if (input.enabled && !target.allowed.includes(input.capability))
       return { status: 'conflict' } as const
-    const capabilities = { ...binding.capabilities }
-    if (input.enabled && capabilities[input.capability] === undefined) {
-      capabilities[input.capability] = now
-      settings.update({ ...binding, capabilities }, input.capability === 'issue-closed')
-    } else if (!input.enabled && capabilities[input.capability] !== undefined) {
-      delete capabilities[input.capability]
-      settings.update({ ...binding, capabilities }, input.capability === 'issue-closed')
-    } else return { status: 'ok' } as const
+    const next = changeBinding(binding, input, now)
+    if (!next) return { status: 'ok' } as const
+    settings.update(next, input.action === 'set-state' || input.capability === 'issue-closed')
   }
   settings.recordChange(input, actor, target.ownerId, now)
   return { status: 'ok' } as const

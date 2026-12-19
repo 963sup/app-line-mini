@@ -2,7 +2,7 @@ import { accessSlug, enterpriseNames } from '../../commands/username/slug.ts'
 import { boundUsername } from '../username/read-username.ts'
 import type { UsernameStore } from '../../ports/out/username/username-store.ts'
 import type { SlugStore } from '../../ports/out/username/slug-store.ts'
-import type { GovernedAccount } from '../../../domain/ownership/governed-account.ts'
+import type { GovernedAccount } from '../../../domain/account/governed-account.ts'
 
 export async function readPublicAccountSummary(
   id: string,

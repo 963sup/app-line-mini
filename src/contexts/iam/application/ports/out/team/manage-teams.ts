@@ -1,6 +1,6 @@
 import type { EnterpriseAffiliation } from '../../../../domain/relationship/affiliation.ts'
-import type { Team } from '../../../../domain/team/team.ts'
-import type { GovernedAccount } from '../../../../domain/ownership/governed-account.ts'
+import type { Team } from '../../../../domain/account/team.ts'
+import type { GovernedAccount } from '../../../../domain/account/governed-account.ts'
 
 export type TeamStructure = Pick<EnterpriseAffiliation, 'enterpriseId' | 'linkedTeams'> & {
   publicMembers?: Array<string>

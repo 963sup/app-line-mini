@@ -1,6 +1,6 @@
 <a id="iam--ownership--group-evidence"></a>
 
-# Resource ownership and group evidence
+# Group binding and presence evidence
 
 [Charter](../../CONTEXT.md) · [Domain model](../../model.md) · [Operations and verification](../../ports.md)
 

@@ -1,10 +1,12 @@
+import { changeBinding } from '../../src/contexts/iam/domain/group-binding/resource-group.ts'
+import { isLineCapabilityActiveAt } from '../../src/contexts/iam/domain/group-binding/active-line-capability.ts'
 import { beforeEach, expect, it, vi } from 'vitest'
 import { transactionScopeBrand } from '../../src/core/transaction/scope.ts'
 import {
   manageLineGroup,
   manageRepositoryGroupNotification,
 } from '../../src/contexts/iam/application/commands/ownership/manage-line-group.ts'
-import type { GroupBinding } from '../../src/contexts/iam/domain/ownership/resource-group.ts'
+import type { GroupBinding } from '../../src/contexts/iam/domain/group-binding/resource-group.ts'
 import type { GroupSettingsCommand } from '../../src/contexts/iam/application/commands/ownership/manage-line-group.ts'
 import { operateParticipation } from '../../src/contexts/resource/application/commands/human/operate-participation.ts'
 import type { CheckInSession } from '../../src/contexts/resource/domain/human/participation.ts'
@@ -271,6 +273,28 @@ it('binding lifecycle', async () => {
   expect(await bind(remove)).toEqual({ status: 'not-found' })
   expect(await bind(inspect)).toMatchObject({ bindings: [] })
   expect(state.changes).toEqual(['bind', 'set-capability', 'set-state', 'remove'])
+})
+it('reactivation and capability renewal exclude events from older windows', async () => {
+  await bind(create)
+  const original = state.rows[0]
+  const grant = { action: 'set-capability', capability: 'issue-closed', enabled: true } as const
+  const on = changeBinding(original, grant, 11)!
+  expect(changeBinding(on, grant, 12)).toBeUndefined()
+  const off = changeBinding(on, { action: 'set-state', enabled: false }, 13)!
+  const active = changeBinding(off, { action: 'set-state', enabled: true }, 14)!
+  const removed = changeBinding(active, { ...grant, enabled: false }, 15)!
+  const renewed = changeBinding(removed, grant, 16)!
+  expect(
+    [on, off, active, removed, renewed].map((row) =>
+      [10, 11, 13, 14, 15, 16].map((t) => isLineCapabilityActiveAt(row, 'issue-closed', t)),
+    ),
+  ).toEqual([
+    [false, true, true, true, true, true],
+    [false, false, false, false, false, false],
+    [false, false, false, true, true, true],
+    [false, false, false, false, false, false],
+    [false, false, false, false, false, true],
+  ])
 })
 it('participation lifecycle', async () => {
   expect(await activity({ ...start, location: null })).toEqual({ status: 'location-required' })

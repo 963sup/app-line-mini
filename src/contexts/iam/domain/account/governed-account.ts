@@ -1,12 +1,12 @@
 import { repositoryTeamIncarnations } from '../relationship/permission.ts'
 import { mayManageOwners } from '../relationship/ownership.ts'
 import { effectiveMembership } from '../relationship/membership.ts'
-import { canEstablishEnterprise } from '../organization/organization.ts'
-import type { Team } from '../team/team.ts'
+import { canEstablishEnterprise } from './organization.ts'
+import type { Team } from './team.ts'
 import { governedAccountKind } from '../relationship/governance-namespace.ts'
-import type { Enterprise } from '../enterprise/enterprise.ts'
-import type { Organization } from '../organization/organization.ts'
-import type { User } from '../user/user.ts'
+import type { Enterprise } from './enterprise.ts'
+import type { Organization } from './organization.ts'
+import type { User } from './user.ts'
 
 /** Governance roots share ownership rules but have distinct legal state. */
 export type GovernedAccount = Enterprise | Organization

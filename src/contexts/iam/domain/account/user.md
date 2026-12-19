@@ -1,6 +1,6 @@
 <a id="iam--user--使用者帳戶--readme"></a>
 
-# iam / user · User accounts · README
+# IAM / Account · User accounts
 
 [Charter](../../CONTEXT.md) · [Domain model](../../model.md) · [Operations and verification](../../ports.md)
 

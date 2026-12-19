@@ -1,4 +1,4 @@
-import type { GovernanceState } from '../ownership/governance-state.ts'
+import type { GovernanceState } from './governance-state.ts'
 
 /**
  * Enterprise is a governance root, never an affiliated Organization.

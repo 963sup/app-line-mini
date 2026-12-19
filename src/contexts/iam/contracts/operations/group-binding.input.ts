@@ -1,7 +1,7 @@
 import * as v from 'valibot'
 import { resourceFieldSchema } from '../../../../core/resource/input.ts'
 import { resourceKinds } from '../../../../core/resource/scope.ts'
-import { lineCapabilities } from '../../domain/ownership/capabilities.ts'
+import { lineCapabilities } from '../../domain/group-binding/capabilities.ts'
 
 import type { LineBindingInput } from '../../application/ports/in/ownership/group-settings.ts'
 

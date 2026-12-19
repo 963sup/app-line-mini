@@ -1,4 +1,4 @@
-import type { User } from '../../../domain/user/user.ts'
+import type { User } from '../../../domain/account/user.ts'
 import { governedAccountKind } from '../../../domain/relationship/governance-namespace.ts'
 import { matching } from '../../../../../core/query/title.ts'
 

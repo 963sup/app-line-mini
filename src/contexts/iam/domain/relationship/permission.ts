@@ -1,6 +1,6 @@
 import type { OwnershipFacts } from './ownership.ts'
 import type { RepositoryLink } from './repository-links.ts'
-import type { Team } from '../team/team.ts'
+import type { Team } from '../account/team.ts'
 import { isAccountMember } from './membership.ts'
 import { mayManageOwners } from './ownership.ts'
 

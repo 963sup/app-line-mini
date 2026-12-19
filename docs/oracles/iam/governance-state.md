@@ -16,7 +16,7 @@
 
 ## Authority
 
-[治理狀態](../../../src/contexts/iam/domain/ownership/README.md)
+[治理狀態](../../../src/contexts/iam/domain/account/README.md)
 
 ## Invariants
 
