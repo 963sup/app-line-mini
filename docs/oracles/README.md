@@ -16,11 +16,15 @@
 
 ## iam
 
+- [identity-removal](iam/identity-removal.md) · [Oracle](../../tests/oracles/iam/identity-removal.oracle.test.ts) · IAM-DELETE-01
 - [invitation-management](iam/invitation-management.md) · [Oracle](../../tests/oracles/iam/invitation-management.oracle.test.ts) · IAM-MGT-01
 - [invitation-redemption](iam/invitation-redemption.md) · [Oracle](../../tests/oracles/iam/invitation-redemption.oracle.test.ts) · IAM-RED-01, IAM-RED-02, IAM-RED-03, IAM-RED-04, IAM-RED-05, IAM-RED-06, IAM-RED-07
 - [invitation](iam/invitation.md) · [Oracle](../../tests/oracles/iam/invitation.oracle.test.ts) · IAM-INV-01, IAM-INV-02, IAM-INV-03
+- [line-exchange](iam/line-exchange.md) · [Oracle](../../tests/oracles/iam/line-exchange.oracle.test.ts) · IAM-EXCHANGE-01
 - [line-registration](iam/line-registration.md) · [Oracle](../../tests/oracles/iam/line-registration.oracle.test.ts) · IAM-REG-01
 - [repository-permission](iam/repository-permission.md) · [Oracle](../../tests/oracles/iam/repository-permission.oracle.test.ts) · IAM-REPO-TEAM-01, IAM-REPO-ACCESS-01
+- [session-identity](iam/session-identity.md) · [Oracle](../../tests/oracles/iam/session-identity.oracle.test.ts) · IAM-SESSION-01
+- [telegram-proof](iam/telegram-proof.md) · [Oracle](../../tests/oracles/iam/telegram-proof.oracle.test.ts) · TELEGRAM-PROOF-01
 
 ## integration
 
@@ -43,12 +47,17 @@
 - [address-access](organization/address-access.md) · [Oracle](../../tests/oracles/organization/address-access.oracle.test.ts) · ORG-ADDR-01
 - [affiliation](organization/affiliation.md) · [Oracle](../../tests/oracles/organization/affiliation.oracle.test.ts) · IAM-AFF-01
 - [directory-entry](organization/directory-entry.md) · [Oracle](../../tests/oracles/organization/directory-entry.oracle.test.ts) · IAM-DIR-01
+- [directory-owners](organization/directory-owners.md) · [Oracle](../../tests/oracles/organization/directory-owners.oracle.test.ts) · ORG-DIR-02
 - [disclosure](organization/disclosure.md) · [Oracle](../../tests/oracles/organization/disclosure.oracle.test.ts) · ORG-DISCLOSE-01
 - [enterprise-membership](organization/enterprise-membership.md) · [Oracle](../../tests/oracles/organization/enterprise-membership.oracle.test.ts) · IAM-ENT-01
+- [governance-access](organization/governance-access.md) · [Oracle](../../tests/oracles/organization/governance-access.oracle.test.ts) · ORG-ACCOUNT-01, ORG-ACCOUNT-02
 - [governance-state](organization/governance-state.md) · [Oracle](../../tests/oracles/organization/governance-state.oracle.test.ts) · IAM-ROOT-01
 - [owner-access](organization/owner-access.md) · [Oracle](../../tests/oracles/organization/owner-access.oracle.test.ts) · IAM-AUTH-01
 - [ownership-transition](organization/ownership-transition.md) · [Oracle](../../tests/oracles/organization/ownership-transition.oracle.test.ts) · IAM-ROSTER-01
 - [team-membership](organization/team-membership.md) · [Oracle](../../tests/oracles/organization/team-membership.oracle.test.ts) · IAM-MEM-01
+- [team-projection](organization/team-projection.md) · [Oracle](../../tests/oracles/organization/team-projection.oracle.test.ts) · ORG-TEAM-03, ORG-TEAM-04
+- [team](organization/team.md) · [Oracle](../../tests/oracles/organization/team.oracle.test.ts) · ORG-TEAM-01, ORG-TEAM-02
+- [username-management](organization/username-management.md) · [Oracle](../../tests/oracles/organization/username-management.oracle.test.ts) · ORG-NAME-01
 
 ## preference
 
@@ -84,6 +93,7 @@
 
 - [bookmark](social/bookmark.md) · [Oracle](../../tests/oracles/social/bookmark.oracle.test.ts) · SPN-01
 - [follow](social/follow.md) · [Oracle](../../tests/oracles/social/follow.oracle.test.ts) · SOC-01
+- [profile-edit](social/profile-edit.md) · [Oracle](../../tests/oracles/social/profile-edit.oracle.test.ts) · SOCIAL-PROFILE-01
 
 ## workforce
 

@@ -12,7 +12,7 @@ export async function receiveMiniAppIdentity(
   const reject = (status: number) => new Response(null, { status, headers })
   if (!ports.verify) return reject(503)
   if (request.method !== 'POST') return reject(405)
-  if (request.headers.get('content-type')?.split(';')[0]?.trim().toLowerCase() !== 'text/plain')
+  if (request.headers.get('content-type')?.split(';')[0].trim().toLowerCase() !== 'text/plain')
     return reject(415)
   let raw: string
   try {

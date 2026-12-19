@@ -79,7 +79,20 @@ for (const arg of process.argv.slice(2)) {
     sources,
     'Missing mutation results',
   )
+  assert.deepEqual(
+    new Set(report.baseline.map((row: { file: string }) => row.file)),
+    new Set([...evidence.values()].map((law) => law.file)),
+    'Incomplete Oracle baseline',
+  )
+  const floor = JSON.parse(read('tests/oracles/baseline.json'))
+  for (const row of report.baseline)
+    assert(
+      row.passed >= (floor.tests[row.file] ?? 1) && row.skipped === 0 && row.failed === 0,
+      'Unverified baseline ' + row.file,
+    )
+  const totals = new Map<string, number>()
   for (const mutant of report.results) {
+    totals.set(mutant.source, (totals.get(mutant.source) ?? 0) + 1)
     assert.equal(mutant.outcome, 'killed', 'Unresolved mutant ' + mutant.id)
     // A work-bound failure can carry a diagnostic label instead of a registered Law.
     // Resolve only exact Vitest suite names, never a substring of the failure message.
@@ -107,6 +120,11 @@ for (const arg of process.argv.slice(2)) {
       killed.set(law, ids)
     }
   }
+  for (const source of sources)
+    assert(
+      (totals.get(source) ?? 0) >= (floor.sources[source]?.minKilled ?? 1),
+      'Incomplete mutation counts ' + source,
+    )
 }
 const laws = Object.fromEntries(
   [...evidence].map(([id, data]) => {
@@ -189,8 +207,8 @@ assert(
   operations.length && new Set(operations.map((row) => row.intent)).size === operations.length,
   'Missing or duplicate intents',
 )
-assert(operations.filter((row) => !row.laws.length).length <= 279, 'Unmapped operation regression')
-assert(operations.filter((row) => row.status === 'Pending').length <= 333, 'Pending regression')
+assert(operations.filter((row) => !row.laws.length).length <= 253, 'Unmapped operation regression')
+assert(operations.filter((row) => row.status === 'Pending').length <= 284, 'Pending regression')
 const duties = obligations(
   JSON.parse(read('scripts/verify/obligations.json')),
   operations,
@@ -203,6 +221,23 @@ const trace = traceDecisions(
   new Set(modules),
   collections,
 )
+// Governance entries have a reviewed observation in addition to a decision Law.
+// Match the obligation's scope. Technical protocols can lack a contract owner.
+const governance = new Set(
+  roots
+    .filter((root) => root.startsWith('src/contexts/governance/'))
+    .map((root) => root.split('/').at(-1)),
+)
+for (const [i, duty] of duties.entries()) {
+  if (!governance.has(duty.reviewOwner.split('/')[0])) continue
+  const op = operations[i]
+  assert(
+    op.intent === duty.intent &&
+      op.status === 'Current' &&
+      duty.checks.some((check) => op.verificationSource.endsWith('(../../' + check.file + ')')),
+    'Missing Governance entry evidence ' + duty.intent,
+  )
+}
 // ADR-0010. IAM supplies eligibility. Repository alone decides public disclosure.
 const disclosure = catalog.find((entry) => entry.id === 'visibility.private-disclosure')
 assert(
@@ -292,7 +327,7 @@ if (compare) {
   for (const before of prior.obligations ?? []) {
     const after = indexed.get(before.intent)
     assert(after, before.intent)
-    for (const field of ['id', 'reviewOwner', 'obligationId'] as const)
+    for (const field of ['id', 'reviewOwner', 'obligationId', 'risk'] as const)
       assert.equal(after[field], before[field], before.intent)
     for (const step of before.required) assert(after.required.includes(step), before.intent)
     for (const check of before.checks)

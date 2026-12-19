@@ -248,16 +248,7 @@
       "tests/e2e/repository.spec.ts#enterprise team write ends at unlink and cannot revive on relink"
     ]
   ],
-  [
-    "directory.viewer-scope",
-    "organization/membership",
-    "authorization",
-    ["IAM-DIR-01"],
-    ["account/list-my-accounts"],
-    [
-      "tests/e2e/business.spec.ts#my directory recomputes enterprise qualification across organizations without expanding account access"
-    ]
-  ],
+  ["directory.viewer-scope","organization/membership","authorization",["IAM-DIR-01"],["account/list-my-accounts","account/read-account"],["tests/e2e/business.spec.ts#my directory recomputes enterprise qualification across organizations without expanding account access","tests/properties/directory-proof.test.ts#the private reader checks the requested and returned accounts and projects no extra fields"]],
   [
     "enterprise.distinct-sources",
     "organization/account",
@@ -564,5 +555,208 @@
     ["NOTIFY-CONSENT-01"],
     [],
     []
+  ],
+  [
+    "identity.verified-exchange",
+    "iam/identity",
+    "application",
+    [
+      "IAM-EXCHANGE-01"
+    ],
+    [
+      "account/firebase.exchangeToken"
+    ],
+    [
+      "tests/properties/identity-proof.test.ts#LINE exchange rechecks a disabled account and rejects a foreign origin before verification"
+    ]
+  ],
+  [
+    "session.live-subject",
+    "iam/identity",
+    "authorization",
+    [
+      "IAM-SESSION-01"
+    ],
+    [
+      "account/session.create",
+      "account/session.end"
+    ],
+    [
+      "tests/properties/identity-proof.test.ts#session creation fails closed on provider refusal and invalid origins",
+      "tests/properties/identity-proof.test.ts#local sign-out clears only this cookie and an invalid scope never revokes"
+    ]
+  ],
+  [
+    "identity.removal-commit",
+    "iam/identity",
+    "application",
+    [
+      "IAM-DELETE-01"
+    ],
+    [
+      "account/profile/user-profile/delete"
+    ],
+    [
+      "tests/properties/identity-proof.test.ts#failed removal commit schedules no external call and a later delivery retry uses its own attempt"
+    ]
+  ],
+  [
+    "proof.read-only-response",
+    "adapters/in",
+    "contract",
+    [
+      "TELEGRAM-PROOF-01"
+    ],
+    [
+      "telegram/identity.verify"
+    ],
+    [
+      "tests/properties/identity-proof.test.ts#Telegram identity discloses only a fresh verified link status"
+    ]
+  ],
+  [
+    "account.management-source",
+    "organization/account",
+    "authorization",
+    [
+      "ORG-ACCOUNT-01"
+    ],
+    [
+      "account/ownership/manage-owners/inspectOrganization",
+      "account/ownership/manage-owners/inspectEnterprise",
+      "account/ownership/manage-owners/renameOrganization",
+      "account/ownership/manage-owners/renameEnterprise",
+      "account/ownership/manage-owners/visibilityOrganization",
+      "account/ownership/manage-owners/visibilityEnterprise",
+      "account/ownership/manage-owners/deleteOrganization",
+      "account/ownership/manage-owners/deleteEnterprise",
+      "account/read-governance"
+    ],
+    [
+      "tests/properties/account-proof.test.ts#account mutations and projections reject a foreign kind at the same version",
+      "tests/properties/account-proof.test.ts#inspect and rename require a live owner and the expected account revision",
+      "tests/properties/account-proof.test.ts#visibility changes revoke old summary links without transferring management",
+      "tests/properties/account-proof.test.ts#deletion rechecks dependencies and revision before staging any removal",
+      "tests/properties/account-proof.test.ts#governance distinguishes linked entry from direct ownership"
+    ]
+  ],
+  [
+    "account.title-disclosure",
+    "organization/account",
+    "authorization",
+    [
+      "ORG-ACCOUNT-02"
+    ],
+    [
+      "account/read-public-summary"
+    ],
+    [
+      "tests/properties/account-proof.test.ts#account mutations and projections reject a foreign kind at the same version",
+      "tests/properties/account-proof.test.ts#visibility changes revoke old summary links without transferring management",
+      "tests/properties/account-proof.test.ts#public repository summaries follow current ownership and generation"
+    ]
+  ],
+  [
+    "team.local-edits",
+    "organization/account",
+    "domain",
+    [
+      "ORG-TEAM-01"
+    ],
+    [
+      "account/team/manage-teams/create",
+      "account/team/manage-teams/delete",
+      "account/team/manage-teams/rename",
+      "account/team/manage-teams/visibility",
+      "account/team/manage-teams/set-parent"
+    ],
+    [
+      "tests/properties/team-proof.test.ts#every team edit requires the requested account, current role and observed version",
+      "tests/properties/team-proof.test.ts#a rejected removal cannot bypass the link guard and recreation gets a different incarnation",
+      "tests/properties/team-proof.test.ts#maintainer edits keep identity and cannot publish a failed or stale write",
+      "tests/properties/team-proof.test.ts#moving a team validates the entire lineage before writing and permits safe detachment"
+    ]
+  ],
+  [
+    "team.parent-eligibility",
+    "organization/structure",
+    "domain",
+    [
+      "ORG-TEAM-02"
+    ],
+    [
+      "account/team/manage-teams/create",
+      "account/team/manage-teams/set-parent"
+    ],
+    [
+      "tests/properties/team-proof.test.ts#every team edit requires the requested account, current role and observed version",
+      "tests/properties/team-proof.test.ts#a rejected removal cannot bypass the link guard and recreation gets a different incarnation",
+      "tests/properties/team-proof.test.ts#moving a team validates the entire lineage before writing and permits safe detachment"
+    ]
+  ],
+  [
+    "team.visible-scope",
+    "organization/account",
+    "authorization",
+    [
+      "ORG-TEAM-03"
+    ],
+    [],
+    []
+  ],
+  [
+    "team.compatible-hierarchy",
+    "organization/account",
+    "domain",
+    [
+      "ORG-TEAM-04"
+    ],
+    [],
+    []
+  ],
+  [
+    "username.management",
+    "organization/username",
+    "authorization",
+    [
+      "ORG-NAME-01"
+    ],
+    [
+      "account/read-username",
+      "account/change-username"
+    ],
+    [
+      "tests/properties/username-proof.test.ts#username conflicts preserve the previous alias and revoke management independently of lookup"
+    ]
+  ],
+  [
+    "directory.source-selection",
+    "organization/account",
+    "domain",
+    [
+      "ORG-DIR-02"
+    ],
+    [
+      "account/all",
+      "account/search"
+    ],
+    [
+      "tests/properties/directory-proof.test.ts#a directory continuation is scoped to its actor and view and never revives removed sources",
+      "tests/properties/directory-proof.test.ts#search separates profile pickers selected owners and the current grant set"
+    ]
+  ],
+  [
+    "profile.subject-write",
+    "social/profile",
+    "application",
+    [
+      "SOCIAL-PROFILE-01"
+    ],
+    [
+      "account/profile/user-profile/rename"
+    ],
+    [
+      "tests/properties/directory-proof.test.ts#rename forwards only the current profile and reports a missing record without fallback"
+    ]
   ]
 ]

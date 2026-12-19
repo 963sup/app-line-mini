@@ -1,6 +1,8 @@
 # Account, Membership, Ownership, Structure and Username
 
-Disclose directory entries according to current eligibility. A directory entry gives no mutation authority.
+[Account scope](domain/account/directory-owners.ts) selects the requested owner or the subject and current Organizations. The IAM page and the search query merge their applicable grants. Each resource still authorizes its own results. A directory entry gives no mutation authority.
+
+[Management and public titles](domain/account/governance-access.ts) require the requested account ID and the matching account kind. Direct ownership authorizes management. Visibility governs the public title. A current address or matching revision cannot substitute for either check.
 
 Check current direct-owner eligibility and expected version in the same attempt. Rejoining cannot restore a revoked grant. Preserve affiliation and team incarnations separately from roster revisions.
 

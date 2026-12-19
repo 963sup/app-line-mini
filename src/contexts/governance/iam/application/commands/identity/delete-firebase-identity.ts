@@ -24,12 +24,12 @@ async function processDeletion(
 ) {
   try {
     const result = await deliverIdentityDeletion(uid, delivery)
-    if (result.status !== 'retry') return true
+    if (result.status !== 'retry') return 0
     report(result.error)
   } catch (error) {
     report(error)
   }
-  return false
+  return 1
 }
 
 export async function removeProfileWithIdentity(
@@ -52,7 +52,7 @@ export async function retryIdentityDeletionJobs(
   const results = await Promise.all(
     (await due()).map((uid) => processDeletion(uid, delivery, report)),
   )
-  return results.filter((succeeded) => !succeeded).length
+  return results.reduce<number>((total, failures) => total + failures, 0)
 }
 
 /** Block deletion while any live membership or owned resource remains. Stage cleanup and delivery atomically. */

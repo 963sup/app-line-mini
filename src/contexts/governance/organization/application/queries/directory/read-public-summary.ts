@@ -1,3 +1,4 @@
+import { publicAccountTitle } from '../../../domain/account/governance-access.ts'
 import { accessSlug, enterpriseNames } from '../../commands/username/slug.ts'
 import { boundUsername } from '../username/read-username.ts'
 import type { UsernameStore } from '../../ports/out/username/username-store.ts'
@@ -8,9 +9,10 @@ export async function readPublicAccountSummary(
   id: string,
   read: (id: string) => Promise<GovernedAccount | undefined>,
 ) {
-  const account = await read(id)
-  if (account?.id !== id || account.visible !== true) return { status: 'not-found' } as const
-  return { status: 'ok', title: account.name?.trim() || id } as const
+  const title = publicAccountTitle(id, await read(id))
+  return title === undefined
+    ? ({ status: 'not-found' } as const)
+    : ({ status: 'ok', title } as const)
 }
 
 /** A valid address is not a disclosure grant. Recheck the current source in this snapshot. */

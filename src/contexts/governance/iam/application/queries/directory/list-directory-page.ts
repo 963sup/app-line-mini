@@ -1,4 +1,4 @@
-import { governedAccountKind } from '../../../../organization/contracts/index.ts'
+import { directoryOwners } from '../../../../organization/contracts/index.ts'
 import * as v from 'valibot'
 import type { CursorContinuation } from '../../../../../../core/query/cursor.ts'
 import type { GlobalResource, ResourcePageInput } from '../../../contracts/index.ts'
@@ -83,20 +83,9 @@ export async function listDirectoryPage(input: ResourcePageInput, sources: Sourc
       ownerId ? [] : sources.memberships(subject),
       ownerId || kind === 'project' ? [] : sources.directlyGrantedRepositories(subject),
     ])
-    const owners = [
-      ...new Set(
-        ownerId
-          ? [ownerId]
-          : [
-              subject,
-              ...memberships
-                .filter(({ id }) => governedAccountKind(id) === 'Organization')
-                .map(({ id }) => id),
-              ...direct.map(({ ownerId: itemOwnerId }) => itemOwnerId),
-            ],
-      ),
-    ].sort()
-    for (const owner of owners) {
+    const { owners } = directoryOwners(subject, ownerId, memberships)
+    for (const grant of direct) owners.add(grant.ownerId)
+    for (const owner of [...owners].sort()) {
       if (owner < position.owner) continue
       if (owner !== position.owner) position = { owner }
       const content = kind === 'issue' || kind === 'discussion'

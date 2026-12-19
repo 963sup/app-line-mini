@@ -90,6 +90,7 @@ export {
   type EnterpriseAffiliation,
 } from '../domain/structure/affiliation.ts'
 export { permitsTeamParent, reparentTeam } from '../domain/structure/hierarchy.ts'
+export { directoryOwners } from '../domain/account/directory-owners.ts'
 export { governedAccountKind } from '../domain/account/governance-namespace.ts'
 export { trialRecipient } from '../domain/account/verification.ts'
 export { isTrialParticipant } from '../domain/account/verification.ts'

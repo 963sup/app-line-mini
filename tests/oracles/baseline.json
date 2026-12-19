@@ -34,10 +34,24 @@
     "tests/oracles/notification/notice.oracle.test.ts": 5,
     "tests/oracles/workforce/leave.oracle.test.ts": 6,
     "tests/oracles/resource/daily-spend.oracle.test.ts": 10,
-    "tests/oracles/channel/endpoint.oracle.test.ts": 9
+    "tests/oracles/channel/endpoint.oracle.test.ts": 9,
+    "tests/oracles/iam/identity-removal.oracle.test.ts": 11,
+    "tests/oracles/iam/line-exchange.oracle.test.ts": 10,
+    "tests/oracles/iam/session-identity.oracle.test.ts": 6,
+    "tests/oracles/iam/telegram-proof.oracle.test.ts": 16,
+    "tests/oracles/organization/directory-owners.oracle.test.ts": 7,
+    "tests/oracles/organization/governance-access.oracle.test.ts": 20,
+    "tests/oracles/organization/team-projection.oracle.test.ts": 19,
+    "tests/oracles/organization/team.oracle.test.ts": 50,
+    "tests/oracles/organization/username-management.oracle.test.ts": 14,
+    "tests/oracles/social/profile-edit.oracle.test.ts": 10
   },
   "sources": {
-    "src/contexts/platform/preference/domain/localization/interface-locale.ts": {"minKilled":8,"maxGaps":0,"maxUnowned":0},
+    "src/contexts/platform/preference/domain/localization/interface-locale.ts": {
+      "minKilled": 8,
+      "maxGaps": 0,
+      "maxUnowned": 0
+    },
     "src/contexts/communication/channel/domain/group-binding/resource-group.ts": {
       "minKilled": 26,
       "maxGaps": 0,
@@ -250,6 +264,56 @@
     },
     "src/contexts/communication/channel/domain/endpoint/chat-link.ts": {
       "minKilled": 10,
+      "maxGaps": 0,
+      "maxUnowned": 0
+    },
+    "src/adapters/in/telegram/mini-app.server.ts": {
+      "minKilled": 49,
+      "maxGaps": 0,
+      "maxUnowned": 0
+    },
+    "src/contexts/engagement/social/application/commands/profile/change-user-profile.ts": {
+      "minKilled": 26,
+      "maxGaps": 0,
+      "maxUnowned": 0
+    },
+    "src/contexts/governance/iam/application/commands/identity/delete-firebase-identity.ts": {
+      "minKilled": 64,
+      "maxGaps": 0,
+      "maxUnowned": 0
+    },
+    "src/contexts/governance/iam/application/commands/identity/exchange-line-credential.ts": {
+      "minKilled": 35,
+      "maxGaps": 0,
+      "maxUnowned": 0
+    },
+    "src/contexts/governance/iam/application/services/identity/session-identity.ts": {
+      "minKilled": 23,
+      "maxGaps": 0,
+      "maxUnowned": 0
+    },
+    "src/contexts/governance/organization/application/services/username/username.ts": {
+      "minKilled": 25,
+      "maxGaps": 0,
+      "maxUnowned": 0
+    },
+    "src/contexts/governance/organization/domain/account/directory-owners.ts": {
+      "minKilled": 12,
+      "maxGaps": 0,
+      "maxUnowned": 0
+    },
+    "src/contexts/governance/organization/domain/account/governance-access.ts": {
+      "minKilled": 21,
+      "maxGaps": 0,
+      "maxUnowned": 0
+    },
+    "src/contexts/governance/organization/domain/account/team.ts": {
+      "minKilled": 155,
+      "maxGaps": 0,
+      "maxUnowned": 0
+    },
+    "src/contexts/governance/organization/domain/structure/hierarchy.ts": {
+      "minKilled": 50,
       "maxGaps": 0,
       "maxUnowned": 0
     }

@@ -1,3 +1,4 @@
+import { canManageAccount } from '../../../domain/account/governance-access.ts'
 import type { OwnershipFacts, OwnershipSnapshot } from '../../../domain/ownership/ownership.ts'
 import { governedAccountKind } from '../../../domain/account/governance-namespace.ts'
 import { evaluateResourceOwnerAccess } from '../../../domain/ownership/access-owner.ts'
@@ -55,8 +56,7 @@ export function ownershipServices(
     write: () => Promise<boolean>,
   ) {
     const current = await store.read(id)
-    if (current?.id !== id || !permitsOwnerAction(subject, current, restrict))
-      return { status: 'forbidden' } as const
+    if (!canManageAccount(subject, id, current, restrict)) return { status: 'forbidden' } as const
     if (current.version !== version || !canAdvanceVersion(version) || !(await write()))
       return { status: 'conflict' } as const
     return { status: 'ok', version: version + 1 } as const
@@ -93,8 +93,7 @@ export function ownershipServices(
     remove: (subject, id, version) => mutate(subject, id, version, () => store.remove(id, version)),
     async inspect(id, subject) {
       const ownership = await store.read(id)
-      if (ownership?.id !== id || !permitsOwnerAction(subject, ownership, restrict))
-        return { status: 'forbidden' }
+      if (!canManageAccount(subject, id, ownership, restrict)) return { status: 'forbidden' }
       const { version, name, members, directOwners } = ownership
       return {
         status: 'ok',
@@ -103,8 +102,7 @@ export function ownershipServices(
     },
     async change(subject, { accountId: id, expectedVersion: version, action, userId }) {
       const current = await store.read(id)
-      if (current?.id !== id || !permitsOwnerAction(subject, current, restrict))
-        return { status: 'forbidden' }
+      if (!canManageAccount(subject, id, current, restrict)) return { status: 'forbidden' }
       if (version !== current.version) return { status: 'conflict' }
       const userToVerify = action === 'add-member' ? userId : undefined
       if (action === 'add-member' && !(await userExists(userId))) return { status: 'invalid' }

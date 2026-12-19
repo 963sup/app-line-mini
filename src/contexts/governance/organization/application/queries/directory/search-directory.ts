@@ -1,5 +1,5 @@
 import type { User } from '../../../domain/account/user.ts'
-import { governedAccountKind } from '../../../domain/account/governance-namespace.ts'
+import { directoryOwners } from '../../../domain/account/directory-owners.ts'
 import { matching } from '../../../../../../core/query/title.ts'
 
 export type SearchScope = {
@@ -28,8 +28,7 @@ export async function searchDirectory(
     ownerId ? [] : sources.memberships(subject),
     ownerId ? [] : sources.profiles(subject, term),
   ])
-  const organizations = memberships.filter(({ id }) => governedAccountKind(id) === 'Organization')
-  const owners = new Set(ownerId ? [ownerId] : [subject, ...organizations.map(({ id }) => id)])
+  const { organizations, owners } = directoryOwners(subject, ownerId, memberships)
   return {
     owners,
     hits: [

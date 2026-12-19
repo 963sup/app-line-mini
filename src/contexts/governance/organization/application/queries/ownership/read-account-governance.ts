@@ -1,3 +1,4 @@
+import { canManageAccount } from '../../../domain/account/governance-access.ts'
 import { effectiveMembership } from '../../../domain/membership/membership.ts'
 import { effectiveDirectOwners, mayManageOwners } from '../../../domain/ownership/ownership.ts'
 import type { GovernedAccount } from '../../../domain/account/governed-account.ts'
@@ -18,8 +19,7 @@ export async function readAccountGovernance(
   organizations: () => Promise<Array<AffiliatedOrganization>>,
 ) {
   const state = await read(accountId)
-  if (state?.id !== accountId || !mayManageOwners(subject, state))
-    return { status: 'forbidden' } as const
+  if (!canManageAccount(subject, accountId, state)) return { status: 'forbidden' } as const
   if (state.kind === 'Organization') {
     const enterprise = state.enterpriseId ? await read(state.enterpriseId) : undefined
     return {
