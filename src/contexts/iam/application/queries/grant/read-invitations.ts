@@ -1,3 +1,4 @@
+import { governedAccountKind } from '../../../domain/relationship/governance-namespace.ts'
 import { hasInvitationAuthority, invitationState } from '../../../domain/relationship/invitation.ts'
 import { mayManageOwners } from '../../../domain/relationship/ownership.ts'
 import type { AccessInvitation } from '../../../domain/relationship/invitation.ts'
@@ -48,11 +49,15 @@ export async function readInvitations(
     if (!(await invitationAuthority(sources, subject, target)))
       return { status: 'forbidden' } as const
     const ids = [target.ownerId]
-    if (!target.repositoryId && target.ownerId.startsWith('enterprise:'))
-      ids.push(...(await sources.organizations(target.ownerId)))
+    if (!target.repositoryId && governedAccountKind(target.ownerId) === 'Enterprise')
+      ids.push(
+        ...(await sources.organizations(target.ownerId)).filter(
+          (id) => governedAccountKind(id) === 'Organization',
+        ),
+      )
     for (const ownerId of ids) {
       await collect('ownerId', ownerId, target.repositoryId)
-      if (target.repositoryId || !ownerId.startsWith('organization:')) continue
+      if (target.repositoryId || governedAccountKind(ownerId) !== 'Organization') continue
       const org = await sources.ownership(ownerId)
       if (org?.id !== ownerId) continue
       const members = new Set(org.members)

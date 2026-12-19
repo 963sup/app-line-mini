@@ -28,7 +28,7 @@ IAM-MEM-01 依據 [來源契約](../../../src/contexts/iam/model.md)。
 
 ## Edge Cases
 
-維護者指派角色及撤權後重試。
+維護者指派角色、撤權後重試及以團隊路徑代替帳戶。
 
 ## Counterexamples
 

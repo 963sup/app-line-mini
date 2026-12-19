@@ -1,3 +1,4 @@
+import { governedAccountKind } from '../../../domain/relationship/governance-namespace.ts'
 import * as v from 'valibot'
 import type { CursorContinuation } from '../../../../../core/query/cursor.ts'
 import type { GlobalResource, ResourcePageInput } from '../../../contracts/index.ts'
@@ -88,7 +89,9 @@ export async function listDirectoryPage(input: ResourcePageInput, sources: Sourc
           ? [ownerId]
           : [
               subject,
-              ...memberships.filter(({ id }) => id.startsWith('organization:')).map(({ id }) => id),
+              ...memberships
+                .filter(({ id }) => governedAccountKind(id) === 'Organization')
+                .map(({ id }) => id),
               ...direct.map(({ ownerId: itemOwnerId }) => itemOwnerId),
             ],
       ),

@@ -28,6 +28,7 @@ export { evaluateIssueAchievement } from '../application/commands/achievement/ev
 export { setFollow } from '../application/commands/follow/set-follow.ts'
 export type { IdentityDeletionDelivery } from '../application/ports/out/identity/delete-firebase-identity.ts'
 export { deliverIdentityDeletion } from '../application/commands/identity/delete-firebase-identity.ts'
+export type { OwnershipRequest } from '../application/ports/in/ownership/manage-owners.ts'
 export { manageOwners } from '../application/commands/ownership/manage-owners.ts'
 export type { TeamCommand } from '../application/ports/in/team/manage-teams.ts'
 export { manageTeams } from '../application/commands/team/manage-teams.ts'

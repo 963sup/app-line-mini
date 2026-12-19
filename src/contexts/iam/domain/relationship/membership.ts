@@ -1,3 +1,5 @@
+import type { OwnershipFacts } from './ownership.ts'
+import type { EnterpriseAffiliation } from './affiliation.ts'
 import { effectiveDirectOwners } from './ownership.ts'
 import { repositoryLink } from './repository-links.ts'
 import type { RepositoryLink } from './repository-links.ts'
@@ -10,11 +12,18 @@ export type TeamMembership = Pick<
   'id' | 'name' | 'ownerAccountId' | 'members' | 'maintainers'
 >
 
+export type MembershipRoster = OwnershipFacts & {
+  id: string
+  version: number
+  publicMembers?: Array<string>
+  teams?: Array<TeamMembership>
+}
+
 /** Team assignment requires the target to be in the account roster at the same version. */
 export type TeamMemberRole = 'member' | 'maintainer'
 export function maintainsTeam(
   subject: string,
-  state: { id: string; members: Array<string>; teams?: Array<TeamMembership> },
+  state: Pick<MembershipRoster, 'id' | 'members' | 'teams'>,
   teamId: string,
 ) {
   return (
@@ -94,14 +103,7 @@ export function enterpriseMembershipTeams(enterprise: EnterpriseRoster, subject:
 
 /** Read-only projection. Never promote an indirect member to Owner or persist the union. */
 export function effectiveMembership<
-  T extends {
-    id?: string
-    teamLinkVersions?: Record<string, number>
-    enterpriseId?: string | null
-    linkedTeams?: Array<string>
-    members: Array<string>
-    directOwners: Array<string>
-  },
+  T extends OwnershipFacts & EnterpriseAffiliation & { id?: string },
 >(account: T, enterprise?: EnterpriseRoster): T & { repositoryLinks?: Array<RepositoryLink> } {
   if (
     !enterprise ||

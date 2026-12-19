@@ -1,22 +1,18 @@
+import { governedAccountKind } from './governance-namespace.ts'
 import { isAccountMember } from './membership.ts'
 import { mayManageOwners } from './ownership.ts'
 
-type AccountGovernance = {
-  id: string
-  version: number
-  members: ReadonlyArray<string>
-  directOwners: ReadonlyArray<string>
-}
+import type { OwnershipSnapshot } from './ownership.ts'
 
 /** Evaluates access to an owner namespace before a resource-specific action is considered. */
 export function evaluateResourceOwnerAccess(
   subject: string,
   ownerId: string,
-  facts?: AccountGovernance,
+  facts?: OwnershipSnapshot,
 ) {
   if (ownerId === subject) return { ownerId, ownerVersion: null, canManage: true }
   if (
-    !ownerId.startsWith('organization:') ||
+    governedAccountKind(ownerId) !== 'Organization' ||
     facts?.id !== ownerId ||
     !isAccountMember(subject, facts)
   )

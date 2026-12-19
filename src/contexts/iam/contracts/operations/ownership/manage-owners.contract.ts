@@ -1,7 +1,7 @@
 import { governanceScope } from '../../ownership-input.ts'
 import * as v from 'valibot'
 import { isAccountId, isEnterpriseId, isOrganizationId } from '../../account-selection.ts'
-import type { OwnershipRequest } from './manage-owners.input.ts'
+import type { OwnershipRequest } from '../../../application/ports/in/ownership/manage-owners.ts'
 
 const { accountId, expectedVersion } = governanceScope
 const organizationId = v.custom<string>(isOrganizationId)

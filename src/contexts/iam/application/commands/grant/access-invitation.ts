@@ -1,3 +1,4 @@
+import { governedAccountKind } from '../../../domain/relationship/governance-namespace.ts'
 import {
   hasInvitationAuthority,
   invitationState,
@@ -103,7 +104,10 @@ export async function changeAccessInvitation(
     if (
       command.role &&
       (!target.repositoryId ||
-        !ports.permitsDirectRole(target.ownerId.startsWith('organization:'), command.role))
+        !ports.permitsDirectRole(
+          governedAccountKind(target.ownerId) === 'Organization',
+          command.role,
+        ))
     )
       return { status: 'invalid' } as const
     if (current?.attempt === attempt)

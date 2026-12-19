@@ -1,3 +1,4 @@
+import { isOrganizationId } from '../ownership/governed-account.ts'
 import { planNameChange } from '../../../../core/resource/namespace.ts'
 import type { NameBindings, Namespace } from '../../../../core/resource/namespace.ts'
 import { sameResourceRef } from '../../../../core/resource/ref.ts'
@@ -56,4 +57,20 @@ export function decideName(
   const version = current.version + (plan.status === 'bind' ? 1 : 0)
   if (!Number.isSafeInteger(version)) return { status: 'inconsistent' }
   return { status: plan.status, version }
+}
+
+/** Admit only a single Firebase UID or an existing-format Organization ID. Strip extra properties. */
+export function usernameTarget(value: unknown): UsernameTarget | undefined {
+  if (!value || typeof value !== 'object' || !('kind' in value) || !('id' in value)) return
+  const { kind, id } = value
+  if (kind === 'Organization' && isOrganizationId(id)) return { kind, id }
+  if (
+    kind === 'User' &&
+    typeof id === 'string' &&
+    id.trim() &&
+    /^[^/]{1,128}$/.test(id) &&
+    id !== '.' &&
+    id !== '..'
+  )
+    return { kind, id }
 }

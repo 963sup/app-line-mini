@@ -10,3 +10,5 @@ export type OwnerCommand =
       expectedVersion: number
       userId: string
     }
+
+export type OwnershipRequest = OwnerCommand | { action: 'inspect'; accountId: string }

@@ -1,3 +1,4 @@
+import type { OwnershipSnapshot } from '../../../../domain/relationship/ownership.ts'
 import type { AccessInvitation } from '../../../../domain/relationship/invitation.ts'
 import type { InvitationRepositories } from './invitation-repositories.ts'
 import type { TransactionScope } from '../../../../../../core/transaction/scope.ts'
@@ -7,15 +8,7 @@ type RepositorySources = InvitationRepositories<TransactionScope>
 /** All facts in one evaluation belong to the same read snapshot or write attempt. */
 export type InvitationSources = {
   userExists: (uid: string) => Promise<boolean>
-  ownership: (ownerId: string) => Promise<
-    | {
-        id: string
-        version: number
-        members: ReadonlyArray<string>
-        directOwners: ReadonlyArray<string>
-      }
-    | undefined
-  >
+  ownership: (ownerId: string) => Promise<OwnershipSnapshot | undefined>
   inspect: (
     actor: string,
     ownerId: string,

@@ -3,7 +3,8 @@ import {
   isResourceField as isAccountId,
   resourceFieldSchema,
 } from '../../../core/resource/input.ts'
-import type { UsernameTarget } from '../domain/username/username.ts'
+import { usernameTarget } from '../domain/username/username.ts'
+
 import {
   isOrganizationId,
   isOwnerAccountId,
@@ -17,7 +18,7 @@ export {
   isEnterpriseId,
 } from '../domain/ownership/governed-account.ts'
 
-export { isAccountId }
+export { isAccountId, usernameTarget }
 export const usernameScope = {
   subject: resourceFieldSchema,
   target: v.pipe(
@@ -41,20 +42,4 @@ export function organizationScope(input: unknown): { organizationId?: string } {
   const id = input.organizationId
   if (!isOrganizationId(id)) throw new Error('無效的組織識別')
   return { organizationId: id }
-}
-
-/** Admit only a single Firebase UID or an existing-format Organization ID. Strip extra properties. */
-export function usernameTarget(value: unknown): UsernameTarget | undefined {
-  if (!value || typeof value !== 'object' || !('kind' in value) || !('id' in value)) return
-  const { kind, id } = value
-  if (kind === 'Organization' && isOrganizationId(id)) return { kind, id }
-  if (
-    kind === 'User' &&
-    typeof id === 'string' &&
-    id.trim() &&
-    /^[^/]{1,128}$/.test(id) &&
-    id !== '.' &&
-    id !== '..'
-  )
-    return { kind, id }
 }

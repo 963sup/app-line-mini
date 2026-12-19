@@ -2,7 +2,7 @@ import type { UnitOfWork } from '../../../../../core/transaction/unit-of-work.ts
 import type { TransactionScope } from '../../../../../core/transaction/scope.ts'
 import { resourceRefKey } from '../../../../../core/resource/ref.ts'
 import type { AccountOwnershipFacts } from '../../../contracts/index.ts'
-import { usernameTarget } from '../../../contracts/index.ts'
+import { usernameTarget } from '../../../domain/username/username.ts'
 import { isOrganizationId } from '../../../domain/ownership/governed-account.ts'
 import { canEnterTeam } from '../../../domain/relationship/access-directory.ts'
 import { canReadPublicProfile } from '../../../domain/relationship/access-account.ts'

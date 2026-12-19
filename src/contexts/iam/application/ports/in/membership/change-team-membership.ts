@@ -1,7 +1,8 @@
+import type { TeamMemberRole } from '../../../../domain/relationship/membership.ts'
 /** Team membership changes use the account roster version, including for revocation. */
 export type MembershipCommand = {
   action: 'grant' | 'revoke'
-  role?: 'member' | 'maintainer'
+  role?: TeamMemberRole
   accountId: string
   expectedVersion: number
   teamId: string

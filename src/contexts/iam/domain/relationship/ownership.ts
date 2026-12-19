@@ -1,4 +1,12 @@
-export type OwnershipFacts = { members: Array<string>; directOwners: Array<string> }
+export type OwnershipFacts<TRoster extends ReadonlyArray<string> = Array<string>> = {
+  members: TRoster
+  directOwners: TRoster
+}
+/** Read evidence must identify the governing account and the observed revision. */
+export type OwnershipSnapshot = OwnershipFacts<ReadonlyArray<string>> & {
+  id: string
+  version: number
+}
 
 export function preservesOwner(facts: OwnershipFacts) {
   return effectiveDirectOwners(facts).length > 0
@@ -33,18 +41,12 @@ export function changeOwnership(
 }
 
 /** A direct Owner assignment is effective only while the actor remains a member. */
-export function mayManageOwners(
-  subject: string,
-  facts: { members: ReadonlyArray<string>; directOwners: ReadonlyArray<string> },
-) {
+export function mayManageOwners(subject: string, facts: OwnershipFacts<ReadonlyArray<string>>) {
   return facts.members.includes(subject) && facts.directOwners.includes(subject)
 }
 
 /** Filter direct assignments against the original roster before adding inherited members. */
-export function effectiveDirectOwners(account: {
-  members: ReadonlyArray<string>
-  directOwners: ReadonlyArray<string>
-}) {
+export function effectiveDirectOwners(account: OwnershipFacts<ReadonlyArray<string>>) {
   return account.directOwners.filter((uid) => account.members.includes(uid))
 }
 

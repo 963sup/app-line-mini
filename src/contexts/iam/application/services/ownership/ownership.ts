@@ -1,3 +1,5 @@
+import type { OwnershipFacts, OwnershipSnapshot } from '../../../domain/relationship/ownership.ts'
+import { governedAccountKind } from '../../../domain/relationship/governance-namespace.ts'
 import { evaluateResourceOwnerAccess } from '../../../domain/relationship/access-owner.ts'
 import type { AccountOwnershipFacts } from '../../../contracts/index.ts'
 import { canAdvanceVersion } from '../../../../../core/resource/version.ts'
@@ -9,7 +11,6 @@ import {
   decideRosterChange,
   permitsOwnerAction,
 } from '../../../domain/relationship/ownership.ts'
-import type { OwnershipFacts } from '../../../domain/relationship/ownership.ts'
 import type { OwnershipRecord, OwnershipServices } from '../../ports/out/ownership/manage-owners.ts'
 
 type OwnershipStore = {
@@ -182,9 +183,7 @@ export function accountOwnershipFacts(
   }
 }
 
-type ReadOwnerFacts = (
-  id: string,
-) => Promise<Pick<AccountOwnershipFacts, 'id' | 'version' | 'members' | 'directOwners'> | undefined>
+type ReadOwnerFacts = (id: string) => Promise<OwnershipSnapshot | undefined>
 
 /** Resolve current owner access without reading a roster for personal resources. */
 export async function readResourceOwnerAccess(
@@ -193,7 +192,7 @@ export async function readResourceOwnerAccess(
   readFacts: ReadOwnerFacts,
 ) {
   const facts =
-    ownerId !== subject && ownerId.startsWith('organization:')
+    ownerId !== subject && governedAccountKind(ownerId) === 'Organization'
       ? await readFacts(ownerId)
       : undefined
   return evaluateResourceOwnerAccess(subject, ownerId, facts)
@@ -206,7 +205,6 @@ export async function resolveResourceWriteOwner(
   readFacts: ReadOwnerFacts,
 ) {
   if (organizationId === undefined) return { id: subject }
-  if (!organizationId.startsWith('organization:')) return undefined
   const access = await readResourceOwnerAccess(subject, organizationId, readFacts)
   return access?.canManage && access.ownerVersion !== null
     ? { id: access.ownerId, version: access.ownerVersion }

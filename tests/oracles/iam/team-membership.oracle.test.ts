@@ -29,7 +29,7 @@ IAM-MEM-01 依據 [來源契約](../../../src/contexts/iam/model.md)。
 
 ## Edge Cases
 
-維護者指派角色及撤權後重試。
+維護者指派角色、撤權後重試及以團隊路徑代替帳戶。
 
 ## Counterexamples
 
@@ -60,6 +60,7 @@ const scenarios = [
   'missing',
   'foreign',
   'overflow',
+  'teamPath',
   'noTeam',
 ] as const
 const id = 'organization:o'
@@ -81,6 +82,7 @@ oracleProperty<typeof histories extends fc.Arbitrary<infer H> ? H : never, unkno
     limits: '合成 Store 模擬版本競爭，不代表 Firestore 實際同時提交。',
   },
   owns: [
+    'src/contexts/iam/domain/relationship/access-directory.ts#rosterAuthority',
     'src/contexts/iam/application/commands/membership/change-team-membership.ts#changeTeamMembership',
   ],
   histories: {
@@ -103,6 +105,7 @@ oracleProperty<typeof histories extends fc.Arbitrary<infer H> ? H : never, unkno
         missing: 'forbidden',
         foreign: 'forbidden',
         overflow: 'conflict',
+        teamPath: 'forbidden',
         noTeam: 'invalid',
       }[s]
       const team = { ...original, members: s === 'demote' ? ['m', 'u'] : ['m'], maintainers: ['m'] }
@@ -119,16 +122,20 @@ oracleProperty<typeof histories extends fc.Arbitrary<infer H> ? H : never, unkno
       const results = []
       for (const s of h) {
         const version = s === 'overflow' ? Number.MAX_SAFE_INTEGER : 3
+        const accountId = s === 'teamPath' ? id + '/t' : id
         const state = {
-          id: s === 'foreign' ? 'organization:x' : id,
+          id: s === 'foreign' ? 'organization:x' : accountId,
           version,
           members: ['o', 'm', 'u', 'z'],
           directOwners: ['o'],
-          teams: s === 'noTeam' ? undefined : [structuredClone(original)],
+          teams:
+            s === 'noTeam'
+              ? undefined
+              : [{ ...structuredClone(original), ownerAccountId: accountId }],
         }
         const writes: Array<unknown> = []
         const store: TeamMembershipStore = {
-          read: (key) => Promise.resolve(key === id && s !== 'missing' ? state : undefined),
+          read: (key) => Promise.resolve(key === accountId && s !== 'missing' ? state : undefined),
           save: (key, v, patch) => {
             writes.push([key, v, structuredClone(patch)])
             if (s === 'race') return Promise.resolve(false)
@@ -140,7 +147,7 @@ oracleProperty<typeof histories extends fc.Arbitrary<infer H> ? H : never, unkno
         const actor = s === 'delegate' || s === 'delegateRole' ? 'm' : s === 'outsider' ? 'z' : 'o'
         const remove = {
           action: 'revoke' as const,
-          accountId: id,
+          accountId,
           teamId: 't',
           userId: s === 'unknown' ? 'x' : 'u',
           expectedVersion: s === 'stale' ? 2 : version,

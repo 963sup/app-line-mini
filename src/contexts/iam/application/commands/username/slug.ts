@@ -2,7 +2,7 @@ import type { UnitOfWork } from '../../../../../core/transaction/unit-of-work.ts
 import type { TransactionScope } from '../../../../../core/transaction/scope.ts'
 import { matchesRequiredSubject } from '../../../../../core/authorization/expected-subject.ts'
 import type { AccountOwnershipFacts } from '../../../contracts/index.ts'
-import { usernameTarget } from '../../../contracts/index.ts'
+import { decideName, usernameTarget } from '../../../domain/username/username.ts'
 import { isEnterpriseId, isOrganizationId } from '../../../domain/ownership/governed-account.ts'
 import { canEnterTeam } from '../../../domain/relationship/access-directory.ts'
 import { isAccountMember } from '../../../domain/relationship/membership.ts'
@@ -12,7 +12,6 @@ import { readUsername, resolveUsername } from '../../queries/username/read-usern
 import { slugTarget } from '../../../domain/username/address.ts'
 import { namespaceEntry, resolveName } from '../../../../../core/resource/namespace.ts'
 import type { Namespace } from '../../../../../core/resource/namespace.ts'
-import { decideName } from '../../../domain/username/username.ts'
 import type { Binding, SlugStore } from '../../ports/out/username/slug-store.ts'
 
 type SlugInput =

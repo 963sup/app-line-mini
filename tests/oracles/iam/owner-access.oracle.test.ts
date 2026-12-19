@@ -29,7 +29,7 @@ IAM-AUTH-01 依據 [來源契約](../../../src/contexts/iam/model.md)。
 
 ## Edge Cases
 
-撤權、繼承與最後來源消失、重新加入與再次授權。
+撤權、繼承與最後來源消失、重新加入與再次授權，以及團隊路徑冒用組織識別。
 
 ## Counterexamples
 
@@ -64,6 +64,7 @@ const states = [
   'personal',
   'other',
   'enterprise',
+  'team-path',
 ] as const
 const law = 'IAM-AUTH-01'
 const histories = fc.array(fc.constantFrom(...states), { minLength: 1, maxLength: 16 })
@@ -97,11 +98,15 @@ oracleProperty<typeof histories extends fc.Arbitrary<infer H> ? H : never, unkno
       observe(
         'result',
         h.map((s, i) => {
-          const id =
-            s === 'personal' ? 'u' : s === 'other' ? 'v' : s === 'enterprise' ? enterprise : org
-          const members = ['owner', 'direct', 'both', 'mismatch', 'other', 'enterprise'].includes(s)
-            ? ['v', 'u']
-            : ['v']
+          const ids: Partial<Record<(typeof states)[number], string>> = {
+            personal: 'u',
+            other: 'v',
+            enterprise,
+            'team-path': 'organization:o/team',
+          }
+          const id = ids[s] ?? org
+          const direct = ['owner', 'direct', 'both', 'mismatch', 'other', 'enterprise']
+          const members = s === 'team-path' || direct.includes(s) ? ['v', 'u'] : ['v']
           const source = {
             id: s === 'mismatch' ? 'organization:x' : id,
             version: i + 1,

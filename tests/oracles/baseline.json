@@ -48,7 +48,7 @@
       "maxUnowned": 0
     },
     "src/contexts/iam/domain/relationship/access-directory.ts": {
-      "minKilled": 8,
+      "minKilled": 21,
       "maxGaps": 0,
       "maxUnowned": 0
     },
@@ -93,7 +93,7 @@
       "maxUnowned": 0
     },
     "src/contexts/iam/application/commands/membership/change-team-membership.ts": {
-      "minKilled": 37,
+      "minKilled": 39,
       "maxGaps": 0,
       "maxUnowned": 0
     },

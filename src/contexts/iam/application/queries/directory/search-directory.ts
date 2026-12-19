@@ -1,3 +1,5 @@
+import type { User } from '../../../domain/user/user.ts'
+import { governedAccountKind } from '../../../domain/relationship/governance-namespace.ts'
 import { matching } from '../../../../../core/query/title.ts'
 
 export type SearchScope = {
@@ -7,13 +9,16 @@ export type SearchScope = {
   profilesOnly?: boolean
 }
 
+function profileHit({ id, displayName }: Pick<User, 'id' | 'displayName'>) {
+  return { kind: 'account' as const, id, title: displayName }
+}
 interface SearchSources {
   memberships: (subject: string) => Promise<Array<{ id: string; name: string }>>
   profiles: (
     subject: string,
     term: string,
     picker?: boolean,
-  ) => Promise<Array<{ id: string; displayName: string }>>
+  ) => Promise<Array<Pick<User, 'id' | 'displayName'>>>
 }
 export async function searchDirectory(
   { subject, term, ownerId }: SearchScope,
@@ -23,16 +28,12 @@ export async function searchDirectory(
     ownerId ? [] : sources.memberships(subject),
     ownerId ? [] : sources.profiles(subject, term),
   ])
-  const organizations = memberships.filter(({ id }) => id.startsWith('organization:'))
+  const organizations = memberships.filter(({ id }) => governedAccountKind(id) === 'Organization')
   const owners = new Set(ownerId ? [ownerId] : [subject, ...organizations.map(({ id }) => id)])
   return {
     owners,
     hits: [
-      ...profiles.map(({ id, displayName }) => ({
-        kind: 'account' as const,
-        id,
-        title: displayName,
-      })),
+      ...profiles.map(profileHit),
       ...matching(
         organizations.map(({ id, name }) => ({ kind: 'organization' as const, id, title: name })),
         term,
@@ -61,11 +62,7 @@ export async function searchResourceDirectory(query: SearchScope, sources: Direc
     const rows = await sources.profiles(query.subject, query.term, true)
     return {
       status: 'ok',
-      hits: rows.map(({ id, displayName }) => ({
-        kind: 'account' as const,
-        id,
-        title: displayName,
-      })),
+      hits: rows.map(profileHit),
     } as const
   }
   const { subject, ownerId } = query

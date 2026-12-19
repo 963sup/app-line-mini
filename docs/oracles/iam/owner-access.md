@@ -28,7 +28,7 @@ IAM-AUTH-01 依據 [來源契約](../../../src/contexts/iam/model.md)。
 
 ## Edge Cases
 
-撤權、繼承與最後來源消失、重新加入與再次授權。
+撤權、繼承與最後來源消失、重新加入與再次授權，以及團隊路徑冒用組織識別。
 
 ## Counterexamples
 

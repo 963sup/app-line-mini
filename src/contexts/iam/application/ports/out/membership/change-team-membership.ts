@@ -1,16 +1,9 @@
-import type { TeamMembership } from '../../../../domain/relationship/membership.ts'
+import type {
+  MembershipRoster,
+  TeamMembership,
+} from '../../../../domain/relationship/membership.ts'
 
 export interface TeamMembershipStore {
-  read: (id: string) => Promise<
-    | {
-        id: string
-        version: number
-        members: Array<string>
-        directOwners: Array<string>
-        publicMembers?: Array<string>
-        teams?: Array<TeamMembership>
-      }
-    | undefined
-  >
+  read: (id: string) => Promise<MembershipRoster | undefined>
   save: (id: string, version: number, patch: { teams: Array<TeamMembership> }) => Promise<boolean>
 }

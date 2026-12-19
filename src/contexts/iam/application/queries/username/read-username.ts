@@ -2,7 +2,7 @@ import { canReadPublicProfile } from '../../../domain/relationship/access-accoun
 import { isAccountMember } from '../../../domain/relationship/membership.ts'
 import type { UnitOfWork } from '../../../../../core/transaction/unit-of-work.ts'
 import type { TransactionScope } from '../../../../../core/transaction/scope.ts'
-import { usernameTarget } from '../../../contracts/index.ts'
+import { usernameTarget } from '../../../domain/username/username.ts'
 import { parseUsername, resolveName } from '../../../../../core/resource/namespace.ts'
 import type { UsernameTarget } from '../../../domain/username/username.ts'
 import type { OwnershipFacts } from '../../../domain/relationship/ownership.ts'

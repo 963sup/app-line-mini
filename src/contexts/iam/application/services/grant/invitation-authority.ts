@@ -1,3 +1,4 @@
+import { governedAccountKind } from '../../../domain/relationship/governance-namespace.ts'
 import type { InvitationTarget } from '../../../domain/relationship/invitation.ts'
 import { mayManageOwners } from '../../../domain/relationship/ownership.ts'
 import type { InvitationSources } from '../../ports/out/grant/invitation-transaction.ts'
@@ -23,7 +24,7 @@ export async function invitationAuthority(
       archived: result.archived === true,
     }
   }
-  if (!/^(organization|enterprise):/.test(target.ownerId)) return
+  if (!governedAccountKind(target.ownerId)) return
   const account = await sources.ownership(target.ownerId)
   if (account?.id === target.ownerId && mayManageOwners(subject, account))
     return { version: account.version, generation: 0, archived: false }

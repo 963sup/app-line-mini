@@ -1,3 +1,6 @@
+import type { OwnershipFacts } from './ownership.ts'
+import type { RepositoryLink } from './repository-links.ts'
+import type { Team } from '../team/team.ts'
 import { isAccountMember } from './membership.ts'
 import { mayManageOwners } from './ownership.ts'
 
@@ -5,26 +8,13 @@ import { repositoryRoles } from './role.ts'
 import type { RepositoryBasePermission, RepositoryRole } from './role.ts'
 
 /** Current account facts must identify the source account, not just its version or roster. */
-export type RepositoryAccessFacts = {
+export type RepositoryAccessFacts = OwnershipFacts & {
   id: string
-  members: Array<string>
-  directOwners: Array<string>
   enterpriseId?: string | null
   enterpriseAffiliationVersion?: number
   repositoryBasePermission?: RepositoryBasePermission
-  repositoryLinks?: Array<{
-    id: string
-    grantScope: string
-    members: Array<string>
-    incarnation: string
-  }>
-  teams?: Array<{
-    id: string
-    incarnation?: string
-    parentTeamId?: string
-    ownerAccountId: string
-    members: Array<string>
-  }>
+  repositoryLinks?: Array<Pick<RepositoryLink, 'id' | 'grantScope' | 'members' | 'incarnation'>>
+  teams?: Array<Pick<Team, 'id' | 'incarnation' | 'parentTeamId' | 'ownerAccountId' | 'members'>>
 }
 
 /**
