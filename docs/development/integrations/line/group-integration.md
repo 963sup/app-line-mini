@@ -58,7 +58,7 @@ pnpm firebase:exec 'pnpm exec playwright test tests/e2e/line-group-notifications
 
 Follow the [user steps](#使用者操作) to verify attendance in an organization repository. Check-out must complete the same activity that check-in started.
 
-To trace an interaction, inspect the `lineGroupInteractions` fields `eventId`, `subject`, `groupId`, `resource`, `capability`, `action`, and `result`. Look up the reply status in the LINE inbox using the same Firestore document ID. Both records are server-side data available through the Emulator UI or an authorized environment console.
+To trace the [Resource.Human interaction receipt](../../../design/line/group/boundaries.md#root-collections-and-handover-conditions), inspect the `lineGroupInteractions` fields `eventId`, `subject`, `groupId`, `resource`, `capability`, `action`, and `result`. Look up the reply status in the LINE inbox using the same Firestore document ID. Both records are server-side data available through the Emulator UI or an authorized environment console.
 
 For legacy development data with a single group document per Repository, recreate bindings under the project’s development data reset rules. Fresh emulator data is sufficient for verification. When deploying to a test Channel, follow the LINE guide to confirm the bot can join groups and run Webhook Verify. Then use a test group to verify actual message exchange on LINE.
 
@@ -84,7 +84,7 @@ For legacy development data with a single group document per Repository, recreat
 
 3. **Bind the group**. Select the bot using LINE’s native mention feature and send “查詢群組 ID” (look up group ID). Within ten minutes, paste the returned ID into “LINE group ID” under the same account and click “Bind group.” Each resource pairing requires a fresh check. Expired or reused checks, mismatched accounts, and missing management permissions prevent binding.
 4. **Enable capabilities**. Set the toggles according to [capabilities and eligibility](../../../design/line/group/interaction.md#六種資源的綁定契約).
-5. **Run and verify**. Mention the bot in the group using LINE’s native mention feature and enter “簽到” (check in) or “簽退” (check out). For multiple repositories, use “簽到 <Repository ID>” or “簽退 <Repository ID>”. After success, verify the result under Automation → Attendance records in that repository (repository path plus `/actions/activity`). If coordinates are required, use the button next to the repository name in the MINI App.
+5. **Run and verify**. Mention the bot in the group using LINE’s native mention feature and enter “簽到” (check in) or “簽退” (check out). For multiple repositories, use “簽到 <Repository ID>” or “簽退 <Repository ID>”. For one eligible target, verify that the reply opens the MINI App and that the message alone creates no attendance record. Confirm location and submit in the app. Verify the accepted result under Automation → Attendance records (`/actions/activity`). Repeat with access revoked before submission. The app must refuse the write even if the earlier link is still available.
 6. **Disable or unbind**. Disable a capability, toggle “Enable group,” or click “Unbind.” When the bot leaves, the panel displays “Bot has left the group.” Repeat verification after the bot rejoins.
 
 In the settings API example, `resource` is the selected resource’s stable identifier. Make a same-origin request using the browser’s existing Firebase session and set `expectedSubject` to the current UID.

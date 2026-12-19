@@ -2,8 +2,8 @@
 
 只追蹤尚未驗收的缺口。結案時保留可追溯的驗證紀錄，移除已完成項目。
 
-| ID／優先    | 責任來源                                    | 根因與影響                                                                                                                                                             | 目標及驗收                                                                                       |
-| ----------- | ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| DOC-01 / P1 | Resource、Repository 與 LINE 整合文件維護者 | [群組責任表](../../docs/design/line/group/boundaries.md) 和[互動說明](../../docs/design/line/group/interaction.md) 仍採舊 Content 與 Activity 分組，可能誤判寫入權威。 | 依 [REG-01](responsibility-transfer.md) 核對七項集合、收據及來源交易，確認來源與舊儲存路徑分列。 |
+目前無未結項目。新增缺口時列出識別、優先級、責任來源、影響、目標及可重現的驗收條件。
+
+群組權責變更的驗收依據見 [REG-01](responsibility-transfer.md)、[集合對照](../../docs/design/line/group/boundaries.md#root-collections-and-handover-conditions) 與[互動結果](../../docs/design/line/group/interaction.md#interaction-outcomes)。
 
 多地點及組織地圖的驗收證據見 [SITE-FENCE-01](../../docs/oracles/resource/geofence.md) 與 [ORG-MAP-01](../../docs/oracles/repository/organization-map.md)。

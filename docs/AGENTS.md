@@ -7,3 +7,10 @@
 - **SHOULD** Use README for local decisions and navigation. Prefer a useful link or responsibility table over a repeated tree, template or manual copy of a generated inventory.
 
 - **MUST** Keep nested README navigation incremental: parents identify child responsibilities; children document local contracts, callers, verification and unresolved decisions. Do not repeat ancestor overviews or links to the same source within a module unless the later entry serves a distinct reading path. Keep navigation between overviews acyclic. Omit links that only retrace directory ancestry. Preserve direct access to authoritative contracts.
+
+## Coordinating a change across guides
+
+- **MUST** Trace the decision from the owning charter and model to the published operation, then check every guide that describes the same outcome. Keep terms, capability scope, refusal conditions and observable effects consistent across diagrams, operator steps and verification examples.
+- **MUST** Identify who decides, who records the fact and who delivers the result when these differ. Check collection stewardship against the source register. A route, compatibility prefix, menu label or Adapter path alone cannot establish ownership.
+- **MUST** Separate active instructions from proposed flows and retired commands. Verify local links, named anchors and runnable examples against the target revision. Use previews or isolated fixtures for actions with side effects.
+- **SHOULD** Follow one accepted case and one denial or replay through the affected guides. Record unresolved discrepancies with an owner and a testable completion condition in the relevant backlog.
