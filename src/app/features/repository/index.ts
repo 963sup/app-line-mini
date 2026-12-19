@@ -73,6 +73,9 @@ export const CommunityStandards = lazy(async () => ({
 export const RepositoryVisit = lazy(async () => ({
   default: (await import('./traffic/repository-visit')).RepositoryVisit,
 }))
+export const OrganizationMap = lazy(async () => ({
+  default: (await import('./location/organization-map')).OrganizationMap,
+}))
 export const RepositoryLocation = lazy(async () => ({
   default: (await import('./location/repository-location')).RepositoryLocation,
 }))

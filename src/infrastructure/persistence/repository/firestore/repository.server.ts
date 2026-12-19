@@ -41,6 +41,7 @@ import {
   matchesRepositoryCreation,
   matchesRepositoryMove,
   nextGovernanceVersion,
+  organizationMapRow,
   repositoryCollaborators,
   repositoryDisclosure,
   repositoryRetentionChecks,
@@ -220,12 +221,15 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
     teamId?: string,
     projection: 'summary' | 'directory' | 'activity' = 'summary',
     repositoryId?: string,
+    organizationMap = false,
   ) {
     const account = ownerId.startsWith('organization:')
       ? await withFirestoreTransactionScope(db, transaction, (scope) =>
           readAccountOwnership(ownerId, scope),
         )
       : undefined
+    const member = account?.id === ownerId && isAccountMember(subject, account)
+    if (organizationMap && !member) return []
     const teams = teamId ? repositoryTeamIncarnations(ownerId, subject, account, teamId) : undefined
     if (teams?.size === 0) return []
     const documents = repositoryId
@@ -244,6 +248,10 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
         )
           return []
         const permission = effectiveRepositoryPermission(repository, subject, account)
+        if (organizationMap) {
+          const mapped = organizationMapRow(ownerId, member, permission, repository)
+          return mapped ? [{ id: doc.id, ...mapped }] : []
+        }
         const disclosure = repositoryDisclosure(permission, projection, Boolean(repositoryId))
         return repository.ownerId === ownerId && disclosure
           ? [
@@ -536,7 +544,13 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
       )
     },
     listVisibleInTransaction,
-    list(ownerId: string, subject: string, teamId?: string, repositoryId?: string) {
+    list(
+      ownerId: string,
+      subject: string,
+      teamId?: string,
+      repositoryId?: string,
+      organizationMap = false,
+    ) {
       return runFirestoreTransaction(
         db,
         (transaction) =>
@@ -547,6 +561,7 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
             teamId,
             'directory',
             repositoryId,
+            organizationMap,
           ),
         { readOnly: true },
       )

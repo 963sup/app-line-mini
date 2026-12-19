@@ -31,11 +31,17 @@ export async function createRepository(
 /** The RPC expected subject is a session check, not a source of authority. */
 export function listRepositoriesForActor(
   actor: Principal,
-  input: { ownerId: string; subject?: string; teamId?: string; repositoryId?: string },
+  input: {
+    ownerId: string
+    subject?: string
+    teamId?: string
+    repositoryId?: string
+    organizationMap?: boolean
+  },
 ) {
   return listRepositories(actor.subject, input, {
     access: readResourceOwnerAccess,
-    list: (owner, subject, team, id) =>
-      firestoreRepositories(adminFirestore()).list(owner, subject, team, id),
+    list: (owner, subject, team, id, organizationMap) =>
+      firestoreRepositories(adminFirestore()).list(owner, subject, team, id, organizationMap),
   })
 }

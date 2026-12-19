@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { RepositoryLocation } from '../../features/repository'
+import { OrganizationMap, RepositoryLocation } from '../../features/repository'
 import { useRepositoryPageContext } from '../../layouts/repository/repository-context'
 import {
   RepositoryNavLink,
@@ -40,6 +40,14 @@ function LocationPage() {
           </RepositoryNavLink>
         )}
       </div>
+      {ownerId.startsWith('organization:') && (
+        <OrganizationMap
+          key={JSON.stringify([subject, ownerId, repositoryId])}
+          subject={subject}
+          ownerId={ownerId}
+          repositoryId={repositoryId}
+        />
+      )}
       {address ? (
         <RepositoryLocation
           key={JSON.stringify([subject, ownerId, repositoryId, address, addressCenter])}

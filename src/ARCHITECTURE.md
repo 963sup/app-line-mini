@@ -64,3 +64,7 @@ A → B 表示 A 可以匯入 B 指定的公開入口。權限不具傳遞性，
 ## Repository 多地點
 
 [Repository](contexts/repository/CONTEXT.md) 擁有地點集合與治理版本。[Resource Human](contexts/resource/domain/human/model.md) 依同一交易取得的距離和定位精度判斷簽到與簽退。Google Places 僅提供候選，不授予任何打卡資格。
+
+## 組織地圖
+
+從組織的儲存庫清單或組織儲存庫的位置頁展開地圖。App → 具名清單 RPC → Bootstrap → Repository 查詢。伺服器依目前權限產生地點列，兩種視圖共用同一個查詢。地圖不授予讀寫或打卡權限。

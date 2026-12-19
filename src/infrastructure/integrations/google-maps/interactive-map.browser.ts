@@ -2,6 +2,9 @@ import { clientEnv } from '../../../environments/client.browser'
 
 type Position = { lat: number; lng: number }
 type InteractiveMap = {
+  getZoom: () => number | undefined
+  addListener: ((event: 'idle', callback: () => void) => { remove: () => void }) &
+    MapSelectionListener
   getCenter: () => { toJSON: () => Position } | undefined
   fitBounds: (
     bounds: { north: number; south: number; east: number; west: number },
@@ -9,11 +12,11 @@ type InteractiveMap = {
   ) => void
   setCenter: (position: Position) => void
   setZoom: (zoom: number) => void
-  addListener: (
-    event: 'click' | 'dragend',
-    callback: (event: { latLng?: { toJSON: () => Position } }) => void,
-  ) => { remove: () => void }
 }
+type MapSelectionListener = (
+  event: 'click' | 'dragend',
+  callback: (event: { latLng?: { toJSON: () => Position } }) => void,
+) => { remove: () => void }
 type MapsLibrary = {
   Circle: new (options: {
     map: InteractiveMap
@@ -61,6 +64,7 @@ type MapsWindow = Window & {
             label?: string
             title?: string
           }) => {
+            addListener: (event: 'click', callback: () => void) => { remove: () => void }
             setMap: (map: InteractiveMap | null) => void
           }
         }>

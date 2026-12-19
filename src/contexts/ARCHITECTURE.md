@@ -315,3 +315,7 @@ src/contexts/resource/domain/
 ## Repository 多地點
 
 [地點設定](repository/domain/location/address.ts) 沿用 set-address。additionalSites 省略時保持原值，空陣列表示清除附加地點。替換必須攜帶 expectedVersion，主地址不可獨自清除。每筆附加地點需要地址與合法中心，正整數半徑可省略。沒有啟用半徑的地點不參與 [圍欄判定](resource/domain/human/check-geofence.ts)。
+
+## 組織地圖
+
+組織地圖是 repository.repository.list 的具名 RPC 查詢模式。登入主體須與預期身分相符，且具備組織成員資格。交易內重新檢查成員與來源授權。[投影規則](repository/domain/location/organization-map.ts) 排除外部組織、已封存、僅摘要和無讀權資料。附加地點只提供給具維護權的讀者。未提供座標的地址不在瀏覽器自動送往外部服務。

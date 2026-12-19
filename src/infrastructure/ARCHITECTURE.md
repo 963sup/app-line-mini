@@ -85,3 +85,7 @@ The [Google Maps browser adapter](integrations/google-maps/interactive-map.brows
 ## Repository 多地點
 
 Firestore 在 repositories 文件內保存 additionalSites，與主地點共用治理版本及同一筆交易。目錄投影只向具有讀取與維護權限者傳回附加地點。活動交易重新讀取各已啟用圍欄，將公里換算為公尺一次。Google Maps 瀏覽器入口以 Places Nearby Search 只查名稱與位置。部署須為受網域限制的瀏覽器金鑰啟用 Places API (New)。
+
+## 組織地圖
+
+Firestore 使用同一個唯讀交易取得組織名冊與儲存庫，套用 Repository 的投影規則。既有 Google Maps 瀏覽器入口提供縮放層級與標記事件。地點分組沿用 App 的共用演算法，無需新增地點副本或圖磚代理。

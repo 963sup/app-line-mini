@@ -230,3 +230,5 @@ export {
   planIssueCreation,
   resolveIssueCreationBlock,
 } from '../domain/issue/publication.ts'
+
+export { organizationMapRow } from '../domain/location/organization-map.ts'

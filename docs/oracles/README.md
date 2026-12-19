@@ -32,6 +32,7 @@
 - [enterprise-team](repository/enterprise-team.md) · [Oracle](../../tests/oracles/repository/enterprise-team.oracle.test.ts) · REPO-ET-01, REPO-ET-02
 - [group-delivery](repository/group-delivery.md) · [Oracle](../../tests/oracles/repository/group-delivery.oracle.test.ts) · REPO-GROUP-01
 - [internal-visibility](repository/internal-visibility.md) · [Oracle](../../tests/oracles/repository/internal-visibility.oracle.test.ts) · REPO-VIS-01, REPO-VIS-02, REPO-VIS-03, REPO-VIS-04, REPO-VIS-05
+- [organization-map](repository/organization-map.md) · [Oracle](../../tests/oracles/repository/organization-map.oracle.test.ts) · ORG-MAP-01
 - [team-grants](repository/team-grants.md) · [Oracle](../../tests/oracles/repository/team-grants.oracle.test.ts) · REPO-TEAM-01
 
 ## resource

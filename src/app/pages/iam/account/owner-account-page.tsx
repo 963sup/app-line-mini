@@ -16,6 +16,7 @@ import { Input } from '@/shadcn/components/ui/input'
 import { Button } from '@/shadcn/components/ui/button'
 import { OwnerProjects } from '../../../features/project'
 import {
+  OrganizationMap,
   ProfileRepositories,
   RepositoryCreateForm,
   RepositoryRows,
@@ -547,6 +548,9 @@ function OrganizationRepositories({
           />
         )}
       </header>
+      <Suspense fallback={<p>{m.loading()}</p>}>
+        <OrganizationMap key={JSON.stringify([subject, id])} subject={subject} ownerId={id} />
+      </Suspense>
       <Input
         type="search"
         aria-label={m.repo_name_label()}

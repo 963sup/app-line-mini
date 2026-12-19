@@ -11,3 +11,7 @@
 ## Repository 多地點
 
 - [x] 加入 [SITE-FENCE-01](../docs/oracles/resource/geofence.md)，覆蓋多圓、邊界、缺值與精度。
+
+## 組織地圖
+
+- [x] 加入 [ORG-MAP-01](../docs/oracles/repository/organization-map.md) 防止受限地點透過群聚和計數曝光。
