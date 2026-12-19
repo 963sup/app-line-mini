@@ -1,4 +1,4 @@
-import { canViewOrganizationParticipation } from '../../../../../resource/contracts/index.ts'
+import { canViewOrganizationParticipation } from '../../../../../operations/workforce/contracts/index.ts'
 import type { IssueClosed } from '../../../domain/issue/issue.ts'
 import type { RepositoryEvent } from '../../../contracts/index.ts'
 import { utcDayKey, utcDayMs } from '../../../../../../core/time/calendar-day.ts'

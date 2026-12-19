@@ -1,12 +1,12 @@
-import { chatLinks } from './chat-link.server.ts'
+import { chatLinks } from '../../channel/firestore/chat-link.server.ts'
 import { readSnapshots } from '../../../integrations/firebase-admin/firestore/query-documents.server.ts'
 import type { TransactionScope } from '../../../../core/transaction/scope.ts'
 import { firestoreTransaction } from '../../../integrations/firebase-admin/firestore/transaction-scope.server.ts'
 import { firestoreUsernames } from '../../organization/firestore/username.server.ts'
 
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
+import { isInterfaceLocale } from '../../../../contexts/engagement/social/contracts/persistence.ts'
 import {
-  isInterfaceLocale,
   ownsLineBinding,
   privatePreferenceChange,
   resolveLineBinding,

@@ -4,7 +4,7 @@ import { Button } from '@/shadcn/components/ui/button'
 import { Input } from '@/shadcn/components/ui/input'
 import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
 import type { InferOutput } from 'valibot'
-import type { disbursementContract } from '../../../../contexts/resource/contracts/operations/disbursement/disbursement.contract'
+import type { disbursementContract } from '../../../../contexts/operations/resource/contracts/operations/disbursement/disbursement.contract'
 import { reviewLabel } from './review-status'
 
 type Result = InferOutput<typeof disbursementContract.actions.list.output>

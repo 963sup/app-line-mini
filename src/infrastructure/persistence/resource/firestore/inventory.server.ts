@@ -4,12 +4,15 @@ import type { Firestore, Transaction } from 'firebase-admin/firestore'
 import type {
   InventoryReceipt,
   InventoryStore,
-} from '../../../../contexts/resource/contracts/persistence.ts'
+} from '../../../../contexts/operations/resource/contracts/persistence.ts'
 import {
   isInventoryChange,
   validItem,
-} from '../../../../contexts/resource/contracts/persistence.ts'
-import type { InventoryRecord, Item } from '../../../../contexts/resource/contracts/index.ts'
+} from '../../../../contexts/operations/resource/contracts/persistence.ts'
+import type {
+  InventoryRecord,
+  Item,
+} from '../../../../contexts/operations/resource/contracts/index.ts'
 import { sameResourceRef } from '../../../../core/resource/ref.ts'
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
 

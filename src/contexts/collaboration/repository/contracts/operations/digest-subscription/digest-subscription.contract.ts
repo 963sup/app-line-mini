@@ -3,7 +3,7 @@ import {
   conversationScope,
   digestNotice,
   digestRevision,
-} from '../../../../../resource/contracts/index.ts'
+} from '../../../../../communication/channel/contracts/index.ts'
 
 const scope = {
   ...conversationScope,

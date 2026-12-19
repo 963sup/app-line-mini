@@ -1,6 +1,6 @@
 # IAM
 
-**Current · iam** — Current writer and rejection authority remain here until the named cutover. [Target and transfer conditions](../../responsibility-transfer.md) · [L2 review](../AGENTS.md)
+**Current · iam** — IAM 保有身分、資格及邀請。Profile、Follow 與贊助頁歸 Social，成就歸 Recognition，綁定歸 Channel，提醒與已讀歸 Notification。 [Target and transfer conditions](../../responsibility-transfer.md) · [L2 review](../AGENTS.md)
 
 ## 使命與責任邊界
 
@@ -77,7 +77,7 @@ Repository 的 Read、Triage、Write、Maintain、Admin 按命令判定。拆解
 ### 排除邊界與來源責任
 
 - Repository、Project、Resource 等業務來源持有資源識別、歸屬、生命週期、狀態、來源 Grant／角色指派及各操作的業務規則；IAM 評估治理資格、協調變更，不擁有來源事實或替代來源用例。Repository Issue 指派、父子／依賴圖、Project 收錄、財務核准與帳本、人力出勤與工時、文件引用及保存均屬相應來源。通用純關係規則可供來源使用，但不能由此將業務關係或專屬不變量移入 IAM。
-- Account 模組繼續管理 Follow、Gist、Sponsors、成就、推薦、個人提醒／公告已讀、資源目錄組合、群組綁定、能力窗口及既有企業認證試點。這些能力不產生額外的存取資格。群組綁定與登入身分綁定分開。技術橋接依[六邊形邊界](../../../../docs/development/architecture.md#bridgeinbound-port-與-outbound-port)接入具名來源操作，既有 interaction ID 不構成新的 Context。
+- IAM 保留推薦與目錄組合入口。社群、成就、Gist、通道及通知能力依[移交清冊](../../responsibility-transfer.md#phase-5-12--5-14)分別管理。
 - Firebase Auth、LINE Token 驗證、憑證交換與外部傳輸屬信任邊界或 Integration；IAM 定義可信 Principal／外部身分與平台 UID 的業務映射、帳戶狀態及治理資格。LINE Rich Menu、App、Routes、SDK、Firestore、快取、搜尋、通知與 Bootstrap 不擁有授權政策，也不憑介面、渠道或衍生資料授權。
 
 ### 治理契約與驗收門檻
@@ -116,9 +116,9 @@ Enterprise 與 Organization 更新時保留穩定帳戶 ID。刪除由有效 Own
 
 [Username](../organization/domain/username/username.ts) 的唯一權威是 Account。個人只能管理本人名稱，組織由仍在名冊內的直接 Owner 管理。兩者競爭同一個平台名稱。每次占名、改名與重送在同一交易重查資格。LINE 私聊新註冊時一併占名。既有與推薦帳戶可從個人檔案補填或改名，組織 Owner 可從一般設定管理。未設定名稱不影響登入及既有資源識別。公開網址依登入者與目標的即時查閱資格解析，與改名授權分開。
 
-[公開 Profile](application/queries/profile/read-public-profile.ts) 向已登入的使用者提供可定位的 User ID、顯示名稱，以及本人填寫的 Bio、公司、地點與公開頭像網址。Follow 在 Account 中形成有方向的關係，寫入僅限 Session 本人；私人帳戶與來源資源沿用各自授權。
+[公開 Profile](../../engagement/social/application/queries/profile/read-public-profile.ts) 向已登入的使用者提供可定位的 User ID、顯示名稱，以及本人填寫的 Bio、公司、地點與公開頭像網址。Follow 在 Account 中形成有方向的關係，寫入僅限 Session 本人；私人帳戶與來源資源沿用各自授權。
 
-[本人 Profile HTTP 入口](../../../routes/api/handlers/iam/profile/user-profile.http.server.ts) 驗證更名與刪除輸入並解析 Session。[Account 用例](application/commands/profile/change-user-profile.ts)依已驗證的 UID 更新或移除個人檔案，刪除需明確確認。[更名與重新載入驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/browser/profile.spec.ts)
+[本人 Profile HTTP 入口](../../../routes/api/handlers/iam/profile/user-profile.http.server.ts) 驗證更名與刪除輸入並解析 Session。[Account 用例](../../engagement/social/application/commands/profile/change-user-profile.ts)依已驗證的 UID 更新或移除個人檔案，刪除需明確確認。[更名與重新載入驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/browser/profile.spec.ts)
 
 企業治理目錄依管理者對企業的當前資格列出實際所屬組織，並區分能否進入及管理個別組織。個人切換器仍以本人 memberships 為來源。企業 Team 的組織指派和解除重用雙方治理資格及版本檢查。團隊網址以組織 ID 和組織內的團隊 UUID 定位可見 Members、Repositories、Child teams、Settings。[治理查詢](../../../bootstrap/dependencies/account/firestore/governance.server.ts) · [帳戶頁](../../../app/pages/iam/account/owner-account-page.tsx) · [Team 導覽與操作驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/browser/team-switcher.spec.ts)
 
@@ -126,7 +126,7 @@ Enterprise 與 Organization 更新時保留穩定帳戶 ID。刪除由有效 Own
 
 ### 所有權、團隊與追蹤
 
-團隊父子關係限同組織、雙方 Visible 且無環，解除父團隊後保留團隊自身與成員；追蹤雙方須為不同使用者。[領域實作](../organization/domain/structure/hierarchy.ts) · [相關構件](domain/follow/follow.ts) · [交易與驗收](ports.md)
+團隊父子關係限同組織、雙方 Visible 且無環，解除父團隊後保留團隊自身與成員；追蹤雙方須為不同使用者。[領域實作](../organization/domain/structure/hierarchy.ts) · [相關構件](../../engagement/social/domain/follow/follow.ts) · [交易與驗收](ports.md)
 
 所有權管理入口的 `inspect` 讀取帳戶版本、成員與直接 Owner，沿用有效 Owner 檢查。讀取與異動共用 HTTP 路徑，異動命令只承接寫入。[請求分派](../../../bootstrap/operations/account/ownership/manage-owners.server.ts) · [入口驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/resource-lifecycle.spec.ts)
 
@@ -134,7 +134,7 @@ Enterprise 與 Organization 更新時保留穩定帳戶 ID。刪除由有效 Own
 
 Account 保存組織成員、直接 Owner、團隊成員及團隊世代。IAM 在 Repository 授權交易中讀取同一份 Account 快照。撤銷成員會終止其組織基礎及團隊來源，仍有效的單庫直接授權可獨立成立。
 
-Profile 狀態由本人設定或清除，可含表情、80 字元訊息及 Busy 標記。[狀態政策](domain/profile/status.ts)只允許沿用仍有效的期限，到期後停止呈現。可見範圍預設為已登入的個人檔案查閱者。若限定組織，除了本人之外，只有與設定者仍同屬該組織的查閱者可查看。Busy 標記呈現在個人檔案。[狀態入口](../../../routes/api/handlers/iam/profile/user-profile.http.server.ts) · [瀏覽器驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/browser/profile.spec.ts)
+Profile 狀態由本人設定或清除，可含表情、80 字元訊息及 Busy 標記。[狀態政策](../../engagement/social/domain/profile/status.ts)只允許沿用仍有效的期限，到期後停止呈現。可見範圍預設為已登入的個人檔案查閱者。若限定組織，除了本人之外，只有與設定者仍同屬該組織的查閱者可查看。Busy 標記呈現在個人檔案。[狀態入口](../../../routes/api/handlers/iam/profile/user-profile.http.server.ts) · [瀏覽器驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/browser/profile.spec.ts)
 
 Sponsors 管理本人與有效 Owner 所屬 Organization 的外部贊助連結。可刊登、下架及收藏連結，下架後從目錄及可見收藏移除。付款由外部網站處理。[入口](../../../routes/functions/iam/sponsors/sponsors.functions.ts) · [權限與生命週期驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/account-gists-sponsors.test.ts)
 
@@ -148,7 +148,7 @@ Account 的帳戶種類為 User、Enterprise、Organization，分別由 `user`�
 
 移除 Profile 時同交易登記以 UID 識別的 Auth 清理，拒絕舊憑證，由排程接續失敗工作。Account 按首次完成 Issue 的事件操作者授予成就，保留首次日期。公開與私人摘要的讀者資格由 [IAM 政策](CONTEXT.md)判定。[私人摘要測試 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/iam/tests/application/directory/read-account.test.ts)
 
-[Follow（追蹤）領域契約](domain/follow/README.md)
+[Follow（追蹤）領域契約](../../engagement/social/domain/follow/README.md)
 
 新增登入渠道前須核定外部識別與現有 UID 的對應及衝突處理。新增帳戶類型前須定義歸屬、有效 Owner 與移除依賴；既有名冊及資格用例仍依[模型](model.md)驗證。
 
@@ -184,7 +184,7 @@ Account 管理外部介面與穩定資源識別之間的綁定。現行 LINE 群
 
 [設定 HTTP 入口](../../../routes/api/line/group-notifications/route.ts) 解析資源並以已驗證的操作者執行群組綁定設定。[LINE Webhook](../../../routes/api/line/webhook/route.ts) 驗簽後辨識命令，依群組、能力、事件時間及來源授權解析唯一目標，再與 MINI App 共用 Repository 活動寫入。
 
-Repository 通知設定的既有 POST 格式與具名資源設定共用群組綁定交易。前者只管理組織 Repository 的在席、有效且已啟用 Issue 關閉通知的綁定。[設定用例](application/commands/ownership/manage-line-group.ts)
+Repository 通知設定的既有 POST 格式與具名資源設定共用群組綁定交易。前者只管理組織 Repository 的在席、有效且已啟用 Issue 關閉通知的綁定。[設定用例](../../communication/channel/application/commands/group-binding/manage-line-group.ts)
 
 LINE 1:1 Chat 的帳戶連結仍由 Account 流程處理。Rich Menu、Quick Reply 及 Flex 是訊息介面，URI 動作可進入 MINI App，postback 由已驗簽的 Webhook 接收。各介面新增業務入口時應沿用來源 Operation，並以來源操作的契約定義意圖。
 

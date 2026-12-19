@@ -15,7 +15,7 @@ The summary model processes data outside transactions; the use case revalidates 
 | Boundary                                                                       | Responsibility                                                                                                                                                           |
 | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | IAM.Account                                                                    | Maintain group bindings, presence and resource generation.                                                                                                               |
-| [Resource.Intangible](../../../../src/contexts/resource/CONTEXT.md#群聊與證據) | Own collection policy, notice and purpose authorization, and the lifecycle of messages, candidates, reviews and summaries.                                               |
+| [Resource.Intangible](../../../../src/contexts/operations/resource/CONTEXT.md#群聊與證據) | Own collection policy, notice and purpose authorization, and the lifecycle of messages, candidates, reviews and summaries.                                               |
 | Account/IAM and source Context                                                 | Verify actor, management rights, resource ownership and authorization for processing, reading and revocation. Group membership grants no platform resource permission.   |
 | LINE Infrastructure                                                            | Verify signatures, extract platform message IDs and events, and translate protocols. Resource.Intangible decides whether messages may be stored or processed downstream. |
 | Bootstrap                                                                      | Inject authorization, policies and persistence dependencies; preserve cross-use-case transactions and observable outcomes.                                               |
@@ -34,7 +34,7 @@ The summary model processes data outside transactions; the use case revalidates 
 
 ## Lifecycle
 
-The following shows how [current text collection](../../../../src/contexts/resource/domain/intangible/conversation/conversation.ts) handles one message ID under the same valid policy. Only events passing time checks are shown. If original text already exists, an edit must be later than the stored version. Unsend can arrive before the original message.
+The following shows how [current text collection](../../../../src/contexts/communication/channel/domain/conversation/conversation.ts) handles one message ID under the same valid policy. Only events passing time checks are shown. If original text already exists, an edit must be later than the stored version. Unsend can arrive before the original message.
 
 <a id="diagram-01"></a>
 

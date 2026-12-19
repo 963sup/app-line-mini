@@ -8,9 +8,9 @@ import {
   extractWorkItems,
   extractionWriter,
   maxFileBytes,
-} from '../../../../contexts/resource/contracts/application.ts'
-import { workItems } from '../../../../contexts/resource/contracts/operations/file/extract-work-items.contract.ts'
-import type { extractWorkItemsContract } from '../../../../contexts/resource/contracts/operations/file/extract-work-items.contract.ts'
+} from '../../../../contexts/operations/resource/contracts/application.ts'
+import { workItems } from '../../../../contexts/operations/resource/contracts/operations/file/extract-work-items.contract.ts'
+import type { extractWorkItemsContract } from '../../../../contexts/operations/resource/contracts/operations/file/extract-work-items.contract.ts'
 import { firestoreRepositoryScope } from '../../repository/access.server.ts'
 import { readBoundedBody } from '../../../../infrastructure/http/request/bounded-body.server.ts'
 import {

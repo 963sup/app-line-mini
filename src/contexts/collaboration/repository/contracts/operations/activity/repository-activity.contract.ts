@@ -1,5 +1,5 @@
 import * as v from 'valibot'
-import { participationSchemas } from '../../../../../resource/contracts/index.ts'
+import { participationSchemas } from '../../../../../operations/workforce/contracts/index.ts'
 import type { ActivityInput } from '../../activity.ts'
 
 const actions = {

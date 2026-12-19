@@ -1,6 +1,6 @@
 {
   "tests": {
-    "tests/oracles/iam/group-binding.oracle.test.ts": 17,
+    "tests/oracles/channel/group-binding.oracle.test.ts": 17,
     "tests/oracles/iam/invitation-management.oracle.test.ts": 31,
     "tests/oracles/iam/invitation-redemption.oracle.test.ts": 261,
     "tests/oracles/iam/invitation.oracle.test.ts": 28,
@@ -26,10 +26,17 @@
     "tests/oracles/organization/enterprise-membership.oracle.test.ts": 12,
     "tests/oracles/organization/owner-access.oracle.test.ts": 10,
     "tests/oracles/organization/team-membership.oracle.test.ts": 8,
-    "tests/oracles/gist/publication.oracle.test.ts": 14
+    "tests/oracles/gist/publication.oracle.test.ts": 14,
+    "tests/oracles/social/follow.oracle.test.ts": 2,
+    "tests/oracles/recognition/achievement.oracle.test.ts": 3,
+    "tests/oracles/social/bookmark.oracle.test.ts": 6,
+    "tests/oracles/notification/notice.oracle.test.ts": 5,
+    "tests/oracles/workforce/leave.oracle.test.ts": 6,
+    "tests/oracles/resource/daily-spend.oracle.test.ts": 10,
+    "tests/oracles/channel/endpoint.oracle.test.ts": 9
   },
   "sources": {
-    "src/contexts/governance/iam/domain/group-binding/resource-group.ts": {
+    "src/contexts/communication/channel/domain/group-binding/resource-group.ts": {
       "minKilled": 26,
       "maxGaps": 0,
       "maxUnowned": 0
@@ -40,7 +47,7 @@
       "maxUnowned": 0
     },
     "src/contexts/governance/iam/application/commands/grant/access-invitation.ts": {
-      "minKilled": 253,
+      "minKilled": 254,
       "maxGaps": 0,
       "maxUnowned": 0
     },
@@ -124,17 +131,17 @@
       "maxGaps": 0,
       "maxUnowned": 0
     },
-    "src/contexts/resource/application/services/financial/expense-claim-access.ts": {
+    "src/contexts/operations/resource/application/services/financial/expense-claim-access.ts": {
       "minKilled": 32,
       "maxGaps": 0,
       "maxUnowned": 0
     },
-    "src/contexts/resource/domain/financial/capacity.ts": {
+    "src/contexts/operations/resource/domain/financial/capacity.ts": {
       "minKilled": 26,
       "maxGaps": 0,
       "maxUnowned": 0
     },
-    "src/contexts/resource/domain/financial/points/account/points-account.ts": {
+    "src/contexts/operations/resource/domain/financial/points/account/points-account.ts": {
       "minKilled": 32,
       "maxGaps": 0,
       "maxUnowned": 0
@@ -206,6 +213,41 @@
     },
     "src/contexts/governance/organization/domain/structure/team-eligibility.ts": {
       "minKilled": 53,
+      "maxGaps": 0,
+      "maxUnowned": 0
+    },
+    "src/contexts/engagement/social/domain/follow/follow.ts": {
+      "minKilled": 2,
+      "maxGaps": 0,
+      "maxUnowned": 0
+    },
+    "src/contexts/engagement/recognition/domain/achievement/issue-achievement.ts": {
+      "minKilled": 7,
+      "maxGaps": 0,
+      "maxUnowned": 0
+    },
+    "src/contexts/engagement/social/domain/sponsors/sponsor-page.ts": {
+      "minKilled": 19,
+      "maxGaps": 0,
+      "maxUnowned": 0
+    },
+    "src/contexts/communication/notification/domain/inbox/notice-state.ts": {
+      "minKilled": 8,
+      "maxGaps": 0,
+      "maxUnowned": 0
+    },
+    "src/contexts/operations/workforce/domain/leave/leave.ts": {
+      "minKilled": 24,
+      "maxGaps": 0,
+      "maxUnowned": 0
+    },
+    "src/contexts/operations/resource/domain/intangible/conversation/daily-budget.ts": {
+      "minKilled": 13,
+      "maxGaps": 0,
+      "maxUnowned": 0
+    },
+    "src/contexts/communication/channel/domain/endpoint/chat-link.ts": {
+      "minKilled": 10,
       "maxGaps": 0,
       "maxUnowned": 0
     }

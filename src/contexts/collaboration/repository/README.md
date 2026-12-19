@@ -12,7 +12,7 @@ Issue decisions, collaboration and announcement adoption. Start with the [mandat
 
 [Management and Removal](application/commands/repository/manage-repository.ts) · [Issue Coordination](application/commands/issue/manage-issue.ts) · [Scheduling](application/commands/actions/appointment.ts) · [Collaboration Events](application/event-handlers/inbox/receive-collaboration.ts) · [Private-message Revalidation](application/event-handlers/delivery/private-activity.ts)
 
-Repository retains repository and collaboration facts, role assignments, and source results; Resource.Human decides workforce pairing, and relationship rules come from IAM Relationship. Content owns announcements. [Resource.Intangible](../../resource/ports.md) owns group chats, confirmed items and digests; Resource.Information maintains files and knowledge entries.
+Repository retains repository and collaboration facts, role assignments, and source results; Resource.Human decides workforce pairing, and relationship rules come from IAM Relationship. Content owns announcements. [Resource.Intangible](../../operations/resource/ports.md) owns group chats, confirmed items and digests; Resource.Information maintains files and knowledge entries.
 
 <a id="diagram-overview"></a>
 
@@ -43,7 +43,7 @@ Repository ownership → Repository work, collaboration, and activity; Repositor
 - When tracing event effects, first distinguish automation execution (`actions`), watch policies (`subscription`), personal inbox (`inbox`), and group delivery (`delivery`).
 
 - Announcement publication, revision, and withdrawal belong to `announcement`. Repository files and fixed revisions belong to Resource.Information.
-- Knowledge-entry claims, evidence, verification, and publication belong to Resource.Information. For planned capabilities see [Design Proposals](../../resource/domain/information/knowledge-entry-design.md).
+- Knowledge-entry claims, evidence, verification, and publication belong to Resource.Information. For planned capabilities see [Design Proposals](../../operations/resource/domain/information/knowledge-entry-design.md).
 
 <a id="公開入口"></a>
 
@@ -59,7 +59,7 @@ Repository ownership → Repository work, collaboration, and activity; Repositor
 
 See [Account](../../governance/iam/CONTEXT.md#渠道綁定與交互) for group matching and presence checks.
 
-Within Resource.Intangible, `conversation` maintains policies, sources, and human decisions; `confirmed-item` derives usable items from valid evidence and maintains confirmed conversation dates and reminders; `daily-digest` manages subscriptions and digest windows. Repository supplies current repository eligibility. Resource.Intangible checks source evidence and subscription windows. For collection and review start with [Conversation Use Cases](../../resource/application/commands/intangible/conversation); for reads and disclosures consult [Queries](../../resource/application/queries/intangible/conversation). See [Conversation Architecture](../../../../docs/design/line/conversation/architecture.md) for cross-module transactions.
+Within Resource.Intangible, `conversation` maintains policies, sources, and human decisions; `confirmed-item` derives usable items from valid evidence and maintains confirmed conversation dates and reminders; `daily-digest` manages subscriptions and digest windows. Repository supplies current repository eligibility. Resource.Intangible checks source evidence and subscription windows. For collection and review start with [Conversation Use Cases](../../communication/channel/application/commands/conversation-services/conversation); for reads and disclosures consult [Queries](../../communication/channel/application/queries/conversation-services/conversation). See [Conversation Architecture](../../../../docs/design/line/conversation/architecture.md) for cross-module transactions.
 
 <a id="公告時間排序切換"></a>
 
@@ -78,11 +78,11 @@ The personal inbox retains its complete-result contract. Account and candidate r
 ## Select modules by verification goal
 
 - [announcement](domain/content/README.md) — Verify read eligibility for restricted-source announcements.
-- [confirmed-item](../../resource/domain/intangible/confirmed-item/README.md) — Verify correspondence between confirmation dates and original evidence.
-- [conversation](../../resource/domain/intangible/conversation/README.md) — Verify evidence availability after group policy changes.
-- [daily-digest](../../resource/domain/intangible/daily-digest/README.md) — Check the next digest window after unsubscribing.
-- [file](../../resource/domain/information/file/README.md) — Verify that fixed references still point to the original revision after file updates.
-- [knowledge-entry](../../resource/domain/information/knowledge-entry/README.md) — Recheck reader-visible content after withdrawal.
+- [confirmed-item](../../communication/channel/domain/confirmed-item/README.md) — Verify correspondence between confirmation dates and original evidence.
+- [conversation](../../communication/channel/domain/conversation/README.md) — Verify evidence availability after group policy changes.
+- [daily-digest](../../communication/notification/domain/daily-digest/README.md) — Check the next digest window after unsubscribing.
+- [file](../../operations/resource/domain/information/file/README.md) — Verify that fixed references still point to the original revision after file updates.
+- [knowledge-entry](../../operations/resource/domain/information/knowledge-entry/README.md) — Recheck reader-visible content after withdrawal.
 
 - [actions](domain/actions/README.md) — Distinguish workflow definitions from individual execution results.
 - [activity](domain/activity/README.md) — Verify handling of check-out without prior check-in.
@@ -93,7 +93,7 @@ The personal inbox retains its complete-result contract. Account and candidate r
 - [delivery](domain/delivery/README.md) — Revalidate delivery eligibility when bindings become invalid.
 - [discussion](domain/discussion/README.md) — Verify the discussion to which an answer belongs.
 - [fork](domain/version-control/fork/README.md) — Verify fork source and new resource identity.
-- [inbox](domain/inbox/README.md) — Verify read state of the same event in different recipients' notification threads.
+- [inbox](../../communication/notification/domain/inbox/README.md) — Verify read state of the same event in different recipients' notification threads.
 - [issue](domain/issue/README.md) — Compare same-numbered Issues in two repositories to verify closing affects only the target Issue.
 - [issue-relation-graph](domain/issue-relation-graph/README.md) — Check handling of cycles in parent-child or dependency relationships.
 - [label](domain/label/README.md) — Check identity of same-named labels across repositories.
@@ -103,7 +103,7 @@ The personal inbox retains its complete-result contract. Account and candidate r
 - [pulse](domain/insights/pulse.md) — Verify events at statistical window boundaries.
 - [push](domain/version-control/push/README.md) — Check handling when the base version is stale.
 - [repository](domain/repository/README.md) — Compare repository ID and direct assignments before and after transfer.
-- [subscription](domain/subscription/README.md) — Verify event windows when unwatching and watching again.
+- [subscription](../../communication/notification/domain/subscription/README.md) — Verify event windows when unwatching and watching again.
 - [tags](domain/version-control/tags/README.md) — Verify revisions referenced by tags.
 - [traffic](domain/insights/README.md) — Check visit-count criteria in the same time period.
 - [wiki](domain/wiki/README.md) — Reread the old revision after updating a page.
@@ -141,15 +141,15 @@ Belongs to `repository`. See [Charter](CONTEXT.md) for business boundaries and [
 
 ### Domain modules
 
-- [Knowledge Entries](../../resource/domain/information/knowledge-entry/README.md)
+- [Knowledge Entries](../../operations/resource/domain/information/knowledge-entry/README.md)
 - [Text Announcements](domain/content/README.md)
-- [File Revisions](../../resource/domain/information/file/README.md)
-- [Group Chat Evidence](../../resource/domain/intangible/conversation/README.md)
-- [Confirmed Items](../../resource/domain/intangible/confirmed-item/README.md)
-- [Daily Summaries](../../resource/domain/intangible/daily-digest/README.md)
+- [File Revisions](../../operations/resource/domain/information/file/README.md)
+- [Group Chat Evidence](../../communication/channel/domain/conversation/README.md)
+- [Confirmed Items](../../communication/channel/domain/confirmed-item/README.md)
+- [Daily Summaries](../../communication/notification/domain/daily-digest/README.md)
 
-- [Collaboration Inbox](domain/inbox/README.md)
-- [Repository Watching](domain/subscription/README.md)
+- [Collaboration Inbox](../../communication/notification/domain/inbox/README.md)
+- [Repository Watching](../../communication/notification/domain/subscription/README.md)
 - [Group Delivery Eligibility](domain/delivery/README.md)
 - [Repositories and Ownership](domain/repository/README.md)
 - [Issue Lifecycle](domain/issue/README.md)
@@ -206,7 +206,7 @@ Source stops disclosing → Revalidate required evidence; Revalidate required ev
 
 Readable published content → Revoke sole source read permission; Revoke sole source read permission → Requery list; Revoke sole source read permission → Requery reference by original identifier; Requery list → Must not disclose protected content; Requery reference by original identifier → Must not disclose protected content.
 
-[Charter](CONTEXT.md) · [knowledge-entry.ts](../../resource/domain/information/knowledge-entry.ts)
+[Charter](CONTEXT.md) · [knowledge-entry.ts](../../operations/resource/domain/information/knowledge-entry.ts)
 
 Private repository transfers from A to B → Retain repository ID and revalidate read rights by current ownership; Private repository transfers from A to B → Retry initial repository creation request; Private repository transfers from A to B (subsequently transfers back to A) → Retry initial repository creation request; Retry initial repository creation request → Must not create another repository using old receipt.
 

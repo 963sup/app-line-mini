@@ -2,7 +2,7 @@
 
 平台採模組化單體、Ports and Adapters 與 CQRS。共同約束以[領域地圖 RG-01 至 RG-08](src/contexts/domain-map.md#統一治理模型)為準。本頁說明如何找到決策來源。
 
-## 目前六個領域邊界
+## 目前十一個領域邊界
 
 | 來源                                             | 掌握的事實與決策                     | 協作邊界                     |
 | ------------------------------------------------ | ------------------------------------ | ---------------------------- |
@@ -11,7 +11,12 @@
 | [Gist](src/contexts/collaboration/gist/CONTEXT.md) | 個人發表、修訂、可見性與容量 | 依帳戶識別讀取個人庫 |
 | [Repository](src/contexts/collaboration/repository/CONTEXT.md) | 庫內協作、存取管理、來源工作         | 發起作業，依資格彙整結果     |
 | [Project](src/contexts/collaboration/project/CONTEXT.md)       | 跨來源工作規劃、組織與追蹤           | 保留原始工作的來源權威       |
-| [Resource](src/contexts/resource/CONTEXT.md)     | 人力、財務、資訊、實體及無形資源的業務事實 | 各模組裁定自身合法狀態與寫入 |
+| [Workforce](src/contexts/operations/workforce/CONTEXT.md) | 出勤、移動、班表、假別及更正 | [移交條件](src/contexts/responsibility-transfer.md#phase-5-12--5-14) |
+| [Social](src/contexts/engagement/social/CONTEXT.md) | 公開資料、追蹤、贊助頁與收藏 | [移交條件](src/contexts/responsibility-transfer.md#phase-5-12--5-14) |
+| [Recognition](src/contexts/engagement/recognition/CONTEXT.md) | 成就判定與首次授予 | [移交條件](src/contexts/responsibility-transfer.md#phase-5-12--5-14) |
+| [Channel](src/contexts/communication/channel/CONTEXT.md) | 端點、配對、綁定、會話與證據 | [移交條件](src/contexts/responsibility-transfer.md#phase-5-12--5-14) |
+| [Notification](src/contexts/communication/notification/CONTEXT.md) | 訂閱、提醒、摘要、收件匣與已讀 | [移交條件](src/contexts/responsibility-transfer.md#phase-5-12--5-14) |
+| [Resource](src/contexts/operations/resource/CONTEXT.md)     | 人力、財務、資訊、實體及無形資源的業務事實 | 各模組裁定自身合法狀態與寫入 |
 
 ## 六種治理角色
 

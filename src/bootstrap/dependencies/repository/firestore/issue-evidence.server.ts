@@ -2,7 +2,7 @@ import { issueEvidenceWriter as sourceIssueEvidenceWriter } from '../../../../in
 import { firestoreRepositories } from './repository.server.ts'
 import { readFileRevision } from '../../../../infrastructure/persistence/resource/firestore/file-references.server.ts'
 
-import { resolveIssueEvidence } from '../../../../contexts/resource/contracts/application.ts'
+import { resolveIssueEvidence } from '../../../../contexts/operations/resource/contracts/application.ts'
 
 /** Bind only the source dependencies required by the persistence adapter. */
 export const issueEvidenceWriter = sourceIssueEvidenceWriter.bind(

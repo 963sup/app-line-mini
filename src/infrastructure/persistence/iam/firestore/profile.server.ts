@@ -1,17 +1,17 @@
 import { gistLibraryRef } from '../../gist/firestore/gists.server.ts'
-import { prepareChatRemoval } from './chat-link.server.ts'
+import { prepareChatRemoval } from '../../channel/firestore/chat-link.server.ts'
 import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/native-transaction.server.ts'
 import type { TransactionScope } from '../../../../core/transaction/scope.ts'
 import { FieldValue } from 'firebase-admin/firestore'
 import {
   decideProfileStatus,
   isInterfaceLocale,
-} from '../../../../contexts/governance/iam/contracts/persistence.ts'
+} from '../../../../contexts/engagement/social/contracts/persistence.ts'
 import type {
   InterfaceLocale,
   ProfileStatus,
   ProfileStatusCommand,
-} from '../../../../contexts/governance/iam/contracts/persistence.ts'
+} from '../../../../contexts/engagement/social/contracts/persistence.ts'
 import { ownershipInScope } from '../../organization/firestore/ownership.server.ts'
 import { deleteLineIdentity } from './line-identity.server.ts'
 import { adminFirestore } from '../../../integrations/firebase-admin/firestore/firestore.server.ts'

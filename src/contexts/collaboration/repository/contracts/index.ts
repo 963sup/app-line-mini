@@ -1,16 +1,17 @@
-import type { InboxCursor, InboxSort } from './inbox-cursor.ts'
 import type { CheckInOutEvent } from './activity.ts'
+
 import type { AttemptObservation } from '../domain/actions/delivery-attempt.ts'
-import type { CollaborationReason } from '../domain/inbox/thread.ts'
-import type { CursorContinuation, CursorInput } from '../../../../core/query/cursor.ts'
-import type { RepositoryItemLocation } from '../../../../core/resource/location.ts'
+
 import type { Issue, IssueRelation } from '../domain/issue/read-model.ts'
+
 import type { CollaborationEvent } from '../domain/repository/collaboration-event.ts'
+
 import type {
   EventFact,
   EventSubscription,
   VersionedOccurrence,
 } from '../../../../core/event/fact.ts'
+
 import type { IssueClosed, IssueEdited } from '../domain/issue/issue.ts'
 
 export type { RepositoryRole } from './repository-role.ts'
@@ -23,7 +24,6 @@ export type {
   IssueContentEdit,
   IssueContentRevision,
 } from '../domain/issue/issue.ts'
-
 export type {
   Issue,
   IssueEvidence,
@@ -34,6 +34,7 @@ export type {
 } from '../domain/issue/read-model.ts'
 
 export type IssueSource = Pick<Issue, 'repositoryId' | 'number' | 'title' | 'closeReason'>
+
 export type ReadableIssueSource = IssueSource & {
   ownerId: string
   repositoryName: string
@@ -56,10 +57,13 @@ export type ReadableIssueSource = IssueSource & {
 
 /** A graph is all-or-nothing, across all visible project pages. */
 export const issueGraphLimits = { issues: 600, relations: 1200, evidence: 120 } as const
+
 export type IssueSourceSelection =
   | ReadonlyArray<string>
   | { byRepository: ReadonlyMap<string, ReadonlyArray<string>> }
+
 export type IssueSourceProjection = 'source' | 'project' | 'graph'
+
 export type ReadVisibleIssueSources<TScope> = (
   scope: TScope,
   selection: IssueSourceSelection,
@@ -96,18 +100,20 @@ export {
 } from '../domain/actions/automations.ts'
 export { findWorkflow, repositoryWorkflows } from '../domain/actions/workflows.ts'
 export type { WorkflowId, WorkflowRun } from '../domain/actions/workflows.ts'
+export type { CheckInOutEvent, ActivityInput, CheckInSession, ActivityResult } from './activity.ts'
 
-export type { CheckInOutEvent, ActivityInput, CheckInSession } from './activity.ts'
 export type RepositoryEvent =
   | IssueAssigned
   | IssueClosed
   | IssueEdited
   | CollaborationEvent
   | CheckInOutEvent
+
 export interface RepositoryEventBus<TScope> {
   publish: (scope: TScope, event: RepositoryEvent) => void
   dispatch: (event: RepositoryEvent) => Promise<number>
 }
+
 export type RepositoryEventSubscription<TScope> = EventSubscription<TScope, RepositoryEvent> & {
   /** An explicitly paged consumer returns a continuation; its writes and cursor advance commit together. */
   page?: (scope: TScope, event: RepositoryEvent, cursor?: string) => Promise<string | undefined>
@@ -118,17 +124,12 @@ export type RepositoryEventSubscription<TScope> = EventSubscription<TScope, Repo
   ) => Promise<void> | void
 }
 
-export type { ActivityResult } from './activity.ts'
-
 export { parseActivity } from './activity.ts'
-
 export type {
   CommentReaction,
   CommentReactionChange,
 } from '../domain/repository/comment-reactions.ts'
-
 export type { CommentRevision } from '../domain/repository/comment-history.ts'
-
 export type {
   CollaborationEvent,
   CollaborationResourceKind,
@@ -138,50 +139,7 @@ export type {
   HumanRecord,
   GroupCheckInIntent,
   GroupCheckInResult,
-} from '../../../resource/contracts/index.ts'
-
-export type InboxGroup = 'date' | 'repository'
-export type NotificationPanel = 'settings' | 'watching' | 'subscriptions' | 'invitations'
-
-export type NotificationFilters = CursorInput<InboxCursor> & {
-  view?: 'saved' | 'done'
-  unread?: true
-  repository?: string
-  term?: string
-  sort?: InboxSort
-  group?: InboxGroup
-  panel?: NotificationPanel
-}
-
-export type NotificationRepository = {
-  repositoryId: string
-  ownerId: string
-  repositoryName: string
-}
-
-export type { InboxCursor, InboxFilter, InboxView, InboxSort } from './inbox-cursor.ts'
-export type InboxPage = CursorContinuation<InboxCursor> & {
-  notices: Array<AssignmentNotice>
-  repositories?: Array<NotificationRepository & { count: number }>
-  watching?: Array<NotificationRepository & { since: number }>
-}
-
-export type AssignmentNotice = RepositoryItemLocation & {
-  threadId: string
-  issueId?: string
-  resourceKind?: 'pull' | 'discussion'
-  resourceId?: string
-  version: number
-  occurredAt: number
-  repositoryName: string
-  title: string
-  reason?: 'assignment' | CollaborationReason
-  subscribed?: boolean
-  resourceSubscribed?: boolean
-  read: boolean
-  saved: boolean
-  done: boolean
-}
+} from '../../../operations/workforce/contracts/index.ts'
 
 export type LineGroupDelivery = {
   repositoryId: string
@@ -195,5 +153,4 @@ export type LineGroupClosure = LineGroupDelivery & {
   number: number
 }
 
-export { inboxCursorScope, isInboxCursor } from './inbox-cursor.ts'
 export { repositoryPath } from '../../../../core/resource/location.ts'

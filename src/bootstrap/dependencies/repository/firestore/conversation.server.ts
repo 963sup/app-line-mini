@@ -4,7 +4,7 @@ import {
   firestoreUnitOfWork,
   readFirestoreSnapshot,
 } from '../../../../infrastructure/integrations/firebase-admin/firestore/unit-of-work.server.ts'
-import { dueDigestLocations } from '../../../../infrastructure/persistence/repository/firestore/conversation.server.ts'
+import { dueDigestLocations } from '../../../../infrastructure/persistence/channel/firestore/conversation.server.ts'
 import { deliveryOutbox } from '../../../../infrastructure/persistence/messaging/line-outbox.server.ts'
 
 export function conversationTransactions(db: Firestore) {

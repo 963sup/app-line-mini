@@ -36,7 +36,7 @@ The approved Internal visibility laws are REPO-VIS-01–05. The current domain p
 | [Issue](domain/issue/README.md)、[討論](domain/discussion/discussion.ts)                                                               | Issue 起始 version 1，依預期版本指派、關閉或重開。留言採請求識別。Discussion 的分類決定能否採納答案；由討論建立 Issue 要保留來源與原留言。                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | [Label](domain/label/label.ts)、[Milestone](domain/milestone/milestone.ts)、[工作關係](domain/issue-relation-graph/issue-relations.ts) | 標籤、里程碑指派限同庫；一個 Issue 同時最多有一個里程碑。Issue 父子與阻擋關係可跨庫，異動須檢查兩端及同種關係圖的循環。                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | [Wiki](domain/wiki/wiki.ts)                                                                                                            | Wiki 的穩定頁面身分與可變 slug、內容版次分開。                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| [活動](../../resource/domain/human/participation.ts)、[圍籬](../../resource/domain/human/check-geofence.ts)                                  | [活動資格](../../resource/domain/human/check-in-access.ts)核對個人庫本人或組織成員資格、庫讀權與當前 Owner。同一 User 跨庫、跨 Owner 最多一筆有效可配對簽到；全域指標在同一交易重驗來源資格及世代。簽到／簽退、指標、收據與事件同時提交，晚到指令不得結束較新的場次。來源授權成立後，同一意圖可在封存後重讀既有成功收據。新收據比對完整意圖指紋及歸屬世代，不決定容器生命週期；封存阻止新異動，未配對簽到不阻止封存或移轉；來源封存、撤權或移轉後，其他合資格庫的新簽到可替換指標而不改寫歷史；未被替換的同世代指標可於資格恢復後配對。[簽到簽退收據](../../resource/domain/human/check-in-receipt.ts) |
+| [活動](../../operations/workforce/domain/attendance/participation.ts)、[圍籬](../../operations/workforce/domain/attendance/check-geofence.ts)                                  | [活動資格](../../operations/workforce/domain/attendance/check-in-access.ts)核對個人庫本人或組織成員資格、庫讀權與當前 Owner。同一 User 跨庫、跨 Owner 最多一筆有效可配對簽到；全域指標在同一交易重驗來源資格及世代。簽到／簽退、指標、收據與事件同時提交，晚到指令不得結束較新的場次。來源授權成立後，同一意圖可在封存後重讀既有成功收據。新收據比對完整意圖指紋及歸屬世代，不決定容器生命週期；封存阻止新異動，未配對簽到不阻止封存或移轉；來源封存、撤權或移轉後，其他合資格庫的新簽到可替換指標而不改寫歷史；未被替換的同世代指標可於資格恢復後配對。[簽到簽退收據](../../operations/workforce/domain/attendance/check-in-receipt.ts) |
 | 星標、[貢獻](domain/insights/period.ts)、[Pulse](domain/insights/pulse.md)、[Actions](domain/actions/README.md)                      | 星標是 User–Repository 關係。貢獻、參與者、期間活動及 Run 用量由各自有權的來源推導；訂閱和收件匣在 Repository 收件匣。                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 
 ### 文件位置與 Issue 來源
@@ -63,7 +63,7 @@ The approved Internal visibility laws are REPO-VIS-01–05. The current domain p
 | discussion                                  | Discussion 根管理留言、回覆與答案引用。Category 決定可用格式，採納及關閉分別轉移。                                                                                                                   | 回覆既有回覆或選取另一討論的留言不能建立合法關係。轉成 Issue 保留來源身分。                                                                                                                                                                                                                                                     |
 | label、milestone                            | 保留兩種可獨立維護的分類資源。Label 的正規化名稱、顏色和 Milestone 的期限是值。指派是資源間關係。                                                                                                    | 同一 Issue 可有兩個 Label；第二個 Milestone 必須取代原指派。不可用同一個多選模型表示兩者。                                                                                                                                                                                                                                      |
 | wiki、Resource.Information File（外部來源） | Repository 的 Wiki Page 維護頁面與修訂；Resource.Information 的 File 根維護可被引用的固定 Revision。Repository 持有 Issue 證據關係，頁面按穩定 ID 改名。                                             | File 新增一版仍可核對舊版，Wiki 改 slug 仍是原頁。兩者各自處理版本競爭。                                                                                                                                                                                                                                                        |
-| activity                                    | CheckInSession 記錄簽到與可選配對的簽退。位置及精度是值；資格、圍籬及可配對世代是政策。ActiveCheckIn 以全域 User 為唯一一致性鍵，和接受的 CheckInSession、收據及事件原子提交，不推導工時或出勤義務。 | 晚到的群組簽退不可配對之後才成立的簽到；封存、移轉與撤權可使指標失效，但不得推定物理離開或偽造歷史；來源有效性與配對決策由 [Human](../../resource/domain/human/participation.ts) 裁定。[場次驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/activity.test.ts) |
+| activity                                    | CheckInSession 記錄簽到與可選配對的簽退。位置及精度是值；資格、圍籬及可配對世代是政策。ActiveCheckIn 以全域 User 為唯一一致性鍵，和接受的 CheckInSession、收據及事件原子提交，不推導工時或出勤義務。 | 晚到的群組簽退不可配對之後才成立的簽到；封存、移轉與撤權可使指標失效，但不得推定物理離開或偽造歷史；來源有效性與配對決策由 [Human](../../operations/workforce/domain/attendance/participation.ts) 裁定。[場次驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/activity.test.ts) |
 | pulse、contribution                         | 同域讀取分組。Pulse 計來源事件，Contribution 依個人及期間取來源活動，兩者沒有獨立寫入根。                                                                                                            | 同一 Issue 關閉兩次時，Pulse 的關閉次數與相異 Issue 數應可不同。[時窗](domain/insights/pulse.ts) · [彙總](application/queries/pulse/read-pulse.ts)                                                                                                                                                                                 |
 | actions、星標                               | Actions 維護庫內流程語意與具名 Run 查詢；星標為 User–Repository 關係，私人清單屬該使用者。兩者分別保留。                                                                                             | 內部成就 Run 不因有資料即可手動觸發。重送星標不增加第二筆關係。[Actions](domain/actions/README.md) · [星標驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/repository/tests/integration/star/set-star.test.ts)                                                   |
 
@@ -73,9 +73,9 @@ The approved Internal visibility laws are REPO-VIS-01–05. The current domain p
 
 [Wiki 版本收據](domain/wiki/wiki.ts)比對作者及內容，首次建立另比對初始路徑。更名比對原路徑與目標路徑。[熱門排序](domain/repository/star.ts)只消費允許揭露的計數，隱藏值保持空值，依星數、名稱及識別穩定取前六筆。
 
-[Activity 收據](../../resource/domain/human/check-in-receipt.ts)以動作、指定場次、群組請求時間和定位觀測值辨識重送，另核對歸屬世代。未帶指紋的歷史收據沿用原動作與指定場次比對。持久層負責既有編碼與交易。MINI App 的[正式入口](../../../routes/functions/repository/activity/repository-activity.functions.ts)與 [LINE 群組](../../../bootstrap/operations/line-messaging/line-group-interaction.server.ts)共用[活動寫入](../../../infrastructure/persistence/repository/firestore/activity.server.ts)。簽退收據不代表 Workflow Run、跨庫後續工作或發點成功。
+[Activity 收據](../../operations/workforce/domain/attendance/check-in-receipt.ts)以動作、指定場次、群組請求時間和定位觀測值辨識重送，另核對歸屬世代。未帶指紋的歷史收據沿用原動作與指定場次比對。持久層負責既有編碼與交易。MINI App 的[正式入口](../../../routes/functions/repository/activity/repository-activity.functions.ts)與 [LINE 群組](../../../bootstrap/operations/line-messaging/line-group-interaction.server.ts)共用[活動寫入](../../../infrastructure/persistence/repository/firestore/activity.server.ts)。簽退收據不代表 Workflow Run、跨庫後續工作或發點成功。
 
-[公開事件](contracts/index.ts)包括 issue.assigned、issue.closed、activity.checked-in 及 activity.checked-out。公開事件契約和實際訂閱名單分開維護：個人成就、庫內 Actions 與群組通知各自消費關閉事實，彼此不必等待對方的結果。其餘表列查詢和狀態寫入依各自的 Operation 驗收。[簽到簽退事件](../../resource/contracts/activity.ts) · [訂閱名單](../../../bootstrap/events/repository-event-bus.server.ts)
+[公開事件](contracts/index.ts)包括 issue.assigned、issue.closed、activity.checked-in 及 activity.checked-out。公開事件契約和實際訂閱名單分開維護：個人成就、庫內 Actions 與群組通知各自消費關閉事實，彼此不必等待對方的結果。其餘表列查詢和狀態寫入依各自的 Operation 驗收。[簽到簽退事件](../../operations/workforce/contracts/activity.ts) · [訂閱名單](../../../bootstrap/events/repository-event-bus.server.ts)
 
 ### 公開 Issue 語言
 
@@ -189,9 +189,9 @@ Follow-up Run 是一次成功的業務執行。其識別以原 Owner、來源 Re
 
 ## 收件者的通知串
 
-Thread 是以接收者、Repository、來源種類與資源 ID 定位的聚合根。舊 Issue Thread ID 不變；PR 與 Discussion 使用獨立種類命名空間。指派版本、事件時間與 read、done、saved、subscribed 共同描述狀態。較新且在訂閱期內的指派會將通知串設為未處理與未讀，保留儲存狀態；舊版、相同版或早於恢復訂閱的事件沿用原狀。批次變更依當下來源和接收者逐筆驗證後一起提交。[領域轉移](domain/inbox/thread.ts) · [設定值](domain/inbox/notice-state.ts) · [收件匣交易](../../../bootstrap/dependencies/repository/firestore/inbox.server.ts)
+Thread 是以接收者、Repository、來源種類與資源 ID 定位的聚合根。舊 Issue Thread ID 不變；PR 與 Discussion 使用獨立種類命名空間。指派版本、事件時間與 read、done、saved、subscribed 共同描述狀態。較新且在訂閱期內的指派會將通知串設為未處理與未讀，保留儲存狀態；舊版、相同版或早於恢復訂閱的事件沿用原狀。批次變更依當下來源和接收者逐筆驗證後一起提交。[領域轉移](../../communication/notification/domain/inbox/thread.ts) · [設定值](../../communication/notification/domain/inbox/notice-state.ts) · [收件匣交易](../../../bootstrap/dependencies/repository/firestore/inbox.server.ts)
 
-Repository Subscription 的鍵是 UID 與 Repository ID；首次關注或改變政策記錄 since，重送相同政策保留起點。政策由 [Watch](domain/subscription/repository-watch.ts) 判定，舊資料維持關閉範圍。取消 Watch 不會取消來源指派或改動另一人的 Thread。清理跨域時由 Repository Adapter 在傳入的同一交易刪除自己的資料。[Watch](../../../bootstrap/dependencies/repository/firestore/repository-subscription.server.ts) · [清理](../../../infrastructure/persistence/repository/firestore/inbox-cleanup.server.ts)
+Repository Subscription 的鍵是 UID 與 Repository ID；首次關注或改變政策記錄 since，重送相同政策保留起點。政策由 [Watch](../../communication/notification/domain/subscription/repository-watch.ts) 判定，舊資料維持關閉範圍。取消 Watch 不會取消來源指派或改動另一人的 Thread。清理跨域時由 Repository Adapter 在傳入的同一交易刪除自己的資料。[Watch](../../../bootstrap/dependencies/repository/firestore/repository-subscription.server.ts) · [清理](../../../infrastructure/persistence/notification/firestore/inbox-cleanup.server.ts)
 
 ## 群組交付
 
@@ -203,13 +203,13 @@ Repository Subscription 的鍵是 UID 與 Repository ID；首次關注或改變�
 
 inbox 的 ThreadState 包含訂閱窗口及旗標值，applyAssignment 是依來源版本更新根的純轉移。delivery 的 isRepositoryEligibleForGroupDelivery（契約名 eligibleForGroupDelivery）只判斷來源庫條件，應以「庫可供群組派送」解讀；完整資格還需綁定世代、能力及在席。保留這兩層政策，避免其他呼叫者把單一布林當作可立即推播。Watch 沿用自己的配對與交易。來源事件由 Repository 發布，LINE 接受狀態由技術 Adapter 回報。
 
-[Thread 模組](domain/inbox/thread.ts)同時定義來源指派與人工旗標的轉移。從停收恢復訂閱，或將僅因 Watch 收到的通知串改為訂閱個別資源時，以操作時間設定接收起點。重送已生效的訂閱或變更已讀、已儲存、已處理狀態都不移動起點。舊資料缺少 subscribed 時保留既有解讀。
+[Thread 模組](../../communication/notification/domain/inbox/thread.ts)同時定義來源指派與人工旗標的轉移。從停收恢復訂閱，或將僅因 Watch 收到的通知串改為訂閱個別資源時，以操作時間設定接收起點。重送已生效的訂閱或變更已讀、已儲存、已處理狀態都不移動起點。舊資料缺少 subscribed 時保留既有解讀。
 
 同一收件者與 Issue 的 Thread 共用旗標；version 保留原指派游標，mentionRevision 是內容提及的獨立游標。無指派的新提及串使用 version 0。reason 表示最近已知發生時間的來源原因，同時間以接受次序決定；不同序列的有效較早事件仍可將通知串設為未讀、未處理，不倒退排序時間。
 
 ### 協作轉移
 
-[協作轉移](domain/inbox/collaboration.ts) 使用來源資源的 collaborationRevision，不比較指派 version 或 mentionRevision。同一協作序列只接受較新 occurrence；直接原因優先於參與、訂閱及 Watch。resourceSubscribed 明確區別僅由 Watch 觸發的 Thread 與資源訂閱；前者不因收到通知而擴大日後資格。跨頁消費以待投遞工作游標持久化，不另建 Queue。
+[協作轉移](../../communication/notification/domain/inbox/collaboration.ts) 使用來源資源的 collaborationRevision，不比較指派 version 或 mentionRevision。同一協作序列只接受較新 occurrence；直接原因優先於參與、訂閱及 Watch。resourceSubscribed 明確區別僅由 Watch 觸發的 Thread 與資源訂閱；前者不因收到通知而擴大日後資格。跨頁消費以待投遞工作游標持久化，不另建 Queue。
 
 ## 工序候選與歷史建議
 
@@ -224,7 +224,7 @@ AI 原文工序候選是特定提交文字的暫時摘錄，沒有 Issue 身分�
 | `address`             | 地址                 | Repository.Location | 保留舊座標字串                                                            |
 | `addressCenter`       | 中心座標             | Repository.Location | 優先解析，不猜測                                                          |
 | `addressRadiusMeters` | 圍欄半徑             | Repository.Geofence | 保留庫設定原鍵，單位公尺                                                  |
-| `checkGeofence()`     | 空間與精度判定       | Repository.Geofence | 沿用 [Human](../../resource/domain/human/check-geofence.ts) 判定，保留錯誤碼 |
+| `checkGeofence()`     | 空間與精度判定       | Repository.Geofence | 沿用 [Human](../../operations/workforce/domain/attendance/check-geofence.ts) 判定，保留錯誤碼 |
 | `checkInLocation`     | 簽到定位證據         | Repository.Activity | 保存當次快照                                                              |
 | `checkOutLocation`    | 簽退定位證據         | Repository.Activity | 不覆寫簽到快照                                                            |
 | `ActiveCheckIn`       | 全域唯一有效簽到指標 | Repository.Activity | 以 User 為鍵，跨庫與 Owner                                                |
@@ -233,7 +233,7 @@ AI 原文工序候選是特定提交文字的暫時摘錄，沒有 Issue 身分�
 
 ## Content 領域模型
 
-Repository.Content 持有公告。群聊、已確認事項與摘要由 [Resource.Intangible](../../resource/model.md) 持有；檔案、固定版次及知識條目的完整來源權威見 [Resource.Information](../../resource/domain/information/model.md)。
+Repository.Content 持有公告。群聊、已確認事項與摘要由 [Resource.Intangible](../../operations/resource/model.md) 持有；檔案、固定版次及知識條目的完整來源權威見 [Resource.Information](../../operations/resource/domain/information/model.md)。
 
 ### announcement
 
@@ -257,25 +257,25 @@ Announcement 聚合根，以 Owner、Repository 與 ID 定位 → 操作；操�
 
 ### 群組與政策作用域
 
-來源規則與驗收見 [Resource.Intangible](../../resource/model.md#群組與政策作用域)。Repository 僅裁決來源資格及公告採納。
+來源規則與驗收見 [Resource.Intangible](../../operations/resource/model.md#群組與政策作用域)。Repository 僅裁決來源資格及公告採納。
 
 ### 交談、證據與後續效果
 
-來源規則與驗收見 [Resource.Intangible](../../resource/model.md#交談證據與後續效果)。Repository 僅裁決來源資格及公告採納。
+來源規則與驗收見 [Resource.Intangible](../../operations/resource/model.md#交談證據與後續效果)。Repository 僅裁決來源資格及公告採納。
 
 ### 已確認的日期與提醒
 
-來源規則與驗收見 [Resource.Intangible](../../resource/model.md#已確認的日期與提醒)。Repository 僅裁決來源資格及公告採納。
+來源規則與驗收見 [Resource.Intangible](../../operations/resource/model.md#已確認的日期與提醒)。Repository 僅裁決來源資格及公告採納。
 
 ### 交談快照內的模組邊界
 
-來源規則與驗收見 [Resource.Intangible](../../resource/model.md#交談快照內的模組邊界)。Repository 僅裁決來源資格及公告採納。
+來源規則與驗收見 [Resource.Intangible](../../operations/resource/model.md#交談快照內的模組邊界)。Repository 僅裁決來源資格及公告採納。
 
 ### knowledge-entry
 
-詳見 [Resource 權威規則](../../resource/domain/information/model.md#knowledge-entry)。
+詳見 [Resource 權威規則](../../operations/resource/domain/information/model.md#knowledge-entry)。
 
-對話透過 [CurrentConversationRevision](../../resource/application/ports/out/intangible/conversation/current-revision.ts) 取得當前在席版本，依政策期限及版本決定收錄與披露。[Delivery](application/ports/out/delivery/group-notification-sources.ts) 只讀通知所需事實，排程與送達分別驗證。
+對話透過 [CurrentConversationRevision](../../communication/channel/application/ports/out/conversation-services/conversation/current-revision.ts) 取得當前在席版本，依政策期限及版本決定收錄與披露。[Delivery](application/ports/out/delivery/group-notification-sources.ts) 只讀通知所需事實，排程與送達分別驗證。
 
 ## Scoped collaboration constraints
 
@@ -287,7 +287,7 @@ Announcement 聚合根，以 Owner、Repository 與 ID 定位 → 操作；操�
 
 ## Activity
 
-- **MUST** Supply scope and read facts to [Human](../../resource/ports.md#human-參與配對) for group resolution and participation decisions. Preserve [Activity](CONTEXT.md#repository-activity-與具名關係) Operation IDs, observation storage and event contracts. Commit accepted observations, pairing, receipts and required events in one attempt.
+- **MUST** Supply scope and read facts to [Human](../../operations/resource/ports.md#human-參與配對) for group resolution and participation decisions. Preserve [Activity](CONTEXT.md#repository-activity-與具名關係) Operation IDs, observation storage and event contracts. Commit accepted observations, pairing, receipts and required events in one attempt.
 - **MUST** Map only source-authorized fields of linked Human, Financial, Physical or Information results into Activity through admitted contracts. Verify list, detail and totals after revocation, repeated delivery and missing source results. Exclude storage metadata and never write a second resource history or decide source status from the timeline.
 - **MUST** Publish checkout times and the observed resource and affiliation generations without coordinates. Keep review decisions outside Activity and Workflow Runs.
 
@@ -323,7 +323,7 @@ Announcement 聚合根，以 Owner、Repository 與 ID 定位 → 操作；操�
 - **MAY** Provide minimal invalidation facts by source revision when named invalidation consumers exist.
 - **MUST** Apply source permissions to group collection, review, tools and summaries. Keep current and legacy writes in conversation. Verify IAM binding and resource generations in the transaction.
 - **MUST** Select daily digest items from reauthorized rows at commit using the slot in the current group policy time zone (UTC fallback). Verify local midnight independently of the UTC dispatch schedule.
-- **MUST** Use [Resource.Information](../../resource/domain/information/model.md#applicable-agent-constraints) contracts for files, fixed revisions, knowledge, source authorization and retention.
+- **MUST** Use [Resource.Information](../../operations/resource/domain/information/model.md#applicable-agent-constraints) contracts for files, fixed revisions, knowledge, source authorization and retention.
 
 ## 角色、來源狀態與參與
 

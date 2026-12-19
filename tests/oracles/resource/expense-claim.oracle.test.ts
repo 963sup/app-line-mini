@@ -17,7 +17,7 @@
 
 ## Authority
 
-RES-EXP-01 依據 [來源契約](../../../src/contexts/resource/domain/financial/model.md)。
+RES-EXP-01 依據 [來源契約](../../../src/contexts/operations/resource/domain/financial/model.md)。
 
 ## Invariants
 
@@ -49,9 +49,9 @@ import {
   expenseClaimAccess,
   expenseClaimRepositoryAccess,
   readExpenseClaim,
-} from '../../../src/contexts/resource/application/services/financial/expense-claim-access.ts'
-import { manageExpenseClaim } from '../../../src/contexts/resource/application/commands/financial/manage-expense-claim.ts'
-import type { ExpenseClaim } from '../../../src/contexts/resource/domain/financial/expense-claim.ts'
+} from '../../../src/contexts/operations/resource/application/services/financial/expense-claim-access.ts'
+import { manageExpenseClaim } from '../../../src/contexts/operations/resource/application/commands/financial/manage-expense-claim.ts'
+import type { ExpenseClaim } from '../../../src/contexts/operations/resource/domain/financial/expense-claim.ts'
 
 const cases = Array.from({ length: 256 }, (_, i) => i)
 function scenario(i: number) {
@@ -72,13 +72,13 @@ oracleProperty<typeof histories extends fc.Arbitrary<infer H> ? H : never, unkno
   law: {
     statement:
       '只有在籍申請人或管理者可讀有效憑證案件。只有另一位有權管理者可審核未封存且版本相符的待審件。失效憑證只准駁回，拒絕與相同申報重送不得寫入。',
-    authority: 'src/contexts/resource/domain/financial/model.md',
+    authority: 'src/contexts/operations/resource/domain/financial/model.md',
     limits: '合成交易提供角色與證據存在性，不驗證 IAM 實際取證或並發。',
   },
   owns: [
-    'src/contexts/resource/application/services/financial/expense-claim-access.ts#expenseClaimRepositoryAccess',
-    'src/contexts/resource/application/services/financial/expense-claim-access.ts#expenseClaimAccess',
-    'src/contexts/resource/application/services/financial/expense-claim-access.ts#readExpenseClaim',
+    'src/contexts/operations/resource/application/services/financial/expense-claim-access.ts#expenseClaimRepositoryAccess',
+    'src/contexts/operations/resource/application/services/financial/expense-claim-access.ts#expenseClaimAccess',
+    'src/contexts/operations/resource/application/services/financial/expense-claim-access.ts#readExpenseClaim',
   ],
   histories: {
     arbitrary: histories,

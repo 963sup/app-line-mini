@@ -17,7 +17,7 @@
 
 ## Authority
 
-RES-PTS-01 依據 [來源契約](../../../src/contexts/resource/domain/financial/points/model.md)。
+RES-PTS-01 依據 [來源契約](../../../src/contexts/operations/resource/domain/financial/points/model.md)。
 
 ## Invariants
 
@@ -49,12 +49,12 @@ import {
   applyPointsDelta,
   initialPointsAccount,
   matchesHolder,
-} from '../../../src/contexts/resource/domain/financial/points/account/points-account.ts'
-import type { PointsAccount } from '../../../src/contexts/resource/domain/financial/points/account/points-account.ts'
-import { pointsReceiptIdentity } from '../../../src/contexts/resource/domain/financial/points/transaction/points-transaction.ts'
-import type { PointsTransaction } from '../../../src/contexts/resource/domain/financial/points/transaction/points-transaction.ts'
-import { changePoints } from '../../../src/contexts/resource/application/commands/financial/manage-points.ts'
-import type { PointsStore } from '../../../src/contexts/resource/application/ports/out/financial/points-store.ts'
+} from '../../../src/contexts/operations/resource/domain/financial/points/account/points-account.ts'
+import type { PointsAccount } from '../../../src/contexts/operations/resource/domain/financial/points/account/points-account.ts'
+import { pointsReceiptIdentity } from '../../../src/contexts/operations/resource/domain/financial/points/transaction/points-transaction.ts'
+import type { PointsTransaction } from '../../../src/contexts/operations/resource/domain/financial/points/transaction/points-transaction.ts'
+import { changePoints } from '../../../src/contexts/operations/resource/application/commands/financial/manage-points.ts'
+import type { PointsStore } from '../../../src/contexts/operations/resource/application/ports/out/financial/points-store.ts'
 
 const issuer = 'enterprise:e'
 const max = Number.MAX_SAFE_INTEGER
@@ -86,13 +86,13 @@ oracleProperty<typeof histories extends fc.Arbitrary<infer H> ? H : never, unkno
   law: {
     statement:
       '發行者與持有人共同識別零餘額帳戶。異動不得為零、欠款或溢位，成功才推進序號。同一發放與沖銷各只入帳一次，撤權後不得沿用回執。',
-    authority: 'src/contexts/resource/domain/financial/points/model.md',
+    authority: 'src/contexts/operations/resource/domain/financial/points/model.md',
     limits: '使用合成交易 Store，不驗證並行提交、委派與外部持久化。',
   },
   owns: [
-    'src/contexts/resource/domain/financial/points/account/points-account.ts#initialPointsAccount',
-    'src/contexts/resource/domain/financial/points/account/points-account.ts#matchesHolder',
-    'src/contexts/resource/domain/financial/points/account/points-account.ts#applyPointsDelta',
+    'src/contexts/operations/resource/domain/financial/points/account/points-account.ts#initialPointsAccount',
+    'src/contexts/operations/resource/domain/financial/points/account/points-account.ts#matchesHolder',
+    'src/contexts/operations/resource/domain/financial/points/account/points-account.ts#applyPointsDelta',
   ],
   histories: {
     arbitrary: histories,

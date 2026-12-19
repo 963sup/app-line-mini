@@ -1,8 +1,8 @@
 import type { Principal } from '../../../core/identity/principal.ts'
 import { matchesRequiredSubject } from '../../../core/authorization/expected-subject.ts'
-import { operateBudget } from '../../../contexts/resource/contracts/application.ts'
-import type { BudgetDependencies } from '../../../contexts/resource/contracts/application.ts'
-import type { BudgetInput } from '../../../contexts/resource/contracts/operations/budget/budget.contract.ts'
+import { operateBudget } from '../../../contexts/operations/resource/contracts/application.ts'
+import type { BudgetDependencies } from '../../../contexts/operations/resource/contracts/application.ts'
+import type { BudgetInput } from '../../../contexts/operations/resource/contracts/operations/budget/budget.contract.ts'
 import { budgetDependencies } from '../../dependencies/resource/financial.server.ts'
 
 /** Match the actual actor before handing the intent to the source use case. */

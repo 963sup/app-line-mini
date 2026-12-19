@@ -3,7 +3,7 @@ import { privateCommandHelp } from '../../../adapters/in/line/command-help.ts'
 import { handlePersonal } from './personal.server.ts'
 import { adminFirestore } from '../../../infrastructure/integrations/firebase-admin/firestore/firestore.server.ts'
 import { readFirestoreSnapshot } from '../../../infrastructure/integrations/firebase-admin/firestore/unit-of-work.server.ts'
-import { scopedConversation } from '../../../infrastructure/persistence/repository/firestore/conversation.server.ts'
+import { scopedConversation } from '../../../infrastructure/persistence/channel/firestore/conversation.server.ts'
 import { linePushFailure } from '../../../infrastructure/integrations/line/messaging/delivery/retry-protocol.server.ts'
 import { lineConversationDelivery } from '../../../adapters/out/messaging/line/conversation-response.server.ts'
 import { registrationReply } from '../../../infrastructure/integrations/line/messaging/messages/registration.ts'
@@ -19,9 +19,10 @@ import { participationUrl } from '../../../infrastructure/integrations/line/mini
 import { nativeMenus } from '../../../infrastructure/integrations/line/messaging/rich-menu/grid.ts'
 import {
   deliverConversationResponse,
+  identifyLinkedGroup,
   maySendConversationAnswer,
   memberAnswer,
-} from '../../../contexts/resource/contracts/application.ts'
+} from '../../../contexts/communication/channel/contracts/application.ts'
 import { deliveryOutbox } from '../../../infrastructure/persistence/messaging/line-outbox.server.ts'
 import {
   conversationAlreadyAccepted,
@@ -37,7 +38,6 @@ import {
 } from './line-conversation.server.ts'
 import { readFirestoreInterfaceLocale } from '../../dependencies/account/firestore/profile.server.ts'
 import { principalForLineAccount } from '../account/principal.server.ts'
-import { identifyLinkedGroup } from '../../../contexts/governance/iam/contracts/application.ts'
 import { handleSignedGroupIntents } from '../../../adapters/in/line/group-events.ts'
 import { identifyLineGroup, leaveLineGroup } from '../account/line-group-bindings.server.ts'
 import {

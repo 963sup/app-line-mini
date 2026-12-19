@@ -17,7 +17,7 @@
 
 ## Authority
 
-RES-BUD-01 依據 [來源契約](../../../src/contexts/resource/domain/financial/model.md)。
+RES-BUD-01 依據 [來源契約](../../../src/contexts/operations/resource/domain/financial/model.md)。
 
 ## Invariants
 
@@ -49,8 +49,8 @@ import {
   availableBudget,
   capacitySummary,
   isValidCapacity,
-} from '../../../src/contexts/resource/domain/financial/capacity.ts'
-import { planBudgetChange } from '../../../src/contexts/resource/domain/financial/budget.ts'
+} from '../../../src/contexts/operations/resource/domain/financial/capacity.ts'
+import { planBudgetChange } from '../../../src/contexts/operations/resource/domain/financial/budget.ts'
 
 const quantity = fc.integer({ min: 0, max: 12 })
 const invalid = [-1, 0.5, Number.MAX_SAFE_INTEGER + 1]
@@ -79,13 +79,13 @@ oracleProperty<typeof histories extends fc.Arbitrary<infer H> ? H : never, unkno
   law: {
     statement:
       '容量及各項占用必須為非負安全整數，合計不得超額。回收不得超過剩餘額度，限同世代且父子版次相符，成功時兩側同額減少並各推進一版。',
-    authority: 'src/contexts/resource/domain/financial/model.md',
+    authority: 'src/contexts/operations/resource/domain/financial/model.md',
     limits: '未涵蓋費率、收據保存、授權或 Firestore 原子提交。',
   },
   owns: [
-    'src/contexts/resource/domain/financial/capacity.ts#isValidCapacity',
-    'src/contexts/resource/domain/financial/capacity.ts#capacitySummary',
-    'src/contexts/resource/domain/financial/capacity.ts#availableBudget',
+    'src/contexts/operations/resource/domain/financial/capacity.ts#isValidCapacity',
+    'src/contexts/operations/resource/domain/financial/capacity.ts#capacitySummary',
+    'src/contexts/operations/resource/domain/financial/capacity.ts#availableBudget',
   ],
   histories: {
     arbitrary: histories,

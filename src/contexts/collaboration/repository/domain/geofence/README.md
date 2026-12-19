@@ -6,7 +6,7 @@
 
 Radius configured? (No) → Caller skips decision; Radius configured? (Yes) → Upstream validates radius, distance, and accuracy; Upstream validates radius, distance, and accuracy → Pass all three in meters.
 
-Start with [current checkGeofence](../../../../resource/domain/human/check-geofence.ts). Read [boundary](#architecture), [verification](#spec), [implementation](#plan), and [TODO](#todo) in order.
+Start with [current checkGeofence](../../../../operations/workforce/domain/attendance/check-geofence.ts). Read [boundary](#architecture), [verification](#spec), [implementation](#plan), and [TODO](#todo) in order.
 
 <a id="architecture"></a>
 
@@ -34,7 +34,7 @@ Current transaction → Receipt and archive checks; Receipt and archive checks �
 
 ### Geofence policy (candidate) · SPEC
 
-Current decision belongs to [Human](../../../../resource/domain/human/check-geofence.ts). Candidate interface prompts for location when absent, increased accuracy for crossing or externally tangent intervals, and return to range when fully outside. A possible-distance interval fully within radius or internally tangent passes geofence; continue Activity pairing checks.
+Current decision belongs to [Human](../../../../operations/workforce/domain/attendance/check-geofence.ts). Candidate interface prompts for location when absent, increased accuracy for crossing or externally tangent intervals, and return to range when fully outside. A possible-distance interval fully within radius or internally tangent passes geofence; continue Activity pairing checks.
 
 - Radius configured? (No, transaction skips geofence) → Continue pairing decision; Radius configured? (Yes) → Distance present?; Distance present? (No) → location-required.
 - Distance present? (Yes) → d - a > r; d - a > r (Yes) → outside-geofence; d - a > r (No) → d + a > r.
@@ -64,7 +64,7 @@ This is original proposal. Human now owns current decision; retain diagram for t
 
 Approve separation? (No) → Keep current structure; Approve separation? (Yes) → Record old function baseline; Record old function baseline → Move to check-geofence.ts in this directory, retain single policy; Move to check-geofence.ts in this directory, retain single policy → Update exports, callers, and documentation links; Update exports, callers, and documentation links → Compare old and new error codes.
 
-[Current function](../../../../resource/domain/human/check-geofence.ts)
+[Current function](../../../../operations/workforce/domain/attendance/check-geofence.ts)
 
 <a id="todo"></a>
 

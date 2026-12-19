@@ -1,8 +1,8 @@
-import type { InterfaceLocale } from '../../../../contexts/governance/iam/contracts/index.ts'
+import type { InterfaceLocale } from '../../../../contexts/engagement/social/contracts/index.ts'
 import type {
   ConversationResponsePorts,
   ConversationSummary,
-} from '../../../../contexts/resource/contracts/index.ts'
+} from '../../../../contexts/communication/channel/contracts/index.ts'
 
 /** Subject resolution belongs to Repository. Without content only check the original event receipt. */
 export function lineConversationDelivery(

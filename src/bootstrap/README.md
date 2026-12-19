@@ -156,7 +156,7 @@ Repository use cases determine deduplication, result records, and reply work for
 
 ## Shared Transaction Execution Entry Point
 
-Under current transaction governance, new transaction entry points compose [Core UnitOfWork](../core/transaction/unit-of-work.ts) and source Ports. A [Named Provider](dependencies/resource/financial.server.ts) selects the Points Adapter, source [Application](../contexts/resource/application/commands/financial/operate-points.ts) determines transaction scope and points policies, and [Firestore UnitOfWork](../infrastructure/integrations/firebase-admin/firestore/unit-of-work.server.ts) executes native transactions. Read-only entry points use `readFirestoreSnapshot` from the same executor. Rebind all dependencies on transaction retry. Bootstrap must not open SDK transactions directly or create Scopes itself.
+Under current transaction governance, new transaction entry points compose [Core UnitOfWork](../core/transaction/unit-of-work.ts) and source Ports. A [Named Provider](dependencies/resource/financial.server.ts) selects the Points Adapter, source [Application](../contexts/operations/resource/application/commands/financial/operate-points.ts) determines transaction scope and points policies, and [Firestore UnitOfWork](../infrastructure/integrations/firebase-admin/firestore/unit-of-work.server.ts) executes native transactions. Read-only entry points use `readFirestoreSnapshot` from the same executor. Rebind all dependencies on transaction retry. Bootstrap must not open SDK transactions directly or create Scopes itself.
 
 <a id="architecture"></a>
 

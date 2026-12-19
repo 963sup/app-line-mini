@@ -3,7 +3,7 @@ import { adminFirestore } from '../../../infrastructure/integrations/firebase-ad
 import {
   bindingSettingsInScope,
   lineGroupBindings,
-} from '../../../infrastructure/persistence/iam/firestore/line-group-bindings.server.ts'
+} from '../../../infrastructure/persistence/channel/firestore/line-group-bindings.server.ts'
 
 /** Provide Account capabilities for the current attempt. */
 export const lineGroupBindingAccess = bindingSettingsInScope

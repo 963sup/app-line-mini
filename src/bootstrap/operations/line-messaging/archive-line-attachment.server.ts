@@ -3,16 +3,16 @@ import type { TransactionScope } from '../../../core/transaction/scope.ts'
 import type { conversationTransactions } from '../../dependencies/repository/firestore/conversation.server.ts'
 import { stableTupleKey } from '../../../infrastructure/persistence/firestore/stable-tuple-key.server.ts'
 
+import { archiveConversationAttachment } from '../../../contexts/communication/channel/contracts/application.ts'
 import {
-  archiveConversationAttachment,
   publishFileRevision,
   writeFile,
-} from '../../../contexts/resource/contracts/application.ts'
+} from '../../../contexts/operations/resource/contracts/application.ts'
 import type {
   AttachmentTarget,
   ConversationEvent,
-} from '../../../contexts/resource/contracts/application.ts'
-import { maxFileBytes } from '../../../contexts/resource/contracts/client.ts'
+} from '../../../contexts/communication/channel/contracts/application.ts'
+import { maxFileBytes } from '../../../contexts/operations/resource/contracts/client.ts'
 import {
   discardObject,
   stageRepositoryBytes,

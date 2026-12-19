@@ -14,12 +14,12 @@ for (const [area, owners] of Object.entries(strategy)) {
   }
 }
 const prefix = 'src/contexts/'
-export function resolveOwner(owner: string, exists: (file: string) => boolean = existsSync) {
+export function resolveOwner(owner: string) {
   const target = paths.get(owner)
   assert(target, 'Unregistered context ' + owner)
-  const roots = [prefix + owner, prefix + target].filter((root) => exists(root + '/domain'))
-  assert.equal(roots.length, 1, 'Expected one active domain for ' + owner)
-  return roots[0]
+  const root = prefix + target
+  assert(existsSync(root + '/domain'), 'Inactive context ' + owner)
+  return root
 }
 export function activeRoots() {
   const roots = globSync('src/contexts/{*,*/*}/domain')
@@ -31,7 +31,7 @@ export function activeRoots() {
 // Retained public IDs are keyed by logical owner, independent of physical depth.
 export function contractKey(file: string) {
   const match =
-    /^src\/contexts\/(?:[a-z-]+\/)?([a-z-]+)\/(contracts\/operations\/.+\.contract\.ts)$/.exec(file)
+    /^src\/contexts\/[a-z-]+\/([a-z-]+)\/(contracts\/operations\/.+\.contract\.ts)$/.exec(file)
   assert(match && file === resolveOwner(match[1]) + '/' + match[2], file)
   return prefix + match[1] + '/' + match[2]
 }

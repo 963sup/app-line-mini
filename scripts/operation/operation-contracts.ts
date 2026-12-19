@@ -195,22 +195,6 @@ const publishedIds = new Map([
       ['withdraw', 'knowledge.knowledgeEntry.withdraw'],
     ]),
   ],
-  [
-    'src/contexts/repository/contracts/operations/inbox/read-inbox.contract.ts',
-    new Map([['', 'notification.inbox.read']]),
-  ],
-  [
-    'src/contexts/repository/contracts/operations/inbox/set-notice-state.contract.ts',
-    new Map([['', 'notification.setNoticeState']]),
-  ],
-  [
-    'src/contexts/repository/contracts/operations/subscription/read-subscription.contract.ts',
-    new Map([['', 'notification.subscription.read']]),
-  ],
-  [
-    'src/contexts/repository/contracts/operations/subscription/set-subscription.contract.ts',
-    new Map([['', 'notification.subscription.set']]),
-  ],
 
   [
     'src/contexts/repository/contracts/operations/browse/browse-resources.contract.ts',
@@ -236,7 +220,33 @@ function retainContracts(
 
 retainContracts('iam', 'account', {
   'all/list-global-resources': { '': 'explore.resources.listGlobal' },
+})
+retainContracts('social', 'account', {
   'follow/set-follow': { '': 'account.profile.setFollow' },
+})
+retainContracts('workforce', 'resource', {
+  'human/human': {
+    approveCorrection: 'resource.human.approveCorrection',
+    approveLeave: 'resource.human.approveLeave',
+    cancelCorrection: 'resource.human.cancelCorrection',
+    cancelLeave: 'resource.human.cancelLeave',
+    cancelMovement: 'resource.human.cancelMovement',
+    correctParticipation: 'resource.human.correctParticipation',
+    endBreak: 'resource.human.endBreak',
+    endMovement: 'resource.human.endMovement',
+    list: 'resource.human.list',
+    rejectCorrection: 'resource.human.rejectCorrection',
+    rejectLeave: 'resource.human.rejectLeave',
+    requestLeave: 'resource.human.requestLeave',
+    startBreak: 'resource.human.startBreak',
+    startMovement: 'resource.human.startMovement',
+  },
+})
+retainContracts('notification', 'repository', {
+  'subscription/read-subscription': { '': 'notification.subscription.read' },
+  'subscription/set-subscription': { '': 'notification.subscription.set' },
+  'inbox/read-inbox': { '': 'notification.inbox.read' },
+  'inbox/set-notice-state': { '': 'notification.setNoticeState' },
 })
 retainContracts('gist', 'account', {
   'gists/gists': {
@@ -246,7 +256,7 @@ retainContracts('gist', 'account', {
     delete: 'account.gist.delete',
   },
 })
-retainContracts('iam', 'account', {
+retainContracts('channel', 'account', {
   'ownership/manage-group-binding': {
     bind: 'interaction.groupBinding.bind',
     inspect: 'interaction.groupBinding.inspect',
@@ -254,6 +264,8 @@ retainContracts('iam', 'account', {
     'set-state': 'interaction.groupBinding.setState',
     'set-capability': 'interaction.groupBinding.setCapability',
   },
+})
+retainContracts('iam', 'account', {
   'profile/read-public-profile': { '': 'account.profile.readPublic' },
   'profile/user-profile': {
     'set-interface-locale': 'account.profile.setInterfaceLocale',
@@ -262,10 +274,14 @@ retainContracts('iam', 'account', {
     'set-status': 'account.profileStatus.set',
     'clear-status': 'account.profileStatus.clear',
   },
+})
+retainContracts('notification', 'account', {
   'read-receipt/discussion-announcement-read': {
     read: 'notification.discussionAnnouncementRead.read',
     mark: 'notification.discussionAnnouncementRead.mark',
   },
+})
+retainContracts('notification', 'account', {
   'reminder/source-reminder': {
     list: 'notification.sourceReminder.list',
     read: 'notification.sourceReminder.read',
@@ -273,7 +289,11 @@ retainContracts('iam', 'account', {
     cancel: 'notification.sourceReminder.cancel',
     mark: 'notification.sourceReminder.mark',
   },
+})
+retainContracts('iam', 'account', {
   'search/search-resources': { '': 'explore.resources.search' },
+})
+retainContracts('social', 'account', {
   'sponsors/sponsors': {
     list: 'account.sponsorPage.list',
     listBookmarks: 'account.sponsorBookmark.list',
@@ -573,6 +593,16 @@ export function adapterDirectory(context: string, capability: string) {
       'username',
       'membership',
     ].includes(capability)
+  )
+    return 'iam'
+  if (context === 'notification' && ['inbox', 'subscription'].includes(capability))
+    return 'repository'
+  if (context === 'workforce' && capability === 'human') return 'resource'
+  if (
+    (context === 'notification' && ['reminder', 'read-receipt'].includes(capability)) ||
+    (context === 'social' && capability === 'follow') ||
+    (context === 'social' && capability === 'sponsors') ||
+    (context === 'channel' && capability === 'ownership')
   )
     return 'iam'
   if (context === 'gist' && capability === 'gists') return 'iam'

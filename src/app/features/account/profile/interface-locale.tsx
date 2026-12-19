@@ -12,7 +12,7 @@ import { useMutation } from '@tanstack/react-query'
 import type {
   InterfaceLocale,
   InterfaceLocaleCommand,
-} from '@/contexts/governance/iam/contracts/client'
+} from '../../../../contexts/engagement/social/contracts/client'
 import { chooseLocale } from '@/app/i18n/locale'
 
 /**

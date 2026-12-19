@@ -2,16 +2,16 @@ import { contentFileRevisionExists } from '../content/file/read-file-reference.s
 import { stableTupleKey } from '../../../infrastructure/persistence/firestore/stable-tuple-key.server.ts'
 import { manageProjectTask } from '../../../contexts/collaboration/project/contracts/application.ts'
 import { manageRestrictedAnnouncement } from '../../../contexts/collaboration/repository/contracts/application.ts'
+import { applyConversationClaim } from '../../../contexts/operations/resource/contracts/application.ts'
 import {
-  applyConversationClaim,
   manageCalendarEntry,
   operateConfirmedTool,
   resolveConversationToolRows,
-} from '../../../contexts/resource/contracts/application.ts'
-import type { Conversation } from '../../../contexts/resource/contracts/application.ts'
+} from '../../../contexts/communication/channel/contracts/application.ts'
+import type { Conversation } from '../../../contexts/communication/channel/contracts/application.ts'
 import type { TransactionScope } from '../../../core/transaction/scope.ts'
 import { directTaskOperations } from '../../../infrastructure/persistence/project/firestore/task.server.ts'
-import { calendarEntryStore } from '../../../infrastructure/persistence/repository/firestore/calendar-entry.server.ts'
+import { calendarEntryStore } from '../../../infrastructure/persistence/channel/firestore/calendar-entry.server.ts'
 import { restrictedAnnouncementStore } from '../../../infrastructure/persistence/repository/firestore/restricted-announcement.server.ts'
 import { expenseDraftStore } from '../../../infrastructure/persistence/resource/firestore/expense-draft.server.ts'
 import { expenseClaimStore } from '../../../infrastructure/persistence/resource/firestore/expense-claim.server.ts'

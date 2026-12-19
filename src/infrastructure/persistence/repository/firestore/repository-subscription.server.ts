@@ -4,12 +4,12 @@ import {
   legacyWatch,
   watchKinds,
   watchesActivity,
-} from '../../../../contexts/collaboration/repository/contracts/persistence.ts'
+} from '../../../../contexts/communication/notification/contracts/persistence.ts'
 import type {
   ActiveWatch,
   CandidatePage,
   CollaborationFact,
-} from '../../../../contexts/collaboration/repository/contracts/persistence.ts'
+} from '../../../../contexts/communication/notification/contracts/persistence.ts'
 import { firestoreTransaction } from '../../../integrations/firebase-admin/firestore/transaction-scope.server.ts'
 
 function subscriptionTransactionRef(

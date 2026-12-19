@@ -16,7 +16,7 @@
 
 ## Authority
 
-RES-BUD-01 依據 [來源契約](../../../src/contexts/resource/domain/financial/model.md)。
+RES-BUD-01 依據 [來源契約](../../../src/contexts/operations/resource/domain/financial/model.md)。
 
 ## Invariants
 

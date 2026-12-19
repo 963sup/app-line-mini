@@ -79,8 +79,8 @@ const existingEdges = (name, from, target, entries) => [
     ),
   ),
 ]
-const iamEntry = resolveOwner('iam') + '/contracts/index.ts'
-const resourceEntry = resolveOwner('resource') + '/contracts/index.ts'
+const socialEntry = resolveOwner('social') + '/contracts/index.ts'
+const channelEntry = resolveOwner('channel') + '/contracts/index.ts'
 const lineMessages = 'src/infrastructure/integrations/line/messaging/'
 const storage = 'src/infrastructure/persistence/messaging/'
 const protocol = lineMessages + 'delivery/protocol.ts'
@@ -191,10 +191,10 @@ export default {
       providers + 'firebase/emulators/address\\.ts$',
     ]),
     ...existingEdges('integration-no-contexts', providers + '(?!openai/)', contexts, {
-      [lineMessages + 'group/conversation-content.server.ts']: [resourceEntry],
-      [lineMessages + 'group/conversation-delivery.server.ts']: [iamEntry, resourceEntry],
-      [lineMessages + 'group/group-reply.ts']: [resourceEntry],
-      [lineMessages + 'messages/locale.ts']: [iamEntry],
+      [lineMessages + 'group/conversation-content.server.ts']: [channelEntry],
+      [lineMessages + 'group/conversation-delivery.server.ts']: [socialEntry, channelEntry],
+      [lineMessages + 'group/group-reply.ts']: [resolveOwner('workforce') + '/contracts/index.ts'],
+      [lineMessages + 'messages/locale.ts']: [socialEntry],
       [lineMessages + 'messages/review-trial.server.ts']: [
         resolveOwner('organization') + '/contracts/index.ts',
       ],

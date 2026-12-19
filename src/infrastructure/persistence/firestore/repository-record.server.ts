@@ -1,4 +1,4 @@
-import type { ConfirmedToolLocation } from '../../../contexts/resource/contracts/persistence.ts'
+import type { ConfirmedToolLocation } from '../../../contexts/communication/channel/contracts/persistence.ts'
 import { stableTupleKey } from './stable-tuple-key.server.ts'
 
 type RepositoryRecord = {

@@ -3,9 +3,9 @@ import { matchesRequiredSubject } from '../../../core/authorization/expected-sub
 import {
   operateDisbursement,
   receiveCheckout,
-} from '../../../contexts/resource/contracts/application.ts'
-import type { DisbursementDependencies } from '../../../contexts/resource/contracts/application.ts'
-import type { DisbursementInput } from '../../../contexts/resource/contracts/operations/disbursement/disbursement.contract.ts'
+} from '../../../contexts/operations/resource/contracts/application.ts'
+import type { DisbursementDependencies } from '../../../contexts/operations/resource/contracts/application.ts'
+import type { DisbursementInput } from '../../../contexts/operations/resource/contracts/operations/disbursement/disbursement.contract.ts'
 import { disbursementDependencies } from '../../dependencies/resource/financial.server.ts'
 
 export function disbursementForActor(

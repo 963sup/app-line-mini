@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import type { CalendarEdition } from '../../../contexts/resource/contracts/index.ts'
+import type { CalendarEdition } from '../../../contexts/operations/workforce/contracts/index.ts'
 
 type HolidayFeed = {
   calendarId: string

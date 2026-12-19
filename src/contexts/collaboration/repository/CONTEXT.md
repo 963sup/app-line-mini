@@ -1,6 +1,6 @@
 # Repository
 
-**Current · repository** — Current writer and rejection authority remain here until the named cutover. [Target and transfer conditions](../../responsibility-transfer.md) · [L2 review](../AGENTS.md)
+**Current · repository** — Repository 保有來源事件、讀取權與 outbox。Watch、收件匣及已讀狀態由 Notification 判定。 [Target and transfer conditions](../../responsibility-transfer.md) · [L2 review](../AGENTS.md)
 
 ## 使命與責任邊界
 
@@ -156,9 +156,9 @@ Wiki 儲存原始文字。讀取目前或歷史版本與編輯預覽使用同一
 
 ### Repository Activity 與具名關係
 
-[群組打卡](../../resource/application/commands/human/group-check-in.ts)依綁定、啟用時間、在席與當前來源授權選出唯一儲存庫。依 LINE destination 和 event ID 去重，拒絕也留下結果。活動變更、事件、[收據](../../../infrastructure/persistence/repository/firestore/group-check-in.server.ts)與待回覆工作共同提交，重送不再執行。
+[群組打卡](../../operations/workforce/application/commands/participation/group-check-in.ts)依綁定、啟用時間、在席與當前來源授權選出唯一儲存庫。依 LINE destination 和 event ID 去重，拒絕也留下結果。活動變更、事件、[收據](../../../infrastructure/persistence/workforce/firestore/group-check-in.server.ts)與待回覆工作共同提交，重送不再執行。
 
-所有儲存庫在名稱旁提供 Actions 的手動簽到與簽退，從「自動化 → 打卡紀錄」查閱場次。[Human](../../resource/ports.md#human-參與配對)判定資格與重送，Activity 在同一交易保存紀錄。個人庫（含 Fork）限本人，組織庫限具完整庫讀權的現行成員。Fork 依自己的歸屬與場次判定，同庫分支共用場次。個人庫不啟用組織的簽退審核或 LINE 群組打卡。查詢未完成或拒絕時不顯示操作。簽到記錄伺服器時間與可用位置，簽退配對同一筆簽到；未配對紀錄是已成立事實，不是未履行的出勤或工時義務。紀錄、配對指標、重送收據及事件在同一交易提交。`participation` 查詢按 Owner、目前授權及日期範圍，去重取得參與者，並按臺北簽到日期彙總活動日曆。[活動入口](../../../routes/functions/repository/activity/repository-activity.functions.ts) · [交易驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/activity.test.ts)
+所有儲存庫在名稱旁提供 Actions 的手動簽到與簽退，從「自動化 → 打卡紀錄」查閱場次。[Human](../../operations/resource/ports.md#human-參與配對)判定資格與重送，Activity 在同一交易保存紀錄。個人庫（含 Fork）限本人，組織庫限具完整庫讀權的現行成員。Fork 依自己的歸屬與場次判定，同庫分支共用場次。個人庫不啟用組織的簽退審核或 LINE 群組打卡。查詢未完成或拒絕時不顯示操作。簽到記錄伺服器時間與可用位置，簽退配對同一筆簽到；未配對紀錄是已成立事實，不是未履行的出勤或工時義務。紀錄、配對指標、重送收據及事件在同一交易提交。`participation` 查詢按 Owner、目前授權及日期範圍，去重取得參與者，並按臺北簽到日期彙總活動日曆。[活動入口](../../../routes/functions/repository/activity/repository-activity.functions.ts) · [交易驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/activity.test.ts)
 
 有讀權的組織成員可在啟用能力的 LINE 群組為本人打卡。群組入口與 MINI App 共用來源授權、圍籬、活動交易及事件。群組簽退以操作者的進行中場次為目標，延遲抵達的指令不可簽退在指令之後建立的場次。[LINE 接入](../../../bootstrap/operations/line-messaging/line-group-interaction.server.ts) · [閉環驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/e2e/line-group-notifications.spec.ts)
 
@@ -186,7 +186,7 @@ Participants 由可見活動或 Issue 的作者、指派、留言推導；Discus
 
 Actions 的手動觸發、重跑與取消須先有核定的 Workflow 與執行權限。現行讀取範圍及後續啟用條件見 [Repository Actions 領域契約](domain/actions/README.md)。
 
-Repository 的 Issue 持有證據關係。固定檔案版次由 [Resource.Information File](../../resource/domain/information/file/README.md) 驗證。
+Repository 的 Issue 持有證據關係。固定檔案版次由 [Resource.Information File](../../operations/resource/domain/information/file/README.md) 驗證。
 
 [洞察（Pulse）領域契約](domain/insights/pulse.md)
 
@@ -254,7 +254,7 @@ Milestone 的期限提醒引用目前未結且未封存庫的來源日期；Acco
 
 ### Activity 場次查詢
 
-Activity 的 list 可帶 sessionId，依現行庫讀權及本人身分精確查詢，不受最近 50 筆限制。簽退進度由頁面組合 [Finance](../../resource/domain/financial/governance.md#審核與查詢)，Activity 不保存財務狀態。
+Activity 的 list 可帶 sessionId，依現行庫讀權及本人身分精確查詢，不受最近 50 筆限制。簽退進度由頁面組合 [Finance](../../operations/resource/domain/financial/governance.md#審核與查詢)，Activity 不保存財務狀態。
 
 ## 協作收件匣與關注
 
@@ -262,9 +262,9 @@ Activity 的 list 可帶 sessionId，依現行庫讀權及本人身分精確查�
 
 收件匣（Inbox）顯示未處理的通知串。已儲存（Saved）與已處理（Done）分別依各自旗標選取，可同時包含同一通知串。伺服器依接收者、檢視及儲存庫查詢，使用事件時間與 Thread ID 排序並分頁，逐頁以目前來源授權解析明細。搜尋同時比對來源編號、標題和儲存庫名稱，依可選的新舊順序跨頁查詢。儲存庫側欄顯示目前授權可見的未處理通知串總數，與頁碼和搜尋無關。批次操作逐筆授權後在同一交易提交。[設計與歷史合併規則](../../../../docs/design/collaboration/notification-threads.md)
 
-操作契約見[讀取收件匣](application/queries/inbox/read-inbox.ts)與[更新個人通知狀態](application/commands/inbox/set-notice-state.ts)。
+操作契約見[讀取收件匣](application/queries/inbox/read-inbox.ts)與[更新個人通知狀態](../../communication/notification/application/commands/inbox/set-notice-state.ts)。
 
-個人收件匣消費下列 Repository 來源事件。LINE 群組通知另消費 Repository 的 `IssueClosed` 公開事件，由 Account 提供群組綁定、Repository 判定派送資格，再由 LINE 出站 Adapter 投遞。[事件協作](../../README.md#具名跨域契約)
+個人收件匣消費下列 Repository 來源事件。LINE 群組通知另消費 Repository 的 `IssueClosed` 公開事件，由 Channel 提供群組綁定、Repository 判定派送資格，再由 LINE 出站 Adapter 投遞。[事件協作](../../README.md#具名跨域契約)
 
 Repository Watch 與個別資源訂閱依下節的接收者及來源規則驗收。[Firestore Emulator 測試 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/notification-inbox.test.ts) · [收件匣與來源導航 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/browser/mini-app-navigation.spec.ts)
 
@@ -306,7 +306,7 @@ Issue 關閉的群組通知只派給明確綁定、公開且未封存的來源�
 
 來源交易提交事件與待投遞工作，不在來源交易內寫入大量通知。Repository 收件匣按直接理由、既有參與、資源訂閱、Watch 分頁收件者；同頁最多 20 個候選，去除操作者及相同來源 occurrence 的重複效果。指派沿用既有指派政策；Issue 修訂提及與指派的既有直接消費者不重複入匣。參與依事件當時的作者、指派、可辨識的既有留言／審查事實，不包含瀏覽與收藏。每頁重驗帳戶、來源讀權與訂閱窗口；PR 需兩端可讀。頁游標及通知效果同筆消費交易提交；中斷從已提交游標恢復。未送達工作由現有排程重試，不回填歷史事件。PR 本文提及尚未接入；Ignore、Release、個人外部推播不在此範圍。 [驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/repository-collaboration-notifications.test.ts)
 
-未篩選的收件匣首頁另顯示 [Finance](../../resource/domain/financial/governance.md#審核與查詢) 本人最近 10 筆簽退決策，按決策時間排序並顯示目前狀態。此區不建立 Thread，不影響未讀數或 LINE 投遞。
+未篩選的收件匣首頁另顯示 [Finance](../../operations/resource/domain/financial/governance.md#審核與查詢) 本人最近 10 筆簽退決策，按決策時間排序並顯示目前狀態。此區不建立 Thread，不影響未讀數或 LINE 投遞。
 
 ## 文件工項與批次位置
 
@@ -326,7 +326,7 @@ Issue 關閉的群組通知只派給明確綁定、公開且未封存的來源�
 
 ## 定位與活動的演進範圍
 
-Location 提供庫位置與圍籬設定，Human 判定簽到、簽退、圍籬及配對，Activity 保存結果。原 Repository.Geofence 拆分提案未啟用。單數 Action 仍是候選意圖模型，Actions 保留自動化。[Human](../../resource/README.md#spec-第一版操作政策)獨立記錄移動與休息，不推算出勤義務、薪資或給付。見 [階段條件](README.md#plan-定位與活動分期)。
+Location 提供庫位置與圍籬設定，Human 判定簽到、簽退、圍籬及配對，Activity 保存結果。原 Repository.Geofence 拆分提案未啟用。單數 Action 仍是候選意圖模型，Actions 保留自動化。[Human](../../operations/resource/README.md#spec-第一版操作政策)獨立記錄移動與休息，不推算出勤義務、薪資或給付。見 [階段條件](README.md#plan-定位與活動分期)。
 
 ## Content
 
@@ -340,7 +340,7 @@ Tools 的協作公告直接使用 Repository Discussion 的公告分類及版本
 
 個人收件匣集合帳戶目錄與直接授權的來源公告，逐來源重查完整讀權及歸屬世代。Account 依 User、來源及當前版次保存已讀。個人核銷收據由 Resource.Information 固定版次，與 Financial 草稿參照在同一交易提交。
 
-庫內原檔及其固定版本由 Resource.Information 的 [file 模組](../../resource/domain/information/file/README.md) 持有，透過來源 Repository 每次重查資格。Wiki、Discussion 與 Account Gist 由各來源持有。群聊公告依對話來源與審核版次驗證。
+庫內原檔及其固定版本由 Resource.Information 的 [file 模組](../../operations/resource/domain/information/file/README.md) 持有，透過來源 Repository 每次重查資格。Wiki、Discussion 與 Account Gist 由各來源持有。群聊公告依對話來源與審核版次驗證。
 
 [模型](model.md) · [Port](ports.md) · [集合清冊](firestore-collections.json) · [職責移交](../../responsibility-transfer.md)
 
@@ -356,16 +356,16 @@ Tools 的協作公告直接使用 Repository Discussion 的公告分類及版本
 
 ### 從檔案衍生工項
 
-詳見 [Resource 權威規則](../../resource/domain/information/model.md#從檔案衍生工項)。
+詳見 [Resource 權威規則](../../operations/resource/domain/information/model.md#從檔案衍生工項)。
 
 ### 群聊與證據
 
-[Resource.Intangible](../../resource/CONTEXT.md#群聊與證據) 持有群聊政策及來源證據。Repository 重驗來源庫資格，獨立裁決公告與工作採納。
+[Resource.Intangible](../../operations/resource/CONTEXT.md#群聊與證據) 持有群聊政策及來源證據。Repository 重驗來源庫資格，獨立裁決公告與工作採納。
 
 ### 對話日期與提醒
 
-[確認日期與提醒](../../resource/CONTEXT.md#對話日期與提醒) 沿用來源版本。Repository 的 Milestone 與排程操作各自判定期限。
+[確認日期與提醒](../../operations/resource/CONTEXT.md#對話日期與提醒) 沿用來源版本。Repository 的 Milestone 與排程操作各自判定期限。
 
 ### 知識條目
 
-詳見 [Resource 權威規則](../../resource/domain/information/model.md#知識條目)。
+詳見 [Resource 權威規則](../../operations/resource/domain/information/model.md#知識條目)。

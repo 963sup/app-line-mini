@@ -1,7 +1,10 @@
 import { resourceFields } from '../../../../../../core/resource/input.ts'
 import { isOrganizationId } from '../../../../organization/contracts/index.ts'
-import { isProfileStatusExpiration, profileStatusLimit } from '../../../domain/profile/status.ts'
-import type { ProfileStatusCommand } from '../../../domain/profile/status.ts'
+import {
+  isProfileStatusExpiration,
+  profileStatusLimit,
+} from '../../../../../engagement/social/contracts/index.ts'
+import type { ProfileStatusCommand } from '../../../../../engagement/social/contracts/index.ts'
 
 const singleEmoji = new RegExp('^\\p{RGI_Emoji}$', 'v')
 

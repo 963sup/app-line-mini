@@ -6,7 +6,7 @@ import type {
   RestrictedAnnouncement,
   RestrictedAnnouncementStore,
 } from '../../../../contexts/collaboration/repository/contracts/persistence.ts'
-import type { ConfirmedToolLocation } from '../../../../contexts/resource/contracts/persistence.ts'
+import type { ConfirmedToolLocation } from '../../../../contexts/communication/channel/contracts/persistence.ts'
 
 export function restrictedAnnouncementStore(
   attempt: TransactionScope,

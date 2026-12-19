@@ -2,7 +2,7 @@ import {
   filePublication,
   fileRevisionVersion,
   nextFileTitle,
-} from '../../../../contexts/resource/contracts/persistence.ts'
+} from '../../../../contexts/operations/resource/contracts/persistence.ts'
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
 import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/native-transaction.server.ts'
 import type { Firestore, Transaction } from 'firebase-admin/firestore'
@@ -12,7 +12,7 @@ import type {
   FileSummary,
   ReadFiles,
   WriteFile,
-} from '../../../../contexts/resource/contracts/persistence.ts'
+} from '../../../../contexts/operations/resource/contracts/persistence.ts'
 
 import { pinnedRevision } from './file-references.server.ts'
 import type { Revision } from './file-references.server.ts'

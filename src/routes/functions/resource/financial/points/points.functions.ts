@@ -3,7 +3,7 @@ import { createServerFn } from '@tanstack/react-start'
 import { getRequest } from '@tanstack/react-start/server'
 import { operationOutputFor } from '../../../../../core/operation/contract.ts'
 import { operationResponse } from '../../../../../infrastructure/http/middleware/server-function-middleware.ts'
-import { pointsContract } from '../../../../../contexts/resource/contracts/operations/points/points.contract.ts'
+import { pointsContract } from '../../../../../contexts/operations/resource/contracts/operations/points/points.contract.ts'
 import { pointsForActor } from '../../../../../bootstrap/operations/points/index.server.ts'
 import { withPrincipal } from '../../../../../bootstrap/index.server.ts'
 

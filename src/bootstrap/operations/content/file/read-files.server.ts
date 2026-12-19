@@ -2,7 +2,7 @@ import { matchesRequiredSubject } from '../../../../core/authorization/expected-
 import type { Principal } from '../../../../core/identity/principal.ts'
 import { adminFirestore } from '../../../../infrastructure/integrations/firebase-admin/firestore/firestore.server.ts'
 import { firestoreFiles } from '../../../dependencies/content/firestore/files.server.ts'
-import { readFiles } from '../../../../contexts/resource/contracts/application.ts'
+import { readFiles } from '../../../../contexts/operations/resource/contracts/application.ts'
 
 export async function readFilesForActor(
   actor: Principal,

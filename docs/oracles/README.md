@@ -4,13 +4,18 @@
 
 由測試檔頭生成。修改核准規則後執行 `pnpm docs:oracles`。
 
+## channel
+
+- [endpoint](channel/endpoint.md) · [Oracle](../../tests/oracles/channel/endpoint.oracle.test.ts) · CH-END-01
+- [group-binding](channel/group-binding.md) · [Oracle](../../tests/oracles/channel/group-binding.oracle.test.ts) · BIND-01
+- [group-recording](channel/group-recording.md) · [Oracle](../../tests/oracles/channel/group-recording.oracle.test.ts) · GROUP-RECORD-01
+
 ## gist
 
 - [publication](gist/publication.md) · [Oracle](../../tests/oracles/gist/publication.oracle.test.ts) · GIST-01
 
 ## iam
 
-- [group-binding](iam/group-binding.md) · [Oracle](../../tests/oracles/iam/group-binding.oracle.test.ts) · BIND-01
 - [invitation-management](iam/invitation-management.md) · [Oracle](../../tests/oracles/iam/invitation-management.oracle.test.ts) · IAM-MGT-01
 - [invitation-redemption](iam/invitation-redemption.md) · [Oracle](../../tests/oracles/iam/invitation-redemption.oracle.test.ts) · IAM-RED-01, IAM-RED-02, IAM-RED-03, IAM-RED-04, IAM-RED-05, IAM-RED-06, IAM-RED-07
 - [invitation](iam/invitation.md) · [Oracle](../../tests/oracles/iam/invitation.oracle.test.ts) · IAM-INV-01, IAM-INV-02, IAM-INV-03
@@ -28,6 +33,10 @@
 - [line-operations](integration/line-operations.md) · [Oracle](../../tests/oracles/integration/line-operations.oracle.test.ts) · LINE-ACTOR-01
 - [transaction-scope](integration/transaction-scope.md) · [Oracle](../../tests/oracles/integration/transaction-scope.oracle.test.ts) · TX-SCOPE-01
 
+## notification
+
+- [notice](notification/notice.md) · [Oracle](../../tests/oracles/notification/notice.oracle.test.ts) · NTF-01
+
 ## organization
 
 - [affiliation](organization/affiliation.md) · [Oracle](../../tests/oracles/organization/affiliation.oracle.test.ts) · IAM-AFF-01
@@ -43,6 +52,10 @@
 - [repository-link](project/repository-link.md) · [Oracle](../../tests/oracles/project/repository-link.oracle.test.ts) · PRJ-LINK-01
 - [revision](project/revision.md) · [Oracle](../../tests/oracles/project/revision.oracle.test.ts) · PRJ-REV-01
 
+## recognition
+
+- [achievement](recognition/achievement.md) · [Oracle](../../tests/oracles/recognition/achievement.oracle.test.ts) · REC-01
+
 ## repository
 
 - [enterprise-team](repository/enterprise-team.md) · [Oracle](../../tests/oracles/repository/enterprise-team.oracle.test.ts) · REPO-ET-01, REPO-ET-02
@@ -56,12 +69,21 @@
 ## resource
 
 - [budget](resource/budget.md) · [Oracle](../../tests/oracles/resource/budget.oracle.test.ts) · RES-BUD-01
-- [calendar-cache](resource/calendar-cache.md) · [Oracle](../../tests/oracles/resource/calendar-cache.oracle.test.ts) · HUMAN-CALENDAR-CACHE-01
-- [calendar](resource/calendar.md) · [Oracle](../../tests/oracles/resource/calendar.oracle.test.ts) · HUMAN-CALENDAR-01
+- [daily-spend](resource/daily-spend.md) · [Oracle](../../tests/oracles/resource/daily-spend.oracle.test.ts) · RES-CAP-01
 - [expense-claim](resource/expense-claim.md) · [Oracle](../../tests/oracles/resource/expense-claim.oracle.test.ts) · RES-EXP-01
-- [geofence](resource/geofence.md) · [Oracle](../../tests/oracles/resource/geofence.oracle.test.ts) · SITE-FENCE-01, ATT-LOC-01
-- [group-recording](resource/group-recording.md) · [Oracle](../../tests/oracles/resource/group-recording.oracle.test.ts) · GROUP-RECORD-01
-- [movement](resource/movement.md) · [Oracle](../../tests/oracles/resource/movement.oracle.test.ts) · ATT-MOVE-01
 - [points](resource/points.md) · [Oracle](../../tests/oracles/resource/points.oracle.test.ts) · RES-PTS-01
-- [schedule](resource/schedule.md) · [Oracle](../../tests/oracles/resource/schedule.oracle.test.ts) · HUMAN-SCHEDULE-01
-- [time-interval](resource/time-interval.md) · [Oracle](../../tests/oracles/resource/time-interval.oracle.test.ts) · HUMAN-TIME-01
+
+## social
+
+- [bookmark](social/bookmark.md) · [Oracle](../../tests/oracles/social/bookmark.oracle.test.ts) · SPN-01
+- [follow](social/follow.md) · [Oracle](../../tests/oracles/social/follow.oracle.test.ts) · SOC-01
+
+## workforce
+
+- [calendar-cache](workforce/calendar-cache.md) · [Oracle](../../tests/oracles/workforce/calendar-cache.oracle.test.ts) · HUMAN-CALENDAR-CACHE-01
+- [calendar](workforce/calendar.md) · [Oracle](../../tests/oracles/workforce/calendar.oracle.test.ts) · HUMAN-CALENDAR-01
+- [geofence](workforce/geofence.md) · [Oracle](../../tests/oracles/workforce/geofence.oracle.test.ts) · SITE-FENCE-01, ATT-LOC-01
+- [leave](workforce/leave.md) · [Oracle](../../tests/oracles/workforce/leave.oracle.test.ts) · WFL-01
+- [movement](workforce/movement.md) · [Oracle](../../tests/oracles/workforce/movement.oracle.test.ts) · ATT-MOVE-01
+- [schedule](workforce/schedule.md) · [Oracle](../../tests/oracles/workforce/schedule.oracle.test.ts) · HUMAN-SCHEDULE-01
+- [time-interval](workforce/time-interval.md) · [Oracle](../../tests/oracles/workforce/time-interval.oracle.test.ts) · HUMAN-TIME-01

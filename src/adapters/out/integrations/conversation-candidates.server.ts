@@ -1,8 +1,8 @@
 import type { StructuredResponse } from './conversation-output.server.ts'
 import { utcDayKey } from '../../../core/time/calendar-day.ts'
 import * as v from 'valibot'
-import type { CandidateProvider } from '../../../contexts/resource/contracts/index.ts'
-import { candidateChangeSchema } from '../../../contexts/resource/contracts/index.ts'
+import type { CandidateProvider } from '../../../contexts/communication/channel/contracts/index.ts'
+import { candidateChangeSchema } from '../../../contexts/communication/channel/contracts/index.ts'
 import { InvalidConversationOutput } from './conversation-output.server.ts'
 
 const nullable = { type: ['string', 'null'] }

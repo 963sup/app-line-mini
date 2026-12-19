@@ -1,10 +1,10 @@
 import type { ReadVisibleIssueSources } from '../../../contracts/index.ts'
 import type { TransactionScope } from '../../../../../../core/transaction/scope.ts'
-import { applyMention } from '../../../domain/inbox/thread.ts'
+import { applyMention } from '../../../../../communication/notification/contracts/index.ts'
 import type {
   IssueMentionDependencies,
   IssueMentionFact,
-} from '../../ports/out/inbox/issue-mention.ts'
+} from '../../../../../communication/notification/contracts/index.ts'
 
 /** A mention only discloses the original Issue to an existing, currently eligible recipient. */
 export async function canReceiveIssueMention(

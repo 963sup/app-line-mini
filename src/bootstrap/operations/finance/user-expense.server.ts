@@ -12,8 +12,8 @@ import {
   expenseReceiptExists,
   prepareExpenseReceipt,
 } from '../../../infrastructure/persistence/resource/firestore/expense-receipt.server.ts'
-import { operatePersonalExpense } from '../../../contexts/resource/contracts/application.ts'
-import type { expenseClaimContract } from '../../../contexts/resource/contracts/operations/expense-claim/expense-claim.contract.ts'
+import { operatePersonalExpense } from '../../../contexts/operations/resource/contracts/application.ts'
+import type { expenseClaimContract } from '../../../contexts/operations/resource/contracts/operations/expense-claim/expense-claim.contract.ts'
 import type { Principal } from '../../../core/identity/principal.ts'
 import { matchesRequiredSubject } from '../../../core/authorization/expected-subject.ts'
 import { readResourceOwnerAccess } from '../iam/resource-owner-access.server.ts'

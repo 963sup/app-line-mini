@@ -6,9 +6,9 @@ This catalog is for navigation only. Each diagram has one Mermaid source at its 
 
 Embedded diagrams use document paths and fixed anchors; standalone .mmd files use file paths. PNG and Mermaid Chart are derived views. See [diagram verification](../../development/tooling/mermaid.md#verification) for generation and review.
 
-Managed source directories: 36 README overviews; subordinate documents retain only rules, specifications, source links and acceptance.
+Managed source directories: 41 README overviews; subordinate documents retain only rules, specifications, source links and acceptance.
 
-Total: 136 diagrams (133 embedded, 3 standalone).
+Total: 141 diagrams (138 embedded, 3 standalone).
 
 | Source | Owning document/context | Section | Diagram type |
 | --- | --- | --- | --- |
@@ -127,9 +127,14 @@ Total: 136 diagrams (133 embedded, 3 standalone).
 | [diagram-overview](../../../src/contexts/collaboration/gist/README.md#diagram-overview) | [src/contexts/collaboration/gist/README.md](../../../src/contexts/collaboration/gist/README.md) | Gist | flowchart |
 | [diagram-overview](../../../src/contexts/collaboration/project/README.md#diagram-overview) | [src/contexts/collaboration/project/README.md](../../../src/contexts/collaboration/project/README.md) | Directory responsibility overview | flowchart |
 | [diagram-overview](../../../src/contexts/collaboration/repository/README.md#diagram-overview) | [src/contexts/collaboration/repository/README.md](../../../src/contexts/collaboration/repository/README.md) | Directory responsibility overview | flowchart |
+| [diagram-overview](../../../src/contexts/communication/channel/README.md#diagram-overview) | [src/contexts/communication/channel/README.md](../../../src/contexts/communication/channel/README.md) | Channel · README | flowchart |
+| [diagram-overview](../../../src/contexts/communication/notification/README.md#diagram-overview) | [src/contexts/communication/notification/README.md](../../../src/contexts/communication/notification/README.md) | Notification · README | flowchart |
+| [diagram-overview](../../../src/contexts/engagement/recognition/README.md#diagram-overview) | [src/contexts/engagement/recognition/README.md](../../../src/contexts/engagement/recognition/README.md) | Recognition · README | flowchart |
+| [diagram-overview](../../../src/contexts/engagement/social/README.md#diagram-overview) | [src/contexts/engagement/social/README.md](../../../src/contexts/engagement/social/README.md) | Social · README | flowchart |
 | [diagram-overview](../../../src/contexts/governance/iam/README.md#diagram-overview) | [src/contexts/governance/iam/README.md](../../../src/contexts/governance/iam/README.md) | Directory responsibility overview | flowchart |
 | [diagram-overview](../../../src/contexts/governance/organization/README.md#diagram-overview) | [src/contexts/governance/organization/README.md](../../../src/contexts/governance/organization/README.md) | Organization | flowchart |
-| [diagram-overview](../../../src/contexts/resource/README.md#diagram-overview) | [src/contexts/resource/README.md](../../../src/contexts/resource/README.md) | Directory responsibility overview | flowchart |
+| [diagram-overview](../../../src/contexts/operations/resource/README.md#diagram-overview) | [src/contexts/operations/resource/README.md](../../../src/contexts/operations/resource/README.md) | Directory responsibility overview | flowchart |
+| [diagram-overview](../../../src/contexts/operations/workforce/README.md#diagram-overview) | [src/contexts/operations/workforce/README.md](../../../src/contexts/operations/workforce/README.md) | Workforce · README | flowchart |
 | [diagram-overview](../../../src/core/README.md#diagram-overview) | [src/core/README.md](../../../src/core/README.md) | Directory responsibility overview | flowchart |
 | [diagram-overview](../../../src/core/authorization/README.md#diagram-overview) | [src/core/authorization/README.md](../../../src/core/authorization/README.md) | Directory responsibility overview | flowchart |
 | [diagram-overview](../../../src/core/event/README.md#diagram-overview) | [src/core/event/README.md](../../../src/core/event/README.md) | Directory responsibility overview | flowchart |

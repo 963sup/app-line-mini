@@ -58,6 +58,7 @@ export {
   changeIssue,
   changeIssueComment,
   initialIssueState,
+  canEditIssueContent,
 } from '../domain/issue/issue.ts'
 export { mentionedAccounts } from '../domain/issue/mentions.ts'
 export { permitsIssueRelation } from '../domain/issue-relation-graph/issue-relations.ts'
@@ -70,16 +71,13 @@ export {
 } from '../domain/repository/repository.ts'
 export { isUnbornVersionHistory } from '../domain/repository/version-state.ts'
 export { issueClosureRun } from '../domain/actions/workflows.ts'
-
 export { commentReactionKinds } from '../domain/repository/comment-reactions.ts'
 export type {
   CommentReaction,
   CommentReactionChange,
 } from '../domain/repository/comment-reactions.ts'
-
 export { retainCommentHistory } from '../domain/repository/comment-history.ts'
 export type { CommentRevision } from '../domain/repository/comment-history.ts'
-
 export type {
   VersionScope,
   VersionCommand,
@@ -89,7 +87,6 @@ export type {
   VersionReader,
   VersionView,
 } from '../application/ports/out/version-control/store.ts'
-
 export type {
   ObserveVisit,
   InsightReader,
@@ -100,32 +97,27 @@ export type { TrafficDay } from '../domain/insights/traffic.ts'
 export type { DiscussionContribution } from '../domain/discussion/contribution-insights.ts'
 export { dependencyEndpoint } from '../domain/issue-relation-graph/dependency-insights.ts'
 export type { DependencyEdge } from '../domain/issue-relation-graph/dependency-insights.ts'
-export { repositorySubscriptions } from '../domain/actions/automations.ts'
+export { repositorySubscriptions, matchesSnapshotTrigger } from '../domain/actions/automations.ts'
 export { internalClosureWorkflow, type RunMetric } from '../domain/actions/run-metrics.ts'
-
 export { createDeliveryAttempt } from '../domain/actions/delivery-attempt.ts'
 export type {
   AttemptObservation,
   MeasuredDeliveryAttempt,
 } from '../domain/actions/delivery-attempt.ts'
-
 export type { RepositoryMetadata } from '../domain/repository/metadata.ts'
-
 export { snapshotWorkflow } from '../domain/actions/manual-workflow.ts'
+
 /** The adapter persists workflow facts, not the workflow Application command. */
 export type { ManualRun, WorkflowTriggerConfiguration } from '../domain/actions/manual-workflow.ts'
 export type {
   WorkflowStore,
   WorkflowReceipt,
 } from '../application/ports/out/actions/manual-workflow.ts'
-
 export type {
   IssueContentPatch,
   IssueEditFacts,
   IssueEditTarget,
 } from '../application/ports/out/issue/edit-issue.ts'
-
-export { canEditIssueContent } from '../domain/issue/issue.ts'
 
 export {
   collaborationEvent,
@@ -137,50 +129,17 @@ export type {
 } from '../domain/repository/collaboration-event.ts'
 export type { FollowUpStore } from '../application/ports/out/issue/follow-up-store.ts'
 export type { FollowUpRun } from '../domain/issue/follow-up.ts'
-
 export { inlineVersionUnits } from '../domain/version-control/commits/data-document.ts'
 export type { AdditionalSite } from '../domain/location/address.ts'
 export { sitePoint, distanceInKm } from '../domain/location/location.ts'
-
-export type { ReadInbox } from '../application/ports/out/inbox/read-inbox.ts'
-
-export type { SetNoticeState } from '../application/ports/out/inbox/set-notice-state.ts'
-
-export type { ThreadAssignment, ThreadState } from '../domain/inbox/thread.ts'
-
-export { applyAssignment } from '../domain/inbox/thread.ts'
-
-export { changeThreadFlags } from '../domain/inbox/thread.ts'
-
-export type { IssueMentionFact } from '../application/ports/out/inbox/issue-mention.ts'
-
-export type { CollaborationFact } from '../domain/inbox/collaboration.ts'
-
-export type { CandidatePage } from '../application/ports/out/inbox/collaboration.ts'
-
-export {
-  legacyWatch,
-  watchesActivity,
-  watchKinds,
-} from '../domain/subscription/repository-watch.ts'
-
-export type {
-  ActiveWatch,
-  WatchPolicy,
-  WatchKind,
-} from '../domain/subscription/repository-watch.ts'
-
 export type { ContentBlock } from '../domain/version-control/commits/blocks.ts'
 export { resolveBlockIssue } from '../domain/version-control/commits/issue-source.ts'
-
 export type { Appointment } from '../domain/actions/appointment.ts'
 export type { AppointmentStore } from '../application/ports/out/actions/appointment-store.ts'
-
 export type { AnnouncementStore } from '../application/ports/out/announcement/announcement-store.ts'
 export type { Announcement } from '../domain/content/announcement.ts'
 export type { RestrictedAnnouncementStore } from '../application/ports/out/announcement/manage-restricted-announcement.ts'
 export type { RestrictedAnnouncement } from '../domain/content/restricted-announcement.ts'
-
 export {
   changeRepositoryPublication,
   nextGovernanceVersion,
@@ -188,7 +147,6 @@ export {
   matchesRepositoryMove,
   transferRepositoryOwnership,
 } from '../domain/repository/governance.ts'
-
 export {
   acceptsRepositoryScope,
   changeDirectGrant,
@@ -196,7 +154,6 @@ export {
   repositoryTeamChange,
   repositoryTeamDirectory,
 } from '../domain/repository/grants.ts'
-
 export {
   activityWindow,
   compareRepositoryActivity,
@@ -204,14 +161,12 @@ export {
   rankPopularRepositories,
 } from '../domain/repository/star.ts'
 export { mayWriteWiki, sameWikiRevision, sameWikiRename } from '../domain/wiki/wiki.ts'
-
 export {
   canListRepository,
   compareRepositoryNames,
   repositoryCollaborators,
   repositoryDisclosure,
 } from '../domain/repository/directory.ts'
-
 export {
   acceptIssueChange,
   canChangeIssue,
@@ -219,8 +174,6 @@ export {
   releaseIssueAssignments,
   planIssueChange,
 } from '../domain/issue/work-state.ts'
-
-export { matchesSnapshotTrigger } from '../domain/actions/automations.ts'
 
 export {
   issueCommentAccess,
@@ -232,5 +185,4 @@ export {
   planIssueCreation,
   resolveIssueCreationBlock,
 } from '../domain/issue/publication.ts'
-
 export { organizationMapRow } from '../domain/location/organization-map.ts'

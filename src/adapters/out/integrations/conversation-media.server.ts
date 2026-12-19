@@ -2,7 +2,7 @@ import type {
   AttachmentArchive,
   ConversationAttachment,
   ConversationMediaProvider,
-} from '../../../contexts/resource/contracts/index.ts'
+} from '../../../contexts/communication/channel/contracts/index.ts'
 
 type Rejection = { blocked: number | 'missing-credential' }
 type Download = (id: string, limit?: number) => Promise<Uint8Array | null | Rejection>

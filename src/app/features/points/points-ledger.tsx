@@ -8,7 +8,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Button } from '@/shadcn/components/ui/button'
 import { Input } from '@/shadcn/components/ui/input'
 import { failureText } from '@/app/feedback/failure-text'
-import type { PointsInput } from '../../../contexts/resource/contracts/operations/points/points.contract'
+import type { PointsInput } from '../../../contexts/operations/resource/contracts/operations/points/points.contract'
 import { pointsScope } from './query-keys'
 import { run } from '../../../routes/functions/resource/financial/points/points.functions'
 

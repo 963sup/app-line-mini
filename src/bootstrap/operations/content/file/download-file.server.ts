@@ -1,7 +1,7 @@
 import {
   downloadRevision,
   resolveFileRevision,
-} from '../../../../contexts/resource/contracts/application.ts'
+} from '../../../../contexts/operations/resource/contracts/application.ts'
 import { adminFirestore } from '../../../../infrastructure/integrations/firebase-admin/firestore/firestore.server.ts'
 import { downloadStoredFile } from '../../../../infrastructure/integrations/firebase-admin/storage/objects.server.ts'
 import { firestoreFiles } from '../../../dependencies/content/firestore/files.server.ts'

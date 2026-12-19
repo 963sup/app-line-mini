@@ -1,7 +1,9 @@
 import type { TransactionScope } from '../../../../../../core/transaction/scope.ts'
-import { applyAssignment } from '../../../domain/inbox/thread.ts'
-import type { ThreadAssignment } from '../../../domain/inbox/thread.ts'
-import type { IssueAssignmentDependencies } from '../../ports/out/inbox/issue-assignment.ts'
+import { applyAssignment } from '../../../../../communication/notification/contracts/index.ts'
+import type {
+  IssueAssignmentDependencies,
+  ThreadAssignment,
+} from '../../../../../communication/notification/contracts/index.ts'
 
 /** Consume only a recorded assignment for an existing recipient with current source access. */
 export async function receiveIssueAssignment(

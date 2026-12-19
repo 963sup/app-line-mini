@@ -10,8 +10,8 @@ import type {
   VersionScope,
 } from '../../../../contexts/collaboration/repository/contracts/client.ts'
 
-import { maxExtractionSources } from '../../../../contexts/resource/contracts/client.ts'
-import type { ExtractionSource } from '../../../../contexts/resource/contracts/client.ts'
+import { maxExtractionSources } from '../../../../contexts/operations/resource/contracts/client.ts'
+import type { ExtractionSource } from '../../../../contexts/operations/resource/contracts/client.ts'
 
 const errors = {
   invalid: m.extraction_pdf,

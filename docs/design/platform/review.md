@@ -44,7 +44,7 @@ journey
 ### Current baseline
 
 - The [creation use case](../../../src/contexts/governance/organization/application/services/ownership/ownership.ts) checks governance eligibility, creation conditions and organization version on Enterprise creation for a specified organization. [Existing Operation inventory](../../development/operations.md) includes `account.enterprise.create` and `account.sponsorPage.publish`; this proposal changes neither.
-- [Finance review](../../../src/contexts/resource/domain/financial/ports.md) has its own receipt, eligibility and transaction rules. Its [approval page](../../../src/app/pages/resource/financial/finance-approvals-route.tsx) is a navigation reference. Neither supplies platform review permissions.
+- [Finance review](../../../src/contexts/operations/resource/domain/financial/ports.md) has its own receipt, eligibility and transaction rules. Its [approval page](../../../src/app/pages/resource/financial/finance-approvals-route.tsx) is a navigation reference. Neither supplies platform review permissions.
 - [Global resource views](../collaboration/global-resource-views.md) includes reviews in Notifications. Reuse existing MINI App and notification entry; first version adds no separate admin site, generic case collection or workflow engine.
 
 <a id="已選範圍與替代方案"></a>

@@ -2,19 +2,19 @@ import { budgetedProviders } from './conversation-providers.server.ts'
 import {
   publishDigestContent,
   scheduleDueConversations,
-} from '../../../contexts/resource/contracts/application.ts'
+} from '../../../contexts/communication/channel/contracts/application.ts'
 import { readConversationToolRows } from './conversation-tools.server.ts'
 import { conversationDigestPush } from '../../../infrastructure/integrations/line/messaging/group/conversation-delivery.server.ts'
 import type {
   conversationTransactions,
   digestSchedule,
 } from '../../dependencies/repository/firestore/conversation.server.ts'
-import type { SummaryProvider } from '../../../contexts/resource/contracts/index.ts'
+import type { SummaryProvider } from '../../../contexts/communication/channel/contracts/index.ts'
 import type {
   Delivery,
   DigestLocation,
 } from '../../../infrastructure/persistence/messaging/line-outbox.server.ts'
-import { scopedConversation } from '../../../infrastructure/persistence/repository/firestore/conversation.server.ts'
+import { scopedConversation } from '../../../infrastructure/persistence/channel/firestore/conversation.server.ts'
 import { readFirestoreInterfaceLocale } from '../../dependencies/account/firestore/profile.server.ts'
 import { principalForLineAccount } from '../account/principal.server.ts'
 import { conversationBudget, conversationPermitted } from './line-conversation.server.ts'

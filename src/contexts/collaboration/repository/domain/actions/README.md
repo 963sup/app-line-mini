@@ -85,7 +85,7 @@ Retain existing public Workflow catalog policies. The source observer records De
 
 ## Workflow and Attendance Separation · README
 
-Start with [Workflows](workflows.ts) and [Activity Contract](../../../../resource/contracts/activity.ts).
+Start with [Workflows](workflows.ts) and [Activity Contract](../../../../operations/workforce/contracts/activity.ts).
 
 <a id="architecture"></a>
 

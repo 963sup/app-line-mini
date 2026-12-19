@@ -6,9 +6,9 @@
 
 | Trace target                                            | Source and implementation                                                                                                                                                  |
 | ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Group binding, verification, departure                  | [IAM Account binding](../iam/firestore/line-group-bindings.server.ts)                                                                                                      |
-| Attendance receipts                                     | [Repository check-in](firestore/group-check-in.server.ts)                                                                                                                  |
-| Conversation snapshots, source messages, and candidates | [Content module](../../../contexts/collaboration/repository/CONTEXT.md)'s [conversation records](firestore/conversation.server.ts)                                                       |
-| Confirmed dates and reminders                           | [Conversation calendar](firestore/calendar-entry.server.ts) preserves `scheduleCalendarEntries`, document keys, and ownership generation; does not write unconfirmed items |
+| Group binding, verification, departure                  | [IAM Account binding](../channel/firestore/line-group-bindings.server.ts)                                                                                                      |
+| Attendance receipts                                     | [Repository check-in](../workforce/firestore/group-check-in.server.ts)                                                                                                                  |
+| Conversation snapshots, source messages, and candidates | [Content module](../../../contexts/collaboration/repository/CONTEXT.md)'s [conversation records](../channel/firestore/conversation.server.ts)                                                       |
+| Confirmed dates and reminders                           | [Conversation calendar](../channel/firestore/calendar-entry.server.ts) preserves `scheduleCalendarEntries`, document keys, and ownership generation; does not write unconfirmed items |
 
 See [group capability integration](../../../../docs/development/integrations/line/group-integration.md) for configuration and Emulator test commands. When diagnosing redelivery, first check interaction records and LINE reply jobs, then verify whether source activity committed.

@@ -58,7 +58,7 @@ Repository Owner 是 ownerId 指向的使用者或組織。組織 Owner 是對�
 
 ### 渠道綁定與交互
 
-綁定 revision 識別一版渠道設定，Webhook 事件識別用來去重交互。政策、來源及審核版次由[對話模組](../../resource/language.md)定義。
+綁定 revision 識別一版渠道設定，Webhook 事件識別用來去重交互。政策、來源及審核版次由[對話模組](../../operations/resource/language.md)定義。
 
 | 詞彙           | 意義                                                      |
 | -------------- | --------------------------------------------------------- |

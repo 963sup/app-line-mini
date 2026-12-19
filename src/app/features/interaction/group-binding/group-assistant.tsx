@@ -9,7 +9,10 @@ import { failureText } from '@/app/feedback/failure-text'
 import { formatDateTime } from '@/app/i18n/formatting'
 import * as m from '@/app/i18n/generated/messages.js'
 import { refreshFamilies } from '../../../query/refresh'
-import type { AssistantCheck, AssistantSettings } from '@/contexts/resource/contracts/client'
+import type {
+  AssistantCheck,
+  AssistantSettings,
+} from '../../../../contexts/communication/channel/contracts/client'
 
 type Props = { subject: string; groupId: string; repositoryId: string; pending: boolean }
 type Change =

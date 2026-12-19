@@ -12,10 +12,10 @@ import {
 import {
   assistantScope,
   conversationInput,
-} from '../../../../../contexts/resource/contracts/operations/conversation.input.ts'
-import { manageGroupBindingContract } from '../../../../../contexts/governance/iam/contracts/operations/ownership/manage-group-binding.contract.ts'
+} from '../../../../../contexts/communication/channel/contracts/operations/conversation.input.ts'
+import { manageGroupBindingContract } from '../../../../../contexts/communication/channel/contracts/operations/ownership/manage-group-binding.contract.ts'
 import { manageGroupBindingForActor } from '../../../../../bootstrap/operations/account/index.server.ts'
-import { lineBindingInput } from '../../../../../contexts/governance/iam/contracts/operations/group-binding.input.ts'
+import { lineBindingInput } from '../../../../../contexts/communication/channel/contracts/operations/group-binding.input.ts'
 import { expectedActor, publicSearch, resourceFields } from '../../../../../core/resource/input.ts'
 import { jsonEndpoint } from '../../../../../infrastructure/http/response/json-endpoint.server.ts'
 

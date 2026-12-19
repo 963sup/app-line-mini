@@ -11,7 +11,7 @@ import {
   DisbursementOperations,
   PersonalFinancialHistory,
 } from '../../features/finance/disbursement'
-import type { BudgetScope } from '../../../contexts/resource/contracts/client'
+import type { BudgetScope } from '../../../contexts/operations/resource/contracts/client'
 import { budgetQueryScope } from '../../features/finance/query-keys'
 import { pointsScope } from '../../features/points/query-keys'
 

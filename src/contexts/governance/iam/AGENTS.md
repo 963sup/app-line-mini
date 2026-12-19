@@ -7,7 +7,7 @@
 - **SHOULD** Challenge an ambiguous rule by holding the principal and grants constant while changing the target's business state. A rejection caused only by the target lifecycle belongs to its source.
 - **MUST** Test the same principal under two scopes and distinguish revocation of one grant from loss of all eligibility.
 
-- **MUST** Organization owns accounts and rosters. IAM retains group bindings until Channel takes over. Access coordinates invitations and current eligibility. Supply current identity and eligibility to the source use case. Leave Project planning rights, Repository grants and Resource transitions with their owners. Verify withdrawal before commit and on replay. [Charter](CONTEXT.md) · [Ports](ports.md)
+- **MUST** Organization owns accounts and rosters. Channel owns group binding and endpoint verification. Access coordinates invitations and current eligibility. Supply current identity and eligibility to the source use case. Leave Project planning rights, Repository grants and Resource transitions with their owners. Verify withdrawal before commit and on replay. [Charter](CONTEXT.md) · [Ports](ports.md)
 
 ## Scoped IAM governance
 

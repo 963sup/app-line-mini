@@ -11,18 +11,11 @@ import {
   conversationSpend,
   nearestEvidence,
   scopedConversation,
-} from '../../../infrastructure/persistence/repository/firestore/conversation.server.ts'
+} from '../../../infrastructure/persistence/channel/firestore/conversation.server.ts'
 import { budgetedProviders } from './conversation-providers.server.ts'
 import { conversationMedia } from '../../../adapters/out/integrations/conversation-media.server.ts'
 import { conversationTransactions } from '../../dependencies/repository/firestore/conversation.server.ts'
 import { firestoreFiles } from '../../dependencies/content/firestore/files.server.ts'
-import { findPresentGroupBinding } from '../../../contexts/governance/iam/contracts/application.ts'
-import {
-  conversationToolOperations,
-  readConversationToolRows,
-} from './conversation-tools.server.ts'
-import { principalForLineAccount } from '../account/principal.server.ts'
-import { randomUUID } from 'node:crypto'
 import {
   activeConversationBinding,
   authorizeAttachmentArchive,
@@ -31,6 +24,7 @@ import {
   conversationSourceStore,
   dailyBudget,
   extractPendingCandidates,
+  findPresentGroupBinding,
   operateConversation as operate,
   permitsConversationPolicy,
   prepareConversationBatches,
@@ -41,15 +35,21 @@ import {
   readConversationReviewInbox,
   readConversationTools,
   setRecording,
-} from '../../../contexts/resource/contracts/application.ts'
+} from '../../../contexts/communication/channel/contracts/application.ts'
+import {
+  conversationToolOperations,
+  readConversationToolRows,
+} from './conversation-tools.server.ts'
+import { principalForLineAccount } from '../account/principal.server.ts'
+import { randomUUID } from 'node:crypto'
 import type {
   Conversation,
   ConversationEvent,
   ConversationInput,
-} from '../../../contexts/resource/contracts/application.ts'
+} from '../../../contexts/communication/channel/contracts/application.ts'
 import { downloadConversationContent } from '../../../infrastructure/integrations/line/messaging/group/conversation-content.server.ts'
-import { vectorModel } from '../../../contexts/resource/contracts/index.ts'
-import type { SummaryProvider } from '../../../contexts/resource/contracts/index.ts'
+import { vectorModel } from '../../../infrastructure/persistence/channel/firestore/vector-state.ts'
+import type { SummaryProvider } from '../../../contexts/communication/channel/contracts/index.ts'
 import type { ResourceScope } from '../../../core/resource/scope.ts'
 import type { TransactionScope } from '../../../core/transaction/scope.ts'
 import { adminFirestore } from '../../../infrastructure/integrations/firebase-admin/firestore/firestore.server.ts'

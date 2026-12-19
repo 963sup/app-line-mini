@@ -38,7 +38,7 @@ import type { ExtractionTarget, Picker } from './file-extraction'
 import {
   maxExtractionSources,
   maxFileBytes,
-} from '../../../../contexts/resource/contracts/client.ts'
+} from '../../../../contexts/operations/resource/contracts/client.ts'
 
 type Scope = { subject: string; repositoryId: string }
 

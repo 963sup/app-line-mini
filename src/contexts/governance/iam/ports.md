@@ -51,20 +51,20 @@
 
 分開驗證本人與他人查詢 → Profile 組織狀態另須雙方仍同屬組織；分開驗證本人與他人查詢 → 私人摘要、贊助連結及個人片段各依可見性判定；刪除組織 （存在依賴）→ 不得提交；外部 Auth 清理 → 按 UID 工作重試，重送建帳不能恢復已刪綁定。
 
-[個人檔案入口](../../../routes/api/handlers/iam/profile/user-profile.http.server.ts) → [Profile 用例](application/commands/profile/change-user-profile.ts) → [移除用例](application/commands/identity/delete-firebase-identity.ts)。先查名冊與 Project、Repository 歸屬，再準備跨域清理。同一交易只在準備齊備後寫入並登記 Auth 刪除工作。[失敗驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/iam/tests/application/profile/manage-profile.test.ts) · [刪除及回滾 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/resource-lifecycle.test.ts)
+[個人檔案入口](../../../routes/api/handlers/iam/profile/user-profile.http.server.ts) → [Profile 用例](../../engagement/social/application/commands/profile/change-user-profile.ts) → [移除用例](application/commands/identity/delete-firebase-identity.ts)。先查名冊與 Project、Repository 歸屬，再準備跨域清理。同一交易只在準備齊備後寫入並登記 Auth 刪除工作。[失敗驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/iam/tests/application/profile/manage-profile.test.ts) · [刪除及回滾 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/resource-lifecycle.test.ts)
 
 | 能力與用例           | 操作者、資源、授權及狀態效果                                                                    | 模型／用例、入口或 Port                                                                                                                                                | Adapter／組裝與驗收                                                                                                                                                                                                                                                                                          |
 | -------------------- | ----------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | 身分交換、註冊與移除 | 登入者須出示對應 Channel 的有效憑證；註冊時主綁定必須一致。刪除後清理工作可重啟，舊憑證須失效。 | [exchange-line-credential](application/commands/identity/exchange-line-credential.ts) · [契約](../../../bootstrap/operations/line-identity/line-firebase-token.server.ts) | [接線](../../../infrastructure/persistence/iam/firestore/line-identity.server.ts) · [驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/firebase/line-identity.spec.ts)                                                                                   |
-| Profile 與追蹤       | 本人更改公開資料或設定對另一名可見使用者的追蹤，重讀以當前觀看者決定可見關係。                  | [set-follow](application/commands/follow/set-follow.ts) · [契約](contracts/operations/follow/set-follow.contract.ts)                                                   | [接線](../../../infrastructure/persistence/iam/firestore/follow.server.ts) · [驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/iam/tests/integration/follow/set-follow.test.ts)                                                                  |
-| Sponsors             | 本人或有效組織 Owner 刊登、下架外部連結。收藏依目前刊登狀態解析。                               | [sponsors](../../../bootstrap/operations/account/sponsors/sponsors.server.ts) · [契約](contracts/operations/sponsors/sponsors.contract.ts)                                | [接線](../../../infrastructure/persistence/iam/firestore/sponsors.server.ts) · [驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/account-gists-sponsors.test.ts)                                                                            |
-| 個人成就             | 可信事件訂閱者按 Issue 關閉原因與操作者判定首次成就。重送保留首次結果。                         | [evaluate-issue-achievement](application/commands/achievement/evaluate-issue-achievement.ts) · [契約](../../collaboration/repository/contracts/index.ts)                                | [訂閱接線](../../../bootstrap/operations/account/collaboration.server.ts) · [徽章寫入](../../../infrastructure/persistence/iam/firestore/achievement.server.ts) · [驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/issue-achievement.test.ts) |
+| Profile 與追蹤       | 本人更改公開資料或設定對另一名可見使用者的追蹤，重讀以當前觀看者決定可見關係。                  | [set-follow](../../engagement/social/application/commands/follow/set-follow.ts) · [契約](../../engagement/social/contracts/operations/follow/set-follow.contract.ts)                                                   | [接線](../../../infrastructure/persistence/social/firestore/follow.server.ts) · [驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/iam/tests/integration/follow/set-follow.test.ts)                                                                  |
+| Sponsors             | 本人或有效組織 Owner 刊登、下架外部連結。收藏依目前刊登狀態解析。                               | [sponsors](../../../bootstrap/operations/account/sponsors/sponsors.server.ts) · [契約](../../engagement/social/contracts/operations/sponsors/sponsors.contract.ts)                                | [接線](../../../infrastructure/persistence/social/firestore/sponsors.server.ts) · [驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/account-gists-sponsors.test.ts)                                                                            |
+| 個人成就             | 可信事件訂閱者按 Issue 關閉原因與操作者判定首次成就。重送保留首次結果。                         | [evaluate-issue-achievement](../../engagement/recognition/application/commands/achievement/evaluate-issue-achievement.ts) · [契約](../../collaboration/repository/contracts/index.ts)                                | [訂閱接線](../../../bootstrap/operations/account/collaboration.server.ts) · [徽章寫入](../../../infrastructure/persistence/recognition/firestore/achievement.server.ts) · [驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/issue-achievement.test.ts) |
 
 [模型與一致性邊界](model.md) · [對外操作清冊](../../../../docs/development/operations.md)
 
 <a id="username-設定"></a>
 
-**贊助頁交易驗收。** `sponsorsForActor` 呼叫 [Account 用例](application/commands/sponsors/manage-sponsors.ts)，由 [Port](application/ports/out/sponsors/sponsor-pages.ts) 的 Adapter 在同一交易提供最新名冊、刊登與收藏狀態。既有整合案例覆蓋組織所有權和下架；另驗證已有 99 筆收藏時並行收藏兩個不同目標，最多一筆新增。[入口](../../../bootstrap/operations/account/sponsors/sponsors.server.ts) · [現有驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/account-gists-sponsors.test.ts)
+**贊助頁交易驗收。** `sponsorsForActor` 呼叫 [Account 用例](../../engagement/social/application/commands/sponsors/manage-sponsors.ts)，由 [Port](../../engagement/social/application/ports/out/sponsors/sponsor-pages.ts) 的 Adapter 在同一交易提供最新名冊、刊登與收藏狀態。既有整合案例覆蓋組織所有權和下架；另驗證已有 99 筆收藏時並行收藏兩個不同目標，最多一筆新增。[入口](../../../bootstrap/operations/account/sponsors/sponsors.server.ts) · [現有驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/account-gists-sponsors.test.ts)
 
 **模組接線。** 治理讀取 Port 提供具名 Enterprise／Organization 模型，個人讀取提供 User；公開目錄及 IAM 只消費所需事實。既有 Firestore 識別和文件形狀不變。[治理模型](../organization/domain/account/governed-account.ts) · [來源 Adapter](../../../infrastructure/persistence/organization/firestore/ownership.server.ts) · [類別及不變量驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/iam/tests/domain/ownership/direct-owners.test.ts) · [交易驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/ownership.test.ts)。管理歸附時，由[組織與團隊命令](../organization/application/commands/team/manage-teams.ts)查兩側帳戶、各自管理資格與版本。[條件寫入 Port](../organization/application/ports/out/team/manage-teams.ts)交付來源作用域及版本；[領域規則](../organization/domain/structure/affiliation.ts)產生組織 Patch。解除歸附與清除 Team Link 共用交易。
 
@@ -75,22 +75,13 @@
 
 `account.profile.setFollow` 在寫入前核對觀看者及追蹤目標。組織別名與追蹤的額外回呼只能拒絕。見[回呼權限回歸測試](../../../../tests/properties/iam-access.test.ts)。
 
-### 渠道綁定與交互
+<a id="渠道綁定與交互"></a>
 
-| 能力與用例   | 操作者、資源、授權及狀態效果                                                                       | 模型／用例、入口或 Port                                                                                                        | Adapter／組裝與驗收                                                                                                                                                                                                                          |
-| ------------ | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 管理群組綁定 | 具來源管理權的操作者用已驗簽事件產生的查核憑據選定資源、群組及能力。能力起點與綁定版本限制舊事件。 | [manage-line-group](application/commands/ownership/manage-line-group.ts) · [契約](contracts/operations/group-binding.input.ts) | [接線](../../../infrastructure/persistence/iam/firestore/line-group-bindings.server.ts) · [驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/line-group-interaction.test.ts) |
+[渠道綁定與交互 · channel](../../communication/channel/ports.md)
 
-[群組證據](domain/group-binding/group-evidence.ts)只接受較新的觀測，重送不得重開已核銷的憑據或回退離群時間。有效綁定查核供對話模組取得當前群組及在席。Repository 群組派送需要綁定識別、能力時點及在席證據，Group Binding 持有綁定設定及操作者。[狀態轉換](domain/group-binding/resource-group.ts)決定有效變更，無變更時不更新版本或記錄。啟用、停用與能力窗口由[入口測試](../../../../tests/properties/line-operations.test.ts)驗證。群組管理作用域查詢提供管理資格與資源世代。入口沿用群組設定與已驗簽 Webhook。[綁定查核](application/queries/ownership/find-present-group-binding.ts)
+<a id="個人提醒"></a>
 
-### 個人提醒
-
-[來源期限提醒](application/commands/reminder/manage-source-reminder.ts) 提供讀取、訂閱、取消、清單及已讀；Account 在同一交易重驗來源資格、判斷 UTC 期限並提交應用內收據。[契約](contracts/operations/reminder/source-reminder.contract.ts) · [驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/source-reminder.test.ts)
-
-[公告已讀](application/commands/read-receipt/mark-announcement-read.ts)在來源讀取的交易內核對當前版本後記錄。Discussion 同時比對歸屬世代，[拒絕、重送與部分失敗驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/iam/tests/application/reminder/delivery.test.ts)。沿用 [既有收據鍵](../../../infrastructure/persistence/repository/firestore/announcement-read.server.ts)，Content 公告與 Discussion 公告按種類隔離。`notificationThreads` 的實體集合由 Repository Adapter 維護，Account 負責個人已讀規則。
-
-<a id="帳戶所有權與交易"></a>
-<a id="帳戶可見性"></a>
+[個人提醒 · notification](../../communication/notification/ports.md)
 
 ## Relationship · 公開契約
 
@@ -102,11 +93,9 @@
 
 來源用例取得當前事實後呼叫純契約，再依來源資格披露或提交；拒絕不產生成功異動。IAM 核銷與 Grant 必須共同提交。參見[唯一總覽圖與權限驗收](README.md#diagram-overview)。
 
-## Private chat ownership
+<a id="private-chat-ownership"></a>
 
-An active LINE principal issues a five-minute challenge. A private Telegram update presents it once to the configured bot. A second code must return to the same signed LINE principal within the original deadline. Account owns both the subject and bot/chat keys in accountChatLinks. Concurrent owners cannot confirm the same chat. Unlinking or account removal clears the reverse key. An expired pending key is reclaimable without allowing its previous owner to delete a newer mapping.
-
-The private check-in preference stores the selected link generation. Rebinding does not refresh consent. A stale enable event cannot revive a revoked destination. Verify with the [cross-channel flow (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/line-review.test.ts) and [concurrent pairing test (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/telegram-receipts.test.ts).
+[Private chat ownership · channel](../../communication/channel/ports.md)
 
 <a id="直接名冊與存取決策"></a>
 <a id="目錄讀取與資格判定"></a>

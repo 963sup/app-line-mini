@@ -25,7 +25,7 @@ Discussion Reply 是同一 Discussion 內指向一則頂層留言的回覆。父
 
 - Discussion 是以 Category 組織的討論。答案是討論內被採納的留言。
 - Wiki 是庫內文件區，Wiki Page 是可編輯與定址的頁面。
-- Issue 的檔案證據引用 [Resource.Information File Revision](../../resource/domain/information/file/README.md) 的既有固定版次。
+- Issue 的檔案證據引用 [Resource.Information File Revision](../../operations/resource/domain/information/file/README.md) 的既有固定版次。
 - Label 是庫內可多選的分類。Milestone 是庫內具期限或狀態的工作目標，每筆 Issue 同時至多指向一個 Milestone。
 - Reference 以來源 Repository 與穩定資源 ID 定位；顯示編號仍須連同資源路徑命名空間使用。
 
@@ -79,7 +79,7 @@ Mention 是來源內容新增的有效提及原因，收件匣獨立決定接收
 
 ## 操作意圖與活動事實
 
-Action 是請求，Activity 是已接受並提交的事實。下表使用領域名稱，傳輸字串以 [契約](../../resource/contracts/activity.ts) 為準。
+Action 是請求，Activity 是已接受並提交的事實。下表使用領域名稱，傳輸字串以 [契約](../../operations/workforce/contracts/activity.ts) 為準。
 
 | 意圖          | 成立事實        | 語意     | 狀態                                 |
 | ------------- | --------------- | -------- | ------------------------------------ |
@@ -90,7 +90,7 @@ Action 是請求，Activity 是已接受並提交的事實。下表使用領域�
 | `StartBreak`  | `BreakStarted`  | 開始休息 | 候選                                 |
 | `EndBreak`    | `BreakEnded`    | 結束休息 | 候選                                 |
 
-上述移動與休息為舊提案的候選名稱。現行操作見 [Human](../../resource/ports.md#人力操作)，不發出上述候選事件。拒絕不產生成功事實，命中既有收據不再發出事件。
+上述移動與休息為舊提案的候選名稱。現行操作見 [Human](../../operations/resource/ports.md#人力操作)，不發出上述候選事件。拒絕不產生成功事實，命中既有收據不再發出事件。
 
 ## Content 統一語言
 
@@ -102,7 +102,7 @@ Action 是請求，Activity 是已接受並提交的事實。下表使用領域�
 
 ### 群聊與證據
 
-以下為 [Resource 來源用語](../../resource/language.md) 的協作對照。
+以下為 [Resource 來源用語](../../operations/resource/language.md) 的協作對照。
 
 **收集政策**是可追溯且有期限的群組、資源、用途、授權、告知與篩選條件。**排除**表示不將內容納入長期處理；**終止狀態**涵蓋收回、刪除及到期，晚到事件不可回復內容。 [群組訊息治理](../../../../docs/design/line/group/message-policy.md)
 

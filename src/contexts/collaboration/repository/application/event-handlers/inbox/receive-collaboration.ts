@@ -1,11 +1,11 @@
 import type { RepositoryEvent } from '../../../contracts/index.ts'
 import type { TransactionScope } from '../../../../../../core/transaction/scope.ts'
-import { applyCollaboration } from '../../../domain/inbox/collaboration.ts'
+import { applyCollaboration } from '../../../../../communication/notification/contracts/index.ts'
 import type {
   CollaborationCandidate,
+  CollaborationDependencies,
   CollaborationFact,
-} from '../../../domain/inbox/collaboration.ts'
-import type { CollaborationDependencies } from '../../ports/out/inbox/collaboration.ts'
+} from '../../../../../communication/notification/contracts/index.ts'
 
 /** The durable consumer task advances one bounded page together with all effects in that page.
  * Direct reasons take precedence over participation, existing subscriptions and Watch.

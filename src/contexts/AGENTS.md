@@ -143,7 +143,7 @@ Trace each decision through five conceptual levels. The bounded context defines 
 - **MUST** Apply [IAM rules](governance/iam/AGENTS.md) to principal and eligibility decisions and [Project rules](collaboration/project/AGENTS.md) to planning decisions, including consumers outside those directories.
 
 - **MUST** Apply [Repository collaboration rules](collaboration/repository/AGENTS.md) to Action, Activity and their source consumers.
-- **MUST** Apply the [Resource rules](resource/AGENTS.md) to all five resource categories and their cross-context consumers.
+- **MUST** Apply the [Resource rules](operations/resource/AGENTS.md) to all five resource categories and their cross-context consumers.
 
 ## Source facts and independent consumers
 

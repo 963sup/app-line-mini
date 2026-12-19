@@ -1,0 +1,12 @@
+[
+  "accountChatLinks",
+  "lineConversationEvidence",
+  "lineConversationRevocations",
+  "lineConversations",
+  "lineGroupBindingChanges",
+  "lineGroupBindings",
+  "lineGroupDepartures",
+  "lineGroupLookups",
+  "linePersonalSessions",
+  "scheduleCalendarEntries"
+]

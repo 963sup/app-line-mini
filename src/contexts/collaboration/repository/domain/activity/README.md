@@ -8,11 +8,11 @@
 
 ## Activity Facts and Pairing · README
 
-Start with [checkInOutDecision](../../../../resource/domain/human/participation.ts) and [Eligibility Decision](../../../../resource/domain/human/check-in-access.ts).
+Start with [checkInOutDecision](../../../../operations/workforce/domain/attendance/participation.ts) and [Eligibility Decision](../../../../operations/workforce/domain/attendance/check-in-access.ts).
 
 From top to bottom, inspect eligibility, geofencing, session pairing, receipts, and group commands. This order describes the files. Resource.Human owns eligibility, geofencing and pairing. The named source use case coordinates execution.
 
-The file structure follows the [Current Resource/Human Source](../../../../resource/domain/human); Repository Activity retains operational intent and result mapping.
+The file structure follows the [Current Resource/Human Source](../../../../operations/resource/domain/human); Repository Activity retains operational intent and result mapping.
 
 When check-out is rejected, investigate session, intent, and location. Every new check-in and check-out requires a fresh location stored with the session. Enabled fences additionally constrain distance and accuracy.
 
@@ -28,7 +28,7 @@ Check-out rejection troubleshooting: no valid check-in or a session is still act
 
 ### Responsibility boundary
 
-Repository retains Activity public entry points and records; participation commands and queries are executed by [Human](../../../../resource/ports.md#human-參與配對). See the [Charter](../../CONTEXT.md) for business boundaries and [Domain Map](../../../../domain-map.md) for cross-domain relationships.
+Repository retains Activity public entry points and records; participation commands and queries are executed by [Human](../../../../operations/resource/ports.md#human-參與配對). See the [Charter](../../CONTEXT.md) for business boundaries and [Domain Map](../../../../domain-map.md) for cross-domain relationships.
 
 Follow [Operations and verification](../../ports.md) to the source use cases, then inspect [Domain model](../../model.md) rules.
 
@@ -36,7 +36,7 @@ Follow [Operations and verification](../../ports.md) to the source use cases, th
 
 ### Trace callers
 
-Direct references: [group-check-in.ts](../../../../resource/application/commands/human/group-check-in.ts).
+Direct references: [group-check-in.ts](../../../../operations/workforce/application/commands/participation/group-check-in.ts).
 
 <a id="活動事實與配對--architecture"></a>
 
@@ -48,7 +48,7 @@ Logical entity diagram; fields are domain projections, not SQL table definitions
 - SESSION 1 to 0..1 ACTIVE_CHECK_IN : referenced_by; SESSION 1 to 0..1 LOCATION_EVIDENCE : checkInLocation; SESSION 1 to 0..1 LOCATION_EVIDENCE : checkOutLocation.
 - SESSION：string id、string subject、number checkedInAt、number checkedOutAt、number ownerGeneration；ACTIVE_CHECK_IN：string userId PK、string ownerId、string repositoryId、string sessionId、number ownerGeneration；LOCATION_EVIDENCE：number latitude、number longitude、number accuracy、number capturedAt。
 
-[Transaction](../../../../../infrastructure/persistence/repository/firestore/activity.server.ts) simultaneously creates or updates the session, sets or deletes the pointer, and creates receipts, events, and required pending deliveries. Coordinates must not be included in [Public Events](../../../../resource/contracts/activity.ts).
+[Transaction](../../../../../infrastructure/persistence/repository/firestore/activity.server.ts) simultaneously creates or updates the session, sets or deletes the pointer, and creates receipts, events, and required pending deliveries. Coordinates must not be included in [Public Events](../../../../operations/workforce/contracts/activity.ts).
 
 <a id="spec"></a>
 
@@ -80,7 +80,7 @@ After successful check-out, retry with the same `requestId`. The transaction fir
 
 The fingerprint covers action, specified session, group request time, and location. Compare historical receipts lacking a generation as 0, without fabricating fingerprints. If a new request is used for check-out when no valid session remains, pairing returns `conflict` and cannot close the original session again.
 
-[Delivery stages](../../CONTEXT.md) · [Responsibility boundary](#architecture) · [check-in-receipt.ts](../../../../resource/domain/human/check-in-receipt.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/activity.test.ts)
+[Delivery stages](../../CONTEXT.md) · [Responsibility boundary](#architecture) · [check-in-receipt.ts](../../../../operations/workforce/domain/attendance/check-in-receipt.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/activity.test.ts)
 
 <a id="spec-活動事實與配對--spec"></a>
 
@@ -88,7 +88,7 @@ The fingerprint covers action, specified session, group request time, and locati
 
 ### Activity Facts and Pairing · SPEC
 
-In [`checkInOutDecision`](../../../../resource/domain/human/participation.ts) input, `null` means no valid source and `undefined` means a corrupted pointer.
+In [`checkInOutDecision`](../../../../operations/workforce/domain/attendance/participation.ts) input, `null` means no valid source and `undefined` means a corrupted pointer.
 
 - Valid session resolved in transaction (corrupted pointer) → conflict; Valid session resolved in transaction (none) → New operation; New operation (check-in) → Allow check-in.
 - New operation (check-out) → conflict; Valid session resolved in transaction (other repository) → conflict; Valid session resolved in transaction (this repository) → New operation.
@@ -122,7 +122,7 @@ Initial → Paired : CheckedIn; Paired → Closed : CheckedOut; Paired → Histo
 
 ### Travel and Rest (Candidate)
 
-The diagram below is an unadopted historical proposal. The current [Human Specification](../../../../resource/README.md#spec-第一版操作政策) permits overlap, and check-out is independent of interval states.
+The diagram below is an unadopted historical proposal. The current [Human Specification](../../../../operations/resource/README.md#spec-第一版操作政策) permits overlap, and check-out is independent of interval states.
 
 The candidate assumes travel and rest are mutually exclusive within a valid session, with check-out possible only after returning to Ready. Adoption requires a decision.
 

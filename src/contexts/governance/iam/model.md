@@ -78,7 +78,7 @@ IAM 管理發行、到期、收件人及單次核銷。帳戶加入依直接名�
 
 ### 個人資源與衍生事實
 
-[Gist](../../collaboration/gist/model.md) 獨立管理發布與修訂。Profile Status 依期限與觀看者解析。Follow 是不同 UID 的有向關係。首次 Issue 成就消費 Repository 已提交的關閉事實並保留首次結果；來源 Issue 的歷史仍歸 Repository。[Gist](../../collaboration/gist/domain/publication/gist.ts) · [Profile](domain/profile/status.ts) · [Follow](domain/follow/README.md) · [成就](domain/achievement/issue-achievement.ts)
+[Gist](../../collaboration/gist/model.md) 獨立管理發布與修訂。Profile Status 依期限與觀看者解析。Follow 是不同 UID 的有向關係。首次 Issue 成就消費 Repository 已提交的關閉事實並保留首次結果；來源 Issue 的歷史仍歸 Repository。[Gist](../../collaboration/gist/domain/publication/gist.ts) · [Profile](../../engagement/social/domain/profile/status.ts) · [Follow](../../engagement/social/domain/follow/README.md) · [成就](../../engagement/recognition/domain/achievement/issue-achievement.ts)
 
 [根集合登記](firestore-collections.json) · [操作與驗收](ports.md)
 
@@ -97,7 +97,7 @@ IAM 管理發行、到期、收件人及單次核銷。帳戶加入依直接名�
 | group-binding      | 依資源、群組與來源世代決定配對、停用與解除。群組在席證據不取代個人身分驗證或來源管理權。                                                                                                                                                                             |
 | reminder           | 使用者管理訂閱與已讀狀態。期限由來源持有，發送前重查資格與日期。                                                                                                                                                                                                     |
 | achievement        | 以來源關閉事實判定是否取得個人徽章，首次取得結果屬 Account。Repository 依自己的訂閱另記 Run。                                                                                                                                                                        |
-| sponsors（贊助頁） | 刊登資料屬 User／Organization，收藏集合屬登入者。[贊助頁用例](application/commands/sponsors/manage-sponsors.ts)以當前組織 Owner 資格決定刊登權；[收藏政策](domain/sponsors/sponsor-page.ts)依交易所讀的刊登狀態與收藏 ID 判定每人 100 筆上限。下架後查詢隱去舊收藏。 |
+| sponsors（贊助頁） | 刊登資料屬 User／Organization，收藏集合屬登入者。[贊助頁用例](../../engagement/social/application/commands/sponsors/manage-sponsors.ts)以當前組織 Owner 資格決定刊登權；[收藏政策](../../engagement/social/domain/sponsors/sponsor-page.ts)依交易所讀的刊登狀態與收藏 ID 判定每人 100 筆上限。下架後查詢隱去舊收藏。 |
 
 贊助頁公開 URL、描述及刊登狀態已有明確語意；外站付款沒有回寫本域的成交事實。
 
@@ -105,7 +105,7 @@ IAM 管理發行、到期、收件人及單次核銷。帳戶加入依直接名�
 
 **企業歸附與團隊連結。** [歸附規則](../organization/domain/structure/affiliation.ts)以組織狀態與企業團隊快照裁定歸附、解除與連結。Organization 持有歸附，Enterprise 提供受版本保護的來源。建立企業、重新歸附或解離時，組織在同一次寫入推進歸附世代並清空團隊連結及其世代。單獨增刪連結保留其他連結的世代，重建的連結使用下一個組織版本。
 
-首次完成 Issue 成就是 Account 依已提交的 Repository 關閉事實授予。授予時以同一交易查核該操作者仍有 Profile，延遲的消費在 Profile 移除後不寫入徽章。Repository 的庫內 Workflow Run 各自保存來源執行結果。[成就](domain/achievement/issue-achievement.ts)
+首次完成 Issue 成就是 Account 依已提交的 Repository 關閉事實授予。授予時以同一交易查核該操作者仍有 Profile，延遲的消費在 Profile 移除後不寫入徽章。Repository 的庫內 Workflow Run 各自保存來源執行結果。[成就](../../engagement/recognition/domain/achievement/issue-achievement.ts)
 
 User、Enterprise、Organization 與 Team 的群組設定沿用 Account 的識別與歸屬事實；Bootstrap 將有效治理資料提供給 IAM。 [群組綁定契約](../../../../docs/design/line/group/interaction.md)
 
@@ -127,15 +127,13 @@ User、Enterprise、Organization 與 Team 的群組設定沿用 Account 的識�
 
 「取消」關閉草稿，舊確認卡不得確認新草稿。有效期內重送原事件或再次按同一完成卡，可核對 UID 後重試 Auth，不能重複占名或建帳。舊版手動姓名／公開 ID 草稿須重新開始，不遷移既有資料。既有與推薦帳戶沿用原契約，不自動改名。
 
-### 綁定與交互
+<a id="綁定與交互"></a>
 
-[Group Binding](domain/group-binding/resource-group.ts)記錄渠道群組、資源定位、歸屬世代、能力起點及修訂。[能力表](domain/group-binding/capabilities.ts)列出各種資源可啟用的動作。[能力判定](domain/group-binding/active-line-capability.ts)核對事件是否落在有效窗口。[Human](../../resource/application/commands/human/group-check-in.ts)解析簽到簽退目標並記錄結果。
+[綁定與交互 · channel](../../communication/channel/model.md)
 
-### 個人期限提醒
+<a id="個人期限提醒"></a>
 
-來源期限訂閱由收件者與具名來源識別定位，固定來源歸屬世代／建立識別。Reminder delivery 是應用內收件的日期與已讀憑據，不是來源期限副本；重新安排日期即隱藏舊憑據。取消及來源失效使後續派送停止；重送不重設已讀。
-
-[期限判定](domain/reminder/source-reminder.ts)以未結 Milestone 或活躍 Project Item 的 Date Field 為準。UTC 零時起到期，逾期仍符合，無效日期不觸發。有效訂閱下次檢查為嚴格晚於本次評估的下一個 UTC 零時。[跨日測試 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/iam/tests/domain/reminder/source-reminder.test.ts)
+[個人期限提醒 · notification](../../communication/notification/model.md)
 
 ## Relationship · 領域模型
 
@@ -187,7 +185,7 @@ Relationship 判定治理關係與有效角色。它不擁有來源文件、資�
 
 ### 群組來源與治理分工
 
-[Group Binding 的在席證據](domain/group-binding/group-evidence.ts) 判斷事件先後、十分鐘內的單次查證及離群。查證不授予資源權限。[群組綁定](domain/group-binding/resource-group.ts)核對 Owner 與資源世代，決定狀態與能力起點。重複設定保留原起點；重新啟用或重新授權後，事件時間必須同時達到兩個新門檻。核銷證明、關聯及異動紀錄須同一交易提交。解除後重新查證會建立新版本，不能延續舊政策。外部設定操作名稱與 Firestore 路徑保持不變。
+[Group Binding 的在席證據](../../communication/channel/domain/group-binding/group-evidence.ts) 判斷事件先後、十分鐘內的單次查證及離群。查證不授予資源權限。[群組綁定](../../communication/channel/domain/group-binding/resource-group.ts)核對 Owner 與資源世代，決定狀態與能力起點。重複設定保留原起點；重新啟用或重新授權後，事件時間必須同時達到兩個新門檻。核銷證明、關聯及異動紀錄須同一交易提交。解除後重新查證會建立新版本，不能延續舊政策。外部設定操作名稱與 Firestore 路徑保持不變。
 
 ## Scoped IAM constraints
 

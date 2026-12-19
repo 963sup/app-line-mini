@@ -22,7 +22,8 @@ import {
   listNativeAnnouncements,
   readNativeAnnouncements,
 } from '../../../infrastructure/persistence/repository/firestore/announcement.server.ts'
-import { markVisibleAnnouncementRead } from '../../../contexts/governance/iam/contracts/application.ts'
+import { markVisibleAnnouncementRead } from '../../../contexts/communication/notification/contracts/application.ts'
+
 import {
   announcementReadReceipt,
   readAnnouncementReceipts,

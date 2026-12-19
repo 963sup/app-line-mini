@@ -1,5 +1,8 @@
 import * as v from 'valibot'
-import type { AssistantCheck, CheckAssistant } from '../../../contexts/resource/contracts/index.ts'
+import type {
+  AssistantCheck,
+  CheckAssistant,
+} from '../../../contexts/communication/channel/contracts/index.ts'
 
 type Probe = (
   reserve: Parameters<CheckAssistant>[0],

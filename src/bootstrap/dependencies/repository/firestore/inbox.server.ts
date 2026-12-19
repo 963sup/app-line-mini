@@ -1,4 +1,4 @@
-import { firestoreInbox as sourceInbox } from '../../../../infrastructure/persistence/repository/firestore/inbox.server.ts'
+import { firestoreInbox as sourceInbox } from '../../../../infrastructure/persistence/notification/firestore/inbox.server.ts'
 import {
   readRepositorySummary,
   readVisibleCollaborationSource,

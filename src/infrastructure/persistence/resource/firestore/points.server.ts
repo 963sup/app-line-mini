@@ -7,9 +7,9 @@ import type {
   PointsProgram,
   PointsStore,
   PointsTransaction,
-} from '../../../../contexts/resource/contracts/persistence.ts'
+} from '../../../../contexts/operations/resource/contracts/persistence.ts'
 
-import { pointsReceiptIdentity } from '../../../../contexts/resource/contracts/persistence.ts'
+import { pointsReceiptIdentity } from '../../../../contexts/operations/resource/contracts/persistence.ts'
 
 /** All authorization, balance and deduplication reads precede the atomic append. */
 export function firestorePoints(scope: TransactionScope, issuerId: string): PointsStore {

@@ -6,14 +6,14 @@ import { Switch } from '@/shadcn/components/ui/switch'
 import { Suspense, lazy, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { failureText } from '@/app/feedback/failure-text'
-import { lineCapabilities } from '@/contexts/governance/iam/contracts/client'
+import { lineCapabilities } from '../../../../contexts/communication/channel/contracts/client'
 import type {
   LineBindingInput,
   LineBindingSettings,
   LineBindingView,
   LineCapability,
-  ResourceScope,
-} from '@/contexts/governance/iam/contracts/client'
+} from '../../../../contexts/communication/channel/contracts/client'
+import type { ResourceScope } from '@/contexts/governance/iam/contracts/client'
 
 const Assistant = lazy(() => import('./group-assistant'))
 

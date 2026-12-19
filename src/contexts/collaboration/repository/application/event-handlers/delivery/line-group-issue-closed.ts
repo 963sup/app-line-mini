@@ -1,7 +1,7 @@
 import {
   activeLineCapability,
   matchesBindingScope,
-} from '../../../../../governance/iam/contracts/index.ts'
+} from '../../../../../communication/channel/contracts/index.ts'
 import { isRepositoryEligibleForGroupDelivery } from '../../../domain/delivery/group-delivery.ts'
 import type { GroupNotificationSources } from '../../ports/out/delivery/group-notification-sources.ts'
 import type { LineGroupClosure, LineGroupDelivery } from '../../../contracts/index.ts'

@@ -16,7 +16,7 @@ Oracle 直接呼叫 matchesExpectedSubject 與 matchesRequiredSubject，使用�
 
 ## Authority
 
-[操作清冊](../../development/operations.md) · [群組互動](../../design/line/group/interaction.md) · [Human 與 Intangible](../../../src/contexts/resource/ports.md)
+[操作清冊](../../development/operations.md) · [群組互動](../../design/line/group/interaction.md) · [Human 與 Intangible](../../../src/contexts/operations/resource/ports.md)
 
 ## Invariants
 

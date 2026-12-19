@@ -17,15 +17,9 @@
 
 從要保護的業務事實決定歸屬，再依同一次提交必須成立的條件劃定聚合。模組是閱讀及修改的單位。一個模組可以包含多個聚合，純查詢也可以沒有寫入根。業務語意與跨域交接以 [Domain Map](domain-map.md#domain-module-map) 和各域模型為準。
 
-## 目標目錄
+## 現行目錄
 
-```text
-src/contexts/
-├── iam/          身分、名冊、關係判定與有效資格
-├── project/      專案規劃、收錄與獨立工作清單
-├── repository/   儲存庫、協作資源、來源授權與資料版本
-└── resource/     五類營運資源的可用性、承諾、使用與證據
-```
+每個有效 Context 使用 src/contexts/<subdomain>/<context>。策略登記見 [strategy.json](strategy.json)，生效狀態見 [Domain Map](domain-map.md)。[移交記錄](responsibility-transfer.md#phase-5-12--5-14) 定義跨域提交及回復。Payroll 與 Sponsorship 尚未啟用。
 
 ## 單一 Context 的內部結構
 
@@ -96,19 +90,19 @@ Domain 只引用本域 Domain 與獲准的 Core 協定。Application 在執行�
 
 ## Resource
 
-[五類資源模型](resource/model.md) 各自定義身分、計量單位、承諾與證據。跨類別提交須逐一確認來源，沒有共用的 Resource 聚合。
+[五類資源模型](operations/resource/model.md) 各自定義身分、計量單位、承諾與證據。跨類別提交須逐一確認來源，沒有共用的 Resource 聚合。
 
 | 模組                                                | 一致性與責任                                                                                                                |
 | --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| [human](resource/domain/human/model.md)             | 以全域 User 配對進行中的場次。簽到指標、場次、必要收據及事件一起提交。無有效場次不得簽退。                                  |
-| [financial](resource/domain/financial/model.md)     | 父子預算調撥共同守住容量。費用申請、補件、核銷及撥款各有轉移條件。Points 帳戶餘額與不可變交易共同維持帳本一致性。           |
-| [physical](resource/domain/physical/model.md)       | Item 管理持有位置、保管人及數量。異動保留證據。設備預約另核對可用時段與排他性。                                             |
-| [information](resource/domain/information/model.md) | File 以固定 Revision 提供可驗證引用。附件、知識條目及工項擷取依當前來源資格採用結果。                                       |
-| [intangible](resource/domain/intangible/model.md)   | Conversation 管理收集政策、證據與推論預算。確認事項保留來源版本，摘要核對訂閱及當前資格。外部推論在交易外，採用前重驗來源。 |
+| [Workforce](operations/workforce/domain/attendance/model.md)             | 以全域 User 配對進行中的場次。簽到指標、場次、必要收據及事件一起提交。無有效場次不得簽退。                                  |
+| [financial](operations/resource/domain/financial/model.md)     | 父子預算調撥共同守住容量。費用申請、補件、核銷及撥款各有轉移條件。Points 帳戶餘額與不可變交易共同維持帳本一致性。           |
+| [physical](operations/resource/domain/physical/model.md)       | Item 管理持有位置、保管人及數量。異動保留證據。設備預約另核對可用時段與排他性。                                             |
+| [information](operations/resource/domain/information/model.md) | File 以固定 Revision 提供可驗證引用。附件、知識條目及工項擷取依當前來源資格採用結果。                                       |
+| [intangible](operations/resource/domain/intangible/model.md)   | Resource 管理推論額度。Channel 管理收集政策和證據。確認事項保留來源版本，摘要核對訂閱及當前資格。外部推論在交易外，採用前重驗來源。 |
 
 ## Repository 多地點
 
-[地點設定](collaboration/repository/domain/location/address.ts) 沿用 set-address。additionalSites 省略時保持原值，空陣列表示清除附加地點。替換必須攜帶 expectedVersion，主地址不可獨自清除。每筆附加地點需要地址與合法中心，正整數半徑可省略。沒有啟用半徑的地點不參與 [圍欄判定](resource/domain/human/check-geofence.ts)。
+[地點設定](collaboration/repository/domain/location/address.ts) 沿用 set-address。additionalSites 省略時保持原值，空陣列表示清除附加地點。替換必須攜帶 expectedVersion，主地址不可獨自清除。每筆附加地點需要地址與合法中心，正整數半徑可省略。沒有啟用半徑的地點不參與 [圍欄判定](operations/workforce/domain/attendance/check-geofence.ts)。
 
 ## 組織地圖
 

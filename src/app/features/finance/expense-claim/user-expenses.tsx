@@ -3,7 +3,7 @@ import { refreshFamilies } from '../../../query/refresh'
 import {
   expenseCurrencies,
   isExpenseCurrency,
-} from '../../../../contexts/resource/contracts/client'
+} from '../../../../contexts/operations/resource/contracts/client'
 import { userExpenseClaimsKey } from '../query-keys'
 import { formText } from '@/shadcn/lib/form-text'
 import * as m from '@/app/i18n/generated/messages.js'
@@ -12,7 +12,7 @@ import { useState } from 'react'
 import type { SubmitEvent } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type * as v from 'valibot'
-import type { expenseClaimContract } from '../../../../contexts/resource/contracts/operations/expense-claim/expense-claim.contract'
+import type { expenseClaimContract } from '../../../../contexts/operations/resource/contracts/operations/expense-claim/expense-claim.contract'
 import { Button } from '../../../../shadcn/components/ui/button'
 import { Input } from '../../../../shadcn/components/ui/input'
 import { failureText } from '../../../feedback/failure-text'

@@ -1,6 +1,6 @@
 import type { TransactionScope } from '../../../../core/transaction/scope.ts'
 import { firestoreTransaction } from '../../../integrations/firebase-admin/firestore/transaction-scope.server.ts'
-import type { FileRevision } from '../../../../contexts/resource/contracts/persistence.ts'
+import type { FileRevision } from '../../../../contexts/operations/resource/contracts/persistence.ts'
 
 /** Resolve immutable evidence in the same snapshot as the caller's source authorization. */
 export async function contentFileRevisionExists(

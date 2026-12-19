@@ -1,5 +1,5 @@
-import { humanRecords } from '../../resource/firestore/human.server.ts'
-import { activeParticipationPointer } from '../../resource/firestore/active-participation.server.ts'
+import { humanRecords } from '../../workforce/firestore/human.server.ts'
+import { activeParticipationPointer } from '../../workforce/firestore/active-participation.server.ts'
 import { readCompleteView } from './read-complete-view.server.ts'
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
 import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/native-transaction.server.ts'
@@ -15,7 +15,7 @@ import type {
   ParticipationCommand,
   ParticipationQuery,
   ParticipationSource,
-} from '../../../../contexts/resource/contracts/persistence.ts'
+} from '../../../../contexts/operations/workforce/contracts/persistence.ts'
 import type { Firestore } from 'firebase-admin/firestore'
 import type {
   CheckInOutEvent,

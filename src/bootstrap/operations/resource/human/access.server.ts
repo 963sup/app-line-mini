@@ -1,6 +1,6 @@
 import type { TransactionScope } from '../../../../core/transaction/scope.ts'
 import { isOrganizationId } from '../../../../contexts/governance/organization/contracts/index.ts'
-import { readParticipationAccess } from '../../../../contexts/resource/contracts/application.ts'
+import { readParticipationAccess } from '../../../../contexts/operations/workforce/contracts/application.ts'
 import { activityReader } from '../../../../infrastructure/persistence/repository/firestore/activity.server.ts'
 import { firestoreRepositories } from '../../../dependencies/repository/firestore/repository.server.ts'
 

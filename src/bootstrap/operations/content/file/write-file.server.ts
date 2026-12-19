@@ -1,13 +1,13 @@
 import type { Principal } from '../../../../core/identity/principal.ts'
 import { adminFirestore } from '../../../../infrastructure/integrations/firebase-admin/firestore/firestore.server.ts'
 import { firestoreRepositoryScope } from '../../repository/access.server.ts'
-import { publishRepositoryFile } from '../../../../contexts/resource/contracts/application.ts'
+import { publishRepositoryFile } from '../../../../contexts/operations/resource/contracts/application.ts'
 import { firestoreFiles } from '../../../dependencies/content/firestore/files.server.ts'
 import {
   discardObject,
   stageRepositoryFile,
 } from '../../../../infrastructure/integrations/firebase-admin/storage/objects.server.ts'
-import type { parseWriteFileInput } from '../../../../contexts/resource/contracts/operations/file/write-file.input.ts'
+import type { parseWriteFileInput } from '../../../../contexts/operations/resource/contracts/operations/file/write-file.input.ts'
 
 /** Resolve the source scope and inject staging, transactional publication and cleanup. */
 export async function writeFileForActor(

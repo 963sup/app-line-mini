@@ -6,7 +6,7 @@
 
 ## Registering capabilities and domain operations
 
-1. Register a stable ID, display name, and resource type in the Account group capability registry. The [messaging Adapter](../../../../src/adapters/in/line/group-command.ts) parses LINE command text into commands for the source domain, such as `GroupCheckInIntent` in Repository. Resource availability follows source state and existing domain rules. [Capability registration](../../../../src/contexts/iam/domain/group-binding/capabilities.ts) · [Settings resource resolution](../../../../src/bootstrap/operations/line-messaging/line-resource-scope.server.ts)
+1. Register a stable ID, display name, and resource type in the Account group capability registry. The [messaging Adapter](../../../../src/adapters/in/line/group-command.ts) parses LINE command text into commands for the source domain, such as `GroupCheckInIntent` in Repository. Resource availability follows source state and existing domain rules. [Capability registration](../../../../src/contexts/communication/channel/domain/group-binding/capabilities.ts) · [Settings resource resolution](../../../../src/bootstrap/operations/line-messaging/line-resource-scope.server.ts)
 2. Wire source authorization and the Operation in Bootstrap, passing in the verified actor and resolved resource. The source use case manages state transitions and events. Complete cross-domain writes within the same TransactionScope. [Group interaction operations](../../../../src/bootstrap/operations/line-messaging/line-group-interaction.server.ts) · [Repository activity](../../../../src/bootstrap/operations/repository/activity.server.ts)
 3. After the existing signature check, the webhook processes group messages that mention the bot. The interaction first checks the originating group’s binding and current permissions, then delegates execution to the source use case. Replay the same LINE event to test redelivery and verify the outcome against source data and interaction records. [Webhook composition](../../../../src/bootstrap/operations/line-messaging/line-webhook.server.ts) · [Group event parsing](../../../../src/adapters/in/line/group-events.ts)
 
@@ -14,7 +14,7 @@
 
 ## Composing the settings UI
 
-Each combination of group ID and full resource scope has a single [binding](../../../../src/contexts/iam/domain/group-binding/resource-group.ts). The diagram shows logical relationships. The binding stores capabilities and their effective times.
+Each combination of group ID and full resource scope has a single [binding](../../../../src/contexts/communication/channel/domain/group-binding/resource-group.ts). The diagram shows logical relationships. The binding stores capabilities and their effective times.
 
 <a id="diagram-01"></a>
 
@@ -43,7 +43,7 @@ On the resource Page, use `LineGroupNotifications` from the Interaction Feature 
 
 `POST /api/line/group-notifications` uses the same settings entry point. Resource-based requests send `resource` and `action` along with `groupId`, `capability`, and `enabled` as applicable. Supported actions are `inspect`, `bind`, `remove`, `set-state`, and `set-capability`. The `inspect` action returns each pairing’s status and available capabilities. The original Repository notification request format still reads and writes the same binding through this endpoint.
 
-[Feature entry point](../../../../src/app/features/interaction/index.ts) · [Input contract](../../../../src/contexts/iam/contracts/operations/group-binding.input.ts) · [HTTP endpoint](../../../../src/routes/api/line/group-notifications/route.ts)
+[Feature entry point](../../../../src/app/features/interaction/index.ts) · [Input contract](../../../../src/contexts/communication/channel/contracts/operations/group-binding.input.ts) · [HTTP endpoint](../../../../src/routes/api/line/group-notifications/route.ts)
 
 <a id="驗收"></a>
 

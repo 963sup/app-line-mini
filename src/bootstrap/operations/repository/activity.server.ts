@@ -10,8 +10,11 @@ import {
   listEligibleActivities,
   operateParticipation,
   readOwnActiveParticipation,
-} from '../../../contexts/resource/contracts/application.ts'
-import type { Access, ActivityScope } from '../../../contexts/resource/contracts/index.ts'
+} from '../../../contexts/operations/workforce/contracts/application.ts'
+import type {
+  Access,
+  ActivityScope,
+} from '../../../contexts/operations/workforce/contracts/index.ts'
 import type { TransactionScope } from '../../../core/transaction/scope.ts'
 import { adminFirestore } from '../../../infrastructure/integrations/firebase-admin/firestore/firestore.server.ts'
 import {

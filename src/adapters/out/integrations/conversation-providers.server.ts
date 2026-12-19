@@ -1,7 +1,7 @@
 import type {
   CandidateProvider,
   SummaryProvider,
-} from '../../../contexts/resource/contracts/index.ts'
+} from '../../../contexts/communication/channel/contracts/index.ts'
 
 import { summarizeConversation } from './conversation-summary.server.ts'
 import { extractConversationCandidates } from './conversation-candidates.server.ts'

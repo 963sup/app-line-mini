@@ -22,7 +22,7 @@
 
 | 能力與用例          | 操作者、資源、授權及狀態效果                                                                                               | 模型／用例、入口或 Port                                                                                                                                            | Adapter／組裝與驗收                                                                                                                                                                                                                                                        |
 | ------------------- | -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 群組簽到簽退        | 重驗組織、歸屬世代及活動權限，依事件去重。                                                                                 | [群組打卡](../../resource/application/commands/human/group-check-in.ts) · [授權](../../resource/application/queries/human/authorize-bound-check-in.ts)                   | [接線](../../../bootstrap/operations/line-messaging/line-group-interaction.server.ts) · [驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/line-group-interaction.test.ts)                                 |
+| 群組簽到簽退        | 重驗組織、歸屬世代及活動權限，依事件去重。                                                                                 | [群組打卡](../../operations/workforce/application/commands/participation/group-check-in.ts) · [授權](../../operations/workforce/application/queries/participation/authorize-bound-check-in.ts)                   | [接線](../../../bootstrap/operations/line-messaging/line-group-interaction.server.ts) · [驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/line-group-interaction.test.ts)                                 |
 | 容器、可見性與移轉  | 操作者同時管理來源與目的 Owner，交易重驗歸屬與版本。移轉保留資源身分，撤銷舊授權。                                         | [transfer-repository](application/commands/repository/transfer-repository.ts) · [契約](contracts/operations/repository/transfer-repository.contract.ts)            | [接線](../../../bootstrap/dependencies/repository/firestore/repository.server.ts) · [驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/repository/tests/integration/repository/transfer-repository.test.ts)     |
 | 庫授權              | 管理者按版本調整直接或團隊授權，inspect 與異動範圍一致。IAM 核銷沿用邀請人與來源版本，未指定角色時只授予摘要讀權。         | [授權政策用例](application/commands/access/access-policy.ts) · [契約](contracts/operations/access/manage-access.input.ts)                                          | [接線](../../../bootstrap/dependencies/repository/firestore/access.server.ts) · [驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/repository-named-access.test.ts)                                        |
 | Issue、留言與事件   | 具來源資格者依庫內編號操作；建立／留言依 requestId，狀態命令依 expectedVersion，只有已成立的指派或關閉觸發相應訂閱。       | [manage-issue](application/commands/issue/manage-issue.ts) · [契約](application/ports/out/issue/manage-issue.ts)                                                   | [接線](../../../bootstrap/dependencies/repository/firestore/issue.server.ts) · [驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/issue-achievement.test.ts)                                               |
@@ -31,7 +31,7 @@
 | 討論與答案          | 有來源資格者在指定分類發文／回覆；採納必須是該討論可用的答案。轉 Issue 時重送只對應一次建立。                              | [manage-discussions](application/commands/discussion/manage-discussions.ts) · [契約](contracts/operations/discussion/manage-discussions.input.ts)                  | [接線](../../../bootstrap/dependencies/repository/firestore/discussions.server.ts) · [驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/repository/tests/integration/discussion/manage-discussions.test.ts)     |
 | Wiki 修訂與重新命名 | 管理者對授權庫中的穩定頁面提交內容或名稱，過期修訂須重讀。                                                                 | [revise-wiki](application/commands/wiki/revise-wiki.ts) · [契約](contracts/operations/wiki/revise-wiki.contract.ts)                                                | [接線](../../../bootstrap/dependencies/repository/firestore/wiki.server.ts) · [驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/repository/tests/integration/wiki/revise-wiki.test.ts)                         |
 | 星標及私人清單      | 登入者設定本人與可讀庫的唯一關係；相同意圖重送後星數維持一致。                                                             | [set-star](application/commands/star/set-star.ts) · [契約](application/ports/out/star/set-star.ts)                                                                 | [接線](../../../bootstrap/dependencies/repository/firestore/stars.server.ts) · [驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/repository/tests/integration/star/set-star.test.ts)                           |
-| 活動與物理圍籬      | 個人庫擁有者或有讀權的組織成員為本人簽到簽退。全域 User 指標、場次、收據與事件一起提交；撤權後限制紀錄與座標讀取。         | [check-out](../../resource/domain/human/participation.ts) · [契約](../../resource/contracts/activity.ts)                                                                 | [接線](../../../infrastructure/persistence/repository/firestore/activity.server.ts) · [驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/activity.test.ts)                                                 |
+| 活動與物理圍籬      | 個人庫擁有者或有讀權的組織成員為本人簽到簽退。全域 User 指標、場次、收據與事件一起提交；撤權後限制紀錄與座標讀取。         | [check-out](../../operations/workforce/domain/attendance/participation.ts) · [契約](../../operations/workforce/contracts/activity.ts)                                                                 | [接線](../../../infrastructure/persistence/repository/firestore/activity.server.ts) · [驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/activity.test.ts)                                                 |
 | 活動洞察與貢獻      | 觀看者按當下庫讀權及期間取得來源統計；缺少來源建立資料的 Issue 不納入個人貢獻。                                            | [period](domain/insights/period.ts) · [契約](../../../routes/functions/repository/contribution/read-contributions.functions.ts)                                   | [接線](../../../bootstrap/dependencies/repository/firestore/contributions.server.ts) · [驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/repository/tests/integration/contribution/read-contributions.test.ts) |
 | Actions、Run 與用量 | 讀者查當前可見庫及 Workflow 目錄，用例傳入公開 Workflow 清單與七天區間，Adapter 在同一讀取交易驗權與計數；查詢無狀態寫入。 | [read-action-runs](application/queries/actions/read-action-runs.ts) · [契約](contracts/operations/actions/read-actions-usage.contract.ts)                          | [接線](../../../bootstrap/dependencies/repository/firestore/action-run.server.ts) · [驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/actions-usage.test.ts)                                              |
 
@@ -74,7 +74,7 @@ Issue detail 依當前 Owner、Repository ID 及庫內編號在來源讀取交�
 
 [來源協作契約](../../../bootstrap/operations/repository/collaboration.server.ts)提供具授權 Repository 快照、固定 File Revision、來源 Issue 結果及建立能力。渠道範圍查詢提供來源事實，由各消費者決定相應資格。
 
-討論、標籤、里程碑、Wiki 與 Issue 證據共用[庫範圍查詢](application/queries/repository/read-operation-scope.ts)。身分不符即拒絕，沒有讀權與不存在同樣回傳 `not-found`。成功後才綁定讀寫能力，交易仍須重驗角色與歸屬世代。Issue 連結與解除證據都在該次交易由 [Resource.Information](../../resource/application/queries/information/resolve-reference.ts)核對固定版次、檔案與庫。
+討論、標籤、里程碑、Wiki 與 Issue 證據共用[庫範圍查詢](application/queries/repository/read-operation-scope.ts)。身分不符即拒絕，沒有讀權與不存在同樣回傳 `not-found`。成功後才綁定讀寫能力，交易仍須重驗角色與歸屬世代。Issue 連結與解除證據都在該次交易由 [Resource.Information](../../operations/resource/application/queries/information/resolve-reference.ts)核對固定版次、檔案與庫。
 
 角色欄位依 [IAM 角色契約](../../governance/iam/contracts/index.ts) 驗證。Repository 的[角色接點](contracts/repository-role.ts)供授權輸入與寫入 Port 共用，[直接角色規則](domain/repository/grants.ts)以 permitsDirectRole 經 [Application 契約](contracts/application.ts)提供 IAM。個人庫只接受 write，組織庫接受已驗證的角色。Repository 在核銷交易重驗來源資格與版本並提交指派。
 
@@ -98,7 +98,7 @@ Issue detail 依當前 Owner、Repository ID 及庫內編號在來源讀取交�
 
 [契約](contracts/operations/issue/follow-up.contract.ts)保留 `POST /api/automation/follow-ups`、`automation.followUp.read`、`automation.followUp.run` 和既有回應。由[組裝入口](../../../bootstrap/operations/repository/issue/follow-up.server.ts)以同一 TransactionScope 串接 Account／IAM、兩端讀取、[用例](application/commands/issue/run-follow-up.ts)、目的 Issue 編號與建立、[收據 Port](application/ports/out/issue/follow-up-store.ts)及[持久化](../../../infrastructure/persistence/repository/firestore/follow-up.server.ts)。[並行、歷史 HTTP 重讀及撤權驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/context-activation.test.ts)
 
-簽退與 `finance-checkout` 待投遞工作共同提交。已有企業歸附的新簽退在 [CheckInOutEvent](../../resource/contracts/activity.ts) 固定簽到及簽退時間、庫世代與企業歸附世代。事件不含位置或給付決定。MINI App 和 LINE 共用來源，歷史事件不補送。[訂閱](../../../bootstrap/events/repository-event-bus.server.ts)
+簽退與 `finance-checkout` 待投遞工作共同提交。已有企業歸附的新簽退在 [CheckInOutEvent](../../operations/workforce/contracts/activity.ts) 固定簽到及簽退時間、庫世代與企業歸附世代。事件不含位置或給付決定。MINI App 和 LINE 共用來源，歷史事件不補送。[訂閱](../../../bootstrap/events/repository-event-bus.server.ts)
 
 ## 協作通知與群組派送
 
@@ -108,16 +108,16 @@ Inbox、未讀篩選與 Dashboard 使用同一讀取操作。讀取、計數及�
 
 | 能力與用例       | 操作者、資源、授權及狀態效果                                                                                            | 模型／用例、入口或 Port                                                                                                                                                                  | Adapter／組裝與驗收                                                                                                                                                                                                                       |
 | ---------------- | ----------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 個人收件匣與狀態 | 登入收件者依 Thread ID 查閱／設定 read、saved、done、subscribed，批次操作逐筆驗當前資格。來源移除後計數及明細一起失效。 | [set-notice-state](application/commands/inbox/set-notice-state.ts) · [契約](contracts/operations/inbox/set-notice-state.contract.ts)                                                     | [接線](../../../bootstrap/dependencies/repository/firestore/inbox.server.ts) · [驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/notification-inbox.test.ts)             |
-| 更新指派通知     | 消費者依指派內容、收件者及當下讀權更新個人 Thread。重送不得重設已讀或重開舊版。                                         | [用例](application/event-handlers/inbox/receive-issue-assignment.ts) · [Port](application/ports/out/inbox/issue-assignment.ts)                                                           | [接線](../../../bootstrap/operations/repository/receive-issue-assignment.server.ts) · [驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/notification-inbox.test.ts)      |
-| 庫訂閱           | 有當前讀權的收件者只可讀寫自己的訂閱。重送開啟沿用 since，撤銷後重新查詢。                                              | [repository-subscription](../../../bootstrap/operations/repository/subscription/repository-subscription.server.ts) · [契約](contracts/operations/subscription/set-subscription.contract.ts) | [接線](../../../bootstrap/dependencies/repository/firestore/repository-subscription.server.ts) · [驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/subscription.test.ts) |
+| 個人收件匣與狀態 | 登入收件者依 Thread ID 查閱／設定 read、saved、done、subscribed，批次操作逐筆驗當前資格。來源移除後計數及明細一起失效。 | [set-notice-state](../../communication/notification/application/commands/inbox/set-notice-state.ts) · [契約](../../communication/notification/contracts/operations/inbox/set-notice-state.contract.ts)                                                     | [接線](../../../bootstrap/dependencies/repository/firestore/inbox.server.ts) · [驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/notification-inbox.test.ts)             |
+| 更新指派通知     | 消費者依指派內容、收件者及當下讀權更新個人 Thread。重送不得重設已讀或重開舊版。                                         | [用例](application/event-handlers/inbox/receive-issue-assignment.ts) · [Port](../../communication/notification/application/ports/out/inbox/issue-assignment.ts)                                                           | [接線](../../../bootstrap/operations/repository/receive-issue-assignment.server.ts) · [驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/notification-inbox.test.ts)      |
+| 庫訂閱           | 有當前讀權的收件者只可讀寫自己的訂閱。重送開啟沿用 since，撤銷後重新查詢。                                              | [repository-subscription](../../../bootstrap/operations/repository/subscription/repository-subscription.server.ts) · [契約](../../communication/notification/contracts/operations/subscription/set-subscription.contract.ts) | [接線](../../../bootstrap/dependencies/repository/firestore/repository-subscription.server.ts) · [驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/subscription.test.ts) |
 | 派送群組通知     | 系統消費 IssueClosed。公開、未封存的組織庫還須有有效綁定、能力及在席；排入與派送各查一次。                              | [line-group-issue-closed](application/event-handlers/delivery/line-group-issue-closed.ts) · [契約](application/ports/out/delivery/group-notification-sources.ts)                         | [接線](../../../bootstrap/operations/repository/line-group-delivery.server.ts) · [驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/line-group-notifications.test.ts)     |
 
 [模型與一致性邊界](model.md) · [對外操作清冊](../../../../docs/development/operations.md)
 
 **派送政策驗收。** 在工作排入後、傳送前停用群組能力或換綁 Repository，舊工作應停止。個人同一來源 Issue 的 Thread 和 Watch 可按各自生命週期重讀。
 
-[清理用例](application/commands/inbox/prepare-inbox-removal.ts)讓帳戶刪除一併移除本人的通知串、訂閱與提醒。刪庫只清理該庫訂閱與提醒。兩者都在來源交易完成讀取後才寫入，舊嘗試的清理回呼失效。[提交與回滾驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/resource-lifecycle.test.ts)
+[清理用例](../../communication/notification/application/commands/inbox/prepare-inbox-removal.ts)讓帳戶刪除一併移除本人的通知串、訂閱與提醒。刪庫只清理該庫訂閱與提醒。兩者都在來源交易完成讀取後才寫入，舊嘗試的清理回呼失效。[提交與回滾驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/resource-lifecycle.test.ts)
 
 [協作來源查核](application/queries/inbox/read-collaboration-source.ts)以同一個 TransactionScope 核對議題、討論或合併請求與所屬庫。刪除帳戶時，[清理計畫](application/commands/repository/prepare-account-removal.ts)先讀齊星號、指派及直接授權，再一併套用。任一版本無法推進便停止清理。
 
@@ -125,11 +125,11 @@ Inbox、未讀篩選與 Dashboard 使用同一讀取操作。讀取、計數及�
 
 群組 Issue 關閉事件的入列與重送資格由 Repository 群組派送接線管理。Account 提供綁定定位、歸屬世代、啟用狀態及能力時點。確認在席使用群組識別與捕捉時間。Repository 提供關閉及當前公開、封存狀態。
 
-[Issue 新提及](application/event-handlers/inbox/receive-issue-mention.ts) 透過 [Port](application/ports/out/inbox/issue-mention.ts) 重查每位接收者來源讀權，批次先讀後寫；Thread 效果與消費確認同筆提交。 [驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/issue-edit-notification.test.ts)
+[Issue 新提及](application/event-handlers/inbox/receive-issue-mention.ts) 透過 [Port](../../communication/notification/application/ports/out/inbox/issue-mention.ts) 重查每位接收者來源讀權，批次先讀後寫；Thread 效果與消費確認同筆提交。 [驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/issue-edit-notification.test.ts)
 
 [Discussion 提交](application/commands/discussion/manage-discussions.ts)與交易內的資格查核使用[同一角色規則](domain/discussion/discussion.ts)。Issue 與 Discussion 分別核對來源歸屬，Discussion 另排除已撤回的公告。兩者共用[留言參與者分頁](../../../infrastructure/persistence/repository/firestore/comment-participants.server.ts)。只取事件發生時已存在且協作版本早於事件的留言，缺少版本的舊留言以時間判定。游標依掃描的最後一筆推進，即使整頁沒有符合的作者也要接續。
 
-[協作消費](application/event-handlers/inbox/receive-collaboration.ts) 透過 [Port](application/ports/out/inbox/collaboration.ts) 分頁查取來源參與、訂閱及 Watch 候選，核對來源讀權後在同筆交易更新 Thread 與待投遞游標。[Watch 用例](application/commands/subscription/manage-watch.ts) 依政策及原有訂閱關係寫入。[交易驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/repository-collaboration-notifications.test.ts)
+[協作消費](application/event-handlers/inbox/receive-collaboration.ts) 透過 [Port](../../communication/notification/application/ports/out/inbox/collaboration.ts) 分頁查取來源參與、訂閱及 Watch 候選，核對來源讀權後在同筆交易更新 Thread 與待投遞游標。[Watch 用例](../../communication/notification/application/commands/subscription/manage-watch.ts) 依政策及原有訂閱關係寫入。[交易驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/repository-collaboration-notifications.test.ts)
 
 批次開立逐筆使用 `repository.issue.create`。在目前操作者與庫的請求命名範圍內，批次請求鍵固定包含分支、提交、文件與位置。個別開立仍允許同位置有多張不同意圖的 Issue。每次結束重讀結果，尚未確認的原位置可按相同識別重試。
 
@@ -139,7 +139,7 @@ Inbox、未讀篩選與 Dashboard 使用同一讀取操作。讀取、計數及�
 
 ## 活動操作追蹤
 
-從 [ActivityInput](../../resource/contracts/activity.ts) 或 [群組命令](../../resource/application/commands/human/group-check-in.ts) 追至 [Firestore 交易](../../../infrastructure/persistence/repository/firestore/activity.server.ts)。先核對本人、庫與世代，再核對收據、設定及配對。讀取與寫入分別授權。
+從 [ActivityInput](../../operations/workforce/contracts/activity.ts) 或 [群組命令](../../operations/workforce/application/commands/participation/group-check-in.ts) 追至 [Firestore 交易](../../../infrastructure/persistence/repository/firestore/activity.server.ts)。先核對本人、庫與世代，再核對收據、設定及配對。讀取與寫入分別授權。
 
 以 [Activity 整合案例 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/activity.test.ts) 驗證全域指標與證據，以 [群組案例 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/line-group-interaction.test.ts) 驗證延遲及重送。缺少案例時按 [驗收矩陣](README.md#spec) 補測。新增意圖前先定義具名輸入、結果、錯誤、可見性及訂閱者，禁止沿用 Workflow Run 作為活動收據。
 
@@ -163,19 +163,19 @@ Inbox、未讀篩選與 Dashboard 使用同一讀取操作。讀取、計數及�
 
 ### Files
 
-[Resource.Information 檔案契約](../../resource/ports.md#files)。
+[Resource.Information 檔案契約](../../operations/resource/ports.md#files)。
 
 ### 群聊與證據
 
-來源規則與驗收見 [Resource.Intangible](../../resource/ports.md#群聊與證據)。Repository 僅裁決來源資格及公告採納。
+來源規則與驗收見 [Resource.Intangible](../../operations/resource/ports.md#群聊與證據)。Repository 僅裁決來源資格及公告採納。
 
 ### 群聊摘要
 
-來源規則與驗收見 [Resource.Intangible](../../resource/ports.md#群聊摘要)。Repository 僅裁決來源資格及公告採納。
+來源規則與驗收見 [Resource.Intangible](../../operations/resource/ports.md#群聊摘要)。Repository 僅裁決來源資格及公告採納。
 
 ### 知識條目
 
-[Resource.Information 知識契約](../../resource/ports.md#知識條目)。
+[Resource.Information 知識契約](../../operations/resource/ports.md#知識條目)。
 
 ## 來源權限與 Issue 參與契約
 

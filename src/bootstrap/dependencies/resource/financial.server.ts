@@ -4,12 +4,12 @@ import {
   budgetGovernanceEnabled,
   executeFinancialPoints,
   readFinancialPointsReceipt,
-} from '../../../contexts/resource/contracts/application.ts'
+} from '../../../contexts/operations/resource/contracts/application.ts'
 import type {
   BudgetDependencies,
   DisbursementDependencies,
   PointsDependencies,
-} from '../../../contexts/resource/contracts/application.ts'
+} from '../../../contexts/operations/resource/contracts/application.ts'
 import {
   isAccountMember,
   mayManageOwners,

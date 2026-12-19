@@ -35,7 +35,7 @@ flowchart LR
 
 - The [Identity Entry Point](../../../adapters/in/http/principal.server.ts) delivers a Principal only after verifying source and credentials. Login and registration distinguish personal accounts (`account`), LINE identities (`identity`), and public names (`username`) first.
 - Check direct assignments and affiliations in [Relationship](domain/authorization/README.md) against the same [Account](../organization/domain/account/README.md) snapshot.
-- Check group presence, resource generation and capability activation in [Group Binding](domain/group-binding/README.md).
+- Check group presence, resource generation and capability activation in [Group Binding](../../communication/channel/domain/group-binding/README.md).
 - Profiles, follows, Gist, sponsorship, achievements, and reminders are managed by `profile`, `follow`, `gist`, `sponsors`, `achievement`, and `reminder`, respectively.
 - To determine whether a resource is currently readable or manageable, resolve [current roles](model.md) and apply [Repository action rules](../../collaboration/repository/domain/repository/access.ts) to the same snapshot.
 - For member or Owner eligibility changes, inspect constraints in [Relationship Membership](../organization/domain/membership/membership.ts), then return to the roster owner to confirm writes.
@@ -63,15 +63,15 @@ flowchart LR
 
 The eleven modules group decisions by the fact that changes. A module can contain several independent aggregates. The [model](model.md) defines the transaction boundaries.
 
-- [achievement](domain/achievement/README.md) — Check initial records on retry of achievement events.
-- [follow](domain/follow/README.md) — Check relationship count after repeated follows.
+- [achievement](../../engagement/recognition/domain/achievement/README.md) — Check initial records on retry of achievement events.
+- [follow](../../engagement/social/domain/follow/README.md) — Check relationship count after repeated follows.
 - [gist](../../collaboration/gist/domain/publication/README.md) — Verify read scope for non-owners.
 - [Account](../organization/domain/account/README.md) — Stable identity, independent governance roots and their teams.
-- [Group binding](domain/group-binding/README.md) — Check old capability windows after unbinding.
+- [Group binding](../../communication/channel/domain/group-binding/README.md) — Check old capability windows after unbinding.
 - [identity](domain/identity/README.md) — Check repeated binding of the same external identity.
-- [profile](domain/profile/README.md) — Verify visible fields according to reader eligibility.
-- [reminder](domain/reminder/README.md) — Reevaluate reminders when source deadlines change.
-- [sponsors](domain/sponsors/README.md) — Distinguish bookmarking from listing management eligibility.
+- [profile](../../engagement/social/domain/profile/README.md) — Verify visible fields according to reader eligibility.
+- [reminder](../../communication/notification/domain/reminder/README.md) — Reevaluate reminders when source deadlines change.
+- [sponsors](../../engagement/social/domain/sponsors/README.md) — Distinguish bookmarking from listing management eligibility.
 - [username](../organization/domain/username/README.md) — Verify historical name ownership after renaming.
 - [Relationship](domain/authorization/README.md) — Separate invitations, assignments, current membership and effective permissions.
   - [access-invitation](domain/invitation/decisions/README.md) — Check retry results for redeemed invitations.

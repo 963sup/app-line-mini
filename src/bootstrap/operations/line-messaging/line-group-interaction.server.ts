@@ -1,13 +1,13 @@
-import { humanRecords } from '../../../infrastructure/persistence/resource/firestore/human.server.ts'
+import { humanRecords } from '../../../infrastructure/persistence/workforce/firestore/human.server.ts'
 import { readActivitySession } from '../../../infrastructure/persistence/repository/firestore/activity.server.ts'
 import { attendanceSource } from '../../../adapters/out/persistence/group-sources.ts'
-import { scopedGroupReceipt } from '../../../infrastructure/persistence/repository/firestore/group-check-in.server.ts'
+import { scopedGroupReceipt } from '../../../infrastructure/persistence/workforce/firestore/group-check-in.server.ts'
 import {
   authorizeBoundCheckIn,
   commitGroupCheckIn,
   runGroupCheckIn,
   toggleHumanInterval,
-} from '../../../contexts/resource/contracts/application.ts'
+} from '../../../contexts/operations/workforce/contracts/application.ts'
 import { lineGroupReply } from '../../../infrastructure/integrations/line/messaging/group/group-reply.ts'
 import { receiveCheckIn } from '../../../adapters/in/line/group-command.ts'
 import type { UnitOfWork } from '../../../core/transaction/unit-of-work.ts'
