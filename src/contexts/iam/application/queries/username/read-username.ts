@@ -1,3 +1,5 @@
+import { canReadPublicProfile } from '../../../domain/relationship/access-account.ts'
+import { isAccountMember } from '../../../domain/relationship/membership.ts'
 import type { UnitOfWork } from '../../../../../core/transaction/unit-of-work.ts'
 import type { TransactionScope } from '../../../../../core/transaction/scope.ts'
 import { usernameTarget } from '../../../contracts/index.ts'
@@ -44,8 +46,8 @@ export async function resolveUsername(
   subject: string,
   requested: string,
   store: UsernameStore,
-  canReadProfile: (subject: string) => boolean,
-  isMember: (subject: string, facts: OwnershipFacts) => boolean,
+  canReadProfile?: (subject: string) => boolean,
+  isMember?: (subject: string, facts: OwnershipFacts) => boolean,
 ) {
   const missing = { status: 'not-found' } as const
   const name = parseUsername(requested)
@@ -56,8 +58,10 @@ export async function resolveUsername(
   if (!account?.current.name) return missing
   if (
     target.kind === 'Organization'
-      ? !account.ownership || !isMember(subject, account.ownership)
-      : !canReadProfile(subject)
+      ? !account.ownership ||
+        !isAccountMember(subject, account.ownership) ||
+        (isMember && !isMember(subject, account.ownership))
+      : !canReadPublicProfile(subject) || (canReadProfile && !canReadProfile(subject))
   )
     return missing
   if (

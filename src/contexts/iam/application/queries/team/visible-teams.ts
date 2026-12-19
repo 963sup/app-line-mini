@@ -1,4 +1,4 @@
-import { canEnterTeam } from '../../../domain/relationship/access-team-entry.ts'
+import { canEnterTeam } from '../../../domain/relationship/access-directory.ts'
 import { maintainsTeam } from '../../../domain/relationship/membership.ts'
 import type { TeamManagement } from '../../ports/out/team/manage-teams.ts'
 import type { TeamSummary } from '../../../contracts/index.ts'

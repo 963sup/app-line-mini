@@ -1,16 +1,12 @@
 import * as v from 'valibot'
 import { resourceFieldSchema } from '../../../../../core/resource/input.ts'
-import { usernameTarget } from '../../account-selection.ts'
+import { usernameScope } from '../../account-selection.ts'
 
 export const changeUsernameContract = {
   operationId: 'account.username.change',
   authentication: 'required',
   input: v.object({
-    subject: resourceFieldSchema,
-    target: v.pipe(
-      v.object({ kind: v.picklist(['User', 'Organization']), id: resourceFieldSchema }),
-      v.check((value) => !!usernameTarget(value)),
-    ),
+    ...usernameScope,
     username: v.string(),
     requestId: resourceFieldSchema,
     expectedVersion: v.number(),

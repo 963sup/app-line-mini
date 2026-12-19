@@ -40,7 +40,7 @@
 
 [資格異動](application/commands/membership/change-owner-eligibility.ts)以版本化名冊為邊界。團隊清單與名冊只呈現歸屬該帳戶的 Team。加入與移除團隊成員均須核對 Team 歸屬與 User 的直接名冊資格；交易核對帳戶版本且須能安全推進版本。任一受影響的連結組織無法更新時，整筆成員異動回傳衝突。Account 也可透過其 Owner 命令改變直接指派。兩條路徑作用於同一組事實。[成員命令](application/commands/membership/change-team-membership.ts)
 
-[個人帳戶定位](domain/relationship/access-account-entry.ts)核對 subject 與目標識別。[帳號及公開 Profile](domain/relationship/access-account.ts)區分本人與已登入讀者。[進入 Team](domain/relationship/access-team-entry.ts)須同時屬於選定帳戶、團隊歸屬帳戶及團隊。
+[個人帳戶](domain/relationship/access-account.ts)只允許非空的本人識別，查詢結果須與請求識別一致。公開 Profile 只要求已登入的讀者。[進入 Team](domain/relationship/access-directory.ts)須同時屬於選定帳戶、團隊歸屬帳戶及團隊。
 
 ## 邀請與核銷
 
@@ -172,7 +172,7 @@ Relationship 判定治理關係與有效角色。它不擁有來源文件、資�
 | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
 | Membership    | [membership](domain/relationship/membership.ts)                                                                                                                                                                 | Account 版本化名冊與 Team；IAM 委派操作                             |
 | Ownership     | [ownership](domain/relationship/ownership.ts)、[名稱空間](domain/relationship/governance-namespace.ts)                                                                                                          | Account 版本、直接 Owner 與最後有效 Owner；各資源來源保存當前 Owner |
-| Access        | [Account](domain/relationship/access-account.ts)、[入口](domain/relationship/access-account-entry.ts)、[Team](domain/relationship/access-team-entry.ts)、[Owner namespace](domain/relationship/access-owner.ts) | IAM／來源用例以當前可信 Principal 和來源快照決策                    |
+| Access        | [Account](domain/relationship/access-account.ts)、[帳戶與團隊入口](domain/relationship/access-directory.ts)、[Owner namespace](domain/relationship/access-owner.ts) | IAM／來源用例以當前可信 Principal 和來源快照決策                    |
 | Role          | [role](domain/relationship/role.ts)                                                                                                                                                                             | Account 基礎權限與 Repository 直接／Team 角色指派                   |
 | Permission    | [permission](domain/relationship/permission.ts)                                                                                                                                                                 | 當前角色、Owner、企業資格及團隊世代。操作由 [Repository](../repository/domain/repository/access.ts) 決定             |
 | Affiliation   | [affiliation](domain/relationship/affiliation.ts)                                                                                                                                                               | Organization 版本及 Enterprise 端資格；解除歸附清理連結             |
@@ -185,7 +185,7 @@ Relationship 判定治理關係與有效角色。它不擁有來源文件、資�
 - 新增成員或接受邀請不得啟用失效 Owner 指派。若目標不在直接名冊但仍有指派，拒絕加入。有效 Owner 可先撤銷殘留指派，再依新版本加入。系統不自行修補歷史文件。
 - 撤銷指派保留成員。移除成員同時清理其指派、公開名冊及團隊資格。轉移只改變直接指派，受讓者須已直接在籍。異動後至少保留一名有效 Owner。
 
-- [帳戶入口](domain/relationship/access-account-entry.ts)核對本人與名冊證據。[團隊入口](domain/relationship/access-team-entry.ts)要求本人同時在選定帳戶、團隊來源帳戶及團隊名冊內。查詢可額外限縮結果，不能以外部回呼取代任一資格判定。
+- [帳戶入口](domain/relationship/access-directory.ts)核對本人與名冊證據。團隊入口要求本人同時在選定帳戶、團隊來源帳戶及團隊名冊內。查詢可額外限縮結果，不能以外部回呼取代任一資格判定。
 - 有效 Owner = 直接名冊與直接 Owner 指派的交集；來源寫入須保留至少一位有效 Owner。
 - 組織有效成員 = 直接名冊 ∪（企業名冊 ∩ 當前有效連結團隊成員）；不因此成為直接 Owner。
 - Account 授權快照須攜帶來源 ID；只有目標組織的當前快照可貢獻組織成員、Owner、基礎或團隊授權。錯誤作用域的快照不可貢獻任何 Account 授權，獨立的直接角色與具名摘要仍依來源事實判定。

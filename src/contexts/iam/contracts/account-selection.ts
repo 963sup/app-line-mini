@@ -1,3 +1,8 @@
+import * as v from 'valibot'
+import {
+  isResourceField as isAccountId,
+  resourceFieldSchema,
+} from '../../../core/resource/input.ts'
 import type { UsernameTarget } from '../domain/username/username.ts'
 import {
   isOrganizationId,
@@ -12,8 +17,13 @@ export {
   isEnterpriseId,
 } from '../domain/ownership/governed-account.ts'
 
-export function isAccountId(value: unknown): value is string {
-  return typeof value === 'string' && value.length <= 512 && value.trim().length > 0
+export { isAccountId }
+export const usernameScope = {
+  subject: resourceFieldSchema,
+  target: v.pipe(
+    v.object({ kind: v.picklist(['User', 'Organization']), id: resourceFieldSchema }),
+    v.check((value) => !!usernameTarget(value)),
+  ),
 }
 
 export function parseAccountSelectionSearch(search: Record<string, unknown>): {

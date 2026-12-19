@@ -49,7 +49,7 @@ import { enterpriseMembershipSources } from '../../../src/contexts/iam/domain/en
 import { membershipDirectory } from '../../../src/contexts/iam/domain/ownership/governed-account.ts'
 import type { GovernedAccount } from '../../../src/contexts/iam/domain/ownership/governed-account.ts'
 import type { Organization } from '../../../src/contexts/iam/domain/organization/organization.ts'
-import { canEnterAccount } from '../../../src/contexts/iam/domain/relationship/access-account-entry.ts'
+import { canEnterAccount } from '../../../src/contexts/iam/domain/relationship/access-directory.ts'
 import { effectiveRepositoryPermission } from '../../../src/contexts/repository/contracts/repository-permission.ts'
 import { listMyAccounts } from '../../../src/contexts/iam/application/queries/directory/list-my-accounts.ts'
 

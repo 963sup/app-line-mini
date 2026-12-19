@@ -19,7 +19,7 @@ function sameEnterprise(a: Target, b: Target) {
 }
 
 /** Check applicability after an authorized read. A historical decision grants no permissions. */
-export function verificationApplies(current: Application, target: Target) {
+function verificationApplies(current: Application, target: Target) {
   return (
     current.status === 'approved' &&
     sameEnterprise(current.target, target) &&

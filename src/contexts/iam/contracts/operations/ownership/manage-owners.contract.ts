@@ -1,16 +1,15 @@
+import { governanceScope } from '../../ownership-input.ts'
 import * as v from 'valibot'
-import { isEnterpriseId, isOrganizationId, isOwnerAccountId } from '../../account-selection.ts'
+import { isAccountId, isEnterpriseId, isOrganizationId } from '../../account-selection.ts'
 import type { OwnershipRequest } from './manage-owners.input.ts'
 
-const accountId = v.custom<string>(isOwnerAccountId)
+const { accountId, expectedVersion } = governanceScope
 const organizationId = v.custom<string>(isOrganizationId)
 const enterpriseId = v.custom<string>(isEnterpriseId)
-const expectedVersion = v.pipe(v.number(), v.safeInteger(), v.minValue(1))
+
 const requiredName = v.pipe(v.string(), v.trim(), v.nonEmpty(), v.maxLength(120))
 const name = v.optional(requiredName)
-const userId = v.custom<string>(
-  (value) => typeof value === 'string' && !!value.trim() && value.length <= 512,
-)
+const userId = v.custom<string>(isAccountId)
 const failure = v.object({
   status: v.picklist(['invalid', 'forbidden', 'conflict', 'last-owner', 'unauthenticated']),
 })

@@ -8,6 +8,10 @@
 2. **切換**　凍結或隔離舊寫入，核對版本及水位，驗證允許、拒絕、重送與跨域失敗。共同交易不得部分成立。
 3. **驗收或復原**　以新舊身分重讀，核對權限、完整性和無重複效果。失敗時停止新寫入，對帳並重放差額後再恢復單一來源。保留稽核證據。
 
+## IAM-04-4 目錄與公開識別
+
+IAM 決定[本人讀取與名冊資格](iam/ports.md#目錄讀取與資格判定)、組織別名的成員資格及追蹤者的公開讀取資格。回呼只能限縮。Bootstrap 接入資料來源，Repository 與 Project 各自篩選搜尋結果。快照與寫入交易邊界不變。
+
 ## IAM-04-3 邀請、來源授權與歸附
 
 **已移交判定。** IAM 透過既有 Repository 供應端取得直接角色政策，保留邀請與核銷。帳戶的歸附及連結世代由 [Affiliation](iam/domain/relationship/affiliation.ts) 計算，Firestore 以原版本護欄提交。既有 Operation、邀請鍵、accounts、accessInvitations、repositories 及存取標記的寫入者均不變。無回填。

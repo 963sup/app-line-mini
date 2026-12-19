@@ -7,7 +7,7 @@
 
 ## Scope
 
-從名冊證據到帳戶選取及企業連結團隊。
+從私人帳戶的請求及回傳身分、名冊證據到帳戶選取及企業連結團隊。
 
 ## Laws
 
@@ -33,7 +33,7 @@
 
 ## Counterexamples
 
-校準將沒有來源名冊資格的團隊加入清單。
+校準加入無資格的團隊與錯置的私人帳戶。
 
 ## Known Limitations
 
@@ -45,11 +45,41 @@
 */
 import { differs, oracleProperty, pass } from '@tanstack/oracles'
 import * as fc from 'fast-check'
+import { readAccount } from '../../../src/contexts/iam/application/queries/directory/read-account.ts'
 import { listMyAccounts } from '../../../src/contexts/iam/application/queries/directory/list-my-accounts.ts'
 import { visibleTeams } from '../../../src/contexts/iam/application/queries/team/visible-teams.ts'
-import { canEnterTeam } from '../../../src/contexts/iam/domain/relationship/access-team-entry.ts'
-import { canEnterAccount } from '../../../src/contexts/iam/domain/relationship/access-account-entry.ts'
+import {
+  canEnterAccount,
+  canEnterTeam,
+} from '../../../src/contexts/iam/domain/relationship/access-directory.ts'
 
+// Subject, selection, response, extra restriction, expected reads and result.
+const denied = { status: 'forbidden' }
+const mine = { status: 'ok', account: { id: 'u', createdAt: 'day' } }
+const privateCases = [
+  ['u', 'v', 'v', true, [], denied],
+  ['u', 'u', 'v', true, ['u'], denied],
+  ['u', undefined, 'u', true, ['u'], mine],
+  ['u', 'u', 'u', false, [], denied],
+  ['u', 'u', null, true, ['u'], { status: 'unauthenticated' }],
+  ['', '', '', true, [], denied],
+  ['u', 'u', 'u', true, ['u'], mine],
+  ['u', '', 'u', true, [], denied],
+] as const
+async function privateEntry(m: number) {
+  const [subject, accountId, response, allowed] = privateCases[m % privateCases.length]
+  const reads: Array<string> = []
+  const result = await readAccount({ subject }, accountId === undefined ? {} : { accountId }, {
+    ...(m % 8 === 6 ? {} : { canRead: () => allowed }),
+    find(id) {
+      reads.push(id)
+      return Promise.resolve(
+        response === null ? null : { id: response, createdAt: 'day', hidden: true },
+      )
+    },
+  })
+  return [reads, result]
+}
 const law = 'IAM-DIR-01'
 const org = 'organization:a'
 const ent = 'enterprise:b'
@@ -62,8 +92,9 @@ oracleProperty<Array<number>, unknown>({
     limits: '只驗證目錄查詢。',
   },
   owns: [
-    'src/contexts/iam/domain/relationship/access-account-entry.ts#canEnterAccount',
-    'src/contexts/iam/domain/relationship/access-team-entry.ts#canEnterTeam',
+    'src/contexts/iam/application/queries/directory/read-account.ts#readAccount',
+    'src/contexts/iam/domain/relationship/access-directory.ts#canEnterAccount',
+    'src/contexts/iam/domain/relationship/access-directory.ts#canEnterTeam',
   ],
   histories: {
     arbitrary: fc.array(fc.integer({ min: 0, max: 31 }), { minLength: 1, maxLength: 32 }),
@@ -81,6 +112,7 @@ oracleProperty<Array<number>, unknown>({
       (m & 17) === 17 ? 'ok' : 'forbidden',
       Number((m & 17) === 17),
       (m & 30) === 30 ? ['t'] : [],
+      privateCases[m % privateCases.length].slice(4),
     ])
   },
   async driver(h, observe) {
@@ -137,6 +169,7 @@ oracleProperty<Array<number>, unknown>({
         result.status,
         reads,
         teams.map((t) => t.id),
+        await privateEntry(m),
       ])
     }
   },
@@ -149,13 +182,26 @@ oracleProperty<Array<number>, unknown>({
     ) ?? pass,
   calibrations: [
     {
+      name: '洩露他人帳戶',
+      law,
+      history: { fixed: '名冊組合' },
+      corrupt(trace) {
+        const copy = structuredClone(trace)
+        ;(copy[1].value as Array<unknown>)[5] = [
+          ['u'],
+          { status: 'ok', account: { id: 'v', createdAt: 'day' } },
+        ]
+        return copy
+      },
+    },
+    {
       name: '撤銷來源後仍可見',
       law,
       history: { fixed: '撤權' },
       corrupt(trace) {
-        return trace.map((event, i) =>
-          i === 1 ? { ...event, value: [true, false, 'ok', 1, ['t']] } : event,
-        )
+        const copy = structuredClone(trace)
+        ;(copy[1].value as Array<unknown>)[4] = ['t']
+        return copy
       },
     },
   ],

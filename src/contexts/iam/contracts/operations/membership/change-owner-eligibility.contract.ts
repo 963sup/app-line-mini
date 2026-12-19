@@ -1,11 +1,10 @@
+import { governanceScope } from '../../ownership-input.ts'
 import * as v from 'valibot'
 import { parsedResourceInput, resourceFieldSchema } from '../../../../../core/resource/input.ts'
-import { isOwnerAccountId } from '../../account-selection.ts'
 import { parseChangeOwnerEligibilityInput } from './change-owner-eligibility.input.ts'
 
 const scope = {
-  accountId: v.custom<string>(isOwnerAccountId),
-  expectedVersion: v.pipe(v.number(), v.safeInteger(), v.minValue(1)),
+  ...governanceScope,
   userId: resourceFieldSchema,
 }
 const revokeOwnerAlias = {

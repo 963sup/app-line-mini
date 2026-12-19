@@ -92,6 +92,8 @@
 
 `account.username.resolve` 是已登入的[唯讀 RPC](../../routes/functions/iam/username/resolve-username.functions.ts)。`/:username` 以 LINE 登入後的實際 Principal 查核使用者公開檔案資格或組織目前成員資格。設定查詢仍限定本人與有效 Owner。不存在、已刪除、無權或缺少正反向綁定時不回傳目標。私有回應禁止 HTTP 快取。
 
+`account.profile.setFollow` 在寫入前核對觀看者及追蹤目標。組織別名與追蹤的額外回呼只能拒絕。見[回呼權限回歸測試](../../../tests/properties/iam-access.test.ts)。
+
 [頁面](../../app/pages/iam/profile/username-route.tsx)沿用 SPA。舊名稱及大小寫差異直接替換為現名，個人頁只保留 `tab=followers` 或 `tab=following`，不轉送任意查詢或錨點。組織頁提供已授權的工作區連結。穩定 ID 深層連結仍有效。[Repository](../../app/pages/repository/repository-slug-route.tsx) 與 [Team](../../app/pages/iam/team/team-slug-route.tsx) 由 [Slug 命令與解析](application/commands/username/slug.ts) 核對目前世代和不可重派的歷史綁定。若重讀時版本或世代變更，舊草稿停用，取消後才能編輯目前資源。分享只使用已提交的名稱。[名稱與可見性](domain/username/README.md#spec-網址與可見性)區分匿名摘要及登入後的資源解析。
 
 [account.address.list](../../routes/functions/iam/addresses/list-addresses.functions.ts) 由[地址查詢](application/queries/username/list-addresses.ts)在同一唯讀快照按登入者查詢 1 至 100 筆目標。分批去重讀取目前 Username、Slug 與反向綁定，依原順序保留重複項。帳戶只回傳 Username，子資源須同時符合目前擁有者、世代、存取資格及兩段名稱，否則該項回傳 `null`。未登入或身分不符拒絕整批。導航結果不授予存取權，開啟時仍由目的頁重驗。
@@ -151,4 +153,6 @@ The private check-in preference stores the selected link generation. Rebinding d
 
 ## 目錄讀取與資格判定
 
-[AccountDirectory](application/ports/out/directory/list-my-accounts.ts) 提供本人資料、成員證據與團隊查詢。[帳戶目錄](application/queries/directory/list-my-accounts.ts)先核對 memberId，拒絕不在本人清單內的選取，不讀取其團隊。[團隊目錄](application/queries/team/visible-teams.ts)在同一讀取範圍核對團隊歸屬、企業連結與三份名冊。額外回呼可拒絕符合資格的結果，省略時仍執行 IAM 判定。公開列名沿用原規則，不取得團隊入口。見[目錄驗證](../../../docs/oracles/iam/directory-entry.md)。
+`account.directory.read` 經[本人查詢](application/queries/directory/read-account.ts)先核對本人，再核對回傳 ID。拒絕時不揭露帳戶資料，查無本人沿用 `unauthenticated`。此操作與 `account.directory.listMine` 共用 [IAM-DIR-01](../../../docs/oracles/iam/directory-entry.md)。
+
+[AccountDirectory](application/ports/out/directory/list-my-accounts.ts) 提供本人資料、成員證據與團隊查詢。[帳戶目錄](application/queries/directory/list-my-accounts.ts)先核對 memberId，拒絕不在本人清單內的選取，不讀取其團隊。[團隊目錄](application/queries/team/visible-teams.ts)在同一讀取範圍核對團隊歸屬、企業連結與三份名冊。額外回呼可拒絕符合資格的結果，省略時仍執行 IAM 判定。公開列名沿用原規則，不取得團隊入口。

@@ -1,22 +1,12 @@
+import { teamChangeOutput as output, governanceScope as scope } from '../../ownership-input.ts'
 import * as v from 'valibot'
 import { parsedResourceInput } from '../../../../../core/resource/input.ts'
 import { parseManageTeamsInput } from './manage-teams.input.ts'
 import { isOwnerAccountId, isTeamId } from '../../account-selection.ts'
 
-const scope = {
-  accountId: v.custom<string>(isOwnerAccountId),
-  expectedVersion: v.pipe(v.number(), v.safeInteger(), v.minValue(1)),
-}
 const teamId = v.custom<string>(isTeamId)
 const enterpriseId = v.custom<string>(isOwnerAccountId)
 const name = v.string()
-
-const output = v.union([
-  v.object({ status: v.literal('ok'), version: v.number() }),
-  v.object({
-    status: v.picklist(['invalid', 'forbidden', 'conflict', 'not-found', 'unauthenticated']),
-  }),
-])
 
 const actions = {
   create: {

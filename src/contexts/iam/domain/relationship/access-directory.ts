@@ -1,3 +1,7 @@
+export function canEnterAccount(subject: string, memberId: string) {
+  return subject === memberId
+}
+
 export function canEnterTeam(
   subject: string,
   selectedAccountMembers: Array<string>,

@@ -112,8 +112,7 @@ export interface MiniAppAccount {
 }
 
 /** Pure relationship semantics; consumers retain source authorization and transactions. */
-export { canEnterAccount } from '../domain/relationship/access-account-entry.ts'
-export { canEnterTeam } from '../domain/relationship/access-team-entry.ts'
+export { canEnterAccount, canEnterTeam } from '../domain/relationship/access-directory.ts'
 export { canReadAccount, canReadPublicProfile } from '../domain/relationship/access-account.ts'
 export {
   resolveRepositoryRole,

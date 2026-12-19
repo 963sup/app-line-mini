@@ -1,4 +1,4 @@
-import { canEnterAccount } from '../../../domain/relationship/access-account-entry.ts'
+import { canEnterAccount } from '../../../domain/relationship/access-directory.ts'
 import { enterpriseMembershipSources } from '../../../domain/enterprise/effective-membership.ts'
 import type { AccountDirectory } from '../../ports/out/directory/list-my-accounts.ts'
 import type { AccountDirectoryEntry } from '../../../contracts/index.ts'

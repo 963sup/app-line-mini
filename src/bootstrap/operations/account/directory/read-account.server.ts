@@ -1,7 +1,7 @@
 import type { Principal } from '../../../../core/identity/principal.ts'
 import { readAccount } from '../../../../contexts/iam/contracts/application.ts'
-import { accountAccess } from '../../../dependencies/account/directory/read-account.server.ts'
+import { personalAccount } from '../../../../infrastructure/persistence/iam/firestore/personal-account.server.ts'
 
 export function readAccountForActor(actor: Principal, input: { accountId?: string }) {
-  return readAccount(actor, input, accountAccess)
+  return readAccount(actor, input, { find: personalAccount })
 }

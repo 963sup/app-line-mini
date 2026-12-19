@@ -1,21 +1,14 @@
+import { governanceScope, teamChangeOutput as output } from '../../ownership-input.ts'
 import * as v from 'valibot'
 import { parsedResourceInput } from '../../../../../core/resource/input.ts'
 import { parseChangeTeamMembershipInput } from './change-team-membership.input.ts'
-import { isOwnerAccountId, isTeamId } from '../../account-selection.ts'
+import { isTeamId } from '../../account-selection.ts'
 
 const scope = {
-  accountId: v.custom<string>(isOwnerAccountId),
-  expectedVersion: v.pipe(v.number(), v.safeInteger(), v.minValue(1)),
+  ...governanceScope,
   teamId: v.custom<string>(isTeamId),
   userId: v.string(),
 }
-
-const output = v.union([
-  v.object({ status: v.literal('ok'), version: v.number() }),
-  v.object({
-    status: v.picklist(['invalid', 'forbidden', 'conflict', 'not-found', 'unauthenticated']),
-  }),
-])
 
 const actions = {
   grant: {

@@ -4,8 +4,7 @@ import { matchesRequiredSubject } from '../../../../../core/authorization/expect
 import type { AccountOwnershipFacts } from '../../../contracts/index.ts'
 import { usernameTarget } from '../../../contracts/index.ts'
 import { isEnterpriseId, isOrganizationId } from '../../../domain/ownership/governed-account.ts'
-import { canEnterTeam } from '../../../domain/relationship/access-team-entry.ts'
-import { canReadPublicProfile } from '../../../domain/relationship/access-account.ts'
+import { canEnterTeam } from '../../../domain/relationship/access-directory.ts'
 import { isAccountMember } from '../../../domain/relationship/membership.ts'
 import { mayManageOwners } from '../../../domain/relationship/ownership.ts'
 import type { UsernameStore } from '../../ports/out/username/username-store.ts'
@@ -208,7 +207,7 @@ export async function accessAccountSlug(
     })
   const result =
     input.action === 'resolve'
-      ? await resolveUsername(subject, input.username, names, canReadPublicProfile, isAccountMember)
+      ? await resolveUsername(subject, input.username, names)
       : managed
         ? await readUsername(subject, managed, names)
         : missing

@@ -4,7 +4,7 @@
     "tests/oracles/iam/invitation-management.oracle.test.ts": 31,
     "tests/oracles/iam/invitation-redemption.oracle.test.ts": 261,
     "tests/oracles/iam/ownership-transition.oracle.test.ts": 10,
-    "tests/oracles/iam/directory-entry.oracle.test.ts": 10,
+    "tests/oracles/iam/directory-entry.oracle.test.ts": 11,
     "tests/oracles/iam/governance-state.oracle.test.ts": 8,
     "tests/oracles/iam/enterprise-membership.oracle.test.ts": 12,
     "tests/oracles/iam/invitation.oracle.test.ts": 28,
@@ -47,13 +47,13 @@
       "maxGaps": 0,
       "maxUnowned": 0
     },
-    "src/contexts/iam/domain/relationship/access-team-entry.ts": {
-      "minKilled": 6,
+    "src/contexts/iam/domain/relationship/access-directory.ts": {
+      "minKilled": 8,
       "maxGaps": 0,
       "maxUnowned": 0
     },
-    "src/contexts/iam/domain/relationship/access-account-entry.ts": {
-      "minKilled": 2,
+    "src/contexts/iam/application/queries/directory/read-account.ts": {
+      "minKilled": 27,
       "maxGaps": 0,
       "maxUnowned": 0
     },

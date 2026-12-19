@@ -1,5 +1,17 @@
+import * as v from 'valibot'
 import { isInputRecord } from '../../../core/operation/record.ts'
-import { isOwnerAccountId, isTeamId } from './account-selection.ts'
+import { isAccountId, isOwnerAccountId, isTeamId } from './account-selection.ts'
+
+export const governanceScope = {
+  accountId: v.custom<string>(isOwnerAccountId),
+  expectedVersion: v.pipe(v.number(), v.safeInteger(), v.minValue(1)),
+}
+export const teamChangeOutput = v.union([
+  v.object({ status: v.literal('ok'), version: v.number() }),
+  v.object({
+    status: v.picklist(['invalid', 'forbidden', 'conflict', 'not-found', 'unauthenticated']),
+  }),
+])
 
 export function ownershipTarget(data: unknown) {
   if (!isInputRecord(data)) throw new Error('無效的操作')
@@ -9,14 +21,7 @@ export function ownershipTarget(data: unknown) {
 
 export function versionedUser(data: Record<string, unknown>) {
   const { expectedVersion, userId } = data
-  if (
-    typeof expectedVersion !== 'number' ||
-    !Number.isSafeInteger(expectedVersion) ||
-    expectedVersion < 1 ||
-    typeof userId !== 'string' ||
-    !userId.trim() ||
-    userId.length > 512
-  )
+  if (!v.is(governanceScope.expectedVersion, expectedVersion) || !isAccountId(userId))
     throw new Error('需要版本及平台使用者 ID')
   return { expectedVersion, userId }
 }
@@ -24,12 +29,7 @@ export function versionedUser(data: Record<string, unknown>) {
 export function versionedAccountTarget(value: unknown) {
   const { accountId, data } = ownershipTarget(value)
   const { expectedVersion } = data
-  if (
-    typeof expectedVersion !== 'number' ||
-    !Number.isSafeInteger(expectedVersion) ||
-    expectedVersion < 1
-  )
-    throw new Error('需要有效的帳戶版本')
+  if (!v.is(governanceScope.expectedVersion, expectedVersion)) throw new Error('需要有效的帳戶版本')
   return { accountId, data, expectedVersion }
 }
 
