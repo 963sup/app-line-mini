@@ -150,6 +150,7 @@ const features: Record<string, Array<string>> = {
   preference: ['localization'],
 }
 const applicationFeatures: Record<string, string> = {
+  'channel-resolve-group-actions.query.ts': 'group-binding',
   'channel-set-recording.command.ts': 'conversation',
   'social-change-user-profile.command.ts': 'profile',
   'iam-access-invitation.command.ts': 'invitation',

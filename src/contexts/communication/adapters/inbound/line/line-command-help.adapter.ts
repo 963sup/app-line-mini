@@ -1,6 +1,5 @@
-import type { GroupAction } from '../../../application/channel-resolve-group-actions.query.ts'
+import type { GroupAction } from '../../../contracts/channel-public.api.ts'
 
-export type { GroupAction } from '../../../application/channel-resolve-group-actions.query.ts'
 export const groupLookupCommand = '查詢群組 ID'
 export const workCommands = new Map<string, GroupAction>([
   ['查詢綁定', 'bindings'],

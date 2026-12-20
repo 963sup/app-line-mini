@@ -1,20 +1,8 @@
+import type { GroupAction } from '../domain/channel-group-binding-capabilities.vo.ts'
 import type { GroupBinding } from '../domain/channel-group-binding-resource-group.aggregate.ts'
 import { matchesBindingScope } from '../domain/channel-group-binding-resource-group.aggregate.ts'
 import { isLineCapabilityActiveAt } from '../domain/channel-group-binding-active-line-capability.policy.ts'
 import { permitsWork } from '../domain/channel-group-binding-group-work.policy.ts'
-
-export type GroupAction =
-  | 'bindings'
-  | 'unbind'
-  | 'progress'
-  | 'report'
-  | 'deliver'
-  | 'check'
-  | 'accept'
-  | 'attendance'
-  | 'recording'
-  | 'summary'
-  | 'question'
 
 /** Derive only entry points. Every write still checks its own resource in its transaction. */
 export async function resolveGroupActions(

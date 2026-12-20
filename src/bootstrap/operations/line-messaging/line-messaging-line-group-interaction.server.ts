@@ -1,7 +1,7 @@
 import type { GroupReplyScope } from '../../../infrastructure/integrations/line/messaging/delivery/line-protocol.protocol.ts'
 import { activeLineCapability } from '../../../contexts/communication/contracts/channel-public.api.ts'
 import { resolveGroupActions } from '../../../contexts/communication/contracts/channel-application.api.ts'
-import type { GroupAction } from '../../../contexts/communication/contracts/channel-application.api.ts'
+import type { GroupAction } from '../../../contexts/communication/contracts/channel-public.api.ts'
 import { readRepositoryWorkAccess } from '../repository/repository-collaboration.server.ts'
 import { resolveLineResource } from './line-messaging-line-resource-scope.server.ts'
 import { scopedConversation } from '../../../contexts/communication/adapters/outbound/persistence/channel/firestore/channel-conversation.server.ts'

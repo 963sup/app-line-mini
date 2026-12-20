@@ -1,5 +1,5 @@
 import { groupCommandHelp, workCommands } from './line-command-help.adapter.ts'
-import type { GroupAction } from './line-command-help.adapter.ts'
+import type { GroupAction } from '../../../contracts/channel-public.api.ts'
 import { conversationCommand, resolveLineCommand } from './line-group-command.adapter.ts'
 import { isInputRecord } from '../../../../../core/operation/operation-record.core.ts'
 import type { WebhookBatch } from './line-payload.adapter.ts'

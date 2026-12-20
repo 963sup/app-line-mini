@@ -83,7 +83,7 @@ import {
   managementEntries,
   privateCommandHelp,
 } from '../../../src/contexts/communication/adapters/inbound/line/line-command-help.adapter.ts'
-import type { GroupAction } from '../../../src/contexts/communication/adapters/inbound/line/line-command-help.adapter.ts'
+import type { GroupAction } from '../../../src/contexts/communication/contracts/channel-public.api.ts'
 import { selectEvents } from '../../../src/infrastructure/integrations/line/messaging/events/line-events.protocol.ts'
 
 const law = 'LINE-HELP-01'

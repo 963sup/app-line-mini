@@ -65,7 +65,4 @@ export {
   resolveChatSubject,
 } from '../application/channel-chat-link.command.ts'
 export { permitsWork } from '../domain/channel-group-binding-group-work.policy.ts'
-export {
-  resolveGroupActions,
-  type GroupAction,
-} from '../application/channel-resolve-group-actions.query.ts'
+export { resolveGroupActions } from '../application/channel-resolve-group-actions.query.ts'

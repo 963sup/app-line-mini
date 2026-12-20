@@ -17,3 +17,16 @@ export function capabilitiesFor(kind: ResourceScope['kind']): Array<LineCapabili
     (lineCapabilities[id].kinds as ReadonlyArray<ResourceScope['kind']>).includes(kind),
   )
 }
+
+export type GroupAction =
+  | 'bindings'
+  | 'unbind'
+  | 'progress'
+  | 'report'
+  | 'deliver'
+  | 'check'
+  | 'accept'
+  | 'attendance'
+  | 'recording'
+  | 'summary'
+  | 'question'
