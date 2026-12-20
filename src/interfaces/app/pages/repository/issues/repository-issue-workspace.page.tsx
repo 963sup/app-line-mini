@@ -24,12 +24,12 @@ export function IssueWorkspacePage({
   list?: ComponentProps<typeof RepositoryIssues>['list']
   links: IssueLinks
 }) {
-  const { subject, ownerId, repositoryId, owners, canManage, archived, refreshProjects } =
+  const { subject, ownerId, repositoryId, owners, canWrite, archived, refreshProjects } =
     useRepositoryPageContext()
   return (
     <Suspense fallback={<p role="status">{m.loading_issues()}</p>}>
       <RepositoryIssues
-        canWrite={canManage}
+        canWrite={canWrite}
         key={repositoryId + ':' + (issueNumber ?? 'list')}
         subject={subject}
         ownerId={ownerId}

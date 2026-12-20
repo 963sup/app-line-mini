@@ -55,7 +55,12 @@ export interface ProjectListEntry {
   items: Array<ProjectItem>
 }
 
-export type ListOwnedProjects = (ownerId: string) => Promise<Array<ProjectListEntry>>
+export type ListOwnedProjects = (
+  ownerId: string,
+  subject: string,
+  version: number | undefined,
+  selection: ProjectListSelection,
+) => Promise<Array<ProjectListEntry>>
 
 /** Resolve one page of the viewer's readable Issues or one bounded, induced graph. */
 type ProjectIssueProjection = {

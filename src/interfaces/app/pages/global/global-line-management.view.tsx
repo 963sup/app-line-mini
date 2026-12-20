@@ -202,7 +202,7 @@ function Repositories({
       </>
     )
   if (create)
-    return subject === ownerId || list.data.canCreate ? (
+    return list.data.canCreate ? (
       <RepositoryCreateForm
         ownerId={ownerId}
         ownerName={owner.name}

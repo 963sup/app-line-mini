@@ -31,8 +31,7 @@ export function AddIssueToProject({
     mutationFn: () => changeProjectItem({ action: 'add', projectId, issueId }),
     onSuccess: () => refreshFamilies(client, [projectKeys.ownerScope(subject)]),
   })
-  const choices =
-    owner === subject || projects.data?.canCreate ? (projects.data?.projects ?? []) : []
+  const choices = projects.isSuccess && projects.data.canManage ? projects.data.projects : []
   if (!open)
     return (
       <Button type="button" onClick={() => setOpen(true)}>

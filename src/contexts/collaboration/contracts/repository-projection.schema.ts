@@ -5,6 +5,14 @@ import { repositoryRoles } from './repository-role.schema.ts'
 export const repositoryProjectionFields = {
   id: v.string(),
   name: v.string(),
+  capabilities: v.optional(
+    v.object({
+      ownerSettings: v.boolean(),
+      canWrite: v.boolean(),
+      canManageAccess: v.boolean(),
+      canMaintainSettings: v.boolean(),
+    }),
+  ),
   collaborationRole: v.optional(v.picklist(repositoryRoles)),
   address: v.optional(v.string()),
   addressRadiusMeters: v.optional(v.number()),

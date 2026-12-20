@@ -78,7 +78,6 @@ function RepositoryShell({
   const { refreshProjects, refreshAfterTransfer } = useRepositoryChangeRefresh(subject)
   const query = useRepositoryList(subject, ownerId, undefined, repositoryId)
   const entry = query.data?.repositories.find((repository) => repository.id === repositoryId)
-  const canManage = query.data?.canCreate === true
 
   if (query.isPending) return <p role="status">{m.loading_repository()}</p>
   if (query.isError)
@@ -101,7 +100,7 @@ function RepositoryShell({
         <p>{m.repository_summary()}</p>
       </header>
     )
-  if (!entry) return <p role="status">{m.repository_unavailable()}</p>
+  if (!entry?.capabilities) return <p role="status">{m.repository_unavailable()}</p>
 
   return (
     <RepositoryProvider
@@ -113,7 +112,7 @@ function RepositoryShell({
         repositoryId,
         generation: entry.viewGeneration,
         role: entry.collaborationRole,
-        canManage,
+        canManage: entry.capabilities.ownerSettings,
       }}
     >
       {visit && (
@@ -206,7 +205,7 @@ function RepositoryShell({
           <AlertDescription>{m.archived_repository_readonly()}</AlertDescription>
         </Alert>
       )}
-      {renderNavigation(settingsPanels(canManage, entry.collaborationRole).length > 0)}
+      {renderNavigation(settingsPanels(entry.capabilities).length > 0)}
       <RepositoryPageContext.Provider
         value={{
           setEditing,
@@ -221,9 +220,7 @@ function RepositoryShell({
           description: entry.description,
           governanceVersion: entry.governanceVersion ?? 0,
           visibility: entry.visibility,
-          ownerSettings: canManage,
-          collaborationRole: entry.collaborationRole,
-          canManage: canManage || Boolean(entry.collaborationRole),
+          ...entry.capabilities,
           archived: entry.archived === true,
           owners,
           refreshProjects,

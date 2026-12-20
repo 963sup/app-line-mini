@@ -7,14 +7,14 @@ export function RepositoryProjectsPage({
 }: {
   renderLink: ComponentProps<typeof RepositoryProjectLinks>['renderLink']
 }) {
-  const { ownerId, subject, repositoryId, canManage, archived } = useRepositoryPageContext()
+  const { ownerId, subject, repositoryId, canWrite } = useRepositoryPageContext()
   return (
     <RepositoryProjectLinks
       key={repositoryId}
       ownerId={ownerId}
       subject={subject}
       repositoryId={repositoryId}
-      canEdit={canManage && !archived}
+      canEdit={canWrite}
       renderLink={renderLink}
     />
   )

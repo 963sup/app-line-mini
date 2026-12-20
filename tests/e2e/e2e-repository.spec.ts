@@ -54,7 +54,17 @@ test('private repository access follows the active grant', async ({
     expect((await api(a, issue, { state: 'open', expectedVersion: 2 }, 'PATCH')).code).toBe(200)
     expect((await access(a, 'set-role', 0)).code).toBe(200)
     expect((await access(a, 'set-role', 0)).code).toBe(409)
-    expect((await api(b, list)).body.repositories).toContainEqual(expect.objectContaining({ name }))
+    expect((await api(b, list)).body.repositories).toContainEqual(
+      expect.objectContaining({
+        name,
+        capabilities: {
+          ownerSettings: false,
+          canWrite: true,
+          canManageAccess: false,
+          canMaintainSettings: false,
+        },
+      }),
+    )
     expect((await api(b, issues)).body.issues).toMatchObject([{ title }])
     await c.goto('about:blank')
     const assign = { assigneeId: uid, expectedVersion: 3 }

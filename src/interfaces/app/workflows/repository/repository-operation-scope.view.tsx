@@ -38,8 +38,6 @@ export function RepositoryOperationScope({
   const directory = useRepositoryList(subject, ownerId)
   const repositories = directory.data?.repositories ?? []
   const repository = repositories.find((entry) => entry.id === id && !entry.summaryOnly)
-  const canOwn = !!directory.data?.canCreate
-  const role = repository?.collaborationRole
   return (
     <div className="grid min-w-0 gap-3">
       <label>
@@ -81,9 +79,7 @@ export function RepositoryOperationScope({
             ownerId,
             repositoryId: id,
             repository,
-            canWrite:
-              !repository.archived &&
-              (canOwn || role === 'write' || role === 'maintain' || role === 'admin'),
+            canWrite: repository.capabilities?.canWrite === true,
           })}
         </div>
       )}

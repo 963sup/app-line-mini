@@ -50,7 +50,7 @@ function OwnerRepositoryCreate({
   openRepository: (repositoryId: string) => Promise<void>
 }) {
   const list = useRepositoryList(subject, ownerId)
-  return subject === ownerId || list.data?.canCreate ? (
+  return list.data?.canCreate ? (
     <RepositoryCreateForm
       key={JSON.stringify([ownerId, create])}
       ownerId={ownerId}

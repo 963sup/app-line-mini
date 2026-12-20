@@ -22,10 +22,7 @@ export function projectListOptions(
       })
       if (result.status !== 'ok') throw result
       if (!('projects' in result)) throw new Error('Missing projects in list-my-projects response')
-      return {
-        projects: result.projects,
-        canCreate: 'canCreate' in result ? result.canCreate : undefined,
-      }
+      return result
     },
   })
 }

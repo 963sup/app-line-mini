@@ -88,7 +88,7 @@ export function RepositoryInsightsPage({
           />
         </Suspense>
       ) : section === 'people' ? (
-        context.ownerSettings || context.collaborationRole === 'admin' ? (
+        context.canManageAccess ? (
           <RepositoryPeople
             key={JSON.stringify([context.subject, context.ownerId, context.repositoryId])}
             {...context}

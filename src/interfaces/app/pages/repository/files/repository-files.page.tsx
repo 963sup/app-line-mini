@@ -9,14 +9,14 @@ export function RepositoryFilesPage({
   target: ComponentProps<typeof RepositoryFileWorkspace>['target']
   renderFile: ComponentProps<typeof RepositoryFileWorkspace>['renderFile']
 }) {
-  const { subject, ownerId, repositoryId, canManage, archived } = useRepositoryPageContext()
+  const { subject, ownerId, repositoryId, canWrite } = useRepositoryPageContext()
   return (
     <RepositoryFileWorkspace
       key={JSON.stringify([subject, repositoryId])}
       target={target}
       ownerId={ownerId}
       scope={{ subject, repositoryId }}
-      canWrite={canManage && !archived}
+      canWrite={canWrite}
       renderFile={renderFile}
     />
   )

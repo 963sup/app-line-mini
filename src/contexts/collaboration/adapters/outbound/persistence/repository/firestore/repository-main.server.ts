@@ -293,6 +293,7 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
                     permission.role ?? null,
                   ]),
                 }),
+                ...(disclosure.capabilities && { capabilities: disclosure.capabilities }),
                 ...(disclosure.collaborationRole && {
                   collaborationRole: permission.role,
                 }),

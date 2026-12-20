@@ -39,12 +39,12 @@ export const Route = createFileRoute('/_mini-app/repositories/$ownerId/$reposito
 
 function RoutePage() {
   const repo = useRepositoryPageContext()
-  const { subject, ownerId, repositoryId, archived, ownerSettings, collaborationRole } = repo
+  const { subject, ownerId, repositoryId, archived, ownerSettings } = repo
   const identity = { subject, ownerId, repositoryId }
   const scope = { ...identity, archived }
   const navigate = Route.useNavigate()
   const { panel: requested = 'general' } = Route.useSearch()
-  const allowed = settingsPanels(ownerSettings, collaborationRole)
+  const allowed = settingsPanels(repo)
   const panel = allowed.includes(requested) ? requested : undefined
   const panels = {
     general: {
@@ -82,7 +82,7 @@ function RoutePage() {
       )}
       <div
         className="repository-content grid min-w-0 gap-4"
-        key={JSON.stringify([identity, panel, ownerSettings, collaborationRole])}
+        key={JSON.stringify([identity, panel, allowed])}
       >
         <Suspense fallback={<p role="status">{m.loading()}</p>}>
           {!panel ? (

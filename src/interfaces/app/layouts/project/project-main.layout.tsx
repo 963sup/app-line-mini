@@ -47,7 +47,7 @@ function ProjectShell({
     return <ReadFailure message={failureText(query.error)} onRetry={() => void query.refetch()} />
   if (!project && publicTitle) return <h1>{publicTitle}</h1>
   if (!project) return <p role="status">{m.project_unavailable()}</p>
-  const manage = subject === ownerId || query.data.canCreate === true
+  const manage = query.data.canManage
   return (
     <ProjectPageContext.Provider value={{ project, manage, subject }}>
       <div className="grid min-w-0 grid-cols-1 gap-3">

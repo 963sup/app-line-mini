@@ -1,26 +1,30 @@
+import type { RepositoryDirectoryEntry } from '../../features/repository/repository-public.entry'
 import { createContext, useContext } from 'react'
 
-export const RepositoryPageContext = createContext<{
-  setEditing: (editing: boolean) => void
-  subject: string
-  ownerId: string
-  repositoryId: string
-  name: string
-  description?: string
-  governanceVersion: number
-  address?: string
-  additionalSites?: Array<{ address: string; addressCenter: string; addressRadiusMeters?: number }>
-  addressCenter?: string
-  addressRadiusMeters?: number
-  visibility?: { visible: boolean; version: number }
-  ownerSettings: boolean
-  collaborationRole?: string
-  canManage: boolean
-  archived: boolean
-  owners: ReadonlyArray<{ id: string; name: string }>
-  refreshProjects: () => Promise<void>
-  refreshAfterTransfer: () => Promise<void>
-} | null>(null)
+export type DirectoryCapabilities = NonNullable<RepositoryDirectoryEntry['capabilities']>
+type RepositoryPage = DirectoryCapabilities &
+  Pick<
+    RepositoryDirectoryEntry,
+    | 'name'
+    | 'description'
+    | 'address'
+    | 'addressCenter'
+    | 'addressRadiusMeters'
+    | 'additionalSites'
+    | 'visibility'
+  > & {
+    setEditing: (editing: boolean) => void
+    subject: string
+    ownerId: string
+    repositoryId: string
+    governanceVersion: number
+    archived: boolean
+    owners: ReadonlyArray<{ id: string; name: string }>
+    refreshProjects: () => Promise<void>
+    refreshAfterTransfer: () => Promise<void>
+  }
+
+export const RepositoryPageContext = createContext<RepositoryPage | null>(null)
 
 export function useRepositoryPageContext() {
   const context = useContext(RepositoryPageContext)

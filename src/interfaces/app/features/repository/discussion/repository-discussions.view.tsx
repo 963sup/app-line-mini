@@ -237,8 +237,7 @@ export function RepositoryDiscussions({
             {c.deletedBy}
           </span>
         )}
-        {!archived &&
-          !detail.closed &&
+        {!detail.closed &&
           canManage &&
           !c.deleted &&
           detail.answerId !== c.id &&
@@ -351,7 +350,7 @@ export function RepositoryDiscussions({
             </Collapsible>
           )}
         {detail.answerId === c.id && <strong>{m.accepted_answer()}</strong>}
-        {detail.question && canManage && !archived && !c.deleted && (
+        {detail.question && canManage && !c.deleted && (
           <Button
             size="sm"
             variant="outline"
@@ -497,7 +496,7 @@ export function RepositoryDiscussions({
           {detail.issueNumbers.map((itemNumber) => (
             <p key={itemNumber}>{renderIssue?.(itemNumber)}</p>
           ))}
-          {canManage && !archived && (
+          {canManage && (
             <form
               onSubmit={(event) =>
                 submit(event, (_, id) => ({ action: 'create-issue', discussionId: detail.id, id }))
@@ -511,10 +510,10 @@ export function RepositoryDiscussions({
           <RepositoryLabels
             scope={scope}
             target={{ kind: 'discussion', id: detail.id }}
-            canWrite={canManage && !archived}
+            canWrite={canManage}
           />
           <p>{detail.closed ? m.closed() : m.opening()}</p>
-          {canManage && !archived && (
+          {canManage && (
             <Button
               size="sm"
               variant="outline"
@@ -727,7 +726,7 @@ export function RepositoryDiscussions({
                   </label>
                 </div>
               )}
-              {canManage && !archived && (
+              {canManage && (
                 <DiscussionFormPanel label="New category">
                   {(close) => (
                     <form
@@ -859,11 +858,7 @@ export function RepositoryDiscussions({
                   </DiscussionFormPanel>
                 )
               ) : (
-                <p>
-                  {canManage && !archived
-                    ? m.create_category_first()
-                    : m.no_discussion_categories()}
-                </p>
+                <p>{canManage ? m.create_category_first() : m.no_discussion_categories()}</p>
               )}
               {shown.length ? (
                 <ul className="resource-list">

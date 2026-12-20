@@ -1095,10 +1095,10 @@
     {
       "file": "tests/e2e/e2e-repository.spec.ts",
       "title": "private repository access follows the active grant",
-      "digest": "6369dd92a7789186733955b8eb9119fce401feba0bbff2c666e5bbf7330a91a9",
+      "digest": "90f2e60779b39c7c6b1bccf480486c55169d39f5267b399cbdab4381fae69151",
       "observations": {
         "repository/access/manage-access/inspect-direct": "初始角色與版本",
-        "repository/access/manage-access/set-role": "設定、重試衝突及撤回",
+        "repository/access/manage-access/set-role": "設定、重試衝突、寫入者無管理能力及撤回",
         "repository/issue.list": "授權後可讀議題",
         "repository/issue/manage-issue/assign": "指派與舊版本拒絕",
         "repository/issue/manage-issue/close": "狀態更新成功，待獨立重讀",
@@ -1131,10 +1131,10 @@
     {
       "file": "tests/e2e/e2e-business.spec.ts",
       "title": "personal projects and expenses are private and versioned",
-      "digest": "be755203d0340009d560256500eae5bb199d160c772f5c1eff9e22ba1c1e8ac7",
+      "digest": "a695709f60f73efc8325add633f9e5779cc12ac98b967daece9f28426e43b81a",
       "observations": {
         "project/create-project": "同 requestId 重送回傳相同結果",
-        "project/list-my-projects": "本人可讀，另一帳戶不可見",
+        "project/list-my-projects": "本人可讀且具建立、管理與連結能力，另一帳戶不可見",
         "finance/expense-claim/personal": "草稿私有，核准後轉入紀錄",
         "finance/expense-claim/createDraft": "建立草稿版本 1",
         "finance/expense-claim/updateDraft": "舊版拒絕與跨帳戶隔離"

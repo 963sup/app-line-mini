@@ -35,7 +35,7 @@ export default function SidebarRepositories({
   const directory = useRepositoryList(subject, ownerId)
   const { setOpenMobile } = useSidebar()
   const { data, error, isError, refetch } = directory
-  const allowed = ownerId === subject || (!isError && data?.canCreate === true)
+  const allowed = !isError && data?.canCreate === true
   const empty = data?.repositories.length === 0
   const createLabel = m.create_repository()
   return (

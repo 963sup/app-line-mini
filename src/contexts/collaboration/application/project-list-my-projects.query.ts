@@ -5,14 +5,9 @@ import type { ReadOwner } from './project-access.service.ts'
 import type {
   ListOwnedProjects,
   ProjectItem,
-  ProjectListEntry,
   ProjectListSelection,
   ResolveProjectItems,
 } from '../ports/outbound/project-list-my-projects.out-port.ts'
-
-export async function listMyProjects(subject: string, list: ListOwnedProjects) {
-  return { status: 'ok' as const, projects: await list(subject) }
-}
 
 /** Personal results are restricted to the principal. Organization lists pin the roster version. */
 export async function listMyProjectsForActor(
@@ -23,24 +18,25 @@ export async function listMyProjectsForActor(
     ...selection
   }: ProjectListSelection & { organizationId?: string; expectedSubject?: string },
   access: ReadOwner,
-  list: (
-    ownerId: string,
-    subject: string,
-    version: number | undefined,
-    selection: ProjectListSelection,
-  ) => Promise<Array<ProjectListEntry>>,
+  list: ListOwnedProjects,
 ) {
   if (!matchesExpectedSubject(subject, expectedSubject)) return { status: 'forbidden' } as const
-  if (organizationId) {
-    const scope = await access(subject, organizationId)
-    if (!scope || scope.ownerVersion === null) return { status: 'forbidden' } as const
-    const { ownerVersion } = scope
-    return {
-      ...(await listMyProjects(organizationId, (id) => list(id, subject, ownerVersion, selection))),
-      canCreate: scope.canManage,
-    }
+  const ownerId = organizationId ?? subject
+  const scope = await access(subject, ownerId)
+  if (
+    !scope ||
+    scope.ownerId !== ownerId ||
+    (organizationId !== undefined && scope.ownerVersion === null)
+  )
+    return { status: 'forbidden' } as const
+  const { canManage, ownerVersion } = scope
+  return {
+    status: 'ok' as const,
+    projects: await list(ownerId, subject, ownerVersion ?? undefined, selection),
+    canCreate: canManage,
+    canManage,
+    canLinkRepository: canManage,
   }
-  return listMyProjects(subject, (id) => list(id, subject, undefined, selection))
 }
 
 /** Batch each membership page against current source eligibility. Only active visible

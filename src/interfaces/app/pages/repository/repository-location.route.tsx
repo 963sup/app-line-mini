@@ -4,10 +4,7 @@ import {
   RepositoryLocation,
 } from '../../features/repository/repository-public.entry'
 import { useRepositoryPageContext } from '../../layouts/repository/repository-context.model'
-import {
-  RepositoryNavLink,
-  settingsPanels,
-} from '../../layouts/repository/repository-navigation-entry.view'
+import { RepositoryNavLink } from '../../layouts/repository/repository-navigation-entry.view'
 import * as m from '@/interfaces/app/i18n/generated/messages.js'
 
 export const Route = createFileRoute('/_mini-app/repositories/$ownerId/$repositoryId/location')({
@@ -24,15 +21,14 @@ function LocationPage() {
     address,
     addressCenter,
     addressRadiusMeters,
-    ownerSettings,
-    collaborationRole,
+    canMaintainSettings,
     archived,
   } = useRepositoryPageContext()
   return (
     <section className="grid min-w-0 gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2>{m.repository_location()}</h2>
-        {settingsPanels(ownerSettings, collaborationRole).includes('address') && !archived && (
+        {canMaintainSettings && !archived && (
           <RepositoryNavLink
             className="underline"
             to="/repositories/$ownerId/$repositoryId/settings"

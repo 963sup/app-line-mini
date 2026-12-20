@@ -16,7 +16,10 @@ export {
   RepositoryAddressSettings,
   NamedAccess,
 } from './repository/repository-settings-panel.model'
-export { useRepositoryList } from './repository/repository-directory.view'
+export {
+  useRepositoryList,
+  type RepositoryDirectoryEntry,
+} from './repository/repository-directory.view'
 
 export { RepositoryActions } from './actions/repository-actions.view'
 export { RepositoryStar } from './star/repository-stars.view'

@@ -79,7 +79,7 @@ export function OwnerProjects({
             <Search aria-hidden="true" />
           </InputGroupAddon>
         </InputGroup>
-        {(subject === ownerId || query.data?.canCreate) && (
+        {query.isSuccess && query.data.canCreate && (
           <CreateProjectForm
             key={JSON.stringify([ownerId, create])}
             ownerId={ownerId}
@@ -169,7 +169,7 @@ export function OwnerProjects({
                         )}
                       </ItemDescription>
                     </ItemContent>
-                    {(subject === ownerId || query.data.canCreate) && (
+                    {query.data.canManage && (
                       <ItemActions>
                         <Popover>
                           <PopoverTrigger

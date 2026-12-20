@@ -42,7 +42,7 @@ export function RepositoryProjectLinks({
   const shown = linked.filter((p) =>
     p.title.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()),
   )
-  const manage = canEdit && (subject === ownerId || query.data.canCreate === true)
+  const manage = canEdit && query.data.canLinkRepository
   return (
     <section aria-label={m.project_links()} className="grid gap-3">
       <h2 className="text-lg font-semibold">{m.projects_nav()}</h2>

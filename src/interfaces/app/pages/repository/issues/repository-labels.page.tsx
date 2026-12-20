@@ -3,8 +3,8 @@ import { RepositoryLabels } from '../../../features/repository/repository-public
 import { useRepositoryPageContext } from '../../../layouts/repository/repository-context.model'
 
 function RepositoryLabelsPage() {
-  const { subject, repositoryId, canManage, archived } = useRepositoryPageContext()
-  return <RepositoryLabels scope={{ subject, repositoryId }} canWrite={canManage && !archived} />
+  const { subject, repositoryId, canWrite } = useRepositoryPageContext()
+  return <RepositoryLabels scope={{ subject, repositoryId }} canWrite={canWrite} />
 }
 
 export const Route = createFileRoute('/_mini-app/repositories/$ownerId/$repositoryId/labels')({

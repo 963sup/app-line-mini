@@ -33,12 +33,11 @@ export function SidebarProjects({
   openProject: (number: number) => Promise<void>
 }) {
   const { setOpenMobile } = useSidebar()
-  const organizationId = ownerId === subject ? undefined : ownerId
   const { data, error, status, refetch } = useProjectList(subject, ownerId, { summaryOnly: true })
   const [closed, setClosed] = useState(false)
   const projects =
     data?.projects.filter((project) => Boolean(project.lifecycle?.closed) === closed) ?? []
-  const canCreate = !organizationId || (status === 'success' && data.canCreate === true)
+  const canCreate = status === 'success' && data.canCreate
   return (
     <SidebarGroup role="group" aria-label={m.project()}>
       <SidebarGroupLabel render={listLink}>{m.project()}</SidebarGroupLabel>
@@ -47,7 +46,7 @@ export function SidebarProjects({
           subject={subject}
           ownerId={ownerId}
           sidebarOwner={ownerName}
-          empty={status === 'success' && !data.projects.length}
+          empty={!data.projects.length}
           label={m.create_project()}
           onCreated={async (number) => {
             setOpenMobile(false)
@@ -83,7 +82,7 @@ export function SidebarProjects({
                     project={project}
                     subject={subject}
                     ownerId={ownerId}
-                    canCreate={canCreate}
+                    canManage={data.canManage}
                     initiallyExpanded={initiallyExpanded}
                   />
                 </SidebarMenuItem>

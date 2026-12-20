@@ -7,12 +7,8 @@ export function WikiIndexPage({
 }: {
   renderPage: ComponentProps<typeof RepositoryWiki>['renderPage']
 }) {
-  const { subject, repositoryId, canManage, archived } = useRepositoryPageContext()
+  const { subject, repositoryId, canWrite } = useRepositoryPageContext()
   return (
-    <RepositoryWiki
-      scope={{ subject, repositoryId }}
-      canWrite={canManage && !archived}
-      renderPage={renderPage}
-    />
+    <RepositoryWiki scope={{ subject, repositoryId }} canWrite={canWrite} renderPage={renderPage} />
   )
 }

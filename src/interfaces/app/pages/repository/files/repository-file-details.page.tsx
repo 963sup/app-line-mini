@@ -11,7 +11,7 @@ export function FileDetailPage({
   renderRevisionLink: (id: string) => ReactNode
   backLink: ReactNode
 }) {
-  const { subject, repositoryId, archived, canManage } = useRepositoryPageContext()
+  const { subject, repositoryId, canWrite } = useRepositoryPageContext()
   return (
     <>
       {backLink}
@@ -20,7 +20,7 @@ export function FileDetailPage({
         fileId={fileId}
         revisionId={revisionId}
         renderRevisionLink={renderRevisionLink}
-        canWrite={canManage && !archived}
+        canWrite={canWrite}
       />
     </>
   )

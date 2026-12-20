@@ -11,7 +11,7 @@ export function WikiArticlePage({
   renderPage: ComponentProps<typeof RepositoryWiki>['renderPage']
   backLink: ReactNode
 }) {
-  const { subject, repositoryId, canManage, archived } = useRepositoryPageContext()
+  const { subject, repositoryId, canWrite } = useRepositoryPageContext()
   return (
     <>
       {backLink}
@@ -19,7 +19,7 @@ export function WikiArticlePage({
         scope={{ subject, repositoryId }}
         slug={slug}
         version={version}
-        canWrite={canManage && !archived}
+        canWrite={canWrite}
         renderPage={renderPage}
       />
     </>

@@ -132,7 +132,9 @@ export const listMyProjectsContract = {
     v.object({
       status: v.literal('ok'),
       projects: v.array(project),
-      canCreate: v.optional(v.boolean()),
+      canCreate: v.boolean(),
+      canManage: v.boolean(),
+      canLinkRepository: v.boolean(),
     }),
     v.object({ status: v.picklist(['forbidden', 'unauthenticated']) }),
   ]),

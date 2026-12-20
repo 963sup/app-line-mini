@@ -5,6 +5,7 @@ type DirectoryAccess = {
   canWrite: boolean
   canManageAccess: boolean
   maintainRole: boolean
+  canMaintain: boolean
 }
 
 export function canListRepository(permission: Pick<DirectoryAccess, 'canRead' | 'summaryOnly'>) {
@@ -21,6 +22,16 @@ export function repositoryDisclosure(
   const directory = projection === 'directory'
   return {
     directory,
+    // Directory hints only. An admin of an archived repository retains access settings, never write access.
+    capabilities:
+      directory && permission.canRead
+        ? {
+            ownerSettings: permission.owner,
+            canWrite: permission.canWrite,
+            canManageAccess: permission.canManageAccess,
+            canMaintainSettings: permission.canManageAccess || permission.canMaintain,
+          }
+        : undefined,
     viewGeneration: directory && single && permission.canRead,
     collaborationRole:
       directory && !permission.owner && (permission.canWrite || permission.canManageAccess),

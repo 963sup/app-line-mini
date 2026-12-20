@@ -5,11 +5,11 @@ import { RepositoryMilestones } from '../../../features/repository/repository-pu
 import { useRepositoryPageContext } from '../../../layouts/repository/repository-context.model'
 
 function RepositoryMilestonesPage() {
-  const { subject, repositoryId, canManage, archived } = useRepositoryPageContext()
+  const { subject, repositoryId, canWrite, archived } = useRepositoryPageContext()
   return (
     <RepositoryMilestones
       scope={{ subject, repositoryId }}
-      canWrite={canManage && !archived}
+      canWrite={canWrite}
       renderReminder={(milestone) =>
         !archived && (
           <Suspense fallback={null}>

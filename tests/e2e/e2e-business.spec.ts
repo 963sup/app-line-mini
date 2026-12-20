@@ -14,9 +14,9 @@ test('personal projects and expenses are private and versioned', async ({ page, 
     expect(create).toMatchObject({ code: 200, body: { project: { title } } })
     expect(await api(page, '/api/project/create-project', project)).toEqual(create)
     const list = '/api/project/list-my-projects'
-    expect((await api(page, list, { expectedSubject })).body.projects).toContainEqual(
-      expect.objectContaining({ title }),
-    )
+    const directory = (await api(page, list, { expectedSubject })).body
+    expect(directory).toMatchObject({ canCreate: true, canManage: true, canLinkRepository: true })
+    expect(directory.projects).toContainEqual(expect.objectContaining({ title }))
     expect(JSON.stringify((await api(other, list, { expectedSubject: peer })).body)).not.toContain(
       title,
     )

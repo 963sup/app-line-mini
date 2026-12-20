@@ -8,7 +8,7 @@ import { projectKeys } from '../project-query-keys.model'
 import type { ProjectListEntry } from '../../../../../contexts/collaboration/contracts/project-client.api.ts'
 import { failureText } from '@/interfaces/app/feedback/feedback-failure-text.model'
 
-type Props = { project: ProjectListEntry; subject: string; ownerId: string; canCreate: boolean }
+type Props = { project: ProjectListEntry; subject: string; ownerId: string; canManage: boolean }
 
 /** Reads detailed project contents on expansion, or observes the active project layout's query. */
 export default function ProjectDisclosureContents({
@@ -40,7 +40,7 @@ export default function ProjectDisclosureContents({
   )
 }
 
-function ProjectContents({ project, subject, ownerId, canCreate }: Props) {
+function ProjectContents({ project, subject, ownerId, canManage }: Props) {
   const client = useQueryClient()
   const listKey = projectKeys.list(subject, ownerId)
   const removal = useMutation({
@@ -72,7 +72,7 @@ function ProjectContents({ project, subject, ownerId, canCreate }: Props) {
               ) : (
                 <>
                   {item.repositoryName} #{item.number} {item.title}
-                  {canCreate && (
+                  {canManage && (
                     <Button
                       type="button"
                       disabled={removal.isPending}

@@ -64,7 +64,7 @@ export function ProjectOperationScope({
       </label>
       {directory.isError && <p role="alert">{failureText(directory.error)}</p>}
       {directory.isPending && <p role="status">{m.loading_project_list()}</p>}
-      {create && directory.isSuccess && (subject === ownerId || directory.data.canCreate) && (
+      {create && directory.isSuccess && directory.data.canCreate && (
         <CreateProjectForm
           key={ownerId}
           subject={subject}
@@ -116,7 +116,7 @@ function SelectedProject({
   if (query.isPending) return <p role="status">{m.loading_project()}</p>
   const project = query.data.projects.find((entry) => entry.number === number)
   if (!project) return <p role="status">{m.project_unavailable()}</p>
-  const manage = subject === ownerId || query.data.canCreate === true
+  const manage = query.data.canManage
   return render({ subject, ownerId, project, manage })
 }
 
