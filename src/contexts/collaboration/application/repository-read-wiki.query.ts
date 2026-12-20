@@ -1,4 +1,4 @@
-import type { WikiReader } from './repository-read-wiki.out-port.ts'
+import type { WikiReader } from '../ports/outbound/repository-read-wiki.out-port.ts'
 
 export async function readWiki(reader: WikiReader, slug?: string, version?: number) {
   if (!slug) return { status: 'ok', pages: await reader.list() } as const

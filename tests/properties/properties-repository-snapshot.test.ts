@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { storedRepository } from '../../src/infrastructure/persistence/repository/firestore/repository-main.server.ts'
+import { storedRepository } from '../../src/contexts/collaboration/adapters/outbound/persistence/repository/firestore/repository-main.server.ts'
 import {
   matchesRepositoryCreation,
   matchesRepositoryMove,

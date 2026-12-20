@@ -8,7 +8,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { failureText } from '../../../feedback/feedback-failure-text.model'
 import { refreshFamilies } from '../../../query/query-refresh.model'
 import { useRepository } from '../repository-use-repository.model'
-import { run } from '../../../../routes/functions/repository/actions/appointment.functions'
+import { run } from '../../../../contexts/collaboration/adapters/inbound/functions/repository/actions/appointment.functions'
 import { appointmentContract } from '../../../../contexts/collaboration/contracts/repository-actions-appointment.contract'
 import type { AppointmentInput } from '../../../../contexts/collaboration/contracts/repository-actions-appointment.contract'
 

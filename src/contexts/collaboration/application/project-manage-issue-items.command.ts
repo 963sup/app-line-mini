@@ -1,7 +1,7 @@
 import { projectAccess } from './project-access.service.ts'
 import type { ProjectAccess, ProjectOwner } from './project-access.service.ts'
-import type { ManageIssueItemsCommand } from './project-manage-issue-items.in-port.ts'
-import type { ManageIssueItems } from './project-manage-issue-items.out-port.ts'
+import type { ManageIssueItemsCommand } from '../ports/inbound/project-manage-issue-items.in-port.ts'
+import type { ManageIssueItems } from '../ports/outbound/project-manage-issue-items.out-port.ts'
 
 /** 跨庫收錄須有專案管理資格；解除僅依專案項目，來源撤權後仍可移除。 */
 export async function manageIssueItems(

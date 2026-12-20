@@ -6,7 +6,7 @@ import type {
   PublicAddress,
 } from '../../../../contexts/governance/contracts/organization-client.api'
 
-import { run } from '../../../../routes/functions/iam/addresses/list-addresses.functions'
+import { run } from '../../../../contexts/governance/adapters/inbound/functions/iam/addresses/list-addresses.functions'
 import { addressBatch } from './account-address-batch.model'
 import { addressScope } from '../account-query-keys.model'
 

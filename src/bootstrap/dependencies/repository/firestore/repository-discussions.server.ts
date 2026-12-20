@@ -1,7 +1,7 @@
 import {
   readDiscussionAnnouncement,
   firestoreDiscussions as sourceFirestoreDiscussions,
-} from '../../../../infrastructure/persistence/repository/firestore/repository-discussions.server.ts'
+} from '../../../../contexts/collaboration/adapters/outbound/persistence/repository/firestore/repository-discussions.server.ts'
 import { firestoreRepositories } from './repository-main.server.ts'
 import { readableMentions } from './repository-readable-mentions.server.ts'
 import { collaborationRoutes } from '../../../../contexts/collaboration/contracts/repository-public.api.ts'

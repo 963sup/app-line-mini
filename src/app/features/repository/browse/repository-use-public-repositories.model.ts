@@ -1,5 +1,5 @@
 import { useRepository } from '../repository-use-repository.model'
-import { run } from '../../../../routes/functions/repository/browse/browse-resources.functions'
+import { run } from '../../../../contexts/collaboration/adapters/inbound/functions/repository/browse/browse-resources.functions'
 import { browseScope } from '../repository-query-keys.model'
 
 type BrowsePage = Extract<Awaited<ReturnType<typeof run>>, { status: 'ok' }>

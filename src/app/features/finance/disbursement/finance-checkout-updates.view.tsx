@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { CheckoutReviewStatus } from './finance-review-status.view'
 import * as m from '@/app/i18n/generated/messages.js'
 import { failureText } from '../../../feedback/feedback-failure-text.model'
-import { run } from '../../../../routes/functions/resource/financial/disbursement/disbursement.functions'
+import { run } from '../../../../contexts/operations/adapters/inbound/functions/resource/financial/disbursement/disbursement.functions'
 import { disbursementQueryScope } from '../finance-query-keys.model'
 
 export function CheckoutUpdates({

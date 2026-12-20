@@ -10,9 +10,8 @@ src/
 ├── app/             頁面、版型與使用者互動
 ├── shadcn/          無業務語意的 UI 原語
 ├── routes/          框架根路由、HTTP 與 RPC
-├── adapters/        入站意圖與出站契約轉換
 ├── bootstrap/       組裝用例與注入實作
-├── contexts/        業務模型、用例與公開契約
+├── contexts/        業務模型、用例、輸入輸出埠、轉接器與公開契約
 ├── core/            跨域純協定
 ├── infrastructure/  SDK、儲存與執行機制
 └── environments/    分執行環境的設定
@@ -25,12 +24,12 @@ A → B 表示 A 可以匯入 B 指定的公開入口。權限不具傳遞性，
 
 | 匯入端 | 允許方向與用途 | 禁止方向 |
 | --- | --- | --- |
-| [app](app/ARCHITECTURE.md) | → shadcn、routes/functions 具名 RPC、Contexts 客戶端契約、Infrastructure 指定瀏覽器入口 | → routes/api、Bootstrap、伺服器實作或機密 |
+| [app](app/ARCHITECTURE.md) | → shadcn、Context 入站轉接器的具名 RPC、Contexts 客戶端契約、Infrastructure 指定瀏覽器入口 | → routes/api、Bootstrap、伺服器實作或機密 |
 | [shadcn](shadcn/ARCHITECTURE.md) | → 層內模組與必要 UI 套件 | → 其他 src 層 |
-| [routes](routes/ARCHITECTURE.md) 的 HTTP 與 RPC | → adapters/in、Bootstrap 具名入口、Contexts 操作契約、Core、必要的 HTTP 機制與具名設定 | → App、出站轉接器、模型服務或資料庫實作 |
-| [adapters](adapters/ARCHITECTURE.md) | → 同方向模組、Core、核准的 Context 公開契約 | in 與 out 互引、→ Infrastructure、SDK 或用例實作。入站不可依賴持久化契約 |
+| [routes](routes/ARCHITECTURE.md) 的 HTTP 與 RPC | → Context 的 adapters/inbound、Bootstrap 具名入口、Contexts 操作契約、Core、必要的 HTTP 機制與具名設定 | → App、出站轉接器、模型服務或資料庫實作 |
+| [adapters](contexts/ARCHITECTURE.md#context-adapters) | → 同一 Context 同方向模組、Core、核准的公開契約與所需技術機制 | inbound 與 outbound 互引、跨 Context 私有依賴或直接匯入用例實作。入站不可依賴持久化契約 |
 | [bootstrap](bootstrap/ARCHITECTURE.md) | → Contexts 公開用例與 Port、Adapters 雙向入口、Infrastructure 伺服器入口、Core、Environments | → Domain 內部實作、App 或 Routes |
-| [contexts](contexts/ARCHITECTURE.md) | → 本域模組、Core、逐項核准的跨域公開契約 | → 其他域私有模組、技術實作、組裝層或介面層 |
+| [Context 核心](contexts/ARCHITECTURE.md) | → 本域模組、Core、逐項核准的跨域公開契約 | → 其他域私有模組、技術實作、組裝層或介面層 |
 | [core](core/ARCHITECTURE.md) | → 層內純協定，外部驗證例外見分層文件 | → 其他 src 層 |
 | [infrastructure](infrastructure/ARCHITECTURE.md) | → Contexts 公開 Port、資料與事件契約、Core、對應環境設定及技術套件 | → 用例實作、Bootstrap、App 或 Routes |
 | [environments](environments/ARCHITECTURE.md) | → 層內解析器與設定工具 | → 其他 src 層與 SDK 客戶端 |

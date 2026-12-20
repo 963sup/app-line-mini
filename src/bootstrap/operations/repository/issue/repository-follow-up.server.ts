@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto'
 import { runScopedFollowUp } from '../../../../contexts/collaboration/contracts/repository-application.api.ts'
 import type { FollowUpCommand } from '../../../../contexts/collaboration/contracts/repository-application.api.ts'
 import { firestoreUnitOfWork } from '../../../../infrastructure/integrations/firebase-admin/firestore/firebase-admin-unit-of-work.server.ts'
-import { followUpStore } from '../../../../infrastructure/persistence/repository/firestore/repository-follow-up.server.ts'
+import { followUpStore } from '../../../../contexts/collaboration/adapters/outbound/persistence/repository/firestore/repository-follow-up.server.ts'
 import { readResourceOwnerAccess } from '../../iam/iam-resource-owner-access.server.ts'
 import {
   createRepositoryIssue,

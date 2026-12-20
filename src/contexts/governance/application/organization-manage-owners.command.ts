@@ -1,5 +1,5 @@
-import type { OwnershipRequest } from './organization-manage-owners.in-port.ts'
-import type { OwnershipServices } from './organization-manage-owners.out-port.ts'
+import type { OwnershipRequest } from '../ports/inbound/organization-manage-owners.in-port.ts'
+import type { OwnershipServices } from '../ports/outbound/organization-manage-owners.out-port.ts'
 
 export function manageOwners(
   subject: string,

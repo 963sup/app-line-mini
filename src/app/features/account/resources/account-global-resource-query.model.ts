@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import type { ResourceView } from '../../../../contexts/governance/contracts/iam-client.api'
-import { run } from '../../../../routes/functions/iam/all/list-global-resources.functions'
+import { run } from '../../../../contexts/governance/adapters/inbound/functions/iam/all/list-global-resources.functions'
 import { resourceListKey } from '../account-query-keys.model'
 
 /** Same authorized page for list, preview and current bounded observations. */

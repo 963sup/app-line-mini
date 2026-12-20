@@ -5,17 +5,17 @@ import {
   readVisibleCollaborationSource as visibleSource,
 } from '../../../contexts/collaboration/contracts/repository-application.api.ts'
 import { firestoreRepositoryContentPage } from '../../dependencies/repository/firestore/repository-resource-page.server.ts'
-import { issueCollaboration } from '../../../infrastructure/persistence/repository/firestore/repository-issue.server.ts'
+import { issueCollaboration } from '../../../contexts/collaboration/adapters/outbound/persistence/repository/firestore/repository-issue.server.ts'
 import {
   prepareDirectAccessRemoval,
   repositoryReader,
-} from '../../../infrastructure/persistence/repository/firestore/repository-main.server.ts'
+} from '../../../contexts/collaboration/adapters/outbound/persistence/repository/firestore/repository-main.server.ts'
 import { firestoreRepositories } from '../../dependencies/repository/firestore/repository-main.server.ts'
-import { scopedVersionReader } from '../../../infrastructure/persistence/repository/firestore/repository-version-control.server.ts'
+import { scopedVersionReader } from '../../../contexts/collaboration/adapters/outbound/persistence/repository/firestore/repository-version-control.server.ts'
 import {
   readDiscussionNotificationSource,
   readDiscussionParticipantPage,
-} from '../../../infrastructure/persistence/repository/firestore/repository-discussions.server.ts'
+} from '../../../contexts/collaboration/adapters/outbound/persistence/repository/firestore/repository-discussions.server.ts'
 import { firestoreIssues } from '../../dependencies/repository/firestore/repository-issue.server.ts'
 import { prepareStarRemoval } from '../../dependencies/repository/firestore/repository-stars.server.ts'
 import { firestoreEventBus } from '../../../infrastructure/messaging/event-bus/repository/event-bus-repository-event-bus.server.ts'
@@ -28,7 +28,7 @@ import type {
 import { adminFirestore } from '../../../infrastructure/integrations/firebase-admin/firestore/firebase-admin-firestore.server.ts'
 import type { TransactionScope } from '../../../core/transaction/transaction-scope.core.ts'
 
-export { hasOwnedRepositories } from '../../../infrastructure/persistence/repository/firestore/repository-main.server.ts'
+export { hasOwnedRepositories } from '../../../contexts/collaboration/adapters/outbound/persistence/repository/firestore/repository-main.server.ts'
 export {
   recordClosureAttempt as recordRepositoryActionAttempt,
   recordIssueClosure as recordRepositoryClosureAction,

@@ -1,6 +1,6 @@
 import { accountLookupOperations } from '../account-query-keys.model'
 import { useQuery } from '@tanstack/react-query'
-import { run } from '../../../../routes/functions/iam/slugs/slugs.functions'
+import { run } from '../../../../contexts/governance/adapters/inbound/functions/iam/slugs/slugs.functions'
 
 export { SlugSettings } from './account-slug-settings.view'
 export function useSlugAddress(

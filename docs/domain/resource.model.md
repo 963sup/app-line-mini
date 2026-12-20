@@ -143,7 +143,7 @@ Repository 為作業提出預約 → 資源來源核對資格與時段；資源�
 
 [Human](#domain-human-model) 保留人力容量分類，尚無獨立配置承諾。技師本人以 Actor 身分對一次作業提出簽到或簽退。接受後由 [Workforce](workforce.model.md#model) 維護場次與觀測事實。人力占用、工時核定與發放資格依各自規則判定。本人通知意圖須綁定該次操作者與歸屬世代，[重送](resource.invariants.md#ports-3)不新增事件。
 
-群組打卡由 [Workforce](../../src/contexts/operations/application/workforce-group-check-in.out-port.ts) 定義來源 Port，只讀資源、歸屬、在席及打卡生效窗口。多個合格目標時拒絕自動選擇。
+群組打卡由 [Workforce](../../src/contexts/operations/ports/outbound/workforce-group-check-in.out-port.ts) 定義來源 Port，只讀資源、歸屬、在席及打卡生效窗口。多個合格目標時拒絕自動選擇。
 
 #### Information Inventory and Fixed References
 
@@ -334,7 +334,7 @@ The above are traceable test entry points. Candidate capabilities have no delive
 
 ### 人力紀錄
 
-[Firestore 實作](../../src/infrastructure/persistence/workforce/firestore/workforce-human.server.ts)以 Owner、儲存庫及歸屬世代的有序雜湊定位 `humanParticipation` 作用域。伺服器每次重新驗權，前端只提供預期本人與世代。
+[Firestore 實作](../../src/contexts/operations/adapters/outbound/persistence/workforce/firestore/workforce-human.server.ts)以 Owner、儲存庫及歸屬世代的有序雜湊定位 `humanParticipation` 作用域。伺服器每次重新驗權，前端只提供預期本人與世代。
 
 | 子集合 | 識別與用途 |
 | --- | --- |
@@ -639,7 +639,7 @@ Same UID has balances in E1 and E2 → Transaction source; Transaction source (F
 
 ## points / account · Points accounts
 
-Direct references: [manage-points.ts](../../src/contexts/operations/application/resource-manage-points.command.ts), [operate-points.ts](../../src/contexts/operations/application/resource-operate-points.command.ts), [points-dependencies.ts](../../src/contexts/operations/application/resource-points-dependencies.out-port.ts).
+Direct references: [manage-points.ts](../../src/contexts/operations/application/resource-manage-points.command.ts), [operate-points.ts](../../src/contexts/operations/application/resource-operate-points.command.ts), [points-dependencies.ts](../../src/contexts/operations/ports/outbound/resource-points-dependencies.out-port.ts).
 
 <a id="domain-financial-points-account-cases-1"></a>
 
@@ -758,7 +758,7 @@ Same revision may be referenced by multiple documents and Issues → Fixed fileI
 
 Issue details evidence selection, fixed revisions, and removal follow [reference contract](../../src/contexts/collaboration/application/repository-manage-issue-evidence.command.ts).
 
-Direct references: [commands/file/write-file.ts](../../src/contexts/operations/application/resource-write-file.command.ts), [read-files.ts](../../src/contexts/operations/application/resource-read-files.out-port.ts), [ports/out/file/write-file.ts](../../src/contexts/operations/application/resource-write-file.out-port.ts).
+Direct references: [commands/file/write-file.ts](../../src/contexts/operations/application/resource-write-file.command.ts), [read-files.ts](../../src/contexts/operations/ports/outbound/resource-read-files.out-port.ts), [ports/out/file/write-file.ts](../../src/contexts/operations/ports/outbound/resource-write-file.out-port.ts).
 
 One File has zero or more Revisions → Logical key of fixed revision: fileId + revisionId; Logical key of fixed revision: fileId + revisionId (specify v1 then add v2) → Read only v1, original reference unchanged; Logical key of fixed revision: fileId + revisionId (reselect same file and revision) → Reject.
 
@@ -776,7 +776,7 @@ One File has zero or more Revisions → Logical key of fixed revision: fileId + 
 
 ## Resource.Information / knowledge-entry · Knowledge entries
 
-Direct references: [manage-knowledge-entry.ts](../../src/contexts/operations/application/resource-manage-knowledge-entry.command.ts), [knowledge-entry-store.ts](../../src/contexts/operations/application/resource-knowledge-entry-store.out-port.ts).
+Direct references: [manage-knowledge-entry.ts](../../src/contexts/operations/application/resource-manage-knowledge-entry.command.ts), [knowledge-entry-store.ts](../../src/contexts/operations/ports/outbound/resource-knowledge-entry-store.out-port.ts).
 
 Draft (skip verification and publish directly) → Reject; Draft (valid fixed evidence in same Repository) → Verified; Verified (publish) → Public result does not disclose internal decisions; Public result does not disclose internal decisions (withdrawal or invalid evidence) → Ordinary readers cannot obtain protected content.
 

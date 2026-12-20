@@ -5,7 +5,7 @@ import type { addressSettings } from '../domain/repository-location-address.vo.t
 import type {
   RepositoryManagement,
   ResolveWriteOwner,
-} from './repository-manage-repository.out-port.ts'
+} from '../ports/outbound/repository-manage-repository.out-port.ts'
 import { updateRepositoryMetadata } from './repository-update-repository-metadata.command.ts'
 
 type Management = {

@@ -26,10 +26,10 @@ export { applyConversationClaim } from '../application/resource-manage-conversat
 
 export { operatePersonalExpense } from '../application/resource-manage-personal-expense.command.ts'
 export { operateBudget } from '../application/resource-operate-budget.command.ts'
-export type { BudgetDependencies } from '../application/resource-budget-dependencies.out-port.ts'
+export type { BudgetDependencies } from '../ports/outbound/resource-budget-dependencies.out-port.ts'
 export { operateDisbursement } from '../application/resource-operate-disbursement.command.ts'
 export { receiveCheckout } from '../application/resource-receive-checkout.handler.ts'
-export type { DisbursementDependencies } from '../application/resource-disbursement-dependencies.out-port.ts'
+export type { DisbursementDependencies } from '../ports/outbound/resource-disbursement-dependencies.out-port.ts'
 export { budgetGovernanceEnabled } from '../application/resource-budget-governance.query.ts'
 
 /** Points use cases exposed to the trusted composition root. */
@@ -39,7 +39,7 @@ export {
   executeFinancialPoints,
   readFinancialPointsReceipt,
 } from '../application/resource-operate-points.command.ts'
-export type { PointsDependencies } from '../application/resource-points-dependencies.out-port.ts'
+export type { PointsDependencies } from '../ports/outbound/resource-points-dependencies.out-port.ts'
 
 export {
   repositoryExpenses,

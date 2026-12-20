@@ -31,7 +31,7 @@ import type {
   NotificationPanel,
   NotificationRepository,
 } from '../../../../contexts/collaboration/contracts/repository-client.api'
-import { run as setSubscription } from '../../../../routes/functions/repository/subscription/set-subscription.functions'
+import { run as setSubscription } from '../../../../contexts/communication/adapters/inbound/functions/repository/subscription/set-subscription.functions'
 import { watchViews } from '../repository-query-keys.model'
 import { useWatchedRepositories } from './repository-inbox-query.model'
 

@@ -18,7 +18,7 @@ import type {
   FixedEvidence,
 } from '../contracts/resource-public.api.ts'
 import type { TransactionScope } from '../../../core/transaction/transaction-scope.core.ts'
-import type { DisbursementDependencies } from './resource-disbursement-dependencies.out-port.ts'
+import type { DisbursementDependencies } from '../ports/outbound/resource-disbursement-dependencies.out-port.ts'
 
 export type DisbursementOperation =
   | {

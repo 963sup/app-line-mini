@@ -5,7 +5,7 @@ import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-
 import { Button } from '@/shadcn/components/ui/button'
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { readMembers } from '../../../../routes/functions/iam/membership/read-members.functions'
+import { readMembers } from '../../../../contexts/governance/adapters/inbound/functions/iam/membership/read-members.functions'
 import { failureText } from '@/app/feedback/feedback-failure-text.model'
 
 import { membersScope } from '../iam-query-keys.model'

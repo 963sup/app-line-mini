@@ -1,5 +1,6 @@
+import { chatLinks } from '../../../contexts/communication/adapters/outbound/persistence/channel/firestore/channel-chat-link.server.ts'
 import { updatePrivateDelivery } from '../../../contexts/communication/contracts/notification-application.api.ts'
-import type { RegistrationReply } from '../../../adapters/in/line/line-registration.server.ts'
+import type { RegistrationReply } from '../../../contexts/governance/adapters/inbound/line/line-registration.server.ts'
 import { configuredChatLink } from '../account/account-chat-link.server.ts'
 import { randomUUID } from 'node:crypto'
 import { registerLineChat } from '../../../contexts/governance/contracts/iam-application.api.ts'
@@ -9,20 +10,20 @@ import { principalForLineAccount } from '../account/account-principal.server.ts'
 import {
   lineRegistrationStore,
   recordPrivateLinePreference,
-} from '../../../infrastructure/persistence/iam/firestore/iam-line-identity.server.ts'
+} from '../../../contexts/governance/adapters/outbound/persistence/iam/firestore/iam-line-identity.server.ts'
 import { loginChannelId } from '../../../infrastructure/integrations/line/login/line-config.server.ts'
 import {
   registrationProfileName,
   verifyRuntimeBotDestination,
 } from '../../../infrastructure/integrations/line/messaging/line-runtime-client.server.ts'
-import { receiveRegistration } from '../../../adapters/in/line/line-registration.server.ts'
-import type { WebhookBatch } from '../../../adapters/in/line/line-payload.adapter.ts'
+import { receiveRegistration } from '../../../contexts/governance/adapters/inbound/line/line-registration.server.ts'
+import type { WebhookBatch } from '../../../contexts/communication/adapters/inbound/line/line-payload.adapter.ts'
 
 export function setLineNotification(input: Parameters<typeof updatePrivateDelivery>[0]) {
   return updatePrivateDelivery(input, {
     principal: principalForLineAccount,
     work: firestoreUnitOfWork,
-    record: recordPrivateLinePreference,
+    record: recordPrivateLinePreference.bind(null, chatLinks),
   })
 }
 

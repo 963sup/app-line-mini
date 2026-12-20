@@ -171,11 +171,11 @@
   ["grant.personal-role", "repository/repository", "domain", ["personal-role"], [], []],
   ["grant.owner-boundary", "repository/repository", "domain", ["grant-boundary"], [], []],
   ["postback.active-only", "infrastructure/integrations", "technical", ["admission"], [], []],
-  ["assistant.fixed-answer", "adapters/out", "contract", ["CONV-CHECK-01"], [], []],
-  ["summary.source-citation", "adapters/out", "contract", ["CONV-SUMMARY-01"], [], []],
-  ["candidate.reference-integrity", "adapters/out", "contract", ["CONV-CANDIDATE-01"], [], []],
-  ["media.download-scope", "adapters/out", "contract", ["CONV-MEDIA-01"], [], []],
-  ["dispatch.current-reservation", "adapters/out", "technical", ["MSG-DISPATCH-01"], [], []],
+  ["assistant.fixed-answer", "contexts/communication/adapters/outbound", "contract", ["CONV-CHECK-01"], [], []],
+  ["summary.source-citation", "contexts/communication/adapters/outbound", "contract", ["CONV-SUMMARY-01"], [], []],
+  ["candidate.reference-integrity", "contexts/communication/adapters/outbound", "contract", ["CONV-CANDIDATE-01"], [], []],
+  ["media.download-scope", "contexts/communication/adapters/outbound", "contract", ["CONV-MEDIA-01"], [], []],
+  ["dispatch.current-reservation", "contexts/communication/adapters/outbound", "technical", ["MSG-DISPATCH-01"], [], []],
   [
     "calendar.lossless-decoding",
     "infrastructure/integrations",
@@ -184,7 +184,7 @@
     [],
     []
   ],
-  ["help.conversation-scope", "adapters/in", "technical", ["LINE-HELP-01"], [], []],
+  ["help.conversation-scope", "contexts/communication/adapters/inbound", "technical", ["LINE-HELP-01"], [], []],
   [
     "webhook.subscription-filter",
     "infrastructure/integrations",
@@ -601,7 +601,7 @@
   ],
   [
     "proof.read-only-response",
-    "adapters/in",
+    "contexts/governance/adapters/inbound",
     "contract",
     [
       "TELEGRAM-PROOF-01"

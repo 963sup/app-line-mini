@@ -1,5 +1,8 @@
 import { activeLineCapability } from '../../communication/contracts/channel-public.api.ts'
-import type { GroupParticipation, GroupSources } from './workforce-group-check-in.out-port.ts'
+import type {
+  GroupParticipation,
+  GroupSources,
+} from '../ports/outbound/workforce-group-check-in.out-port.ts'
 import type {
   GroupCheckInIntent,
   GroupCheckInRecord,

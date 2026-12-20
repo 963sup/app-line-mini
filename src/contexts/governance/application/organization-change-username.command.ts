@@ -5,9 +5,9 @@ import { namespaceEntry } from '../../../core/resource/resource-namespace.core.t
 import { matchesRequiredSubject } from '../../../core/authorization/authorization-expected-subject.core.ts'
 import type { UsernameTarget } from '../domain/organization-username.aggregate.ts'
 import type { OwnershipFacts } from '../domain/organization-ownership.policy.ts'
-import type { UsernameStore } from './organization-username-store.out-port.ts'
+import type { UsernameStore } from '../ports/outbound/organization-username-store.out-port.ts'
 import { managedUsername } from './organization-username.service.ts'
-import { usernameBindings } from './organization-username-store.out-port.ts'
+import { usernameBindings } from '../ports/outbound/organization-username-store.out-port.ts'
 
 /** One request ID per actor and intent. Version zero designates an account without a name. */
 export type UsernameChange = {

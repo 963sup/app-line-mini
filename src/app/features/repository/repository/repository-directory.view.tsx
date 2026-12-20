@@ -1,5 +1,5 @@
 import { useRepository } from '../repository-use-repository.model'
-import { readRepositoryList } from '../../../../routes/functions/repository/repository/list-repositories.functions'
+import { readRepositoryList } from '../../../../contexts/collaboration/adapters/inbound/functions/repository/repository/list-repositories.functions'
 
 /** Directory consumers follow the authorized RPC projection, including summary-only rows. */
 export type RepositoryDirectoryEntry = Extract<

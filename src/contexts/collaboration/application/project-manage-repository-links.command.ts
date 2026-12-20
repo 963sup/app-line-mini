@@ -3,7 +3,7 @@ import type { ProjectOwner, ReadOwner } from './project-access.service.ts'
 import type {
   RepositoryLink,
   WriteRepositoryLink,
-} from './project-manage-repository-links.out-port.ts'
+} from '../ports/outbound/project-manage-repository-links.out-port.ts'
 
 export async function manageRepositoryLinks(
   link: RepositoryLink,

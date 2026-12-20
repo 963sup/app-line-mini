@@ -1,0 +1,433 @@
+import { canAdvanceVersion } from '../../../../../../../core/resource/resource-version.core.ts'
+import type { ReadableIssueSource } from '../../../../../contracts/repository-public.api.ts'
+import { stableTupleKey } from '../../../../../../../infrastructure/persistence/firestore/firestore-stable-tuple-key.server.ts'
+import { runFirestoreTransaction } from '../../../../../../../infrastructure/integrations/firebase-admin/firestore/firebase-admin-native-transaction.server.ts'
+import { firestoreTransaction } from '../../../../../../../infrastructure/integrations/firebase-admin/firestore/firebase-admin-transaction-scope.server.ts'
+import type { TransactionScope } from '../../../../../../../core/transaction/transaction-scope.core.ts'
+import type { Firestore, Transaction } from 'firebase-admin/firestore'
+import { recordIssueTimeline } from './repository-issue-timeline.server.ts'
+import type { RepositoryProvider, RepositoryScope } from './repository-main.server.ts'
+import type {
+  ContentBlock,
+  Label,
+  ReadLabels,
+  ReadMilestones,
+  SaveLabel,
+  SaveMilestone,
+} from '../../../../../contracts/repository-persistence.api.ts'
+
+type LabelRecord = Omit<Label, 'id' | 'assigned'> & { repositoryId: string; deleted: boolean }
+type MilestoneRecord = {
+  repositoryId: string
+  number: number
+  title: string
+  description: string
+  dueOn: string | null
+  state: 'open' | 'closed' | 'deleted'
+  version: number
+}
+
+/** Classification owns its assignment changes and records their Issue history atomically. */
+export function firestoreClassifications(
+  firestoreRepositories: RepositoryProvider,
+  db: Firestore,
+  scope: RepositoryScope,
+) {
+  const { repositoryId, subject } = scope
+  const repository = firestoreRepositories(db)
+  const issues = db.collection('issues')
+  const labels = db.collection('labels')
+  const labelNames = db.collection('repositoryLabelNames')
+  const labelAssignments = db.collection('labelAssignments')
+  const milestones = db.collection('milestones')
+  const milestoneNumbers = db.collection('milestoneNumbers')
+  const issueMilestones = db.collection('issueMilestones')
+
+  async function readAt<T>(transaction: Transaction, query: FirebaseFirestore.Query) {
+    const result = await transaction.get(query.where('repositoryId', '==', repositoryId))
+    return result.docs.map((doc) => ({ ...(doc.data() as T), id: doc.id }))
+  }
+
+  async function writable(transaction: Transaction) {
+    const current = await repository.scope(transaction, scope)
+    return !!current && !current.archived
+  }
+
+  const listLabels: ReadLabels = (target) =>
+    runFirestoreTransaction(
+      db,
+      async (transaction) => {
+        if (!(await repository.readable(repositoryId, subject, transaction))) return []
+        if (target?.kind === 'discussion') {
+          const discussion = await transaction.get(db.collection('discussions').doc(target.id))
+          if (
+            discussion.get('repositoryId') !== repositoryId ||
+            discussion.get('announcementWithdrawnAt') !== undefined
+          )
+            return []
+        }
+        const entries = await readAt<LabelRecord>(transaction, labels.where('deleted', '==', false))
+        const assigned = target
+          ? await transaction.get(
+              labelAssignments.where('targetId', '==', target.id).where('kind', '==', target.kind),
+            )
+          : undefined
+        const active = new Set(
+          assigned?.docs
+            .filter((edge) => edge.get('repositoryId') === repositoryId)
+            .map((edge) => edge.get('labelId')),
+        )
+        return entries
+          .sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()))
+          .map(({ id, name, color, description, version }) => ({
+            id,
+            name,
+            color,
+            description,
+            version,
+            assigned: active.has(id),
+          }))
+      },
+      { readOnly: true },
+    )
+
+  const saveLabel: SaveLabel = (command) =>
+    runFirestoreTransaction(db, async (transaction) => {
+      if (!(await writable(transaction))) return false
+      const reference = labels.doc(command.id)
+      const current = (await transaction.get(reference)).data() as LabelRecord | undefined
+      if (current && (current.repositoryId !== repositoryId || current.deleted)) return false
+      if (command.action === 'assign' || command.action === 'unassign') {
+        if (!current) return false
+        const { id, kind } = command.target
+        const collection = kind === 'issue' ? issues : db.collection('discussions')
+        const resource = await transaction.get(collection.doc(id))
+        if (
+          resource.get('repositoryId') !== repositoryId ||
+          (kind === 'discussion' && resource.get('announcementWithdrawnAt') !== undefined)
+        )
+          return false
+        const edge = labelAssignments.doc(stableTupleKey([kind, id, command.id]))
+        const prior = await transaction.get(edge)
+        if (prior.exists && prior.get('repositoryId') !== repositoryId) return false
+        if (command.action === 'assign') {
+          if (prior.exists) return true
+          transaction.set(edge, { repositoryId, labelId: command.id, targetId: id, kind })
+        } else {
+          if (!prior.exists) return false
+          transaction.delete(edge)
+        }
+        if (kind === 'issue')
+          recordIssueTimeline(transaction, issues.doc(id), repositoryId, subject, {
+            type: command.action === 'assign' ? 'issue.labeled' : 'issue.unlabeled',
+            labelId: command.id,
+            labelName: current.name,
+          })
+        return true
+      }
+      if (command.action === 'delete') {
+        if (current?.version !== command.version || !canAdvanceVersion(current.version))
+          return false
+        const edges = await transaction.get(labelAssignments.where('labelId', '==', command.id))
+        for (const edge of edges.docs) {
+          if (edge.get('repositoryId') !== repositoryId) continue
+          if (edge.get('kind') === 'issue')
+            recordIssueTimeline(
+              transaction,
+              issues.doc(String(edge.get('targetId'))),
+              repositoryId,
+              subject,
+              {
+                type: 'issue.unlabeled',
+                labelId: command.id,
+                labelName: current.name,
+              },
+            )
+          transaction.delete(edge.ref)
+        }
+        transaction.delete(
+          labelNames.doc(stableTupleKey([repositoryId, current.name.toLowerCase()])),
+        )
+        transaction.update(reference, { deleted: true, version: current.version + 1 })
+        return true
+      }
+      if (!('name' in command)) return false
+      const { name, color, description, version } = command
+      if (command.action === 'create' && current)
+        return (
+          current.version === 1 &&
+          current.name === name &&
+          current.color === color &&
+          current.description === description
+        )
+      if (
+        command.action === 'edit' &&
+        (current?.version !== version || !canAdvanceVersion(current.version))
+      )
+        return false
+      const normalized = name.toLowerCase()
+      if (current?.name.toLowerCase() !== normalized) {
+        const reserved = labelNames.doc(stableTupleKey([repositoryId, normalized]))
+        if ((await transaction.get(reserved)).exists) return false
+        if (current)
+          transaction.delete(
+            labelNames.doc(stableTupleKey([repositoryId, current.name.toLowerCase()])),
+          )
+        transaction.create(reserved, { labelId: command.id })
+      }
+      transaction.set(reference, {
+        repositoryId,
+        name,
+        color,
+        description,
+        version: current ? current.version + 1 : 1,
+        deleted: false,
+      } satisfies LabelRecord)
+      return true
+    })
+
+  const listMilestones: ReadMilestones = (issueId) =>
+    runFirestoreTransaction(
+      db,
+      async (transaction) => {
+        if (!(await repository.readable(repositoryId, subject, transaction))) return []
+        const entries = await readAt<MilestoneRecord>(transaction, milestones)
+        const assigned = issueId
+          ? (await transaction.get(issueMilestones.doc(issueId))).get('milestoneId')
+          : undefined
+        return entries
+          .flatMap(({ id, number, title, description, dueOn, state, version }) =>
+            state === 'deleted'
+              ? []
+              : [
+                  {
+                    id,
+                    number,
+                    title,
+                    description,
+                    dueOn,
+                    state,
+                    version,
+                    assigned: id === assigned,
+                  },
+                ],
+          )
+          .sort((a, b) => a.number - b.number)
+      },
+      { readOnly: true },
+    )
+
+  const saveMilestone: SaveMilestone = (command) =>
+    runFirestoreTransaction(db, async (transaction) => {
+      if (!(await writable(transaction))) return false
+      const reference = milestones.doc(command.id)
+      const current = (await transaction.get(reference)).data() as MilestoneRecord | undefined
+      if (current && (current.repositoryId !== repositoryId || current.state === 'deleted'))
+        return false
+      if (command.action === 'assign' || command.action === 'unassign') {
+        if (
+          !current ||
+          (await transaction.get(issues.doc(command.issueId))).get('repositoryId') !== repositoryId
+        )
+          return false
+        const assignment = issueMilestones.doc(command.issueId)
+        const prior = await transaction.get(assignment)
+        if (prior.exists && prior.get('repositoryId') !== repositoryId) return false
+        const previous = prior.get('milestoneId') as string | undefined
+        const issue = issues.doc(command.issueId)
+        if (command.action === 'unassign') {
+          if (previous !== command.id) return false
+          transaction.delete(assignment)
+          recordIssueTimeline(transaction, issue, repositoryId, subject, {
+            type: 'issue.demilestoned',
+            milestoneId: command.id,
+            milestoneName: current.title,
+          })
+        } else {
+          if (previous !== undefined && previous !== command.id && previous !== command.previousId)
+            return false
+          if (previous === undefined && command.previousId !== null) return false
+          if (previous === command.id) return true
+          if (previous !== undefined) {
+            const old = await transaction.get(milestones.doc(previous))
+            recordIssueTimeline(transaction, issue, repositoryId, subject, {
+              type: 'issue.demilestoned',
+              milestoneId: previous,
+              ...(old.get('repositoryId') === repositoryId && typeof old.get('title') === 'string'
+                ? { milestoneName: String(old.get('title')) }
+                : {}),
+            })
+          }
+          transaction.set(assignment, { repositoryId, milestoneId: command.id })
+          recordIssueTimeline(transaction, issue, repositoryId, subject, {
+            type: 'issue.milestoned',
+            milestoneId: command.id,
+            milestoneName: current.title,
+          })
+        }
+        return true
+      }
+      if ('title' in command) {
+        const { title, description, dueOn, version } = command
+        if (command.action === 'create') {
+          if (current)
+            return (
+              current.version === 1 &&
+              current.title === title &&
+              current.description === description &&
+              current.dueOn === dueOn
+            )
+          const counter = milestoneNumbers.doc(repositoryId)
+          const number = Number((await transaction.get(counter)).get('last') ?? 0) + 1
+          transaction.set(counter, { last: number })
+          transaction.create(reference, {
+            repositoryId,
+            title,
+            description,
+            dueOn,
+            number,
+            version: 1,
+            state: 'open',
+          } satisfies MilestoneRecord)
+        } else {
+          if (current?.version !== version || !canAdvanceVersion(version)) return false
+          transaction.update(reference, { title, description, dueOn, version: version + 1 })
+        }
+        return true
+      }
+      if (
+        !('version' in command) ||
+        current?.version !== command.version ||
+        !canAdvanceVersion(current.version)
+      )
+        return false
+      const state = { close: 'closed', reopen: 'open', delete: 'deleted' }[command.action]
+      if (state === current.state) return false
+      if (state === 'deleted') {
+        const assignments = await transaction.get(
+          issueMilestones.where('milestoneId', '==', command.id),
+        )
+        for (const assignment of assignments.docs) {
+          if (assignment.get('repositoryId') !== repositoryId) continue
+          recordIssueTimeline(transaction, issues.doc(assignment.id), repositoryId, subject, {
+            type: 'issue.demilestoned',
+            milestoneId: command.id,
+            milestoneName: current.title,
+          })
+          transaction.delete(assignment.ref)
+        }
+      }
+      transaction.update(reference, { state, version: current.version + 1 })
+      return true
+    })
+
+  /** Versioned IDs may refer to deleted labels or the upstream repository of a fork. */
+  async function copyBlockLabels(attempt: TransactionScope, ids: Array<string>, issueId: string) {
+    const { transaction } = firestoreTransaction(attempt)
+    if (!ids.length) return
+    const selected = new Set(ids)
+    const live = await readAt<LabelRecord>(transaction, labels.where('deleted', '==', false))
+    for (const label of live) {
+      if (!selected.has(label.id)) continue
+      assignInitialLabel(transaction, issueId, label.id)
+      recordIssueTimeline(transaction, issues.doc(issueId), repositoryId, subject, {
+        type: 'issue.labeled',
+        labelId: label.id,
+        labelName: label.name,
+      })
+    }
+  }
+
+  async function copyDiscussionLabels(
+    attempt: TransactionScope,
+    discussionId: string,
+    issueId: string,
+  ) {
+    const { transaction } = firestoreTransaction(attempt)
+    const assigned = await transaction.get(
+      labelAssignments.where('targetId', '==', discussionId).where('kind', '==', 'discussion'),
+    )
+    for (const edge of assigned.docs) {
+      if (edge.get('repositoryId') !== repositoryId) continue
+      assignInitialLabel(transaction, issueId, String(edge.get('labelId')))
+    }
+  }
+
+  function assignInitialLabel(transaction: Transaction, issueId: string, labelId: string) {
+    transaction.create(labelAssignments.doc(stableTupleKey(['issue', issueId, labelId])), {
+      repositoryId,
+      labelId,
+      targetId: issueId,
+      kind: 'issue',
+    })
+  }
+
+  return {
+    copyBlockLabels,
+    listLabels,
+    saveLabel,
+    listMilestones,
+    saveMilestone,
+    copyDiscussionLabels,
+  }
+}
+
+/** Current open Milestone deadline for an authorized recipient, in the caller's transaction. */
+export async function readMilestoneDeadline(
+  provider: RepositoryProvider,
+  scope: TransactionScope,
+  subject: string,
+  repositoryId: string,
+  milestoneId: string,
+) {
+  const { db, transaction } = firestoreTransaction(scope)
+  const repo = await provider(db).readable(repositoryId, subject, transaction)
+  if (!repo || repo.archived) return
+  const snapshot = await transaction.get(db.collection('milestones').doc(milestoneId))
+  const row = snapshot.data() as MilestoneRecord | undefined
+  if (!row || row.repositoryId !== repositoryId || row.state !== 'open' || !row.dueOn) return
+  return {
+    identity: JSON.stringify([repo.ownerId, repo.ownerGeneration, snapshot.createTime?.toMillis()]),
+    ownerId: repo.ownerId,
+    title: row.title,
+    dueOn: row.dueOn,
+    number: row.number,
+  }
+}
+
+/** Resolve only the batch label for each already-authorized issue, in the caller's snapshot.
+ * A removed edge or a deleted/foreign label leaves the item unplaced. */
+export async function readWorkPositions(
+  db: Firestore,
+  tx: Transaction,
+  visible: Map<string, ReadableIssueSource>,
+  origins: ReadonlyMap<string, NonNullable<ContentBlock['copyOrigin']>>,
+) {
+  if (!origins.size) return
+  const pairs = [...origins]
+  const ids = [...new Set(pairs.map(([, origin]) => origin.labelId))]
+  const docs = await tx.getAll(
+    ...ids.map((id) => db.collection('labels').doc(id)),
+    ...pairs.map(([issueId, origin]) =>
+      db.collection('labelAssignments').doc(stableTupleKey(['issue', issueId, origin.labelId])),
+    ),
+  )
+  const labels = new Map(docs.slice(0, ids.length).map((doc) => [doc.id, doc]))
+  for (const [i, [id, { templateKey, labelId }]] of pairs.entries()) {
+    const issue = visible.get(id)
+    const label = labels.get(labelId)
+    const edge = docs[ids.length + i]
+    if (
+      !issue ||
+      !label ||
+      label.get('deleted') !== false ||
+      label.get('repositoryId') !== issue.repositoryId ||
+      edge.get('repositoryId') !== issue.repositoryId ||
+      edge.get('kind') !== 'issue' ||
+      edge.get('targetId') !== id ||
+      edge.get('labelId') !== labelId
+    )
+      continue
+    issue.workPosition = { templateKey, labelId, labelName: String(label.get('name')) }
+  }
+}

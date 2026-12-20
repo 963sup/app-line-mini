@@ -7,7 +7,7 @@ import type { ReactNode } from 'react'
 import {
   readDetails,
   readSummary,
-} from '../../../../routes/functions/repository/contribution/read-contributions.functions'
+} from '../../../../contexts/collaboration/adapters/inbound/functions/repository/contribution/read-contributions.functions'
 import { failureText } from '@/app/feedback/feedback-failure-text.model'
 
 type Scope = { subject: string; profileId: string; year?: number }

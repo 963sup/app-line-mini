@@ -1,7 +1,7 @@
-import type { CheckAssistant } from './channel-assistant-check.out-port.ts'
+import type { CheckAssistant } from '../ports/outbound/channel-assistant-check.out-port.ts'
 import type { TransactionScope } from '../../../core/transaction/transaction-scope.core.ts'
 import type { UnitOfWork } from '../../../core/transaction/transaction-unit-of-work.core.ts'
-import type { DailySpend } from './channel-daily-spend.out-port.ts'
+import type { DailySpend } from '../ports/outbound/channel-daily-spend.out-port.ts'
 import {
   ConversationAuthorizationLost,
   ConversationBudgetExceeded,

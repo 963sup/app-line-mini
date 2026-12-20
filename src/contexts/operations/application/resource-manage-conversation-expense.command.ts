@@ -1,6 +1,6 @@
 import { expenseClaimRepositoryAccess } from './resource-expense-claim-access.service.ts'
 import type { ExpenseClaimAccess } from './resource-expense-claim-access.service.ts'
-import type { ExpenseDraftStore } from './resource-expense-draft-store.out-port.ts'
+import type { ExpenseDraftStore } from '../ports/outbound/resource-expense-draft-store.out-port.ts'
 import {
   changeExpenseClaim,
   conversationClaimId,
@@ -8,7 +8,7 @@ import {
   validExpenseDraft,
 } from '../contracts/resource-public.api.ts'
 import type { ExpenseClaim, ExpenseDraft } from '../contracts/resource-public.api.ts'
-import type { ExpenseClaimStore } from './resource-expense-claim-store.out-port.ts'
+import type { ExpenseClaimStore } from '../ports/outbound/resource-expense-claim-store.out-port.ts'
 
 type Scope = {
   ownerId: string

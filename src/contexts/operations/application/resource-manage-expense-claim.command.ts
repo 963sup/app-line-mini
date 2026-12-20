@@ -4,7 +4,7 @@ import {
   isConversationClaimId,
 } from '../contracts/resource-public.api.ts'
 import type { ExpenseClaim, ExpenseClaimCommand } from '../contracts/resource-public.api.ts'
-import type { ExpenseClaimStore } from './resource-expense-claim-store.out-port.ts'
+import type { ExpenseClaimStore } from '../ports/outbound/resource-expense-claim-store.out-port.ts'
 import { expenseClaimAccess, readExpenseClaim } from './resource-expense-claim-access.service.ts'
 import type { ExpenseClaimAccess } from './resource-expense-claim-access.service.ts'
 

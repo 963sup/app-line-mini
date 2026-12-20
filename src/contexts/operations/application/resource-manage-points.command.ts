@@ -1,4 +1,4 @@
-import type { PointsAccess } from './resource-points-dependencies.out-port.ts'
+import type { PointsAccess } from '../ports/outbound/resource-points-dependencies.out-port.ts'
 import type { PointsStore } from '../domain/resource-financial-points.repository.ts'
 import type { PointsChange } from '../domain/resource-financial-points-transaction.entity.ts'
 import {

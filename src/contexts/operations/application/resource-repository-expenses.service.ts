@@ -3,7 +3,7 @@ import type {
   ExpenseClaimCommand,
   ExpenseClaimReference,
 } from '../contracts/resource-public.api.ts'
-import type { ExpenseClaimStore } from './resource-expense-claim-store.out-port.ts'
+import type { ExpenseClaimStore } from '../ports/outbound/resource-expense-claim-store.out-port.ts'
 import { manageExpenseClaim, submitExpenseClaim } from './resource-manage-expense-claim.command.ts'
 import { summarizeApprovedClaims } from './resource-summarize-approved-claims.query.ts'
 import { readExpenseClaims } from './resource-read-expense-claims.query.ts'

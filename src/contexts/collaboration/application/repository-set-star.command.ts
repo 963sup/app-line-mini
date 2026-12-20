@@ -1,4 +1,4 @@
-import type { SetStar } from './repository-set-star.out-port.ts'
+import type { SetStar } from '../ports/outbound/repository-set-star.out-port.ts'
 
 export async function setStar(repositoryId: string, starred: boolean, set: SetStar) {
   return (await set(repositoryId, starred))

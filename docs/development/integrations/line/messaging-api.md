@@ -18,7 +18,7 @@ Official references: [Webhook events](https://developers.line.biz/en/docs/messag
 
 A private chat event uses `source.type: user`. Resolve the verified user, not a display name. Message and Postback events are different triggers. Reply uses the event's reply token; Push uses an eligible user destination. Do not assume every user can receive Push. A private chat can display Text, Flex and Quick Reply; the official-account Rich Menu provides persistent entry links.
 
-Project wiring: [registration adapter](../../../../src/adapters/in/line/line-registration.server.ts), [personal adapter](../../../../src/adapters/in/line/line-personal.adapter.ts), and [current registration procedure](README.md#從註冊到登入). New commands follow the [LINE workflow](workflow.md); these platform capabilities do not activate new commands.
+Project wiring: [registration adapter](../../../../src/contexts/governance/adapters/inbound/line/line-registration.server.ts), [personal adapter](../../../../src/contexts/communication/adapters/inbound/line/line-personal.adapter.ts), and [current registration procedure](README.md#從註冊到登入). New commands follow the [LINE workflow](workflow.md); these platform capabilities do not activate new commands.
 
 <a id="webhook-spec"></a>
 
@@ -28,7 +28,7 @@ Official references: [Receive messages](https://developers.line.biz/en/docs/mess
 
 Verify the signature against the unmodified request body with the correct Messaging API Channel secret before interpreting events. Distinguish `source.type` user, group and room; a group or room ID is not a user ID. Event availability depends on chat context. Use `webhookEventId` to detect duplicates; redelivery can arrive out of order and is not guaranteed. Reply tokens are single-use and time-limited; do not treat a failed or expired reply as permission to repeat a source operation.
 
-Reuse the [inbound adapter](../../../../src/adapters/in/line/line-receive.server.ts) and [source authority](../../../architecture/adr/0002-line-operation-authority.md). Follow [LINE policies](policies.md) and [behavioral verification](oracles.md).
+Reuse the [inbound adapter](../../../../src/contexts/communication/adapters/inbound/line/line-receive.server.ts) and [source authority](../../../architecture/adr/0002-line-operation-authority.md). Follow [LINE policies](policies.md) and [behavioral verification](oracles.md).
 
 <a id="flex-spec"></a>
 

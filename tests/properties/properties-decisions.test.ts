@@ -150,7 +150,8 @@ test('storage custody and physical execution do not transfer preference authorit
   args[3].add('preference/localization')
   args[4].set('users', 'organization')
   args[4].set('issues', 'repository')
-  const file = 'src/infrastructure/persistence/iam/firestore/iam-profile.server.ts'
+  const file =
+    'src/contexts/governance/adapters/outbound/persistence/iam/firestore/iam-profile.server.ts'
   const source = file + '#writeFirestoreInterfaceLocale'
   args[0].facts[0] = ['locale', 'preference/localization', 'interface language', 'users', source]
   for (const decision of args[0].decisions) decision[3] = ['roster', 'locale']

@@ -11,14 +11,14 @@ Group events must first undergo signature verification and filtering. Runtime, c
 - Group interaction transaction → Resource Human participation decision; conversation-event (message or unsend) → Repository.Content; Group interaction transaction → Receipt and reply job.
 - Content → Media reads and summary delivery.
 
-[Identity, Time, and Reply Identification](../../../../../adapters/in/line/line-group-events.adapter.ts) · [Attendance Commands](../../../../../adapters/in/line/line-group-command.adapter.ts) · [Text Replies](line-group-reply.protocol.ts) · [Messages and Unsend](../../../../../adapters/in/line/line-conversation-event.adapter.ts) · [Bounded Downloads](line-conversation-content.server.ts) · [Summary Replies and Pushes](line-conversation-delivery.server.ts)
+[Identity, Time, and Reply Identification](../../../../../contexts/communication/adapters/inbound/line/line-group-events.adapter.ts) · [Attendance Commands](../../../../../contexts/communication/adapters/inbound/line/line-group-command.adapter.ts) · [Text Replies](line-group-reply.protocol.ts) · [Messages and Unsend](../../../../../contexts/communication/adapters/inbound/line/line-conversation-event.adapter.ts) · [Bounded Downloads](line-conversation-content.server.ts) · [Summary Replies and Pushes](line-conversation-delivery.server.ts)
 
 - Trim leading and trailing whitespace, split on consecutive whitespace → Check-in or check-out?; Check-in or check-out? (No) → No attendance intent; Check-in or check-out? (Yes) → Target field.
 - Target field (omitted) → GroupCheckInIntent; Target field (single valid field, at most 512 UTF-16 units) → GroupCheckInIntent; Target field (invalid or multiple) → No attendance intent.
 
 [Group Interaction](../../../../../bootstrap/operations/line-messaging/line-messaging-line-group-interaction.server.ts) handles deduplication, binding, authorization, applicable domain writes, and reply scheduling in the same transaction. Dispatch resulting events only after commit.
 
-Wired by [Webhook Bootstrap](../../../../../bootstrap/operations/line-messaging/line-messaging-line-webhook.server.ts). Upstream Webhook [Payload Filtering](../../../../../adapters/in/line/line-payload.adapter.ts) identifies text mentioning the Bot via LINE's own `mention.isSelf`; typing plain text with the same name cannot substitute for a native mention.
+Wired by [Webhook Bootstrap](../../../../../bootstrap/operations/line-messaging/line-messaging-line-webhook.server.ts). Upstream Webhook [Payload Filtering](../../../../../contexts/communication/adapters/inbound/line/line-payload.adapter.ts) identifies text mentioning the Bot via LINE's own `mention.isSelf`; typing plain text with the same name cannot substitute for a native mention.
 
 First configure the test Channel according to [Platform Settings](../../../../../../docs/development/integrations/line/README.md), then follow [User Operations](../../../../../../docs/development/integrations/line/group.md#使用者操作). For example, after mentioning the Bot, send the literal check-in command `簽到` with a Repository ID, open the MINI App, confirm location and verify the result in that repository's Activity. If it does not trigger, first check the mention, signature, event type, and reply token, then inspect [Group Interaction Records](../../../../../../docs/development/integrations/line/group.md#驗收).
 

@@ -7,11 +7,11 @@ import {
 import {
   listUserExpenses,
   userExpense,
-} from '../../../infrastructure/persistence/resource/firestore/resource-user-expense.server.ts'
+} from '../../../contexts/operations/adapters/outbound/persistence/resource/firestore/resource-user-expense.server.ts'
 import {
   expenseReceiptExists,
   prepareExpenseReceipt,
-} from '../../../infrastructure/persistence/resource/firestore/resource-expense-receipt.server.ts'
+} from '../../../contexts/operations/adapters/outbound/persistence/resource/firestore/resource-expense-receipt.server.ts'
 import { operatePersonalExpense } from '../../../contexts/operations/contracts/resource-application.api.ts'
 import type { expenseClaimContract } from '../../../contexts/operations/contracts/resource-expense-claim-expense-claim.contract.ts'
 import type { Principal } from '../../../core/identity/identity-principal.core.ts'

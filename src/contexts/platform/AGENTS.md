@@ -5,3 +5,8 @@
 - **SHOULD** use the smallest existing contract. Reconsider ownership when removing the provider, UI or storage removes the entire purpose.
 
 [ADR-0007](../../../docs/architecture/adr/0007-platform.md) records entry and exit conditions. Only [Preference](../../../docs/domain/preference.model.md#scope) currently qualifies.
+
+## Maintenance HTTP ingress
+
+- **MUST** Authenticate [cron](adapters/inbound/http/http-maintenance.server.ts) before provisioning resources. Return the existing no-store status and failure count.
+- **MUST NOT** Assign job selection, retry policy or resource access to this protocol adapter. Bootstrap supplies the authenticated callback.

@@ -10,7 +10,7 @@ import { Input } from '@/shadcn/components/ui/input'
 import { failureText } from '@/app/feedback/feedback-failure-text.model'
 import type { PointsInput } from '../../../contexts/operations/contracts/resource-points-points.contract'
 import { pointsScope } from './points-query-keys.model'
-import { run } from '../../../routes/functions/resource/financial/points/points.functions'
+import { run } from '../../../contexts/operations/adapters/inbound/functions/resource/financial/points/points.functions'
 
 /** Account identity uses the issuer; the selected source is a distinct authorization and query scope. */
 export function PointsLedger({

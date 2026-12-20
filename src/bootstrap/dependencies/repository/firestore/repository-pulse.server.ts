@@ -1,6 +1,6 @@
 import type { Firestore } from 'firebase-admin/firestore'
 import { readPulse } from '../../../../contexts/collaboration/contracts/repository-application.api.ts'
-import { withRepositoryPulseFacts } from '../../../../infrastructure/persistence/repository/firestore/repository-pulse.server.ts'
+import { withRepositoryPulseFacts } from '../../../../contexts/collaboration/adapters/outbound/persistence/repository/firestore/repository-pulse.server.ts'
 import { firestoreRepositories } from './repository-main.server.ts'
 
 /** Compose the source query with its transaction-scoped facts. */

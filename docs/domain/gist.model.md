@@ -32,7 +32,7 @@ Library is the consistency boundary. A Gist is a revisioned entry. Visibility is
 
 ## Gist / gist · Personal resource library
 
-Direct references: [manage-gists.ts](../../src/contexts/collaboration/application/gist-manage-gists.command.ts), [gist-library.ts](../../src/contexts/collaboration/application/gist-library.out-port.ts).
+Direct references: [manage-gists.ts](../../src/contexts/collaboration/application/gist-manage-gists.command.ts), [gist-library.ts](../../src/contexts/collaboration/ports/outbound/gist-library.out-port.ts).
 
 Author makes public Gist private (author rereads) → Still visible; Author makes public Gist private (previous reader rereads) → Omit the item; Author makes public Gist private (edit using previous version) → Reject overwrite.
 

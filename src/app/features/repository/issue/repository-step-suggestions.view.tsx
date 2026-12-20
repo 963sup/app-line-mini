@@ -10,7 +10,7 @@ import type {
   Issue,
   VersionScope,
 } from '../../../../contexts/collaboration/contracts/repository-client.api.ts'
-import { run } from '../../../../routes/functions/repository/version-control/suggest-steps.functions'
+import { run } from '../../../../contexts/collaboration/adapters/inbound/functions/repository/version-control/suggest-steps.functions'
 import { useRepository } from '../repository-use-repository.model'
 
 const kinds = {

@@ -1,7 +1,7 @@
-import { humanRecords } from '../../../infrastructure/persistence/workforce/firestore/workforce-human.server.ts'
-import { readActivitySession } from '../../../infrastructure/persistence/repository/firestore/repository-activity.server.ts'
-import { attendanceSource } from '../../../adapters/out/persistence/persistence-group-sources.adapter.ts'
-import { scopedGroupReceipt } from '../../../infrastructure/persistence/workforce/firestore/workforce-group-check-in.server.ts'
+import { humanRecords } from '../../../contexts/operations/adapters/outbound/persistence/workforce/firestore/workforce-human.server.ts'
+import { readActivitySession } from '../../../contexts/collaboration/adapters/outbound/persistence/repository/firestore/repository-activity.server.ts'
+import { attendanceSource } from '../../../contexts/communication/adapters/outbound/persistence/persistence-group-sources.adapter.ts'
+import { scopedGroupReceipt } from '../../../contexts/operations/adapters/outbound/persistence/workforce/firestore/workforce-group-check-in.server.ts'
 import {
   authorizeBoundCheckIn,
   commitGroupCheckIn,
@@ -9,10 +9,10 @@ import {
   toggleHumanInterval,
 } from '../../../contexts/operations/contracts/workforce-application.api.ts'
 import { lineGroupReply } from '../../../infrastructure/integrations/line/messaging/group/line-group-reply.protocol.ts'
-import { receiveCheckIn } from '../../../adapters/in/line/line-group-command.adapter.ts'
+import { receiveCheckIn } from '../../../contexts/communication/adapters/inbound/line/line-group-command.adapter.ts'
 import type { UnitOfWork } from '../../../core/transaction/transaction-unit-of-work.core.ts'
 import { firestoreUnitOfWork } from '../../../infrastructure/integrations/firebase-admin/firestore/firebase-admin-unit-of-work.server.ts'
-import type { LineGroupMessage } from '../../../adapters/in/line/line-group-events.adapter.ts'
+import type { LineGroupMessage } from '../../../contexts/communication/adapters/inbound/line/line-group-events.adapter.ts'
 import { stageGroupReply } from '../../../infrastructure/persistence/messaging/messaging-line-inbox.server.ts'
 import { lineGroupBindingAccess } from '../account/account-line-group-bindings.server.ts'
 import { principalForLineAccount } from '../account/account-principal.server.ts'

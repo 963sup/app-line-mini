@@ -7,7 +7,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Button } from '@/shadcn/components/ui/button'
 import { failureText } from '../../../feedback/feedback-failure-text.model'
 import type { DisbursementInput } from '../../../../contexts/operations/contracts/resource-disbursement-disbursement.contract'
-import { run } from '../../../../routes/functions/resource/financial/disbursement/disbursement.functions'
+import { run } from '../../../../contexts/operations/adapters/inbound/functions/resource/financial/disbursement/disbursement.functions'
 import { disbursementQueryScope } from '../finance-query-keys.model'
 
 /** The holder can read and close their own old unpaid intent without regaining source authority. */

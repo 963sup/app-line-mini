@@ -10,11 +10,11 @@ import {
 } from '../../../contexts/communication/contracts/channel-application.api.ts'
 import type { Conversation } from '../../../contexts/communication/contracts/channel-application.api.ts'
 import type { TransactionScope } from '../../../core/transaction/transaction-scope.core.ts'
-import { directTaskOperations } from '../../../infrastructure/persistence/project/firestore/project-task.server.ts'
-import { calendarEntryStore } from '../../../infrastructure/persistence/channel/firestore/channel-calendar-entry.server.ts'
-import { restrictedAnnouncementStore } from '../../../infrastructure/persistence/repository/firestore/repository-restricted-announcement.server.ts'
-import { expenseDraftStore } from '../../../infrastructure/persistence/resource/firestore/resource-expense-draft.server.ts'
-import { expenseClaimStore } from '../../../infrastructure/persistence/resource/firestore/resource-expense-claim.server.ts'
+import { directTaskOperations } from '../../../contexts/collaboration/adapters/outbound/persistence/project/firestore/project-task.server.ts'
+import { calendarEntryStore } from '../../../contexts/communication/adapters/outbound/persistence/channel/firestore/channel-calendar-entry.server.ts'
+import { restrictedAnnouncementStore } from '../../../contexts/collaboration/adapters/outbound/persistence/repository/firestore/repository-restricted-announcement.server.ts'
+import { expenseDraftStore } from '../../../contexts/operations/adapters/outbound/persistence/resource/firestore/resource-expense-draft.server.ts'
+import { expenseClaimStore } from '../../../contexts/operations/adapters/outbound/persistence/resource/firestore/resource-expense-claim.server.ts'
 import { readRepositorySummary } from '../repository/repository-collaboration.server.ts'
 
 /** Each destination receives its own authorized command under the source review's transaction. */

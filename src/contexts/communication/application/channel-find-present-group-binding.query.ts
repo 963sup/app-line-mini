@@ -1,4 +1,4 @@
-import type { GroupBindingSettings } from './channel-group-binding-settings.out-port.ts'
+import type { GroupBindingSettings } from '../ports/outbound/channel-group-binding-settings.out-port.ts'
 import type { ResourceScope } from '../../../core/resource/resource-scope.core.ts'
 import { matchesBindingScope } from '../domain/channel-group-binding-resource-group.aggregate.ts'
 

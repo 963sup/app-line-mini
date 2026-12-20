@@ -25,7 +25,7 @@ import {
   FieldSet,
 } from '../../../../shadcn/components/ui/field'
 import { Textarea } from '../../../../shadcn/components/ui/textarea'
-import { run as recognizeIssueTemplate } from '../../../../routes/functions/repository/issue/recognize-issue-template.functions'
+import { run as recognizeIssueTemplate } from '../../../../contexts/collaboration/adapters/inbound/functions/repository/issue/recognize-issue-template.functions'
 
 import {
   issueTemplateLimits,

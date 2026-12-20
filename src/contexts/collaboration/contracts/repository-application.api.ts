@@ -16,17 +16,17 @@ export { authorizeRepositoryTransfer } from '../application/repository-transfer-
 export { setStar, updateStarList } from '../application/repository-set-star.command.ts'
 export { renameWiki } from '../application/repository-rename-wiki.command.ts'
 export { reviseWiki } from '../application/repository-revise-wiki.command.ts'
-export type { NamedAccessCommand } from '../application/repository-named-access.out-port.ts'
+export type { NamedAccessCommand } from '../ports/outbound/repository-named-access.out-port.ts'
 export type { DiscussionCommand } from '../domain/repository-discussion.aggregate.ts'
 
-export type { EvidenceReference } from '../application/repository-manage-issue-evidence.out-port.ts'
-export type { RelationIntent } from '../application/repository-manage-issue-relations.out-port.ts'
-export type { LabelWrite } from '../application/repository-metadata.out-port.ts'
-export type { MilestoneWrite } from '../application/repository-metadata.out-port.ts'
+export type { EvidenceReference } from '../ports/outbound/repository-manage-issue-evidence.out-port.ts'
+export type { RelationIntent } from '../ports/outbound/repository-manage-issue-relations.out-port.ts'
+export type { LabelWrite } from '../ports/outbound/repository-metadata.out-port.ts'
+export type { MilestoneWrite } from '../ports/outbound/repository-metadata.out-port.ts'
 export type { VisibilityChange } from '../../../core/resource/resource-input.core.ts'
-export type { TransferIntent } from '../application/repository-transfer-repository.out-port.ts'
-export type { PathChange } from '../application/repository-rename-wiki.out-port.ts'
-export type { WikiEdit } from '../application/repository-revise-wiki.out-port.ts'
+export type { TransferIntent } from '../ports/outbound/repository-transfer-repository.out-port.ts'
+export type { PathChange } from '../ports/outbound/repository-rename-wiki.out-port.ts'
+export type { WikiEdit } from '../ports/outbound/repository-revise-wiki.out-port.ts'
 export {
   readActionRuns,
   readActionsUsage,
@@ -47,10 +47,10 @@ export {
 } from '../application/repository-create-repository.command.ts'
 
 export { readPulse } from '../application/repository-read-pulse.query.ts'
-export type { VersionScope, VersionCommand } from '../application/repository-store.out-port.ts'
+export type { VersionScope, VersionCommand } from '../ports/outbound/repository-store.out-port.ts'
 export { manageVersionControl } from '../application/repository-manage-version-control.command.ts'
 export { readVersionControl } from '../application/repository-read-version-control.query.ts'
-export type { ObserveVisit } from '../application/repository-read-insights.out-port.ts'
+export type { ObserveVisit } from '../ports/outbound/repository-read-insights.out-port.ts'
 export { readSourceInsights } from '../application/repository-read-insights.query.ts'
 export { observeVisit } from '../application/repository-observe-visit.command.ts'
 export {
@@ -60,7 +60,7 @@ export {
   submitManualWorkflow,
   triggerScheduledWorkflows,
 } from '../application/repository-manual-workflow.command.ts'
-export type { WorkflowCommand } from '../application/repository-manual-workflow.out-port.ts'
+export type { WorkflowCommand } from '../ports/outbound/repository-manual-workflow.out-port.ts'
 export {
   type VersionResource,
   readVersionResource,

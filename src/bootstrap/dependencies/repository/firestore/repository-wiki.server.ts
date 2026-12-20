@@ -1,6 +1,6 @@
 import type { Firestore } from 'firebase-admin/firestore'
-import { repositoryReader } from '../../../../infrastructure/persistence/repository/firestore/repository-main.server.ts'
-import { wikiStore } from '../../../../infrastructure/persistence/repository/firestore/repository-wiki.server.ts'
+import { repositoryReader } from '../../../../contexts/collaboration/adapters/outbound/persistence/repository/firestore/repository-main.server.ts'
+import { wikiStore } from '../../../../contexts/collaboration/adapters/outbound/persistence/repository/firestore/repository-wiki.server.ts'
 import { firestoreRepositories } from './repository-main.server.ts'
 import type { RepositoryScope } from './repository-main.server.ts'
 

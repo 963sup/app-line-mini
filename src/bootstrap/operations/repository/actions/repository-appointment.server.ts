@@ -5,7 +5,7 @@ import { firestoreUnitOfWork } from '../../../../infrastructure/integrations/fir
 import {
   appointmentStore,
   dueAppointmentIds,
-} from '../../../../infrastructure/persistence/repository/firestore/repository-appointment.server.ts'
+} from '../../../../contexts/collaboration/adapters/outbound/persistence/repository/firestore/repository-appointment.server.ts'
 import {
   operateAppointment,
   runDueAppointments,

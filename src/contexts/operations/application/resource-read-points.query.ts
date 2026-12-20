@@ -1,5 +1,5 @@
 import { mayChangePoints } from '../domain/resource-financial-points-authorization.policy.ts'
-import type { PointsAccess } from './resource-points-dependencies.out-port.ts'
+import type { PointsAccess } from '../ports/outbound/resource-points-dependencies.out-port.ts'
 import type { PointsStore } from '../domain/resource-financial-points.repository.ts'
 import {
   initialPointsAccount,

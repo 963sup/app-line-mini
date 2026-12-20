@@ -10,8 +10,8 @@ import { useState } from 'react'
 import type { ReactNode, SubmitEvent } from 'react'
 import { Input } from '../../../../shadcn/components/ui/input'
 import { Button } from '../../../../shadcn/components/ui/button'
-import { run as read } from '../../../../routes/functions/repository/milestone/read-milestones.functions'
-import { run as write } from '../../../../routes/functions/repository/milestone/manage-milestones.functions'
+import { run as read } from '../../../../contexts/collaboration/adapters/inbound/functions/repository/milestone/read-milestones.functions'
+import { run as write } from '../../../../contexts/collaboration/adapters/inbound/functions/repository/milestone/manage-milestones.functions'
 import type {
   Milestone,
   MilestoneWrite,

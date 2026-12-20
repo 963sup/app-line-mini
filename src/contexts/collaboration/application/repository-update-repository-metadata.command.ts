@@ -1,4 +1,4 @@
-import type { RepositoryManagement } from './repository-manage-repository.out-port.ts'
+import type { RepositoryManagement } from '../ports/outbound/repository-manage-repository.out-port.ts'
 
 type RepositoryMetadataAccess = Awaited<ReturnType<RepositoryManagement['actorAccess']>>
 

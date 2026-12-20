@@ -6,7 +6,7 @@
 
 Share source intents and contracts with HTTP; retain resource authorization and transactions at the source.
 
-Place RPC and HTTP Handlers by source Context and capability. Financial budgets, disbursements, and points share `resource/financial/`; files and knowledge entries reside in `resource/information/`. Published Operation IDs, HTTP URLs, and Bootstrap names may retain historical terminology.
+Place RPCs under `src/contexts/<area>/adapters/inbound/functions/` and HTTP handlers under the adjacent `http/` directory. Group them by source capability. Financial budgets, disbursements, and points share `resource/financial/`; files and knowledge entries reside in `resource/information/`. Published Operation IDs, HTTP URLs, and Bootstrap names may retain historical terminology.
 
 <a id="diagram-overview"></a>
 
@@ -26,8 +26,8 @@ In-app named RPC entry createServerFn → Validate input and identity consistenc
 | Location                                | Responsibility                                                                     |
 | --------------------------------------- | ---------------------------------------------------------------------------------- |
 | `<context>/<capability>/*.functions.ts` | Named source RPC                                                                   |
-| [access](access/)                       | Existing historical or compatibility entry points; locate source through inventory |
-| [rich-menu](rich-menu/)                 | Platform Rich Menu wiring                                                          |
+| [access](../../contexts/governance/adapters/inbound/functions/access)                       | Existing historical or compatibility entry points; locate source through inventory |
+| [rich-menu](../../contexts/communication/adapters/inbound/functions/rich-menu)                 | Platform Rich Menu wiring                                                          |
 
 For a new operation, use [Operation Scaffold](../../../scripts/operation/README.md) to locate source Contract, RPC, and tests; preserve existing named IDs and compatibility entry points. HTTP/RPC for the same business intent use the same source use case. Server obtains actual Principal; expectedSubject checks consistency only.
 

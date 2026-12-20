@@ -1,5 +1,5 @@
 import type { FileSummary } from '../domain/resource-information-file.aggregate.ts'
-import type { FileInventory } from './resource-information-source.out-port.ts'
+import type { FileInventory } from '../ports/outbound/resource-information-source.out-port.ts'
 
 export async function listInformation(
   source: FileInventory,

@@ -1,4 +1,4 @@
-import { conversationProviders } from '../../../adapters/out/integrations/integrations-conversation-providers.server.ts'
+import { conversationProviders } from '../../../contexts/communication/adapters/outbound/integrations/integrations-conversation-providers.server.ts'
 import type { ReserveCost } from '../../../infrastructure/integrations/openai/responses/openai-responses.server.ts'
 import {
   createStructuredResponse,

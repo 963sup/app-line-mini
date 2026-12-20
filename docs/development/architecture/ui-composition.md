@@ -43,7 +43,7 @@ The [settings page](../../../src/app/pages/repository/repository-settings.route.
 | Address  | `address`              | The same Feature edits addresses and coordinates. Both pages share the [Repository location contract](../../domain/repository.model.md#scope-18) and governance version.                          |
 | Groups   | `integrations`         | [Group settings](../../../src/app/features/interaction/group-binding/interaction-line-group-notifications.view.tsx) load multiple LINE bindings per resource, managed by [Account](../../domain/iam.model.md#scope-14). |
 
-[Location writes](../../../src/app/features/repository/repository/repository-write-repository.model.ts) and [group bindings](../../../src/routes/api/handlers/line/group-notifications/group-notifications.http.server.ts) use `/api/repository/manage` and `/api/line/group-notifications` respectively. Both cross runtime boundaries through HTTP requests. Page composition neither adds cross-Context imports nor combines the operations into one transaction.
+[Location writes](../../../src/app/features/repository/repository/repository-write-repository.model.ts) and [group bindings](../../../src/contexts/communication/adapters/inbound/http/line/group-notifications/group-notifications.http.server.ts) use `/api/repository/manage` and `/api/line/group-notifications` respectively. Both cross runtime boundaries through HTTP requests. Page composition neither adds cross-Context imports nor combines the operations into one transaction.
 
 <a id="讀取快取與重讀"></a>
 

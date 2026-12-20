@@ -1,6 +1,9 @@
 import type { Conversation, ConversationEvent } from '../domain/channel-conversation.aggregate.ts'
 
-import type { AttachmentArchive, AttachmentTarget } from './channel-attachment-archive.out-port.ts'
+import type {
+  AttachmentArchive,
+  AttachmentTarget,
+} from '../ports/outbound/channel-attachment-archive.out-port.ts'
 
 /** The source policy must be valid before download and again in the destination publication transaction. */
 export async function archiveConversationAttachment(

@@ -2,15 +2,15 @@ import { lineEntries } from './line-messaging-line-entries.server.ts'
 import { handlePersonal } from './line-messaging-personal.server.ts'
 import { adminFirestore } from '../../../infrastructure/integrations/firebase-admin/firestore/firebase-admin-firestore.server.ts'
 import { readFirestoreSnapshot } from '../../../infrastructure/integrations/firebase-admin/firestore/firebase-admin-unit-of-work.server.ts'
-import { scopedConversation } from '../../../infrastructure/persistence/channel/firestore/channel-conversation.server.ts'
+import { scopedConversation } from '../../../contexts/communication/adapters/outbound/persistence/channel/firestore/channel-conversation.server.ts'
 import { linePushFailure } from '../../../infrastructure/integrations/line/messaging/delivery/line-retry-protocol.server.ts'
-import { lineConversationDelivery } from '../../../adapters/out/messaging/line/messaging-conversation-response.server.ts'
+import { lineConversationDelivery } from '../../../contexts/communication/adapters/outbound/messaging/line/messaging-conversation-response.server.ts'
 import {
   registrationPrompt,
   registrationReply,
 } from '../../../infrastructure/integrations/line/messaging/messages/line-registration.protocol.ts'
-import { receiveSignedEvents } from '../../../adapters/in/line/line-receive.server.ts'
-import { registrationGuide } from '../../../adapters/in/line/line-registration.server.ts'
+import { receiveSignedEvents } from '../../../contexts/communication/adapters/inbound/line/line-receive.server.ts'
+import { registrationGuide } from '../../../contexts/governance/adapters/inbound/line/line-registration.server.ts'
 import { handleTrial, isTrialMessage } from './line-messaging-line-review.server.ts'
 import { acceptLineBatch } from '../../../infrastructure/integrations/line/messaging/events/line-accept-batch.server.ts'
 import {
@@ -28,7 +28,7 @@ import {
   conversationAlreadyAccepted,
   deliverConversationSummary,
 } from '../../../infrastructure/integrations/line/messaging/group/line-conversation-delivery.server.ts'
-import { conversationEvents } from '../../../adapters/in/line/line-conversation-event.adapter.ts'
+import { conversationEvents } from '../../../contexts/communication/adapters/inbound/line/line-conversation-event.adapter.ts'
 import {
   canReadMemberAnswer,
   collectConversationEvents,
@@ -38,7 +38,7 @@ import {
 } from './line-messaging-line-conversation.server.ts'
 import { readFirestoreInterfaceLocale } from '../../dependencies/account/firestore/account-profile.server.ts'
 import { principalForLineAccount } from '../account/account-principal.server.ts'
-import { handleSignedGroupIntents } from '../../../adapters/in/line/line-group-events.adapter.ts'
+import { handleSignedGroupIntents } from '../../../contexts/communication/adapters/inbound/line/line-group-events.adapter.ts'
 import { identifyLineGroup, leaveLineGroup } from '../account/account-line-group-bindings.server.ts'
 import {
   acknowledgeRead,

@@ -1,6 +1,6 @@
 import { queryOptions } from '@tanstack/react-query'
 import { searchScope } from '../account-query-keys.model'
-import { run } from '../../../../routes/functions/iam/search/search-resources.functions'
+import { run } from '../../../../contexts/governance/adapters/inbound/functions/iam/search/search-resources.functions'
 
 export function searchOptions(
   subject: string,

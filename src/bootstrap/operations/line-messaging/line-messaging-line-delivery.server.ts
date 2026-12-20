@@ -16,7 +16,7 @@ import {
   sendLinePush,
 } from '../../../infrastructure/integrations/line/messaging/delivery/line-push.server.ts'
 import { linePushFailure } from '../../../infrastructure/integrations/line/messaging/delivery/line-retry-protocol.server.ts'
-import { createLineDeliveryProcessor } from '../../../adapters/out/messaging/line/messaging-line-delivery.server.ts'
+import { createLineDeliveryProcessor } from '../../../contexts/communication/adapters/outbound/messaging/line/messaging-line-delivery.server.ts'
 
 /** Compose the queue worker with the runtime sender and its provider-specific receipt rules. */
 export const processDelivery = createLineDeliveryProcessor<

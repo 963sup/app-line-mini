@@ -1,6 +1,6 @@
 import { telegramDelivery } from '../telegram/telegram-activity.server.ts'
 import { digestSchedule } from '../../dependencies/repository/firestore/repository-conversation.server.ts'
-import { receiveMaintenanceRequest } from '../../../adapters/in/http/http-maintenance.server.ts'
+import { receiveMaintenanceRequest } from '../../../contexts/platform/adapters/inbound/http/http-maintenance.server.ts'
 import { runMaintenanceSweep } from '../../../infrastructure/execution/execution-poll.server.ts'
 import { enqueueConversationDigests } from '../line-messaging/line-messaging-conversation-digest.server.ts'
 import { serverEnv } from '../../../environments/environment-server.server.ts'

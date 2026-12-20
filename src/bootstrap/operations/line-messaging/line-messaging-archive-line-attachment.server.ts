@@ -1,4 +1,4 @@
-import { lineArchiveDownload } from '../../../adapters/out/integrations/integrations-conversation-media.server.ts'
+import { lineArchiveDownload } from '../../../contexts/communication/adapters/outbound/integrations/integrations-conversation-media.server.ts'
 import type { TransactionScope } from '../../../core/transaction/transaction-scope.core.ts'
 import type { conversationTransactions } from '../../dependencies/repository/firestore/repository-conversation.server.ts'
 import { stableTupleKey } from '../../../infrastructure/persistence/firestore/firestore-stable-tuple-key.server.ts'

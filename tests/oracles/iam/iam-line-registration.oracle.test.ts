@@ -47,12 +47,12 @@
 import { differs, oracleProperty, pass } from '@tanstack/oracles'
 import * as fc from 'fast-check'
 import { registerLineChat } from '../../../src/contexts/governance/application/iam-register-line-chat.command.ts'
-import type { RegistrationInput } from '../../../src/contexts/governance/application/iam-register-line-chat.in-port.ts'
+import type { RegistrationInput } from '../../../src/contexts/governance/ports/inbound/iam-register-line-chat.in-port.ts'
 import { transactionScopeBrand } from '../../../src/core/transaction/transaction-scope.core.ts'
 import type {
   RegistrationStep,
   RegistrationStore,
-} from '../../../src/contexts/governance/application/iam-register-line.out-port.ts'
+} from '../../../src/contexts/governance/ports/outbound/iam-register-line.out-port.ts'
 import type { UnitOfWork } from '../../../src/core/transaction/transaction-unit-of-work.core.ts'
 
 type Identity = Awaited<ReturnType<RegistrationStore['identity']>>

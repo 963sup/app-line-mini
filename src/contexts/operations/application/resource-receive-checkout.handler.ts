@@ -1,7 +1,7 @@
 import type { CheckInOutEvent } from '../contracts/workforce-public.api.ts'
 import type { TransactionScope } from '../../../core/transaction/transaction-scope.core.ts'
 import { checkoutEstimate, matchesBudget } from '../contracts/resource-public.api.ts'
-import type { DisbursementDependencies } from './resource-disbursement-dependencies.out-port.ts'
+import type { DisbursementDependencies } from '../ports/outbound/resource-disbursement-dependencies.out-port.ts'
 
 /** Consume a committed checkout in the delivery transaction. Ineligible scopes have no financial effect. */
 export async function receiveCheckout(

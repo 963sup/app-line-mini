@@ -13,7 +13,7 @@ import type {
   ProjectViewSummary,
   ViewAction,
 } from '../../../../contexts/collaboration/contracts/project-client.api.ts'
-import { run } from '../../../../routes/functions/project/project-view/manage-views.functions'
+import { run } from '../../../../contexts/collaboration/adapters/inbound/functions/project/project-view/manage-views.functions'
 import { viewFields } from '../../../../contexts/collaboration/contracts/project-view-manage-views.contract'
 import { projectKeys } from '../project-query-keys.model'
 import type { ProjectScope } from '../project-query-keys.model'

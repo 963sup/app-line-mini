@@ -2,8 +2,8 @@ import { registrationPrompt } from '../../src/infrastructure/integrations/line/m
 import { createHmac } from 'node:crypto'
 import { expect, it, vi } from 'vitest'
 import { receive } from '../../src/bootstrap/operations/line-messaging/line-messaging-receive.server.ts'
-import { registrationGuide } from '../../src/adapters/in/line/line-registration.server.ts'
-import { privateCommandHelp } from '../../src/adapters/in/line/line-command-help.adapter.ts'
+import { registrationGuide } from '../../src/contexts/governance/adapters/inbound/line/line-registration.server.ts'
+import { privateCommandHelp } from '../../src/contexts/communication/adapters/inbound/line/line-command-help.adapter.ts'
 
 const guest = 'U' + 'a'.repeat(32)
 const member = 'U' + 'b'.repeat(32)

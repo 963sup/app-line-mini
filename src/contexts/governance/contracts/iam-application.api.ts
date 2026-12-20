@@ -1,6 +1,9 @@
-export type { InvitationRepositories } from '../application/iam-invitation-repositories.out-port.ts'
-export type { InvitationCommand, InvitationQuery } from '../application/iam-invitations.in-port.ts'
-export type { InvitationSources } from '../application/iam-invitation-transaction.out-port.ts'
+export type { InvitationRepositories } from '../ports/outbound/iam-invitation-repositories.out-port.ts'
+export type {
+  InvitationCommand,
+  InvitationQuery,
+} from '../ports/inbound/iam-invitations.in-port.ts'
+export type { InvitationSources } from '../ports/outbound/iam-invitation-transaction.out-port.ts'
 export { readInvitations } from '../application/iam-read-invitations.query.ts'
 export { changeAccessInvitation } from '../application/iam-access-invitation.command.ts'
 

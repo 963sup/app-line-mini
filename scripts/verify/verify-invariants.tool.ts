@@ -37,7 +37,9 @@ export function traceInvariants(
     assert(technical || ['domain', 'application', 'authorization'].includes(kind), id)
     assert(
       technical
-        ? /^(adapters\/(in|out)|infrastructure\/integrations|core\/authorization)$/.test(authority)
+        ? /^(contexts\/(communication|governance)\/adapters\/(inbound|outbound)|infrastructure\/integrations|core\/authorization)$/.test(
+            authority,
+          )
         : modules.includes(authority),
       'Unknown authority ' + id,
     )

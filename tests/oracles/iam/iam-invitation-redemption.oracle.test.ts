@@ -88,7 +88,7 @@ import { permitsDirectRole } from '../../../src/contexts/collaboration/domain/re
 import { differs, oracleProperty, pass } from '@tanstack/oracles'
 import { changeAccessInvitation } from '../../../src/contexts/governance/application/iam-access-invitation.command.ts'
 import type { AccessInvitation } from '../../../src/contexts/governance/domain/iam-invitation.aggregate.ts'
-import type { InvitationCommand } from '../../../src/contexts/governance/application/iam-invitations.in-port.ts'
+import type { InvitationCommand } from '../../../src/contexts/governance/ports/inbound/iam-invitations.in-port.ts'
 
 type Kind = 'named' | 'link' | 'account'
 type Condition = 'ok' | 'lost' | 'archive' | 'transfer' | 'missing' | 'deny' | 'unnamed'

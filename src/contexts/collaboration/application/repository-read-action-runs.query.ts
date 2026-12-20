@@ -3,7 +3,10 @@ import {
   repositoryWorkflows,
   visibleWorkflowIds,
 } from '../domain/repository-actions-workflows.aggregate.ts'
-import type { CountActionRuns, LoadActionRuns } from './repository-read-action-runs.out-port.ts'
+import type {
+  CountActionRuns,
+  LoadActionRuns,
+} from '../ports/outbound/repository-read-action-runs.out-port.ts'
 
 export async function readActionRuns(
   subject: string,

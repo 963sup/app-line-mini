@@ -13,7 +13,7 @@ import type {
   ParticipationCommand,
   ParticipationQuery,
   ParticipationSource,
-} from './workforce-participation.out-port.ts'
+} from '../ports/outbound/workforce-participation.out-port.ts'
 import { readParticipation } from './workforce-read-participation.query.ts'
 import { recordParticipation } from './workforce-record-participation.command.ts'
 

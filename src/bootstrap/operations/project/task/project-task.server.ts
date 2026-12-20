@@ -7,8 +7,8 @@ import {
 import type { TaskRequest } from '../../../../contexts/collaboration/contracts/project-task-task.contract.ts'
 import { adminFirestore } from '../../../../infrastructure/integrations/firebase-admin/firestore/firebase-admin-firestore.server.ts'
 import { firestoreUnitOfWork } from '../../../../infrastructure/integrations/firebase-admin/firestore/firebase-admin-unit-of-work.server.ts'
-import { directTaskOperations } from '../../../../infrastructure/persistence/project/firestore/project-task.server.ts'
-import { projectTaskDestination } from '../../../../infrastructure/persistence/project/firestore/project-main.server.ts'
+import { directTaskOperations } from '../../../../contexts/collaboration/adapters/outbound/persistence/project/firestore/project-task.server.ts'
+import { projectTaskDestination } from '../../../../contexts/collaboration/adapters/outbound/persistence/project/firestore/project-main.server.ts'
 import {
   readRepositorySummary,
   readVisibleIssueSource,

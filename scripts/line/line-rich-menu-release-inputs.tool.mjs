@@ -35,7 +35,7 @@ export const richMenuVerificationPaths = Object.freeze([
   'src/shadcn/**',
   'src/app/pages/rich-menu/rich-menu-main.route.tsx',
   'src/routes/__root.tsx',
-  'src/routes/functions/rich-menu/**',
+  'src/contexts/communication/adapters/inbound/functions/rich-menu/**',
   'src/bootstrap/operations/rich-menu/**',
   'src/server.ts',
   'src/start.ts',

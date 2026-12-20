@@ -13,7 +13,7 @@ import type {
 import {
   invitationRows,
   invitationSnapshot,
-} from '../../../../infrastructure/persistence/iam/firestore/iam-invitations.server.ts'
+} from '../../../../contexts/governance/adapters/outbound/persistence/iam/firestore/iam-invitations.server.ts'
 import {
   firestoreUnitOfWork,
   readFirestoreSnapshot,

@@ -1,5 +1,5 @@
 import { changeDisclosure } from '../domain/organization-membership-disclosure.policy.ts'
-import type { TeamManagement } from './organization-manage-teams.out-port.ts'
+import type { TeamManagement } from '../ports/outbound/organization-manage-teams.out-port.ts'
 
 export async function setMembershipVisibility(
   subject: string,

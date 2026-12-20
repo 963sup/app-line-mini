@@ -6,9 +6,9 @@ This catalog is for navigation only. Each diagram has one Mermaid source at its 
 
 Embedded diagrams use document paths and fixed anchors; standalone .mmd files use file paths. PNG and Mermaid Chart are derived views. See [diagram verification](../../development/tooling/mermaid.md#verification) for generation and review.
 
-Managed source directories: 30 README overviews; subordinate documents retain only rules, specifications, source links and acceptance.
+Managed source directories: 29 README overviews; subordinate documents retain only rules, specifications, source links and acceptance.
 
-Total: 130 diagrams (127 embedded, 3 standalone).
+Total: 129 diagrams (126 embedded, 3 standalone).
 
 | Source | Owning document/context | Section | Diagram type |
 | --- | --- | --- | --- |
@@ -108,7 +108,6 @@ Total: 130 diagrams (127 embedded, 3 standalone).
 | [diagram-01](../../../scripts/README.md#diagram-01) | [scripts/README.md](../../../scripts/README.md) | Static Dependencies | flowchart |
 | [diagram-01](../../../scripts/operation/README.md#diagram-01) | [scripts/operation/README.md](../../../scripts/operation/README.md) | Operation Tooling | flowchart |
 | [diagram-01](../../../src/README.md#diagram-01) | [src/README.md](../../../src/README.md) | Code Placement Decision Tree | flowchart |
-| [diagram-overview](../../../src/adapters/README.md#diagram-overview) | [src/adapters/README.md](../../../src/adapters/README.md) | Routing by operation initiator | flowchart |
 | [diagram-overview](../../../src/app/README.md#diagram-overview) | [src/app/README.md](../../../src/app/README.md) | Directory responsibility overview | flowchart |
 | [diagram-overview](../../../src/app/features/README.md#diagram-overview) | [src/app/features/README.md](../../../src/app/features/README.md) | Directory responsibility overview | flowchart |
 | [diagram-overview](../../../src/app/feedback/README.md#diagram-overview) | [src/app/feedback/README.md](../../../src/app/feedback/README.md) | Directory responsibility overview | flowchart |

@@ -9,3 +9,7 @@
 ## 帳戶、團隊與名冊
 
 [模型](../../../docs/domain/organization.model.md) · [不變量與驗收](../../../docs/domain/organization.invariants.md)
+
+## Adapter entry points
+
+- [HTTP Principal](adapters/inbound/http/http-principal.server.ts) and [LINE Principal](adapters/inbound/line/line-principal.server.ts) verify request source and identity evidence. [LINE login](adapters/inbound/line/line-login.server.ts) and [Conversation registration](adapters/inbound/line/line-registration.server.ts) handle protocols; IAM decides recommended registration, binding, and consent versions.

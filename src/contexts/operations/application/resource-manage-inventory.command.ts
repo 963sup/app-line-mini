@@ -5,7 +5,10 @@ import {
   receiveItems,
 } from '../domain/resource-physical-record.entity.ts'
 import type { Item } from '../domain/resource-physical-item.aggregate.ts'
-import type { InventoryIntent, InventoryStore } from './resource-inventory.out-port.ts'
+import type {
+  InventoryIntent,
+  InventoryStore,
+} from '../ports/outbound/resource-inventory.out-port.ts'
 
 const conflict = { status: 'conflict' } as const
 const invalid = { status: 'invalid' } as const

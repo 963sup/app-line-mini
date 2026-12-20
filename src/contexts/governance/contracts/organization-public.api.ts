@@ -66,7 +66,7 @@ export type {
   TrialCase,
   TrialIntent,
   TrialParticipants,
-} from '../application/organization-review-trial.in-port.ts'
+} from '../ports/inbound/organization-review-trial.in-port.ts'
 
 /** Platform identities, resolved by the server. */
 export type CanReadAccount = (principalId: string, accountId: string) => boolean
@@ -91,10 +91,10 @@ export {
 
 export { decideUsername } from '../domain/organization-username.aggregate.ts'
 
-export { usernameBindings } from '../application/organization-username-store.out-port.ts'
+export { usernameBindings } from '../ports/outbound/organization-username-store.out-port.ts'
 
 export { permitsOwnerAction } from '../domain/organization-ownership.policy.ts'
 
 export type { OwnershipSnapshot } from '../domain/organization-ownership.policy.ts'
 
-export type { UsernameStore } from '../application/organization-username-store.out-port.ts'
+export type { UsernameStore } from '../ports/outbound/organization-username-store.out-port.ts'

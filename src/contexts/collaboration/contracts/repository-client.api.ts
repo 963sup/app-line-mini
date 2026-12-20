@@ -3,16 +3,16 @@ export {
   repositoryPath,
   type RepositoryItemLocation,
 } from '../../../core/resource/resource-location.core.ts'
-export type { ManageIssueCommand } from '../application/repository-manage-issue.in-port.ts'
-export type { NamedAccessCommand } from '../application/repository-named-access.out-port.ts'
+export type { ManageIssueCommand } from '../ports/inbound/repository-manage-issue.in-port.ts'
+export type { NamedAccessCommand } from '../ports/outbound/repository-named-access.out-port.ts'
 export type { DiscussionCommand } from '../domain/repository-discussion.aggregate.ts'
 
-export type { LabelWrite } from '../application/repository-metadata.out-port.ts'
-export type { Label } from '../application/repository-read-labels.out-port.ts'
-export type { MilestoneWrite } from '../application/repository-metadata.out-port.ts'
-export type { Milestone } from '../application/repository-read-milestones.out-port.ts'
-export type { StarredRepository } from '../application/repository-read-stars.out-port.ts'
-export type { WikiEdit } from '../application/repository-revise-wiki.out-port.ts'
+export type { LabelWrite } from '../ports/outbound/repository-metadata.out-port.ts'
+export type { Label } from '../ports/outbound/repository-read-labels.out-port.ts'
+export type { MilestoneWrite } from '../ports/outbound/repository-metadata.out-port.ts'
+export type { Milestone } from '../ports/outbound/repository-read-milestones.out-port.ts'
+export type { StarredRepository } from '../ports/outbound/repository-read-stars.out-port.ts'
+export type { WikiEdit } from '../ports/outbound/repository-revise-wiki.out-port.ts'
 export { isIssueCloseReason, type CloseReason } from '../domain/repository-issue.aggregate.ts'
 export {
   selectIssueView,
@@ -36,7 +36,7 @@ export type {
   VersionCommand,
   VersionScope,
   VersionView,
-} from '../application/repository-store.out-port.ts'
+} from '../ports/outbound/repository-store.out-port.ts'
 export { historySteps } from '../domain/repository-version-control-history-steps.service.ts'
 export {
   hasBranchHead,
@@ -77,7 +77,7 @@ export {
   securityPolicies,
 } from '../domain/repository-version-control-community-standards.specification.ts'
 
-export type { WorkflowCommand } from '../application/repository-manual-workflow.out-port.ts'
+export type { WorkflowCommand } from '../ports/outbound/repository-manual-workflow.out-port.ts'
 
 export {
   snapshotWorkflow,

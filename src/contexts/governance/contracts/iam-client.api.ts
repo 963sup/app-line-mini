@@ -1,4 +1,7 @@
-export type { InvitationCommand, InvitationQuery } from '../application/iam-invitations.in-port.ts'
+export type {
+  InvitationCommand,
+  InvitationQuery,
+} from '../ports/inbound/iam-invitations.in-port.ts'
 export type { MiniAppAccount, RepositoryRole, SearchHit } from './iam-public.api.ts'
 export {
   isRepositoryRole,

@@ -21,13 +21,13 @@ import {
   announcementStore,
   listNativeAnnouncements,
   readNativeAnnouncements,
-} from '../../../infrastructure/persistence/repository/firestore/repository-announcement.server.ts'
+} from '../../../contexts/collaboration/adapters/outbound/persistence/repository/firestore/repository-announcement.server.ts'
 import { markVisibleAnnouncementRead } from '../../../contexts/communication/contracts/notification-application.api.ts'
 
 import {
   announcementReadReceipt,
   readAnnouncementReceipts,
-} from '../../../infrastructure/persistence/repository/firestore/repository-announcement-read.server.ts'
+} from '../../../contexts/collaboration/adapters/outbound/persistence/repository/firestore/repository-announcement-read.server.ts'
 import { listMyAccountsForActor } from '../account/directory/account-list-my-accounts.server.ts'
 import {
   readDirectRepositoryList,

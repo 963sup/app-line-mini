@@ -1,4 +1,4 @@
-import type { AssistantSettings } from './channel-conversation-operation.in-port.ts'
+import type { AssistantSettings } from '../ports/inbound/channel-conversation-operation.in-port.ts'
 import type { TransactionScope } from '../../../core/transaction/transaction-scope.core.ts'
 import type { UnitOfWork } from '../../../core/transaction/transaction-unit-of-work.core.ts'
 import { authorizedConversation } from './channel-permits-conversation-policy.query.ts'
@@ -9,7 +9,7 @@ import {
   resolveReviewEvidence,
 } from '../domain/channel-conversation.aggregate.ts'
 import type { Conversation } from '../domain/channel-conversation.aggregate.ts'
-import type { ReadConversationRows } from './channel-read-conversation-rows.out-port.ts'
+import type { ReadConversationRows } from '../ports/outbound/channel-read-conversation-rows.out-port.ts'
 
 export async function readConversationReviewInbox(subject: string, readRows: ReadConversationRows) {
   const reviews = await readRows(subject, 'pending', (record, location) => {

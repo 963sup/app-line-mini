@@ -24,6 +24,16 @@ Start with the [Architecture and consistency boundaries](ARCHITECTURE.md). Use t
 
 ```mermaid
 flowchart LR
+    subgraph Boundary["Context adapters"]
+    direction TB
+    Channel["LINE or Telegram"] --> In["inbound · verification and conversion"]
+    In --> Intent["Inbound Port · named intent"]
+    Intent --> UseCase["Source use case"]
+    UseCase --> Need["Outbound Port · required capability"]
+    Need --> Store["outbound/persistence · data mapping"]
+    Need --> Provider["outbound/integrations · protocol conversion"]
+    Need --> Delivery["outbound/messaging · reliable delivery"]
+    end
     Root["Bounded Contexts"]
     Root --> N2["IAM · Identity, authorization and invitations"]
     Root --> Org["Organization · Accounts and membership"]
@@ -78,7 +88,7 @@ Published IDs retain original prefixes. One prefix may correspond to different s
 | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Bounded Context and Ubiquitous Language | [Project Draft Issue](../../docs/domain/project.model.md#language) is draft content, with Item ID locating inclusion. [Repository Issue](../../docs/domain/repository.model.md#language) is source work, and Issue number is unique only within a repository.                                                                                                                                                                                                                                                                                                                                                                          |
 | Domain Module and Domain Model          | [project-item](../../docs/domain/project.model.md#domain-planning-project-item) maintains [Inclusion Identity](../../docs/domain/project.model.md#model), and [issue](../../docs/domain/repository.model.md#domain-issue-cases) maintains [Source Work](../../docs/domain/repository.model.md#model). If only changing inclusion presentation, start from Project queries.                                                                                                                                                                                                                                                                                          |
-| Context Map and Context Mapping         | [Repository provides Issue, Project consumes](domain-map.md#context-map上下文關係). Call direction is reversed; Project [Conversion Port](collaboration/application/project-convert-draft-issue.out-port.ts) obtains capabilities through [Source Wiring](../bootstrap/operations/repository/repository-collaboration.server.ts). Only new direct cross-domain imports require corresponding import registrations.                                                                                                                                                                                              |
+| Context Map and Context Mapping         | [Repository provides Issue, Project consumes](domain-map.md#context-map上下文關係). Call direction is reversed; Project [Conversion Port](collaboration/ports/outbound/project-convert-draft-issue.out-port.ts) obtains capabilities through [Source Wiring](../bootstrap/operations/repository/repository-collaboration.server.ts). Only new direct cross-domain imports require corresponding import registrations.                                                                                                                                                                                              |
 | Aggregate Boundary                      | [Conversion Contract](collaboration/contracts/project-item-convert-draft-issue.contract.ts) retains original Item ID. Project management eligibility, destination repository creation eligibility, Issue creation, and Item update succeed in one transaction; both domains keep their own models and write permissions. Use Integration Cases to check concurrency, revocation, and retries after removal. |
 
 For extensions, first describe which fact changes, who rejects it, and which writes must disappear together on failure. When retaining the same language and lifecycle, first find an existing module. When independent rules appear, add a named module within the source domain. Only when the same term needs different models and responsibilities can evolve independently should a new Context be evaluated; document [Collaboration Patterns](domain-map.md#context-mapping-patterns) and handoff conditions.

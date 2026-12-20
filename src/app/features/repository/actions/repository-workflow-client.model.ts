@@ -1,5 +1,5 @@
 import { workflowRoot } from './repository-workflow-root.model'
-import { run as configureTriggers } from '../../../../routes/functions/repository/actions/configure-workflow-triggers.functions'
+import { run as configureTriggers } from '../../../../contexts/collaboration/adapters/inbound/functions/repository/actions/configure-workflow-triggers.functions'
 import { snapshotWorkflow } from '../../../../contexts/collaboration/contracts/repository-client.api'
 import type { WorkflowCommand } from '../../../../contexts/collaboration/contracts/repository-client.api'
 

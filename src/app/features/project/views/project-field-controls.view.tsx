@@ -16,7 +16,7 @@ import type {
   ProjectFieldValue,
   ProjectItem,
 } from '../../../../contexts/collaboration/contracts/project-client.api.ts'
-import { run } from '../../../../routes/functions/project/project-field/manage-fields.functions'
+import { run } from '../../../../contexts/collaboration/adapters/inbound/functions/project/project-field/manage-fields.functions'
 import { projectKeys } from '../project-query-keys.model'
 import type { ProjectScope } from '../project-query-keys.model'
 

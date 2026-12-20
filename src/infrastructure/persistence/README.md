@@ -6,11 +6,11 @@ Place persistence implementations according to data owners. Each Context's Ports
 
 | Location                                                                               | Responsibility                                                                           |
 | -------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| `<context>/firestore/`                                                                 | Firestore Adapter of the source Context                                                  |
+| `src/contexts/<area>/adapters/outbound/persistence/<owner>/firestore/`                                                                 | Firestore Adapter of the source Context                                                  |
 | [firestore/owner-generation-page.server.ts](firestore/firestore-owner-generation-page.server.ts) | Named shared pagination mechanism                                                        |
-| [IAM](iam/)                                                                            | Accounts, rosters, invitations, and group matching                                       |
-| [Project](project/)                                                                    | Projects, tasks, and repository relationships                                            |
-| [Resource](resource/)                                                                  | Workforce matching, finance and points, physical resources, files, and knowledge entries |
+| [IAM](../../contexts/governance/adapters/outbound/persistence/iam)                                                                            | Accounts, rosters, invitations, and group matching                                       |
+| [Project](../../contexts/collaboration/adapters/outbound/persistence/project)                                                                    | Projects, tasks, and repository relationships                                            |
+| [Resource](../../contexts/operations/adapters/outbound/persistence/resource)                                                                  | Workforce matching, finance and points, physical resources, files, and knowledge entries |
 | [Repository](repository/README.md)                                                     | Repositories, announcements, conversation snapshots, and confirmation dates              |
 
 Locate the source `src/contexts/collections.json` and `contracts/<module>-persistence.api.ts` (when present) from the [Context Index](../../contexts/README.md), then consult the Bootstrap dependency providers for transactions and consumers. Data read/write implementations belong in this directory; Bootstrap providers only inject named source capabilities, use cases, and transaction scopes. All Firestore collection and document reads/writes follow source inventories and architecture checks.
@@ -27,7 +27,7 @@ Integration Acceptance
 
 UnitOfWork: (interface), +run(work) Promise; UnitOfWork ← firestoreUnitOfWork; firestoreUnitOfWork ⇢ runFirestoreTransaction; readFirestoreSnapshot ⇢ runFirestoreTransaction : readOnly; runFirestoreTransaction ⇢ TransactionScope : recreated for each attempt.
 
-[Project](project/firestore/project-main.server.ts) change passes the current scope directly; owner version checks, source reads, and draft conversion use the same transaction. See Lifecycle Acceptance and Draft Conversion.
+[Project](../../contexts/collaboration/adapters/outbound/persistence/project/firestore/project-main.server.ts) change passes the current scope directly; owner version checks, source reads, and draft conversion use the same transaction. See Lifecycle Acceptance and Draft Conversion.
 
 [Firestore executor](../integrations/firebase-admin/firestore/firebase-admin-native-transaction.server.ts) retains readOnly, readTime, and maxAttempts. The source use case determines consistency scope.
 

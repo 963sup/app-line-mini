@@ -1,6 +1,6 @@
 import { canEnterAccount } from '../domain/organization-membership-access-directory.policy.ts'
 import { enterpriseMembershipSources } from '../domain/organization-account-effective-membership.policy.ts'
-import type { AccountDirectory } from './organization-list-my-accounts.out-port.ts'
+import type { AccountDirectory } from '../ports/outbound/organization-list-my-accounts.out-port.ts'
 import type { AccountDirectoryEntry } from '../contracts/organization-public.api.ts'
 
 /** Expose affiliations only when both accounts are visible. Never return roster evidence. */

@@ -1,5 +1,5 @@
 import type { Access, ActivityScope } from '../contracts/workforce-public.api.ts'
-import type { ParticipationSource } from './workforce-participation.out-port.ts'
+import type { ParticipationSource } from '../ports/outbound/workforce-participation.out-port.ts'
 import {
   activeCheckInSession,
   activeReference,

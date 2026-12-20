@@ -15,8 +15,8 @@ import { useState } from 'react'
 import type { SubmitEvent } from 'react'
 import { Input } from '../../../../shadcn/components/ui/input'
 import { Button } from '../../../../shadcn/components/ui/button'
-import { run as read } from '../../../../routes/functions/repository/label/read-labels.functions'
-import { run as write } from '../../../../routes/functions/repository/label/manage-labels.functions'
+import { run as read } from '../../../../contexts/collaboration/adapters/inbound/functions/repository/label/read-labels.functions'
+import { run as write } from '../../../../contexts/collaboration/adapters/inbound/functions/repository/label/manage-labels.functions'
 
 type Scope = { subject: string; repositoryId: string }
 const labelsKey = ({ subject, repositoryId }: Scope) =>

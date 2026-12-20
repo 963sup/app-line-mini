@@ -1,6 +1,6 @@
 import { documentRecognition } from '../../../../infrastructure/integrations/openai/files/openai-documents.server.ts'
-import { workItemRecognition } from '../../../../adapters/out/recognition/work-items/recognition-work-items.server.ts'
-import { workItemExtraction } from '../../../../adapters/out/integrations/integrations-work-item-extraction.server.ts'
+import { workItemRecognition } from '../../../../contexts/engagement/adapters/outbound/recognition/work-items/recognition-work-items.server.ts'
+import { workItemExtraction } from '../../../../contexts/engagement/adapters/outbound/integrations/integrations-work-item-extraction.server.ts'
 import type * as v from 'valibot'
 import { matchesRequiredSubject } from '../../../../core/authorization/authorization-expected-subject.core.ts'
 import type { Principal } from '../../../../core/identity/identity-principal.core.ts'

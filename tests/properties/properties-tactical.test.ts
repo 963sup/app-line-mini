@@ -1,7 +1,7 @@
 import { expect, test, vi } from 'vitest'
 import { rankEvidence } from '../../src/contexts/communication/domain/channel-conversation-ranking.service.ts'
 import { operateKnowledgeEntry } from '../../src/contexts/operations/application/resource-manage-knowledge-entry.command.ts'
-import type { KnowledgeEntryDependencies } from '../../src/contexts/operations/application/resource-knowledge-entry-store.out-port.ts'
+import type { KnowledgeEntryDependencies } from '../../src/contexts/operations/ports/outbound/resource-knowledge-entry-store.out-port.ts'
 import { transactionScopeBrand } from '../../src/core/transaction/transaction-scope.core.ts'
 import {
   combineHistory,
@@ -341,5 +341,44 @@ test('application commands cannot mutate a named input through a field or nested
       file,
       'function decide(state: Account){return {...state, version:state.version+1}}',
     ).errors,
+  ).toEqual([])
+})
+
+test('keep transport and provider types out of application contracts', () => {
+  const path = 'src/contexts/collaboration/'
+  const file = (role: string) =>
+    path +
+    (role === 'in-port'
+      ? 'ports/inbound'
+      : role === 'out-port'
+        ? 'ports/outbound'
+        : 'application') +
+    '/project-example.' +
+    role +
+    '.ts'
+  for (const [role, source, error] of [
+    ['out-port', "import type { Bot } from 'grammy'", 'provider dependency grammy'],
+    ['in-port', 'type Run = (input: Request) => void', 'transport type Request'],
+    ['command', 'type Run = Promise<globalThis.Response>', 'transport type Response'],
+    [
+      'out-port',
+      "type Tx = import('firebase/firestore').Transaction",
+      'provider dependency firebase/firestore',
+    ],
+    [
+      'handler',
+      "import type { Client as Bot } from '@line/bot-sdk'",
+      'provider dependency @line/bot-sdk',
+    ],
+    [
+      'query',
+      "export type { X } from '@tanstack/react-start'",
+      'provider dependency @tanstack/react-start',
+    ],
+  ])
+    expect(inspectLayer(file(role), source).errors).toContain(error)
+  expect(
+    inspectLayer(file('in-port'), "type Run = (input: ProjectRequest) => Promise<'Response'>")
+      .errors,
   ).toEqual([])
 })

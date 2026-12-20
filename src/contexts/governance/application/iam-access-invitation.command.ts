@@ -5,9 +5,9 @@ import {
   newInvitation,
 } from '../domain/iam-invitation.aggregate.ts'
 import type { AccessInvitation } from '../domain/iam-invitation.aggregate.ts'
-import type { InvitationCommand } from './iam-invitations.in-port.ts'
+import type { InvitationCommand } from '../ports/inbound/iam-invitations.in-port.ts'
 import { invitationAuthority } from './iam-invitation-authority.service.ts'
-import type { InvitationTransaction } from './iam-invitation-transaction.out-port.ts'
+import type { InvitationTransaction } from '../ports/outbound/iam-invitation-transaction.out-port.ts'
 
 /** Recheck current authority inside the grant transaction. A replay cannot grant twice. */
 export async function changeAccessInvitation(

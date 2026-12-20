@@ -20,12 +20,12 @@ Using an attendance write as an example, MINI App and group events reach the ser
 | ------------------------------------------ | ------------------------------------------------------------------- |
 | [app](app/README.md)                       | Page routes, pages, interactions, layouts, workflows, and styles    |
 | [bootstrap](bootstrap/README.md)           | Use case, Port, event, and transaction composition                  |
-| [contexts](contexts/README.md)             | Domain models, business use cases, and public contracts             |
+| [contexts](contexts/README.md)             | Domain, use cases, ports, adapters and public contracts             |
 | [core](core/README.md)                     | Framework-independent shared protocols                              |
 | [environments](environments/README.md)     | Public and privileged environment configuration                     |
-| [adapters](adapters/README.md)             | Inbound and outbound responsibilities, migration boundaries         |
+| [adapters](contexts/ARCHITECTURE.md#context-adapters)             | Inbound and outbound responsibilities, migration boundaries         |
 | [infrastructure](infrastructure/README.md) | Persistence, messaging, HTTP, and platform technical implementation |
-| [routes](routes/README.md)                 | Shared route root and HTTP/RPC request entry points                 |
+| [routes](routes/README.md)                 | Shared route root and HTTP URL registration                 |
 | [shadcn](shadcn/README.md)                 | Registry UI primitives without business semantics                   |
 
 <a id="靜態依賴"></a>
@@ -99,7 +99,7 @@ Trace production entry points, source contracts, and acceptance from existing bu
 
 | Path                 | Production Wiring and Observable Result                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Query                | [Resource Browse Route](app/pages/global/global-browse.route.tsx) executes source pagination through the [Account Directory Server Function](./routes/functions/iam/all/list-global-resources.functions.ts). Cursors bind the viewer and query criteria; every page rechecks source read permission. Acceptance                                   |
+| Query                | [Resource Browse Route](app/pages/global/global-browse.route.tsx) executes source pagination through the [Account Directory Server Function](./contexts/governance/adapters/inbound/functions/iam/all/list-global-resources.functions.ts). Cursors bind the viewer and query criteria; every page rechecks source read permission. Acceptance                                   |
 | Command              | [Content Operations](bootstrap/operations/content/content-announcement.server.ts) use source commands and persistence Adapters; rereads stop disclosure after withdrawal. Acceptance                                                                                                                                                                                             |
 | Event                | [Repository Events](bootstrap/events/bootstrap-repository-event-bus.server.ts) are delivered to subscribers after commit; Repository Inbox updates according to source state and recipient eligibility. Acceptance                                                                                                                                                                 |
 | Authorization        | [Bootstrap Identity Entry Point](bootstrap/bootstrap-public.server.ts) obtains the Session principal; named operations verify the request principal and use current source eligibility. Acceptance                                                                                                                                                                                                |

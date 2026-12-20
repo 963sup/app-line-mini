@@ -1,5 +1,8 @@
 import { trafficBucket } from '../domain/repository-insights-traffic.service.ts'
-import type { InsightStore, ObserveVisit } from './repository-read-insights.out-port.ts'
+import type {
+  InsightStore,
+  ObserveVisit,
+} from '../ports/outbound/repository-read-insights.out-port.ts'
 
 /** A measured page navigation is a separate authorized write, never a side effect of reading. */
 export function observeVisit(

@@ -16,7 +16,7 @@
 
 ## Authority
 
-MSG-DISPATCH-01 依據 [來源契約](../../../src/adapters/out/messaging/AGENTS.md)。
+MSG-DISPATCH-01 依據 [來源契約](../../../src/contexts/communication/AGENTS.md)。
 
 ## Invariants
 

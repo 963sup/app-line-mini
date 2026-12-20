@@ -2,7 +2,10 @@ import { canAdvanceVersion } from '../../../core/resource/resource-version.core.
 import { editIssueContent } from '../domain/repository-issue.aggregate.ts'
 import type { IssueContentEdit, IssueEdited } from '../domain/repository-issue.aggregate.ts'
 import { mentionedAccounts } from '../domain/repository-issue-mentions.service.ts'
-import type { EditIssueDependencies, IssueEditTarget } from './repository-edit-issue.out-port.ts'
+import type {
+  EditIssueDependencies,
+  IssueEditTarget,
+} from '../ports/outbound/repository-edit-issue.out-port.ts'
 
 /** Commit one content revision, its prior snapshot and source fact; dispatch only after success. */
 export async function editIssue(

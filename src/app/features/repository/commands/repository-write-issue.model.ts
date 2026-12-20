@@ -1,5 +1,5 @@
 import { issuePath, issueRequest } from '../sources/repository-issue-requests.model'
-import { run as manageComments } from '../../../../routes/functions/repository/issue/manage-issue-comments.functions'
+import { run as manageComments } from '../../../../contexts/collaboration/adapters/inbound/functions/repository/issue/manage-issue-comments.functions'
 import type {
   Issue,
   ManageIssueCommand,

@@ -3,10 +3,10 @@ import type { TransactionScope } from '../../../core/transaction/transaction-sco
 import { readPersonalExpenses } from './resource-read-personal-expenses.query.ts'
 import type { ExpenseClaimAccess } from './resource-expense-claim-access.service.ts'
 import { canAdvanceVersion } from '../../../core/resource/resource-version.core.ts'
-import type { ExpenseDraftStore } from './resource-expense-draft-store.out-port.ts'
+import type { ExpenseDraftStore } from '../ports/outbound/resource-expense-draft-store.out-port.ts'
 import { expenseMinorUnits, validExpenseDraft } from '../contracts/resource-public.api.ts'
 import type { ExpenseClaim, PersonalExpenseDraft } from '../contracts/resource-public.api.ts'
-import type { ExpenseClaimStore } from './resource-expense-claim-store.out-port.ts'
+import type { ExpenseClaimStore } from '../ports/outbound/resource-expense-claim-store.out-port.ts'
 import { manageExpenseClaim } from './resource-manage-expense-claim.command.ts'
 
 /** Update only the displayed personal draft revision; preserve any fixed receipt. */

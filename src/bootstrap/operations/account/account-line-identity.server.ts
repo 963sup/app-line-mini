@@ -3,7 +3,7 @@ import {
   lineEnrollment,
   readIdentityProfile,
   readRegisteredLineBinding,
-} from '../../../infrastructure/persistence/iam/firestore/iam-line-identity.server.ts'
+} from '../../../contexts/governance/adapters/outbound/persistence/iam/firestore/iam-line-identity.server.ts'
 import { firebaseSessionPrincipal } from './identity/account-firebase-session.server.ts'
 import type { LineIdentity } from '../../../contexts/governance/contracts/iam-public.api.ts'
 

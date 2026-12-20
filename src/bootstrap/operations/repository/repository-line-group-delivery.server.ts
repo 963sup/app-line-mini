@@ -1,7 +1,7 @@
 /** @publicServerContract */
-import { notificationSource } from '../../../adapters/out/persistence/persistence-group-sources.adapter.ts'
+import { notificationSource } from '../../../contexts/communication/adapters/outbound/persistence/persistence-group-sources.adapter.ts'
 import type { ResourceScope } from '../../../core/resource/resource-scope.core.ts'
-import { stageIssueClosure } from '../../../adapters/out/messaging/line/messaging-line-issue-closure.server.ts'
+import { stageIssueClosure } from '../../../contexts/collaboration/adapters/outbound/messaging/line/messaging-line-issue-closure.server.ts'
 import type { TransactionScope } from '../../../core/transaction/transaction-scope.core.ts'
 import { lineGroupBindingAccess } from '../account/account-line-group-bindings.server.ts'
 import type {

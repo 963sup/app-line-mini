@@ -1,6 +1,6 @@
-import { issueEvidenceWriter as sourceIssueEvidenceWriter } from '../../../../infrastructure/persistence/repository/firestore/repository-issue-evidence.server.ts'
+import { issueEvidenceWriter as sourceIssueEvidenceWriter } from '../../../../contexts/collaboration/adapters/outbound/persistence/repository/firestore/repository-issue-evidence.server.ts'
 import { firestoreRepositories } from './repository-main.server.ts'
-import { readFileRevision } from '../../../../infrastructure/persistence/resource/firestore/resource-file-references.server.ts'
+import { readFileRevision } from '../../../../contexts/operations/adapters/outbound/persistence/resource/firestore/resource-file-references.server.ts'
 
 import { resolveIssueEvidence } from '../../../../contexts/operations/contracts/resource-application.api.ts'
 

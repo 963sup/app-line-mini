@@ -1,7 +1,7 @@
 import { useRepository } from '../repository-use-repository.model'
 import { activityListOptions } from '../sources/repository-activity-list-query.model'
-import { readOwnActiveActivity } from '../../../../routes/functions/repository/activity/read-own-active.functions'
-import { listEligibleActivities } from '../../../../routes/functions/repository/activity/list-eligible.functions'
+import { readOwnActiveActivity } from '../../../../contexts/collaboration/adapters/inbound/functions/repository/activity/read-own-active.functions'
+import { listEligibleActivities } from '../../../../contexts/collaboration/adapters/inbound/functions/repository/activity/list-eligible.functions'
 
 export function useParticipationDiscovery(subject: string, readActive: boolean) {
   const { sources, useView } = useRepository()

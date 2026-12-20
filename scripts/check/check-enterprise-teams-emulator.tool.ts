@@ -3,7 +3,7 @@ import '../../mocks/firebase/firebase-require-emulators.mock.ts'
 import { adminFirestore } from '../../src/infrastructure/integrations/firebase-admin/firestore/firebase-admin-firestore.server.ts'
 import { teamRecipients } from '../../src/bootstrap/operations/account/account-collaboration.server.ts'
 import { firestoreUnitOfWork } from '../../src/infrastructure/integrations/firebase-admin/firestore/firebase-admin-unit-of-work.server.ts'
-import { firestoreOwnership } from '../../src/infrastructure/persistence/organization/firestore/organization-ownership.server.ts'
+import { firestoreOwnership } from '../../src/contexts/governance/adapters/outbound/persistence/organization/firestore/organization-ownership.server.ts'
 import { FieldPath } from 'firebase-admin/firestore'
 
 const db = adminFirestore()

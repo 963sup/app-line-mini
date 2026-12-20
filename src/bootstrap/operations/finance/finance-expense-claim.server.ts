@@ -15,7 +15,7 @@ import {
 import {
   expenseClaimStore,
   listExpenseClaims,
-} from '../../../infrastructure/persistence/resource/firestore/resource-expense-claim.server.ts'
+} from '../../../contexts/operations/adapters/outbound/persistence/resource/firestore/resource-expense-claim.server.ts'
 import { matchesRequiredSubject } from '../../../core/authorization/authorization-expected-subject.core.ts'
 import { readRepositorySummary } from '../repository/repository-collaboration.server.ts'
 

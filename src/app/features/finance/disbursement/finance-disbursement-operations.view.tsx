@@ -18,7 +18,7 @@ import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-
 import { failureText } from '../../../feedback/feedback-failure-text.model'
 import { disbursementContract } from '../../../../contexts/operations/contracts/resource-disbursement-disbursement.contract'
 import type { DisbursementInput } from '../../../../contexts/operations/contracts/resource-disbursement-disbursement.contract'
-import { run } from '../../../../routes/functions/resource/financial/disbursement/disbursement.functions'
+import { run } from '../../../../contexts/operations/adapters/inbound/functions/resource/financial/disbursement/disbursement.functions'
 import { disbursementQueryScope } from '../finance-query-keys.model'
 
 type Action = Exclude<DisbursementInput['action'], 'history'>

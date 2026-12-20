@@ -49,7 +49,7 @@ import {
 } from './repository-block-editor.view'
 import type { BlockIndex, BlockSlots } from './repository-block-editor.view'
 import { useVersions, versionKey } from './repository-version-queries.model'
-import { run as manageVersionControl } from '../../../../routes/functions/repository/version-control/manage-version-control.functions'
+import { run as manageVersionControl } from '../../../../contexts/collaboration/adapters/inbound/functions/repository/version-control/manage-version-control.functions'
 
 type RenderRepository = (ownerId: string, repositoryId: string, label: string) => ReactNode
 type VersionSection =

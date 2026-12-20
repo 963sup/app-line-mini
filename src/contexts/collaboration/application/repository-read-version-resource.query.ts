@@ -1,7 +1,11 @@
 import { compareCommits } from '../domain/repository-version-control-commit.entity.ts'
 import { reachableVersionHistory } from '../domain/repository-version-control-version-insights.service.ts'
 import { readVersionControl } from './repository-read-version-control.query.ts'
-import type { VersionScope, VersionStore, VersionView } from './repository-store.out-port.ts'
+import type {
+  VersionScope,
+  VersionStore,
+  VersionView,
+} from '../ports/outbound/repository-store.out-port.ts'
 
 export type VersionResource =
   | { kind: 'branches' | 'tags' | 'forks' | 'pulls' | 'topics' | 'properties' }

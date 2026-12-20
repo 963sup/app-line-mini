@@ -1,4 +1,4 @@
-import type { RestrictedAnnouncementStore } from './repository-manage-restricted-announcement.out-port.ts'
+import type { RestrictedAnnouncementStore } from '../ports/outbound/repository-manage-restricted-announcement.out-port.ts'
 import type {
   RestrictedAccess,
   RestrictedAnnouncement,

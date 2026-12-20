@@ -4,7 +4,7 @@ import { operateKnowledgeEntry } from '../../../contexts/operations/contracts/re
 import type { KnowledgeEntryCommand } from '../../../contexts/operations/contracts/resource-application.api.ts'
 import { adminFirestore } from '../../../infrastructure/integrations/firebase-admin/firestore/firebase-admin-firestore.server.ts'
 import { firestoreUnitOfWork } from '../../../infrastructure/integrations/firebase-admin/firestore/firebase-admin-unit-of-work.server.ts'
-import { knowledgeEntryStore } from '../../../infrastructure/persistence/resource/firestore/resource-knowledge-entry.server.ts'
+import { knowledgeEntryStore } from '../../../contexts/operations/adapters/outbound/persistence/resource/firestore/resource-knowledge-entry.server.ts'
 import { readRepositorySummary } from '../repository/repository-collaboration.server.ts'
 
 export function performKnowledgeEntry(

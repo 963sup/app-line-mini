@@ -9,7 +9,6 @@ export const catalogPath = 'docs/design/diagrams/catalog.md'
 
 /** Requested source directories: each owns one README overview, including nested roots. */
 export const overviewDirectories = [
-  'src/adapters',
   'src/app',
   'src/app/features',
   'src/app/feedback',

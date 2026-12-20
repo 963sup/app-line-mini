@@ -1,7 +1,7 @@
 import { useRepository } from '../repository-use-repository.model'
 import { queryOptions } from '@tanstack/react-query'
 import type { InboxFilter } from '../../../../contexts/collaboration/contracts/repository-client.api'
-import { run as readInbox } from '../../../../routes/functions/repository/inbox/read-inbox.functions'
+import { run as readInbox } from '../../../../contexts/communication/adapters/inbound/functions/repository/inbox/read-inbox.functions'
 import { inboxKey } from './repository-inbox-query-key.model.ts'
 
 export function inboxOptions(subject: string, filter: InboxFilter) {

@@ -14,7 +14,7 @@ import type {
   Delivery,
   DigestLocation,
 } from '../../../infrastructure/persistence/messaging/messaging-line-outbox.server.ts'
-import { scopedConversation } from '../../../infrastructure/persistence/channel/firestore/channel-conversation.server.ts'
+import { scopedConversation } from '../../../contexts/communication/adapters/outbound/persistence/channel/firestore/channel-conversation.server.ts'
 import { readFirestoreInterfaceLocale } from '../../dependencies/account/firestore/account-profile.server.ts'
 import { principalForLineAccount } from '../account/account-principal.server.ts'
 import {

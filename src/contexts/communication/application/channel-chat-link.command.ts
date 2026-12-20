@@ -5,7 +5,7 @@ import {
 import type { TransactionScope } from '../../../core/transaction/transaction-scope.core.ts'
 import type { UnitOfWork } from '../../../core/transaction/transaction-unit-of-work.core.ts'
 
-import type { ChatLinkStore } from './channel-chat-link.out-port.ts'
+import type { ChatLinkStore } from '../ports/outbound/channel-chat-link.out-port.ts'
 
 type Ports = {
   unit: UnitOfWork

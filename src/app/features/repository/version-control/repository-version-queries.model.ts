@@ -1,6 +1,6 @@
 import { useRepository } from '../repository-use-repository.model'
 import type { VersionScope } from '../../../../contexts/collaboration/contracts/repository-client.api.ts'
-import { run as readVersionControl } from '../../../../routes/functions/repository/version-control/read-version-control.functions'
+import { run as readVersionControl } from '../../../../contexts/collaboration/adapters/inbound/functions/repository/version-control/read-version-control.functions'
 
 /** The workspace and insights share a single actor/owner/repository-scoped source query. */
 export const versionKey = (scope: VersionScope) => [

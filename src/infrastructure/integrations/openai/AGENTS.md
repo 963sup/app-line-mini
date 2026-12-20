@@ -7,4 +7,4 @@
 ## Outbound boundary
 
 - **MUST** Expose named server capabilities directly from the capability modules admitted by openai-public-entry-only. Keep wire serialization, credentials, API response validation, technical usage and pricing here.
-- **MUST NOT** Import Context modules, including types, business prompts, business validation schemas, eligibility or spending policy here. Put task mapping in the [outbound integration adapter](../../../adapters/README.md).
+- **MUST NOT** Import Context modules, including types, business prompts, business validation schemas, eligibility or spending policy here. Put task mapping in the [outbound integration adapter](../../../contexts/ARCHITECTURE.md#context-adapters).

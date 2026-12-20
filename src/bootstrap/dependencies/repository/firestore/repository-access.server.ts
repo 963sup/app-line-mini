@@ -1,4 +1,4 @@
-import { firestoreRepositoryAccess as sourceFirestoreRepositoryAccess } from '../../../../infrastructure/persistence/repository/firestore/repository-access.server.ts'
+import { firestoreRepositoryAccess as sourceFirestoreRepositoryAccess } from '../../../../contexts/collaboration/adapters/outbound/persistence/repository/firestore/repository-access.server.ts'
 import { firestoreRepositories } from './repository-main.server.ts'
 import {
   readAccountOwnership,

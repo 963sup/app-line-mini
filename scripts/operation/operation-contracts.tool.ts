@@ -1,4 +1,4 @@
-import { contractKey } from './operation-context-path.tool.ts'
+import { contractKey, layerRoot } from './operation-context-path.tool.ts'
 import assert from 'node:assert/strict'
 import { existsSync, globSync, readFileSync, realpathSync, statSync } from 'node:fs'
 import { basename, dirname, relative, resolve } from 'node:path'
@@ -622,7 +622,10 @@ function operationRpc(contract: string) {
   return contractKey(contract)
     .replace(
       'src/contexts/' + context + '/contracts/operations/',
-      'src/routes/functions/' + adapterDirectory(context, capability) + '/',
+      layerRoot(context) +
+        '/adapters/inbound/functions/' +
+        adapterDirectory(context, capability) +
+        '/',
     )
     .replace('.contract.ts', '.functions.ts')
 }

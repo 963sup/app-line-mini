@@ -144,6 +144,8 @@ Run pnpm check:disk before a long campaign. It reports available space and exits
 
 ## Domain measurements
 
-Run pnpm check:domain to inspect the three registered context layers. Compare nonblank lines including comments, file count, output port count, and counts of if statements, conditional expressions and switch cases. The duplicate check compares function declaration bodies of at least 60 characters after whitespace normalization. Treat those counts as maintenance indicators. They do not establish engineering hours or rule equivalence. For a failed check inspect the owning behavior and consumers before changing an abstraction.
+Run pnpm check:domain to inspect the Domain, Application, both Port directions and Contracts. Compare nonblank lines including comments, file count, output port count, and counts of if statements, conditional expressions and switch cases. The duplicate check compares function declaration bodies of at least 60 characters after whitespace normalization. Treat those counts as maintenance indicators. They do not establish engineering hours or rule equivalence. For a failed check inspect the owning behavior and consumers before changing an abstraction.
 
 The domain check also rejects direct field assignments and nested array mutations through named input parameters. It cannot infer identity through arbitrary aliases, reflection or external callbacks. Keep runtime tests for authorization, snapshot isolation, replay and refusal.
+
+For Application and Ports, the layer check reserves Request and Response for web transport and rejects direct framework and provider imports, including type-only references. Use intent-specific names for application payloads. Review indirect aliases and runtime behavior separately.

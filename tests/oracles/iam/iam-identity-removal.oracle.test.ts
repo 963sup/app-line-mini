@@ -50,7 +50,7 @@ import {
   retryIdentityDeletionJobs,
   stageProfileRemoval,
 } from '../../../src/contexts/governance/application/iam-delete-firebase-identity.command.ts'
-import type { IdentityDeletionDelivery } from '../../../src/contexts/governance/application/iam-delete-firebase-identity.out-port.ts'
+import type { IdentityDeletionDelivery } from '../../../src/contexts/governance/ports/outbound/iam-delete-firebase-identity.out-port.ts'
 
 const id = 'IAM-DELETE-01'
 const histories = [

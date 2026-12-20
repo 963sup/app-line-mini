@@ -202,9 +202,9 @@ Trace each decision through five conceptual levels. The bounded context defines 
 - **MUST NOT** Assign authority from a reviewer, route, provider, physical collection or Law location. A technical check remains at its boundary. Keep unsupported links open.
 - **SHOULD** Reuse a rule across questions when its scope is unchanged. Narrow the affected intents where observations differ. Prefer existing values and behaviors over one model per question.
 
-## Flat source layout
+## Source layout
 
-- Use `<subdomain>/<layer>/<module>-<concept>.<role>.ts`. Read the [module model and invariants](../../docs/domain/README.md) and applicable area rules.
+- Use `<subdomain>/<layer>/<module>-<concept>.<role>.ts` in domain, application and contracts. Group ports and adapters by direction. Read the [module model and invariants](../../docs/domain/README.md) and applicable area rules.
 - Register the owner and domain feature before adding code. Use [placement rules](ARCHITECTURE.md#現行目錄). Run `pnpm check:dependencies` and `pnpm check:contracts` for placement, consumers, authority and published IDs.
 - Keep only audience-specific public exports with named consumers. Do not use ports to forward domain types. Framework routes and generated artifacts retain their required names.
 
@@ -227,3 +227,53 @@ Use a registered role for each Domain file. A type alone does not establish an a
 Use readonly state and replacement updates. Protect nested collections and mutable children separately. TypeScript Readonly alone is shallow. Check each aggregate for state changes that bypass the deciding function. Keep time, entropy, persistence, remote calls, transaction execution and retry orchestration outside Domain. Application supplies current facts and commits effects using the same transaction. Keep external providers, cross-context queries and transaction capabilities in application ports.
 
 Run pnpm check:domain and pnpm check:dependencies. Review all repeated decisions, including ones with different syntax. Distinct published contracts may intentionally use the same local validation, as with Project titles and Repository names. Keep independent tests for each contract. Record before and after impact on decision branches, repeated functions and touched files.
+
+## Application responsibilities
+
+Use the existing file roles for these responsibilities. A named function can be the input port. Keep a local DTO or mapper with its consumer when it needs no independent contract.
+
+- **MUST** Validate command shape and primitive types at each trust boundary before invoking the use case. Keep invariants and transition logic out of input DTOs.
+- **MUST** Keep a command or application service focused on one workflow. Load current facts and aggregates, enforce the authorization result and delegate business decisions, including cross-aggregate rules, to the owning Domain.
+- **MUST** Keep queries and read models independent of write aggregate construction. Use authorized projections or direct reads where appropriate and preserve visibility checks on derived results.
+- **MUST** Express input ports in application terms. Translate HTTP, webhook and scheduler inputs in driving adapters.
+- **MUST** Define output ports in terms of the capabilities the caller needs, including time, identity generation and delivery. Keep provider protocols and SDK types in adapters.
+- **MUST** Initiate the unit of work in Application and specify what commits together. Bind required writes, event records and replay receipts to one attempt. Let the adapter run the physical transaction and retries. Dispatch externally only after commit.
+- **MUST** Make event handlers safe under redelivery. Verify repeated and interrupted processing against the resulting state and downstream effects. Reuse a stable effect identity where a retry could duplicate delivery.
+- **MUST NOT** Change aggregate state or decide eligibility, transitions or business defaults in an assembler or mapper. Keep protocol mapping at the adapter boundary.
+
+Check the public operation on refusal, failed commit and replay. Separate a committed event record from evidence of external delivery.
+
+## Context-local boundaries
+
+- **MUST** Place explicit input and output contracts in ports/inbound and ports/outbound under the consuming Context. Reuse a named use case for a simple input boundary.
+- **MUST** Place source-specific translations in adapters/inbound or adapters/outbound. Apply the applicable protocol rules and the [persistence rules](../infrastructure/persistence/AGENTS.md) to their implementations. Keep shared SDKs in Infrastructure and composition in Bootstrap.
+- **MUST NOT** Import adapters from Domain, Application, Ports or public Contracts. Reach another business owner through its published contract.
+
+## Adapter boundaries
+
+### Adapters
+
+- **MUST** Classify by caller. Driving code enters a named use case through an Inbound Port. Driven code implements a consumer-owned Outbound Port. Keep technical models local and inject dependencies through Bootstrap.
+- **MUST NOT** Import the opposite direction, another Context’s private adapters, routes or concrete use cases. Parse channel intent and map consumer responses here. Leave provider wire decoding to Infrastructure. Never invoke Domain code or decide permissions, business transitions or recipients.
+- **MUST** Use named Bootstrap entries and HTTP mechanisms for Server Functions and HTTP handlers. Keep Firestore access in outbound persistence adapters. Inject providers into protocol translators.
+- **MUST** Verify callback targets and failure handling at the adapter boundary.
+
+### Driving Adapters
+
+- **MUST** Validate origin and input for the channel, map trusted identity and intent, call the injected named operation and map results to protocol responses. Test rejection before dispatch.
+- **MUST NOT** Accept client identity claims as proof, access persistence, call delivery directly or issue grants.
+
+### Driven Adapters
+
+- **MUST** Implement the minimum consumer Port. Map technical failures to contract outcomes and prove observable equivalence on success, rejection and replay.
+- **MUST NOT** Invoke an Inbound Port, initiate business workflows or leak SDK types and native handles across the Port.
+
+### Persistence
+
+- **MUST** Map records and enforce source-defined versions and conditional writes within the same opaque transaction attempt. Test rollback, conflicts and rereads.
+- **MUST NOT** Open nested transactions, retain a scope across retries or invent eligibility rules. Native Firestore handling remains in the registered Infrastructure executor and storage adapters under the shared executor contract.
+
+### Provider integrations
+
+- **MUST** Implement the consumer Port once. Map authorized data to task instructions and business schemas. Translate decoded provider results and classified failures to consumer outcomes. Preserve deadlines, cancellation, rate limits and unknown outcomes. Use injected technical capabilities.
+- **MUST NOT** Retry an unconfirmed write without replay safety or choose recipients. Keep SDK clients and secrets at their registered provider boundary.

@@ -1,6 +1,6 @@
 import { personal } from '../../../contexts/communication/contracts/channel-application.api.ts'
-import { personalEvent } from '../../../adapters/in/line/line-personal.adapter.ts'
-import type { WebhookBatch } from '../../../adapters/in/line/line-payload.adapter.ts'
+import { personalEvent } from '../../../contexts/communication/adapters/inbound/line/line-personal.adapter.ts'
+import type { WebhookBatch } from '../../../contexts/communication/adapters/inbound/line/line-payload.adapter.ts'
 import { adminFirestore } from '../../../infrastructure/integrations/firebase-admin/firestore/firebase-admin-firestore.server.ts'
 import {
   firestoreUnitOfWork,
@@ -10,7 +10,7 @@ import {
   conversationLocations,
   personalSession,
   scopedConversation,
-} from '../../../infrastructure/persistence/channel/firestore/channel-conversation.server.ts'
+} from '../../../contexts/communication/adapters/outbound/persistence/channel/firestore/channel-conversation.server.ts'
 import { verifyRuntimeBotDestination } from '../../../infrastructure/integrations/line/messaging/line-runtime-client.server.ts'
 import { principalForLineAccount } from '../account/account-principal.server.ts'
 import { conversationPermitted } from './line-messaging-line-conversation.server.ts'

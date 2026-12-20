@@ -1,6 +1,6 @@
 import type { FileRevision } from '../contracts/resource-public.api.ts'
 import { listInformation } from './resource-list-information.query.ts'
-import type { ReadFiles } from './resource-read-files.out-port.ts'
+import type { ReadFiles } from '../ports/outbound/resource-read-files.out-port.ts'
 
 export async function readFiles(fileId: string | undefined, read: ReadFiles) {
   if (fileId === undefined) {

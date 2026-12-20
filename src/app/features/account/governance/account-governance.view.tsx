@@ -3,7 +3,7 @@ import * as m from '@/app/i18n/generated/messages.js'
 import { Button } from '@/shadcn/components/ui/button'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
-import { run } from '../../../../routes/functions/iam/governance/read-governance.functions'
+import { run } from '../../../../contexts/governance/adapters/inbound/functions/iam/governance/read-governance.functions'
 import { failureText } from '@/app/feedback/feedback-failure-text.model'
 import { accountDirectoryScope, accountManagementScope } from '../account-query-keys.model'
 

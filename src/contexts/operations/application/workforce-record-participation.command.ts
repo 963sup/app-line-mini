@@ -1,5 +1,5 @@
 import type { Access, ActivityWrite, CheckInOutEvent } from '../contracts/workforce-public.api.ts'
-import type { ParticipationCommand } from './workforce-participation.out-port.ts'
+import type { ParticipationCommand } from '../ports/outbound/workforce-participation.out-port.ts'
 import { prepareMovement } from './workforce-movement.command.ts'
 import { activeParticipation } from './workforce-active-participation.query.ts'
 import { checkInOutDecision } from '../domain/workforce-attendance-participation.aggregate.ts'

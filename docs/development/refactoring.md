@@ -8,7 +8,7 @@ Use the [Domain Map](../../src/contexts/domain-map.md) to determine ownership, t
 
 ## Baseline and scope
 
-See [ADR-0001](../architecture/adr/0001-context-boundaries.md) for ownership and trade-offs across the four Contexts. Since the handover at `f302ca6`, the existing HTTP and RPC interfaces, Query Keys, Operation IDs, and data keys have remained in place. Use `183aea3` as the rollback baseline for LINE wiring. Maintain [channel implementations](../../src/adapters/README.md) and platform SDKs according to their respective technical responsibilities.
+See [ADR-0001](../architecture/adr/0001-context-boundaries.md) for ownership and trade-offs across the four Contexts. Since the handover at `f302ca6`, the existing HTTP and RPC interfaces, Query Keys, Operation IDs, and data keys have remained in place. Use `183aea3` as the rollback baseline for LINE wiring. Maintain [channel implementations](../../src/contexts/communication/README.md#adapter-entry-points) and platform SDKs according to their respective technical responsibilities.
 
 Using `f4843ad` as the baseline before transaction refactoring, commit `0bc9954` removed 47 instances of native transaction unwrapping and four implicit callback parameters from Bootstrap. Continue verifying the entire directory. The batches below form a regression checklist. Some work is already complete.
 

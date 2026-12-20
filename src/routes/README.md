@@ -23,9 +23,9 @@ Subpaths: [api](api/README.md#diagram-overview) · [functions](functions/README.
 
 TanStack Start Server Routes and Server Functions handle server entry, transport validation, and result mapping; they do not own business policies. Page routes belong to [App Page Routes](../app/pages/README.md).
 
-Vite Virtual File Routes explicitly mounts named App Pages/Layouts and scans `src/routes/api/`, both sharing `__root.tsx`. Exclude `api/handlers/` from scanning; `functions/` is not mounted in the route tree because it implements RPC transport, not File Routes. Framework root entry points router.tsx, start.ts, and generated routeTree.gen.ts remain at the src/ root and are not moved here.
+Vite Virtual File Routes explicitly mounts named App Pages/Layouts and scans `src/routes/api/`, both sharing `__root.tsx`. The owning Context keeps HTTP handlers and RPC implementations under `adapters/inbound/`, outside route scanning. Framework root entry points router.tsx, start.ts, and generated routeTree.gen.ts remain at the src/ root and are not moved here.
 
-Single-source Handlers and RPCs are grouped by source Context. Cross-source LINE group notification entry points belong in `api/handlers/line/`; each source operation independently verifies group bindings, conversations, and notification settings.
+Single-source Handlers and RPCs are grouped by source Context. Cross-source LINE group notification entry points belong in `contexts/communication/adapters/inbound/http/line/`; each source operation independently verifies group bindings, conversations, and notification settings.
 
 <a id="職責矩陣"></a>
 
@@ -35,8 +35,8 @@ Single-source Handlers and RPCs are grouped by source Context. Cross-source LINE
 | ------------- | ----------------------------------------------------------------- | --------------------------------------------------------- |
 | __root.tsx    | Root document and framework shell wiring                          | Source business capabilities                              |
 | api/          | HTTP URL, method, transport validation, status code, and response | Business authorization and state transitions              |
-| api/handlers/ | Named HTTP Adapter, request and result mapping                    | Route scanning and business policy                        |
-| functions/    | Named createServerFn, RPC input and identity consistency          | HTTP URL declarations and private business implementation |
+| adapters/inbound/http/ | Named HTTP Adapter, request and result mapping                    | Route scanning and business policy                        |
+| adapters/inbound/functions/ | Named createServerFn, RPC input and identity consistency          | HTTP URL declarations and private business implementation |
 
 <a id="靜態依賴"></a>
 
@@ -51,8 +51,8 @@ Verify against the [Cross-boundary Dependency Matrix](../../docs/development/arc
 | Component                  | Placement Rule                                                                                                                                                                                           |
 | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | route.ts / index.ts        | HTTP method and server.handlers binding                                                                                                                                                                  |
-| <operation>.http.server.ts | HTTP Adapter for source capabilities under api/handlers/                                                                                                                                                 |
-| <operation>.functions.ts   | Named RPC under functions/                                                                                                                                                                               |
+| <operation>.http.server.ts | HTTP Adapter for source capabilities under adapters/inbound/http/                                                                                                                                                 |
+| <operation>.functions.ts   | Named RPC under adapters/inbound/functions/                                                                                                                                                                               |
 | Operation Contract         | contexts/<subdomain>/contracts/<module>-*.contract.ts owns shared Valibot Schema and metadata. RPC-specific composition formats may use source field Schemas; Routes validate fields and options for that entry point. |
 
 Page-specific arrangements belong to app/pages, shared shells to app/layouts, and business UI, mutations, and caches to Features/Workflows; Route handles only URL and transport entry.
@@ -63,7 +63,7 @@ Page-specific arrangements belong to app/pages, shared shells to app/layouts, an
 
 Bootstrap assembles use cases and technical dependencies; App owns pages, interactions, and workflows; check remaining responsibilities against Infrastructure or Core.
 
-What does the entry point handle? (Page URL, navigation, parameters, or Loader) → Named Page or Layout Native Route; What does the entry point handle? (External HTTP or Webhook) → Route or Handler in api/; What does the entry point handle? (In-app RPC) → functions/; What does the entry point handle? (Shared transport schema or business policy) → Source Context; What does the entry point handle? (Other) → Check composition, presentation, or technical responsibility with the repository-wide decision tree.
+What does the entry point handle? (Page URL, navigation, parameters, or Loader) → Named Page or Layout Native Route; What does the entry point handle? (External HTTP or Webhook) → Route or Handler in api/; What does the entry point handle? (In-app RPC) → adapters/inbound/functions/; What does the entry point handle? (Shared transport schema or business policy) → Source Context; What does the entry point handle? (Other) → Check composition, presentation, or technical responsibility with the repository-wide decision tree.
 
 External HTTP and in-app RPC may share the same Operation Contract and business use case; do not establish a second business policy because the transport entry differs. Existing platform-specific protocols retain their original entry points.
 
@@ -113,7 +113,7 @@ The HTTP API README is maintained by the existing generator, listing methods, pa
 
 ### Responsibilities and Dependencies
 
-Shared root handles the framework shell → api mounts HTTP; api mounts HTTP → api/handlers excluded from scanning; Shared root handles the framework shell → functions provides RPC; Shared root handles the framework shell → App declares pages.
+Shared root handles the framework shell → api mounts HTTP; api mounts HTTP → Context handlers remain outside route scanning; Shared root handles the framework shell → functions provides RPC; Shared root handles the framework shell → App declares pages.
 
 [Shared Root](__root.tsx)
 

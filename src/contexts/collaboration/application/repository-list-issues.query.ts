@@ -1,6 +1,6 @@
 import type { RepositoryAccessTarget } from '../contracts/repository-public.api.ts'
 import { matchesExpectedSubject } from '../../../core/authorization/authorization-expected-subject.core.ts'
-import type { ListIssues } from './repository-list-issues.out-port.ts'
+import type { ListIssues } from '../ports/outbound/repository-list-issues.out-port.ts'
 
 export async function listIssues(repositoryId: string, canManage: boolean, list: ListIssues) {
   return { status: 'ok', canManage, issues: await list(repositoryId) } as const

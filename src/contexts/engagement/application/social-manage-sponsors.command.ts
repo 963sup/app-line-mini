@@ -3,7 +3,7 @@ import { matchesRequiredSubject } from '../../../core/authorization/authorizatio
 import { changeSavedSponsors } from '../domain/social-sponsors-sponsor-page.aggregate.ts'
 import type { SponsorProfile } from '../domain/social-sponsors-sponsor-page.aggregate.ts'
 import type { OwnershipFacts } from '../../governance/contracts/organization-public.api.ts'
-import type { SponsorPages } from './social-sponsor-pages.out-port.ts'
+import type { SponsorPages } from '../ports/outbound/social-sponsor-pages.out-port.ts'
 
 type Authority = (subject: string, facts: OwnershipFacts) => boolean
 type PageTarget = { subject: string; organizationId?: string }

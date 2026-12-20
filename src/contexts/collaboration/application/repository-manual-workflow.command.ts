@@ -16,8 +16,8 @@ import type {
   WorkflowResult,
   WorkflowStore,
   WorkflowTransaction,
-} from './repository-manual-workflow.out-port.ts'
-import type { VersionScope } from './repository-store.out-port.ts'
+} from '../ports/outbound/repository-manual-workflow.out-port.ts'
+import type { VersionScope } from '../ports/outbound/repository-store.out-port.ts'
 
 export async function manageManualWorkflow(
   subject: string,

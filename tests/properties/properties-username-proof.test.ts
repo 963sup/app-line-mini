@@ -8,7 +8,7 @@ import {
   lookupManagedUsername,
   resolveUsername,
 } from '../../src/contexts/governance/application/organization-read-username.query.ts'
-import type { UsernameStore } from '../../src/contexts/governance/application/organization-username-store.out-port.ts'
+import type { UsernameStore } from '../../src/contexts/governance/ports/outbound/organization-username-store.out-port.ts'
 import type { SlugStore } from '../../src/contexts/governance/domain/organization-username-slug.repository.ts'
 import type {
   UsernameReceipt,

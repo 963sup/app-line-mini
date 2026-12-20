@@ -4,7 +4,7 @@ import { enqueueDueDigests } from './channel-enqueue-due-digests.command.ts'
 import { digestDay, dueDigestItems } from '../contracts/notification-public.api.ts'
 import type { Tool } from '../domain/channel-confirmed-item-confirmed-tools.service.ts'
 import type { Conversation, ConversationSummary } from '../domain/channel-conversation.aggregate.ts'
-import type { SummaryProvider } from './channel-summary-provider.out-port.ts'
+import type { SummaryProvider } from '../ports/outbound/channel-summary-provider.out-port.ts'
 import { summarizeConversation } from './channel-summarize-conversation.command.ts'
 
 type DigestPeriod = { policyId: string; version: number; slot: number }

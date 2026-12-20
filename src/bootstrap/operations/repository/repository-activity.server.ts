@@ -1,4 +1,6 @@
-import { dispatchActivityResult } from '../../../adapters/out/messaging/messaging-activity.adapter.ts'
+import { activeParticipationPointer } from '../../../contexts/operations/adapters/outbound/persistence/workforce/firestore/workforce-active-participation.server.ts'
+import { humanRecords } from '../../../contexts/operations/adapters/outbound/persistence/workforce/firestore/workforce-human.server.ts'
+import { dispatchActivityResult } from '../../../contexts/communication/adapters/outbound/messaging/messaging-activity.adapter.ts'
 import { telegramDelivery } from '../telegram/telegram-activity.server.ts'
 import { repositoryEventBus } from '../../events/bootstrap-repository-event-bus.server.ts'
 /** @publicServerContract */
@@ -30,12 +32,15 @@ import {
   participationCommand,
   participationQuery,
   readOwnActivity,
-} from '../../../infrastructure/persistence/repository/firestore/repository-activity.server.ts'
+} from '../../../contexts/collaboration/adapters/outbound/persistence/repository/firestore/repository-activity.server.ts'
+
+const stores = { pointer: activeParticipationPointer, records: humanRecords }
 
 /** The trusted actor is the only subject; no client-supplied source or user identity is accepted. */
 export function readOwnRepositoryActivity({ subject }: Principal) {
   const db = adminFirestore()
   return readOwnActivity(
+    stores,
     db,
     (scope, { repositoryId, ownerId }) =>
       repositoryActivityAccess(scope, repositoryId, subject, ownerId),
@@ -70,9 +75,9 @@ function activity(
     snapshot: (work) => readFirestoreSnapshot(db, work),
     unitOfWork: firestoreUnitOfWork(db),
     authorize,
-    query: (scope, check) => participationQuery(scope, subject, input, check),
+    query: (scope, check) => participationQuery(stores, scope, subject, input, check),
     command: (scope, write, check, publish) =>
-      participationCommand(scope, subject, write, check, publish),
+      participationCommand(stores, scope, subject, write, check, publish),
     publish: (scope, event) => bus.publish(scope, event),
     dispatch: (event) => dispatchActivityResult(event, () => bus.dispatch(event), deliver),
     now: Date.now,

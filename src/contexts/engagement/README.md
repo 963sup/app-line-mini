@@ -9,3 +9,7 @@
 ## 成就
 
 [模型](../../../docs/domain/recognition.model.md) · [不變量與驗收](../../../docs/domain/recognition.invariants.md)
+
+## Recognition adapters
+
+[Document requests](adapters/outbound/recognition/recognition-document-request.adapter.ts) map authorized data to recognition tasks. Bootstrap injects the provider. The source decides whether to accept a candidate.

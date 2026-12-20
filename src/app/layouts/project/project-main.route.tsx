@@ -2,7 +2,7 @@ import { parseResourceNumber } from '../../../contexts/collaboration/contracts/p
 import * as m from '@/app/i18n/generated/messages.js'
 import { Link, Outlet, createFileRoute, notFound } from '@tanstack/react-router'
 import { ProjectLayout } from './project-main.layout'
-import { run as readPublicProject } from '../../../routes/functions/project/project/read-public-container.functions'
+import { run as readPublicProject } from '../../../contexts/collaboration/adapters/inbound/functions/project/project/read-public-container.functions'
 
 export const Route = createFileRoute('/_mini-app/projects/$ownerId/$projectNumber')({
   loader: async ({ params, abortController }) => {

@@ -1,5 +1,5 @@
 import type { CloseReason } from '../../../../contexts/collaboration/contracts/repository-client.api.ts'
-import { readPulse } from '../../../../routes/functions/repository/pulse/read-pulse.functions'
+import { readPulse } from '../../../../contexts/collaboration/adapters/inbound/functions/repository/pulse/read-pulse.functions'
 import { useRepository } from '../repository-use-repository.model'
 import * as m from '@/app/i18n/generated/messages.js'
 import { Suspense, lazy } from 'react'

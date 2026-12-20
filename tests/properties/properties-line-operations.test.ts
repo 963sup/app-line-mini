@@ -10,10 +10,10 @@ import type { CheckInSession } from '../../src/contexts/operations/domain/workfo
 import { manageDigestSubscription } from '../../src/contexts/communication/application/channel-operate-conversation.command.ts'
 import { decideDigestSubscription } from '../../src/contexts/communication/domain/notification-daily-digest-digest-subscription.entity.ts'
 import type { Conversation } from '../../src/contexts/communication/domain/channel-conversation.aggregate.ts'
-import { run as bindingHandler } from '../../src/routes/functions/iam/ownership/manage-group-binding.functions.ts'
-import { run as digestHandler } from '../../src/routes/functions/repository/digest-subscription/digest-subscription.functions.ts'
-import { repositoryActivity } from '../../src/routes/functions/repository/activity/repository-activity.functions.ts'
-import { groupNotificationSettings } from '../../src/routes/api/handlers/line/group-notifications/group-notifications.http.server.ts'
+import { run as bindingHandler } from '../../src/contexts/communication/adapters/inbound/functions/iam/ownership/manage-group-binding.functions.ts'
+import { run as digestHandler } from '../../src/contexts/collaboration/adapters/inbound/functions/repository/digest-subscription/digest-subscription.functions.ts'
+import { repositoryActivity } from '../../src/contexts/collaboration/adapters/inbound/functions/repository/activity/repository-activity.functions.ts'
+import { groupNotificationSettings } from '../../src/contexts/communication/adapters/inbound/http/line/group-notifications/group-notifications.http.server.ts'
 
 // Capture the actual server validator and handler without a browser or network.
 vi.mock('@tanstack/react-start', () => ({

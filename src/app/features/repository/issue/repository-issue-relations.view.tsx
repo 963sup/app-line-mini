@@ -12,7 +12,7 @@ import type {
   Issue,
   IssueRelation,
 } from '../../../../contexts/collaboration/contracts/repository-client.api'
-import { run } from '../../../../routes/functions/repository/issue/manage-issue-relations.functions'
+import { run } from '../../../../contexts/collaboration/adapters/inbound/functions/repository/issue/manage-issue-relations.functions'
 import { refreshIssueRelations } from './repository-refresh-issue.model'
 
 async function destination(value: string, repositoryId: string, subject: string) {
@@ -26,7 +26,8 @@ async function destination(value: string, repositoryId: string, subject: string)
     parts[3] === 'issues' &&
     parseResourceNumber(parts[4]) !== undefined
   ) {
-    const { run: resolve } = await import('../../../../routes/functions/iam/slugs/slugs.functions')
+    const { run: resolve } =
+      await import('../../../../contexts/governance/adapters/inbound/functions/iam/slugs/slugs.functions')
     const address = await resolve({
       data: {
         action: 'resolve',

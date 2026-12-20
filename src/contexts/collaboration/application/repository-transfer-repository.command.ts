@@ -1,6 +1,9 @@
 import { matchesRequiredSubject } from '../../../core/authorization/authorization-expected-subject.core.ts'
-import type { ResolveWriteOwner } from './repository-manage-repository.out-port.ts'
-import type { Transfer, TransferIntent } from './repository-transfer-repository.out-port.ts'
+import type { ResolveWriteOwner } from '../ports/outbound/repository-manage-repository.out-port.ts'
+import type {
+  Transfer,
+  TransferIntent,
+} from '../ports/outbound/repository-transfer-repository.out-port.ts'
 
 export async function transferRepository(
   subject: string,

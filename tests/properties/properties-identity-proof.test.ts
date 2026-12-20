@@ -1,6 +1,6 @@
 import { expect, it, vi } from 'vitest'
-import { receiveLineLogin } from '../../src/adapters/in/line/line-login.server.ts'
-import { receiveMiniAppIdentity } from '../../src/adapters/in/telegram/telegram-mini-app.server.ts'
+import { receiveLineLogin } from '../../src/contexts/governance/adapters/inbound/line/line-login.server.ts'
+import { receiveMiniAppIdentity } from '../../src/contexts/governance/adapters/inbound/telegram/telegram-mini-app.server.ts'
 import { readBoundedBody } from '../../src/infrastructure/http/request/http-bounded-body.server.ts'
 import { configuredMiniAppVerifier } from '../../src/infrastructure/integrations/telegram/telegram-mini-app.server.ts'
 import { exchangeLineLogin } from '../../src/contexts/governance/application/iam-exchange-line-credential.command.ts'
@@ -21,9 +21,12 @@ vi.mock(
   '../../src/infrastructure/integrations/firebase-admin/auth/firebase-admin-identity.server.ts',
   () => auth,
 )
-vi.mock('../../src/infrastructure/persistence/iam/firestore/iam-line-identity.server.ts', () => ({
-  readIdentityProfile: () => Promise.resolve({ exists: true, displayName: 'A' }),
-}))
+vi.mock(
+  '../../src/contexts/governance/adapters/outbound/persistence/iam/firestore/iam-line-identity.server.ts',
+  () => ({
+    readIdentityProfile: () => Promise.resolve({ exists: true, displayName: 'A' }),
+  }),
+)
 
 const origin = 'https://fixture.invalid'
 const login = (from = origin) =>

@@ -1,4 +1,7 @@
-import type { ItemArchiveIntent, SetItemArchived } from './project-set-item-archived.out-port.ts'
+import type {
+  ItemArchiveIntent,
+  SetItemArchived,
+} from '../ports/outbound/project-set-item-archived.out-port.ts'
 
 export async function setItemArchived(
   intent: ItemArchiveIntent,

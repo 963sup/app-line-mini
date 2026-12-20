@@ -1,5 +1,5 @@
 import { createStructuredResponse } from '../../../../infrastructure/integrations/openai/responses/openai-responses.server.ts'
-import { stepCandidateReader } from '../../../../adapters/out/recognition/work-steps/recognition-work-steps.server.ts'
+import { stepCandidateReader } from '../../../../contexts/engagement/adapters/outbound/recognition/work-steps/recognition-work-steps.server.ts'
 import type * as v from 'valibot'
 import type { Principal } from '../../../../core/identity/identity-principal.core.ts'
 import { suggestSteps } from '../../../../contexts/collaboration/contracts/repository-application.api.ts'

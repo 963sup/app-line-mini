@@ -10,7 +10,7 @@ import type {
   SourceReminderInput,
   SourceReminderView,
 } from '../../../../contexts/communication/contracts/notification-reminder-source-reminder.contract.ts'
-import { run } from '../../../../routes/functions/iam/reminder/source-reminder.functions'
+import { run } from '../../../../contexts/communication/adapters/inbound/functions/iam/reminder/source-reminder.functions'
 
 const scopeKey = (subject: string) => ['notification.sourceReminder', subject] as const
 async function request(input: SourceReminderInput) {

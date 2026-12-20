@@ -57,7 +57,7 @@ Firestore 保留 `users/{uid}`、`accounts/{accountId}` 及既有識別和世代
 
 [OwnershipSnapshot](../../src/contexts/governance/domain/organization-ownership.policy.ts) 將成員與直接 Owner 指派綁定到同一個帳戶 ID 和版本，供跨資源授權及邀請判定唯讀使用。[MembershipRoster](../../src/contexts/governance/domain/organization-membership.aggregate.ts) 另含可公開成員及團隊名冊，供名冊查詢和異動使用。兩者都不獨立持久化。
 
-[帳戶名稱空間](../../src/contexts/governance/domain/organization-account-governance-namespace.vo.ts)區分既有組織與企業識別，拒絕團隊路徑。外部輸入仍須通過完整 UUID 檢查。Team ID 依歸屬定位，parentTeamId 限同組織。設置或更換父團隊時，從指定父團隊沿同一帳戶快照上溯，拒絕歸屬不符、斷鏈或循環。解除僅驗子團隊歸屬。團隊目錄、更名、刪除與新增企業團隊連結都以來源團隊的 ownerAccountId 核對歸屬。移除成員同時處理 Owner 資格。Account 要求至少一名有效 Owner，IAM 評估操作者資格及異動，雙方共用版本化儲存介面提交。[所有權](../../src/contexts/governance/domain/organization-ownership.policy.ts) · [治理服務與條件寫入](../../src/contexts/governance/application/organization-ownership.service.ts) · [父團隊](../../src/contexts/governance/domain/organization-structure-hierarchy.policy.ts) · [治理交易](../../src/infrastructure/persistence/organization/firestore/organization-ownership.server.ts)
+[帳戶名稱空間](../../src/contexts/governance/domain/organization-account-governance-namespace.vo.ts)區分既有組織與企業識別，拒絕團隊路徑。外部輸入仍須通過完整 UUID 檢查。Team ID 依歸屬定位，parentTeamId 限同組織。設置或更換父團隊時，從指定父團隊沿同一帳戶快照上溯，拒絕歸屬不符、斷鏈或循環。解除僅驗子團隊歸屬。團隊目錄、更名、刪除與新增企業團隊連結都以來源團隊的 ownerAccountId 核對歸屬。移除成員同時處理 Owner 資格。Account 要求至少一名有效 Owner，IAM 評估操作者資格及異動，雙方共用版本化儲存介面提交。[所有權](../../src/contexts/governance/domain/organization-ownership.policy.ts) · [治理服務與條件寫入](../../src/contexts/governance/application/organization-ownership.service.ts) · [父團隊](../../src/contexts/governance/domain/organization-structure-hierarchy.policy.ts) · [治理交易](../../src/contexts/governance/adapters/outbound/persistence/organization/firestore/organization-ownership.server.ts)
 
 LINE 身分解析以主綁定決定是否已註冊，替代識別與主 UID 不一致時停止。個人檔案刪除與 Auth 清理工作一併登記，外部身分移除失敗可接續。Core 提供 Principal 形狀，驗證 Token、簽發及刪除 Auth 使用者由技術 Adapter 執行。[身分政策](../../src/contexts/governance/domain/iam-identity-line-binding.entity.ts) · [清理用例](../../src/contexts/governance/application/iam-delete-firebase-identity.command.ts)
 
@@ -113,7 +113,7 @@ Public allows guests to read the name from the overview URL; show the identifier
 
 ## Organization / Account · Enterprise governance
 
-Direct references: [commands/enterprise/review-trial.ts](../../src/contexts/governance/application/organization-review-trial.command.ts), [ports/in/enterprise/review-trial.ts](../../src/contexts/governance/application/organization-review-trial.in-port.ts).
+Direct references: [commands/enterprise/review-trial.ts](../../src/contexts/governance/application/organization-review-trial.command.ts), [ports/in/enterprise/review-trial.ts](../../src/contexts/governance/ports/inbound/organization-review-trial.in-port.ts).
 
 [Effective membership](../../src/contexts/governance/domain/organization-account-effective-membership.policy.ts) groups current organization evidence for [the signed-in directory](../../src/contexts/governance/application/organization-list-my-accounts.query.ts). [IAM-ENT-01](../../tests/oracles/organization/organization-enterprise-membership.oracle.test.ts) covers direct and linked membership, loss of the final source and changes of affiliation.
 
@@ -125,7 +125,7 @@ A is affiliated with E; B remains independent (detach A from E) → Check affili
 
 ## Organization / Account · Organization affiliation
 
-Direct references: [manage-teams.ts](../../src/contexts/governance/application/organization-manage-teams.out-port.ts), [ownership.ts](../../src/contexts/governance/application/organization-ownership.service.ts).
+Direct references: [manage-teams.ts](../../src/contexts/governance/ports/outbound/organization-manage-teams.out-port.ts), [ownership.ts](../../src/contexts/governance/application/organization-ownership.service.ts).
 
 Affiliated with E1 → Affiliated with E1: direct change to affiliation with E2 is conflict even when both endpoints are eligible; Affiliated with E1 → Independent: detach successfully and clear enterprise Team links; Independent → Affiliated with E2: apply with new version, establish only after permission checks at both endpoints.
 
@@ -151,7 +151,7 @@ Parent Team → Child Team → Grandchild Team; Grandchild Team (attempt to beco
 
 ## Organization / Account · User accounts
 
-Direct references: [list-my-accounts.ts](../../src/contexts/governance/application/organization-list-my-accounts.out-port.ts).
+Direct references: [list-my-accounts.ts](../../src/contexts/governance/ports/outbound/organization-list-my-accounts.out-port.ts).
 
 Personal account identity (two people have the same display name) → Identify by respective UIDs; Personal account identity (display name changes) → Original User ID unchanged; Personal account identity (platform-wide unique name) → Managed by Username.
 
@@ -163,7 +163,7 @@ User: +String uid, +String displayName; Username: +String name; Username → Use
 
 ## Organization / Membership · Membership
 
-Direct references: [commands/membership/change-team-membership.ts](../../src/contexts/governance/application/organization-change-team-membership.command.ts), [ports/out/membership/change-team-membership.ts](../../src/contexts/governance/application/organization-change-team-membership.out-port.ts).
+Direct references: [commands/membership/change-team-membership.ts](../../src/contexts/governance/application/organization-change-team-membership.command.ts), [ports/out/membership/change-team-membership.ts](../../src/contexts/governance/ports/outbound/organization-change-team-membership.out-port.ts).
 
 Distinguish delegated operations from roster writes.
 

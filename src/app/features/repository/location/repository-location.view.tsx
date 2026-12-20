@@ -3,7 +3,7 @@ import { useState } from 'react'
 import * as m from '@/app/i18n/generated/messages.js'
 import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
 import { Button } from '@/shadcn/components/ui/button'
-import { readRepositoryLocation } from '../../../../routes/functions/repository/location/read-location.functions'
+import { readRepositoryLocation } from '../../../../contexts/collaboration/adapters/inbound/functions/repository/location/read-location.functions'
 import { useRepositoryList } from '../repository/repository-directory.view'
 
 type Scope = { subject: string; ownerId: string; repositoryId: string }

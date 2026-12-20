@@ -11,11 +11,11 @@ import { useState } from 'react'
 import type { ReactNode, SubmitEvent } from 'react'
 import { Button } from '../../../../shadcn/components/ui/button'
 import { Input } from '../../../../shadcn/components/ui/input'
-import { run as readWiki } from '../../../../routes/functions/repository/wiki/read-wiki.functions'
-import { run as reviseWiki } from '../../../../routes/functions/repository/wiki/revise-wiki.functions'
+import { run as readWiki } from '../../../../contexts/collaboration/adapters/inbound/functions/repository/wiki/read-wiki.functions'
+import { run as reviseWiki } from '../../../../contexts/collaboration/adapters/inbound/functions/repository/wiki/revise-wiki.functions'
 import type { WikiEdit } from '../../../../contexts/collaboration/contracts/repository-client.api.ts'
 
-import { run as renameWiki } from '../../../../routes/functions/repository/wiki/rename-wiki.functions'
+import { run as renameWiki } from '../../../../contexts/collaboration/adapters/inbound/functions/repository/wiki/rename-wiki.functions'
 
 type Scope = { subject: string; repositoryId: string }
 const wikiKey = ({ subject, repositoryId }: Scope) =>

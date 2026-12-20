@@ -18,7 +18,7 @@ function migratedServerFunctionId({
   functionName: string
 }) {
   const path = filename.replaceAll('\\', '/')
-  const moved = /^src\/routes\/functions\/([^/]+)\/(.+)$/.exec(path)
+  const moved = /^src\/contexts\/[^/]+\/adapters\/inbound\/functions\/([^/]+)\/(.+)$/.exec(path)
   if (!moved) return undefined
   const [, owner, operation] = moved
   // Preserve the published Rich Menu render RPC ID independently of page placement.

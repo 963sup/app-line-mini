@@ -16,7 +16,7 @@
 
 ## Authority
 
-LINE-HELP-01 依據個人及群組指令需求與 src/adapters/in/line/AGENTS.md 的入口限制。
+LINE-HELP-01 依據個人及群組指令需求與 src/contexts/communication/AGENTS.md 的入口限制。
 
 ## Invariants
 

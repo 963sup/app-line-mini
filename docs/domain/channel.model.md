@@ -52,7 +52,7 @@ Endpoint、Group Binding、Presence、Conversation、Confirmed Item
 
 #### 已確認的日期與提醒
 
-[日期與提醒](../../src/contexts/communication/domain/channel-confirmed-item-calendar-entry.entity.ts)保留已確認對話的來源定位與歸屬世代。[操作](../../src/contexts/communication/application/channel-manage-calendar-entry.command.ts)透過[存取契約](../../src/contexts/communication/application/channel-calendar-entry-store.out-port.ts)讀寫，與原文、候選及政策快照分開保存。採納、改期、取消與完成的條件見[章程](repository.model.md#scope-45)。
+[日期與提醒](../../src/contexts/communication/domain/channel-confirmed-item-calendar-entry.entity.ts)保留已確認對話的來源定位與歸屬世代。[操作](../../src/contexts/communication/application/channel-manage-calendar-entry.command.ts)透過[存取契約](../../src/contexts/communication/ports/outbound/channel-calendar-entry-store.out-port.ts)讀寫，與原文、候選及政策快照分開保存。採納、改期、取消與完成的條件見[章程](repository.model.md#scope-45)。
 
 #### 交談快照內的模組邊界
 

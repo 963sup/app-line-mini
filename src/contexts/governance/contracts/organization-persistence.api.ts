@@ -30,7 +30,7 @@ export {
 export { canEstablishEnterprise } from '../domain/organization-account-organization.entity.ts'
 export type { Organization } from '../domain/organization-account-organization.entity.ts'
 export type { User } from '../domain/organization-account-user.entity.ts'
-export type { UsernameStore } from '../application/organization-username-store.out-port.ts'
+export type { UsernameStore } from '../ports/outbound/organization-username-store.out-port.ts'
 export type { UsernameTarget } from '../domain/organization-username.aggregate.ts'
 export type { SlugStore } from '../domain/organization-username-slug.repository.ts'
 export { slugTarget, type ChildScope } from '../domain/organization-username-address.vo.ts'

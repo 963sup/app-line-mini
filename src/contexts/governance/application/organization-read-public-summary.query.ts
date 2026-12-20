@@ -1,7 +1,7 @@
 import { publicAccountTitle } from '../domain/organization-account-governance-access.policy.ts'
 import { accessSlug, enterpriseNames } from './organization-slug.command.ts'
 import { boundUsername } from './organization-read-username.query.ts'
-import type { UsernameStore } from './organization-username-store.out-port.ts'
+import type { UsernameStore } from '../ports/outbound/organization-username-store.out-port.ts'
 import type { SlugStore } from '../domain/organization-username-slug.repository.ts'
 import type { GovernedAccount } from '../domain/organization-account-governed-account.entity.ts'
 

@@ -2,7 +2,7 @@ import { matchesRequiredSubject } from '../../../../core/authorization/authoriza
 import type { Principal } from '../../../../core/identity/identity-principal.core.ts'
 import { adminFirestore } from '../../../../infrastructure/integrations/firebase-admin/firestore/firebase-admin-firestore.server.ts'
 import { setFollow } from '../../../../contexts/engagement/contracts/social-application.api.ts'
-import { setFirestoreFollow } from '../../../../infrastructure/persistence/social/firestore/social-follow.server.ts'
+import { setFirestoreFollow } from '../../../../contexts/engagement/adapters/outbound/persistence/social/firestore/social-follow.server.ts'
 
 export async function setFollowForActor(
   actor: Principal,

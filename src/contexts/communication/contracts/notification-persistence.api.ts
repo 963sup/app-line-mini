@@ -4,7 +4,7 @@ export type {
   SourceReminderTarget,
 } from '../domain/notification-reminder-source-reminder.entity.ts'
 export type { ReadInbox } from './notification-public.api.ts'
-export type { SetNoticeState } from '../application/notification-set-notice-state.out-port.ts'
+export type { SetNoticeState } from '../ports/outbound/notification-set-notice-state.out-port.ts'
 export type {
   ThreadAssignment,
   ThreadState,
@@ -12,7 +12,7 @@ export type {
 export { changeThreadFlags } from '../domain/notification-inbox-thread.aggregate.ts'
 
 export type { CollaborationFact } from '../domain/notification-inbox-collaboration.service.ts'
-export type { CandidatePage } from '../application/notification-collaboration.out-port.ts'
+export type { CandidatePage } from '../ports/outbound/notification-collaboration.out-port.ts'
 export {
   watchesActivity,
   watchKinds,

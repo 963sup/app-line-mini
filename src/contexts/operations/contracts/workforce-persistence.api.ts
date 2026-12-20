@@ -1,7 +1,7 @@
 import type {
   ParticipationCommand,
   ParticipationQuery,
-} from '../application/workforce-participation.out-port.ts'
+} from '../ports/outbound/workforce-participation.out-port.ts'
 
 import type {
   Access,
@@ -18,7 +18,7 @@ export type {
   ParticipationCommand,
   ParticipationQuery,
   ParticipationSource,
-} from '../application/workforce-participation.out-port.ts'
+} from '../ports/outbound/workforce-participation.out-port.ts'
 
 export type ParticipationHandlers = {
   readParticipation: (
@@ -39,6 +39,6 @@ export type ParticipationHandlers = {
   >
 }
 
-export type { HumanRecords } from '../application/workforce-human-records.out-port.ts'
+export type { HumanRecords } from '../ports/outbound/workforce-human-records.out-port.ts'
 export type { ActiveCheckIn } from '../domain/workforce-attendance-participation.aggregate.ts'
-export type { CalendarCache } from '../application/workforce-calendar-cache.out-port.ts'
+export type { CalendarCache } from '../ports/outbound/workforce-calendar-cache.out-port.ts'

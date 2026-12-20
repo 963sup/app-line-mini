@@ -12,7 +12,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   listInvitations,
   manageInvitation,
-} from '../../../../routes/functions/access/access-invitations.functions'
+} from '../../../../contexts/governance/adapters/inbound/functions/access/access-invitations.functions'
 import {
   isRepositoryRole,
   repositoryRoles,

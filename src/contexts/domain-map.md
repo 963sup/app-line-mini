@@ -402,8 +402,8 @@ Activity、收件匣、本人 Points 帳本共用本人查詢。Finance 提供�
 
 | 具名協作                                             | 必須維持的契約                                                                       | 來源與既有驗收                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | ---------------------------------------------------- | ------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Repository 生命週期／移轉與 IAM、Project             | 同交易重驗 Owner／版本，查有保存義務的來源、讀後再清理、拒絕不留異動                 | [Repository Adapter](../infrastructure/persistence/repository/firestore/repository-main.server.ts)、生命週期、移轉 |
-| Project 草稿轉正 → Repository                        | 共用 Scope、雙端資格、重送不建立第二個 Issue                                         | [Project Adapter](../infrastructure/persistence/project/firestore/project-main.server.ts)、轉正                                                                                                                                                                    |
+| Repository 生命週期／移轉與 IAM、Project             | 同交易重驗 Owner／版本，查有保存義務的來源、讀後再清理、拒絕不留異動                 | [Repository Adapter](./collaboration/adapters/outbound/persistence/repository/firestore/repository-main.server.ts)、生命週期、移轉 |
+| Project 草稿轉正 → Repository                        | 共用 Scope、雙端資格、重送不建立第二個 Issue                                         | [Project Adapter](./collaboration/adapters/outbound/persistence/project/firestore/project-main.server.ts)、轉正                                                                                                                                                                    |
 | IAM.Access 邀請 → Organization／Repository           | Application 裁定邀請狀態；授權及核銷同提交                                           | [邀請用例](governance/application/iam-access-invitation.command.ts)、邀請驗收                                                                                                                                                                                                             |
 | Resource.Information／Resource.Financial             | 固定版次、當前來源讀權及各用途政策分開；拒絕不產生新事實                             | 來源跨域驗收                                                                                                                                                                                                                                                                                     |
 | Repository Event → Recognition／庫內收件匣與 Actions | 來源事實及待送同提交，訂閱端獨立語意、冪等重送與撤權                                 | [訂閱接線](../bootstrap/events/bootstrap-repository-event-bus.server.ts)、事件重試                                                                                                                                                                                                                    |
@@ -429,7 +429,7 @@ Activity、收件匣、本人 Points 帳本共用本人查詢。Finance 提供�
 
 ## 現況取證
 
-[LINE 群組助理](../adapters/in/line/line-group-events.adapter.ts)只將有效 Bot 提及中的一般文字轉成現有問答意圖。Repository 在私訊前重驗收件人、政策與版次。群組只取得交付狀態。
+[LINE 群組助理](./communication/adapters/inbound/line/line-group-events.adapter.ts)只將有效 Bot 提及中的一般文字轉成現有問答意圖。Repository 在私訊前重驗收件人、政策與版次。群組只取得交付狀態。
 
 Channel.Conversation 的[歷史問答](communication/application/channel-answer-conversation.query.ts)檢索文字與已授權的附件解析內容，並保留窗口媒體問答。模型在交易外推論，交付前重新核對政策與引用。
 
@@ -455,11 +455,11 @@ Channel.Conversation 在同一授權快照內[檢索歷史文字](communication/
 
 Channel.Conversation 持有[群組訊息證據](communication/domain/channel-conversation-evidence.service.ts)。每個 Bot、群組及政策世代各自保存歷史，最近處理窗口上限 100 則。歷史查詢須重新核對儲存庫、操作者、有效綁定與期限。
 
-Channel.Conversation 的 Conversation 決定可引用的證據、候選變更與私訊資格。[AI Adapter](../adapters/out/integrations/integrations-conversation-providers.server.ts) 投影必要欄位並轉換模型失敗。[LINE Adapter](../adapters/out/messaging/line/messaging-conversation-response.server.ts) 依原事件派送，Infrastructure 負責供應商格式、重送期限與接受證明。
+Channel.Conversation 的 Conversation 決定可引用的證據、候選變更與私訊資格。[AI Adapter](./communication/adapters/outbound/integrations/integrations-conversation-providers.server.ts) 投影必要欄位並轉換模型失敗。[LINE Adapter](./communication/adapters/outbound/messaging/line/messaging-conversation-response.server.ts) 依原事件派送，Infrastructure 負責供應商格式、重送期限與接受證明。
 
-Channel.Conversation 判定附件政策並在提交時重驗 Repository 來源授權。[輸出 Adapter](../adapters/out/integrations/integrations-conversation-media.server.ts) 依歸檔及解析用途轉換結果。[LINE 下載](../infrastructure/integrations/line/messaging/group/line-conversation-content.server.ts) 與 [AI 解析](../infrastructure/integrations/openai/files/openai-documents.server.ts) 與 [音訊轉錄](../infrastructure/integrations/openai/audio/openai-transcription.server.ts) 各自解讀供應商協定及錯誤。
+Channel.Conversation 判定附件政策並在提交時重驗 Repository 來源授權。[輸出 Adapter](./communication/adapters/outbound/integrations/integrations-conversation-media.server.ts) 依歸檔及解析用途轉換結果。[LINE 下載](../infrastructure/integrations/line/messaging/group/line-conversation-content.server.ts) 與 [AI 解析](../infrastructure/integrations/openai/files/openai-documents.server.ts) 與 [音訊轉錄](../infrastructure/integrations/openai/audio/openai-transcription.server.ts) 各自解讀供應商協定及錯誤。
 
-以 [全域文件矩陣](README.md#領域文件閱讀索引) 查各域的現行／候選定位與七類文件。從 [LINE Conversation 接線](../bootstrap/operations/line-messaging/line-messaging-line-conversation.server.ts)回查[已確認投影](communication/domain/channel-confirmed-item-confirmed-tools.service.ts)、[摘要用例](communication/application/channel-summarize-conversation.command.ts)與 [Firestore Adapter](../infrastructure/persistence/channel/firestore/channel-conversation.server.ts)。
+以 [全域文件矩陣](README.md#領域文件閱讀索引) 查各域的現行／候選定位與七類文件。從 [LINE Conversation 接線](../bootstrap/operations/line-messaging/line-messaging-line-conversation.server.ts)回查[已確認投影](communication/domain/channel-confirmed-item-confirmed-tools.service.ts)、[摘要用例](communication/application/channel-summarize-conversation.command.ts)與 [Firestore Adapter](./communication/adapters/outbound/persistence/channel/firestore/channel-conversation.server.ts)。
 
 [LINE 設定](../routes/api/line/group-notifications/route.ts)與 [Webhook](../routes/api/line/webhook/route.ts)是現行接入。快照世代、期限、附件解析與候選決定依 [現行交易文件](../../docs/design/line/conversation/architecture.md)，佐以 Webhook 測試、群聊整合測試與正式瀏覽器旅程。其餘既有能力證據由各候選章程連至來源模型、契約及測試。上述案例支撐現行判定，候選的目標驗收依各 Port 執行。
 

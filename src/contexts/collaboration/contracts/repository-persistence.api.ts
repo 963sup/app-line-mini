@@ -1,32 +1,32 @@
-export type { ManageRepositoryAccess } from '../application/repository-manage-access.out-port.ts'
-export type { NamedAccessCommand } from '../application/repository-named-access.out-port.ts'
+export type { ManageRepositoryAccess } from '../ports/outbound/repository-manage-access.out-port.ts'
+export type { NamedAccessCommand } from '../ports/outbound/repository-named-access.out-port.ts'
 export type {
   CountActionRuns,
   LoadActionRuns,
-} from '../application/repository-read-action-runs.out-port.ts'
-export type { SubmitDiscussion } from '../application/repository-manage-discussions.out-port.ts'
+} from '../ports/outbound/repository-read-action-runs.out-port.ts'
+export type { SubmitDiscussion } from '../ports/outbound/repository-manage-discussions.out-port.ts'
 export type {
   DiscussionCategory,
   DiscussionReader,
   DiscussionSummary,
-} from '../application/repository-read-discussions.out-port.ts'
-export type { WriteEvidenceReference } from '../application/repository-manage-issue-evidence.out-port.ts'
+} from '../ports/outbound/repository-read-discussions.out-port.ts'
+export type { WriteEvidenceReference } from '../ports/outbound/repository-manage-issue-evidence.out-port.ts'
 export type {
   RelationIntent,
   WriteRelation,
-} from '../application/repository-manage-issue-relations.out-port.ts'
-export type { ManageIssue } from '../application/repository-manage-issue.out-port.ts'
-export type { SaveLabel } from '../application/repository-metadata.out-port.ts'
-export type { Label, ReadLabels } from '../application/repository-read-labels.out-port.ts'
-export type { SaveMilestone } from '../application/repository-metadata.out-port.ts'
-export type { ReadMilestones } from '../application/repository-read-milestones.out-port.ts'
+} from '../ports/outbound/repository-manage-issue-relations.out-port.ts'
+export type { ManageIssue } from '../ports/outbound/repository-manage-issue.out-port.ts'
+export type { SaveLabel } from '../ports/outbound/repository-metadata.out-port.ts'
+export type { Label, ReadLabels } from '../ports/outbound/repository-read-labels.out-port.ts'
+export type { SaveMilestone } from '../ports/outbound/repository-metadata.out-port.ts'
+export type { ReadMilestones } from '../ports/outbound/repository-read-milestones.out-port.ts'
 export type { SetVisibility } from '../../../core/authorization/authorization-visibility.core.ts'
-export type { Transfer } from '../application/repository-transfer-repository.out-port.ts'
-export type { StarReader } from '../application/repository-read-stars.out-port.ts'
-export type { SetStar } from '../application/repository-set-star.out-port.ts'
-export type { WikiReader } from '../application/repository-read-wiki.out-port.ts'
-export type { RenameWiki } from '../application/repository-rename-wiki.out-port.ts'
-export type { SaveWikiRevision } from '../application/repository-revise-wiki.out-port.ts'
+export type { Transfer } from '../ports/outbound/repository-transfer-repository.out-port.ts'
+export type { StarReader } from '../ports/outbound/repository-read-stars.out-port.ts'
+export type { SetStar } from '../ports/outbound/repository-set-star.out-port.ts'
+export type { WikiReader } from '../ports/outbound/repository-read-wiki.out-port.ts'
+export type { RenameWiki } from '../ports/outbound/repository-rename-wiki.out-port.ts'
+export type { SaveWikiRevision } from '../ports/outbound/repository-revise-wiki.out-port.ts'
 export { listIssueParticipants } from '../domain/repository-issue-participants.service.ts'
 export { canReadPublicRepositorySummary } from '../domain/repository-access.policy.ts'
 export { canReadRepository, effectiveRepositoryPermission } from './repository-permission.schema.ts'
@@ -82,11 +82,11 @@ export type {
   VersionReceipt,
   VersionStore,
   VersionReader,
-} from '../application/repository-store.out-port.ts'
+} from '../ports/outbound/repository-store.out-port.ts'
 export type {
   InsightReader,
   InsightStore,
-} from '../application/repository-read-insights.out-port.ts'
+} from '../ports/outbound/repository-read-insights.out-port.ts'
 export { addVisit } from '../domain/repository-insights-traffic.service.ts'
 export type { TrafficDay } from '../domain/repository-insights-traffic.service.ts'
 export type { DiscussionContribution } from '../domain/repository-discussion-contribution-insights.service.ts'
@@ -115,16 +115,16 @@ export type {
 export type {
   WorkflowStore,
   WorkflowReceipt,
-} from '../application/repository-manual-workflow.out-port.ts'
+} from '../ports/outbound/repository-manual-workflow.out-port.ts'
 export type {
   IssueContentPatch,
   IssueEditFacts,
   IssueEditTarget,
-} from '../application/repository-edit-issue.out-port.ts'
+} from '../ports/outbound/repository-edit-issue.out-port.ts'
 
 export { collaborationEvent } from '../domain/repository-collaboration-event.event.ts'
 
-export type { FollowUpStore } from '../application/repository-follow-up-store.out-port.ts'
+export type { FollowUpStore } from '../ports/outbound/repository-follow-up-store.out-port.ts'
 export type { FollowUpRun } from '../domain/repository-issue-follow-up.service.ts'
 export { inlineVersionUnits } from '../domain/repository-version-control-data-document.entity.ts'
 export type { AdditionalSite } from '../domain/repository-location-address.vo.ts'
@@ -135,7 +135,7 @@ export type { Appointment } from '../domain/repository-actions-appointment.aggre
 export type { AppointmentStore } from '../domain/repository-actions-appointment.repository.ts'
 export type { AnnouncementStore } from '../domain/repository-content-announcement.repository.ts'
 export type { Announcement } from '../domain/repository-content-announcement.aggregate.ts'
-export type { RestrictedAnnouncementStore } from '../application/repository-manage-restricted-announcement.out-port.ts'
+export type { RestrictedAnnouncementStore } from '../ports/outbound/repository-manage-restricted-announcement.out-port.ts'
 export type { RestrictedAnnouncement } from '../domain/repository-content-restricted-announcement.policy.ts'
 export {
   changeRepositoryPublication,

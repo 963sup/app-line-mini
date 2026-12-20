@@ -7,7 +7,7 @@ import { publicMetrics } from '../../../../contexts/collaboration/contracts/repo
 import { InsightChart } from '../insights/repository-insight-chart.view'
 import { useWorkflowRuns } from './repository-use-workflow-runs.model'
 import { formatNumber } from '@/app/i18n/i18n-formatting.model'
-import { readActionsUsage } from '../../../../routes/functions/repository/actions/read-actions-usage.functions'
+import { readActionsUsage } from '../../../../contexts/collaboration/adapters/inbound/functions/repository/actions/read-actions-usage.functions'
 import { failureText } from '@/app/feedback/feedback-failure-text.model'
 
 export function ActionsUsage({

@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { commentOnIssue } from '../../../../../../handlers/repository/issue/manage-issue.http.server.ts'
+import { commentOnIssue } from '../../../../../../../../contexts/collaboration/adapters/inbound/http/repository/issue/manage-issue.http.server.ts'
 
 export const Route = createFileRoute(
   '/api/repositories/$ownerId/$repositoryId/issues/$issueNumber/comments',

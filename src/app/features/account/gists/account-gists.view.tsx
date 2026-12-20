@@ -22,7 +22,7 @@ import type {
   Gist,
   GistCommand,
 } from '../../../../contexts/collaboration/contracts/gist-gists-input.schema'
-import { run } from '../../../../routes/functions/iam/gists/gists.functions'
+import { run } from '../../../../contexts/collaboration/adapters/inbound/functions/iam/gists/gists.functions'
 
 export function Gists({
   subject,

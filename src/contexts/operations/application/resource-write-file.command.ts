@@ -1,6 +1,6 @@
 import { prepareFileWrite } from '../contracts/resource-public.api.ts'
 import type { FileWrite } from '../contracts/resource-public.api.ts'
-import type { WriteFile } from './resource-write-file.out-port.ts'
+import type { WriteFile } from '../ports/outbound/resource-write-file.out-port.ts'
 
 export async function writeFile(command: FileWrite, canManage: boolean, write: WriteFile) {
   if (!canManage) return { status: 'forbidden' } as const

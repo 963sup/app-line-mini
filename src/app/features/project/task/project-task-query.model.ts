@@ -1,6 +1,6 @@
 import { projectTaskListKey } from '../project-query-keys.model'
 import { infiniteQueryOptions } from '@tanstack/react-query'
-import { run } from '../../../../routes/functions/project/task/task.functions'
+import { run } from '../../../../contexts/collaboration/adapters/inbound/functions/project/task/task.functions'
 import type { TaskRequest } from '../../../../contexts/collaboration/contracts/project-task-task.contract'
 
 /** A single paginated source read shared by the task tools and the bounded home preview. */

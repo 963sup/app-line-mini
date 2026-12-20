@@ -22,7 +22,7 @@ import type {
   SponsorAccount,
   SponsorCommand,
 } from '../../../../contexts/engagement/contracts/social-sponsors-input.schema'
-import { run } from '../../../../routes/functions/iam/sponsors/sponsors.functions'
+import { run } from '../../../../contexts/engagement/adapters/inbound/functions/iam/sponsors/sponsors.functions'
 
 type SponsorChange = Exclude<SponsorCommand, { action: 'list' | 'listBookmarks' }>
 export function Sponsors({ subject }: { subject: string }) {

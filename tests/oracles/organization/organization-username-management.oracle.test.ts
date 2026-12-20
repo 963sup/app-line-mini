@@ -45,7 +45,7 @@
 */
 import { differs, oracleProperty, pass } from '@tanstack/oracles'
 import { managedUsername } from '../../../src/contexts/governance/application/organization-username.service.ts'
-import type { UsernameStore } from '../../../src/contexts/governance/application/organization-username-store.out-port.ts'
+import type { UsernameStore } from '../../../src/contexts/governance/ports/outbound/organization-username-store.out-port.ts'
 
 const id = 'ORG-NAME-01'
 const actor = 'mei'

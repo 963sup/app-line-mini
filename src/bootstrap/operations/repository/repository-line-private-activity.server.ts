@@ -1,4 +1,5 @@
-import { routeActivity } from '../../../adapters/out/messaging/messaging-activity.adapter.ts'
+import { chatLinks } from '../../../contexts/communication/adapters/outbound/persistence/channel/firestore/channel-chat-link.server.ts'
+import { routeActivity } from '../../../contexts/communication/adapters/outbound/messaging/messaging-activity.adapter.ts'
 import { queueTelegramActivity } from '../../../infrastructure/persistence/messaging/messaging-telegram-activity.server.ts'
 import type { TransactionScope } from '../../../core/transaction/transaction-scope.core.ts'
 import type { CheckInOutEvent } from '../../../contexts/collaboration/contracts/repository-public.api.ts'
@@ -8,8 +9,8 @@ import { repositoryActivityAccess } from '../resource/human/resource-access.serv
 import {
   readActivityDestination,
   readPrivateLineDestination,
-} from '../../../infrastructure/persistence/iam/firestore/iam-line-identity.server.ts'
-import { readActivityEvent } from '../../../infrastructure/persistence/repository/firestore/repository-activity.server.ts'
+} from '../../../contexts/governance/adapters/outbound/persistence/iam/firestore/iam-line-identity.server.ts'
+import { readActivityEvent } from '../../../contexts/collaboration/adapters/outbound/persistence/repository/firestore/repository-activity.server.ts'
 import { stageScopedPush } from '../../../infrastructure/persistence/messaging/messaging-line-outbox.server.ts'
 import { deliveryRetryKey } from '../../../infrastructure/integrations/line/messaging/delivery/line-retry-protocol.server.ts'
 import { miniAppUrl } from '../../../infrastructure/integrations/line/mini-app/line-url.protocol.ts'
@@ -23,15 +24,18 @@ import {
 import {
   decodePrivateActivityGuard,
   privateActivityPush,
-} from '../../../adapters/out/messaging/line/messaging-line-private-activity.server.ts'
+} from '../../../contexts/collaboration/adapters/outbound/messaging/line/messaging-line-private-activity.server.ts'
 
-const sources = { access: repositoryActivityAccess, destination: readPrivateLineDestination }
+const sources = {
+  access: repositoryActivityAccess,
+  destination: readPrivateLineDestination.bind(null, chatLinks),
+}
 
 export function enqueuePrivateActivity(scope: TransactionScope, event: CheckInOutEvent) {
   return stagePrivateActivityResult(
     scope,
     event,
-    { ...sources, destination: readActivityDestination },
+    { ...sources, destination: readActivityDestination.bind(null, chatLinks) },
     (binding) =>
       routeActivity(event, binding, {
         telegram: (job) => queueTelegramActivity(scope, job),

@@ -6,11 +6,11 @@ import {
   firestoreUnitOfWork,
   readFirestoreSnapshot,
 } from '../../../../infrastructure/integrations/firebase-admin/firestore/firebase-admin-unit-of-work.server.ts'
-import { firestoreUsernames } from '../../../../infrastructure/persistence/organization/firestore/organization-username.server.ts'
-import { firestoreSlugs } from '../../../../infrastructure/persistence/organization/firestore/organization-slug.server.ts'
-import { repositoryReader } from '../../../../infrastructure/persistence/repository/firestore/repository-main.server.ts'
+import { firestoreUsernames } from '../../../../contexts/governance/adapters/outbound/persistence/organization/firestore/organization-username.server.ts'
+import { firestoreSlugs } from '../../../../contexts/governance/adapters/outbound/persistence/organization/firestore/organization-slug.server.ts'
+import { repositoryReader } from '../../../../contexts/collaboration/adapters/outbound/persistence/repository/firestore/repository-main.server.ts'
 import { firestoreRepositories } from '../../../dependencies/repository/firestore/repository-main.server.ts'
-import { ownershipInScope } from '../../../../infrastructure/persistence/organization/firestore/organization-ownership.server.ts'
+import { ownershipInScope } from '../../../../contexts/governance/adapters/outbound/persistence/organization/firestore/organization-ownership.server.ts'
 
 export async function slugsForActor(
   { subject }: Principal,

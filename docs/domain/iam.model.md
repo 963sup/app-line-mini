@@ -39,7 +39,7 @@ IAM 持有 accessInvitations 與歷次重發紀錄。已驗證 Principal 可查�
 
 單次連結只存憑證摘要，預覽不寫入。接受時同交易重驗受邀者、發起人現行資格、資源歸屬、移轉代次及期限，再經資料所有者契約寫入授權。連結核銷與新增直接讀者共同提交。
 
-Outside Collaborator 至少在該組織一庫有有效個人直接角色，且無有效組織成員資格（含連結企業團隊）。僅摘要讀權不列入。[伺服器入口](../../src/routes/functions/access/access-invitations.functions.ts) · [邀請用例](../../src/contexts/governance/application/iam-access-invitation.command.ts) ·
+Outside Collaborator 至少在該組織一庫有有效個人直接角色，且無有效組織成員資格（含連結企業團隊）。僅摘要讀權不列入。[伺服器入口](../../src/contexts/governance/adapters/inbound/functions/access/access-invitations.functions.ts) · [邀請用例](../../src/contexts/governance/application/iam-access-invitation.command.ts) ·
 
 ### 成員資格、直接授權與有效權限
 
@@ -95,7 +95,7 @@ Enterprise 與 Organization 更新時保留穩定帳戶 ID。刪除由有效 Own
 
 [公開 Profile](../../src/contexts/engagement/application/social-read-public-profile.query.ts) 向已登入的使用者提供可定位的 User ID、顯示名稱，以及本人填寫的 Bio、公司、地點與公開頭像網址。Follow 在 Account 中形成有方向的關係，寫入僅限 Session 本人；私人帳戶與來源資源沿用各自授權。
 
-[本人 Profile HTTP 入口](../../src/routes/api/handlers/iam/profile/user-profile.http.server.ts) 驗證更名與刪除輸入並解析 Session。[Account 用例](../../src/contexts/engagement/application/social-change-user-profile.command.ts)依已驗證的 UID 更新或移除個人檔案，刪除需明確確認。
+[本人 Profile HTTP 入口](../../src/contexts/governance/adapters/inbound/http/iam/profile/user-profile.http.server.ts) 驗證更名與刪除輸入並解析 Session。[Account 用例](../../src/contexts/engagement/application/social-change-user-profile.command.ts)依已驗證的 UID 更新或移除個人檔案，刪除需明確確認。
 
 企業治理目錄依管理者對企業的當前資格列出實際所屬組織，並區分能否進入及管理個別組織。個人切換器仍以本人 memberships 為來源。企業 Team 的組織指派和解除重用雙方治理資格及版本檢查。團隊網址以組織 ID 和組織內的團隊 UUID 定位可見 Members、Repositories、Child teams、Settings。[治理查詢](../../src/bootstrap/dependencies/account/firestore/account-governance.server.ts) · [帳戶頁](../../src/app/pages/iam/account/iam-owner-account.page.tsx)
 
@@ -111,13 +111,13 @@ Enterprise 與 Organization 更新時保留穩定帳戶 ID。刪除由有效 Own
 
 Account 保存組織成員、直接 Owner、團隊成員及團隊世代。IAM 在 Repository 授權交易中讀取同一份 Account 快照。撤銷成員會終止其組織基礎及團隊來源，仍有效的單庫直接授權可獨立成立。
 
-Profile 狀態由本人設定或清除，可含表情、80 字元訊息及 Busy 標記。[狀態政策](../../src/contexts/engagement/domain/social-profile-status.vo.ts)只允許沿用仍有效的期限，到期後停止呈現。可見範圍預設為已登入的個人檔案查閱者。若限定組織，除了本人之外，只有與設定者仍同屬該組織的查閱者可查看。Busy 標記呈現在個人檔案。[狀態入口](../../src/routes/api/handlers/iam/profile/user-profile.http.server.ts)
+Profile 狀態由本人設定或清除，可含表情、80 字元訊息及 Busy 標記。[狀態政策](../../src/contexts/engagement/domain/social-profile-status.vo.ts)只允許沿用仍有效的期限，到期後停止呈現。可見範圍預設為已登入的個人檔案查閱者。若限定組織，除了本人之外，只有與設定者仍同屬該組織的查閱者可查看。Busy 標記呈現在個人檔案。[狀態入口](../../src/contexts/governance/adapters/inbound/http/iam/profile/user-profile.http.server.ts)
 
-Sponsors 管理本人與有效 Owner 所屬 Organization 的外部贊助連結。可刊登、下架及收藏連結，下架後從目錄及可見收藏移除。付款由外部網站處理。[入口](../../src/routes/functions/iam/sponsors/sponsors.functions.ts)
+Sponsors 管理本人與有效 Owner 所屬 Organization 的外部贊助連結。可刊登、下架及收藏連結，下架後從目錄及可見收藏移除。付款由外部網站處理。[入口](../../src/contexts/engagement/adapters/inbound/functions/iam/sponsors/sponsors.functions.ts)
 
 LINE 入口的 Token 依各 Channel 驗證。相同 Provider 的已驗證使用者沿用原 Login 綁定的 Firebase UID；身分綁定衝突時停止登入與註冊，交由核實。
 
-Gist 是 User 的文字片段，刪除帳戶時一併清理。可由擁有者查閱及編輯，其他查閱者只看到公開項目。每帳戶最多 30 筆；編輯與刪除須符合目前版本，容量與版本在同一筆交易核對。[正式入口](../../src/routes/functions/iam/gists/gists.functions.ts)
+Gist 是 User 的文字片段，刪除帳戶時一併清理。可由擁有者查閱及編輯，其他查閱者只看到公開項目。每帳戶最多 30 筆；編輯與刪除須符合目前版本，容量與版本在同一筆交易核對。[正式入口](../../src/contexts/collaboration/adapters/inbound/functions/iam/gists/gists.functions.ts)
 
 個人檔案可分享 LINE 推薦連結。新使用者確認建帳時，交易僅在推薦人個人帳戶仍存在時記錄 referredBy；既有帳戶沿用首次歸屬。
 
@@ -344,7 +344,7 @@ IAM 管理發行、到期、收件人及單次核銷。帳戶加入依直接名�
 - 當前狀態 （非 pending）→ conflict；當前狀態 （pending）→ 發起權、歸屬世代、未封存且受邀帳戶存在？；發起權、歸屬世代、未封存且受邀帳戶存在？ （否）→ 記 failed 並回 conflict。
 - 發起權、歸屬世代、未封存且受邀帳戶存在？ （是）→ Grant 寫入成功？；Grant 寫入成功？ （否）→ conflict；Grant 寫入成功？ （是）→ 記 accepted。
 
-[邀請意圖](../../src/contexts/governance/application/iam-invitations.in-port.ts)共用 InvitationTarget（ownerId、選填 repositoryId）。ID 定位邀請，attempt 定位發行；再發行核對前次 attempt。清單用同一時刻，僅 pending 於 `now >= expiresAt` 讀為 expired，原紀錄不變。預覽不核銷；單次連結在同一交易重查發起權、世代、資源及接受者。具名核銷的 Grant 與 accepted 同交易，失敗不發權。[邀請模型](../../src/contexts/governance/domain/iam-invitation.aggregate.ts) · [核銷政策](../../src/contexts/governance/application/iam-access-invitation.command.ts)
+[邀請意圖](../../src/contexts/governance/ports/inbound/iam-invitations.in-port.ts)共用 InvitationTarget（ownerId、選填 repositoryId）。ID 定位邀請，attempt 定位發行；再發行核對前次 attempt。清單用同一時刻，僅 pending 於 `now >= expiresAt` 讀為 expired，原紀錄不變。預覽不核銷；單次連結在同一交易重查發起權、世代、資源及接受者。具名核銷的 Grant 與 accepted 同交易，失敗不發權。[邀請模型](../../src/contexts/governance/domain/iam-invitation.aggregate.ts) · [核銷政策](../../src/contexts/governance/application/iam-access-invitation.command.ts)
 
 <a id="model-6"></a>
 
@@ -354,7 +354,7 @@ IAM 管理發行、到期、收件人及單次核銷。帳戶加入依直接名�
 - **membership** 的增減成員指令直接呼叫組織所有權服務。移除直接 Owner 由 Account 的 remove 負責。IAM 不組裝替代名冊。[成員可見性](../../src/contexts/governance/application/organization-change-owner-eligibility.command.ts) · [交易組裝](../../src/bootstrap/operations/iam/membership/iam-change-owner-eligibility.server.ts)
 - **存取邀請與核銷**的根是 AccessInvitation。目標 Scope 和 Attempt 定位一次發行，逾期是依時間判斷的狀態。Invitation 定義邀請純模型；IAM 管理邀請紀錄與核銷生命週期。Repository 持有具名摘要讀權與個人直接角色，Account 持有成員事實。核銷、寫入資格及記錄結果共用交易；獨立提交 accepted 會使拒絕與成功紀錄矛盾。
 
-**Repository 角色與優先順序。** Relationship 的[角色值](../../src/contexts/governance/domain/iam-authorization-role.vo.ts)供[授權評估](../../src/contexts/governance/domain/iam-authorization-permission.policy.ts)與公開驗證使用。[Repository 角色接點](../../src/contexts/collaboration/contracts/repository-role.schema.ts)由[授權輸入](../../src/contexts/collaboration/contracts/repository-manage-access-input.schema.ts)和[寫入 Port](../../src/contexts/collaboration/application/repository-manage-access.out-port.ts)共用。
+**Repository 角色與優先順序。** Relationship 的[角色值](../../src/contexts/governance/domain/iam-authorization-role.vo.ts)供[授權評估](../../src/contexts/governance/domain/iam-authorization-permission.policy.ts)與公開驗證使用。[Repository 角色接點](../../src/contexts/collaboration/contracts/repository-role.schema.ts)由[授權輸入](../../src/contexts/collaboration/contracts/repository-manage-access-input.schema.ts)和[寫入 Port](../../src/contexts/collaboration/ports/outbound/repository-manage-access.out-port.ts)共用。
 
 **團隊治理。** [Team](../../src/contexts/governance/domain/organization-account-team.aggregate.ts)裁定建立、換父團隊、改名、可見性與刪除。建立時由用例提供新世代及建立者，保留既有成員與世代的編輯不能改變團隊身分。有子團隊不可刪除，跨帳戶連結由刪除交易重驗。
 
@@ -581,7 +581,7 @@ Directory queries enforce [account and team](../../src/contexts/governance/domai
 
 ## Relationship / Access · Access evaluation
 
-Direct references: [change-team-membership.ts](../../src/contexts/governance/application/organization-change-team-membership.command.ts), [invitations.ts](../../src/contexts/governance/application/iam-invitations.in-port.ts), [invitation-repositories.ts](../../src/contexts/governance/application/iam-invitation-repositories.out-port.ts).
+Direct references: [change-team-membership.ts](../../src/contexts/governance/application/organization-change-team-membership.command.ts), [invitations.ts](../../src/contexts/governance/ports/inbound/iam-invitations.in-port.ts), [invitation-repositories.ts](../../src/contexts/governance/ports/outbound/iam-invitation-repositories.out-port.ts).
 
 Recheck after removing direct read role for private Repository; consider only Team authorization → Team grant available for reevaluation?; Team grant available for reevaluation? (No) → Deny read; Team grant available for reevaluation? (Yes) → Current membership and Team generation still valid?; Current membership and Team generation still valid? (No) → Deny read; Current membership and Team generation still valid? (Yes) → Read within Team scope, without reusing invalid assignments.
 
@@ -591,7 +591,7 @@ Recheck after removing direct read role for private Repository; consider only Te
 
 ## iam / identity · Identity binding
 
-Direct references: [register-line.ts](../../src/contexts/governance/application/iam-register-line.out-port.ts), [registered-line-identity.ts](../../src/contexts/governance/application/iam-registered-line-identity.service.ts).
+Direct references: [register-line.ts](../../src/contexts/governance/ports/outbound/iam-register-line.out-port.ts), [registered-line-identity.ts](../../src/contexts/governance/application/iam-registered-line-identity.service.ts).
 
 Check repeated binding of the same external identity.
 

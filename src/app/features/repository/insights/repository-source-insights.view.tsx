@@ -1,6 +1,6 @@
 import { failureText } from '@/app/feedback/feedback-failure-text.model'
 import { ReadFailure } from '@/app/feedback/feedback-read-failure.view'
-import { run as read } from '../../../../routes/functions/repository/insights/read-source-insights.functions'
+import { run as read } from '../../../../contexts/collaboration/adapters/inbound/functions/repository/insights/read-source-insights.functions'
 import type { SourceInsightSection } from '../repository-query-keys.model'
 import { useRepository } from '../repository-use-repository.model'
 import type {

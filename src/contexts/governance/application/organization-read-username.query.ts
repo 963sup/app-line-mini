@@ -5,9 +5,9 @@ import { usernameTarget } from '../domain/organization-username.aggregate.ts'
 import { parseUsername, resolveName } from '../../../core/resource/resource-namespace.core.ts'
 import type { UsernameTarget } from '../domain/organization-username.aggregate.ts'
 import type { OwnershipFacts } from '../domain/organization-ownership.policy.ts'
-import type { UsernameStore } from './organization-username-store.out-port.ts'
+import type { UsernameStore } from '../ports/outbound/organization-username-store.out-port.ts'
 import { managedUsername } from './organization-username.service.ts'
-import { usernameBindings } from './organization-username-store.out-port.ts'
+import { usernameBindings } from '../ports/outbound/organization-username-store.out-port.ts'
 
 async function aliasTarget(requested: string, store: UsernameStore) {
   const name = parseUsername(requested)

@@ -5,7 +5,7 @@ import { formatDate, formatDateTime } from '@/app/i18n/i18n-formatting.model'
 import * as m from '@/app/i18n/generated/messages.js'
 import { Badge } from '@/shadcn/components/ui/badge'
 import type { ReactNode } from 'react'
-import { readRepositoryRows } from '../../../../routes/functions/repository/repository/read-repository-rows.functions'
+import { readRepositoryRows } from '../../../../contexts/collaboration/adapters/inbound/functions/repository/repository/read-repository-rows.functions'
 import { StarToggle } from '../star/repository-stars.view'
 
 function updated(time: number) {

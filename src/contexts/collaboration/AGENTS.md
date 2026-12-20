@@ -5,3 +5,7 @@
 - **SHOULD** Test a source transfer while the planning item survives.
 
 - **MUST NOT** transfer repository execution, delivery or planning rights to a generic scheduler. See [Platform](../platform/AGENTS.md).
+
+## Notification adapters
+
+- **MUST** Preserve the approved recipient, source event and retry identity when encoding LINE notifications. Apply the [delivery rules](../communication/AGENTS.md#reliable-delivery) before sending.

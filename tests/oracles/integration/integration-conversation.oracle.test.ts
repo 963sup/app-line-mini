@@ -57,15 +57,15 @@ Resource 公開契約的 CheckAssistant、SummaryProvider、CandidateProvider、
 */
 import { differs, oracleProperty, pass } from '@tanstack/oracles'
 import { vi } from 'vitest'
-import { assistantCheck } from '../../../src/adapters/out/integrations/integrations-assistant-check.server.ts'
-import { summarizeConversation } from '../../../src/adapters/out/integrations/integrations-conversation-summary.server.ts'
-import { extractConversationCandidates } from '../../../src/adapters/out/integrations/integrations-conversation-candidates.server.ts'
+import { assistantCheck } from '../../../src/contexts/communication/adapters/outbound/integrations/integrations-assistant-check.server.ts'
+import { summarizeConversation } from '../../../src/contexts/communication/adapters/outbound/integrations/integrations-conversation-summary.server.ts'
+import { extractConversationCandidates } from '../../../src/contexts/communication/adapters/outbound/integrations/integrations-conversation-candidates.server.ts'
 import {
   conversationMedia,
   lineArchiveDownload,
-} from '../../../src/adapters/out/integrations/integrations-conversation-media.server.ts'
-import { InvalidConversationOutput } from '../../../src/adapters/out/integrations/integrations-conversation-output.server.ts'
-import type { StructuredResponse } from '../../../src/adapters/out/integrations/integrations-conversation-output.server.ts'
+} from '../../../src/contexts/communication/adapters/outbound/integrations/integrations-conversation-media.server.ts'
+import { InvalidConversationOutput } from '../../../src/contexts/communication/adapters/outbound/integrations/integrations-conversation-output.server.ts'
+import type { StructuredResponse } from '../../../src/contexts/communication/adapters/outbound/integrations/integrations-conversation-output.server.ts'
 
 type Trace = ReadonlyArray<{ checkpoint: string; value: unknown }>
 function compare(law: string) {
@@ -101,7 +101,9 @@ oracleProperty<(typeof checks)[number], unknown>({
     authority: 'CheckAssistant',
     limits: 'Synthetic diagnostics only.',
   },
-  owns: ['src/adapters/out/integrations/integrations-assistant-check.server.ts#assistantCheck'],
+  owns: [
+    'src/contexts/communication/adapters/outbound/integrations/integrations-assistant-check.server.ts#assistantCheck',
+  ],
   histories: checks,
   label: (s) => JSON.stringify(s),
   model: (s) => ({ calls: [true], result: { model: 'fixture', outcome: s.outcome } }),
@@ -211,7 +213,9 @@ oracleProperty<(typeof summaries)[number], unknown>({
     authority: 'SummaryProvider',
     limits: 'Two synthetic sources.',
   },
-  owns: ['src/adapters/out/integrations/integrations-conversation-summary.server.ts'],
+  owns: [
+    'src/contexts/communication/adapters/outbound/integrations/integrations-conversation-summary.server.ts',
+  ],
   histories: summaries,
   label: (s) => s.name,
   model: (s) => ({ calls: [summaryRequest(s.ask)], result: s.result }),
@@ -357,7 +361,9 @@ oracleProperty<(typeof candidates)[number], unknown>({
     authority: 'CandidateProvider and candidateChangeSchema',
     limits: 'Taipei Sunday and Monday across a year boundary.',
   },
-  owns: ['src/adapters/out/integrations/integrations-conversation-candidates.server.ts'],
+  owns: [
+    'src/contexts/communication/adapters/outbound/integrations/integrations-conversation-candidates.server.ts',
+  ],
   histories: candidates,
   label: (s) => s.name,
   model: (s) => ({ calls: [candidateRequest], result: s.result }),
@@ -488,7 +494,9 @@ oracleProperty<(typeof mediaCases)[number], unknown>({
     authority: 'ConversationMediaProvider and AttachmentArchive',
     limits: 'Synthetic byte slices and provider results.',
   },
-  owns: ['src/adapters/out/integrations/integrations-conversation-media.server.ts'],
+  owns: [
+    'src/contexts/communication/adapters/outbound/integrations/integrations-conversation-media.server.ts',
+  ],
   histories: mediaCases,
   label: (s) => s.name,
   model: (s) =>

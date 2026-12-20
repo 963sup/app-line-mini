@@ -3,7 +3,7 @@ import {
   matchesBindingScope,
 } from '../../communication/contracts/channel-public.api.ts'
 import { isRepositoryEligibleForGroupDelivery } from '../domain/repository-delivery-group-delivery.policy.ts'
-import type { GroupNotificationSources } from './repository-group-notification-sources.out-port.ts'
+import type { GroupNotificationSources } from '../ports/outbound/repository-group-notification-sources.out-port.ts'
 import type { LineGroupClosure, LineGroupDelivery } from '../contracts/repository-public.api.ts'
 
 type Closure = { id: string; repositoryId: string; occurredAt: number; number: number }

@@ -1,5 +1,5 @@
 import { calendarLookup } from '../domain/workforce-scheduling-calendar-cache.service.ts'
-import type { CalendarCache } from './workforce-calendar-cache.out-port.ts'
+import type { CalendarCache } from '../ports/outbound/workforce-calendar-cache.out-port.ts'
 import { calendarSegments } from '../domain/workforce-scheduling-calendar.service.ts'
 import type { CalendarEdition } from '../domain/workforce-scheduling-calendar.service.ts'
 import { intervalDuration } from '../domain/workforce-working-time-time-interval.vo.ts'

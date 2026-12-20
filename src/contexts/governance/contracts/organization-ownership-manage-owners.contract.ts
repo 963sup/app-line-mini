@@ -5,7 +5,7 @@ import {
   isEnterpriseId,
   isOrganizationId,
 } from './organization-account-selection.schema.ts'
-import type { OwnershipRequest } from '../application/organization-manage-owners.in-port.ts'
+import type { OwnershipRequest } from '../ports/inbound/organization-manage-owners.in-port.ts'
 
 const { accountId, expectedVersion } = governanceScope
 const organizationId = v.custom<string>(isOrganizationId)

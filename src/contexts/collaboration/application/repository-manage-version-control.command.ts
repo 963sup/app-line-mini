@@ -37,7 +37,7 @@ import type {
   VersionResult,
   VersionStore,
   VersionSuccess,
-} from './repository-store.out-port.ts'
+} from '../ports/outbound/repository-store.out-port.ts'
 import { changeMetadata, emptyMetadata } from '../domain/repository-metadata.vo.ts'
 import {
   repositoryCreation,

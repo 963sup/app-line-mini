@@ -1,6 +1,6 @@
 import { isOrganizationId } from '../../governance/contracts/organization-public.api.ts'
 import { matchesBindingScope } from '../../communication/contracts/channel-public.api.ts'
-import type { CheckInSource } from './workforce-group-check-in.out-port.ts'
+import type { CheckInSource } from '../ports/outbound/workforce-group-check-in.out-port.ts'
 
 /** The same source authorization snapshot establishes binding incarnation and check-in/out eligibility. */
 export async function authorizeBoundCheckIn<

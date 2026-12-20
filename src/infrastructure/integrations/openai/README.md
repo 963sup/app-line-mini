@@ -1,6 +1,6 @@
 # OpenAI Integration
 
-Bootstrap injects four server capabilities. [Recognition adapters](../../../adapters/out/recognition/) supply task instructions and schemas. [Conversation adapters](../../../adapters/out/integrations/) map evidence and outcomes. Source use cases authorize each request and decide whether to adopt results.
+Bootstrap injects four server capabilities. [Recognition adapters](../../../contexts/engagement/adapters/outbound/recognition) supply task instructions and schemas. [Conversation adapters](../../../contexts/communication/adapters/outbound/integrations/) map evidence and outcomes. Source use cases authorize each request and decide whether to adopt results.
 
 - [Responses](responses/openai-responses.server.ts) handles structured text and diagnostics. [Decoding](responses/openai-responses.response.ts) rejects incomplete output, refusals and malformed JSON.
 - [Documents](files/openai-documents.server.ts) sends PDF or image input through Responses. This module does not upload persistent files.

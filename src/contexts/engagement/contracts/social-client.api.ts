@@ -1,4 +1,4 @@
-export type { FollowList } from '../application/social-read-public-profile.out-port.ts'
+export type { FollowList } from '../ports/outbound/social-read-public-profile.out-port.ts'
 export {
   activeProfileStatus,
   isProfileStatusExpiration,

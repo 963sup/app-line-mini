@@ -1,7 +1,7 @@
 import type { Issue } from '../domain/repository-issue-detail.entity.ts'
 import { matchesFollowUp } from '../domain/repository-issue-follow-up.service.ts'
 import type { FollowUpCommand } from '../domain/repository-issue-follow-up.service.ts'
-import type { FollowUpStore } from './repository-follow-up-store.out-port.ts'
+import type { FollowUpStore } from '../ports/outbound/repository-follow-up-store.out-port.ts'
 
 /**
  * Resolve the two source endpoints within the caller's atomic scope before using a Run receipt.

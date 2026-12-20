@@ -46,7 +46,7 @@ IAM-MEM-01 依據 [來源契約](../../../docs/domain/organization.model.md#mode
 import { differs, oracleProperty, pass } from '@tanstack/oracles'
 import * as fc from 'fast-check'
 import { changeTeamMembership } from '../../../src/contexts/governance/application/organization-change-team-membership.command.ts'
-import type { TeamMembershipStore } from '../../../src/contexts/governance/application/organization-change-team-membership.out-port.ts'
+import type { TeamMembershipStore } from '../../../src/contexts/governance/ports/outbound/organization-change-team-membership.out-port.ts'
 
 const scenarios = [
   'owner',

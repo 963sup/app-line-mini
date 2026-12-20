@@ -47,7 +47,7 @@
 
 ### 操作追溯與驗收
 
-正式 HTTP 與 RPC 共用輸入輸出依操作清冊。 [編輯用例](../../src/contexts/collaboration/application/project-access.service.ts)核對主體及 IAM 名冊。[寫入端](../../src/infrastructure/persistence/project/firestore/project-main.server.ts)在同一嘗試重驗 Owner 版本並套用領域決策。
+正式 HTTP 與 RPC 共用輸入輸出依操作清冊。 [編輯用例](../../src/contexts/collaboration/application/project-access.service.ts)核對主體及 IAM 名冊。[寫入端](../../src/contexts/collaboration/adapters/outbound/persistence/project/firestore/project-main.server.ts)在同一嘗試重驗 Owner 版本並套用領域決策。
 
 [期限查詢](../../src/contexts/collaboration/application/project-read-project-date-deadline.query.ts)先讀同一批 Project、Item、Field，取得 IAM 資格和必要的 Repository Issue 讀權後才讀 Status。[待辦移交](../../src/contexts/collaboration/application/project-manage-project-task.command.ts)與來源收據共用同一次交易。重送時若草稿已轉正，須重驗 Issue 可見性。
 
@@ -60,13 +60,13 @@
 | 容器生命週期 | 可管理 Owner 的使用者依建立意圖取得專案；後續改名、關閉、重開、刪除作用於穩定 ID 及版本。 | [manage-project](../../src/contexts/collaboration/application/project-manage-project.command.ts) · [契約](../../src/contexts/collaboration/contracts/project-manage-project.contract.ts) | [接線](../../src/bootstrap/dependencies/project/firestore/project-main.server.ts)|
 | 目錄與公開標題 | 以當前 Owner 與可見性查閱標題，撤回分享後相同 URL 停止揭露。 | [read-public-container](../../src/contexts/collaboration/application/project-read-public-container.query.ts) · [契約](../../src/contexts/collaboration/contracts/project-read-public-container.contract.ts) | [接線](../../src/bootstrap/operations/project/project/project-read-public-container.server.ts)|
 | 收錄與封存 | 有專案管理資格者收錄可讀來源或解除；項目封存保留來源，查詢與計數依兩端權限。 | [manage-issue-items](../../src/contexts/collaboration/application/project-manage-issue-items.command.ts) · [契約](../../src/contexts/collaboration/contracts/project-item-manage-issue-items.contract.ts) | [接線](../../src/bootstrap/dependencies/project/firestore/project-main.server.ts)|
-| 草稿與轉正 | 操作者具 Project 管理資格與目的 Repository 的 Issue 建立資格。轉正時同筆建立 Issue 並繫結原 Item；並行與解除後重送不能再建 Issue，來源撤權後不能使用原結果。 | [convert-draft-issue](../../src/contexts/collaboration/application/project-convert-draft-issue.command.ts) · [契約](../../src/contexts/collaboration/application/project-convert-draft-issue.out-port.ts) | [接線](../../src/bootstrap/operations/project/project-item/project-convert-draft-issue.server.ts)|
+| 草稿與轉正 | 操作者具 Project 管理資格與目的 Repository 的 Issue 建立資格。轉正時同筆建立 Issue 並繫結原 Item；並行與解除後重送不能再建 Issue，來源撤權後不能使用原結果。 | [convert-draft-issue](../../src/contexts/collaboration/application/project-convert-draft-issue.command.ts) · [契約](../../src/contexts/collaboration/ports/outbound/project-convert-draft-issue.out-port.ts) | [接線](../../src/bootstrap/operations/project/project-item/project-convert-draft-issue.server.ts)|
 | 視圖設定 | 管理者為專案建立或異動已儲存視圖，編輯、刪除須比對版本，只影響專案呈現。 | [manage-views](../../src/contexts/collaboration/application/project-manage-tracking.command.ts) · [契約](../../src/contexts/collaboration/contracts/project-view-manage-views.contract.ts) | [接線](../../src/bootstrap/dependencies/project/firestore/project-main.server.ts)|
-| 同 Owner 導覽 | 管理者在同 Owner 的專案與庫間新增或移除 Link；重讀後確認關係，來源 Issue 仍獨立。 | [manage-repository-links](../../src/contexts/collaboration/application/project-manage-repository-links.command.ts) · [契約](../../src/contexts/collaboration/application/project-manage-repository-links.out-port.ts) | [接線](../../src/infrastructure/persistence/project/firestore/project-repository-links.server.ts)|
+| 同 Owner 導覽 | 管理者在同 Owner 的專案與庫間新增或移除 Link；重讀後確認關係，來源 Issue 仍獨立。 | [manage-repository-links](../../src/contexts/collaboration/application/project-manage-repository-links.command.ts) · [契約](../../src/contexts/collaboration/ports/outbound/project-manage-repository-links.out-port.ts) | [接線](../../src/contexts/collaboration/adapters/outbound/persistence/project/firestore/project-repository-links.server.ts)|
 
 **分工驗收。** 同一草稿並行轉正後以原 Item 身分重讀，只能對應一個來源 Issue；解除收錄後重播原轉換不能重建 Item。讀者失去來源讀權時，以儲存 View 和一般清單分別重查項目與數量。
 
-**模組接線。** [專案清單 Port](../../src/contexts/collaboration/application/project-list-my-projects.out-port.ts)定義「已解析項目」，經既有 client 與 persistence 契約提供。轉正命令使用 Item 身分、來源命令及版本化交易，與清單投影的欄位獨立。
+**模組接線。** [專案清單 Port](../../src/contexts/collaboration/ports/outbound/project-list-my-projects.out-port.ts)定義「已解析項目」，經既有 client 與 persistence 契約提供。轉正命令使用 Item 身分、來源命令及版本化交易，與清單投影的欄位獨立。
 
 草稿轉正透過 [Repository 來源建立契約](../../src/bootstrap/operations/repository/repository-collaboration.server.ts)提交目的 Issue，Project 在同一交易維護原 Item 的穩定身分。目的庫的 Issue 建立資格維持來源政策。
 
@@ -92,7 +92,7 @@
 
 | 範圍 | 上限與結果 |
 | --- | --- |
-| [來源投影](../../src/infrastructure/persistence/repository/firestore/repository-issue.server.ts) | 600 個節點、1,200 筆來源關係、120 筆證據。 |
+| [來源投影](../../src/contexts/collaboration/adapters/outbound/persistence/repository/firestore/repository-issue.server.ts) | 600 個節點、1,200 筆來源關係、120 筆證據。 |
 | [路徑查詢](../../src/app/features/project/views/project-trace-work.model.ts) | 每個起點對各終點保留一條最短路徑，最多四層、總共 128 條。只有漏掉尚未到達的終點才標記截斷。 |
 | [畫面分頁](../../src/app/features/project/views/project-work-explorer.view.tsx) | 每頁八條。 |
 

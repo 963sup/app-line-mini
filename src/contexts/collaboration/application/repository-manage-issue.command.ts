@@ -1,9 +1,9 @@
 import type { RepositoryAccessTarget } from '../contracts/repository-public.api.ts'
-import type { EditIssueDependencies } from './repository-edit-issue.out-port.ts'
+import type { EditIssueDependencies } from '../ports/outbound/repository-edit-issue.out-port.ts'
 import { editIssue } from './repository-edit-issue.command.ts'
 import { matchesExpectedSubject } from '../../../core/authorization/authorization-expected-subject.core.ts'
-import type { ManageIssueCommand } from './repository-manage-issue.in-port.ts'
-import type { ManageIssue } from './repository-manage-issue.out-port.ts'
+import type { ManageIssueCommand } from '../ports/inbound/repository-manage-issue.in-port.ts'
+import type { ManageIssue } from '../ports/outbound/repository-manage-issue.out-port.ts'
 
 /** 來源工作與留言各自採用其版本及授權；作者資格由留言交易查核。 */
 export async function manageIssue(

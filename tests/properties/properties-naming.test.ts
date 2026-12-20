@@ -31,3 +31,24 @@ test('module ownership and runtime role must agree with placement', () => {
   ])
     expect(validModulePath(name), name).toBe(false)
 })
+
+test('source adapters retain their direction and persistence owner', () => {
+  const maintenance = 'http/http-maintenance.server.ts'
+  expect(validModulePath('src/contexts/platform/adapters/inbound/' + maintenance)).toBe(true)
+  expect(validModulePath('src/contexts/platform/adapters/outbound/' + maintenance)).toBe(false)
+  expect(validModulePath('src/adapters/in/' + maintenance)).toBe(false)
+  const area = 'src/contexts/governance/adapters/'
+  const store = 'persistence/iam/firestore/iam-profile.server.ts'
+  const rpc = 'functions/iam/addresses/list-addresses.functions.ts'
+  expect(validModulePath(area + 'inbound/' + rpc)).toBe(true)
+  expect(validModulePath(area + 'outbound/' + store)).toBe(true)
+  for (const path of [
+    area + 'outbound/' + rpc,
+    area + 'inbound/' + store,
+    'src/contexts/communication/adapters/outbound/' + store,
+    'src/infrastructure/' + store,
+    'src/routes/' + rpc,
+    'src/adapters/in/line/line-login.server.ts',
+  ])
+    expect(validModulePath(path)).toBe(false)
+})

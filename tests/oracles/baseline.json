@@ -172,32 +172,32 @@
       "maxGaps": 0,
       "maxUnowned": 0
     },
-    "src/adapters/out/messaging/messaging-dispatch.adapter.ts": {
+    "src/contexts/communication/adapters/outbound/messaging/messaging-dispatch.adapter.ts": {
       "minKilled": 20,
       "maxGaps": 0,
       "maxUnowned": 0
     },
-    "src/adapters/out/messaging/telegram/messaging-telegram-ping.server.ts": {
+    "src/contexts/communication/adapters/outbound/messaging/telegram/messaging-telegram-ping.server.ts": {
       "minKilled": 15,
       "maxGaps": 0,
       "maxUnowned": 0
     },
-    "src/adapters/out/integrations/integrations-assistant-check.server.ts": {
+    "src/contexts/communication/adapters/outbound/integrations/integrations-assistant-check.server.ts": {
       "minKilled": 14,
       "maxGaps": 0,
       "maxUnowned": 0
     },
-    "src/adapters/out/integrations/integrations-conversation-candidates.server.ts": {
+    "src/contexts/communication/adapters/outbound/integrations/integrations-conversation-candidates.server.ts": {
       "minKilled": 158,
       "maxGaps": 0,
       "maxUnowned": 0
     },
-    "src/adapters/out/integrations/integrations-conversation-media.server.ts": {
+    "src/contexts/communication/adapters/outbound/integrations/integrations-conversation-media.server.ts": {
       "minKilled": 89,
       "maxGaps": 0,
       "maxUnowned": 0
     },
-    "src/adapters/out/integrations/integrations-conversation-summary.server.ts": {
+    "src/contexts/communication/adapters/outbound/integrations/integrations-conversation-summary.server.ts": {
       "minKilled": 97,
       "maxGaps": 0,
       "maxUnowned": 0
@@ -267,7 +267,7 @@
       "maxGaps": 0,
       "maxUnowned": 0
     },
-    "src/adapters/in/telegram/telegram-mini-app.server.ts": {
+    "src/contexts/governance/adapters/inbound/telegram/telegram-mini-app.server.ts": {
       "minKilled": 49,
       "maxGaps": 0,
       "maxUnowned": 0

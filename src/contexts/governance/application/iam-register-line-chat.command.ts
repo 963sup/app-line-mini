@@ -1,12 +1,15 @@
 import type { UnitOfWork } from '../../../core/transaction/transaction-unit-of-work.core.ts'
 import type { TransactionScope } from '../../../core/transaction/transaction-scope.core.ts'
-import type { RegistrationStep, RegistrationStore } from './iam-register-line.out-port.ts'
+import type {
+  RegistrationStep,
+  RegistrationStore,
+} from '../ports/outbound/iam-register-line.out-port.ts'
 import type {
   RegistrationEvent,
   RegistrationInput,
   RegistrationOffer,
   RegistrationResult,
-} from './iam-register-line-chat.in-port.ts'
+} from '../ports/inbound/iam-register-line-chat.in-port.ts'
 import { decideUsername, usernameBindings } from '../contracts/organization-public.api.ts'
 
 type Pending = Extract<RegistrationStep, { stage: 'confirm' }>

@@ -1,0 +1,237 @@
+import { readSnapshots } from '../../../../../../../infrastructure/integrations/firebase-admin/firestore/firebase-admin-query-documents.server.ts'
+import { versionReader } from './repository-version-control.server.ts'
+import { stableTupleKey } from '../../../../../../../infrastructure/persistence/firestore/firestore-stable-tuple-key.server.ts'
+import { runFirestoreTransaction } from '../../../../../../../infrastructure/integrations/firebase-admin/firestore/firebase-admin-native-transaction.server.ts'
+import type { DocumentSnapshot, Firestore, Transaction } from 'firebase-admin/firestore'
+import {
+  addVisit,
+  dependencyEndpoint,
+  internalClosureWorkflow,
+  repositorySubscriptions,
+} from '../../../../../contracts/repository-persistence.api.ts'
+import type {
+  DependencyEdge,
+  DiscussionContribution,
+  InsightReader,
+  InsightStore,
+  MeasuredDeliveryAttempt,
+  RunMetric,
+  TrafficDay,
+} from '../../../../../contracts/repository-persistence.api.ts'
+import type { RepositoryProvider } from './repository-main.server.ts'
+
+function issueFacts(snapshot: DocumentSnapshot) {
+  if (!snapshot.exists) return
+  return {
+    repositoryId: snapshot.get('repositoryId') as string,
+    number: Number(snapshot.get('number')),
+    title: String(snapshot.get('title')),
+    closeReason: snapshot.get('closeReason') as string | null | undefined,
+  }
+}
+
+/** Read each source through the current repository authorization and one native read transaction. */
+export function firestoreSourceInsights(
+  firestoreRepositories: RepositoryProvider,
+  db: Firestore,
+): InsightStore {
+  const repositories = firestoreRepositories(db)
+  const traffic = db.collection('repositoryTrafficDays')
+  const dayRef = (id: string, day: string) => traffic.doc(id + '_' + day)
+  function reader(tx: Transaction): InsightReader {
+    return {
+      access: async (id, subject) => {
+        const access = await repositories.permission(tx, id, subject)
+        if (!access?.canRead) return
+        return { ownerId: access.ownerId, canMaintain: access.maintainRole }
+      },
+      versions: versionReader(db, repositories, tx),
+      issueActivity: async (id, now) => {
+        const events = await tx.get(
+          db
+            .collection('repositories')
+            .doc(id)
+            .collection('events')
+            .where('type', 'in', ['issue.created', 'issue.closed'])
+            // Cap by event time, never by the arbitrary document ID. Keep older facts for first participation.
+            .where('occurredAt', '<=', now)
+            .orderBy('occurredAt', 'desc')
+            .limit(501)
+            .select('actorId', 'occurredAt', 'type', 'resourceKind'),
+        )
+        return {
+          limited: events.size > 500,
+          facts: events.docs
+            .slice(0, 500)
+            .filter(
+              (doc) => doc.get('type') === 'issue.closed' || doc.get('resourceKind') === 'issue',
+            )
+            .map((doc) => ({ authorId: doc.get('actorId'), createdAt: doc.get('occurredAt') })),
+        }
+      },
+      discussionFacts: async (id) => {
+        const discussions = await tx.get(
+          db
+            .collection('discussions')
+            .where('repositoryId', '==', id)
+            .limit(201)
+            .select('authorId', 'createdAt', 'announcementWithdrawnAt'),
+        )
+        const facts: Array<DiscussionContribution> = []
+        let limited = discussions.size > 200
+        for (const doc of discussions.docs.slice(0, 200)) {
+          if (doc.get('announcementWithdrawnAt') !== undefined) continue
+          facts.push({
+            kind: 'discussion',
+            authorId: doc.get('authorId'),
+            createdAt: doc.get('createdAt'),
+          })
+          const comments = await tx.get(
+            doc.ref.collection('comments').limit(101).select('authorId', 'createdAt'),
+          )
+          limited ||= comments.size > 100
+          for (const comment of comments.docs.slice(0, 100))
+            facts.push({
+              kind: 'comment',
+              authorId: comment.get('authorId'),
+              createdAt: comment.get('createdAt'),
+            })
+        }
+        return { facts, limited }
+      },
+      trafficDays: async (id, dates) => {
+        if (!dates.length) return []
+        const refs = dates.map((day) => dayRef(id, day))
+        return (await tx.getAll(...refs)).flatMap((doc) =>
+          doc.exists ? [doc.data() as TrafficDay] : [],
+        )
+      },
+      dependencies: async (id, subject) => {
+        const collection = db.collection('issueRelations')
+        const [outgoing, incoming] = await Promise.all([
+          tx.get(
+            collection
+              .where('sourceRepositoryId', '==', id)
+              .where('kind', '==', 'blocks')
+              .limit(101),
+          ),
+          tx.get(
+            collection
+              .where('targetRepositoryId', '==', id)
+              .where('kind', '==', 'blocks')
+              .limit(101),
+          ),
+        ])
+        const candidates = [
+          ...new Map(
+            [...outgoing.docs.slice(0, 100), ...incoming.docs.slice(0, 100)].map((doc) => [
+              doc.id,
+              doc,
+            ]),
+          ).values(),
+        ]
+        const ids = [
+          ...new Set(
+            candidates.flatMap(
+              (doc) =>
+                [doc.get('sourceRepositoryId'), doc.get('targetRepositoryId')] as Array<string>,
+            ),
+          ),
+        ]
+        const allowed = await repositories.readableMany(ids, subject, tx)
+        const edges: Array<DependencyEdge> = []
+        for (const doc of candidates) {
+          const sourceId = String(doc.get('sourceRepositoryId')),
+            targetId = String(doc.get('targetRepositoryId'))
+          const sourceRepo = allowed.get(sourceId),
+            targetRepo = allowed.get(targetId)
+          if (!sourceRepo || !targetRepo) continue
+          const [source, target] = await readSnapshots(tx, [
+            db.collection('issues').doc(String(doc.get('sourceId'))),
+            db.collection('issues').doc(String(doc.get('targetId'))),
+          ])
+          const from = dependencyEndpoint(sourceId, sourceRepo.ownerId, issueFacts(source))
+          const to = dependencyEndpoint(targetId, targetRepo.ownerId, issueFacts(target))
+          if (from && to) edges.push({ source: from, target: to })
+        }
+        // Candidate bounds are fixed; do not disclose inaccessible edge counts.
+        return { edges, limited: true }
+      },
+      actionRuns: async (id, { from, until }) => {
+        const runRef = db.collection('repositories').doc(id).collection('actionRuns')
+        const [runs, pending, attempts] = await Promise.all([
+          tx.get(
+            runRef
+              .where('workflow', '==', internalClosureWorkflow)
+              .where('trigger.occurredAt', '>=', from)
+              .where('trigger.occurredAt', '<', until)
+              .orderBy('trigger.occurredAt', 'desc')
+              .limit(501),
+          ),
+          tx.get(
+            db
+              .collection('repositoryEventDeliveries')
+              .where('repositoryId', '==', id)
+              .where('subscriber', '==', repositorySubscriptions.closure.name)
+              .count(),
+          ),
+          tx.get(
+            db
+              .collection('repositoryActionAttempts')
+              .where('repositoryId', '==', id)
+              .where('startedAt', '>=', from)
+              .where('startedAt', '<', until)
+              .orderBy('startedAt', 'desc')
+              .limit(501),
+          ),
+        ])
+        const facts: Array<RunMetric> = runs.docs.slice(0, 500).map((doc) => ({
+          workflow: doc.get('workflow'),
+          occurredAt: doc.get('trigger.occurredAt'),
+          startedAt: doc.get('startedAt'),
+          recordedAt: doc.createTime.toMillis(),
+        }))
+        return {
+          runs: facts,
+          pending: pending.data().count,
+          limited: runs.size > 500,
+          attempts: attempts.docs.slice(0, 500).map(
+            (doc) =>
+              ({
+                ...doc.data(),
+                persistedAt: doc.createTime.toMillis(),
+              }) as MeasuredDeliveryAttempt,
+          ),
+          attemptsLimited: attempts.size > 500,
+        }
+      },
+    }
+  }
+  return {
+    read: (work) => runFirestoreTransaction(db, (tx) => work(reader(tx)), { readOnly: true }),
+    observe: (input, { day, expiresAt }) =>
+      runFirestoreTransaction(db, async (tx) => {
+        const access = await repositories.permission(tx, input.repositoryId, input.subject)
+        if (!access?.canRead || access.ownerId !== input.ownerId)
+          return { status: 'not-found' } as const
+        const ref = dayRef(input.repositoryId, day)
+        const current = (await tx.get(ref)).data() as TrafficDay | undefined
+        const visitor = stableTupleKey([input.repositoryId, day, input.subject])
+        const id = stableTupleKey([input.subject, input.requestId])
+        const result = addVisit(current ?? { day, visits: [], limited: false }, {
+          id,
+          visitor,
+          source: input.source ?? 'unknown',
+          section: input.section,
+        })
+        if (result.status !== 'ok') return { status: result.status }
+        if (result.day === current) return { status: 'ok' } as const
+        tx.set(ref, {
+          ...result.day,
+          repositoryId: input.repositoryId,
+          expiresAt: new Date(expiresAt),
+        })
+        return { status: 'ok' } as const
+      }),
+  }
+}

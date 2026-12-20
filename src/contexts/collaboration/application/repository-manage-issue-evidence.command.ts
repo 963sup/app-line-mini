@@ -1,7 +1,7 @@
 import type {
   EvidenceReference,
   WriteEvidenceReference,
-} from './repository-manage-issue-evidence.out-port.ts'
+} from '../ports/outbound/repository-manage-issue-evidence.out-port.ts'
 
 export async function manageIssueEvidence(
   intent: EvidenceReference,

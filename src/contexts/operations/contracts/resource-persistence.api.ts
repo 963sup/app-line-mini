@@ -1,11 +1,11 @@
 export type {
   InventoryStore,
   InventoryReceipt,
-} from '../application/resource-inventory.out-port.ts'
+} from '../ports/outbound/resource-inventory.out-port.ts'
 export { isValidItem as validItem } from '../domain/resource-physical-item.aggregate.ts'
 export { isInventoryChange } from '../domain/resource-physical-record.entity.ts'
-export type { ReadFiles } from '../application/resource-read-files.out-port.ts'
-export type { WriteFile } from '../application/resource-write-file.out-port.ts'
+export type { ReadFiles } from '../ports/outbound/resource-read-files.out-port.ts'
+export type { WriteFile } from '../ports/outbound/resource-write-file.out-port.ts'
 export type {
   FileRevision,
   FileSummary,
@@ -25,16 +25,16 @@ export {
 } from './resource-public.api.ts'
 export type { KnowledgeEntryStore } from '../domain/resource-information-knowledge-entry.repository.ts'
 
-export type { ExpenseClaimStore } from '../application/resource-expense-claim-store.out-port.ts'
+export type { ExpenseClaimStore } from '../ports/outbound/resource-expense-claim-store.out-port.ts'
 
-export type { ExpenseDraftStore } from '../application/resource-expense-draft-store.out-port.ts'
+export type { ExpenseDraftStore } from '../ports/outbound/resource-expense-draft-store.out-port.ts'
 
 export type {
   BudgetReceipt,
   BudgetStore,
-} from '../application/resource-budget-dependencies.out-port.ts'
+} from '../ports/outbound/resource-budget-dependencies.out-port.ts'
 
-export type { DisbursementStore } from '../application/resource-disbursement-dependencies.out-port.ts'
+export type { DisbursementStore } from '../ports/outbound/resource-disbursement-dependencies.out-port.ts'
 
 /** Only Points persistence adapters consume these storage contracts. */
 export type { PointsStore } from '../domain/resource-financial-points.repository.ts'

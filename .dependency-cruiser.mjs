@@ -1,11 +1,9 @@
-import {
-  activeOwners,
-  layerRoot,
-  ownerOf,
-} from './scripts/operation/operation-context-path.tool.ts'
+import { activeOwners, layerRoot } from './scripts/operation/operation-context-path.tool.ts'
+import { validModulePath } from './scripts/check/check-naming.tool.ts'
 import { existsSync, globSync } from 'node:fs'
 
 // Check unreferenced files too. The resolved dependency graph alone cannot reject an empty barrel.
+if (existsSync('src/adapters')) throw new Error('Place adapters under the owning Context')
 const barrels = globSync('src/infrastructure/**/{index,index.server,index.browser}.ts')
 if (barrels.length)
   throw new Error('Import named infrastructure modules directly: ' + barrels.join(', '))
@@ -21,7 +19,6 @@ const layers = {
   app: ['app', 'contexts', 'routes', 'infrastructure', 'shadcn'],
   routes: [
     'routes',
-    'adapters/in',
     'app',
     'bootstrap',
     'contexts',
@@ -30,8 +27,7 @@ const layers = {
     'infrastructure',
     'shadcn',
   ],
-  adapters: ['adapters', 'contexts', 'core'],
-  bootstrap: ['bootstrap', 'adapters', 'contexts', 'core', 'environments', 'infrastructure'],
+  bootstrap: ['bootstrap', 'contexts', 'core', 'environments', 'infrastructure'],
   contexts: ['contexts', 'core'],
   infrastructure: ['infrastructure', 'core', 'contexts', 'environments'],
   core: ['core'],
@@ -48,7 +44,13 @@ const deny = (name, from, to) => ({
 })
 const restrict = (name, from, target, allowed) =>
   deny(name, from, { path: target, pathNot: allowed })
-const transport = '^src/routes/(api|functions)/'
+const localAdapter = '^src/contexts/[a-z-]+/adapters/'
+const driving = localAdapter + 'inbound/'
+const driven = localAdapter + 'outbound/'
+const storageAdapter = driven + 'persistence/[^/]+/'
+const transport =
+  '^src/(?:routes/api/|contexts/[a-z-]+/adapters/inbound/(?:functions/|http/.+\\.http\\.server\\.ts$))'
+const contextCore = '^src/contexts/[a-z-]+/(?!adapters/)'
 const rootRoute = '^src/routes/__root\\.tsx$'
 const browser = '^(?:src/app/|src/routes/__root\\.tsx$)|\\.browser\\.[cm]?tsx?$'
 const app = area('app')
@@ -60,7 +62,7 @@ const contexts = area('contexts')
 const owners = activeOwners
 const ownerPattern = '(?:' + owners.join('|') + ')'
 for (const file of globSync('src/contexts/**/*.{ts,tsx,mts,cts}')) {
-  if (!ownerOf(file)) throw new Error('Invalid context module, nesting or role: ' + file)
+  if (!validModulePath(file)) throw new Error('Invalid context module, nesting or role: ' + file)
 }
 const layerPath = contexts + '[a-z-]+/'
 const entry = (owner) => layerRoot(owner) + '/contracts/' + owner + '-public.api.ts'
@@ -107,7 +109,7 @@ const useCases =
   ownerPattern +
   '-application\\.api\\.ts$)'
 const operation = contracts + '[a-z0-9-]+\\.(?:contract|schema)\\.ts$'
-const rpc = '^src/routes/functions/.+\\.functions\\.ts$'
+const rpc = driving + 'functions/.+\\.functions\\.ts$'
 const tree = '^src/routeTree\\.gen\\.ts$'
 const augmentation = '^src/(?:router\\.tsx|start\\.ts)$'
 
@@ -121,8 +123,7 @@ const presentation = {
 // Existing parent layout loaders read only their own public resource.
 const layoutLoaders = ['project', 'repository'].map((owner) => ({
   source: layouts + owner + '/' + owner + '-main\\.route\\.tsx$',
-  target:
-    '^src/routes/functions/' + owner + '/' + owner + '/read-public-container\\.functions\\.ts$',
+  target: driving + 'functions/' + owner + '/' + owner + '/read-public-container\\.functions\\.ts$',
 }))
 const browserIntegration =
   '^src/infrastructure/integrations/(?:firebase/client/|line/(?:mini-app/line-(?:initialize|session|sharing|messaging|url)\\.protocol\\.ts$|messaging/chat/line-chat-export\\.browser\\.ts$|messaging/rich-menu/line-(?:grid|artwork)\\.protocol\\.ts)|google-maps/google-maps-(?:coordinates\\.protocol|interactive-map\\.browser)\\.ts)'
@@ -135,13 +136,64 @@ export default {
         '(?:responses/openai-responses|audio/openai-transcription|embeddings/openai-embeddings|files/openai-documents)\\.server\\.ts$',
     ]),
     deny('openai-no-contexts', openai, contexts),
-    deny('adapter-in-no-out', area('adapters/in'), area('adapters/out')),
-    deny('adapter-out-no-in', area('adapters/out'), area('adapters/in')),
-    deny('adapter-no-use-case', area('adapters'), useCases),
-    deny('adapter-in-no-storage', area('adapters/in'), contracts + 'persistence\\.api\\.ts$'),
     ...Object.entries(layers).map(([layer, allowed]) =>
-      restrict('layer-direction-' + layer, path(layer), modules, allowed.map(path)),
+      restrict(
+        'layer-direction-' + layer,
+        layer === 'contexts' ? contextCore : path(layer),
+        modules,
+        allowed.map(path),
+      ),
     ),
+    deny('context-core-no-adapters', contextCore, localAdapter),
+    restrict(
+      'adapter-own-context',
+      contexts + '([a-z-]+)/adapters/',
+      localAdapter,
+      contexts + '$1/adapters/',
+    ),
+    deny('local-in-no-out', driving, driven),
+    deny('local-out-no-in', driven, driving),
+    deny('local-adapter-no-use-case', localAdapter, useCases),
+    deny('local-adapter-no-domain', localAdapter, layerPath + '(?:domain|ports)/'),
+    deny('local-in-no-persistence', driving, infra + 'persistence/'),
+    deny('local-in-no-admin', driving, admin),
+    deny('local-in-no-storage', driving, contracts + 'persistence\\.api\\.ts$'),
+    restrict('local-transport-dependencies', transport, modules, [
+      area('routes'),
+      driving,
+      operation,
+      contracts + 'client\\.api\\.ts$',
+      area('bootstrap'),
+      area('core'),
+      infra,
+      area('environments'),
+    ]),
+    restrict(
+      'local-adapter-dependencies',
+      { path: localAdapter, pathNot: [transport, storageAdapter] },
+      modules,
+      [localAdapter, publicContext, operation, area('core')],
+    ),
+    restrict('local-storage-dependencies', storageAdapter, modules, [
+      storageAdapter,
+      publicContext,
+      area('core'),
+      infra,
+      area('environments'),
+    ]),
+    deny('local-storage-no-delivery', storageAdapter, infra + 'messaging/'),
+    deny('local-storage-no-provider', storageAdapter, providers + '(?!firebase-admin/firestore/)'),
+    restrict(
+      'local-adapter-callers',
+      { pathNot: [localAdapter, area('bootstrap'), area('routes')] },
+      localAdapter,
+      rpc,
+    ),
+    deny('routes-no-driven', area('routes'), driven),
+    restrict('local-rpc-callers', { pathNot: [app, area('routes'), driving] }, localAdapter, [
+      driven,
+      driving + '(?!functions/)',
+    ]),
     ...Object.entries(presentation).map(([name, [source, allowed]]) =>
       restrict(
         name + '-composition-only',
@@ -239,7 +291,7 @@ export default {
       '^src/infrastructure/integrations/',
       '^src/infrastructure/persistence/',
     ),
-    restrict('app-rpc-only', app, area('routes'), rpc),
+    deny('app-no-route-imports', app, area('routes')),
     restrict('layout-public-entry', { pathNot: [layouts, tree] }, layouts, publicLayout),
     restrict('generated-layout-entry', tree, layouts, layouts + '[a-z-]+/[a-z-]+\\.route\\.tsx$'),
     restrict('layout-public-entry-cross-scope', layouts + '([^/]+)/', layouts, [
@@ -325,20 +377,26 @@ export default {
       area('bootstrap'),
       admin + 'firestore/firebase-admin-(?:native-transaction|transaction-scope)\\.server\\.ts$',
     ),
-    restrict('external-context-public-entry', { pathNot: contexts }, contexts, [
+    restrict('external-context-public-entry', { pathNot: contexts }, contextCore, [
       publicContext,
       operation,
     ]),
     deny(
       'operation-contract-consumers',
-      { pathNot: [contexts, transport, browser, area('bootstrap'), area('adapters/in')] },
+      { pathNot: [contexts, transport, browser, area('bootstrap')] },
       operation,
     ),
     restrict(
       'context-cross-owner-public-entry',
-      layerPath + '[^/]+/(' + ownerPattern + ')-',
+      layerPath +
+        '(?:domain|contracts|application|ports/(?:inbound|outbound))/(' +
+        ownerPattern +
+        ')-',
       contexts,
-      [layerPath + '[^/]+/$1-', contracts + 'public\\.api\\.ts$'],
+      [
+        layerPath + '(?:domain|contracts|application|ports/(?:inbound|outbound))/$1-',
+        contracts + 'public\\.api\\.ts$',
+      ],
     ),
     deny('app-transport-no-domain-barrel', '^src/(app|routes)/', contracts + 'public\\.api\\.ts$'),
     deny(
@@ -360,7 +418,11 @@ export default {
       },
       useCases,
     ),
-    deny('context-port-no-use-case', layerPath + 'application/.+\\.(in|out)-port\\.ts$', useCases),
+    deny(
+      'context-port-no-use-case',
+      layerPath + 'ports/(?:inbound|outbound)/.+\\.(in|out)-port\\.ts$',
+      useCases,
+    ),
     deny(
       'adapter-no-application-entry',
       area('infrastructure'),
@@ -375,8 +437,11 @@ export default {
     restrict(
       'context-application-inner-only',
       layerPath + 'application/(' + ownerPattern + ')-',
-      layerPath + '[^/]+/$1-',
-      [layerPath + '(application|domain)/$1-', layerPath + 'contracts/$1-public\\.api\\.ts$'],
+      layerPath + '(?:domain|contracts|application|ports/(?:inbound|outbound))/$1-',
+      [
+        layerPath + '(application|domain|ports/inbound|ports/outbound)/$1-',
+        layerPath + 'contracts/$1-public\\.api\\.ts$',
+      ],
     ),
     // Only TanStack's generated type augmentations may complete a module cycle.
     deny('no-circular', { path: modules, pathNot: [tree, augmentation] }, cycle),

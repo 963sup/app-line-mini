@@ -1,7 +1,7 @@
 import {
   readMilestoneDeadline,
   firestoreClassifications as sourceClassifications,
-} from '../../../../infrastructure/persistence/repository/firestore/repository-classifications.server.ts'
+} from '../../../../contexts/collaboration/adapters/outbound/persistence/repository/firestore/repository-classifications.server.ts'
 import { firestoreRepositories } from './repository-main.server.ts'
 
 /** Bind the shared Repository dependency; persistence and queries belong to Infrastructure. */

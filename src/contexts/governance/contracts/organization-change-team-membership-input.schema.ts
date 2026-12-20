@@ -1,5 +1,5 @@
 import { ownershipTarget, teamId, versionedUser } from './organization-ownership-input.schema.ts'
-import type { MembershipCommand } from '../application/organization-change-team-membership.in-port.ts'
+import type { MembershipCommand } from '../ports/inbound/organization-change-team-membership.in-port.ts'
 
 export function parseChangeTeamMembershipInput(value: unknown): MembershipCommand {
   const { accountId, data } = ownershipTarget(value)

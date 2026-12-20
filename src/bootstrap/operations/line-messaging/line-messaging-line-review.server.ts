@@ -6,7 +6,7 @@ import {
 import { firebaseServerEnvironment } from '../../../infrastructure/integrations/firebase-admin/firebase-admin-environment.server.ts'
 import type { adminFirestore } from '../../../infrastructure/integrations/firebase-admin/firestore/firebase-admin-firestore.server.ts'
 import { firestoreUnitOfWork } from '../../../infrastructure/integrations/firebase-admin/firestore/firebase-admin-unit-of-work.server.ts'
-import { trialStore } from '../../../infrastructure/persistence/organization/firestore/organization-review-trial.server.ts'
+import { trialStore } from '../../../contexts/governance/adapters/outbound/persistence/organization/firestore/organization-review-trial.server.ts'
 import {
   receiveTrialBatch,
   trialConfiguration,
@@ -16,7 +16,7 @@ import {
 } from '../../../infrastructure/integrations/line/messaging/messages/line-review-trial.server.ts'
 import { stageScopedPush } from '../../../infrastructure/persistence/messaging/messaging-line-outbox.server.ts'
 import { verifyRuntimeBotDestination } from '../../../infrastructure/integrations/line/messaging/line-runtime-client.server.ts'
-import type { WebhookBatch } from '../../../adapters/in/line/line-payload.adapter.ts'
+import type { WebhookBatch } from '../../../contexts/communication/adapters/inbound/line/line-payload.adapter.ts'
 
 /** Signed private events only. Trial identities are scoped to this development channel. */
 export async function handleTrial(

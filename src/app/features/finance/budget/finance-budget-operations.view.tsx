@@ -12,7 +12,7 @@ import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-
 import { failureText } from '../../../feedback/feedback-failure-text.model'
 import { budgetContract } from '../../../../contexts/operations/contracts/resource-budget-budget.contract'
 import type { BudgetInput } from '../../../../contexts/operations/contracts/resource-budget-budget.contract'
-import { run } from '../../../../routes/functions/resource/financial/budget/budget.functions'
+import { run } from '../../../../contexts/operations/adapters/inbound/functions/resource/financial/budget/budget.functions'
 import { budgetQueryScope } from '../finance-query-keys.model'
 
 type Action = BudgetInput['action']

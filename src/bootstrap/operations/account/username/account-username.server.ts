@@ -14,7 +14,7 @@ import {
   firestoreUnitOfWork,
   readFirestoreSnapshot,
 } from '../../../../infrastructure/integrations/firebase-admin/firestore/firebase-admin-unit-of-work.server.ts'
-import { firestoreUsernames } from '../../../../infrastructure/persistence/organization/firestore/organization-username.server.ts'
+import { firestoreUsernames } from '../../../../contexts/governance/adapters/outbound/persistence/organization/firestore/organization-username.server.ts'
 
 /** Internal authenticated Account entry. Resolve after commit, including an exact retry. */
 export async function changeUsernameForActor(

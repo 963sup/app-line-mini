@@ -1,4 +1,4 @@
-import type { VersionScope, VersionStore } from './repository-store.out-port.ts'
+import type { VersionScope, VersionStore } from '../ports/outbound/repository-store.out-port.ts'
 import { resolveBlockText } from '../domain/repository-version-control-issue-source.service.ts'
 import type { BlockSource } from '../domain/repository-version-control-issue-source.service.ts'
 import { reviewSteps } from '../domain/repository-version-control-work-steps.service.ts'

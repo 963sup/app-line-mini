@@ -10,7 +10,7 @@ import type {
   Tile,
 } from '../../../infrastructure/integrations/line/messaging/rich-menu/line-grid.protocol'
 import { useEffect, useMemo, useState } from 'react'
-import { renderPng } from '../../../routes/functions/rich-menu/render-rich-menu-png.functions'
+import { renderPng } from '../../../contexts/communication/adapters/inbound/functions/rich-menu/render-rich-menu-png.functions'
 import { Button } from '../../../shadcn/components/ui/button'
 import { Card, CardContent } from '../../../shadcn/components/ui/card'
 import { download } from '@/shadcn/lib/download'

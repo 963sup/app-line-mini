@@ -1,5 +1,5 @@
 import * as m from '@/app/i18n/generated/messages.js'
-import { run } from '../../../../routes/functions/iam/directory/read-public-summary.functions'
+import { run } from '../../../../contexts/governance/adapters/inbound/functions/iam/directory/read-public-summary.functions'
 import {
   isEnterpriseId,
   isOrganizationId,

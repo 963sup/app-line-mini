@@ -16,20 +16,20 @@ import {
   firestoreOwnership,
   ownershipInScope,
   publishAccountAccessChange,
-} from '../../../infrastructure/persistence/organization/firestore/organization-ownership.server.ts'
-import { searchPublicProfiles } from '../../../infrastructure/persistence/social/firestore/social-follow.server.ts'
-import { awardIssueBadgeOnce } from '../../../infrastructure/persistence/recognition/firestore/recognition-achievement.server.ts'
+} from '../../../contexts/governance/adapters/outbound/persistence/organization/firestore/organization-ownership.server.ts'
+import { searchPublicProfiles } from '../../../contexts/engagement/adapters/outbound/persistence/social/firestore/social-follow.server.ts'
+import { awardIssueBadgeOnce } from '../../../contexts/engagement/adapters/outbound/persistence/recognition/firestore/recognition-achievement.server.ts'
 import type { IssueClosed } from '../../../contexts/collaboration/contracts/repository-public.api.ts'
 import { adminFirestore } from '../../../infrastructure/integrations/firebase-admin/firestore/firebase-admin-firestore.server.ts'
 import { resourceRefKey } from '../../../core/resource/resource-ref.core.ts'
 import { namespaceEntry } from '../../../core/resource/resource-namespace.core.ts'
-import { firestoreAddresses } from '../../../infrastructure/persistence/organization/firestore/organization-addresses.server.ts'
-import { firestoreSlugs } from '../../../infrastructure/persistence/organization/firestore/organization-slug.server.ts'
+import { firestoreAddresses } from '../../../contexts/governance/adapters/outbound/persistence/organization/firestore/organization-addresses.server.ts'
+import { firestoreSlugs } from '../../../contexts/governance/adapters/outbound/persistence/organization/firestore/organization-slug.server.ts'
 import type { TransactionScope } from '../../../core/transaction/transaction-scope.core.ts'
 
 export { accountUserExists, publishAccountAccessChange }
-export { matchesResourceOwnerSnapshot } from '../../../infrastructure/persistence/organization/firestore/organization-ownership.server.ts'
-export { readPublicProfileLabels as accountPublicProfileLabels } from '../../../infrastructure/persistence/social/firestore/social-follow.server.ts'
+export { matchesResourceOwnerSnapshot } from '../../../contexts/governance/adapters/outbound/persistence/organization/firestore/organization-ownership.server.ts'
+export { readPublicProfileLabels as accountPublicProfileLabels } from '../../../contexts/engagement/adapters/outbound/persistence/social/firestore/social-follow.server.ts'
 
 export async function readAccountOwnership(
   ownerId: string,

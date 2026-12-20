@@ -1,19 +1,20 @@
+import { chatLinks } from '../../../contexts/communication/adapters/outbound/persistence/channel/firestore/channel-chat-link.server.ts'
 import { embed } from '../../../infrastructure/integrations/openai/embeddings/openai-embeddings.server.ts'
 import { readDocument } from '../../../infrastructure/integrations/openai/files/openai-documents.server.ts'
-import { assistantCheck } from '../../../adapters/out/integrations/integrations-assistant-check.server.ts'
+import { assistantCheck } from '../../../contexts/communication/adapters/outbound/integrations/integrations-assistant-check.server.ts'
 import { probeAssistant } from '../../../infrastructure/integrations/openai/responses/openai-responses.server.ts'
 import { transcribeAudio } from '../../../infrastructure/integrations/openai/audio/openai-transcription.server.ts'
 import { runtimeMessagingClient } from '../../../infrastructure/integrations/line/messaging/line-runtime-client.server.ts'
-import { readPrivateLineDestination } from '../../../infrastructure/persistence/iam/firestore/iam-line-identity.server.ts'
+import { readPrivateLineDestination } from '../../../contexts/governance/adapters/outbound/persistence/iam/firestore/iam-line-identity.server.ts'
 import { serverEnv } from '../../../environments/environment-server.server.ts'
 import {
   conversationLocations,
   conversationSpend,
   nearestEvidence,
   scopedConversation,
-} from '../../../infrastructure/persistence/channel/firestore/channel-conversation.server.ts'
+} from '../../../contexts/communication/adapters/outbound/persistence/channel/firestore/channel-conversation.server.ts'
 import { budgetedProviders } from './line-messaging-conversation-providers.server.ts'
-import { conversationMedia } from '../../../adapters/out/integrations/integrations-conversation-media.server.ts'
+import { conversationMedia } from '../../../contexts/communication/adapters/outbound/integrations/integrations-conversation-media.server.ts'
 import { conversationTransactions } from '../../dependencies/repository/firestore/repository-conversation.server.ts'
 import { firestoreFiles } from '../../dependencies/content/firestore/content-files.server.ts'
 import {
@@ -48,7 +49,7 @@ import type {
   ConversationInput,
 } from '../../../contexts/communication/contracts/channel-application.api.ts'
 import { downloadConversationContent } from '../../../infrastructure/integrations/line/messaging/group/line-conversation-content.server.ts'
-import { vectorModel } from '../../../infrastructure/persistence/channel/firestore/channel-vector-state.adapter.ts'
+import { vectorModel } from '../../../contexts/communication/adapters/outbound/persistence/channel/firestore/channel-vector-state.adapter.ts'
 import type { SummaryProvider } from '../../../contexts/communication/contracts/channel-public.api.ts'
 import type { ResourceScope } from '../../../core/resource/resource-scope.core.ts'
 import type { TransactionScope } from '../../../core/transaction/transaction-scope.core.ts'
@@ -361,7 +362,7 @@ export function conversationSettings(
     snapshot: (work) => readFirestoreSnapshot(db, work),
     binding: (scope) => activeBinding(scope, input.resource, input.groupId, subject),
     bot: async () => (await runtimeMessagingClient().getBotInfo()).userId,
-    privateLine: (scope) => readPrivateLineDestination(scope, subject),
+    privateLine: (scope) => readPrivateLineDestination(chatLinks, scope, subject),
     read: (scope, destination) => scopedConversation(scope, destination, input.groupId).read(),
     permitted: (scope, record) => conversationPermitted(scope, input.groupId, record),
     configured: () => Boolean(serverEnv('OPENAI_API_KEY')?.trim()),

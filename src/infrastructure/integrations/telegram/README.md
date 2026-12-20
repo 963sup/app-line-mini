@@ -6,7 +6,7 @@
 
 ## Optional private health check
 
-[Bootstrap](../../../bootstrap/operations/telegram/telegram-webhook.server.ts) binds the [authenticated ingress](../../../adapters/in/telegram/telegram-webhook.server.ts) to the [single-attempt ping responder](../../../adapters/out/messaging/telegram/messaging-telegram-ping.server.ts) with a bot-scoped receipt. The [sender](telegram-messaging.server.ts) validates configuration, exposes the bot ID and bound transport functions, and creates the SDK client only on send.
+[Bootstrap](../../../bootstrap/operations/telegram/telegram-webhook.server.ts) binds the [authenticated ingress](../../../contexts/communication/adapters/inbound/telegram/telegram-webhook.server.ts) to the [single-attempt ping responder](../../../contexts/communication/adapters/outbound/messaging/telegram/messaging-telegram-ping.server.ts) with a bot-scoped receipt. The [sender](telegram-messaging.server.ts) validates configuration, exposes the bot ID and bound transport functions, and creates the SDK client only on send.
 
 - Webhook validation （Missing configuration）→ 503；Webhook validation （Invalid secret）→ 403；Webhook validation （Over 4.5 MiB, malformed JSON or invalid ID）→ 400。
 - Webhook validation （Other valid updates）→ 204 without sending；Webhook validation （Private /ping）→ Firestore create for bot ID and update ID；Firestore create for bot ID and update ID （Duplicate）→ 204 without sending。

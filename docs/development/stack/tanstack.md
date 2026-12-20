@@ -174,7 +174,7 @@ Enable `TANSTACK_DEVTOOLS=1` in local Vite development to observe Router and the
 
 **Searching, expanding, and editing Issues.** Router owns bookmarkable criteria. The source view query selects, counts and sorts Issues; Virtual limits mounted rows and Form owns drafts. Verify filtered navigation, expansion, full-list mode and command outcomes. [View query](../../../src/contexts/collaboration/domain/repository-issue-select-issue-view.service.ts) · [Data entry point](../../../src/app/features/repository/sources/repository-issue-requests.model.ts)
 
-**Pulse date ranges and charts.** Verify source authorization and UTC aggregation, distinguish event counts from distinct Issues, and compare chart values with the underlying data. [Pulse entry point](../../../src/routes/functions/repository/pulse/read-pulse.functions.ts) · [Chart](../../../src/app/features/repository/pulse/repository-pulse-chart.view.tsx)
+**Pulse date ranges and charts.** Verify source authorization and UTC aggregation, distinguish event counts from distinct Issues, and compare chart values with the underlying data. [Pulse entry point](../../../src/contexts/collaboration/adapters/inbound/functions/repository/pulse/read-pulse.functions.ts) · [Chart](../../../src/app/features/repository/pulse/repository-pulse-chart.view.tsx)
 
 **Reading data for a new feature.** Identify the owner and existing read contract first. Repository follows the demand-driven standard; persistent listeners are prohibited. Other features use only [registered client protocols](../operations.md#firebase-用戶端協定). Verify identity switches, revocation and failures through the actual entry point.
 

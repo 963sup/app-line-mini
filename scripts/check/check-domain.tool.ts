@@ -11,6 +11,8 @@ interface PathNode {
   property?: PathNode
   typeAnnotation?: PathNode
 }
+const providerModule =
+  /^(?:firebase(?:-admin)?|@firebase|@google-cloud|@line\/bot-sdk|grammy|@grammyjs|telegraf|node-telegram-bot-api|@tanstack\/(?:react-start|react-router|start-server-core|start-client-core)|react(?:-dom)?)(?:\/|$)/
 const mutators = new Set([
   'push',
   'pop',
@@ -43,6 +45,7 @@ function parameterWrite(
 export function inspectLayer(file: string, text: string) {
   const parsed = parseSync(file, text)
   const errors = parsed.errors.map((e) => e.message)
+  const application = file.includes('/application/') || file.includes('/ports/')
   const domain = file.includes('/domain/')
   const role = file.split('.').at(-2)
   const bodies: Array<string> = []
@@ -78,6 +81,7 @@ export function inspectLayer(file: string, text: string) {
     if ('type' in value) {
       const node = value as {
         type: string
+        typeName?: { name?: string; left?: PathNode; right?: PathNode }
         async?: boolean
         operator?: string
         left?: PathNode
@@ -92,6 +96,16 @@ export function inspectLayer(file: string, text: string) {
           property?: { name?: string }
         }
         arguments?: Array<unknown>
+      }
+      if (application) {
+        const source = node.source?.value
+        if (typeof source === 'string' && providerModule.test(source))
+          errors.push('provider dependency ' + source)
+        if (node.type === 'TSTypeReference') {
+          const ref = node.typeName
+          const name = ref?.left?.name === 'globalThis' ? ref.right?.name : ref?.name
+          if (name === 'Request' || name === 'Response') errors.push('transport type ' + name)
+        }
       }
       if (node.params && Array.isArray(node.params)) {
         parameters = new Set(bindings)
@@ -156,7 +170,7 @@ export function inspectLayer(file: string, text: string) {
 }
 
 if (import.meta.main) {
-  for (const layer of ['domain', 'application', 'contracts']) {
+  for (const layer of ['domain', 'application', 'ports/inbound', 'ports/outbound', 'contracts']) {
     const paths = globSync('src/contexts/*/' + layer + '/*.ts').sort()
     const seen = new Map<string, string>()
     let branches = 0,
@@ -170,7 +184,8 @@ if (import.meta.main) {
         const prior = seen.get(body)
         if (prior) {
           duplicates++
-          if (layer === 'application') result.errors.push('duplicate function body with ' + prior)
+          if (layer === 'application' || layer.startsWith('ports/'))
+            result.errors.push('duplicate function body with ' + prior)
         }
         seen.set(body, file)
       }

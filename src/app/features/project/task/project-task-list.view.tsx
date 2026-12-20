@@ -6,7 +6,7 @@ import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-q
 import { Button } from '@/shadcn/components/ui/button'
 import { Input } from '@/shadcn/components/ui/input'
 import { failureText } from '@/app/feedback/feedback-failure-text.model'
-import { run } from '../../../../routes/functions/project/task/task.functions'
+import { run } from '../../../../contexts/collaboration/adapters/inbound/functions/project/task/task.functions'
 import type {
   TaskRequest,
   TaskRow,

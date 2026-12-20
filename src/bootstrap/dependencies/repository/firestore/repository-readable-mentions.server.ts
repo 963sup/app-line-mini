@@ -1,4 +1,4 @@
-import { readableMentions as sourceReadableMentions } from '../../../../infrastructure/persistence/repository/firestore/repository-readable-mentions.server.ts'
+import { readableMentions as sourceReadableMentions } from '../../../../contexts/collaboration/adapters/outbound/persistence/repository/firestore/repository-readable-mentions.server.ts'
 import { firestoreRepositories } from './repository-main.server.ts'
 import {
   accountUserExists,

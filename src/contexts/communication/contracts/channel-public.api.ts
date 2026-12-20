@@ -1,14 +1,14 @@
-export type { AttachmentArchive } from '../application/channel-attachment-archive.out-port.ts'
-export type { ConversationMediaProvider } from '../application/channel-source-processing.out-port.ts'
-export type { ConversationResponsePorts } from '../application/channel-response-delivery.out-port.ts'
-export type { SummaryProvider } from '../application/channel-summary-provider.out-port.ts'
+export type { AttachmentArchive } from '../ports/outbound/channel-attachment-archive.out-port.ts'
+export type { ConversationMediaProvider } from '../ports/outbound/channel-source-processing.out-port.ts'
+export type { ConversationResponsePorts } from '../ports/outbound/channel-response-delivery.out-port.ts'
+export type { SummaryProvider } from '../ports/outbound/channel-summary-provider.out-port.ts'
 export type {
   ConversationAttachment,
   ConversationEvent,
   ConversationSummary,
 } from '../domain/channel-conversation.aggregate.ts'
 
-export type { CandidateProvider } from '../application/channel-candidate-provider.out-port.ts'
+export type { CandidateProvider } from '../ports/outbound/channel-candidate-provider.out-port.ts'
 export { candidateChangeSchema } from './channel-conversation-candidate.schema.ts'
 export { conversationMediaByteLimit } from '../domain/channel-conversation.aggregate.ts'
 
@@ -16,7 +16,7 @@ export type { PersonalCommand } from '../domain/channel-conversation-personal.se
 export type {
   CheckAssistant,
   AssistantCheck,
-} from '../application/channel-assistant-check.out-port.ts'
+} from '../ports/outbound/channel-assistant-check.out-port.ts'
 export {
   conversationScope,
   digestNotice,

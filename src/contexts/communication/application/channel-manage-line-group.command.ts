@@ -7,12 +7,12 @@ import {
   changeBinding,
   matchesBindingScope,
 } from '../domain/channel-group-binding-resource-group.aggregate.ts'
-import type { LineBindingInput } from './channel-group-settings.in-port.ts'
+import type { LineBindingInput } from '../ports/inbound/channel-group-settings.in-port.ts'
 import type { LineCapability } from '../domain/channel-group-binding-capabilities.vo.ts'
 import type {
   GroupBindingSettings,
   ManagedLineResource,
-} from './channel-group-binding-settings.out-port.ts'
+} from '../ports/outbound/channel-group-binding-settings.out-port.ts'
 
 export type GroupWorkCommand = {
   kind: 'work'

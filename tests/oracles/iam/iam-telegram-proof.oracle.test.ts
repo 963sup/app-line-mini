@@ -44,7 +44,7 @@ No signature computation, live bot or external link storage in this adapter law.
 The proof never grants product access.
 */
 import { differs, oracleProperty, pass } from '@tanstack/oracles'
-import { receiveMiniAppIdentity } from '../../../src/adapters/in/telegram/telegram-mini-app.server.ts'
+import { receiveMiniAppIdentity } from '../../../src/contexts/governance/adapters/inbound/telegram/telegram-mini-app.server.ts'
 
 const id = 'TELEGRAM-PROOF-01'
 const proof = { botId: '123', userId: '456', authenticatedAt: 123456 }
@@ -75,7 +75,9 @@ oracleProperty<(typeof histories)[number], unknown>({
     authority: 'Telegram Mini App proof response contract',
     limits: 'Verification and lookup ports are synthetic.',
   },
-  owns: ['src/adapters/in/telegram/telegram-mini-app.server.ts#receiveMiniAppIdentity'],
+  owns: [
+    'src/contexts/governance/adapters/inbound/telegram/telegram-mini-app.server.ts#receiveMiniAppIdentity',
+  ],
   histories,
   label: (h) => h.name,
   model: (h) => [h.status, h.body ?? null, 'no-store', h.calls],

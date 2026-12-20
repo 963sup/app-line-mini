@@ -1,4 +1,4 @@
-import { ownerOf } from '../operation/operation-context-path.tool.ts'
+import { activeOwners, layerRoot, ownerOf } from '../operation/operation-context-path.tool.ts'
 
 // Tool entry points, generated code and imported skill assets have fixed paths.
 const reserved = new Set([
@@ -18,7 +18,6 @@ const roles: Record<string, Array<string>> = {
   app: ['model', 'entry', 'layout', 'route', 'view', 'page'],
   core: ['core'],
   bootstrap: ['server'],
-  adapters: ['server', 'adapter'],
   environments: ['browser', 'server', 'config'],
   infrastructure: [
     'protocol',
@@ -38,7 +37,50 @@ const roles: Record<string, Array<string>> = {
 }
 export function validModulePath(path: string) {
   if (reserved.has(path)) return true
-  if (path.startsWith('src/contexts/')) return Boolean(ownerOf(path))
+  if (path.startsWith('src/contexts/')) {
+    const adapter = /^(src\/contexts\/[a-z-]+)\/adapters\/(inbound|outbound)\/(.+)$/.exec(path)
+    if (!adapter) return Boolean(ownerOf(path))
+    const [, root, direction, local] = adapter
+    if (!activeOwners.some((owner) => layerRoot(owner) === root)) return false
+    const parts = local.split('/')
+    const leaf = parts.pop()!
+    if (!parts.length || !parts.every((part) => word.test(part))) return false
+    const [group, owner] = parts
+    if (group === 'functions' || leaf.endsWith('.http.server.ts')) {
+      const suffix = group === 'functions' ? '.functions.ts' : '.http.server.ts'
+      return (
+        direction === 'inbound' &&
+        (group === 'functions' || group === 'http') &&
+        leaf.endsWith(suffix) &&
+        word.test(leaf.slice(0, -suffix.length))
+      )
+    }
+    if (group === 'persistence' && owner) {
+      if (direction !== 'outbound' || !activeOwners.includes(owner) || layerRoot(owner) !== root)
+        return false
+      return validTechnicalPath('src/infrastructure/' + local)
+    }
+    if (['http', 'line', 'telegram'].includes(group) !== (direction === 'inbound')) return false
+    const [stem, role, ext, ...extra] = leaf.split('.')
+    return (
+      extra.length === 0 &&
+      ext === 'ts' &&
+      ['adapter', 'server'].includes(role) &&
+      stem.startsWith(group + '-') &&
+      !stem.startsWith(group + '-' + group + '-') &&
+      word.test(stem.slice(group.length + 1))
+    )
+  }
+  if (path.startsWith('src/routes/functions/') || path.startsWith('src/routes/api/handlers/'))
+    return false
+  if (
+    path.startsWith('src/infrastructure/persistence/') &&
+    activeOwners.includes(path.split('/')[3])
+  )
+    return false
+  return validTechnicalPath(path)
+}
+function validTechnicalPath(path: string) {
   const parts = path.split('/')
   const leaf = parts.pop()!
   const [root, area, group, scope] = parts
@@ -78,7 +120,6 @@ export function validModulePath(path: string) {
   if (root === 'src') {
     if (area === 'app' || area === 'bootstrap')
       owner = parts.length > 3 ? scope : area === 'app' ? group : area
-    if (area === 'adapters') owner = scope
     if (area === 'core') owner = group
     if (area === 'infrastructure')
       owner = ['integrations', 'persistence', 'messaging'].includes(group) ? scope : group

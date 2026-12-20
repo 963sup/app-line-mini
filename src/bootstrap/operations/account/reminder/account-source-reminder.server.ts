@@ -6,7 +6,7 @@ import { firestoreUnitOfWork } from '../../../../infrastructure/integrations/fir
 import {
   dueSourceReminderIds,
   sourceReminderStore,
-} from '../../../../infrastructure/persistence/notification/firestore/notification-source-reminder.server.ts'
+} from '../../../../contexts/communication/adapters/outbound/persistence/notification/firestore/notification-source-reminder.server.ts'
 import {
   deliverDueSourceReminders,
   manageSourceReminder,

@@ -6,18 +6,14 @@ import {
   parentBudgetIdentity,
   sameBudgetIdentity,
 } from '../contracts/resource-public.api.ts'
-import type { BudgetGeneration, BudgetScope } from '../contracts/resource-public.api.ts'
+import type { BudgetScope } from '../contracts/resource-public.api.ts'
 import { planBudgetChange } from '../domain/resource-financial-budget.aggregate.ts'
-import type { BudgetChange } from '../domain/resource-financial-budget.aggregate.ts'
-import type { BudgetDependencies, BudgetReceipt } from './resource-budget-dependencies.out-port.ts'
+import type {
+  BudgetDependencies,
+  BudgetReceipt,
+} from '../ports/outbound/resource-budget-dependencies.out-port.ts'
 
-export type BudgetOperation = BudgetScope &
-  (
-    | { action: 'read'; rateHistory?: boolean }
-    | { action: 'list'; affiliationVersion?: number; after?: string }
-    | (BudgetGeneration & { action: 'readHistorical' })
-    | (BudgetChange & { requestId: string })
-  )
+import type { BudgetOperation } from '../ports/inbound/resource-operate-budget.in-port.ts'
 
 /** Resolve source authority before reading even an idempotency receipt; all mutations join one transaction. */
 export function operateBudget(

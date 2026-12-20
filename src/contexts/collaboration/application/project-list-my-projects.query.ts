@@ -8,7 +8,7 @@ import type {
   ProjectListEntry,
   ProjectListSelection,
   ResolveProjectItems,
-} from './project-list-my-projects.out-port.ts'
+} from '../ports/outbound/project-list-my-projects.out-port.ts'
 
 export async function listMyProjects(subject: string, list: ListOwnedProjects) {
   return { status: 'ok' as const, projects: await list(subject) }

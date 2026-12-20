@@ -4,7 +4,7 @@ import { useMutation } from '@tanstack/react-query'
 import * as m from '@/app/i18n/generated/messages.js'
 import { Button } from '@/shadcn/components/ui/button'
 import { Input } from '@/shadcn/components/ui/input'
-import { run as extract } from '../../../../routes/functions/resource/information/file/extract-work-items.functions'
+import { run as extract } from '../../../../contexts/operations/adapters/inbound/functions/resource/information/file/extract-work-items.functions'
 import type {
   ContentBlock,
   VersionScope,

@@ -14,7 +14,7 @@ import {
   readFirestoreSnapshot,
 } from '../../../infrastructure/integrations/firebase-admin/firestore/firebase-admin-unit-of-work.server.ts'
 import { configuredTelegramSender } from '../../../infrastructure/integrations/telegram/telegram-messaging.server.ts'
-import { chatLinks } from '../../../infrastructure/persistence/channel/firestore/channel-chat-link.server.ts'
+import { chatLinks } from '../../../contexts/communication/adapters/outbound/persistence/channel/firestore/channel-chat-link.server.ts'
 
 export function configuredChatLink() {
   const sender = configuredTelegramSender(serverEnv('TELEGRAM_BOT_TOKEN'))

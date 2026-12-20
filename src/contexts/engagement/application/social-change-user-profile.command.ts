@@ -1,14 +1,6 @@
 import type { ProfileStatusCommand } from '../domain/social-profile-status.vo.ts'
 
-export type ProfileChange =
-  | ProfileStatusCommand
-  | { action: 'delete' }
-  | {
-      action: 'rename'
-      name: string
-      bio?: string
-      details?: { company?: string; location?: string; avatarUrl?: string }
-    }
+import type { ProfileChange } from '../ports/inbound/social-change-user-profile.in-port.ts'
 
 /** Select one profile operation. Deletion reports the durable Account result even when Auth retries. */
 export async function changeUserProfile(

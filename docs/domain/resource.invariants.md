@@ -60,7 +60,7 @@
 
 ### 實體清冊內部交易
 
-[manageInventory](../../src/contexts/operations/application/resource-manage-inventory.command.ts) 使用[交易介面](../../src/contexts/operations/application/resource-inventory.out-port.ts)與 [Firestore 實作](../../src/infrastructure/persistence/resource/firestore/resource-inventory.server.ts)。無公開 RPC、UI 或 Repository.Action 接線。呼叫端須在同一交易重驗操作者、作用域、世代與整份清冊的讀寫資格，保管人及關聯作業亦須由來源確認。內部布林參數不可接受用戶端授權聲明。
+[manageInventory](../../src/contexts/operations/application/resource-manage-inventory.command.ts) 使用[交易介面](../../src/contexts/operations/ports/outbound/resource-inventory.out-port.ts)與 [Firestore 實作](../../src/contexts/operations/adapters/outbound/persistence/resource/firestore/resource-inventory.server.ts)。無公開 RPC、UI 或 Repository.Action 接線。呼叫端須在同一交易重驗操作者、作用域、世代與整份清冊的讀寫資格，保管人及關聯作業亦須由來源確認。內部布林參數不可接受用戶端授權聲明。
 
 - 同作用域、世代、操作者與請求識別下，相同意圖回傳原 ID，異意圖衝突。新異動核對預期版本，物品、不可覆寫的紀錄與收據同時提交。
 - list 按物品 ID 升序每頁 50 筆，以 next 續讀。get 讀單件。history 按版本降序每次最多 50 筆，以下一頁之前的末筆版本續讀。
@@ -107,9 +107,9 @@
 | 語意 | Resource Application／Port | 原來源接線 |
 | --- | --- | --- |
 | 預算、支用及簽退審核 | [operateBudget](../../src/contexts/operations/application/resource-operate-budget.command.ts)、[operateDisbursement](../../src/contexts/operations/application/resource-operate-disbursement.command.ts)、[receiveCheckout](../../src/contexts/operations/application/resource-receive-checkout.handler.ts) | Finance Operation、原 Finance 集合、Points 同交易 |
-| 費用申報、草稿、查詢與彙總 | [庫內申報與彙總](../../src/contexts/operations/application/resource-repository-expenses.service.ts)、[個人](../../src/contexts/operations/application/resource-manage-personal-expense.command.ts)、[群聊](../../src/contexts/operations/application/resource-manage-conversation-expense.command.ts)、[Port](../../src/contexts/operations/application/resource-expense-claim-store.out-port.ts) | 原 Finance Operation 與授權、固定證據及資料 Adapter |
+| 費用申報、草稿、查詢與彙總 | [庫內申報與彙總](../../src/contexts/operations/application/resource-repository-expenses.service.ts)、[個人](../../src/contexts/operations/application/resource-manage-personal-expense.command.ts)、[群聊](../../src/contexts/operations/application/resource-manage-conversation-expense.command.ts)、[Port](../../src/contexts/operations/ports/outbound/resource-expense-claim-store.out-port.ts) | 原 Finance Operation 與授權、固定證據及資料 Adapter |
 | 檔案發布、歷史及擷取 | [publishRepositoryFile](../../src/contexts/operations/application/resource-write-file.command.ts)、[readFiles](../../src/contexts/operations/application/resource-read-files.query.ts)、[extractWorkItems](../../src/contexts/operations/application/resource-extract-work-items.query.ts) | 原 Content Operation、Storage 及 Firestore |
-| 知識生命週期 | [operateKnowledgeEntry](../../src/contexts/operations/application/resource-manage-knowledge-entry.command.ts)、[Knowledge Port](../../src/contexts/operations/application/resource-knowledge-entry-store.out-port.ts) | Content 來源權限、固定證據及原交易 |
+| 知識生命週期 | [operateKnowledgeEntry](../../src/contexts/operations/application/resource-manage-knowledge-entry.command.ts)、[Knowledge Port](../../src/contexts/operations/ports/outbound/resource-knowledge-entry-store.out-port.ts) | Content 來源權限、固定證據及原交易 |
 
 Bootstrap 由 [Resource application 契約](../../src/contexts/operations/contracts/resource-application.api.ts) 組裝上述用例；Infrastructure 經 [Resource persistence 契約](../../src/contexts/operations/contracts/resource-persistence.api.ts) 實作 Port。保留原 Operation ID、集合與歷史資料，無新授權或資料移轉。
 
@@ -121,7 +121,7 @@ Resource.Information 持有檔案和不可變修訂。讀取及寫入由來源 R
 
 上傳前驗管理資格，發布交易重驗來源並套用[版次政策](../../src/contexts/operations/domain/resource-information-file.aggregate.ts)。封存後僅允許內容相符的舊收據重送。明確失敗或重送僅清理本次未採用的物件，提交結果不明時保留。
 
-擷取前逐檔解析授權版次，驗大小、SHA-256 與 PDF 檔頭。Information 在預檢、每次辨識前及回傳前重驗同一歸屬世代與寫權。[擷取 Adapter](../../src/adapters/out/integrations/integrations-work-item-extraction.server.ts)處理期限、完整性、模型欄位及安全錯誤映射。每檔最多 200 列，僅供預覽，待使用者確認後由 Repository 提交分支。
+擷取前逐檔解析授權版次，驗大小、SHA-256 與 PDF 檔頭。Information 在預檢、每次辨識前及回傳前重驗同一歸屬世代與寫權。[擷取 Adapter](../../src/contexts/engagement/adapters/outbound/integrations/integrations-work-item-extraction.server.ts)處理期限、完整性、模型欄位及安全錯誤映射。每檔最多 200 列，僅供預覽，待使用者確認後由 Repository 提交分支。
 
 [提取工項](../../src/contexts/operations/contracts/resource-file-extract-work-items.contract.ts)每檔上限 4 MiB，模型每檔 150 秒、全批 240 秒。區分版次查詢失敗、物件不存在、儲存服務拒絕與串流不完整。辨識錯誤只回分類及選取位置，介面標示檔名與版次。失敗不自動重送或部分寫入。
 
@@ -239,13 +239,13 @@ Resource.Information 持有檔案和不可變修訂。讀取及寫入由來源 R
 
 Points 交易 （points.transaction.grant）→ 企業 Owner 或受委派組織 Owner 向有效成員發放；企業 Owner 或受委派組織 Owner 向有效成員發放 → 同企業正 Delta，委派回執隱藏他人餘額；Points 交易 （points.transaction.deduct）→ 企業 Owner 對有效成員扣除，負 Delta 且不得透支；Points 交易 （points.transaction.reverse）→ 企業 Owner 對有效成員原交易一次完整沖銷。
 
-入口：[RPC](../../src/routes/functions/resource/financial/points/points.functions.ts) · [Composition](../../src/bootstrap/operations/points/points-main.server.ts) · [Store](../../src/infrastructure/persistence/resource/firestore/resource-points.server.ts) · [頁面](../../src/app/pages/resource/financial/points/resource-points.route.tsx)。
+入口：[RPC](../../src/contexts/operations/adapters/inbound/functions/resource/financial/points/points.functions.ts) · [Composition](../../src/bootstrap/operations/points/points-main.server.ts) · [Store](../../src/contexts/operations/adapters/outbound/persistence/resource/firestore/resource-points.server.ts) · [頁面](../../src/app/pages/resource/financial/points/resource-points.route.tsx)。
 
  驗證整數、來源重送及沖銷。 驗證跨組織累積、分權、重送、並行扣除、撤銷、重新歸附及歷史隔離。 驗證建立、授權、發放、扣除及沖銷後重讀。交付依實際驗收。
 
 計畫、帳戶、委派與交易回執皆受[帳本身分](resource.model.md#domain-financial-points-model)約束。來源錯配沿用 conflict，無效委派不授予資格。
 
-[PointsDependencies](../../src/contexts/operations/application/resource-points-dependencies.out-port.ts) 是消費方所需的技術中立能力；[operatePoints](../../src/contexts/operations/application/resource-operate-points.command.ts) 在 [UnitOfWork](../../src/core/transaction/transaction-unit-of-work.core.ts) 回呼內完成來源資格及帳本操作。所有 Port 必須加入同一作用域，append 不得獨立提交；重試沿用相同意圖及時間，每次嘗試重新取得來源事實。另有 驗證可替換 Port；隔離整合案例驗證原子回滾、重送、作用域失效及單／多帳戶並行，不代表正式負載上限。
+[PointsDependencies](../../src/contexts/operations/ports/outbound/resource-points-dependencies.out-port.ts) 是消費方所需的技術中立能力；[operatePoints](../../src/contexts/operations/application/resource-operate-points.command.ts) 在 [UnitOfWork](../../src/core/transaction/transaction-unit-of-work.core.ts) 回呼內完成來源資格及帳本操作。所有 Port 必須加入同一作用域，append 不得獨立提交；重試沿用相同意圖及時間，每次嘗試重新取得來源事實。另有 驗證可替換 Port；隔離整合案例驗證原子回滾、重送、作用域失效及單／多帳戶並行，不代表正式負載上限。
 
 Finance 具名共同交易由 executeFinancialPoints 在既有作用域內驗證 Points 資格及提交；同次發放嘗試只查核一次根預算，交易重試重新查核。來源根預算查詢及 readFinancialPointsReceipt 只披露必要事實。
 
@@ -269,11 +269,11 @@ Finance 交易的 financeIntentId 接受既有 UUID 或來源固定的 64 位十
 
 [庫內費用用例](../../src/contexts/operations/application/resource-repository-expenses.service.ts)先核對歸屬再以目前世代綁定 Store。[資格判斷](../../src/contexts/operations/application/resource-expense-claim-access.service.ts)與[清單投影](../../src/contexts/operations/application/resource-read-expense-claims.query.ts)共用單筆揭露規則。[核准費用彙總](resource.model.md#domain-financial-model-6)逐筆依同一資格重讀。
 
-[個人費用總覽](../../src/contexts/operations/application/resource-read-personal-expenses.query.ts)從同一次交易讀取本人會員資格、草稿與申報，並在 Application 篩選付款組織。[費用 Adapter](../../src/infrastructure/persistence/resource/firestore/resource-user-expense.server.ts) 與收據寫入共用有效的 TransactionScope。
+[個人費用總覽](../../src/contexts/operations/application/resource-read-personal-expenses.query.ts)從同一次交易讀取本人會員資格、草稿與申報，並在 Application 篩選付款組織。[費用 Adapter](../../src/contexts/operations/adapters/outbound/persistence/resource/firestore/resource-user-expense.server.ts) 與收據寫入共用有效的 TransactionScope。
 
 ### 預算入口
 
-預算及財務意圖共用[資源路徑與世代欄位](../../src/contexts/operations/contracts/resource-budget-scope.schema.ts)。[BudgetStore](../../src/contexts/operations/application/resource-budget-dependencies.out-port.ts) 讀取單筆及列出子層時都必須傳入完整的 BudgetIdentity。企業根預算的兩個世代皆為 0。組織預算只固定歸附世代，儲存庫預算另固定所有權世代。[儲存鍵](../../src/infrastructure/persistence/resource/firestore/resource-budget-key.server.ts)依序編碼企業、組織、儲存庫、歸附世代及所有權世代。缺少的組織或儲存庫以 `null` 表示，預算文件、子層查詢、費率回執與財務意圖沿用相同編碼。
+預算及財務意圖共用[資源路徑與世代欄位](../../src/contexts/operations/contracts/resource-budget-scope.schema.ts)。[BudgetStore](../../src/contexts/operations/ports/outbound/resource-budget-dependencies.out-port.ts) 讀取單筆及列出子層時都必須傳入完整的 BudgetIdentity。企業根預算的兩個世代皆為 0。組織預算只固定歸附世代，儲存庫預算另固定所有權世代。[儲存鍵](../../src/contexts/operations/adapters/outbound/persistence/resource/firestore/resource-budget-key.server.ts)依序編碼企業、組織、儲存庫、歸附世代及所有權世代。缺少的組織或儲存庫以 `null` 表示，預算文件、子層查詢、費率回執與財務意圖沿用相同編碼。
 
 | Operation | 意圖 |
 | --- | --- |
@@ -286,7 +286,7 @@ Finance 交易的 financeIntentId 接受既有 UUID 或來源固定的 64 位十
 | finance.allocation.list | 原父層的現行及歷史直接撥配分頁 |
 | finance.allocation.readHistorical / recover | 原父層讀取及回收凍結額度 |
 
-[RPC](../../src/routes/functions/resource/financial/budget/budget.functions.ts) · [契約](../../src/contexts/operations/contracts/resource-budget-budget.contract.ts) · [用例](../../src/contexts/operations/application/resource-operate-budget.command.ts) · [Port](../../src/contexts/operations/application/resource-budget-dependencies.out-port.ts)。正式生效依章程及發布驗收。
+[RPC](../../src/contexts/operations/adapters/inbound/functions/resource/financial/budget/budget.functions.ts) · [契約](../../src/contexts/operations/contracts/resource-budget-budget.contract.ts) · [用例](../../src/contexts/operations/application/resource-operate-budget.command.ts) · [Port](../../src/contexts/operations/ports/outbound/resource-budget-dependencies.out-port.ts)。正式生效依章程及發布驗收。
 
 ### 財務意圖入口
 

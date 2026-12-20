@@ -9,7 +9,7 @@ import type {
   Issue,
   IssueEvidence,
 } from '../../../../contexts/collaboration/contracts/repository-client.api'
-import { run } from '../../../../routes/functions/repository/issue/manage-issue-evidence.functions'
+import { run } from '../../../../contexts/collaboration/adapters/inbound/functions/repository/issue/manage-issue-evidence.functions'
 
 export function IssueEvidenceReferences({
   issue,

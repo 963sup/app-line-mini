@@ -1,6 +1,6 @@
 import { formatDateTime, formatNumber } from '@/app/i18n/i18n-formatting.model'
 import * as m from '@/app/i18n/generated/messages.js'
-import type { run } from '../../../../routes/functions/resource/financial/budget/budget.functions'
+import type { run } from '../../../../contexts/operations/adapters/inbound/functions/resource/financial/budget/budget.functions'
 
 type BudgetRead = Extract<Awaited<ReturnType<typeof run>>, { budget: unknown }>
 

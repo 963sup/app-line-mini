@@ -5,7 +5,7 @@
 ## 模組化單體的設計順序
 
 1. 從業務結果找決策者。依身分延續辨識 Entity，依值相等辨識 Value Object。由 Aggregate Root 守住同時必須成立的條件。純判定放 Policy，跨模型且無自然持有者的領域運算才放 Domain Service。
-2. 寫入由 Command 協調授權、冪等與交易。Query 按讀者資格投影，不透過讀取改變業務狀態。兩者可共用儲存。跨用例重用且需來源 Port 的協調才放 application/services，例如 [IAM 邀請](governance/application/iam-invitation-authority.service.ts)。
+2. 寫入由 Command 協調授權、冪等與交易。Query 按讀者資格投影，不透過讀取改變業務狀態。兩者可共用儲存。跨用例重用且需來源 Port 的協調才放 application/*.service.ts，例如 [IAM 邀請](governance/application/iam-invitation-authority.service.ts)。
 3. 入站 Adapter 解析外部意圖。出站 Port 由消費者定義需求，Infrastructure 實現持久化和外部 I/O。組裝層注入實作。Domain 不接觸外部連線。
 4. 已成立的事實才發布領域事件。跨域通知經明確契約轉譯，必要待投遞工作與來源共同提交。獨立消費者將效果與確認同提交，重送不能重複生效。
 
@@ -21,12 +21,14 @@
 
 ## 現行目錄
 
-TypeScript 使用 `src/contexts/{subdomain}/{layer}/{module}-{concept}.{role}.ts`。模組前綴對應 [strategy.json](strategy.json) 的有效決策者。[業務索引](../../docs/domain/README.md)連到模型與驗收案例，[集合清冊](collections.json)登記持有者。檔案共用目錄不改變跨模組授權。
+Domain、Application 與 Contracts 使用 `src/contexts/{subdomain}/{layer}/{module}-{concept}.{role}.ts`。模組前綴對應 [strategy.json](strategy.json) 的有效決策者。[業務索引](../../docs/domain/README.md)連到模型與驗收案例，[集合清冊](collections.json)登記持有者。檔案共用目錄不改變跨模組授權。
 
 | 層 | 範例 | 責任 |
 | --- | --- | --- |
 | Domain | `organization-structure-parent-review.policy.ts` | 以業務事實判斷父團隊資格 |
 | Application | `iam-register-line-chat.command.ts` | 協調註冊交易 |
+| Ports | [註冊輸入](governance/ports/inbound/iam-register-line-chat.in-port.ts) | 由消費端定義輸入與外部能力 |
+| Adapters | [登入](governance/adapters/inbound/line/line-login.server.ts) 與 [帳號資料](governance/adapters/outbound/persistence/iam/firestore/iam-profile.server.ts) | 入站處理協定，出站在既有交易內執行資料操作 |
 | Contracts | `iam-client.api.ts` | 公開瀏覽器可用的契約 |
 
 只建立有消費者的目錄。下方按一致性需求列出責任。查實作清冊可執行 `git ls-files "src/contexts/*/domain/*.ts"`。共用同一識別、版本與轉移條件的規則放在一起。只有新增獨立生命週期或需要集中維護的規則時才拆分。
@@ -106,7 +108,9 @@ Domain 只引用本域 Domain 與獲准的 Core 協定。Application 在執行�
 | Domain Policy / Service           | domain/; expresses business rules, no I/O                                    |
 | Domain Event                      | domain/*.event.ts; internal source semantics               |
 | Command / Query / Event Handler   | application/; named use cases, queries, event consumption                    |
-| Inbound / Outbound Port           | application/*.{in,out}-port.ts; defined by the Context requiring the capability |
+| Inbound / Outbound Port           | ports/inbound/*.in-port.ts and ports/outbound/*.out-port.ts; defined by the Context requiring the capability |
+| Driving adapter | adapters/inbound/ maps HTTP, Server Functions and channel requests to named operations. Routes retain URL registration. |
+| Driven adapter | adapters/outbound/ implements source persistence and delivery capabilities using injected providers or shared infrastructure. |
 | Integration Event                 | Published by source Context via contracts/<module>-public.api.ts                           |
 | Transport Contract                | contracts/*.contract.ts; Valibot schema, stable Operation ID                   |
 | Tests / Charter / Language        | tests/ and docs/domain/; verify and define business boundaries       |
@@ -122,3 +126,7 @@ Do not divide Aggregates by database table or technical SDK, or create empty dir
 ## Platform
 
 [Preference](../../docs/domain/preference.invariants.md#ports) publishes supported values. The account transport consumes them. Composition selects a command and supplies persistence. No reverse dependency on IAM or Social.
+
+## Context adapters
+
+入站由 HTTP、ServerFn 或通道協定轉成具名操作。出站負責來源資料映射與技術結果轉譯。共用 SDK、交易執行與協定解碼保留在 Infrastructure。Bootstrap 注入跨來源能力，保留每個來源的授權、提交與重送條件。

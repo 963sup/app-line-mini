@@ -4,7 +4,7 @@
 
 - **MUST** Define invariants before technology. Keep dependencies inward per [architecture patterns](../docs/architecture/ARCHITECTURE.md) and the [architecture matrix](../docs/development/architecture.md) and applicable source-owner rules. App composes interaction.
 - **MUST** Assign each outbound transformation to one owner using the [provider boundary table](infrastructure/README.md#outbound-provider-boundary). Trace the consumer Port, injected function, provider entry and failure mapping before editing. Preserve that split when moving a Context.
-- **MUST** Use [Adapters](adapters/README.md) by direction. Migrate existing Routes and Infrastructure responsibilities with consumers, checks and inventory together. No parallel implementations.
+- **MUST** Use [Adapters](contexts/ARCHITECTURE.md#context-adapters) by direction. Migrate existing Routes and Infrastructure responsibilities with consumers, checks and inventory together. No parallel implementations.
 - **MUST** Apply [shared transaction constraints](../docs/development/architecture/infrastructure.md#shared-transaction-constraints) across all source paths.
 - **MUST** Use the [business vocabulary](contexts/domain-map.md#業務實體與資源詞彙) for identity, governance, relationships and resource lifecycles. Verify the [import matrix](../docs/development/architecture.md#跨邊界依賴矩陣) separately from runtime calls. Never infer a grant or dependency from a data flow.
 

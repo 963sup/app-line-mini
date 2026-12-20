@@ -22,7 +22,7 @@
 
 [來源期限提醒](../../src/contexts/communication/application/notification-manage-source-reminder.command.ts) 提供讀取、訂閱、取消、清單及已讀；Account 在同一交易重驗來源資格、判斷 UTC 期限並提交應用內收據。[契約](../../src/contexts/communication/contracts/notification-reminder-source-reminder.contract.ts)
 
-[公告已讀](../../src/contexts/communication/application/notification-mark-announcement-read.command.ts)在來源讀取的交易內核對當前版本後記錄。Discussion 同時比對歸屬世代。沿用 [既有收據鍵](../../src/infrastructure/persistence/repository/firestore/repository-announcement-read.server.ts)，Content 公告與 Discussion 公告按種類隔離。`notificationThreads` 的實體集合由 Repository Adapter 維護，Account 負責個人已讀規則。
+[公告已讀](../../src/contexts/communication/application/notification-mark-announcement-read.command.ts)在來源讀取的交易內核對當前版本後記錄。Discussion 同時比對歸屬世代。沿用 [既有收據鍵](../../src/contexts/collaboration/adapters/outbound/persistence/repository/firestore/repository-announcement-read.server.ts)，Content 公告與 Discussion 公告按種類隔離。`notificationThreads` 的實體集合由 Repository Adapter 維護，Account 負責個人已讀規則。
 
 ## Notification 驗收限制
 

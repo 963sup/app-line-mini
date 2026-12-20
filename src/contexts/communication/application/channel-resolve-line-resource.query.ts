@@ -8,7 +8,7 @@ import type { AccountOwnershipFacts } from '../../governance/contracts/organizat
 import type { ResourceScope } from '../../../core/resource/resource-scope.core.ts'
 import { capabilitiesFor } from '../domain/channel-group-binding-capabilities.vo.ts'
 import type { LineCapability } from '../domain/channel-group-binding-capabilities.vo.ts'
-import type { ManagedLineResource } from './channel-group-binding-settings.out-port.ts'
+import type { ManagedLineResource } from '../ports/outbound/channel-group-binding-settings.out-port.ts'
 
 /** 在呼叫者提供的同一交易視圖判定群組可管理範圍；個人身分不能替代組織管理權。 */
 export async function resolveLineResource(

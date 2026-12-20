@@ -4,7 +4,7 @@ import type {
   TrialCase,
   TrialIntent,
   TrialParticipants,
-} from './organization-review-trial.in-port.ts'
+} from '../ports/inbound/organization-review-trial.in-port.ts'
 import {
   changeVerification,
   isTrialParticipant,

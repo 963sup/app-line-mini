@@ -8,7 +8,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/shadcn/components/ui/table'
-import type { repositoryActivity } from '../../../../routes/functions/repository/activity/repository-activity.functions'
+import type { repositoryActivity } from '../../../../contexts/collaboration/adapters/inbound/functions/repository/activity/repository-activity.functions'
 import type { ActivityLocation } from '../../../../contexts/collaboration/contracts/repository-client.api.ts'
 
 const time = (value: number) =>

@@ -1,7 +1,7 @@
 import { searchableSource } from '../domain/channel-conversation-media-evidence.vo.ts'
 import type { Conversation, ConversationSummary } from '../domain/channel-conversation.aggregate.ts'
 import { validCitation } from '../domain/channel-conversation-citation.vo.ts'
-import type { ConversationEvidenceStore } from './channel-evidence-store.out-port.ts'
+import type { ConversationEvidenceStore } from '../ports/outbound/channel-evidence-store.out-port.ts'
 import { searchEvidence } from './channel-search-evidence.query.ts'
 
 /** Retain unmatched window media for questions that share no tokens with a transcript. */

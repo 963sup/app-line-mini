@@ -7,7 +7,7 @@ import { advanceSession, noteChange } from '../domain/channel-conversation-perso
 import { privateAccess } from '../domain/channel-conversation-private-access.policy.ts'
 import type { Conversation } from '../domain/channel-conversation.aggregate.ts'
 import { privateSearch } from './channel-private-search.query.ts'
-import type { ConversationEvidenceStore } from './channel-evidence-store.out-port.ts'
+import type { ConversationEvidenceStore } from '../ports/outbound/channel-evidence-store.out-port.ts'
 
 type Opened = {
   record: Conversation

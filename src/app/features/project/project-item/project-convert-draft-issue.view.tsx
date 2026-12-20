@@ -5,7 +5,7 @@ import { failureText } from '@/app/feedback/feedback-failure-text.model'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Button } from '../../../../shadcn/components/ui/button'
 import { Input } from '../../../../shadcn/components/ui/input'
-import { run } from '../../../../routes/functions/project/project-item/convert-draft-issue.functions'
+import { run } from '../../../../contexts/collaboration/adapters/inbound/functions/project/project-item/convert-draft-issue.functions'
 import { projectKeys } from '../project-query-keys.model'
 import type { ProjectScope } from '../project-query-keys.model'
 

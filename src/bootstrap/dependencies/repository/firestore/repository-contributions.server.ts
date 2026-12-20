@@ -2,7 +2,7 @@ import {
   readContributionIssues,
   readContributions,
   readRepositoryContributors,
-} from '../../../../infrastructure/persistence/repository/firestore/repository-contributions.server.ts'
+} from '../../../../contexts/collaboration/adapters/outbound/persistence/repository/firestore/repository-contributions.server.ts'
 import { firestoreRepositories } from './repository-main.server.ts'
 
 /** Bind the shared Repository dependency; persistence and queries belong to Infrastructure. */

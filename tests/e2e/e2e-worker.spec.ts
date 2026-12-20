@@ -14,7 +14,7 @@ import {
   processReply,
 } from '../../src/infrastructure/integrations/line/messaging/delivery/line-reply.server.ts'
 import { runtimeMessagingClient } from '../../src/infrastructure/integrations/line/messaging/line-runtime-client.server.ts'
-import { createLineDeliveryProcessor } from '../../src/adapters/out/messaging/line/messaging-line-delivery.server.ts'
+import { createLineDeliveryProcessor } from '../../src/contexts/communication/adapters/outbound/messaging/line/messaging-line-delivery.server.ts'
 import { sendLinePush } from '../../src/infrastructure/integrations/line/messaging/delivery/line-push.server.ts'
 import { linePushFailure } from '../../src/infrastructure/integrations/line/messaging/delivery/line-retry-protocol.server.ts'
 

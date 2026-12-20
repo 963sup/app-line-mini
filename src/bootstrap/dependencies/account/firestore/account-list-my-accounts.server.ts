@@ -5,8 +5,8 @@ import { readFirestoreSnapshot } from '../../../../infrastructure/integrations/f
 import {
   firestoreOwnership,
   ownershipInScope,
-} from '../../../../infrastructure/persistence/organization/firestore/organization-ownership.server.ts'
-import { personalAccount } from '../../../../infrastructure/persistence/organization/firestore/organization-personal-account.server.ts'
+} from '../../../../contexts/governance/adapters/outbound/persistence/organization/firestore/organization-ownership.server.ts'
+import { personalAccount } from '../../../../contexts/governance/adapters/outbound/persistence/organization/firestore/organization-personal-account.server.ts'
 
 /** Read both selected and linked team owners in one snapshot. */
 export const directory: AccountDirectory = {

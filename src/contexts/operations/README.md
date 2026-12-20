@@ -9,3 +9,7 @@
 ## 出勤與工時
 
 [模型](../../../docs/domain/workforce.model.md) · [不變量與驗收](../../../docs/domain/workforce.invariants.md)
+
+## Workforce adapters
+
+[Attendance shortcuts](adapters/inbound/line/line-attendance.adapter.ts) translate LINE input. [Calendar integration](adapters/outbound/integrations/integrations-taiwan-calendar.server.ts) maps provider results for the scheduling use case.

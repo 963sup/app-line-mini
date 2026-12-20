@@ -4,7 +4,7 @@ import {
   requiresReviewer,
 } from '../domain/workforce-review-request-review.policy.ts'
 import type { Access, HumanInput, HumanRecord } from '../contracts/workforce-public.api.ts'
-import type { HumanRecords } from './workforce-human-records.out-port.ts'
+import type { HumanRecords } from '../ports/outbound/workforce-human-records.out-port.ts'
 import { requestLeave } from '../domain/workforce-leave.aggregate.ts'
 import {
   changeParticipationInterval,

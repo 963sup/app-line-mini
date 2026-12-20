@@ -6,7 +6,7 @@ export {
   prepareConversationBatches,
   conversationSourceStore,
 } from '../application/channel-process-conversation-sources.command.ts'
-export type { AttachmentTarget } from '../application/channel-attachment-archive.out-port.ts'
+export type { AttachmentTarget } from '../ports/outbound/channel-attachment-archive.out-port.ts'
 
 export type { Conversation, ConversationEvent } from '../domain/channel-conversation.aggregate.ts'
 
@@ -14,7 +14,7 @@ export {
   deliverConversationResponse,
   maySendConversationAnswer,
 } from '../application/channel-deliver-conversation-response.command.ts'
-export type { ConversationInput } from '../application/channel-conversation-operation.in-port.ts'
+export type { ConversationInput } from '../ports/inbound/channel-conversation-operation.in-port.ts'
 export {
   publishDigestContent,
   scheduleDueConversations,

@@ -1,7 +1,7 @@
 import { isResourceField } from '../../../core/resource/resource-input.core.ts'
-import type { ResolveWriteOwner } from './repository-manage-repository.out-port.ts'
+import type { ResolveWriteOwner } from '../ports/outbound/repository-manage-repository.out-port.ts'
 import { createRepository, repositoryName } from '../domain/repository-definition.factory.ts'
-import type { RepositoryCreationPort } from './repository-create-repository.out-port.ts'
+import type { RepositoryCreationPort } from '../ports/outbound/repository-create-repository.out-port.ts'
 
 /** Establish the complete root repository after current owner authorization; replay belongs to the atomic port. */
 export async function createRepositoryForActor(

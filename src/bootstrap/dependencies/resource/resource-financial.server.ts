@@ -14,12 +14,12 @@ import {
   isAccountMember,
   mayManageOwners,
 } from '../../../contexts/governance/contracts/organization-application.api.ts'
-import { firestoreBudget } from '../../../infrastructure/persistence/resource/firestore/resource-budget.server.ts'
-import { firestoreDisbursements } from '../../../infrastructure/persistence/resource/firestore/resource-disbursement.server.ts'
+import { firestoreBudget } from '../../../contexts/operations/adapters/outbound/persistence/resource/firestore/resource-budget.server.ts'
+import { firestoreDisbursements } from '../../../contexts/operations/adapters/outbound/persistence/resource/firestore/resource-disbursement.server.ts'
 import {
   firestorePoints,
   listPointWallets,
-} from '../../../infrastructure/persistence/resource/firestore/resource-points.server.ts'
+} from '../../../contexts/operations/adapters/outbound/persistence/resource/firestore/resource-points.server.ts'
 import { firestoreUnitOfWork } from '../../../infrastructure/integrations/firebase-admin/firestore/firebase-admin-unit-of-work.server.ts'
 import {
   accountPublicProfileLabels,

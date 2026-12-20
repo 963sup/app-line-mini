@@ -1,7 +1,7 @@
 /** @publicServerContract */
 import { deleteFirebaseUser } from '../../../infrastructure/integrations/firebase-admin/auth/firebase-admin-identity.server.ts'
 import { adminFirestore } from '../../../infrastructure/integrations/firebase-admin/firestore/firebase-admin-firestore.server.ts'
-import { identityDeletions } from '../../../infrastructure/persistence/iam/firestore/iam-identity-deletions.server.ts'
+import { identityDeletions } from '../../../contexts/governance/adapters/outbound/persistence/iam/firestore/iam-identity-deletions.server.ts'
 import { stageFirestoreProfileRemoval } from '../../dependencies/account/firestore/account-profile.server.ts'
 import {
   removeProfileWithIdentity,

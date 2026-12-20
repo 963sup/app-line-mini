@@ -1,4 +1,7 @@
-import type { SaveWikiRevision, WikiEdit } from './repository-revise-wiki.out-port.ts'
+import type {
+  SaveWikiRevision,
+  WikiEdit,
+} from '../ports/outbound/repository-revise-wiki.out-port.ts'
 
 export async function reviseWiki(canManage: boolean, edit: WikiEdit, save: SaveWikiRevision) {
   if (!canManage) return { status: 'forbidden' } as const

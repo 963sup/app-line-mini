@@ -1,5 +1,5 @@
-import { authenticateLineAccount } from '../../../adapters/in/line/line-principal.server.ts'
-import { authenticateRequest } from '../../../adapters/in/http/http-principal.server.ts'
+import { authenticateLineAccount } from '../../../contexts/governance/adapters/inbound/line/line-principal.server.ts'
+import { authenticateRequest } from '../../../contexts/governance/adapters/inbound/http/http-principal.server.ts'
 import type { Principal } from '../../../core/identity/identity-principal.core.ts'
 import { loginChannelId } from '../../../infrastructure/integrations/line/login/line-config.server.ts'
 /** @publicServerContract */

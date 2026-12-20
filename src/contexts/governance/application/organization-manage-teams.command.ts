@@ -3,7 +3,7 @@ import {
   decideTeamLink,
 } from '../domain/organization-structure-team-change.policy.ts'
 import type { TeamCommand } from '../domain/organization-structure-team-change.policy.ts'
-import type { TeamManagement } from './organization-manage-teams.out-port.ts'
+import type { TeamManagement } from '../ports/outbound/organization-manage-teams.out-port.ts'
 
 export async function manageTeams(
   subject: string,

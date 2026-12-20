@@ -1,4 +1,4 @@
-import type { DiscussionReader } from './repository-read-discussions.out-port.ts'
+import type { DiscussionReader } from '../ports/outbound/repository-read-discussions.out-port.ts'
 
 export async function readDiscussions(read: DiscussionReader, number?: number) {
   if (number !== undefined) {

@@ -1,6 +1,8 @@
+import { gistLibraryRef } from '../../../../contexts/collaboration/adapters/outbound/persistence/gist/firestore/gist-gists.server.ts'
+import { prepareChatRemoval } from '../../../../contexts/communication/adapters/outbound/persistence/channel/firestore/channel-chat-link.server.ts'
 import { firestoreUnitOfWork } from '../../../../infrastructure/integrations/firebase-admin/firestore/firebase-admin-unit-of-work.server.ts'
 import { stageProfileRemoval } from '../../../../contexts/governance/contracts/iam-application.api.ts'
-import { profileRemovalStore } from '../../../../infrastructure/persistence/iam/firestore/iam-profile.server.ts'
+import { profileRemovalStore } from '../../../../contexts/governance/adapters/outbound/persistence/iam/firestore/iam-profile.server.ts'
 import { hasOwnedProjects } from '../../../operations/project/project-collaboration.server.ts'
 import {
   hasOwnedRepositories,
@@ -13,13 +15,13 @@ export {
   writeFirestoreProfileStatus,
   writeFirestoreInterfaceLocale,
   readFirestoreInterfaceLocale,
-} from '../../../../infrastructure/persistence/iam/firestore/iam-profile.server.ts'
+} from '../../../../contexts/governance/adapters/outbound/persistence/iam/firestore/iam-profile.server.ts'
 
 /** Compose the participating source owners for account removal. */
 export function stageFirestoreProfileRemoval(uid: string) {
   return firestoreUnitOfWork().run((scope) =>
     stageProfileRemoval({
-      ...profileRemovalStore(scope, uid),
+      ...profileRemovalStore(scope, uid, prepareChatRemoval, gistLibraryRef),
       hasOwnedProjects: () => hasOwnedProjects(scope, uid),
       hasOwnedRepositories: () => hasOwnedRepositories(scope, uid),
       prepareRepositoryAccountRemoval: () => prepareRepositoryAccountRemoval(scope, uid),

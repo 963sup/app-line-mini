@@ -1,7 +1,7 @@
 import type { UnitOfWork } from '../../../core/transaction/transaction-unit-of-work.core.ts'
 import type { TransactionScope } from '../../../core/transaction/transaction-scope.core.ts'
 import type { Conversation, ConversationSummary } from '../domain/channel-conversation.aggregate.ts'
-import type { ConversationResponsePorts } from './channel-response-delivery.out-port.ts'
+import type { ConversationResponsePorts } from '../ports/outbound/channel-response-delivery.out-port.ts'
 
 /** 有已識別的群組成員才查閱受政策保護的摘要。缺少內容時仍可核對同一事件先前的投遞結果。 */
 export async function deliverConversationResponse(

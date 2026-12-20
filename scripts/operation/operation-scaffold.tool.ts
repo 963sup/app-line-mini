@@ -84,15 +84,15 @@ if (ownerOf(relative(process.cwd(), contract)) !== context)
   throw new Error('Invalid operation name or capability')
 const transport = adapterDirectory(context, businessModule)
 const rpc = resolve(
-  root,
-  'routes/functions',
+  contextDir,
+  'adapters/inbound/functions',
   transport,
   businessModule,
   operation + '.functions.ts',
 )
 const handler = resolve(
-  root,
-  'routes/api/handlers',
+  contextDir,
+  'adapters/inbound/http',
   transport,
   businessModule,
   operation + '.http.server.ts',

@@ -122,7 +122,7 @@ Package versions follow the [Lockfile](../../pnpm-lock.yaml). See the [Intent Gu
 | TanStack Markdown  | [Repository Wiki](../app/features/repository/wiki/repository-wiki.view.tsx)                                                                                 | Present Markdown according to product content contracts.                              |
 | TanStack Hotkeys   | [Resource Search](../app/features/account/search/account-search-form.view.tsx)                                                                                      | Application shortcuts with explicit scope and discoverable hints.                     |
 | TanStack Highlight | [Repository Wiki](../app/features/repository/wiki/repository-wiki.view.tsx)                                                                                 | Highlight Markdown fences and standalone code blocks using an explicit language set.  |
-| Valibot            | [Issue Templates](../app/features/repository/issue-template/repository-issue-templates.view.tsx), [Follow RPC](../routes/functions/iam/follow/set-follow.functions.ts) | Validate form and external input structure; use cases still determine business rules. |
+| Valibot            | [Issue Templates](../app/features/repository/issue-template/repository-issue-templates.view.tsx), [Follow RPC](../contexts/engagement/adapters/inbound/functions/iam/follow/set-follow.functions.ts) | Validate form and external input structure; use cases still determine business rules. |
 
 <a id="開發範例"></a>
 

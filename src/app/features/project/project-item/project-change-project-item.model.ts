@@ -1,4 +1,4 @@
-import { run as submitProjectItem } from '../../../../routes/functions/project/project-item/manage-issue-items.functions'
+import { run as submitProjectItem } from '../../../../contexts/collaboration/adapters/inbound/functions/project/project-item/manage-issue-items.functions'
 import type { InferOutput } from 'valibot'
 import type { manageIssueItemsContract } from '../../../../contexts/collaboration/contracts/project-item-manage-issue-items.contract'
 

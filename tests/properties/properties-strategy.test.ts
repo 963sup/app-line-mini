@@ -72,3 +72,18 @@ test('qualified transport names have one unambiguous physical contract', () => {
   }
   expect(() => operationFile('project', 'item', 'convert-draft-issue')).toThrow()
 })
+
+test('ports have a consuming owner and exactly one direction', () => {
+  const root = 'src/contexts/governance/'
+  for (const direction of ['in', 'out']) {
+    const name = 'iam-session.' + direction + '-port.ts'
+    expect(ownerOf(root + 'ports/' + direction + 'bound/' + name)).toBe('iam')
+    expect(ownerOf(root + 'application/' + name)).toBeUndefined()
+    expect(
+      ownerOf(root + 'ports/' + (direction === 'in' ? 'outbound' : 'inbound') + '/' + name),
+    ).toBeUndefined()
+    expect(
+      ownerOf(root + 'ports/' + direction + 'bound/repository-session.' + direction + '-port.ts'),
+    ).toBeUndefined()
+  }
+})

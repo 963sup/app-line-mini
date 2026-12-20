@@ -1,7 +1,7 @@
 import { refreshFamilies } from '../../../query/query-refresh.model'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { projectKeys } from '../project-query-keys.model'
-import { run } from '../../../../routes/functions/project/repository-link/manage-repository-links.functions'
+import { run } from '../../../../contexts/collaboration/adapters/inbound/functions/project/repository-link/manage-repository-links.functions'
 
 import type { InferOutput } from 'valibot'
 import type { manageRepositoryLinksContract } from '../../../../contexts/collaboration/contracts/project-repository-link-manage-repository-links.contract'

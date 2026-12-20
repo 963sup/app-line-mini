@@ -1,11 +1,11 @@
-import type { NamedAccessCommand } from './repository-named-access.out-port.ts'
+import type { NamedAccessCommand } from '../ports/outbound/repository-named-access.out-port.ts'
 import type {
   ChangeTeamGrant,
   OrganizationAccessRequest,
   SetBasePermission,
-} from './repository-access-policy.in-port.ts'
+} from '../ports/inbound/repository-access-policy.in-port.ts'
 import type { RepositoryRole } from '../contracts/repository-public.api.ts'
-import type { ManageRepositoryAccess } from './repository-manage-access.out-port.ts'
+import type { ManageRepositoryAccess } from '../ports/outbound/repository-manage-access.out-port.ts'
 
 export async function readAccessPolicy(
   repositoryId: string | undefined,

@@ -8,7 +8,7 @@ import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { Button } from '../../../../shadcn/components/ui/button'
 import { failureText } from '@/app/feedback/feedback-failure-text.model'
-import { repositoryActivity } from '../../../../routes/functions/repository/activity/repository-activity.functions'
+import { repositoryActivity } from '../../../../contexts/collaboration/adapters/inbound/functions/repository/activity/repository-activity.functions'
 
 /** Read source-authorized sessions independently of workflow runs and their permissions. */
 export function RepositoryActivity({

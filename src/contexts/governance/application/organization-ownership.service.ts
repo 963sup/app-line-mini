@@ -12,7 +12,10 @@ import {
   decideRosterChange,
   permitsOwnerAction,
 } from '../domain/organization-ownership.policy.ts'
-import type { OwnershipRecord, OwnershipServices } from './organization-manage-owners.out-port.ts'
+import type {
+  OwnershipRecord,
+  OwnershipServices,
+} from '../ports/outbound/organization-manage-owners.out-port.ts'
 
 type OwnershipStore = {
   read: (id: string) => Promise<GovernedAccount | undefined>

@@ -17,7 +17,7 @@ import type {
   InboxView,
 } from '../../../../contexts/collaboration/contracts/repository-client.api'
 import type { NoticeState } from '../../../../contexts/communication/contracts/notification-client.api'
-import { run as changeState } from '../../../../routes/functions/repository/inbox/set-notice-state.functions'
+import { run as changeState } from '../../../../contexts/communication/adapters/inbound/functions/repository/inbox/set-notice-state.functions'
 import { inboxOptions } from './repository-inbox-query.model'
 
 type InboxProps = {

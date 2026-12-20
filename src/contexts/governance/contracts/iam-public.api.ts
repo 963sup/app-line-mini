@@ -60,4 +60,4 @@ export { newInvitation, type AccessInvitation } from '../domain/iam-invitation.a
 export type {
   RegistrationInput,
   RegistrationResult,
-} from '../application/iam-register-line-chat.in-port.ts'
+} from '../ports/inbound/iam-register-line-chat.in-port.ts'

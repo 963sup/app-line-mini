@@ -17,7 +17,10 @@ import type {
   ProjectTaskCommand,
   TaskMoveIntent,
 } from '../domain/project-planning-task.aggregate.ts'
-import type { PreparePersonalTaskDraft, ProjectTaskStore } from './project-task-store.out-port.ts'
+import type {
+  PreparePersonalTaskDraft,
+  ProjectTaskStore,
+} from '../ports/outbound/project-task-store.out-port.ts'
 
 type RepositoryAccess = { canManage: boolean; archived: boolean }
 

@@ -3,7 +3,7 @@ import { ReadFailure } from '@/app/feedback/feedback-read-failure.view'
 import { useRepository } from '../repository-use-repository.model'
 import * as m from '@/app/i18n/generated/messages.js'
 import type { ReactNode } from 'react'
-import { readPopularRepositories } from '../../../../routes/functions/repository/repository/read-popular-repositories.functions'
+import { readPopularRepositories } from '../../../../contexts/collaboration/adapters/inbound/functions/repository/repository/read-popular-repositories.functions'
 
 export function PopularRepositories({
   subject,

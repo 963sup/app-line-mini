@@ -1,5 +1,5 @@
 import { projectTitle } from '../domain/project-planning-project.aggregate.ts'
-import type { ProjectListEntry } from './project-list-my-projects.out-port.ts'
+import type { ProjectListEntry } from '../ports/outbound/project-list-my-projects.out-port.ts'
 
 export type CreateProjectInput = {
   title: string

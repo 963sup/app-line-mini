@@ -41,7 +41,11 @@ const layers = ['application', 'contracts', 'domain']
 const areas = directories('*')
 for (const area of areas) {
   const actual = directories(area + '/*').map((path) => path.split('/')[1])
-  assert.deepEqual(actual.sort(), layers, 'Unexpected context directory in ' + area)
+  assert.deepEqual(
+    actual.sort(),
+    area === 'platform' ? ['adapters', ...layers] : ['adapters', ...layers, 'ports'],
+    'Unexpected context directory in ' + area,
+  )
 }
 const modules = Object.entries(strategy).flatMap(([area, owners]) =>
   Object.entries(owners)
@@ -73,12 +77,16 @@ const roles: Record<string, Array<string>> = {
     'factory',
     'repository',
   ],
-  application: ['command', 'query', 'service', 'handler', 'in-port', 'out-port', 'read-model'],
+  application: ['command', 'query', 'service', 'handler', 'read-model'],
+  'ports/inbound': ['in-port'],
+  'ports/outbound': ['out-port'],
   contracts: ['contract', 'schema', 'api', 'integration-event'],
 }
 
 export function ownerOf(file: string) {
-  const [area, layer, name, ...tail] = file.slice(prefix.length).split('/')
+  const [area, folder, ...tail] = file.slice(prefix.length).split('/')
+  const layer = folder === 'ports' ? folder + '/' + tail.shift() : folder
+  const name = tail.shift()
   if (!file.startsWith(prefix) || tail.length || !name || !Object.hasOwn(roles, layer)) return
   const [stem, role, ext, ...extra] = name.split('.')
   if (extra.length || ext !== 'ts' || !roles[layer].includes(role)) return

@@ -1,5 +1,8 @@
 import { draftTitle } from '../domain/project-planning-project-item.entity.ts'
-import type { CreateDraft, DraftIntent } from './project-create-draft-issue.out-port.ts'
+import type {
+  CreateDraft,
+  DraftIntent,
+} from '../ports/outbound/project-create-draft-issue.out-port.ts'
 
 export async function createDraftIssue(
   intent: DraftIntent,

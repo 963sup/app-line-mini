@@ -21,7 +21,7 @@ import type {
   WorkflowId,
 } from '../../../../contexts/collaboration/contracts/repository-client.api'
 import { useVersions } from '../version-control/repository-version-queries.model'
-import { run as readWorkflow } from '../../../../routes/functions/repository/actions/read-manual-workflow.functions'
+import { run as readWorkflow } from '../../../../contexts/collaboration/adapters/inbound/functions/repository/actions/read-manual-workflow.functions'
 import { manageWorkflow } from './repository-workflow-client.model'
 
 type Intent = WorkflowCommand extends infer T

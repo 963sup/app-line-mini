@@ -1,8 +1,8 @@
 import { governedAccountKind } from '../contracts/organization-public.api.ts'
 import { hasInvitationAuthority, invitationState } from '../domain/iam-invitation.aggregate.ts'
 import type { AccessInvitation } from '../domain/iam-invitation.aggregate.ts'
-import type { InvitationQuery } from './iam-invitations.in-port.ts'
-import type { InvitationDirectory } from './iam-invitation-transaction.out-port.ts'
+import type { InvitationQuery } from '../ports/inbound/iam-invitations.in-port.ts'
+import type { InvitationDirectory } from '../ports/outbound/iam-invitation-transaction.out-port.ts'
 import { invitationAuthority, invitationRoster } from './iam-invitation-authority.service.ts'
 
 /** Project the inbox or governance view from current facts. Never grant access from a listed row. */

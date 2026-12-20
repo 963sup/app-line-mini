@@ -5,7 +5,7 @@ import type {
   ApplyDraftConversion,
   Conversion,
   ConversionIntent,
-} from './project-convert-draft-issue.out-port.ts'
+} from '../ports/outbound/project-convert-draft-issue.out-port.ts'
 
 export async function convertDraftIssue(
   intent: ConversionIntent,

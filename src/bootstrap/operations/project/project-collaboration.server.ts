@@ -1,7 +1,7 @@
 /** @publicServerContract */
 import type { TransactionScope } from '../../../core/transaction/transaction-scope.core.ts'
 import { readProjectDateDeadline as deadline } from '../../../contexts/collaboration/contracts/project-application.api.ts'
-import { projectDeadlineSource } from '../../../infrastructure/persistence/project/firestore/project-main.server.ts'
+import { projectDeadlineSource } from '../../../contexts/collaboration/adapters/outbound/persistence/project/firestore/project-main.server.ts'
 import { readResourceOwnerAccess } from '../iam/iam-resource-owner-access.server.ts'
 import { readVisibleIssueSource } from '../repository/repository-collaboration.server.ts'
 import { firestoreProjects } from '../../dependencies/project/firestore/project-main.server.ts'
@@ -31,4 +31,4 @@ export function readProjectDateDeadline(
 export {
   hasOwnedProjects,
   readProjectBindingScope,
-} from '../../../infrastructure/persistence/project/firestore/project-main.server.ts'
+} from '../../../contexts/collaboration/adapters/outbound/persistence/project/firestore/project-main.server.ts'

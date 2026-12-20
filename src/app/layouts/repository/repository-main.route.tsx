@@ -15,7 +15,7 @@ import {
   useRouterState,
 } from '@tanstack/react-router'
 import { RepositoryLayout } from './repository-main.layout'
-import { run as readPublicRepository } from '../../../routes/functions/repository/repository/read-public-container.functions'
+import { run as readPublicRepository } from '../../../contexts/collaboration/adapters/inbound/functions/repository/repository/read-public-container.functions'
 
 export const Route = createFileRoute('/_mini-app/repositories/$ownerId/$repositoryId')({
   beforeLoad: ({ params }) => {

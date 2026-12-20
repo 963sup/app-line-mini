@@ -1,2 +1,2 @@
 /** @publicServerContract */
-export { contentFileRevisionExists } from '../../../../infrastructure/persistence/resource/firestore/resource-file-references.server.ts'
+export { contentFileRevisionExists } from '../../../../contexts/operations/adapters/outbound/persistence/resource/firestore/resource-file-references.server.ts'

@@ -6,7 +6,7 @@ import type {
   TrafficSection,
   VersionScope,
 } from '../../../../contexts/collaboration/contracts/repository-client.api.ts'
-import { run as observe } from '../../../../routes/functions/repository/traffic/observe-visit.functions'
+import { run as observe } from '../../../../contexts/collaboration/adapters/inbound/functions/repository/traffic/observe-visit.functions'
 
 // Attribute the document referrer once, only on its landing route. Never transmit a URL.
 let observedDocument = false

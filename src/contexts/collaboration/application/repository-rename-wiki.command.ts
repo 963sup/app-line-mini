@@ -1,4 +1,4 @@
-import type { PathChange, RenameWiki } from './repository-rename-wiki.out-port.ts'
+import type { PathChange, RenameWiki } from '../ports/outbound/repository-rename-wiki.out-port.ts'
 
 export async function renameWiki(allowed: boolean, change: PathChange, rename: RenameWiki) {
   if (!allowed) return { status: 'forbidden' } as const

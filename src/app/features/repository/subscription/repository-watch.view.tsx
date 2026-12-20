@@ -19,8 +19,8 @@ import type {
   WatchKind,
   WatchPolicy,
 } from '../../../../contexts/communication/contracts/notification-client.api.ts'
-import { run as readSubscription } from '../../../../routes/functions/repository/subscription/read-subscription.functions'
-import { run as setSubscription } from '../../../../routes/functions/repository/subscription/set-subscription.functions'
+import { run as readSubscription } from '../../../../contexts/communication/adapters/inbound/functions/repository/subscription/read-subscription.functions'
+import { run as setSubscription } from '../../../../contexts/communication/adapters/inbound/functions/repository/subscription/set-subscription.functions'
 import { repositoryWatchKey, watchViews } from '../repository-query-keys.model'
 import { failureText } from '@/app/feedback/feedback-failure-text.model'
 

@@ -3,7 +3,7 @@ import { stageAccountRemoval } from '../../../../contexts/governance/contracts/o
 import {
   accountRemovalStore,
   firestoreOwnership,
-} from '../../../../infrastructure/persistence/organization/firestore/organization-ownership.server.ts'
+} from '../../../../contexts/governance/adapters/outbound/persistence/organization/firestore/organization-ownership.server.ts'
 import type { Firestore } from 'firebase-admin/firestore'
 import { hasOwnedProjects } from '../../project/project-collaboration.server.ts'
 import { hasOwnedRepositories } from '../../repository/repository-collaboration.server.ts'

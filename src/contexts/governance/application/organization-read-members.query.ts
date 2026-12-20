@@ -1,6 +1,6 @@
 import { disclosedRoster } from '../domain/organization-membership-disclosure.policy.ts'
 import { governedAccountKind } from '../domain/organization-account-governance-namespace.vo.ts'
-import type { TeamMembershipStore } from './organization-change-team-membership.out-port.ts'
+import type { TeamMembershipStore } from '../ports/outbound/organization-change-team-membership.out-port.ts'
 
 export type MembersQuery = { accountId: string; teamId?: string }
 

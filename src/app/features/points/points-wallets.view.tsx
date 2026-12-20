@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { run } from '../../../routes/functions/resource/financial/points/points.functions'
+import { run } from '../../../contexts/operations/adapters/inbound/functions/resource/financial/points/points.functions'
 import { pointsScope } from './points-query-keys.model'
 
 /** The personal page owns discovery. The header only observes its result for the default issuer. */

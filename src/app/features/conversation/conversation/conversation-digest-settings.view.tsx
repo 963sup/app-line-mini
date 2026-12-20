@@ -6,7 +6,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Button } from '@/shadcn/components/ui/button'
 import { Input } from '@/shadcn/components/ui/input'
 import { failureText } from '@/app/feedback/feedback-failure-text.model'
-import { run } from '../../../../routes/functions/repository/digest-subscription/digest-subscription.functions'
+import { run } from '../../../../contexts/collaboration/adapters/inbound/functions/repository/digest-subscription/digest-subscription.functions'
 
 type Scope = { destination: string; groupId: string; repositoryId: string }
 

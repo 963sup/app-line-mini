@@ -52,11 +52,11 @@ Issue 仍歸 Repository。[用例](../../src/contexts/collaboration/application/
 | Status、Workflow | Status 是單選規劃欄位。Workflow 是專案的事件、條件與具名動作設定。事件重送須有相同效果，執行時驗證現行權限。狀態同步的 Owner 與選項條件見 [Item 規則](#domain-planning-project-item)。 | 新建 Project 原子建立 Status 單選規劃欄位；既有 Project 可明確新增，最多一個有效 Status，不自動重分類舊欄位；不寫入 Issue 結案狀態。Workflow 與同步規則待開發。Repository Actions 有獨立的執行模型。 |
 | Insights | 圖表設定歸 Project，統計從有權讀取的項目導出。歷史趨勢須有帶時間的事實來源，並於讀取時套用可見範圍。 | 尚無圖表設定、歷史資料或正式報表。 |
 
-公開 UI 型別 [Project](../../src/app/features/project/project-public.entry.ts) 沿用讀取 Port 的 [ProjectListEntry](../../src/contexts/collaboration/application/project-list-my-projects.out-port.ts)，描述清單讀取投影，包含可見收錄、導覽及視圖摘要。領域詞彙 Project 表示具有穩定識別、所有者及生命週期的專案容器。Issue 標題出現在結果中，持久化收錄僅保存引用。[Firestore Adapter](../../src/infrastructure/persistence/project/firestore/project-main.server.ts)依[來源契約](project.invariants.md#ports)執行條件讀寫。定義欄位與視圖時，各自維護設定版本；欄位刪除與值寫入競爭時，提交結果必須排除失效引用。
+公開 UI 型別 [Project](../../src/app/features/project/project-public.entry.ts) 沿用讀取 Port 的 [ProjectListEntry](../../src/contexts/collaboration/ports/outbound/project-list-my-projects.out-port.ts)，描述清單讀取投影，包含可見收錄、導覽及視圖摘要。領域詞彙 Project 表示具有穩定識別、所有者及生命週期的專案容器。Issue 標題出現在結果中，持久化收錄僅保存引用。[Firestore Adapter](../../src/contexts/collaboration/adapters/outbound/persistence/project/firestore/project-main.server.ts)依[來源契約](project.invariants.md#ports)執行條件讀寫。定義欄位與視圖時，各自維護設定版本；欄位刪除與值寫入競爭時，提交結果必須排除失效引用。
 
 #### GitHub 對照與產品差異
 
-GitHub 的 ProjectV2、ProjectV2Item、DraftIssue 與各類 FieldValue 支持分開定位容器、收錄與內容。CLI 分別提供 item-add、item-delete、item-archive、field-create、link 與 close。公開 Roadmap 可由同一專案切換已儲存視圖。本產品沿用此所有權與操作語意。目前 [Project Item](../../src/contexts/collaboration/application/project-list-my-projects.out-port.ts) 支援 Issue 與草稿。Repository 已有 Pull Request，Project 尚未提供收錄 Pull Request 的契約。GitHub 的 Read、Write、Admin 與可見性是設計對照；現行組織成員讀取、有效 Owner 寫入的範圍較窄，必須等 IAM 有對應授權契約後才開放個別協作者。來源撤權後本產品省略受限 Issue，連計數及圖表也須遵守此資訊隔離決策。
+GitHub 的 ProjectV2、ProjectV2Item、DraftIssue 與各類 FieldValue 支持分開定位容器、收錄與內容。CLI 分別提供 item-add、item-delete、item-archive、field-create、link 與 close。公開 Roadmap 可由同一專案切換已儲存視圖。本產品沿用此所有權與操作語意。目前 [Project Item](../../src/contexts/collaboration/ports/outbound/project-list-my-projects.out-port.ts) 支援 Issue 與草稿。Repository 已有 Pull Request，Project 尚未提供收錄 Pull Request 的契約。GitHub 的 Read、Write、Admin 與可見性是設計對照；現行組織成員讀取、有效 Owner 寫入的範圍較窄，必須等 IAM 有對應授權契約後才開放個別協作者。來源撤權後本產品省略受限 Issue，連計數及圖表也須遵守此資訊隔離決策。
 
 ### 網頁入口與接線
 
@@ -193,9 +193,9 @@ Item 是專案內實體。草稿持有自己的文字。轉正須具目的庫 Is
 
 View 是以自身 ID 與版本維護的設定實體，Filter、Sort、Layout 為值。已儲存視圖以版本防止過期覆寫。Matrix 使用來源庫回傳的有效標籤和模板位置。欄名取目前排序中該欄第一張可見議題的標題，識別保持獨立。讀取視圖仍從有權項目構成。型別保留的版型值不代表已交付 UI。欄位、Iteration 與專案 Workflow 的目標由[交付表](#scope-4)維護；來源 Issue 事件及建立結果歸 Repository。[View](../../src/contexts/collaboration/domain/project-tracking-project-view.entity.ts)
 
-**邊界裁定。** `project-item` 維護草稿與收錄語意，「已解析項目」由查詢 Port 表達。寫入只認 Item 身分與來源定位，讀取按觀看者取得 Issue 欄位。`repository-link` 的同 Owner 規則僅適用導覽。`project-view` 的版本只保護設定；編輯 View 不需對每一筆 Issue 加鎖。四個現行模組均留在 Project。草稿轉正是具名跨域交易，未引入通用跨域事件。[轉正 Port](../../src/contexts/collaboration/application/project-convert-draft-issue.out-port.ts)
+**邊界裁定。** `project-item` 維護草稿與收錄語意，「已解析項目」由查詢 Port 表達。寫入只認 Item 身分與來源定位，讀取按觀看者取得 Issue 欄位。`repository-link` 的同 Owner 規則僅適用導覽。`project-view` 的版本只保護設定；編輯 View 不需對每一筆 Issue 加鎖。四個現行模組均留在 Project。草稿轉正是具名跨域交易，未引入通用跨域事件。[轉正 Port](../../src/contexts/collaboration/ports/outbound/project-convert-draft-issue.out-port.ts)
 
-**Item 與讀取契約。** [草稿規則](../../src/contexts/collaboration/domain/project-planning-project-item.entity.ts)保護來源 Item 寫入；[查詢 Port](../../src/contexts/collaboration/application/project-list-my-projects.out-port.ts)擁有 ProjectItem 投影，包含每次讀取依 Repository 資格解析的 Issue 欄位。轉正重送須指向由原草稿建立的 Issue，並重驗當前目的庫讀權。一般收錄保有自己的 Item 識別與操作入口。
+**Item 與讀取契約。** [草稿規則](../../src/contexts/collaboration/domain/project-planning-project-item.entity.ts)保護來源 Item 寫入；[查詢 Port](../../src/contexts/collaboration/ports/outbound/project-list-my-projects.out-port.ts)擁有 ProjectItem 投影，包含每次讀取依 Repository 資格解析的 Issue 欄位。轉正重送須指向由原草稿建立的 Issue，並重驗當前目的庫讀權。一般收錄保有自己的 Item 識別與操作入口。
 
 <a id="model-3"></a>
 
@@ -310,7 +310,7 @@ Convert draft to Issue: check inclusion and target (first conversion) → Draft 
 
 ## project / task · Standalone task lists
 
-Direct references: [manage-project-task.ts](../../src/contexts/collaboration/application/project-manage-project-task.command.ts), [task-store.ts](../../src/contexts/collaboration/application/project-task-store.out-port.ts).
+Direct references: [manage-project-task.ts](../../src/contexts/collaboration/application/project-manage-project-task.command.ts), [task-store.ts](../../src/contexts/collaboration/ports/outbound/project-task-store.out-port.ts).
 
 Verify personal task completion, reopening, and handoff restrictions.
 
@@ -332,7 +332,7 @@ Recheck after linking or transfer → Repository exists and is not archived?; Re
 
 ## project / project-field · Project fields
 
-Direct references: [list-my-projects.ts](../../src/contexts/collaboration/application/project-list-my-projects.out-port.ts), [manage-fields.ts](../../src/contexts/collaboration/application/project-manage-tracking.command.ts).
+Direct references: [list-my-projects.ts](../../src/contexts/collaboration/ports/outbound/project-list-my-projects.out-port.ts), [manage-fields.ts](../../src/contexts/collaboration/application/project-manage-tracking.command.ts).
 
 - Verify Project ownership of field and value (string 3) → Reject write; Numeric field (projection) → Field definition exists?; Field definition exists? (No) → Omit value.
 - Field definition exists? (Definition exists but value invalid) → Project as null.
@@ -345,7 +345,7 @@ Direct references: [list-my-projects.ts](../../src/contexts/collaboration/applic
 
 ## project / project-view · Saved views
 
-Direct references: [list-my-projects.ts](../../src/contexts/collaboration/application/project-list-my-projects.out-port.ts), [manage-views.ts](../../src/contexts/collaboration/application/project-manage-tracking.command.ts).
+Direct references: [list-my-projects.ts](../../src/contexts/collaboration/ports/outbound/project-list-my-projects.out-port.ts), [manage-views.ts](../../src/contexts/collaboration/application/project-manage-tracking.command.ts).
 
 Three authorized records, preserving source order and set → Filter by title fragment; Filter by title fragment (matches ignoring case) → List matching Items in original order; Filter by title fragment (no match) → Return empty set; List matching Items in original order & return empty set (clear criteria) → Three authorized records with source order and set preserved.
 

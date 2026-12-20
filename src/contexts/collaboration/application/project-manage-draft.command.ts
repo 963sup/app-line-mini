@@ -1,5 +1,5 @@
 import { draftContent } from '../domain/project-planning-project-item.entity.ts'
-import type { DraftChange, DraftWriter } from './project-manage-draft.out-port.ts'
+import type { DraftChange, DraftWriter } from '../ports/outbound/project-manage-draft.out-port.ts'
 
 export async function manageDraft(command: DraftChange, allowed: boolean, write: DraftWriter) {
   if (!allowed) return { status: 'forbidden' } as const

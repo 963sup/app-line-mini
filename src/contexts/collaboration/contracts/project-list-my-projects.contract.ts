@@ -2,7 +2,7 @@ import { issueCloseReasons } from './repository-public.api.ts'
 import { projectLayouts } from '../domain/project-tracking-project-view.entity.ts'
 import * as v from 'valibot'
 import type { OperationContract } from '../../../core/operation/operation-contract.core.ts'
-import type { ProjectListEntry } from '../application/project-list-my-projects.out-port.ts'
+import type { ProjectListEntry } from '../ports/outbound/project-list-my-projects.out-port.ts'
 import {
   isAccountId,
   isOrganizationId,

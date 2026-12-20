@@ -1,6 +1,6 @@
 import { decideKnowledge } from '../domain/resource-information-knowledge-access.policy.ts'
 import type { KnowledgeEntryCommand } from '../domain/resource-information-knowledge-entry.aggregate.ts'
-import type { KnowledgeEntryDependencies } from './resource-knowledge-entry-store.out-port.ts'
+import type { KnowledgeEntryDependencies } from '../ports/outbound/resource-knowledge-entry-store.out-port.ts'
 
 /** All facts and evidence belong to this transaction attempt. */
 export function operateKnowledgeEntry(

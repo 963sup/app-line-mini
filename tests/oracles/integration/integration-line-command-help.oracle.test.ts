@@ -17,7 +17,7 @@
 
 ## Authority
 
-LINE-HELP-01 依據個人及群組指令需求與 src/adapters/in/line/AGENTS.md 的入口限制。
+LINE-HELP-01 依據個人及群組指令需求與 src/contexts/communication/AGENTS.md 的入口限制。
 
 ## Invariants
 
@@ -48,7 +48,7 @@ import {
   groupCommandHelp,
   managementEntries,
   privateCommandHelp,
-} from '../../../src/adapters/in/line/line-command-help.adapter.ts'
+} from '../../../src/contexts/communication/adapters/inbound/line/line-command-help.adapter.ts'
 import { selectEvents } from '../../../src/infrastructure/integrations/line/messaging/events/line-events.protocol.ts'
 
 const law = 'LINE-HELP-01'
@@ -69,9 +69,9 @@ oracleProperty<(typeof cases)[number], unknown>({
     limits: '不驗證外部交付。',
   },
   owns: [
-    'src/adapters/in/line/line-command-help.adapter.ts#managementEntries',
-    'src/adapters/in/line/line-command-help.adapter.ts#privateCommandHelp',
-    'src/adapters/in/line/line-command-help.adapter.ts#groupCommandHelp',
+    'src/contexts/communication/adapters/inbound/line/line-command-help.adapter.ts#managementEntries',
+    'src/contexts/communication/adapters/inbound/line/line-command-help.adapter.ts#privateCommandHelp',
+    'src/contexts/communication/adapters/inbound/line/line-command-help.adapter.ts#groupCommandHelp',
   ],
   histories: cases,
   label: (s) => JSON.stringify(s),

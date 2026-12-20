@@ -1,6 +1,6 @@
 import { rankEvidence } from '../domain/channel-conversation-ranking.service.ts'
 import type { searchableSource } from '../domain/channel-conversation-media-evidence.vo.ts'
-import type { ConversationEvidenceStore } from './channel-evidence-store.out-port.ts'
+import type { ConversationEvidenceStore } from '../ports/outbound/channel-evidence-store.out-port.ts'
 import type { ConversationEvidence } from '../domain/channel-conversation-evidence.service.ts'
 
 /** The caller owns authorization and the read snapshot. One lookahead detects incomplete coverage. */

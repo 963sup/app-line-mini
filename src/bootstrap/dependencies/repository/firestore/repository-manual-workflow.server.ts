@@ -14,7 +14,7 @@ import {
   firestoreWorkflowForScope,
   pendingManualWorkflows,
   firestoreManualWorkflow as sourceWorkflow,
-} from '../../../../infrastructure/persistence/repository/firestore/repository-manual-workflow.server.ts'
+} from '../../../../contexts/collaboration/adapters/outbound/persistence/repository/firestore/repository-manual-workflow.server.ts'
 import { firestoreRepositories } from './repository-main.server.ts'
 
 /** Inject the same repository access and durable queue into the source workflow use cases. */

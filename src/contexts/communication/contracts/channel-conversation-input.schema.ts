@@ -1,6 +1,6 @@
 import { asciiResourceIdSchema } from '../../../core/resource/resource-input.core.ts'
 import { candidateFields } from './channel-conversation-candidate.schema.ts'
-import type { ConversationInput } from '../application/channel-conversation-operation.in-port.ts'
+import type { ConversationInput } from '../ports/inbound/channel-conversation-operation.in-port.ts'
 import * as v from 'valibot'
 
 const groupId = v.pipe(v.string(), v.regex(/^C[0-9a-f]{32}$/i))

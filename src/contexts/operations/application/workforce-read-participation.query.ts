@@ -1,5 +1,5 @@
 import type { Access, ActivityInput, CheckInSession } from '../contracts/workforce-public.api.ts'
-import type { ParticipationQuery } from './workforce-participation.out-port.ts'
+import type { ParticipationQuery } from '../ports/outbound/workforce-participation.out-port.ts'
 import { activeParticipation } from './workforce-active-participation.query.ts'
 
 const calendarDate = new Intl.DateTimeFormat('en-CA', {

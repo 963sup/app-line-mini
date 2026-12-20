@@ -1,6 +1,9 @@
 import { questionBudget } from './channel-question-budget.command.ts'
 import { citeAlias } from '../domain/channel-conversation-group-knowledge.service.ts'
-import type { EmbeddingProvider, SemanticEvidenceReader } from './channel-semantic.out-port.ts'
+import type {
+  EmbeddingProvider,
+  SemanticEvidenceReader,
+} from '../ports/outbound/channel-semantic.out-port.ts'
 import { searchableSource } from '../domain/channel-conversation-media-evidence.vo.ts'
 import { fuse } from '../domain/channel-conversation-ranking.service.ts'
 import { privateSearch } from './channel-private-search.query.ts'
@@ -10,8 +13,8 @@ import { matchesRequiredSubject } from '../../../core/authorization/authorizatio
 import type { TransactionScope } from '../../../core/transaction/transaction-scope.core.ts'
 import type { UnitOfWork } from '../../../core/transaction/transaction-unit-of-work.core.ts'
 import type { Conversation } from '../domain/channel-conversation.aggregate.ts'
-import type { ConversationInput } from './channel-conversation-operation.in-port.ts'
-import type { SummaryProvider } from './channel-summary-provider.out-port.ts'
+import type { ConversationInput } from '../ports/inbound/channel-conversation-operation.in-port.ts'
+import type { SummaryProvider } from '../ports/outbound/channel-summary-provider.out-port.ts'
 import type { operateConfirmedTool } from './channel-operate-confirmed-tool.command.ts'
 import { prepareConversationOperation } from './channel-prepare-conversation-operation.command.ts'
 import {

@@ -17,7 +17,7 @@
 
 ## Authority
 
-MSG-DISPATCH-01 依據 [來源契約](../../../src/adapters/out/messaging/AGENTS.md)。
+MSG-DISPATCH-01 依據 [來源契約](../../../src/contexts/communication/AGENTS.md)。
 
 ## Invariants
 
@@ -46,9 +46,9 @@ MSG-DISPATCH-01 依據 [來源契約](../../../src/adapters/out/messaging/AGENTS
 import { differs, oracleProperty, pass } from '@tanstack/oracles'
 import * as fc from 'fast-check'
 import { vi } from 'vitest'
-import * as messaging from '../../../src/adapters/out/messaging/messaging-dispatch.adapter.ts'
-import { telegramPingResponder } from '../../../src/adapters/out/messaging/telegram/messaging-telegram-ping.server.ts'
-import { receiveTelegramWebhook } from '../../../src/adapters/in/telegram/telegram-webhook.server.ts'
+import * as messaging from '../../../src/contexts/communication/adapters/outbound/messaging/messaging-dispatch.adapter.ts'
+import { telegramPingResponder } from '../../../src/contexts/communication/adapters/outbound/messaging/telegram/messaging-telegram-ping.server.ts'
+import { receiveTelegramWebhook } from '../../../src/contexts/communication/adapters/inbound/telegram/telegram-webhook.server.ts'
 
 const deadline = 100
 const outcomes = ['accepted', 'lost', 'busy'] as const
@@ -59,13 +59,13 @@ oracleProperty<typeof histories extends fc.Arbitrary<infer H> ? H : never, unkno
   law: {
     statement:
       '延遲通知必須已保留、仍獲授權且尚未抵達有效截止時間。Telegram 私聊診斷回覆須先保留更新編號，確認遺失也不得重送，未通過來源驗證不得進入派送。保留失敗與結果不明須記錄不含供應商錯誤細節的診斷。',
-    authority: 'src/adapters/out/messaging/AGENTS.md',
+    authority: 'src/contexts/communication/AGENTS.md',
     limits: '單一機器人的合成保留紀錄，不使用 SDK 或真實通道。',
   },
   owns: [
-    'src/adapters/out/messaging/messaging-dispatch.adapter.ts#dispatchIfCurrent',
-    'src/adapters/out/messaging/telegram/messaging-telegram-ping.server.ts#telegramResponder',
-    'src/adapters/out/messaging/telegram/messaging-telegram-ping.server.ts#telegramPingResponder',
+    'src/contexts/communication/adapters/outbound/messaging/messaging-dispatch.adapter.ts#dispatchIfCurrent',
+    'src/contexts/communication/adapters/outbound/messaging/telegram/messaging-telegram-ping.server.ts#telegramResponder',
+    'src/contexts/communication/adapters/outbound/messaging/telegram/messaging-telegram-ping.server.ts#telegramPingResponder',
   ],
   histories: {
     arbitrary: histories,

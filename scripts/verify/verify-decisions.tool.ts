@@ -58,7 +58,10 @@ export function traceDecisions(
     )
     if (row.length === 3) return { id, authority, meaning }
     assert(root && source && collections.has(root), 'Unknown custody ' + id)
-    assert.match(source, /^src\/infrastructure\/persistence\/[\w-]+\/firestore\/[\w.-]+\.ts#\w+$/)
+    assert.match(
+      source,
+      /^src\/contexts\/[a-z-]+\/adapters\/outbound\/persistence\/[\w-]+\/firestore\/[\w.-]+\.ts#\w+$/,
+    )
     const [file, name] = source.split('#')
     const ast = parsed.get(file) ?? syntax(file)
     parsed.set(file, ast)

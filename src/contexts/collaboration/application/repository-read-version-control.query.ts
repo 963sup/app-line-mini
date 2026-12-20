@@ -10,7 +10,7 @@ import type {
   VersionScope,
   VersionStore,
   VersionView,
-} from './repository-store.out-port.ts'
+} from '../ports/outbound/repository-store.out-port.ts'
 
 /** One bounded repository workspace projection; cross-repository PRs require current access to both ends. */
 export async function readVersionControl(

@@ -9,7 +9,7 @@ import { lineEntries } from '../../../environments/environment-line.config.ts'
 import { loginChannelId } from '../../../infrastructure/integrations/line/login/line-config.server.ts'
 import { verifyLineEntry } from '../../../infrastructure/integrations/line/authentication/line-verify-id-token.server.ts'
 
-import { receiveLineLogin } from '../../../adapters/in/line/line-login.server.ts'
+import { receiveLineLogin } from '../../../contexts/governance/adapters/inbound/line/line-login.server.ts'
 
 export function exchangeLineToken(request: Request) {
   return receiveLineLogin(

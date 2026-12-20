@@ -17,9 +17,12 @@ vi.mock(
   '../../src/infrastructure/integrations/firebase-admin/auth/firebase-admin-identity.server.ts',
   () => auth,
 )
-vi.mock('../../src/infrastructure/persistence/iam/firestore/iam-line-identity.server.ts', () => ({
-  readIdentityProfile: profile,
-}))
+vi.mock(
+  '../../src/contexts/governance/adapters/outbound/persistence/iam/firestore/iam-line-identity.server.ts',
+  () => ({
+    readIdentityProfile: profile,
+  }),
+)
 
 beforeEach(() => {
   vi.resetAllMocks()

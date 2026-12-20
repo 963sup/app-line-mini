@@ -8,7 +8,7 @@ import * as m from '@/app/i18n/generated/messages.js'
 import { formatDateTime } from '@/app/i18n/i18n-formatting.model'
 import { Button } from '@/shadcn/components/ui/button'
 import { Input } from '@/shadcn/components/ui/input'
-import { humanParticipation } from '../../../../routes/functions/resource/human/human.functions'
+import { humanParticipation } from '../../../../contexts/operations/adapters/inbound/functions/resource/human/human.functions'
 import { humanContract } from '../../../../contexts/operations/contracts/workforce-human-human.contract'
 import type { HumanInput } from '../../../../contexts/operations/contracts/workforce-human-human.contract'
 

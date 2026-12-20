@@ -1,5 +1,5 @@
-import type { VersionScope } from './repository-store.out-port.ts'
-import type { InsightStore } from './repository-read-insights.out-port.ts'
+import type { VersionScope } from '../ports/outbound/repository-store.out-port.ts'
+import type { InsightStore } from '../ports/outbound/repository-read-insights.out-port.ts'
 import { trafficWindow } from '../domain/repository-insights-traffic.service.ts'
 import { dailyTraffic, summarizeTraffic } from './repository-traffic.query.ts'
 import { pullSource } from './repository-manage-version-control.command.ts'

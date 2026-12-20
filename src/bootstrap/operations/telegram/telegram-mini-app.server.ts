@@ -1,5 +1,5 @@
 import { principalForTelegramChat } from '../account/account-chat-link.server.ts'
-import { receiveMiniAppIdentity } from '../../../adapters/in/telegram/telegram-mini-app.server.ts'
+import { receiveMiniAppIdentity } from '../../../contexts/governance/adapters/inbound/telegram/telegram-mini-app.server.ts'
 import { serverEnv } from '../../../environments/environment-server.server.ts'
 import { readBoundedBody } from '../../../infrastructure/http/request/http-bounded-body.server.ts'
 import { configuredMiniAppVerifier } from '../../../infrastructure/integrations/telegram/telegram-mini-app.server.ts'

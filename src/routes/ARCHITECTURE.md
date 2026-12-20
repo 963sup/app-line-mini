@@ -4,18 +4,11 @@
 
 ## 目標目錄
 
-```text
-src/routes/
-├── api/  外部 HTTP 與 Webhook
-│   ├── line/  LINE 回呼
-│   ├── telegram/  Telegram 回呼
-│   └── repositories/  以儲存庫資源定址的 API
-└── functions/  內部具名 RPC，按來源能力分組
-    ├── iam/  身分操作
-    ├── project/  專案操作
-    ├── repository/  儲存庫操作
-    └── resource/  資源操作
-```
+框架在 `src/routes/api/` 註冊 URL。業務入口由所屬 Context 管理。
+
+- `adapters/inbound/http/` 處理 HTTP 請求。
+- `adapters/inbound/functions/` 依能力組織具名 RPC。
+- `adapters/inbound/line/` 與 `adapters/inbound/telegram/` 處理通道協定。
 
 ## 依賴邊界
 

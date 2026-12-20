@@ -52,6 +52,6 @@ Direct references: [set-follow.ts](../../src/contexts/engagement/application/soc
 
 ## Social / sponsors · Sponsor listings and bookmarks
 
-Direct references: [manage-sponsors.ts](../../src/contexts/engagement/application/social-manage-sponsors.command.ts), [sponsor-pages.ts](../../src/contexts/engagement/application/social-sponsor-pages.out-port.ts).
+Direct references: [manage-sponsors.ts](../../src/contexts/engagement/application/social-manage-sponsors.command.ts), [sponsor-pages.ts](../../src/contexts/engagement/ports/outbound/social-sponsor-pages.out-port.ts).
 
 - [ ] Distinguish bookmarking from listing management eligibility, including operation and test paths.

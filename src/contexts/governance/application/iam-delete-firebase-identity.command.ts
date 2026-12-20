@@ -1,4 +1,4 @@
-import type { IdentityDeletionDelivery } from './iam-delete-firebase-identity.out-port.ts'
+import type { IdentityDeletionDelivery } from '../ports/outbound/iam-delete-firebase-identity.out-port.ts'
 
 export async function deliverIdentityDeletion(uid: string, delivery: IdentityDeletionDelivery) {
   const attempt = await delivery.claim(uid)

@@ -1,5 +1,5 @@
 import { queryOptions, useQuery } from '@tanstack/react-query'
-import { run as readProjects } from '../../../../routes/functions/project/project/list-my-projects.functions'
+import { run as readProjects } from '../../../../contexts/collaboration/adapters/inbound/functions/project/project/list-my-projects.functions'
 import type { ProjectListSelection } from '../../../../contexts/collaboration/contracts/project-client.api.ts'
 import { projectKeys } from '../project-query-keys.model'
 

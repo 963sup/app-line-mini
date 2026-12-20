@@ -1,12 +1,12 @@
-import { privateAttendanceEntries } from '../../../adapters/in/line/line-attendance.adapter.ts'
+import { privateAttendanceEntries } from '../../../contexts/operations/adapters/inbound/line/line-attendance.adapter.ts'
 import {
   managementEntries,
   privateCommandHelp,
-} from '../../../adapters/in/line/line-command-help.adapter.ts'
+} from '../../../contexts/communication/adapters/inbound/line/line-command-help.adapter.ts'
 import { notificationSettings } from '../../../infrastructure/integrations/line/messaging/messages/line-notification-settings.protocol.ts'
 import type { ChatEntry } from '../../../infrastructure/integrations/line/messaging/events/line-events.protocol.ts'
 import { nativeMenus } from '../../../infrastructure/integrations/line/messaging/rich-menu/line-grid.protocol.ts'
-import { reservedMenuReplies } from '../../../adapters/in/line/line-receive.server.ts'
+import { reservedMenuReplies } from '../../../contexts/communication/adapters/inbound/line/line-receive.server.ts'
 import {
   miniAppUrl,
   participationUrl,
