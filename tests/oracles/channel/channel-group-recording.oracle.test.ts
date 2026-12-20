@@ -17,7 +17,7 @@
 
 ## Authority
 
-GROUP-RECORD-01 依據管理員整群開關需求及 docs/design/line/group-message-policy.md。
+GROUP-RECORD-01 依據管理員整群開關需求及 docs/design/line/SECURITY.md。
 
 ## Invariants
 
@@ -100,7 +100,7 @@ oracleProperty<Case, unknown>({
   id: law,
   law: {
     statement: '管理員依有效政策切換，拒絕與重送不寫入。',
-    authority: 'docs/design/line/group-message-policy.md',
+    authority: 'docs/design/line/SECURITY.md',
     limits: '不驗證外部交付',
   },
   owns: ['src/contexts/communication/application/channel-set-recording.command.ts#setRecording'],

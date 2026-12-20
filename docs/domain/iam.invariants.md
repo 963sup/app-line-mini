@@ -93,7 +93,7 @@
 
 **模組接線。** 治理讀取 Port 提供具名 Enterprise／Organization 模型，個人讀取提供 User；公開目錄及 IAM 只消費所需事實。既有 Firestore 識別和文件形狀不變。[治理模型](../../src/contexts/governance/domain/organization-account-governed-account.entity.ts) · [來源 Adapter](../../src/contexts/governance/adapters/outbound/persistence/organization/firestore/organization-ownership.server.ts)。管理歸附時，由[組織與團隊命令](../../src/contexts/governance/application/organization-manage-teams.command.ts)查兩側帳戶、各自管理資格與版本。[條件寫入 Port](../../src/contexts/governance/ports/outbound/organization-manage-teams.out-port.ts)交付來源作用域及版本；[領域規則](../../src/contexts/governance/domain/organization-structure-affiliation.policy.ts)產生組織 Patch。解除歸附與清除 Team Link 共用交易。
 
-來源查詢與授權由 Bootstrap 在綁定交易中組裝。 [群組綁定契約](../design/line/group-binding-and-capabilities.md)
+來源查詢與授權由 Bootstrap 在綁定交易中組裝。 [群組綁定契約](../design/line/SPEC.md)
 
 `account.profile.setFollow` 在寫入前核對觀看者及追蹤目標。組織別名與追蹤的額外回呼只能拒絕。見[回呼權限回歸測試](../../tests/properties/properties-iam-access.test.ts)。
 

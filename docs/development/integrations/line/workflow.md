@@ -18,6 +18,6 @@ Use these design dimensions for new or changed commands; they are not a mandator
 
 Trace the incoming event through the adapter to the source operation, then render the observed outcome. A Flex button can carry a Message, Postback or URI action; it is not itself a command handler. A URI may lead to a later confirmation rather than an immediate write.
 
-For participation, follow the [existing group interaction](../../../design/line/group-binding-and-capabilities.md) and [source authority](../../../architecture/adr/0002-line-operation-authority.md). A group mention can lead to a location confirmation; only the source operation can commit attendance. Denial must not produce a success result. Do not activate group Postback or change attendance policy through this guide.
+For participation, follow the [existing group interaction](../../../design/line/SPEC.md) and [source authority](../../../architecture/adr/0002-line-operation-authority.md). A group mention can lead to a location confirmation; only the source operation can commit attendance. Denial must not produce a success result. Do not activate group Postback or change attendance policy through this guide.
 
 Use [POLICIES](policies.md), [ORACLES](oracles.md) for behavioral changes and [CHECKLIST](checklist.md) for applicable completion evidence.

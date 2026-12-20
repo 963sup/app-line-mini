@@ -136,15 +136,21 @@ export function auditDocs(
 ) {
   const { errors, reachable, edges } = verifyLinks(files, tracked, oracles)
   const lineHub = 'docs/design/line/README.md'
-  const lineGuides = new Set([
+  const lineDocuments = new Set([
     'docs/design/line/USER_GUIDE.md',
     'docs/design/line/DM_GUIDE.md',
     'docs/design/line/GROUP_GUIDE.md',
     'docs/design/line/RICH_MENU.md',
+    'docs/design/line/SPEC.md',
+    'docs/design/line/DESIGN.md',
+    'docs/design/line/ARCHITECTURE.md',
+    'docs/design/line/SECURITY.md',
+    'docs/design/line/TESTING.md',
+    'docs/design/line/RFC.md',
   ])
-  for (const guide of lineGuides)
+  for (const guide of lineDocuments)
     if (!edges.get(lineHub)?.has(guide)) errors.push(lineHub + ' must link ' + guide)
-  const required = new Set(['docs/domain/README.md', lineHub, ...lineGuides])
+  const required = new Set(['docs/domain/README.md', lineHub, ...lineDocuments])
   const allowed = new Set(
     [
       'AGENTS.md',
@@ -170,7 +176,7 @@ export function auditDocs(
     if (file.startsWith('docs/domain/') && !required.has(file))
       errors.push('unexpected authority ' + file)
     if (
-      !lineGuides.has(file) &&
+      !lineDocuments.has(file) &&
       !/^(?:[a-z0-9]+(?:[.-][a-z0-9]+)*|AGENTS|README|ARCHITECTURE|TODO|PLAN|SPEC|DESIGN|PRD|GLOSSARY|INVARIANTS|TRACEABILITY|COMPONENTS|CLAUDE|SKILL)\.md$/.test(
         name,
       ) &&

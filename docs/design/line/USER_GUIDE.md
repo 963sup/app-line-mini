@@ -13,4 +13,4 @@
 - **管理者排錯**。群組沒有回覆時，先查機器人是否仍在群組、綁定是否有效、能力是否啟用，再查操作者權限。若曾移除機器人，重新加入後從群組取得新證明。請勿在群組張貼驗證碼。
 - **結果不明**。回來源頁重讀狀態，再決定是否重試。通知到達時間和來源交易分開，尤其不要重送會切換狀態的休息指令。
 
-身分邊界見 [註冊 Oracle](../../oracles/iam/line-registration.md) 與 [登入交換 Oracle](../../oracles/iam/line-exchange.md)。工作結果見 [群組互動](group-binding-and-capabilities.md) 和 [交付 Oracle](../../oracles/repository/group-delivery.md)。
+身分邊界見 [註冊 Oracle](../../oracles/iam/line-registration.md) 與 [登入交換 Oracle](../../oracles/iam/line-exchange.md)。工作結果見 [群組互動](SPEC.md) 和 [交付 Oracle](../../oracles/repository/group-delivery.md)。

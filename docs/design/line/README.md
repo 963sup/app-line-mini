@@ -24,17 +24,21 @@
 | 本人通知與 Telegram | 直接，另驗證 Telegram | 靜默 | — | — | — |
 | 預約、通報、審批、費用 | — | 靜默 | — | 開啟 | 依權限確認 |
 
-**尚未開放**包括群組 Postback 簽到及單靠點選選單完成寫入。**目標設計**見 [選單契約提案](RICH_MENU.md#target)，不得當作現行能力。真機與發布證據另查 [工程驗收](../../development/integrations/line/README.md#驗收缺口)。
+**尚未開放**包括群組 Postback 簽到及單靠點選選單完成寫入。**目標設計**見 [選單契約提案](RFC.md#target)，不得當作現行能力。真機與發布證據另查 [工程驗收](../../development/integrations/line/README.md#驗收缺口)。
 
 ## 設計與驗收
 
 每列只記入口差異。操作語法與失敗處理歸各指南，變更時從指南追到實際分派、授權決策及 Oracle，檢查成功和拒絕或重播，再按 [LINE 工作流程](../../development/integrations/line/workflow.md) 驗收。只有測到下游 handler 時，仍需驗證入口可達性。
 
-## 依設計問題查閱
+## 依文件用途查閱
 
-| 要決定什麼 | 負責文件 |
-| --- | --- |
-| 哪些資源可綁定？何時要重新授權？ | [群組綁定與能力](group-binding-and-capabilities.md) |
-| 哪些訊息能收錄、保留或刪除？ | [群組訊息政策](group-message-policy.md) |
-| 哪一步提交資料？摘要及提醒如何交付？ | [對話交易與交付](conversation-transactions-and-delivery.md) |
-| 哪個模組負責決策？如何驗收跨模組行為？ | [群組職責與驗收案例](group-responsibilities-and-acceptance.md) |
+| 文件 | 用途 | 何時查閱 |
+| --- | --- | --- |
+| [SPEC.md](SPEC.md) | 技術規格 | 確認群組綁定、資源範圍、能力及操作結果 |
+| [DESIGN.md](DESIGN.md) | 模組設計 | 分配決策責任、資料所有權與模組交接 |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | 系統架構 | 追蹤對話資料流、交易提交點與非同步交付 |
+| [SECURITY.md](SECURITY.md) | 安全政策 | 審查訊息存取、收錄、排除、保留與刪除 |
+| [TESTING.md](TESTING.md) | 測試規範 | 找出驗收案例，區分候選法則與可執行 Oracle |
+| [RFC.md](RFC.md) | 技術提案 | 評估圖文選單統一契約、遷移方案與待決事項 |
+
+產品需求沿用 [專案 PRD](../../../PRD.md)。此目錄只維護 LINE 模組的決策與互動，跨專案規則由既有治理文件管理。

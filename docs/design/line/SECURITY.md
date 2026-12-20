@@ -51,7 +51,7 @@ stateDiagram-v2
     Removed --> Removed : Ignore late events and redelivery for same ID
 ```
 
-If recording another removal identifier would exceed 500 entries, the system expires the policy immediately and clears messages and summaries. [Capacity and retention](conversation-transactions-and-delivery.md#群組快照容量與競爭) · Unsend-first case
+If recording another removal identifier would exceed 500 entries, the system expires the policy immediately and clears messages and summaries. [Capacity and retention](ARCHITECTURE.md#群組快照容量與競爭) · Unsend-first case
 
 The following rules cover all governed content.
 
@@ -66,10 +66,10 @@ The following rules cover all governed content.
 
 Architecture checks should verify Adapter dependency direction, authoritative collection ownership and public contracts. Use signature-verified test events and isolated data to verify default rejection, collection after authorization and notice, policy exclusion, cross-resource isolation, edits, unsend preceding original messages, redelivery and concurrency, revocation, unbinding, expiry cleanup and derived data invalidation. Every case must check persistence and read results; real-device acceptance separately confirms actual platform event fields and ordering.
 
-[Current group interactions](group-binding-and-capabilities.md) · [LINE Webhook event specification](https://developers.line.biz/en/reference/messaging-api/#webhook-event-objects)
+[Current group interactions](SPEC.md) · [LINE Webhook event specification](https://developers.line.biz/en/reference/messaging-api/#webhook-event-objects)
 
 [Minimal loop, API and test guide](../../development/integrations/line/conversation.md)
 
-[Group conversation transaction design](conversation-transactions-and-delivery.md)
+[Group conversation transaction design](ARCHITECTURE.md)
 
-Media policy must explicitly list purposes permitting downloads and model transmission, and disclose viewers and retention periods for transcripts, OCR and candidates. Revocation prevents further processing and result commits of already-sent requests; content already received by external providers is governed by their contracts and retention settings. [Media source transactions and retention](conversation-transactions-and-delivery.md#媒體來源的交易與保存)
+Media policy must explicitly list purposes permitting downloads and model transmission, and disclose viewers and retention periods for transcripts, OCR and candidates. Revocation prevents further processing and result commits of already-sent requests; content already received by external providers is governed by their contracts and retention settings. [Media source transactions and retention](ARCHITECTURE.md#媒體來源的交易與保存)

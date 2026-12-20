@@ -461,7 +461,7 @@ Channel.Conversation 判定附件政策並在提交時重驗 Repository 來源�
 
 以 [全域文件矩陣](README.md#領域文件閱讀索引) 查各域的現行／候選定位與七類文件。從 [LINE Conversation 接線](../bootstrap/operations/line-messaging/line-messaging-line-conversation.server.ts)回查[已確認投影](communication/domain/channel-confirmed-item-confirmed-tools.service.ts)、[摘要用例](communication/application/channel-summarize-conversation.command.ts)與 [Firestore Adapter](./communication/adapters/outbound/persistence/channel/firestore/channel-conversation.server.ts)。
 
-[LINE 設定](../interfaces/routes/api/line/group-notifications/route.ts)與 [Webhook](../interfaces/webhooks/line/route.ts)是現行接入。快照世代、期限、附件解析與候選決定依 [現行交易文件](../../docs/design/line/conversation-transactions-and-delivery.md)，佐以 Webhook 測試、群聊整合測試與正式瀏覽器旅程。其餘既有能力證據由各候選章程連至來源模型、契約及測試。上述案例支撐現行判定，候選的目標驗收依各 Port 執行。
+[LINE 設定](../interfaces/routes/api/line/group-notifications/route.ts)與 [Webhook](../interfaces/webhooks/line/route.ts)是現行接入。快照世代、期限、附件解析與候選決定依 [現行交易文件](../../docs/design/line/ARCHITECTURE.md)，佐以 Webhook 測試、群聊整合測試與正式瀏覽器旅程。其餘既有能力證據由各候選章程連至來源模型、契約及測試。上述案例支撐現行判定，候選的目標驗收依各 Port 執行。
 
 Resource.Intangible 持有[群組每日推論預算](operations/domain/resource-intangible-daily-budget.vo.ts)，Account 與 IAM 提供身分和資源授權，外部模型費率換算及帳本持久化由 Infrastructure 實作。
 
@@ -478,7 +478,7 @@ Resource.Intangible 持有[群組每日推論預算](operations/domain/resource-
 
 維護時核對 Context 清冊、來源章程、關係與現有實作證據；文件更新以範圍、連結及語意一致性驗收，程式或依賴變更另依適用命令驗收。架構背景見 [基礎模型指南](../../docs/development/foundations/foundational-models.md)。
 
-Project 提供專案身分與所有權，IAM 判定管理資格，Channel 維護群組配對。 [群組綁定設計](../../docs/design/line/group-binding-and-capabilities.md)
+Project 提供專案身分與所有權，IAM 判定管理資格，Channel 維護群組配對。 [群組綁定設計](../../docs/design/line/SPEC.md)
 
 ## Target partition under ADR-0003
 

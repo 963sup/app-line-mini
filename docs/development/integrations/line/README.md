@@ -12,7 +12,7 @@ For capability-specific work, open [Messaging API](messaging-api.md), [Conversat
 - [CHECKLIST](checklist.md): applicable acceptance evidence.
 - [ORACLES](oracles.md): existing behavioral evidence and candidate gaps.
 
-[Group interaction design](../../../design/line/group-binding-and-capabilities.md) · [Group capabilities and UI integration](group.md)
+[Group interaction design](../../../design/line/SPEC.md) · [Group capabilities and UI integration](group.md)
 
 <a id="本機開發"></a>
 
@@ -65,7 +65,7 @@ Verify the webhook handler and Worker with the local LINE simulator and Firebase
 
 ## Rich Menu
 
-The [proposed unified contract and entry points](../../../design/line/RICH_MENU.md#target) describe shared validation, compilation, image generation, publishing, and verification rules. This guide covers current operations and business entry points still under development.
+The [proposed unified contract and entry points](../../../design/line/RFC.md#target) describe shared validation, compilation, image generation, publishing, and verification rules. This guide covers current operations and business entry points still under development.
 
 Management, [rendering, and publishing](#rich-menu-本機產物及發布) share a CLI. Compare browser exports with CLI output and verify the published tap areas and URIs. Read back the target Channel to confirm production state.
 
@@ -89,7 +89,7 @@ For local development, verify setting names against `.env.example`. [line.ts](..
 
 ### Verification gaps
 
-For [group interaction](../../../design/line/group-binding-and-capabilities.md), deduplicate the verified text event by destination and webhook event ID. Commit the interaction receipt and pending reply together. With one eligible target the reply opens the MINI App. Only a separate location confirmation can request an Activity transition. A break command has its own source decision and never implies a check-out.
+For [group interaction](../../../design/line/SPEC.md), deduplicate the verified text event by destination and webhook event ID. Commit the interaction receipt and pending reply together. With one eligible target the reply opens the MINI App. Only a separate location confirmation can request an Activity transition. A break command has its own source decision and never implies a check-out.
 
 The [handler cases](../../../oracles/integration/line-operations.md#invariants) start with a supplied principal. Verify Webhook delivery, opening the app and location capture separately.
 

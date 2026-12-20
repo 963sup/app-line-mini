@@ -82,10 +82,14 @@ test('require direct LINE guide links and scope the filename exceptions to their
     ['docs/design/line/GROUP_GUIDE.md', '# Group'],
     ['docs/design/line/rich-menu.md', '# Legacy'],
     ['docs/DM_GUIDE.md', '# Outside'],
+    ['docs/design/line/SECURITY.md', '# Policy'],
   ])
   const errors = auditDocs(pages, new Set(pages.keys()))
   expect(errors).toContain(hub + ' must link docs/design/line/GROUP_GUIDE.md')
   expect(errors).toContain('missing docs/design/line/USER_GUIDE.md')
+  expect(errors).toContain('missing docs/design/line/TESTING.md')
+  expect(errors).toContain(hub + ' must link docs/design/line/SECURITY.md')
+  expect(errors).not.toContain('invalid name docs/design/line/SECURITY.md')
   expect(errors).toContain('retired governance document docs/design/line/rich-menu.md')
   expect(errors).toContain('invalid name docs/DM_GUIDE.md')
   expect(errors).not.toContain('invalid name docs/design/line/DM_GUIDE.md')

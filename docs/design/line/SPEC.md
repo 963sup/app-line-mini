@@ -4,7 +4,7 @@
 
 [Current architecture · LINE integration and runtime constraints](../../development/architecture.md#line-整合與執行環境約束)
 
-LINE groups provide a resource operation entry point for users with linked LINE identities. Account owns group bindings and capability switches and resolves Firebase UID. IAM supplies eligibility. Resource.Human selects the participation target and owns the interaction receipt. Repository supplies source access and records accepted Activity and events. See [decision owners and collection checks](group-responsibilities-and-acceptance.md#root-collections-and-handover-conditions). LINE SDK Adapter verifies platform signatures and replies.
+LINE groups provide a resource operation entry point for users with linked LINE identities. Account owns group bindings and capability switches and resolves Firebase UID. IAM supplies eligibility. Resource.Human selects the participation target and owns the interaction receipt. Repository supplies source access and records accepted Activity and events. See [decision owners and collection checks](DESIGN.md#root-collections-and-handover-conditions). LINE SDK Adapter verifies platform signatures and replies.
 
 ## Resource Scope
 
@@ -151,7 +151,7 @@ Resource.Human defines `GroupCheckInIntent` and `GroupCheckInResult`. Even if bi
 
 [Webhook and action specification](https://developers.line.biz/en/reference/messaging-api/) · [LINE event entry point](../../../src/bootstrap/operations/line-messaging/line-messaging-line-webhook.server.ts) · [Repository activity](../../../src/bootstrap/operations/repository/repository-activity.server.ts)
 
-Group command results and message bodies are distinct data. Conversation determines scope, processing and deletion under [group message governance contract](group-message-policy.md). A manual opt-in summary entry exists; chat history browsing is not provided.
+Group command results and message bodies are distinct data. Conversation determines scope, processing and deletion under [group message governance contract](SECURITY.md). A manual opt-in summary entry exists; chat history browsing is not provided.
 
 <a id="六種資源的綁定契約"></a>
 

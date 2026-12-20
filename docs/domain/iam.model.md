@@ -266,7 +266,7 @@ Conversation Scope 是聊天來源，Interaction Surface 是呈現介面，Inter
 
 **綁定作用域**以資源的現行 Owner 和歸屬世代查核綁定。**在席綁定**同時處於啟用狀態且 Bot 仍在群內。
 
-資源世代指同一來源 ID 的一次存在期間；Binding revision 辨識一次配對生命週期。 [群組綁定設計](../design/line/group-binding-and-capabilities.md)
+資源世代指同一來源 ID 的一次存在期間；Binding revision 辨識一次配對生命週期。 [群組綁定設計](../design/line/SPEC.md)
 
 #### 來源期限
 
@@ -392,7 +392,7 @@ IAM 以可拒絕的決策劃分三個模組。關係是描述角色來源的詞�
 
 首次完成 Issue 成就是 Recognition 依已提交的 Repository 關閉事實授予。授予時以同一交易查核該操作者仍有 Profile，延遲的消費在 Profile 移除後不寫入徽章。Repository 的庫內 Workflow Run 各自保存來源執行結果。[成就](../../src/contexts/engagement/domain/recognition-achievement-issue-achievement.entity.ts)
 
-User、Enterprise、Organization 與 Team 的群組設定沿用 Account 的識別與歸屬事實；Bootstrap 將有效治理資料提供給 IAM。 [群組綁定契約](../design/line/group-binding-and-capabilities.md)
+User、Enterprise、Organization 與 Team 的群組設定沿用 Account 的識別與歸屬事實；Bootstrap 將有效治理資料提供給 IAM。 [群組綁定契約](../design/line/SPEC.md)
 
 ##### 既有企業認證（P0 合成驗證）
 

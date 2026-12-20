@@ -76,4 +76,4 @@ A batch may commit multiple times. Stop and report any required step failure. Ne
 | `lineJobs` commits before Conversation fails                     | Redelivery reprocesses the conversation while preserving existing job IDs and counts.                                                                    |
 | Group identification and another group’s attachment in one batch | Complete source collection and identification before parsing attachments. Redelivery after attachment failure still leaves only one verification record. |
 
-Verify group chat collection purposes, retention obligations, and lifecycles separately against the [group message governance contract](../../design/line/group-message-policy.md#驗收) and source charter.
+Verify group chat collection purposes, retention obligations, and lifecycles separately against the [group message governance contract](../../design/line/SECURITY.md#驗收) and source charter.

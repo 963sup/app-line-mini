@@ -71,7 +71,7 @@ On the resource Page, use `LineGroupNotifications` from the Interaction Feature 
    The UI encodes special characters in links.
 
 3. **Bind the group**. Select the bot using LINE’s native mention feature and send “綁定”. Open the returned MINI App link under the same account, select or create the resource and confirm within ten minutes. Each resource pairing requires a fresh check. Expired or reused checks, mismatched accounts, and missing management permissions prevent binding.
-4. **Enable capabilities**. Set the toggles according to [capabilities and eligibility](../../../design/line/group-binding-and-capabilities.md#六種資源的綁定契約).
+4. **Enable capabilities**. Set the toggles according to [capabilities and eligibility](../../../design/line/SPEC.md#六種資源的綁定契約).
 5. **Run and verify**. Mention the bot in the group using LINE’s native mention feature and enter “簽到” (check in) or “簽退” (check out). For multiple repositories, use “簽到 <Repository ID>” or “簽退 <Repository ID>”. For one eligible target, verify that the reply opens the MINI App and that the message alone creates no attendance record. Confirm location and submit in the app. Verify the accepted result under Automation → Attendance records (`/actions/activity`). Repeat with access revoked before submission. The app must refuse the write even if the earlier link is still available.
 6. **Disable or unbind**. Disable a capability, toggle “Enable group,” or click “Unbind.” When the bot leaves, the panel displays “Bot has left the group.” Repeat verification after the bot rejoins.
 
@@ -114,9 +114,9 @@ sequenceDiagram
 
 Enable “Issue closure notifications” in an eligible public, unarchived organization repository. Have an authorized actor open an Issue under Issues in that repository and click “Close Issue.” First verify the pending delivery record and pre-delivery recheck in the emulator. Then confirm receipt in a real group on a production or test Channel. [Issue operations](../../../../src/interfaces/app/features/repository/issue/repository-issues.view.tsx) · Delivery verification
 
-The [group message governance contract](../../../design/line/group-message-policy.md) defines authorization, disclosure, purposes, and lifecycle checks for collecting group content. The current group settings panel manages only bindings and released capabilities.
+The [group message governance contract](../../../design/line/SECURITY.md) defines authorization, disclosure, purposes, and lifecycle checks for collecting group content. The current group settings panel manages only bindings and released capabilities.
 
-Before adding a resource, check its type and source against the [binding contract for six resource types](../../../design/line/group-binding-and-capabilities.md#六種資源的綁定契約). Use a persistent ID. Read the Owner, creation generation, and management permissions within the settings transaction, then mount the shared settings component on the resource management page. The capability list may be empty. At minimum, test unauthorized reads and writes, identical IDs across types, resource recreation, and the existing Repository entry point.
+Before adding a resource, check its type and source against the [binding contract for six resource types](../../../design/line/SPEC.md#六種資源的綁定契約). Use a persistent ID. Read the Owner, creation generation, and management permissions within the settings transaction, then mount the shared settings component on the resource management page. The capability list may be empty. At minimum, test unauthorized reads and writes, identical IDs across types, resource recreation, and the existing Repository entry point.
 
 <a id="group-checklist"></a>
 
@@ -130,9 +130,9 @@ Check [binding decisions](../../../../tests/oracles/channel/channel-group-bindin
 
 Follow the [user steps](group.md#使用者操作) to verify attendance in an organization repository. Check-out must complete the same activity that check-in started.
 
-To trace the [Workforce interaction receipt](../../../design/line/group-responsibilities-and-acceptance.md#root-collections-and-handover-conditions), inspect the `lineGroupInteractions` fields `eventId`, `subject`, `groupId`, `resource`, `capability`, `action`, and `result`. Look up the reply status in the LINE inbox using the same Firestore document ID. Both records are server-side data available through the Emulator UI or an authorized environment console.
+To trace the [Workforce interaction receipt](../../../design/line/DESIGN.md#root-collections-and-handover-conditions), inspect the `lineGroupInteractions` fields `eventId`, `subject`, `groupId`, `resource`, `capability`, `action`, and `result`. Look up the reply status in the LINE inbox using the same Firestore document ID. Both records are server-side data available through the Emulator UI or an authorized environment console.
 
-[Resource and interaction design](../../../design/line/group-binding-and-capabilities.md) · [Interaction entry points and verification](../../../design/line/group-binding-and-capabilities.md#交互入口與驗收) · [LINE development on devices](README.md#真機開發) · [Firebase Emulator](../firebase.md#本機與驗收)
+[Resource and interaction design](../../../design/line/SPEC.md) · [Interaction entry points and verification](../../../design/line/SPEC.md#交互入口與驗收) · [LINE development on devices](README.md#真機開發) · [Firebase Emulator](../firebase.md#本機與驗收)
 <a id="project-接入驗收"></a>
 
 #### Project integration verification

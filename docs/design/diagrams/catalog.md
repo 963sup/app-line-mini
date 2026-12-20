@@ -37,14 +37,14 @@ Total: 129 diagrams (126 embedded, 3 standalone).
 | [C4Container.mmd](c4/C4Container.mmd) | [src/README.md](../../../src/README.md) | C4Container.mmd | C4Container |
 | [C4Context.mmd](c4/C4Context.mmd) | [README.md](../../../README.md) | C4Context.mmd | C4Context |
 | [C4Dynamic.mmd](c4/C4Dynamic.mmd) | [docs/design/repository/insights/ui-spec.md](../repository/insights/ui-spec.md) | C4Dynamic.mmd | C4Dynamic |
-| [diagram-01](../line/conversation-transactions-and-delivery.md#diagram-01) | [docs/design/line/conversation-transactions-and-delivery.md](../line/conversation-transactions-and-delivery.md) | Data flow and commit points | flowchart |
-| [diagram-02](../line/conversation-transactions-and-delivery.md#diagram-02) | [docs/design/line/conversation-transactions-and-delivery.md](../line/conversation-transactions-and-delivery.md) | Media source transactions and retention | flowchart |
-| [diagram-03](../line/conversation-transactions-and-delivery.md#diagram-03) | [docs/design/line/conversation-transactions-and-delivery.md](../line/conversation-transactions-and-delivery.md) | Daily digests and unresolved reminders | flowchart |
-| [diagram-04](../line/conversation-transactions-and-delivery.md#diagram-04) | [docs/design/line/conversation-transactions-and-delivery.md](../line/conversation-transactions-and-delivery.md) | Daily digests and unresolved reminders | flowchart |
-| [diagram-01](../line/group-binding-and-capabilities.md#diagram-01) | [docs/design/line/group-binding-and-capabilities.md](../line/group-binding-and-capabilities.md) | Execution and consistency | flowchart |
-| [diagram-02](../line/group-binding-and-capabilities.md#diagram-02) | [docs/design/line/group-binding-and-capabilities.md](../line/group-binding-and-capabilities.md) | Responsibilities and data ownership | flowchart |
-| [diagram-01](../line/group-message-policy.md#diagram-01) | [docs/design/line/group-message-policy.md](../line/group-message-policy.md) | Lifecycle | stateDiagram-v2 |
-| [diagram-01](../line/group-responsibilities-and-acceptance.md#diagram-01) | [docs/design/line/group-responsibilities-and-acceptance.md](../line/group-responsibilities-and-acceptance.md) | Modules and integration | flowchart |
+| [diagram-01](../line/ARCHITECTURE.md#diagram-01) | [docs/design/line/ARCHITECTURE.md](../line/ARCHITECTURE.md) | Data flow and commit points | flowchart |
+| [diagram-02](../line/ARCHITECTURE.md#diagram-02) | [docs/design/line/ARCHITECTURE.md](../line/ARCHITECTURE.md) | Media source transactions and retention | flowchart |
+| [diagram-03](../line/ARCHITECTURE.md#diagram-03) | [docs/design/line/ARCHITECTURE.md](../line/ARCHITECTURE.md) | Daily digests and unresolved reminders | flowchart |
+| [diagram-04](../line/ARCHITECTURE.md#diagram-04) | [docs/design/line/ARCHITECTURE.md](../line/ARCHITECTURE.md) | Daily digests and unresolved reminders | flowchart |
+| [diagram-01](../line/DESIGN.md#diagram-01) | [docs/design/line/DESIGN.md](../line/DESIGN.md) | Modules and integration | flowchart |
+| [diagram-01](../line/SECURITY.md#diagram-01) | [docs/design/line/SECURITY.md](../line/SECURITY.md) | Lifecycle | stateDiagram-v2 |
+| [diagram-01](../line/SPEC.md#diagram-01) | [docs/design/line/SPEC.md](../line/SPEC.md) | Execution and consistency | flowchart |
+| [diagram-02](../line/SPEC.md#diagram-02) | [docs/design/line/SPEC.md](../line/SPEC.md) | Responsibilities and data ownership | flowchart |
 | [diagram-01](../platform/review.md#diagram-01) | [docs/design/platform/review.md](../platform/review.md) | Try manual LINE review first | journey |
 | [diagram-02](../platform/review.md#diagram-02) | [docs/design/platform/review.md](../platform/review.md) | State machine and operations | stateDiagram-v2 |
 | [diagram-01](../platform/session-recovery.md#diagram-01) | [docs/design/platform/session-recovery.md](../platform/session-recovery.md) | Contexts and verification matrix | stateDiagram-v2 |

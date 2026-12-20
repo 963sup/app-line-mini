@@ -147,7 +147,7 @@ Issue detail 依當前 Owner、Repository ID 及庫內編號在來源讀取交�
 
 角色欄位依 [IAM 角色契約](../../src/contexts/governance/contracts/iam-public.api.ts) 驗證。Repository 的[角色接點](../../src/contexts/collaboration/contracts/repository-role.schema.ts)供授權輸入與寫入 Port 共用，[直接角色規則](../../src/contexts/collaboration/domain/repository-grants.policy.ts)以 permitsDirectRole 經 [Application 契約](../../src/contexts/collaboration/contracts/repository-application.api.ts)提供 IAM。個人庫只接受 write，組織庫接受已驗證的角色。Repository 在核銷交易重驗來源資格與版本並提交指派。
 
-來源查詢與授權由 Bootstrap 在綁定交易中組裝。 [群組綁定契約](../design/line/group-binding-and-capabilities.md)
+來源查詢與授權由 Bootstrap 在綁定交易中組裝。 [群組綁定契約](../design/line/SPEC.md)
 
 [管理命令](../../src/contexts/collaboration/application/repository-manage-repository.command.ts)依[消費端能力](../../src/contexts/collaboration/ports/outbound/repository-manage-repository.out-port.ts)驗證操作目標、取得 IAM 的當前寫入資格及版本。更名、封存、解除封存與刪除要求 Owner。刪庫遇保留的檔案、公告或財務事實即停止。在同一交易嘗試讀完全部依賴後，才解除專案連結與訂閱。[目錄](../../src/contexts/collaboration/application/repository-list-repositories.query.ts)在帳戶入口不可用時仍查單庫直接授權，不得據此建立新庫。
 

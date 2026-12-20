@@ -4,7 +4,7 @@
 
 [Current architecture · LINE integration and runtime constraints](../../development/architecture.md#line-整合與執行環境約束)
 
-Message governance follows the [collection policy](group-message-policy.md) and [message lifecycle](group-message-policy.md#生命週期). This document defines effective boundaries between transactions, external models and LINE delivery; [Resource.Intangible](../../domain/resource.model.md#scope-4) decides whether evidence can be used. IAM supplies current binding facts and Repository supplies access to the source. A confirmed suggestion still requires a decision by its destination. Git retains product comparisons and historical acceptance.
+Message governance follows the [collection policy](SECURITY.md) and [message lifecycle](SECURITY.md#生命週期). This document defines effective boundaries between transactions, external models and LINE delivery; [Resource.Intangible](../../domain/resource.model.md#scope-4) decides whether evidence can be used. IAM supplies current binding facts and Repository supplies access to the source. A confirmed suggestion still requires a decision by its destination. Git retains product comparisons and historical acceptance.
 
 <a id="資料流與提交點"></a>
 
@@ -27,7 +27,7 @@ flowchart TD
     F -->|Transient failure remains| Retry["Report failure and await redelivery"]
 ```
 
-Wait for each step in sequence; no batch-wide transaction. Non-inline work can enter Firestore `lineJobs`, retaining destination, event ID, lease and status. Summary commands first obtain authorized version in transaction, call OpenAI outside transaction, write back after [pre-commit summary revalidation](group-message-policy.md), then deliver via LINE. Failures in event selection, inbox or attachment processing preserve committed departures. [Receipt order](../../../src/interfaces/webhooks/line/line-receive.server.ts) · [Bootstrap wiring](../../../src/bootstrap/operations/line-messaging/line-messaging-line-webhook.server.ts) · [Job inbox implementation](../../../src/infrastructure/persistence/messaging/messaging-line-inbox.server.ts) · [Collection Operation](../../../src/bootstrap/operations/line-messaging/line-messaging-line-conversation.server.ts) · [Summary use case](../../../src/contexts/communication/application/channel-summarize-conversation.command.ts)
+Wait for each step in sequence; no batch-wide transaction. Non-inline work can enter Firestore `lineJobs`, retaining destination, event ID, lease and status. Summary commands first obtain authorized version in transaction, call OpenAI outside transaction, write back after [pre-commit summary revalidation](SECURITY.md), then deliver via LINE. Failures in event selection, inbox or attachment processing preserve committed departures. [Receipt order](../../../src/interfaces/webhooks/line/line-receive.server.ts) · [Bootstrap wiring](../../../src/bootstrap/operations/line-messaging/line-messaging-line-webhook.server.ts) · [Job inbox implementation](../../../src/infrastructure/persistence/messaging/messaging-line-inbox.server.ts) · [Collection Operation](../../../src/bootstrap/operations/line-messaging/line-messaging-line-conversation.server.ts) · [Summary use case](../../../src/contexts/communication/application/channel-summarize-conversation.command.ts)
 
 <a id="架構取捨"></a>
 

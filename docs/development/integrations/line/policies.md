@@ -18,6 +18,6 @@ These are integration selection guidelines and trust boundaries, not new domain 
 
 - Verify Webhook signatures and token audience at their respective boundaries. Group ID, bot presence, Postback data, menu selection and entry hints are not actor or authorization evidence.
 - Resolve actual Actor and Resource and call the named source operation; do not duplicate domain decisions in message builders or adapters.
-- Keep group collection consent, group membership and delivery eligibility distinct. Follow the [group message policy](../../../design/line/group-message-policy.md).
+- Keep group collection consent, group membership and delivery eligibility distinct. Follow the [group message policy](../../../design/line/SECURITY.md).
 - A URI launch or message acceptance does not establish business success or read status. Report committed outcomes and distinguish rejection and unknown delivery. Preserve the existing recipient and retry-key contract.
 - Use only supported platform actions and scopes; a candidate capability does not authorize enabling it.

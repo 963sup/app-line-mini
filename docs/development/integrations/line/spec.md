@@ -27,7 +27,7 @@ Separate platform capabilities from implemented product behavior. Check the [Mes
 | Reply / Push       | Eligible chat recipient                        | Eligible group recipient                       | Backend delivery, not UI return value |
 | Form / location    | URI to application or supported message action | URI to application or supported message action | Form and device permission flow       |
 
-Quick Reply supports up to 13 buttons on supported mobile clients; camera, camera roll and location actions are Quick Reply-specific. Group replies and pushes are visible to all chat members. Multicast targets user IDs, not groups or rooms. See [Quick Reply](https://developers.line.biz/en/docs/messaging-api/using-quick-reply/) and [Group chats](https://developers.line.biz/en/docs/messaging-api/group-chats/). These are platform categories, not an activation list. Group check-in Postback remains pending; follow the [group interaction contract](../../../design/line/group-binding-and-capabilities.md) and [current entry points](README.md#line-操作入口).
+Quick Reply supports up to 13 buttons on supported mobile clients; camera, camera roll and location actions are Quick Reply-specific. Group replies and pushes are visible to all chat members. Multicast targets user IDs, not groups or rooms. See [Quick Reply](https://developers.line.biz/en/docs/messaging-api/using-quick-reply/) and [Group chats](https://developers.line.biz/en/docs/messaging-api/group-chats/). These are platform categories, not an activation list. Group check-in Postback remains pending; follow the [group interaction contract](../../../design/line/SPEC.md) and [current entry points](README.md#line-操作入口).
 
 ## Application entries
 

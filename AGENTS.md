@@ -81,6 +81,7 @@ Leverage TypeScript native semantic tooling and TanStack Oracles throughout deve
 
 ## LINE interaction changes
 
+- **MUST** Organize LINE design references by document role in the [LINE index](docs/design/line/README.md). Keep proposals separate from current specifications and user instructions.
 - **MUST** Start LINE interaction design, implementation and review with the [feature matrix](docs/design/line/README.md#matrix) and affected guides. Trace the journey across private chat, unbound and bound groups, Rich Menu and MINI App.
 - **MUST** Verify reachability, authorization, observable results and side effects against current dispatch and source decisions with applicable Oracles and an accepted case plus a denial or replay. Identify unverified device or Channel behavior separately.
 - **MUST** Update affected matrix rows and owning guides in the same change, distinguish implemented behavior from proposals and unavailable actions, and run `pnpm check:docs`.

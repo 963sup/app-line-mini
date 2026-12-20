@@ -70,7 +70,7 @@
 
 草稿轉正透過 [Repository 來源建立契約](../../src/bootstrap/operations/repository/repository-collaboration.server.ts)提交目的 Issue，Project 在同一交易維護原 Item 的穩定身分。目的庫的 Issue 建立資格維持來源政策。
 
-群組設定的來源查詢在呼叫者交易中讀取專案 Owner 與建立世代。 [群組綁定設計](../design/line/group-binding-and-capabilities.md)
+群組設定的來源查詢在呼叫者交易中讀取專案 Owner 與建立世代。 [群組綁定設計](../design/line/SPEC.md)
 
 **欄位與欄位值。** [manage-fields](../../src/contexts/collaboration/application/project-manage-tracking.command.ts) · [契約](../../src/contexts/collaboration/contracts/project-field-manage-fields.contract.ts) · [Port](../../src/contexts/collaboration/application/project-manage-tracking.command.ts)。欄位建立、取值、更新及退役已有隔離 Emulator 與瀏覽器驗收案例。
 
