@@ -2,9 +2,9 @@
 
 # Group conversation transaction and delivery design
 
-[Current architecture · LINE integration and runtime constraints](../../../development/architecture.md#line-整合與執行環境約束)
+[Current architecture · LINE integration and runtime constraints](../../development/architecture.md#line-整合與執行環境約束)
 
-Message governance follows the [collection policy](../group/message-policy.md) and [message lifecycle](../group/message-policy.md#生命週期). This document defines effective boundaries between transactions, external models and LINE delivery; [Resource.Intangible](../../../domain/resource.model.md#scope-4) decides whether evidence can be used. IAM supplies current binding facts and Repository supplies access to the source. A confirmed suggestion still requires a decision by its destination. Git retains product comparisons and historical acceptance.
+Message governance follows the [collection policy](group-message-policy.md) and [message lifecycle](group-message-policy.md#生命週期). This document defines effective boundaries between transactions, external models and LINE delivery; [Resource.Intangible](../../domain/resource.model.md#scope-4) decides whether evidence can be used. IAM supplies current binding facts and Repository supplies access to the source. A confirmed suggestion still requires a decision by its destination. Git retains product comparisons and historical acceptance.
 
 <a id="資料流與提交點"></a>
 
@@ -27,7 +27,7 @@ flowchart TD
     F -->|Transient failure remains| Retry["Report failure and await redelivery"]
 ```
 
-Wait for each step in sequence; no batch-wide transaction. Non-inline work can enter Firestore `lineJobs`, retaining destination, event ID, lease and status. Summary commands first obtain authorized version in transaction, call OpenAI outside transaction, write back after [pre-commit summary revalidation](../group/message-policy.md), then deliver via LINE. Failures in event selection, inbox or attachment processing preserve committed departures. [Receipt order](../../../../src/interfaces/webhooks/line/line-receive.server.ts) · [Bootstrap wiring](../../../../src/bootstrap/operations/line-messaging/line-messaging-line-webhook.server.ts) · [Job inbox implementation](../../../../src/infrastructure/persistence/messaging/messaging-line-inbox.server.ts) · [Collection Operation](../../../../src/bootstrap/operations/line-messaging/line-messaging-line-conversation.server.ts) · [Summary use case](../../../../src/contexts/communication/application/channel-summarize-conversation.command.ts)
+Wait for each step in sequence; no batch-wide transaction. Non-inline work can enter Firestore `lineJobs`, retaining destination, event ID, lease and status. Summary commands first obtain authorized version in transaction, call OpenAI outside transaction, write back after [pre-commit summary revalidation](group-message-policy.md), then deliver via LINE. Failures in event selection, inbox or attachment processing preserve committed departures. [Receipt order](../../../src/interfaces/webhooks/line/line-receive.server.ts) · [Bootstrap wiring](../../../src/bootstrap/operations/line-messaging/line-messaging-line-webhook.server.ts) · [Job inbox implementation](../../../src/infrastructure/persistence/messaging/messaging-line-inbox.server.ts) · [Collection Operation](../../../src/bootstrap/operations/line-messaging/line-messaging-line-conversation.server.ts) · [Summary use case](../../../src/contexts/communication/application/channel-summarize-conversation.command.ts)
 
 <a id="架構取捨"></a>
 
@@ -40,7 +40,7 @@ Wait for each step in sequence; no batch-wide transaction. Non-inline work can e
 | Candidate/human decision      | Conversation stores confirmation state for explicitly submitted text; notification page queries by source policy. Reading a notification cannot confirm a candidate. The destination decides adoption under its own contract. | Record actor and verify current permission; repeated adoption causes only one formal state transition.                                             |
 | Runtime                       | Reuse persistent leases. Before adding background executors, verify deployment platform wake-up, recovery and reclamation capabilities; no in-memory single-instance coordination.                                            | Persistent state determines outcomes for two concurrent claimants, lease expiry and process restart.                                               |
 
-See [operation guide](../../../development/integrations/line/conversation.md) for current human confirmation entry and triggers. Background executors remain a design option.
+See [operation guide](../../development/integrations/line/conversation.md) for current human confirmation entry and triggers. Background executors remain a design option.
 
 <a id="一般訊息的候選與人工決策"></a>
 
@@ -52,15 +52,15 @@ OpenAI Adapter reads valid text in the same scope, local source dates, Monday-st
 
 Candidates retain type, title, nullable date and assignee, source IDs, stable identity, version and status. Resolve original text, sender and time from sources in the same snapshot; scope follows destination, group and bound resource. Corrections increment version and return to pending confirmation; cancel and reject leave pending confirmation. Source edits or unsend immediately remove affected derived values; reassess remaining valid evidence. Pause candidate review pending recalculation. Confirmed items verify source individually; they may still be viewed, closed and reminded while other messages await extraction.
 
-The [notification page](../../collaboration/notification-threads.md#which-action-changed) reads eligible candidates and original text from Resource.Intangible. Human edits, rejection and confirmation use existing group Operation entry; transaction checks actor, source policy, candidate identity and version. Each feature page reads one projection from confirmed candidates; duplicate confirmation of same version adds no data. Authorized media parsing results and text share candidates. Historical chat TXT is parsed locally; preview filters all parsed results by date, time, display name or message content. Long lists use virtual scrolling. Display names retain original exported text.
+The [notification page](../collaboration/notification-threads.md#which-action-changed) reads eligible candidates and original text from Resource.Intangible. Human edits, rejection and confirmation use existing group Operation entry; transaction checks actor, source policy, candidate identity and version. Each feature page reads one projection from confirmed candidates; duplicate confirmation of same version adds no data. Authorized media parsing results and text share candidates. Historical chat TXT is parsed locally; preview filters all parsed results by date, time, display name or message content. Long lists use virtual scrolling. Display names retain original exported text.
 
 <a id="群組快照容量與競爭"></a>
 
 ### Group snapshot capacity and contention
 
-Example of [candidate source encoding](../../../../src/contexts/communication/adapters/outbound/persistence/channel/firestore/channel-conversation.server.ts). A snapshot contains A, B and C in order; referencing A, C and B stores indices 0, 2 and 1, each using 8 bits. Decode using the same snapshot.
+Example of [candidate source encoding](../../../src/contexts/communication/adapters/outbound/persistence/channel/firestore/channel-conversation.server.ts). A snapshot contains A, B and C in order; referencing A, C and B stores indices 0, 2 and 1, each using 8 bits. Decode using the same snapshot.
 
-A policy lasts at most 168 hours. The processing snapshot holds at most 100 messages and 200 candidates. New withdrawal markers and the latest evidence versions live in independently expiring lineConversationEvidence documents under the group snapshot. See [source lifecycle](../../../domain/repository.model.md#model). Firestore single-document cap is 1,048,576 bytes; repeating long source IDs directly exceeds it. Persistence encodes candidate source order as bytes indexing the message array from the same transaction; reads restore stable message IDs. Do not index message, candidate, pending extraction ID or unsend marker fields. One group shares a snapshot contention point, distinct across groups. Retention limits visibility; physical cleanup follows TTL.
+A policy lasts at most 168 hours. The processing snapshot holds at most 100 messages and 200 candidates. New withdrawal markers and the latest evidence versions live in independently expiring lineConversationEvidence documents under the group snapshot. See [source lifecycle](../../domain/repository.model.md#model). Firestore single-document cap is 1,048,576 bytes; repeating long source IDs directly exceeds it. Persistence encodes candidate source order as bytes indexing the message array from the same transaction; reads restore stable message IDs. Do not index message, candidate, pending extraction ID or unsend marker fields. One group shares a snapshot contention point, distinct across groups. Retention limits visibility; physical cleanup follows TTL.
 
 Capacity acceptance uses synthetic data at field limits to verify actual Firestore write acceptance, consistent references after reversing message order, parallel same-group commits and retries. JSON size is only a comparison sample. Production throughput, costs and contention require separate evidence.
 
@@ -93,7 +93,7 @@ flowchart TD
 
 Source identity is destination, group, policy generation and LINE message ID. Snapshot retains original group text or attachment event message ID, type and name, sender, time, available file size or audio duration and complete successfully parsed short text. Parsed text is stored separately on the same source while retaining original label. This authorization covers extraction and review. If separately authorized media Q&A enables `includeMediaInAnswers`, policy managers may ask questions referencing parsed sources. Other managers' Q&A and persisted summaries use text messages only. Q&A marks available sources for the model using short codes. On return, verify each verbatim quotation occurs in the specified source, then map codes back to LINE message IDs. Fetch streams and model inputs exist only during processing; application does not retain original media files. LINE upstream content and OpenAI retention depend on provider and deployment account terms.
 
-Apply same-batch same-group events in platform order within one transaction, reading and writing snapshot once. Signature-verified departures commit presence status first; unsend commits before media download and inference. Pending parsing suspends review of old candidates. Only `ready` [media parsing results](../../../../src/contexts/communication/domain/channel-conversation.aggregate.ts) enter pending extraction. Record `blocked` and `excluded` separately. Temporary LINE or model failures retain pending state and fail Webhook; see [attachment and candidate retries](../../../development/integrations/line/conversation.md#附件與候選重試). Concurrent fetches and model calls may incur duplicate charges, but source accepts only the first still-valid parsing result. Pending extraction and review retain existing versions and transactions. Member unsend, manager deletion, revocation, disablement and expiry constrain media and derived references together.
+Apply same-batch same-group events in platform order within one transaction, reading and writing snapshot once. Signature-verified departures commit presence status first; unsend commits before media download and inference. Pending parsing suspends review of old candidates. Only `ready` [media parsing results](../../../src/contexts/communication/domain/channel-conversation.aggregate.ts) enter pending extraction. Record `blocked` and `excluded` separately. Temporary LINE or model failures retain pending state and fail Webhook; see [attachment and candidate retries](../../development/integrations/line/conversation.md#附件與候選重試). Concurrent fetches and model calls may incur duplicate charges, but source accepts only the first still-valid parsing result. Pending extraction and review retain existing versions and transactions. Member unsend, manager deletion, revocation, disablement and expiry constrain media and derived references together.
 
 Manual recovery and Webhook redelivery share the source processing function. Manual operations separately verify manager and policy generation; download and inference occur outside transaction. Unsend or generation change prevents writing back old results. [Adoption boundaries and acceptance](#能力採用邊界)
 
@@ -101,7 +101,7 @@ Manual recovery and Webhook redelivery share the source processing function. Man
 
 ## Daily digests and unresolved reminders
 
-[Schedule scanning](../../../../src/contexts/communication/application/channel-enqueue-due-digests.command.ts) fixes cutoff at current invocation start. Firestore uses a single-field index to query only due groups, at most 20 positions per page; stop at an empty page and scan no more than three pages per run. Unprocessed periods retain cursor, resuming each original period even across days. [Schedule entry and delivery quotas](../../../development/integrations/line/conversation.md#部署與排程)
+[Schedule scanning](../../../src/contexts/communication/application/channel-enqueue-due-digests.command.ts) fixes cutoff at current invocation start. Firestore uses a single-field index to query only due groups, at most 20 positions per page; stop at an empty page and scan no more than three pages per run. Unprocessed periods retain cursor, resuming each original period even across days. [Schedule entry and delivery quotas](../../development/integrations/line/conversation.md#部署與排程)
 
 <a id="diagram-03"></a>
 
@@ -117,9 +117,9 @@ flowchart TD
     E & P --> T["Queue LINE delivery and advance the cursor atomically"]
 ```
 
-Conversation policy stores recipient, notice record, effective time and increasing subscription version. Each group revalidates current generation in the [same transaction](../../../../src/contexts/communication/application/channel-scheduled-digest.command.ts), locating work by policy ID and UTC slot indicated by cursor. Existing Cron also processes other redelivery work.
+Conversation policy stores recipient, notice record, effective time and increasing subscription version. Each group revalidates current generation in the [same transaction](../../../src/contexts/communication/application/channel-scheduled-digest.command.ts), locating work by policy ID and UTC slot indicated by cursor. Existing Cron also processes other redelivery work.
 
-Only `pending` work enters the following flow. [Delivery content](../../../../src/contexts/communication/application/channel-scheduled-digest.command.ts) depends on current snapshot. Unresolved reminders reuse confirmed items after [human review](#媒體來源的交易與保存). If delivery outcome is uncertain, [interpret response by original request fingerprint](../../../development/integrations/line/conversation.md#診斷與重送).
+Only `pending` work enters the following flow. [Delivery content](../../../src/contexts/communication/application/channel-scheduled-digest.command.ts) depends on current snapshot. Unresolved reminders reuse confirmed items after [human review](#媒體來源的交易與保存). If delivery outcome is uncertain, [interpret response by original request fingerprint](../../development/integrations/line/conversation.md#診斷與重送).
 
 <a id="diagram-04"></a>
 
@@ -195,4 +195,4 @@ The following preserves activation conditions for existing candidates; it neithe
 
 ### Adoption acceptance
 
-Use [Conversation operation guide](../../../development/integrations/line/conversation.md), group conversation integration cases, cross-source journeys and quotation contract. Check pending work, recovery, redelivery, concurrency, source unsend, state after rejection, accurate and incorrect quotations under the same intent; test formal capabilities per source. Real LINE events, audio formats, direct-message delivery, production Cron, TTL, costs and provider retention policies still require independent acceptance.
+Use [Conversation operation guide](../../development/integrations/line/conversation.md), group conversation integration cases, cross-source journeys and quotation contract. Check pending work, recovery, redelivery, concurrency, source unsend, state after rejection, accurate and incorrect quotations under the same intent; test formal capabilities per source. Real LINE events, audio formats, direct-message delivery, production Cron, TTL, costs and provider retention policies still require independent acceptance.

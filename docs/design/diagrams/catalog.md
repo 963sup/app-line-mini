@@ -37,14 +37,14 @@ Total: 129 diagrams (126 embedded, 3 standalone).
 | [C4Container.mmd](c4/C4Container.mmd) | [src/README.md](../../../src/README.md) | C4Container.mmd | C4Container |
 | [C4Context.mmd](c4/C4Context.mmd) | [README.md](../../../README.md) | C4Context.mmd | C4Context |
 | [C4Dynamic.mmd](c4/C4Dynamic.mmd) | [docs/design/repository/insights/ui-spec.md](../repository/insights/ui-spec.md) | C4Dynamic.mmd | C4Dynamic |
-| [diagram-01](../line/conversation/architecture.md#diagram-01) | [docs/design/line/conversation/architecture.md](../line/conversation/architecture.md) | Data flow and commit points | flowchart |
-| [diagram-02](../line/conversation/architecture.md#diagram-02) | [docs/design/line/conversation/architecture.md](../line/conversation/architecture.md) | Media source transactions and retention | flowchart |
-| [diagram-03](../line/conversation/architecture.md#diagram-03) | [docs/design/line/conversation/architecture.md](../line/conversation/architecture.md) | Daily digests and unresolved reminders | flowchart |
-| [diagram-04](../line/conversation/architecture.md#diagram-04) | [docs/design/line/conversation/architecture.md](../line/conversation/architecture.md) | Daily digests and unresolved reminders | flowchart |
-| [diagram-01](../line/group/boundaries.md#diagram-01) | [docs/design/line/group/boundaries.md](../line/group/boundaries.md) | Modules and integration | flowchart |
-| [diagram-01](../line/group/interaction.md#diagram-01) | [docs/design/line/group/interaction.md](../line/group/interaction.md) | Execution and consistency | flowchart |
-| [diagram-02](../line/group/interaction.md#diagram-02) | [docs/design/line/group/interaction.md](../line/group/interaction.md) | Responsibilities and data ownership | flowchart |
-| [diagram-01](../line/group/message-policy.md#diagram-01) | [docs/design/line/group/message-policy.md](../line/group/message-policy.md) | Lifecycle | stateDiagram-v2 |
+| [diagram-01](../line/conversation-transactions-and-delivery.md#diagram-01) | [docs/design/line/conversation-transactions-and-delivery.md](../line/conversation-transactions-and-delivery.md) | Data flow and commit points | flowchart |
+| [diagram-02](../line/conversation-transactions-and-delivery.md#diagram-02) | [docs/design/line/conversation-transactions-and-delivery.md](../line/conversation-transactions-and-delivery.md) | Media source transactions and retention | flowchart |
+| [diagram-03](../line/conversation-transactions-and-delivery.md#diagram-03) | [docs/design/line/conversation-transactions-and-delivery.md](../line/conversation-transactions-and-delivery.md) | Daily digests and unresolved reminders | flowchart |
+| [diagram-04](../line/conversation-transactions-and-delivery.md#diagram-04) | [docs/design/line/conversation-transactions-and-delivery.md](../line/conversation-transactions-and-delivery.md) | Daily digests and unresolved reminders | flowchart |
+| [diagram-01](../line/group-binding-and-capabilities.md#diagram-01) | [docs/design/line/group-binding-and-capabilities.md](../line/group-binding-and-capabilities.md) | Execution and consistency | flowchart |
+| [diagram-02](../line/group-binding-and-capabilities.md#diagram-02) | [docs/design/line/group-binding-and-capabilities.md](../line/group-binding-and-capabilities.md) | Responsibilities and data ownership | flowchart |
+| [diagram-01](../line/group-message-policy.md#diagram-01) | [docs/design/line/group-message-policy.md](../line/group-message-policy.md) | Lifecycle | stateDiagram-v2 |
+| [diagram-01](../line/group-responsibilities-and-acceptance.md#diagram-01) | [docs/design/line/group-responsibilities-and-acceptance.md](../line/group-responsibilities-and-acceptance.md) | Modules and integration | flowchart |
 | [diagram-01](../platform/review.md#diagram-01) | [docs/design/platform/review.md](../platform/review.md) | Try manual LINE review first | journey |
 | [diagram-02](../platform/review.md#diagram-02) | [docs/design/platform/review.md](../platform/review.md) | State machine and operations | stateDiagram-v2 |
 | [diagram-01](../platform/session-recovery.md#diagram-01) | [docs/design/platform/session-recovery.md](../platform/session-recovery.md) | Contexts and verification matrix | stateDiagram-v2 |

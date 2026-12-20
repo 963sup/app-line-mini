@@ -17,7 +17,7 @@
 
 ## contexts
 
-群組權責變更的驗收依據見 [REG-01](contexts/responsibility-transfer.md)、[集合對照](../docs/design/line/group/boundaries.md#root-collections-and-handover-conditions) 與[互動結果](../docs/design/line/group/interaction.md#interaction-outcomes)。
+群組權責變更的驗收依據見 [REG-01](contexts/responsibility-transfer.md)、[集合對照](../docs/design/line/group-responsibilities-and-acceptance.md#root-collections-and-handover-conditions) 與[互動結果](../docs/design/line/group-binding-and-capabilities.md#interaction-outcomes)。
 
 多地點及組織地圖的驗收證據見 [SITE-FENCE-01](../docs/oracles/workforce/geofence.md) 與 [ORG-MAP-01](../docs/oracles/repository/organization-map.md)。
 

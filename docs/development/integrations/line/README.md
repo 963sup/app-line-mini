@@ -12,7 +12,7 @@ For capability-specific work, open [Messaging API](messaging-api.md), [Conversat
 - [CHECKLIST](checklist.md): applicable acceptance evidence.
 - [ORACLES](oracles.md): existing behavioral evidence and candidate gaps.
 
-[Group interaction design](../../../design/line/group/interaction.md) · [Group capabilities and UI integration](group.md)
+[Group interaction design](../../../design/line/group-binding-and-capabilities.md) · [Group capabilities and UI integration](group.md)
 
 <a id="本機開發"></a>
 
@@ -89,7 +89,7 @@ For local development, verify setting names against `.env.example`. [line.ts](..
 
 ### Verification gaps
 
-For [group interaction](../../../design/line/group/interaction.md), deduplicate the verified text event by destination and webhook event ID. Commit the interaction receipt and pending reply together. With one eligible target the reply opens the MINI App. Only a separate location confirmation can request an Activity transition. A break command has its own source decision and never implies a check-out.
+For [group interaction](../../../design/line/group-binding-and-capabilities.md), deduplicate the verified text event by destination and webhook event ID. Commit the interaction receipt and pending reply together. With one eligible target the reply opens the MINI App. Only a separate location confirmation can request an Activity transition. A break command has its own source decision and never implies a check-out.
 
 The [handler cases](../../../oracles/integration/line-operations.md#invariants) start with a supplied principal. Verify Webhook delivery, opening the app and location capture separately.
 

@@ -2,7 +2,7 @@
 
 # LINE group message governance contract
 
-[Current architecture · LINE integration and runtime constraints](../../../development/architecture.md#line-整合與執行環境約束)
+[Current architecture · LINE integration and runtime constraints](../../development/architecture.md#line-整合與執行環境約束)
 
 This document defines group message governance and the minimal summary loop. Conversation is disabled by default. Delivered features include manual administrator configuration, limited text collection, separately authorized media parsing and candidate review, incremental summaries, authorized queries and group-triggered direct messages. Receipt of a Webhook message merely means the platform provided input.
 
@@ -15,7 +15,7 @@ The summary model processes data outside transactions; the use case revalidates 
 | Boundary                                                                       | Responsibility                                                                                                                                                           |
 | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | IAM.Account                                                                    | Maintain group bindings, presence and resource generation.                                                                                                               |
-| [Resource.Intangible](../../../domain/resource.model.md#scope-4) | Own collection policy, notice and purpose authorization, and the lifecycle of messages, candidates, reviews and summaries.                                               |
+| [Resource.Intangible](../../domain/resource.model.md#scope-4) | Own collection policy, notice and purpose authorization, and the lifecycle of messages, candidates, reviews and summaries.                                               |
 | Account/IAM and source Context                                                 | Verify actor, management rights, resource ownership and authorization for processing, reading and revocation. Group membership grants no platform resource permission.   |
 | LINE Infrastructure                                                            | Verify signatures, extract platform message IDs and events, and translate protocols. Channel decides whether messages may be stored or processed downstream. |
 | Bootstrap                                                                      | Inject authorization, policies and persistence dependencies; preserve cross-use-case transactions and observable outcomes.                                               |
@@ -34,7 +34,7 @@ The summary model processes data outside transactions; the use case revalidates 
 
 ## Lifecycle
 
-The following shows how [current text collection](../../../../src/contexts/communication/domain/channel-conversation.aggregate.ts) handles one message ID under the same valid policy. Only events passing time checks are shown. If original text already exists, an edit must be later than the stored version. Unsend can arrive before the original message.
+The following shows how [current text collection](../../../src/contexts/communication/domain/channel-conversation.aggregate.ts) handles one message ID under the same valid policy. Only events passing time checks are shown. If original text already exists, an edit must be later than the stored version. Unsend can arrive before the original message.
 
 <a id="diagram-01"></a>
 
@@ -51,7 +51,7 @@ stateDiagram-v2
     Removed --> Removed : Ignore late events and redelivery for same ID
 ```
 
-If recording another removal identifier would exceed 500 entries, the system expires the policy immediately and clears messages and summaries. [Capacity and retention](../conversation/architecture.md#群組快照容量與競爭) · Unsend-first case
+If recording another removal identifier would exceed 500 entries, the system expires the policy immediately and clears messages and summaries. [Capacity and retention](conversation-transactions-and-delivery.md#群組快照容量與競爭) · Unsend-first case
 
 The following rules cover all governed content.
 
@@ -66,10 +66,10 @@ The following rules cover all governed content.
 
 Architecture checks should verify Adapter dependency direction, authoritative collection ownership and public contracts. Use signature-verified test events and isolated data to verify default rejection, collection after authorization and notice, policy exclusion, cross-resource isolation, edits, unsend preceding original messages, redelivery and concurrency, revocation, unbinding, expiry cleanup and derived data invalidation. Every case must check persistence and read results; real-device acceptance separately confirms actual platform event fields and ordering.
 
-[Current group interactions](interaction.md) · [LINE Webhook event specification](https://developers.line.biz/en/reference/messaging-api/#webhook-event-objects)
+[Current group interactions](group-binding-and-capabilities.md) · [LINE Webhook event specification](https://developers.line.biz/en/reference/messaging-api/#webhook-event-objects)
 
-[Minimal loop, API and test guide](../../../development/integrations/line/conversation.md)
+[Minimal loop, API and test guide](../../development/integrations/line/conversation.md)
 
-[Group conversation transaction design](../conversation/architecture.md)
+[Group conversation transaction design](conversation-transactions-and-delivery.md)
 
-Media policy must explicitly list purposes permitting downloads and model transmission, and disclose viewers and retention periods for transcripts, OCR and candidates. Revocation prevents further processing and result commits of already-sent requests; content already received by external providers is governed by their contracts and retention settings. [Media source transactions and retention](../conversation/architecture.md#媒體來源的交易與保存)
+Media policy must explicitly list purposes permitting downloads and model transmission, and disclose viewers and retention periods for transcripts, OCR and candidates. Revocation prevents further processing and result commits of already-sent requests; content already received by external providers is governed by their contracts and retention settings. [Media source transactions and retention](conversation-transactions-and-delivery.md#媒體來源的交易與保存)

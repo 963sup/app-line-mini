@@ -6,13 +6,13 @@ Start with the decision that can fail. A valid group binding identifies a possib
 
 | Decision                                             | Authority                                                                      | Evidence of success                                                               |
 | ---------------------------------------------------- | ------------------------------------------------------------------------------ | --------------------------------------------------------------------------------- |
-| Which identity, binding and capability window apply? | [IAM.Account](../../../domain/iam.model.md#scope)                         | Current identity, presence, binding revision and applicable time window           |
-| Which participation target is eligible?              | [Resource.Human](../../../domain/resource.invariants.md#ports)                   | Interaction outcome for the destination and event. An app link is only a handoff. |
-| Can a message be used for this purpose?              | [Resource.Intangible](../../../domain/resource.model.md#scope-4) | Valid policy generation, authorized evidence and source version                   |
-| Can a collaboration result be recorded or disclosed? | [Repository](../../../domain/repository.model.md#scope)                   | Accepted Activity, publication or delivery decision under current source access   |
-| Can a confirmed suggestion become work?              | [Project](../../../domain/project.invariants.md#ports)                           | Accepted task under the destination contract                                      |
+| Which identity, binding and capability window apply? | [IAM.Account](../../domain/iam.model.md#scope)                         | Current identity, presence, binding revision and applicable time window           |
+| Which participation target is eligible?              | [Resource.Human](../../domain/resource.invariants.md#ports)                   | Interaction outcome for the destination and event. An app link is only a handoff. |
+| Can a message be used for this purpose?              | [Resource.Intangible](../../domain/resource.model.md#scope-4) | Valid policy generation, authorized evidence and source version                   |
+| Can a collaboration result be recorded or disclosed? | [Repository](../../domain/repository.model.md#scope)                   | Accepted Activity, publication or delivery decision under current source access   |
+| Can a confirmed suggestion become work?              | [Project](../../domain/project.invariants.md#ports)                           | Accepted task under the destination contract                                      |
 
-Apply [Domain Map](../../../../src/contexts/domain-map.md) RG-01 through RG-08. The laws below define acceptance. Source contracts determine authorization.
+Apply [Domain Map](../../../src/contexts/domain-map.md) RG-01 through RG-08. The laws below define acceptance. Source contracts determine authorization.
 
 <a id="模組與串接"></a>
 
@@ -24,7 +24,7 @@ Resource.Intangible shares policy snapshots, filters authorized unresolved items
 - `confirmed-item` derives the Tools view from effective items and maintains confirmed conversation dates and reminders.
 - `daily-digest` decides subscriptions and schedules; subscriptions and cursors belong to policy generations.
 
-Routes receive [Webhook](../../../../src/bootstrap/operations/line-messaging/line-messaging-line-webhook.server.ts); Bootstrap wires use cases, transactions and Adapters, preserving each commit boundary. Infrastructure handles LINE signature verification and parsing and OpenAI calls. Application obtains facts through named Ports and coordinates them; Domain handles pure rules only. Provide public contracts according to consumers without generic dispatchers.
+Routes receive [Webhook](../../../src/bootstrap/operations/line-messaging/line-messaging-line-webhook.server.ts); Bootstrap wires use cases, transactions and Adapters, preserving each commit boundary. Infrastructure handles LINE signature verification and parsing and OpenAI calls. Application obtains facts through named Ports and coordinates them; Domain handles pure rules only. Provide public contracts according to consumers without generic dispatchers.
 
 <a id="diagram-01"></a>
 
@@ -40,9 +40,9 @@ flowchart TD
     I --> J[LINE Adapter sends the notification]
 ```
 
-[Group interaction transaction](interaction.md) · [Source policy](message-policy.md) · [Conversation transaction](../conversation/architecture.md) · [Repository notifications](../../../domain/repository.model.md#scope). Group notifications and conversational direct-message summaries retain separate contracts.
+[Group interaction transaction](group-binding-and-capabilities.md) · [Source policy](group-message-policy.md) · [Conversation transaction](conversation-transactions-and-delivery.md) · [Repository notifications](../../domain/repository.model.md#scope). Group notifications and conversational direct-message summaries retain separate contracts.
 
-**Wired to-do handover.** When a policy reviewer [confirms a to-do candidate](../../../../src/contexts/communication/application/channel-prepare-conversation-operation.command.ts), Conversation checks version and evidence and calls a named Project operation via [Bootstrap](../../../../src/bootstrap/operations/line-messaging/line-messaging-conversation-tools.server.ts). Project decides task adoption in the same transaction as conversation confirmation. New types require approval of both contracts.
+**Wired to-do handover.** When a policy reviewer [confirms a to-do candidate](../../../src/contexts/communication/application/channel-prepare-conversation-operation.command.ts), Conversation checks version and evidence and calls a named Project operation via [Bootstrap](../../../src/bootstrap/operations/line-messaging/line-messaging-conversation-tools.server.ts). Project decides task adoption in the same transaction as conversation confirmation. New types require approval of both contracts.
 
 <a id="八項公理的適用方式"></a>
 
@@ -63,13 +63,15 @@ flowchart TD
 
 ## Five potential oracles and 32 acceptance laws
 
-Follow the [Oracles exploration method](../../../development/workflow/codex.md#tanstack-oracles): derive independent expectations from source contracts and compare results, state, receipts and effects before and after handover with identical inputs. Pure functions verify only local decisions; transactions and redelivery use official entry points. Candidate law counts are neither test coverage nor pass rates; actual results require acceptance evidence.
+These are proposed acceptance cases. Check the [Oracle catalog](../../oracles/README.md) for executable coverage before claiming a law is enforced.
+
+Follow the [Oracles exploration method](../../development/workflow/codex.md#tanstack-oracles): derive independent expectations from source contracts and compare results, state, receipts and effects before and after handover with identical inputs. Pure functions verify only local decisions; transactions and redelivery use official entry points. Candidate law counts are neither test coverage nor pass rates; actual results require acceptance evidence.
 
 <a id="b--綁定生命週期p0"></a>
 
 ### B — Binding lifecycle (P0)
 
-Based on [binding model](../../../../src/contexts/communication/domain/channel-group-binding-resource-group.aggregate.ts) and time cases.
+Based on [binding model](../../../src/contexts/communication/domain/channel-group-binding-resource-group.aggregate.ts) and time cases.
 
 - B01 After disablement or departure, delayed events cannot add operations using the original binding.
 - B02 Transfer to another Owner invalidates the old pairing.
@@ -82,7 +84,7 @@ Based on [binding model](../../../../src/contexts/communication/domain/channel-g
 
 ### I — Channel capabilities and interaction (P0)
 
-Based on [capability window](../../../../src/contexts/communication/domain/channel-group-binding-active-line-capability.policy.ts) and group acceptance.
+Based on [capability window](../../../src/contexts/communication/domain/channel-group-binding-active-line-capability.policy.ts) and group acceptance.
 
 - I01 Reject if required capability is missing.
 - I02 Event time must reach both binding and capability effectiveness. Test both chronological orders: one millisecond before the later time is rejected; equality passes time check.
@@ -109,7 +111,7 @@ Based on source and redelivery acceptance.
 
 ### D — Candidate decisions (P0)
 
-Based on [review function](../../../../src/contexts/communication/domain/channel-conversation-review-candidates.policy.ts). Fix one candidate and vary policy, revision and evidence independently.
+Based on [review function](../../../src/contexts/communication/domain/channel-conversation-review-candidates.policy.ts). Fix one candidate and vary policy, revision and evidence independently.
 
 - D01 If policy, version, evidence and permission remain valid, redelivery of the same terminal decision succeeds without a second write.
 - D02 If the same qualified reviewer concurrently confirms and rejects the same to-do candidate version, at most one terminal state succeeds and the other conflicts. Reread candidate and Project task; redelivery after confirmation retains only one task, whereas rejection first creates no task. Non-designated policy reviewers cannot alter the decision.
@@ -123,7 +125,7 @@ Based on [review function](../../../../src/contexts/communication/domain/channel
 
 ### G — Digests and delivery (P1)
 
-Based on [digest selection](../../../../src/contexts/communication/domain/notification-daily-digest-digest-items.service.ts) and [policy and delivery contract](../conversation/architecture.md).
+Based on [digest selection](../../../src/contexts/communication/domain/notification-daily-digest-digest-items.service.ts) and [policy and delivery contract](conversation-transactions-and-delivery.md).
 
 - G01 Identify scheduled work by policy ID and UTC slot, advancing the cursor atomically. Subscription version separately checks eligibility; a version change must not recreate work for the same slot.
 - G02 Cancellation, revocation or lease loss visible at pre-delivery checks blocks unsent work.
@@ -143,15 +145,15 @@ Based on [digest selection](../../../../src/contexts/communication/domain/notifi
 | Platform integration and authorization  | Do not add connection management, generic dispatch or platform modules without a concrete use case. Candidate handovers do not register as current direct dependencies.             |
 | Existing result and current eligibility | Committed effects remain unique; rereads and new effects follow current eligibility. D01 cannot override D05 or D06; I04 cannot override B01.                                       |
 
-[Group binding](../../../../src/contexts/communication/contracts/channel-ownership-manage-group-binding.contract.ts) and [digest subscription](../../../../src/contexts/collaboration/contracts/repository-digest-subscription-digest-subscription.contract.ts) retain eight existing operation IDs. Historical prefixes identify published contracts. Resolve new operations through the deciding source. HTTP paths, Webhook, collection and document keys, policy generation, binding revision and event identities retain original contracts; no data migration or dual writes.
+[Group binding](../../../src/contexts/communication/contracts/channel-ownership-manage-group-binding.contract.ts) and [digest subscription](../../../src/contexts/collaboration/contracts/repository-digest-subscription-digest-subscription.contract.ts) retain eight existing operation IDs. Historical prefixes identify published contracts. Resolve new operations through the deciding source. HTTP paths, Webhook, collection and document keys, policy generation, binding revision and event identities retain original contracts; no data migration or dual writes.
 
-On change, verify consumer and source responsibilities against the [current architecture](../../../development/architecture.md) and check rules with independent models and fault injection. Use Emulator for transactions, concurrency, redelivery and reread after rejection; verify actual platform delivery separately.
+On change, verify consumer and source responsibilities against the [current architecture](../../development/architecture.md) and check rules with independent models and fault injection. Use Emulator for transactions, concurrency, redelivery and reread after rejection; verify actual platform delivery separately.
 
 <a id="根集合與移交條件"></a>
 
 ## Root collections and handover conditions
 
-[IAM](../../../../src/contexts/collections.json), [Resource](../../../../src/contexts/collections.json) and [Repository](../../../../src/contexts/collections.json) register data stewardship. [REG-01](../../../../src/contexts/responsibility-transfer.md) records the seven corrected mappings. Historical Adapter paths, document keys, operation IDs and transaction scopes remain unchanged.
+[IAM](../../../src/contexts/collections.json), [Resource](../../../src/contexts/collections.json) and [Repository](../../../src/contexts/collections.json) register data stewardship. [REG-01](../../../src/contexts/responsibility-transfer.md) records the seven corrected mappings. Historical Adapter paths, document keys, operation IDs and transaction scopes remain unchanged.
 
 | Collection                                         | Decision owner      | Handover or regression acceptance                                                                                                                                                                |
 | -------------------------------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |

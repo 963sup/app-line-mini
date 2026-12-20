@@ -47,7 +47,7 @@ Channel owns the Firestore `lineConversations` collection, keyed by bot and grou
 
 In the emulator, verify replies using a substitute provider and LINE client. Verify actual LINE private messages, AI credentials, and physical deletion by Firestore TTL after deployment.
 
-[Input contract](../../../../src/contexts/communication/contracts/channel-conversation-input.schema.ts) · [Summary use case](../../../../src/contexts/communication/application/channel-summarize-conversation.command.ts) · [Data governance](../../../design/line/group/message-policy.md)
+[Input contract](../../../../src/contexts/communication/contracts/channel-conversation-input.schema.ts) · [Summary use case](../../../../src/contexts/communication/application/channel-summarize-conversation.command.ts) · [Data governance](../../../design/line/group-message-policy.md)
 
 <a id="conversation-workflow"></a>
 
@@ -154,7 +154,7 @@ Use synthetic events and an isolated emulator. Review the [conversation checks](
 
 Submit greetings, a scheduled event, and a rescheduling message through a signed webhook. Check human review, the calendar, and the timeline. Verify production LINE event delivery separately on a device.
 
-For capacity regression, fill the group to its limit, reverse message order, and reread all candidates to verify that byte references still resolve to the same messages. For production load, measure snapshot size per active group, transaction retries, model retries, and TTL deletion lag. See [group snapshot capacity and contention](../../../design/line/conversation/architecture.md#群組快照容量與競爭) for local measurements.
+For capacity regression, fill the group to its limit, reverse message order, and reread all candidates to verify that byte references still resolve to the same messages. For production load, measure snapshot size per active group, transaction retries, model retries, and TTL deletion lag. See [group snapshot capacity and contention](../../../design/line/conversation-transactions-and-delivery.md#群組快照容量與競爭) for local measurements.
 
 <a id="讓群組附件進入人工把關"></a>
 
@@ -251,7 +251,7 @@ stateDiagram-v2
     P --> R : Valid parsed text passes transactional revalidation
 ```
 
-After [processing leave events, unsends, and collection transactions in the same batch](../../../design/line/conversation/architecture.md#資料流與提交點), reply to any group ID checks first, then process sources by group.
+After [processing leave events, unsends, and collection transactions in the same batch](../../../design/line/conversation-transactions-and-delivery.md#資料流與提交點), reply to any group ID checks first, then process sources by group.
 
 <a id="diagram-06"></a>
 

@@ -55,7 +55,7 @@ When extending an existing Operation, find the Context, business module, and ope
 
 Trace a published ID from the [inventory](../operations.md) to the [invariant and executable case](../../oracles/integration/line-operations.md#invariants). For example, `repository.activity.checkIn` relies on Human for participation and replay, and on Repository for source access and Activity records. A duplicate intent must leave one session and one event. A mismatched actor must reach neither storage nor publication. The shared actor predicate alone cannot establish replay safety.
 
-For LINE group operations, also see the [interaction entry point map](../../design/line/group/interaction.md#交互入口與驗收), [administrator actions](../integrations/line/group.md#使用者操作), and [Conversation policies, summaries, and retries](../integrations/line/conversation.md).
+For LINE group operations, also see the [interaction entry point map](../../design/line/group-binding-and-capabilities.md#交互入口與驗收), [administrator actions](../integrations/line/group.md#使用者操作), and [Conversation policies, summaries, and retries](../integrations/line/conversation.md).
 
 ## Operation and resource boundaries
 

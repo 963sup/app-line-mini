@@ -16,7 +16,7 @@
 
 ## Authority
 
-GROUP-RECORD-01 依據管理員整群開關需求及 docs/design/line/group/message-policy.md。
+GROUP-RECORD-01 依據管理員整群開關需求及 docs/design/line/group-message-policy.md。
 
 ## Invariants
 

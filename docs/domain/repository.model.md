@@ -205,7 +205,7 @@ Repository 的 Issue 持有證據關係。固定檔案版次由 [Resource.Inform
 
 Project 草稿轉正與同 Owner 跨庫後續工作，透過同一來源契約建立目的 Issue。Repository 保存 Issue、庫內編號、來源關閉事件和庫內 Workflow Run。Account 依關閉事實獨立決定成就。本人或組織直接 Owner 明示發起的[跨庫後續工作](#model-20)由 Issue 用例保存成功收據。一般委派、事件自動啟動與跨帳戶流程均未開放。[Repository 協作](../../src/bootstrap/operations/repository/repository-collaboration.server.ts)
 
-Account 擁有群組設定。 [群組綁定契約](../design/line/group/interaction.md)
+Account 擁有群組設定。 [群組綁定契約](../design/line/group-binding-and-capabilities.md)
 
 #### Issue 內容修訂與來源事件
 
@@ -485,7 +485,7 @@ Action 是請求，Activity 是已接受並提交的事實。下表使用領域�
 
 以下為 [Resource 來源用語](resource.model.md#language) 的協作對照。
 
-**收集政策**是可追溯且有期限的群組、資源、用途、授權、告知與篩選條件。**排除**表示不將內容納入長期處理；**終止狀態**涵蓋收回、刪除及到期，晚到事件不可回復內容。 [群組訊息治理](../design/line/group/message-policy.md)
+**收集政策**是可追溯且有期限的群組、資源、用途、授權、告知與篩選條件。**排除**表示不將內容納入長期處理；**終止狀態**涵蓋收回、刪除及到期，晚到事件不可回復內容。 [群組訊息治理](../design/line/group-message-policy.md)
 
 **Conversation** 是指定 LINE Bot 與群組在核准政策期間內的訊息快照。**進度**以已收集及已涵蓋訊息數表示。**引用**是摘要主題引用的來源訊息 ID。**增量摘要**將已驗證的既有主題與新增訊息交給提供者，來源內容變動會使舊摘要失效。
 
@@ -606,7 +606,7 @@ The approved Internal visibility laws are REPO-VIS-01–05. The current domain p
 
 #### 群組操作與配對
 
-Repository 群組操作沿用當前歸屬世代、活動授權及通知政策；資源移轉後重新查核配對。 [群組綁定契約](../design/line/group/interaction.md)
+Repository 群組操作沿用當前歸屬世代、活動授權及通知政策；資源移轉後重新查核配對。 [群組綁定契約](../design/line/group-binding-and-capabilities.md)
 
 <a id="model-11"></a>
 
@@ -850,7 +850,7 @@ Announcement 聚合根，以 Owner、Repository 與 ID 定位 → 操作；操�
 
 ### Group Chats and Evidence
 
-Within Channel, `conversation` maintains policies, sources, and human decisions; `confirmed-item` derives usable items from valid evidence and maintains confirmed conversation dates and reminders. Notification’s `daily-digest` manages subscriptions and digest windows. Repository supplies current repository eligibility. Channel checks evidence, Notification checks subscription windows, and Resource.Intangible enforces inference budgets. For collection and review start with [Conversation Use Cases](../../src/contexts/communication/application/channel-operate-conversation.command.ts); for reads and disclosures consult [Queries](../../src/contexts/communication/application/channel-read-conversation-projections.query.ts). See [Conversation Architecture](../design/line/conversation/architecture.md) for cross-module transactions.
+Within Channel, `conversation` maintains policies, sources, and human decisions; `confirmed-item` derives usable items from valid evidence and maintains confirmed conversation dates and reminders. Notification’s `daily-digest` manages subscriptions and digest windows. Repository supplies current repository eligibility. Channel checks evidence, Notification checks subscription windows, and Resource.Intangible enforces inference budgets. For collection and review start with [Conversation Use Cases](../../src/contexts/communication/application/channel-operate-conversation.command.ts); for reads and disclosures consult [Queries](../../src/contexts/communication/application/channel-read-conversation-projections.query.ts). See [Conversation Architecture](../design/line/conversation-transactions-and-delivery.md) for cross-module transactions.
 
 ### Personal Announcement Inbox Reads
 

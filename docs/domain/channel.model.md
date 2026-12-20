@@ -30,7 +30,7 @@ Endpoint、Group Binding、Presence、Conversation、Confirmed Item
 
 [綁定查核](../../src/contexts/communication/application/channel-find-present-group-binding.query.ts)回傳當前在席的啟用綁定。綁定保存的 Owner 與歸屬世代使用同一比對規則；政策授權、來源和候選版次由 [對話模型](#model-3)裁定。
 
-配對包含完整 Scope、Owner 與資源世代；相同群組可出現在多個配對。 [群組綁定設計](../design/line/group/interaction.md)
+配對包含完整 Scope、Owner 與資源世代；相同群組可出現在多個配對。 [群組綁定設計](../design/line/group-binding-and-capabilities.md)
 
 <a id="model-3"></a>
 
@@ -46,7 +46,7 @@ Endpoint、Group Binding、Presence、Conversation、Confirmed Item
 
 確認來源由政策 ID、來源種類（message 或 candidate）、來源 ID 與版本共同識別。目的紀錄再固定所有者、Repository、歸屬世代及事項 ID。讀取、採納或後續操作若發現來源不符，須拒絕沿用，不能回退為尚未採納。原生事項沒有群組來源。
 
-訂閱、下次 UTC 時間槽與版本屬於政策世代。相同設定可辨認上一次版本的重送；收回、撤權、取消與租約過期都可能在派送前發生。私訊已被供應商接受時不能追回。派送的技術狀態與候選確認各有不同提交點。[訂閱決定](../../src/contexts/communication/domain/notification-daily-digest-digest-subscription.entity.ts) · [排程用例](../../src/contexts/communication/application/channel-scheduled-digest.command.ts) · [交易、TTL 及重送](../design/line/conversation/architecture.md)
+訂閱、下次 UTC 時間槽與版本屬於政策世代。相同設定可辨認上一次版本的重送；收回、撤權、取消與租約過期都可能在派送前發生。私訊已被供應商接受時不能追回。派送的技術狀態與候選確認各有不同提交點。[訂閱決定](../../src/contexts/communication/domain/notification-daily-digest-digest-subscription.entity.ts) · [排程用例](../../src/contexts/communication/application/channel-scheduled-digest.command.ts) · [交易、TTL 及重送](../design/line/conversation-transactions-and-delivery.md)
 
 [摘要選取](../../src/contexts/communication/domain/notification-daily-digest-digest-items.service.ts)以時段在當前群組政策時區的曆日為準，未設定時採 UTC。提交時重讀有權查看的來源，排除已結項目。行程只取當日，待辦與提醒取無日期、到期或逾期項目。固定 UTC 排程不改變當地曆日。
 

@@ -33,7 +33,7 @@
 
 ## Authority
 
-LINE-GROUP-01、LINE-GROUP-02、LINE-GROUP-03、LINE-GROUP-04 依據群組綁定決策與 docs/design/line/group/interaction.md。LINE-HELP-01 依據個人及群組指令需求與 src/contexts/communication/AGENTS.md 的入口限制。
+LINE-GROUP-01、LINE-GROUP-02、LINE-GROUP-03、LINE-GROUP-04 依據群組綁定決策與 docs/design/line/group-binding-and-capabilities.md。LINE-HELP-01 依據個人及群組指令需求與 src/contexts/communication/AGENTS.md 的入口限制。
 
 ## Invariants
 

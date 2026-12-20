@@ -28,4 +28,13 @@
 
 ## 設計與驗收
 
-每列只記入口差異。操作語法與失敗處理歸各指南，權限與交易細節歸 [群組邊界](group/boundaries.md)、[訊息治理](group/message-policy.md) 和 [對話交易](conversation/architecture.md)。變更時從指南連結追到實際分派、授權決策及 Oracle，檢查成功和拒絕或重播，再按 [LINE 工作流程](../../development/integrations/line/workflow.md) 驗收。只有測到下游 handler 時，仍需驗證入口可達性。
+每列只記入口差異。操作語法與失敗處理歸各指南，變更時從指南追到實際分派、授權決策及 Oracle，檢查成功和拒絕或重播，再按 [LINE 工作流程](../../development/integrations/line/workflow.md) 驗收。只有測到下游 handler 時，仍需驗證入口可達性。
+
+## 依設計問題查閱
+
+| 要決定什麼 | 負責文件 |
+| --- | --- |
+| 哪些資源可綁定？何時要重新授權？ | [群組綁定與能力](group-binding-and-capabilities.md) |
+| 哪些訊息能收錄、保留或刪除？ | [群組訊息政策](group-message-policy.md) |
+| 哪一步提交資料？摘要及提醒如何交付？ | [對話交易與交付](conversation-transactions-and-delivery.md) |
+| 哪個模組負責決策？如何驗收跨模組行為？ | [群組職責與驗收案例](group-responsibilities-and-acceptance.md) |
