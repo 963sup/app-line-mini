@@ -180,8 +180,32 @@ function one(job: unknown) {
   return { destination: 'bot', jobs: [job], ignored: 0 }
 }
 
+const shortcut: ChatEntry = {
+  conversations: ['user'],
+  text: '建立',
+  requiresSubject: true,
+  inlineReply: true,
+  publicReply: '選擇資源',
+}
+const privateMessage = {
+  ...question,
+  source: { type: 'user', userId: 'U' + 'a'.repeat(32) },
+  timestamp: 42,
+  message: { type: 'text', text: '建立' },
+}
+
 // Each row varies one source, subscription or delivery constraint. Expectations are public batches.
 const cases: Array<[string, Record<string, unknown>, ChatEntry, unknown]> = [
+  [
+    'registered shortcut envelope',
+    privateMessage,
+    shortcut,
+    one({ ...plainReply, message: { type: 'text', text: '選擇資源' } }),
+  ],
+  ['shortcut without actor', { ...privateMessage, source: { type: 'user' } }, shortcut, noJob],
+  ['shortcut with malformed actor', { ...privateMessage, source: user }, shortcut, noJob],
+  ['shortcut without event time', { ...privateMessage, timestamp: undefined }, shortcut, noJob],
+  ['shortcut with fractional event time', { ...privateMessage, timestamp: 42.5 }, shortcut, noJob],
   [
     'missing handler',
     { ...question, type: 'follow' },
