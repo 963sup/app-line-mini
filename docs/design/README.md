@@ -26,7 +26,7 @@ For cross-domain work, start with the decision that changes a record. A shared p
 
 - Platform vision: apply GitHub collaboration and governance semantics to no-code enterprise operations, integrating people, finances, physical, informational and intangible resources. Versioned representations do not replace source-domain transactions or authorization. Retain business-meaningful names, remove software-development-specific constraints, and extend only for concrete operational needs. See the [Domain Map](../../src/contexts/domain-map.md) for current responsibilities. [Candidate domain model](platform/domain-model.md) · [Platform review proposal](platform/review.md)
 - [Cross-context collaboration](collaboration/) · [Repository views](repository/reactive-views/) · [Insights specification](repository/insights/ui-spec.md)
-- [Unified LINE Rich Menu contract (candidate)](line/rich-menu.md) · [LINE groups](line/group/) · [Conversation transactions](line/conversation/architecture.md)
+- [LINE interaction guides and feature matrix](line/README.md)
 - [C4 architecture diagrams](diagrams/c4/)
 
 | Question                                                   | Design reference                                                                                                                                                                                                      | Architecture reference                                                                   |

@@ -1,14 +1,29 @@
+# 圖文選單
+
+## 現行三頁選單
+
+預設展開「日常」。點上方頁籤切換頁面，底部整列開啟 MINI App，使用 LINE 聊天列收合。每頁六格都是 URI，點選後先登入，再核對目標與權限。
+
+- **日常**。處理出勤、待辦與通報。移動與休息先查目前狀態，再決定開始或結束。通報要選儲存庫並確認建立問題。
+- **業務**。查閱工作與排程，或進入預約。進度開啟個人儀表板，不會查詢某個群組的綁定資源。
+- **服務**。處理請假、補卡及費用等個人服務。審批先進人力審核，財務審核另有入口。
+
+開啟、返回或重新整理都不提交。取消後可重新進入，結果不明時先查來源紀錄。沒有權限時不能透過網址重試取得權限。自訂文字按鈕由私訊分派處理，收到公告提示代表該入口尚未提供業務操作。
+
+[實際按鈕定義](../../../src/infrastructure/integrations/line/messaging/rich-menu/line-grid.protocol.ts) · [各格路由與驗收](../../development/integrations/line/README.md#18-個按鈕的驗收對照) · [原生選單測試](../../../tests/rich-menu-native.test.ts) · [文字入口](../../../src/bootstrap/operations/line-messaging/line-messaging-line-entries.server.ts)
+
+<a id="target"></a>
 <a id="rich-menu-統一契約與出入口"></a>
 
-# Unified Rich Menu contract and entry points
+## 目標設計與現況差距
 
-**Candidate target design v1 · 2026-12-17**. P0 shared validation, single-page compiled artifacts and rendering paths are implemented in the worktree and passed local acceptance. The remainder is a candidate target and does not authorize production publication or activation of business capabilities.
+以下為統一契約提案。P0 已共用單頁驗證、編譯與渲染。其餘項目依各節列出的差距驗收，候選 Oracle 不計入已通過項目。發布和業務能力開放另行決定。
 
 [Current operations, menus and publishing entry points](../../development/integrations/line/README.md#rich-menu) · [Platform responsibilities and release order](../../../src/infrastructure/integrations/line/messaging/rich-menu/README.md) · [Runtime boundaries](../../development/architecture.md#line-整合與執行環境約束)
 
 <a id="目標與非目標"></a>
 
-## Goals and non-goals
+### Goals and non-goals
 
 Adopt Unified Contract + Shared Core + Multiple Adapters. Web Editor, CLI and CI may retain their own transport entry points but use the same validation, compilation and rendering core for identical valid input. Production release follows one controlled flow. Grid and Native are layout differences, not separate business systems.
 
@@ -16,7 +31,7 @@ Preserve the existing three-page UX, deep links, native LINE collapsing, source 
 
 <a id="現行路徑與差距"></a>
 
-## Current paths and gaps
+### Current paths and gaps
 
 | Responsibility           | Current source                                                                                                                                                                                                                                                                                                                  | Remaining convergence                                                                                                |
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
@@ -32,7 +47,7 @@ The editor and both CLI renders use workspaceMenuPages(). Browser drafts never p
 
 <a id="責任與依賴方向"></a>
 
-## Responsibilities and dependency direction
+### Responsibilities and dependency direction
 
 | Layer                      | Responsibility                                                                          | Limits                                                                                      |
 | -------------------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
@@ -48,7 +63,7 @@ Dependency direction: Web Editor → pure core; Editor PNG RPC → Bootstrap →
 
 <a id="目標契約"></a>
 
-## Target contract
+### Target contract
 
 P0 actual contract is CompiledMenu (definition, panels) in grid.ts. compileGrid and nativeMenus generate single-page results that can be passed directly to renderRichMenu; the latter also retains existing alias. gridMenu remains a compatible definition output. No separate generic Facade, duplicate types or source registry. The full release contract below remains a P1 candidate; extend only for demonstrated consumers and do not require one new file per function.
 
@@ -91,7 +106,7 @@ Retain isGrid and isNativeDraft as structural type guards if useful, but shape v
 
 <a id="驗證與版型"></a>
 
-## Validation and layout
+### Validation and layout
 
 Use existing Grid rules as candidate shared action validation baseline: nonempty title after trimming, max 20; icon must meet renderable content rules (currently nonempty, max 24 for Grid); color is six-digit hexadecimal; nonempty value after trimming; message max 300; uri max 1000 and parseable HTTPS; alias conforms to isValidMenuAlias. Retain LINE SDK remote validation as final check, not replacing platform requirements with local rules. Preserve existing JS length counting semantics initially; verify LINE contract and compatibility before switching to Unicode code points or platform-specific counting.
 
@@ -107,7 +122,7 @@ PNG artifacts must meet existing PNG signature, defined dimensions and 1 MiB cap
 
 <a id="使用者導航與業務出口"></a>
 
-## User navigation and business entry points
+### User navigation and business entry points
 
 Reuse the [three native menu pages](../../development/integrations/line/README.md#三頁原生選單) as the sole source for 18-cell order, destination paths and unavailable states; no duplicate route list here. Official Native retains workspace-menu-main, workspace-menu-daily and workspace-menu-requests, default daily, selected: true. Eighteen named URIs; daily, leave, attendance correction and approval reuse quick Human pages and existing source commands. Booking reuses Repository.Actions one-time to-do scheduling; no earlier than specified time, scanned by existing daily UTC 03:00 schedule. Quick check-in/check-out 1:1 result notifications use existing reliable delivery; production Channel requires separate acceptance.
 
@@ -117,7 +132,7 @@ Open MINI App → initialize/verify identity → Router resolves legal destinati
 
 <a id="發布契約與失敗模型"></a>
 
-## Publication contract and failure model
+### Publication contract and failure model
 
 Production release unit includes versioned source, artifacts accepted at the same SHA, defaultAlias and complete Alias list; reuse [Production Rich Menu Workflow](../../../.github/workflows/rich-menu.yml) and existing release input classification. Web export creates only drafts or files, not automatic publication. CI acceptance has no production-write credentials. Official native source reconciles automatically via existing workflow after same-SHA acceptance and successful Web deployment, retaining last successful release baseline. Normal publication retains target Channel check, authorization and serialization. Low-level create/upload/activate is only explicitly authorized maintenance/recovery, not an alternative normal release.
 
@@ -133,7 +148,7 @@ Successful replay of the same fully confirmed version should reuse IDs and avoid
 
 <a id="候選-oracle-laws-與驗收"></a>
 
-## Potential Oracle laws and acceptance
+### Potential Oracle laws and acceptance
 
 Follow [Oracles exploration and isolation rules](../../development/workflow/codex.md#tanstack-oracles) and probe actual functions first. The following are potential laws requiring approval, not passed guarantees. Oracle model independently calculates expectations and driver invokes real public functions. Retain constructed histories, shrinkable random inputs, seed, calibration and applicable gap check together. Official regression uses existing Node/Playwright entry points without arbitrarily adding project dependencies for exploration.
 
@@ -153,28 +168,16 @@ Existing publication tests, release input classification and render/browser comp
 
 <a id="已知差距與證據狀態"></a>
 
-### Known gaps and evidence status
+#### Known gaps and evidence status
 
 - RM-01: formerly gridMenu rejected blank or 301-character message while nativeMenus accepted. P0 converged via shared tileAction. isNativeDraft still checks structure only; layout compilation checks full action semantics.
 - Native rejects unknown Alias and Grid accepts well-formed Alias by design due to distinct scopes, not a defect to eliminate.
 - Web and CLI formerly assembled artwork and rendering parameters separately. P0 converged on renderRichMenu; internal renderArtwork is no longer a public output.
 - Low-level management is separately authorized. Only publishNative handles the standard release.
 
-Exploration baseline: designated Box worktree work, initial exploration HEAD a76261e and documentation HEAD ef006a5; no difference in related Rich Menu paths. Existing Graphify CLI snapshot of 10,882 nodes served as a lead; TypeScript Native 7.1.1-rc AST verified against actual sources; LSP initialized but References received no response. Existing Node publication/contract tests passed 7/7. Isolated TanStack Oracles 0.0.7 exploration for candidate RM-01 gave 11 pass, 5 fail (counts include random, constructed and calibration tests, not five independent defects). Isolated oracle file was /workspace/home/rich-menu-oracle.wgIH8D/rich-menu.oracle.test.ts in Box; not versioned source or CI pass evidence. Reproduce using public functions and cases in this section.
-
-<a id="p0-工作樹驗收ef006a5-基準2026-12-17"></a>
-
-### P0 worktree acceptance (ef006a5 baseline, 2026-12-17)
-
-- TypeScript Native AST confirmed shared single-page contract; LSP References found three renderRichMenu callers (one Web RPC, two CLI). Graphify located original paths using existing snapshot, not as post-change evidence.
-- TanStack Oracles RM-01 message exploration converged from 11 pass/5 fail to 16/16 pass; isolated copy rerun passed. Mutation gap check with seed 42, contexts 1, sample 10: 2 killed, 7 gaps, 1 unowned. Partial sampling does not prove all laws. Remaining areas include invalid fields, URI, empty-page fallback, hit-area coordinates, selected and NativeDraft.
-- pnpm verify:rich-menu: Node 8/8 and Playwright 4/4 passed. pnpm typecheck, pnpm check:architecture (including contract checks), pnpm build and pnpm check:bundle passed.
-- Against ef006a5 in the same environment, Grid and three-page Native JSON, SVG and PNG outputs had all 12 SHA-256 hashes identical. Compatibility evidence for existing official configurations, not proof for every input.
-- P0 adopted existing Grid body action constraints (including nonempty icon, trim, JS length and HTTPS), preserving empty icon for Native system tabs and closed Alias scope. No change to official sources, navigation, release protocol or authorization; no LINE publication calls.
-
 <a id="遷移次序與完成門檻"></a>
 
-## Migration order and completion gates
+### Migration order and completion gates
 
 | Phase | Minimum change                                                                                                 | Acceptance/exit criteria                                                                                                         |
 | ----- | -------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
@@ -188,7 +191,7 @@ Select [available checks](../../development/workflow/pnpm.md#驗收入口) per p
 
 <a id="尚待決策"></a>
 
-## Pending decisions
+### Pending decisions
 
 1. P0 uses existing Grid body action validation; separately approve product contract if relaxing two-character Native editor labels, empty icons or other custom content.
 2. Retain explicit low-level management for existing operators. Do not add another default menu source.

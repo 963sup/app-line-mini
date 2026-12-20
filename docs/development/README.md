@@ -37,7 +37,7 @@ For changes across Contexts, check contracts and transactions on both sides. If 
 
 ## Specialized guides
 
-For LINE interaction design, commands, UI flows, Rich Menu, Flex Message, notifications, or launch links, read [LINE SPEC](integrations/line/spec.md) and [POLICIES](integrations/line/policies.md). For new or changed commands or multi-step interactions, use [WORKFLOW](integrations/line/workflow.md). For behavioral changes, use [ORACLES](integrations/line/oracles.md); for completion, use the applicable [CHECKLIST](integrations/line/checklist.md).
+For LINE interaction design, commands, UI flows, Rich Menu, Flex Message, notifications, or launch links, start with the [interaction matrix and guides](../design/line/README.md), then read [LINE SPEC](integrations/line/spec.md) and [POLICIES](integrations/line/policies.md). For new or changed commands or multi-step interactions, use [WORKFLOW](integrations/line/workflow.md). For behavioral changes, use [ORACLES](integrations/line/oracles.md); for completion, use the applicable [CHECKLIST](integrations/line/checklist.md).
 
 For capability-specific LINE work, use the [LINE capability index](integrations/line/README.md#task-references).
 

@@ -79,6 +79,13 @@ Leverage TypeScript native semantic tooling and TanStack Oracles throughout deve
 - **MUST** Verify definitions and references in the worktree before and after edits. Treat indexes and memory as leads.
 - **MUST** Follow the [Codex evidence and scope rules](docs/development/workflow/codex.md#任務與證據) for repository-wide reviews and applicable handoffs and recurring failures.
 
+## LINE interaction changes
+
+- **MUST** Start LINE interaction design, implementation and review with the [feature matrix](docs/design/line/README.md#matrix) and affected guides. Trace the journey across private chat, unbound and bound groups, Rich Menu and MINI App.
+- **MUST** Verify reachability, authorization, observable results and side effects against current dispatch and source decisions with applicable Oracles and an accepted case plus a denial or replay. Identify unverified device or Channel behavior separately.
+- **MUST** Update affected matrix rows and owning guides in the same change, distinguish implemented behavior from proposals and unavailable actions, and run `pnpm check:docs`.
+- **MUST NOT** Maintain parallel interaction inventories or infer business availability from a label, route, handler or proposed Oracle.
+
 ## Permissions and environment
 
 - **MAY** Perform reversible operations in isolated environments within existing permissions without repeated confirmation.

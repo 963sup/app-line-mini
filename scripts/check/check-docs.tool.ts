@@ -98,7 +98,7 @@ export function verifyLinks(
     ),
   )
   for (const file of reachable) for (const target of edges.get(file) ?? []) reachable.add(target)
-  return { errors, reachable }
+  return { errors, reachable, edges }
 }
 export function domainIndex() {
   return [
@@ -134,8 +134,17 @@ export function auditDocs(
   tracked: Set<string>,
   oracles = new Map<string, string>(),
 ) {
-  const { errors, reachable } = verifyLinks(files, tracked, oracles)
-  const required = new Set(['docs/domain/README.md'])
+  const { errors, reachable, edges } = verifyLinks(files, tracked, oracles)
+  const lineHub = 'docs/design/line/README.md'
+  const lineGuides = new Set([
+    'docs/design/line/USER_GUIDE.md',
+    'docs/design/line/DM_GUIDE.md',
+    'docs/design/line/GROUP_GUIDE.md',
+    'docs/design/line/RICH_MENU.md',
+  ])
+  for (const guide of lineGuides)
+    if (!edges.get(lineHub)?.has(guide)) errors.push(lineHub + ' must link ' + guide)
+  const required = new Set(['docs/domain/README.md', lineHub, ...lineGuides])
   const allowed = new Set(
     [
       'AGENTS.md',
@@ -161,13 +170,14 @@ export function auditDocs(
     if (file.startsWith('docs/domain/') && !required.has(file))
       errors.push('unexpected authority ' + file)
     if (
+      !lineGuides.has(file) &&
       !/^(?:[a-z0-9]+(?:[.-][a-z0-9]+)*|AGENTS|README|ARCHITECTURE|TODO|PLAN|SPEC|DESIGN|PRD|GLOSSARY|INVARIANTS|TRACEABILITY|COMPONENTS|CLAUDE|SKILL)\.md$/.test(
         name,
       ) &&
       !/^\.agents\/skills\/.+\/(?:API_REFERENCE|CALLOUTS|EMBEDS|PROPERTIES)\.md$/.test(file)
     )
       errors.push('invalid name ' + file)
-    if (['PLAN.md', 'TODO.md', 'DESIGN.md'].includes(file))
+    if (['PLAN.md', 'TODO.md', 'DESIGN.md', 'docs/design/line/rich-menu.md'].includes(file))
       errors.push('retired governance document ' + file)
     if (!reachable.has(file)) errors.push('orphan ' + file)
     if (/github\.com\/963sup\/app-line-mini\/blob\/[a-f\d]{40}\/tests\//i.test(body))

@@ -73,3 +73,21 @@ test('catch removed test commands in operating guides even inside a shell block'
     'docs/check.md stale source tests/removed.test.ts',
   )
 })
+
+test('require direct LINE guide links and scope the filename exceptions to their owner', () => {
+  const hub = 'docs/design/line/README.md'
+  const pages = new Map([
+    [hub, '[DM](./DM_GUIDE.md#account)'],
+    ['docs/design/line/DM_GUIDE.md', '# Account'],
+    ['docs/design/line/GROUP_GUIDE.md', '# Group'],
+    ['docs/design/line/rich-menu.md', '# Legacy'],
+    ['docs/DM_GUIDE.md', '# Outside'],
+  ])
+  const errors = auditDocs(pages, new Set(pages.keys()))
+  expect(errors).toContain(hub + ' must link docs/design/line/GROUP_GUIDE.md')
+  expect(errors).toContain('missing docs/design/line/USER_GUIDE.md')
+  expect(errors).toContain('retired governance document docs/design/line/rich-menu.md')
+  expect(errors).toContain('invalid name docs/DM_GUIDE.md')
+  expect(errors).not.toContain('invalid name docs/design/line/DM_GUIDE.md')
+  expect(errors).not.toContain(hub + ' must link docs/design/line/DM_GUIDE.md')
+})

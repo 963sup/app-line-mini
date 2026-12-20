@@ -65,7 +65,7 @@ Verify the webhook handler and Worker with the local LINE simulator and Firebase
 
 ## Rich Menu
 
-The [proposed unified contract and entry points](../../../design/line/rich-menu.md) describe shared validation, compilation, image generation, publishing, and verification rules. This guide covers current operations and business entry points still under development.
+The [proposed unified contract and entry points](../../../design/line/RICH_MENU.md#target) describe shared validation, compilation, image generation, publishing, and verification rules. This guide covers current operations and business entry points still under development.
 
 Management, [rendering, and publishing](#rich-menu-本機產物及發布) share a CLI. Compare browser exports with CLI output and verify the published tap areas and URIs. Read back the target Channel to confirm production state.
 
@@ -75,11 +75,10 @@ Management, [rendering, and publishing](#rich-menu-本機產物及發布) share 
 
 ## LINE entry points
 
+Start with the [interaction matrix and guides](../../../design/line/README.md#matrix) for user outcomes. For test Channel configuration see [group setup](group.md#使用者操作).
+
 | Capability       | Entry point and procedure                                                                                                                                                     | Outcome and verification                                                                                                                                                                                                                                                                                             |
 | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1:1 registration | Open a private chat with the official account, enter “註冊” (register), check the proposed name and public ID, then confirm. The bot obtains the LINE identity and display name automatically.                                                   | Account creates the LINE binding, account, and public ID together, then creates the Firebase Auth user. Registered users are prompted to open the MINI App. [Registration tests](../../../../tests/e2e/e2e-line-registration.spec.ts) |
-| MINI App         | Open the LIFF endpoint from the configured LINE URI, initialize LIFF, and complete the Firebase identity exchange.                                                            | Registered users obtain a session and return to their destination. Follow the on-screen prompts to retry a failed exchange. Login journey                                              |
-| Group Chat       | Mention the bot using a native mention in the selected group and send a command.                                                                                              | Complete verification, binding, and capability configuration before use. [Group operations](group.md#使用者操作)                                                                                                                                                                         |
 | Webhook          | In the [LINE Developers Console](https://developers.line.biz/console/), set the Messaging API webhook to the HTTPS `/api/line/webhook` endpoint, enable it, and click Verify. | Verify the signature against the raw body before parsing. Trace test events by event ID. For a signature mismatch, check the Messaging Channel secret first. Webhook checks    |
 | Rich Menu        | Open `/rich-menu` in the MINI App to edit and export. Render versioned settings using the CLI described here.                                                                 | URI cells open URLs, text cells send messages, and switch cells change menus. After export, the publishing workflow updates the target Channel. Browser checks                   |
 | Flex Message     | The Flex builder and transport are available. The builder supports an optional URI. Integration with product commands or an editor is still pending.                          | SDK transport is testable. Existing webhook tests cover Flex delivery through the inbox and worker. Webhook checks                                                             |
@@ -94,7 +93,7 @@ For [group interaction](../../../design/line/group/interaction.md), deduplicate 
 
 The [handler cases](../../../oracles/integration/line-operations.md#invariants) start with a supplied principal. Verify Webhook delivery, opening the app and location capture separately.
 
-- Group check-in via Postback is still pending. The released entry point uses a text message that mentions the bot.
+- Group check-in via Postback is still pending. The implemented entry point uses a text message that mentions the bot.
 - Local tests for 1:1 confirmations, Flex messages, and Rich Menus cover content, wiring, or rendering. Taps on production devices, real group notifications, LIFF deep links, and deployed Channel wiring still require external verification.
 - Google Maps location selection requires a browser test key and is verified separately from the LINE platform.
 
