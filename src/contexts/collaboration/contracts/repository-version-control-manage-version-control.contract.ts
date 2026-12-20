@@ -1,6 +1,6 @@
 import * as v from 'valibot'
 import { dataFormats } from '../domain/repository-version-control-data-document.model.ts'
-import { resourceFieldSchema } from '../../../core/resource/input.ts'
+import { resourceFieldSchema } from '../../../core/resource/resource-input.core.ts'
 import { isValidBranchName } from '../domain/repository-version-control-branch.model.ts'
 
 const repositoryId = v.pipe(v.string(), v.uuid())

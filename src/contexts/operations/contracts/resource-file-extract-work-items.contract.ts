@@ -1,6 +1,6 @@
 import { maxExtractionSources, validExtractionSources } from './resource-public.api.ts'
 import * as v from 'valibot'
-import { resourceFieldSchema } from '../../../core/resource/input.ts'
+import { resourceFieldSchema } from '../../../core/resource/resource-input.core.ts'
 
 const digest = v.pipe(v.string(), v.regex(/^[a-f0-9]{64}$/))
 const source = v.strictObject({ fileId: digest, revisionId: digest })

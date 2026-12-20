@@ -1,4 +1,4 @@
-import { asciiResourceIdSchema } from '../../../core/resource/input.ts'
+import { asciiResourceIdSchema } from '../../../core/resource/resource-input.core.ts'
 import { candidateFields } from './channel-conversation-candidate.schema.ts'
 import type { ConversationInput } from '../application/channel-conversation-operation.in-port.ts'
 import * as v from 'valibot'

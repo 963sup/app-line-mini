@@ -1,4 +1,4 @@
-import type { ResourceRef } from '../../../core/resource/ref.ts'
+import type { ResourceRef } from '../../../core/resource/resource-ref.core.ts'
 
 export type LabelDetails = Readonly<{ name: string; color: string; description?: string }>
 export function normalizeLabel<T extends LabelDetails>(input: T) {

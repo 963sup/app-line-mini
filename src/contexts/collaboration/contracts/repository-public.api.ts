@@ -6,7 +6,11 @@ import type { Issue, IssueRelation } from '../domain/repository-issue-read-model
 
 import type { CollaborationEvent } from '../domain/repository-collaboration-event.model.ts'
 
-import type { EventFact, EventSubscription, VersionedOccurrence } from '../../../core/event/fact.ts'
+import type {
+  EventFact,
+  EventSubscription,
+  VersionedOccurrence,
+} from '../../../core/event/event-fact.core.ts'
 
 import type { IssueClosed, IssueEdited } from '../domain/repository-issue.model.ts'
 
@@ -135,4 +139,4 @@ export type LineGroupClosure = LineGroupDelivery & {
   number: number
 }
 
-export { repositoryPath } from '../../../core/resource/location.ts'
+export { repositoryPath } from '../../../core/resource/resource-location.core.ts'

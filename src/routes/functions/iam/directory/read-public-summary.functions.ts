@@ -1,8 +1,8 @@
 import { createServerFn } from '@tanstack/react-start'
-import { operationResponse } from '../../../../infrastructure/http/middleware/server-function-middleware.ts'
+import { operationResponse } from '../../../../infrastructure/http/middleware/http-server-function-middleware.adapter.ts'
 import * as v from 'valibot'
 import { readPublicSummaryContract } from '../../../../contexts/governance/contracts/organization-directory-read-public-summary.contract.ts'
-import { publicAccountSummary } from '../../../../bootstrap/operations/account/index.server.ts'
+import { publicAccountSummary } from '../../../../bootstrap/operations/account/account-public.server.ts'
 
 export const run = createServerFn({ method: 'GET' })
   .middleware([operationResponse])

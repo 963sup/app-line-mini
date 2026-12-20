@@ -1,5 +1,5 @@
-import type { UnitOfWork } from '../../../core/transaction/unit-of-work.ts'
-import type { TransactionScope } from '../../../core/transaction/scope.ts'
+import type { UnitOfWork } from '../../../core/transaction/transaction-unit-of-work.core.ts'
+import type { TransactionScope } from '../../../core/transaction/transaction-scope.core.ts'
 import type { RegistrationStore } from './iam-register-line.out-port.ts'
 
 /** Create or reuse a verified identity atomically. Provider setup runs only after a successful commit. */

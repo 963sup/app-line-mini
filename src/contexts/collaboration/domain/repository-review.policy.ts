@@ -1,4 +1,4 @@
-import { canAdvanceVersion } from '../../../core/resource/version.ts'
+import { canAdvanceVersion } from '../../../core/resource/resource-version.core.ts'
 import type { PullComment, PullRequest, Review } from './repository-review-pull-request.model.ts'
 
 export type ReviewIntent =

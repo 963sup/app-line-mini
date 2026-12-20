@@ -6,8 +6,8 @@
     ["PREF-LOCALE-01"],
     ["account/profile/user-profile/set-interface-locale"],
     [
-      "tests/properties/preference.test.ts#private language selection",
-      "tests/e2e/preference.spec.ts#private language survives session resume and rejects a stale account"
+      "tests/properties/properties-preference.test.ts#private language selection",
+      "tests/e2e/e2e-preference.spec.ts#private language survives session resume and rejects a stale account"
     ]
   ],
   ["endpoint.fresh-observation", "channel/endpoint", "domain", ["CH-END-01"], [], []],
@@ -21,7 +21,7 @@
       "account/groupBinding/set-state",
       "account/groupBinding/set-capability"
     ],
-    ["tests/properties/line-operations.test.ts#binding lifecycle"]
+    ["tests/properties/properties-line-operations.test.ts#binding lifecycle"]
   ],
   [
     "recording.authorized-change",
@@ -136,9 +136,9 @@
       "iam/invitation/read-invitations/inbox"
     ],
     [
-      "tests/properties/gov-invitation.test.ts#invitation governance shares roster facts within one read and discards them on revocation",
-      "tests/properties/gov-invitation.test.ts#enterprise oversight cannot substitute for an organization owner or a missing child roster",
-      "tests/properties/gov-invitation.test.ts#an inbox hint cannot grant after the issuer loses authority at the same numeric version"
+      "tests/properties/properties-gov-invitation.test.ts#invitation governance shares roster facts within one read and discards them on revocation",
+      "tests/properties/properties-gov-invitation.test.ts#enterprise oversight cannot substitute for an organization owner or a missing child roster",
+      "tests/properties/properties-gov-invitation.test.ts#an inbox hint cannot grant after the issuer loses authority at the same numeric version"
     ]
   ],
   [
@@ -214,7 +214,7 @@
       "interaction/groupBinding/http"
     ],
     [
-      "tests/properties/line-operations.test.ts#all twelve RPC actions reject mismatched subjects before source effects"
+      "tests/properties/properties-line-operations.test.ts#all twelve RPC actions reject mismatched subjects before source effects"
     ]
   ],
   [
@@ -245,10 +245,10 @@
       "account/team/manage-teams/unlink"
     ],
     [
-      "tests/e2e/repository.spec.ts#enterprise team write ends at unlink and cannot revive on relink"
+      "tests/e2e/e2e-repository.spec.ts#enterprise team write ends at unlink and cannot revive on relink"
     ]
   ],
-  ["directory.viewer-scope","organization/membership","authorization",["IAM-DIR-01"],["account/list-my-accounts","account/read-account"],["tests/e2e/business.spec.ts#my directory recomputes enterprise qualification across organizations without expanding account access","tests/properties/directory-proof.test.ts#the private reader checks the requested and returned accounts and projects no extra fields"]],
+  ["directory.viewer-scope","organization/membership","authorization",["IAM-DIR-01"],["account/list-my-accounts","account/read-account"],["tests/e2e/e2e-business.spec.ts#my directory recomputes enterprise qualification across organizations without expanding account access","tests/properties/properties-directory-proof.test.ts#the private reader checks the requested and returned accounts and projects no extra fields"]],
   [
     "enterprise.distinct-sources",
     "organization/account",
@@ -256,7 +256,7 @@
     ["IAM-ENT-01"],
     ["account/list-my-accounts"],
     [
-      "tests/e2e/business.spec.ts#my directory recomputes enterprise qualification across organizations without expanding account access"
+      "tests/e2e/e2e-business.spec.ts#my directory recomputes enterprise qualification across organizations without expanding account access"
     ]
   ],
   [
@@ -290,7 +290,7 @@
       "iam/membership/change-owner-eligibility/remove-member",
       "account/ownership/manage-owners/transfer"
     ],
-    ["tests/e2e/business.spec.ts#only owners can change membership, teams and governance"]
+    ["tests/e2e/e2e-business.spec.ts#only owners can change membership, teams and governance"]
   ],
   [
     "membership.maintainer-limit",
@@ -299,7 +299,7 @@
     ["IAM-MEM-01"],
     ["iam/membership/change-team-membership/grant", "iam/membership/change-team-membership/revoke"],
     [
-      "tests/properties/gov-membership.test.ts#maintainers require concurrent account and team membership at read, grant and revoke"
+      "tests/properties/properties-gov-membership.test.ts#maintainers require concurrent account and team membership at read, grant and revoke"
     ]
   ],
   [
@@ -341,7 +341,7 @@
     ["REPO-ET-02"],
     ["account/team/manage-teams/link", "account/team/manage-teams/unlink"],
     [
-      "tests/e2e/repository.spec.ts#enterprise team write ends at unlink and cannot revive on relink"
+      "tests/e2e/e2e-repository.spec.ts#enterprise team write ends at unlink and cannot revive on relink"
     ]
   ],
   ["delivery.repository-eligibility", "repository/delivery", "domain", ["REPO-GROUP-01"], [], []],
@@ -352,7 +352,7 @@
     ["REPO-VIS-01"],
     [],
     [
-      "tests/properties/gov-visibility.test.ts#enterprise access grants only read to a qualified nonmember"
+      "tests/properties/properties-gov-visibility.test.ts#enterprise access grants only read to a qualified nonmember"
     ]
   ],
   [
@@ -362,7 +362,7 @@
     ["REPO-VIS-02"],
     [],
     [
-      "tests/properties/gov-visibility.test.ts#base none removes the member grant without suppressing internal read"
+      "tests/properties/properties-gov-visibility.test.ts#base none removes the member grant without suppressing internal read"
     ]
   ],
   [
@@ -372,7 +372,7 @@
     ["REPO-VIS-03"],
     [],
     [
-      "tests/properties/gov-visibility.test.ts#losing enterprise qualification drops only the internal source for the same subject"
+      "tests/properties/properties-gov-visibility.test.ts#losing enterprise qualification drops only the internal source for the same subject"
     ]
   ],
   [
@@ -382,7 +382,7 @@
     ["REPO-VIS-04"],
     [],
     [
-      "tests/properties/gov-visibility.test.ts#internal read requires the current owner and affiliation generation"
+      "tests/properties/properties-gov-visibility.test.ts#internal read requires the current owner and affiliation generation"
     ]
   ],
   [
@@ -392,7 +392,7 @@
     ["REPO-VIS-05"],
     [],
     [
-      "tests/properties/gov-visibility.test.ts#internal suppresses a public flag and transfer clears the visibility scope"
+      "tests/properties/properties-gov-visibility.test.ts#internal suppresses a public flag and transfer clears the visibility scope"
     ]
   ],
   ["issue.participants", "repository/issue", "domain", ["REPO-ISSUE-ACTORS-01"], [], []],
@@ -434,7 +434,7 @@
       "finance/expense-claim/reject"
     ],
     [
-      "tests/e2e/business.spec.ts#a member submits evidence and only an independent manager can approve"
+      "tests/e2e/e2e-business.spec.ts#a member submits evidence and only an independent manager can approve"
     ]
   ],
   [
@@ -460,7 +460,7 @@
     ["SOC-01"],
     ["account/set-follow"],
     [
-      "tests/properties/iam-access.test.ts#follow requires a viewer and honors a narrower consumer veto before writing"
+      "tests/properties/properties-iam-access.test.ts#follow requires a viewer and honors a narrower consumer veto before writing"
     ]
   ],
   [
@@ -526,9 +526,9 @@
       "account/slugs/change"
     ],
     [
-      "tests/properties/gov-account.test.ts#historical and canonical names require the same live account in all lookup modes",
-      "tests/properties/gov-account.test.ts#bulk team lookup cannot borrow another roster even if a malformed row has the requested team id",
-      "tests/properties/gov-account.test.ts#slug lookup verifies the same account and live team incarnation before reading the canonical slug"
+      "tests/properties/properties-gov-account.test.ts#historical and canonical names require the same live account in all lookup modes",
+      "tests/properties/properties-gov-account.test.ts#bulk team lookup cannot borrow another roster even if a malformed row has the requested team id",
+      "tests/properties/properties-gov-account.test.ts#slug lookup verifies the same account and live team incarnation before reading the canonical slug"
     ]
   ],
   [
@@ -542,9 +542,9 @@
       "iam/membership/change-owner-eligibility/remove-member"
     ],
     [
-      "tests/properties/gov-membership.test.ts#only a current member can change their own visibility at the observed version",
-      "tests/properties/gov-membership.test.ts#a roster reader cannot recover hidden or expired memberships from disclosure markers",
-      "tests/properties/gov-membership.test.ts#maintainers require concurrent account and team membership at read, grant and revoke"
+      "tests/properties/properties-gov-membership.test.ts#only a current member can change their own visibility at the observed version",
+      "tests/properties/properties-gov-membership.test.ts#a roster reader cannot recover hidden or expired memberships from disclosure markers",
+      "tests/properties/properties-gov-membership.test.ts#maintainers require concurrent account and team membership at read, grant and revoke"
     ]
   ],
   [
@@ -566,7 +566,7 @@
       "account/firebase.exchangeToken"
     ],
     [
-      "tests/properties/identity-proof.test.ts#LINE exchange rechecks a disabled account and rejects a foreign origin before verification"
+      "tests/properties/properties-identity-proof.test.ts#LINE exchange rechecks a disabled account and rejects a foreign origin before verification"
     ]
   ],
   [
@@ -581,8 +581,8 @@
       "account/session.end"
     ],
     [
-      "tests/properties/identity-proof.test.ts#session creation fails closed on provider refusal and invalid origins",
-      "tests/properties/identity-proof.test.ts#local sign-out clears only this cookie and an invalid scope never revokes"
+      "tests/properties/properties-identity-proof.test.ts#session creation fails closed on provider refusal and invalid origins",
+      "tests/properties/properties-identity-proof.test.ts#local sign-out clears only this cookie and an invalid scope never revokes"
     ]
   ],
   [
@@ -596,7 +596,7 @@
       "account/profile/user-profile/delete"
     ],
     [
-      "tests/properties/identity-proof.test.ts#failed removal commit schedules no external call and a later delivery retry uses its own attempt"
+      "tests/properties/properties-identity-proof.test.ts#failed removal commit schedules no external call and a later delivery retry uses its own attempt"
     ]
   ],
   [
@@ -610,7 +610,7 @@
       "telegram/identity.verify"
     ],
     [
-      "tests/properties/identity-proof.test.ts#Telegram identity discloses only a fresh verified link status"
+      "tests/properties/properties-identity-proof.test.ts#Telegram identity discloses only a fresh verified link status"
     ]
   ],
   [
@@ -632,11 +632,11 @@
       "account/read-governance"
     ],
     [
-      "tests/properties/account-proof.test.ts#account mutations and projections reject a foreign kind at the same version",
-      "tests/properties/account-proof.test.ts#inspect and rename require a live owner and the expected account revision",
-      "tests/properties/account-proof.test.ts#visibility changes revoke old summary links without transferring management",
-      "tests/properties/account-proof.test.ts#deletion rechecks dependencies and revision before staging any removal",
-      "tests/properties/account-proof.test.ts#governance distinguishes linked entry from direct ownership"
+      "tests/properties/properties-account-proof.test.ts#account mutations and projections reject a foreign kind at the same version",
+      "tests/properties/properties-account-proof.test.ts#inspect and rename require a live owner and the expected account revision",
+      "tests/properties/properties-account-proof.test.ts#visibility changes revoke old summary links without transferring management",
+      "tests/properties/properties-account-proof.test.ts#deletion rechecks dependencies and revision before staging any removal",
+      "tests/properties/properties-account-proof.test.ts#governance distinguishes linked entry from direct ownership"
     ]
   ],
   [
@@ -650,9 +650,9 @@
       "account/read-public-summary"
     ],
     [
-      "tests/properties/account-proof.test.ts#account mutations and projections reject a foreign kind at the same version",
-      "tests/properties/account-proof.test.ts#visibility changes revoke old summary links without transferring management",
-      "tests/properties/account-proof.test.ts#public repository summaries follow current ownership and generation"
+      "tests/properties/properties-account-proof.test.ts#account mutations and projections reject a foreign kind at the same version",
+      "tests/properties/properties-account-proof.test.ts#visibility changes revoke old summary links without transferring management",
+      "tests/properties/properties-account-proof.test.ts#public repository summaries follow current ownership and generation"
     ]
   ],
   [
@@ -671,11 +671,11 @@
       "account/team/manage-teams/set-parent"
     ],
     [
-      "tests/properties/team-alignment.test.ts#only owners configure team creation and member-created teams grant maintainer to the creator",
-      "tests/properties/team-proof.test.ts#every team edit requires the requested account, current role and observed version",
-      "tests/properties/team-proof.test.ts#a rejected removal cannot bypass the link guard and recreation gets a different incarnation",
-      "tests/properties/team-proof.test.ts#maintainer edits keep identity and cannot publish a failed or stale write",
-      "tests/properties/team-proof.test.ts#moving a team validates the entire lineage before writing and permits safe detachment"
+      "tests/properties/properties-team-alignment.test.ts#only owners configure team creation and member-created teams grant maintainer to the creator",
+      "tests/properties/properties-team-proof.test.ts#every team edit requires the requested account, current role and observed version",
+      "tests/properties/properties-team-proof.test.ts#a rejected removal cannot bypass the link guard and recreation gets a different incarnation",
+      "tests/properties/properties-team-proof.test.ts#maintainer edits keep identity and cannot publish a failed or stale write",
+      "tests/properties/properties-team-proof.test.ts#moving a team validates the entire lineage before writing and permits safe detachment"
     ]
   ],
   [
@@ -690,10 +690,10 @@
       "account/team/manage-teams/set-parent"
     ],
     [
-      "tests/properties/team-alignment.test.ts#only owners configure team creation and member-created teams grant maintainer to the creator",
-      "tests/properties/team-proof.test.ts#every team edit requires the requested account, current role and observed version",
-      "tests/properties/team-proof.test.ts#a rejected removal cannot bypass the link guard and recreation gets a different incarnation",
-      "tests/properties/team-proof.test.ts#moving a team validates the entire lineage before writing and permits safe detachment"
+      "tests/properties/properties-team-alignment.test.ts#only owners configure team creation and member-created teams grant maintainer to the creator",
+      "tests/properties/properties-team-proof.test.ts#every team edit requires the requested account, current role and observed version",
+      "tests/properties/properties-team-proof.test.ts#a rejected removal cannot bypass the link guard and recreation gets a different incarnation",
+      "tests/properties/properties-team-proof.test.ts#moving a team validates the entire lineage before writing and permits safe detachment"
     ]
   ],
   [
@@ -728,7 +728,7 @@
       "account/change-username"
     ],
     [
-      "tests/properties/username-proof.test.ts#username conflicts preserve the previous alias and revoke management independently of lookup"
+      "tests/properties/properties-username-proof.test.ts#username conflicts preserve the previous alias and revoke management independently of lookup"
     ]
   ],
   [
@@ -743,8 +743,8 @@
       "account/search"
     ],
     [
-      "tests/properties/directory-proof.test.ts#a directory continuation is scoped to its actor and view and never revives removed sources",
-      "tests/properties/directory-proof.test.ts#search separates profile pickers selected owners and the current grant set"
+      "tests/properties/properties-directory-proof.test.ts#a directory continuation is scoped to its actor and view and never revives removed sources",
+      "tests/properties/properties-directory-proof.test.ts#search separates profile pickers selected owners and the current grant set"
     ]
   ],
   [
@@ -758,7 +758,7 @@
       "account/profile/user-profile/rename"
     ],
     [
-      "tests/properties/directory-proof.test.ts#rename forwards only the current profile and reports a missing record without fallback"
+      "tests/properties/properties-directory-proof.test.ts#rename forwards only the current profile and reports a missing record without fallback"
     ]
   ]
 ]

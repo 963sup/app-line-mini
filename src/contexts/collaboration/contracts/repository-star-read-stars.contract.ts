@@ -1,5 +1,8 @@
 import * as v from 'valibot'
-import { parsedResourceInput, resourceFieldSchema } from '../../../core/resource/input.ts'
+import {
+  parsedResourceInput,
+  resourceFieldSchema,
+} from '../../../core/resource/resource-input.core.ts'
 import { parseReadStarsInput } from './repository-read-stars-input.schema.ts'
 
 const failure = v.object({ status: v.picklist(['forbidden', 'not-found', 'unauthenticated']) })

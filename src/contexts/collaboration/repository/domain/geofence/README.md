@@ -20,7 +20,7 @@ Start with [current checkGeofence](../../../../operations/domain/workforce-atten
 
 Current transaction → Receipt and archive checks; Receipt and archive checks → Call geofence policy; Call geofence policy -. If separation approved .-> This module owns pure function; This module owns pure function → Preserve public exports and transaction sequence.
 
-[Transaction](../../../../../infrastructure/persistence/repository/firestore/activity.server.ts)
+[Transaction](../../../../../infrastructure/persistence/repository/firestore/repository-activity.server.ts)
 
 <a id="spec"></a>
 

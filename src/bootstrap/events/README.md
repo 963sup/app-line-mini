@@ -19,4 +19,4 @@ flowchart LR
     Root --> N6["repositoryEventBus · delivery wiring"]
 ```
 
-Implementation: [repository-event-bus.server.ts](repository-event-bus.server.ts).
+Implementation: [repository-event-bus.server.ts](bootstrap-repository-event-bus.server.ts).

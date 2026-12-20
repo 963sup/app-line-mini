@@ -1,9 +1,9 @@
 import { createServerFn } from '@tanstack/react-start'
 import { getRequest } from '@tanstack/react-start/server'
-import { operationResponse } from '../../../../infrastructure/http/middleware/server-function-middleware.ts'
+import { operationResponse } from '../../../../infrastructure/http/middleware/http-server-function-middleware.adapter.ts'
 import { templateDocumentTypes } from '../../../../contexts/collaboration/contracts/repository-issue-template-input.schema.ts'
-import { recognizeIssueTemplateForActor } from '../../../../bootstrap/operations/repository/index.server.ts'
-import { withPrincipal } from '../../../../bootstrap/index.server.ts'
+import { recognizeIssueTemplateForActor } from '../../../../bootstrap/operations/repository/repository-public.server.ts'
+import { withPrincipal } from '../../../../bootstrap/bootstrap-public.server.ts'
 
 function parseRecognizeIssueTemplateInput(input: unknown) {
   if (!(input instanceof FormData)) throw new Error('請上傳工序文件')

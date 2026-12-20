@@ -2,7 +2,7 @@
 
 ## 配置衝突 · 統一持久化目錄的分組順序
 
-[目標架構](ARCHITECTURE.md) 採 persistence/firestore/〈Context〉，但[持久化規則](persistence/README.md) 按資料所有者分組。現有 [Issue 儲存實作](persistence/repository/firestore/issue.server.ts) 與 [共用分頁](persistence/firestore/document-id-page.server.ts) 分屬不同責任。
+[目標架構](ARCHITECTURE.md) 採 persistence/firestore/〈Context〉，但[持久化規則](persistence/README.md) 按資料所有者分組。現有 [Issue 儲存實作](persistence/repository/firestore/repository-issue.server.ts) 與 [共用分頁](persistence/firestore/firestore-document-id-page.server.ts) 分屬不同責任。
 
 - [ ] 建議保留 persistence/〈Context〉/firestore/，讓 persistence/firestore/ 只承載無業務語意的共用機制。同步目標樹與文字，避免兩套平行實作。
 

@@ -1,7 +1,7 @@
 import type { RepositoryAccessTarget } from '../contracts/repository-public.api.ts'
 import type { EditIssueDependencies } from './repository-edit-issue.out-port.ts'
 import { editIssue } from './repository-edit-issue.command.ts'
-import { matchesExpectedSubject } from '../../../core/authorization/expected-subject.ts'
+import { matchesExpectedSubject } from '../../../core/authorization/authorization-expected-subject.core.ts'
 import type { ManageIssueCommand } from './repository-manage-issue.in-port.ts'
 import type { ManageIssue } from './repository-manage-issue.out-port.ts'
 

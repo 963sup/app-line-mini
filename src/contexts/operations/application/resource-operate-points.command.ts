@@ -1,6 +1,6 @@
 import type { FinancialTransactionRef } from '../contracts/resource-public.api.ts'
 import { financialReceipt } from '../contracts/resource-public.api.ts'
-import type { TransactionScope } from '../../../core/transaction/scope.ts'
+import type { TransactionScope } from '../../../core/transaction/transaction-scope.core.ts'
 import type { PointsDependencies } from './resource-points-dependencies.out-port.ts'
 import type { PointsChange } from '../domain/resource-financial-points-transaction.model.ts'
 import { matchesHolder } from '../domain/resource-financial-points-account.model.ts'

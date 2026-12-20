@@ -1,1 +1,1 @@
-export { renderRichMenuPng } from '../../../infrastructure/integrations/line/messaging/menu-preview.server'
+export { renderRichMenuPng } from '../../../infrastructure/integrations/line/messaging/line-menu-preview.server'

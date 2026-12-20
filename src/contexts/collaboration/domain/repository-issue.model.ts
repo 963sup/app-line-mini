@@ -1,5 +1,5 @@
-import { canAdvanceVersion } from '../../../core/resource/version.ts'
-import type { EventFact, VersionedOccurrence } from '../../../core/event/fact.ts'
+import { canAdvanceVersion } from '../../../core/resource/resource-version.core.ts'
+import type { EventFact, VersionedOccurrence } from '../../../core/event/event-fact.core.ts'
 
 export function issueText(value: unknown, required: boolean) {
   if (typeof value !== 'string' || value.length > 8192 || (required && !value.trim()))

@@ -1,6 +1,6 @@
-import { matchesExpectedSubject } from '../../../core/authorization/expected-subject.ts'
-import type { UnitOfWork } from '../../../core/transaction/unit-of-work.ts'
-import type { TransactionScope } from '../../../core/transaction/scope.ts'
+import { matchesExpectedSubject } from '../../../core/authorization/authorization-expected-subject.core.ts'
+import type { UnitOfWork } from '../../../core/transaction/transaction-unit-of-work.core.ts'
+import type { TransactionScope } from '../../../core/transaction/transaction-scope.core.ts'
 import type {
   Access,
   ActivityInput,

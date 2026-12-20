@@ -26,7 +26,7 @@ Direct references: [commands/enterprise/review-trial.ts](../../../application/or
 
 ### Verification cases
 
-[Effective membership](../../../domain/organization-account-effective-membership.model.ts) groups current organization evidence for [the signed-in directory](../../../application/organization-list-my-accounts.query.ts). [IAM-ENT-01](../../../../../../tests/oracles/organization/enterprise-membership.oracle.test.ts) covers direct and linked membership, loss of the final source and changes of affiliation.
+[Effective membership](../../../domain/organization-account-effective-membership.model.ts) groups current organization evidence for [the signed-in directory](../../../application/organization-list-my-accounts.query.ts). [IAM-ENT-01](../../../../../../tests/oracles/organization/organization-enterprise-membership.oracle.test.ts) covers direct and linked membership, loss of the final source and changes of affiliation.
 
 <a id="spec-對照案例"></a>
 

@@ -1,4 +1,4 @@
-import { coordinates } from '../../../core/resource/coordinates.ts'
+import { coordinates } from '../../../core/resource/resource-coordinates.core.ts'
 
 /** A cleared address is null. Reject blank strings rather than storing two empty states. */
 export function repositoryAddress(value: unknown): string | null {

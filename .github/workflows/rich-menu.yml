@@ -3,15 +3,15 @@ on:
   push:
     branches: [work]
     paths:
-      - 'src/infrastructure/integrations/line/messaging/actions/rich-menu-switch.ts'
+      - 'src/infrastructure/integrations/line/messaging/actions/line-rich-menu-switch.protocol.ts'
       - 'src/infrastructure/integrations/line/messaging/rich-menu/**/*.ts'
       - 'src/infrastructure/integrations/line/messaging/rich-menu/**/*.json'
-      - 'src/infrastructure/integrations/line/mini-app/url.ts'
+      - 'src/infrastructure/integrations/line/mini-app/line-url.protocol.ts'
       - '.github/workflows/rich-menu.yml'
       - 'tests/rich-menu-native.test.ts'
-      - 'scripts/line/rich-menu.ts'
-      - 'scripts/line/rich-menu-release-inputs.mjs'
-      - 'src/environments/line.ts'
+      - 'scripts/line/line-rich-menu.tool.ts'
+      - 'scripts/line/line-rich-menu-release-inputs.tool.mjs'
+      - 'src/environments/environment-line.config.ts'
       - 'package.json'
       - 'pnpm-lock.yaml'
       - 'pnpm-workspace.yaml'
@@ -59,7 +59,7 @@ jobs:
             successful=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/jobs?per_page=100" --jq '[.jobs[] | select(.name == "publish" and .conclusion == "success")] | length')
             if [[ "$successful" == 1 ]]; then published="$sha"; break; fi
           done <<< "$history"
-          node scripts/line/rich-menu-release-inputs.mjs "$BEFORE_SHA" "$GITHUB_SHA" "$published" >> "$GITHUB_OUTPUT"
+          node scripts/line/line-rich-menu-release-inputs.tool.mjs "$BEFORE_SHA" "$GITHUB_SHA" "$published" >> "$GITHUB_OUTPUT"
       - uses: pnpm/action-setup@v4
       - run: pnpm install --frozen-lockfile
       - name: Verify native artifacts and simulated publication

@@ -1,4 +1,4 @@
-import type { TransactionScope } from '../../../core/transaction/scope.ts'
+import type { TransactionScope } from '../../../core/transaction/transaction-scope.core.ts'
 
 type Apply = () => void
 

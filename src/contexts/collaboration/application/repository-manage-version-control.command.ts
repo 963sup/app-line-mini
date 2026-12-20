@@ -1,4 +1,4 @@
-import { canAdvanceVersion } from '../../../core/resource/version.ts'
+import { canAdvanceVersion } from '../../../core/resource/resource-version.core.ts'
 import type { RepositoryMetadata } from '../domain/repository-metadata.model.ts'
 import { inlineVersionUnits } from '../domain/repository-version-control-data-document.model.ts'
 import { collaborationEvent } from '../domain/repository-collaboration-event.model.ts'

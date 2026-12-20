@@ -1,12 +1,12 @@
 /** @publicHttpRoute /api/repository/ */
-import { withPrincipal } from '../../../../../bootstrap/index.server.ts'
-import { contractJsonEndpoint } from '../../../../../infrastructure/http/response/json-endpoint.server.ts'
+import { withPrincipal } from '../../../../../bootstrap/bootstrap-public.server.ts'
+import { contractJsonEndpoint } from '../../../../../infrastructure/http/response/http-json-endpoint.server.ts'
 import { createRepositoryContract } from '../../../../../contexts/collaboration/contracts/repository-create-repository.contract.ts'
 import { listRepositoriesContract } from '../../../../../contexts/collaboration/contracts/repository-list-repositories.contract.ts'
 import {
   createRepository,
   listRepositoriesForActor,
-} from '../../../../../bootstrap/operations/repository/index.server.ts'
+} from '../../../../../bootstrap/operations/repository/repository-public.server.ts'
 
 export function GET({ request }: { request: Request }) {
   return contractJsonEndpoint(request, listRepositoriesContract, (data) =>

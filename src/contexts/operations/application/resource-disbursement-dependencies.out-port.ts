@@ -5,7 +5,7 @@ import type {
   FinancialTransactionRef,
   FixedEvidence,
 } from '../contracts/resource-public.api.ts'
-import type { TransactionScope } from '../../../core/transaction/scope.ts'
+import type { TransactionScope } from '../../../core/transaction/transaction-scope.core.ts'
 import type { BudgetDependencies } from './resource-budget-dependencies.out-port.ts'
 
 export interface DisbursementStore {

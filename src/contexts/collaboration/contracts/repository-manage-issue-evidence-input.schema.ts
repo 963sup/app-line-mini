@@ -1,4 +1,4 @@
-import { resourceFields } from '../../../core/resource/input.ts'
+import { resourceFields } from '../../../core/resource/resource-input.core.ts'
 
 export function parseManageIssueEvidenceInput(input: unknown) {
   const { subject, repositoryId, issueId, fileId, revisionId, action } = resourceFields(input, [

@@ -1,4 +1,4 @@
-import { matchesRequiredSubject } from '../../../core/authorization/expected-subject.ts'
+import { matchesRequiredSubject } from '../../../core/authorization/authorization-expected-subject.core.ts'
 import { changeGist, visibleGists } from '../domain/gist-publication-gist.model.ts'
 import type { GistMutation } from '../domain/gist-publication-gist.model.ts'
 import type { GistLibrary } from './gist-library.out-port.ts'

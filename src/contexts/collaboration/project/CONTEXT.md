@@ -14,7 +14,7 @@ Project Item 保存專案內的規劃。獨立 ProjectTask 保留既有完成、
 
 核心子域「工作規劃與協作」。以專案的項目身分組織工作，保存草稿、收錄、視圖及導覽關係。Repository 提供來源 Issue、可見性與正式建立命令。欄位、迭代及專案角色依下方交付表評估。 [模型](model.md) · [操作與驗收](ports.md) · [子域與跨域關係](../../domain-map.md)
 
-儲存庫的 Projects 區提供 Views 與 Projects 入口。Views 由 Project 的既有可見專案清單衍生，僅列出與目前儲存庫連結的專案視圖，開啟時使用既有 Project 視圖路由。[視圖列表](../../../app/features/project/repository-link/repository-project-links.tsx) · [儲存庫入口](../../../app/pages/repository/repository-views-route.tsx)
+儲存庫的 Projects 區提供 Views 與 Projects 入口。Views 由 Project 的既有可見專案清單衍生，僅列出與目前儲存庫連結的專案視圖，開啟時使用既有 Project 視圖路由。[視圖列表](../../../app/features/project/repository-link/project-repository-project-links.view.tsx) · [儲存庫入口](../../../app/pages/repository/repository-views.route.tsx)
 Project 管理專案與所屬項目。個人帳戶查詢以 Session 的使用者 ID 限制資料範圍。組織帳戶依成員資格讀取，具有效擁有者身分者可建立。
 專案詳情以 Owner 與編號限定查詢，再讀取該專案的收錄、視圖及連結。專案目錄只需容器摘要；單案側欄按展開狀態取得明細。
 同一 Owner 內專案編號唯一，每個草稿隸屬一個專案。沒有草稿的專案仍會出現在結果中。
@@ -44,7 +44,7 @@ Issue 仍歸 Repository。[用例](../application/project-manage-issue-items.com
 | Status、Workflow              | Status 是單選規劃欄位。Workflow 是專案的事件、條件與具名動作設定。事件重送須有相同效果，執行時驗證現行權限。狀態同步的 Owner 與選項條件見 [Item 規則](domain/planning/project-item.md)。                                     | 新建 Project 原子建立 Status 單選規劃欄位；既有 Project 可明確新增，最多一個有效 Status，不自動重分類舊欄位；不寫入 Issue 結案狀態。Workflow 與同步規則待開發。Repository Actions 有獨立的執行模型。                                                                                                                                                                                                                                                               |
 | Insights                      | 圖表設定歸 Project，統計從有權讀取的項目導出。歷史趨勢須有帶時間的事實來源，並於讀取時套用可見範圍。                                                                                                                       | 尚無圖表設定、歷史資料或正式報表。                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 
-公開 UI 型別 [Project](../../../app/features/project/index.ts) 沿用讀取 Port 的 [ProjectListEntry](../application/project-list-my-projects.out-port.ts)，描述清單讀取投影，包含可見收錄、導覽及視圖摘要。領域詞彙 Project 表示具有穩定識別、所有者及生命週期的專案容器。Issue 標題出現在結果中，持久化收錄僅保存引用。[Firestore Adapter](../../../infrastructure/persistence/project/firestore/project.server.ts)依[來源契約](ports.md)執行條件讀寫。定義欄位與視圖時，各自維護設定版本；欄位刪除與值寫入競爭時，提交結果必須排除失效引用。
+公開 UI 型別 [Project](../../../app/features/project/project-public.entry.ts) 沿用讀取 Port 的 [ProjectListEntry](../application/project-list-my-projects.out-port.ts)，描述清單讀取投影，包含可見收錄、導覽及視圖摘要。領域詞彙 Project 表示具有穩定識別、所有者及生命週期的專案容器。Issue 標題出現在結果中，持久化收錄僅保存引用。[Firestore Adapter](../../../infrastructure/persistence/project/firestore/project-main.server.ts)依[來源契約](ports.md)執行條件讀寫。定義欄位與視圖時，各自維護設定版本；欄位刪除與值寫入競爭時，提交結果必須排除失效引用。
 
 ### GitHub 對照與產品差異
 
@@ -64,9 +64,9 @@ Project 容器以 `/projects/$ownerId/$projectNumber` 定位，名稱可變更�
 | Insights           | 固定頁面預留授權後的圖表與統計。                                                                                                                                                                                                                          |
 | Settings           | 現階段限可管理的操作者。Field、Iteration、Workflow、成員與 Repository 連結將使用設定區的清單與操作表單，逐項接入正式契約。                                                                                                                                |
 
-實作入口見 [Layout Route](../../../app/layouts/project/project-route.tsx) 與[清單實作](../application/project-list-my-projects.query.ts)。視圖版型及操作規則由[視圖規則](../../../app/features/project/views/README.md) 維護。
+實作入口見 [Layout Route](../../../app/layouts/project/project-main.route.tsx) 與[清單實作](../application/project-list-my-projects.query.ts)。視圖版型及操作規則由[視圖規則](../../../app/features/project/views/README.md) 維護。
 
-視圖表單共用操作契約的名稱、標題篩選與排序欄位規則，並在送出時回報欄位錯誤。更新與刪除以目前視圖版本提交。[表單](../../../app/features/project/views/project-view-form.tsx) · [操作契約](../contracts/project-view-manage-views.contract.ts) · [瀏覽器驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/browser/projects.spec.ts)
+視圖表單共用操作契約的名稱、標題篩選與排序欄位規則，並在送出時回報欄位錯誤。更新與刪除以目前視圖版本提交。[表單](../../../app/features/project/views/project-view-form.view.tsx) · [操作契約](../contracts/project-view-manage-views.contract.ts) · [瀏覽器驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/browser/projects.spec.ts)
 
 Settings 的改名與永久刪除表單共用既有管理用例與 HTTP 入口的輸入解析。Server Function 比對可信 Session 與表單所在身分，寫入時重驗 Owner 範圍。改名保留定位，刪除需明確確認，成功後返回原所有者的專案清單。
 

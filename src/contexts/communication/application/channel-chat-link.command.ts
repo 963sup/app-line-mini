@@ -1,6 +1,6 @@
 import { acceptsObservation, pairingLifetime } from '../domain/channel-endpoint-chat-link.model.ts'
-import type { TransactionScope } from '../../../core/transaction/scope.ts'
-import type { UnitOfWork } from '../../../core/transaction/unit-of-work.ts'
+import type { TransactionScope } from '../../../core/transaction/transaction-scope.core.ts'
+import type { UnitOfWork } from '../../../core/transaction/transaction-unit-of-work.core.ts'
 
 import type { ChatLinkStore } from './channel-chat-link.out-port.ts'
 

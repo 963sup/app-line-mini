@@ -1,5 +1,5 @@
 import type { WorkChange } from '../domain/channel-group-binding-group-work.model.ts'
-import type { ResourceScope } from '../../../core/resource/scope.ts'
+import type { ResourceScope } from '../../../core/resource/resource-scope.core.ts'
 import type { GroupBinding } from '../domain/channel-group-binding-resource-group.model.ts'
 import type { LineBindingInput } from './channel-group-settings.in-port.ts'
 import type { LineCapability } from '../domain/channel-group-binding-capabilities.model.ts'

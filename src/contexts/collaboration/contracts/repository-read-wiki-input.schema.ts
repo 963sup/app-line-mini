@@ -1,4 +1,4 @@
-import { resourceFields } from '../../../core/resource/input.ts'
+import { resourceFields } from '../../../core/resource/resource-input.core.ts'
 import { wikiSlug, wikiVersion } from '../domain/repository-wiki.model.ts'
 
 export function parseReadWikiInput(input: unknown) {

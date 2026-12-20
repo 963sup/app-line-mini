@@ -1,4 +1,4 @@
-import type { TransactionScope } from '../../../core/transaction/scope.ts'
+import type { TransactionScope } from '../../../core/transaction/transaction-scope.core.ts'
 import type { ThreadState } from '../domain/notification-inbox-thread.model.ts'
 
 export type IssueMentionFact = {

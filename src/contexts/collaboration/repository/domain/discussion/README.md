@@ -34,7 +34,7 @@ Direct references: [manage-discussions.ts](../../../application/repository-manag
 
 Accepting an answer requires checking a valid comment and version in the same discussion. Only changing selection increments collaboration revision and publishes an event; repeat acceptance follows original discussion version contract. Announcement publishing adds maintenance eligibility checks within current transaction; replay compares creation-time hash, and legacy records compare original fields. No replay after withdrawal.
 
-[Responsibility boundary](#architecture) · [discussions.server.ts](../../../../../infrastructure/persistence/repository/firestore/discussions.server.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/repository/tests/integration/discussion/manage-discussions.test.ts)
+[Responsibility boundary](#architecture) · [discussions.server.ts](../../../../../infrastructure/persistence/repository/firestore/repository-discussions.server.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/repository/tests/integration/discussion/manage-discussions.test.ts)
 
 <a id="施工順序"></a>
 

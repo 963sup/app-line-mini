@@ -1,6 +1,6 @@
 import * as v from 'valibot'
-import type { OperationContract } from '../../../core/operation/contract.ts'
-import { resourceFieldSchema } from '../../../core/resource/input.ts'
+import type { OperationContract } from '../../../core/operation/operation-contract.core.ts'
+import { resourceFieldSchema } from '../../../core/resource/resource-input.core.ts'
 import { searchTermLimit } from './iam-public.api.ts'
 import { searchHit } from './iam-resource-hit.schema.ts'
 

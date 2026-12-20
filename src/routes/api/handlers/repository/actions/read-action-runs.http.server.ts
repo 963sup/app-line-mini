@@ -1,7 +1,7 @@
 /** @publicHttpRoute /api/repositories/$ownerId/$repositoryId/actions/runs/{-$runId} */
-import { withPrincipal } from '../../../../../bootstrap/index.server.ts'
-import { contractJsonEndpoint } from '../../../../../infrastructure/http/response/json-endpoint.server.ts'
-import { readRepositoryActionRuns } from '../../../../../bootstrap/operations/repository/index.server.ts'
+import { withPrincipal } from '../../../../../bootstrap/bootstrap-public.server.ts'
+import { contractJsonEndpoint } from '../../../../../infrastructure/http/response/http-json-endpoint.server.ts'
+import { readRepositoryActionRuns } from '../../../../../bootstrap/operations/repository/repository-public.server.ts'
 import { readActionRunsContract } from '../../../../../contexts/collaboration/contracts/repository-actions-read-action-runs.contract.ts'
 
 export function readActionRuns({

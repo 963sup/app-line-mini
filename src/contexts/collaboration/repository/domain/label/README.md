@@ -34,7 +34,7 @@ Direct references: [manage-labels.ts](../../../application/repository-manage-lab
 
 Two Repositories have same-name labels, target is R1 Issue (specify valid R1 label) → Create relationship in R1; Two Repositories have same-name labels, target is R1 Issue (specify R2 label) → Reject; no relationship or timeline write.
 
-[Responsibility boundary](#architecture) · [classifications.server.ts](../../../../../infrastructure/persistence/repository/firestore/classifications.server.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/repository/tests/integration/label/manage-labels.test.ts)
+[Responsibility boundary](#architecture) · [classifications.server.ts](../../../../../infrastructure/persistence/repository/firestore/repository-classifications.server.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/repository/tests/integration/label/manage-labels.test.ts)
 
 <a id="施工順序"></a>
 

@@ -1,5 +1,5 @@
 import * as v from 'valibot'
-import { isInputRecord } from '../../../core/operation/record.ts'
+import { isInputRecord } from '../../../core/operation/operation-record.core.ts'
 import { isAccountId, isOwnerAccountId, isTeamId } from './organization-account-selection.schema.ts'
 
 export const governanceScope = {

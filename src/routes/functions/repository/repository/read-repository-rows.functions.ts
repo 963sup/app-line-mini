@@ -1,10 +1,10 @@
 import * as v from 'valibot'
 import { createServerFn } from '@tanstack/react-start'
 import { getRequest } from '@tanstack/react-start/server'
-import { operationResponse } from '../../../../infrastructure/http/middleware/server-function-middleware.ts'
+import { operationResponse } from '../../../../infrastructure/http/middleware/http-server-function-middleware.adapter.ts'
 import { readRepositoryRowsContract } from '../../../../contexts/collaboration/contracts/repository-read-repository-rows.contract.ts'
-import { readRepositoryRowsProjectionForActor } from '../../../../bootstrap/operations/repository/index.server.ts'
-import { withPrincipal } from '../../../../bootstrap/index.server.ts'
+import { readRepositoryRowsProjectionForActor } from '../../../../bootstrap/operations/repository/repository-public.server.ts'
+import { withPrincipal } from '../../../../bootstrap/bootstrap-public.server.ts'
 
 export const readRepositoryRows = createServerFn({ method: 'GET' })
   .middleware([operationResponse])

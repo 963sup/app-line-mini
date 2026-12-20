@@ -1,4 +1,4 @@
-import { resourceFields } from '../../../core/resource/input.ts'
+import { resourceFields } from '../../../core/resource/resource-input.core.ts'
 import { labelTarget } from './repository-label-target.schema.ts'
 import { normalizeLabel } from '../domain/repository-label.model.ts'
 import type { LabelWrite } from '../application/repository-manage-labels.out-port.ts'

@@ -5,10 +5,10 @@ import { messagingApi } from '@line/bot-sdk'
 import {
   defaultMenuAlias,
   nativeMenus,
-} from '../src/infrastructure/integrations/line/messaging/rich-menu/grid.ts'
-import { renderRichMenu } from '../src/infrastructure/integrations/line/messaging/rich-menu/render.server.ts'
-import { publishNative } from '../src/infrastructure/integrations/line/messaging/rich-menu/publish-native.server.ts'
-import { miniAppUrl } from '../src/infrastructure/integrations/line/mini-app/url.ts'
+} from '../src/infrastructure/integrations/line/messaging/rich-menu/line-grid.protocol.ts'
+import { renderRichMenu } from '../src/infrastructure/integrations/line/messaging/rich-menu/line-render.server.ts'
+import { publishNative } from '../src/infrastructure/integrations/line/messaging/rich-menu/line-publish-native.server.ts'
+import { miniAppUrl } from '../src/infrastructure/integrations/line/mini-app/line-url.protocol.ts'
 
 const dir = 'dist/line-native-menu/'
 const menus = nativeMenus()

@@ -1,4 +1,4 @@
-import { canAdvanceVersion } from '../../../core/resource/version.ts'
+import { canAdvanceVersion } from '../../../core/resource/resource-version.core.ts'
 import { editIssueContent } from '../domain/repository-issue.model.ts'
 import type { IssueContentEdit, IssueEdited } from '../domain/repository-issue.model.ts'
 import { mentionedAccounts } from '../domain/repository-issue-mentions.model.ts'

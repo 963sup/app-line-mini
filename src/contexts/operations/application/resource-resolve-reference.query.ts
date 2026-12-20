@@ -1,4 +1,4 @@
-import type { TransactionScope } from '../../../core/transaction/scope.ts'
+import type { TransactionScope } from '../../../core/transaction/transaction-scope.core.ts'
 import { confirmedReference } from '../domain/resource-information-reference.model.ts'
 import type { WorkReference } from '../domain/resource-information-reference.model.ts'
 import type { ReadRevision } from './resource-information-source.out-port.ts'

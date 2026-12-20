@@ -1,5 +1,5 @@
 import { attemptTiming, isAttemptTime } from './repository-actions-attempt-timing.model.ts'
-import { utcDayKey, utcDayMs, utcDayStart } from '../../../core/time/calendar-day.ts'
+import { utcDayKey, utcDayMs, utcDayStart } from '../../../core/time/time-calendar-day.core.ts'
 import type { WorkflowRun } from './repository-actions-workflows.model.ts'
 
 /** Only attempts queued in the selected UTC window. Cancellation is separate from failure. */

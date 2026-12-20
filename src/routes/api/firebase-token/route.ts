@@ -5,7 +5,7 @@ export const Route = createFileRoute('/api/firebase-token')({
     handlers: {
       POST: async ({ request }) => {
         const { exchangeLineToken } =
-          await import('../../../bootstrap/operations/line-identity/line-firebase-token.server')
+          await import('../../../bootstrap/operations/line-identity/line-identity-line-firebase-token.server')
         return exchangeLineToken(request)
       },
     },

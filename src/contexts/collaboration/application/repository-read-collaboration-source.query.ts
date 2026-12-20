@@ -1,4 +1,4 @@
-import type { TransactionScope } from '../../../core/transaction/scope.ts'
+import type { TransactionScope } from '../../../core/transaction/transaction-scope.core.ts'
 import type { CollaborationResourceKind } from '../domain/repository-collaboration-event.model.ts'
 import type { VersionReader } from './repository-store.out-port.ts'
 import { readPullNotificationSource } from './repository-read-version-control.query.ts'

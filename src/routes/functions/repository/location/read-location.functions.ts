@@ -1,9 +1,9 @@
 import { createServerFn } from '@tanstack/react-start'
 import { getRequest } from '@tanstack/react-start/server'
 import * as v from 'valibot'
-import { operationResponse } from '../../../../infrastructure/http/middleware/server-function-middleware.ts'
-import { withPrincipal } from '../../../../bootstrap/index.server.ts'
-import { readLocationForActor } from '../../../../bootstrap/operations/repository/index.server.ts'
+import { operationResponse } from '../../../../infrastructure/http/middleware/http-server-function-middleware.adapter.ts'
+import { withPrincipal } from '../../../../bootstrap/bootstrap-public.server.ts'
+import { readLocationForActor } from '../../../../bootstrap/operations/repository/repository-public.server.ts'
 import { readLocationContract } from '../../../../contexts/collaboration/contracts/repository-location-read-location.contract.ts'
 
 export const readRepositoryLocation = createServerFn({ method: 'POST' })

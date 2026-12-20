@@ -5,7 +5,7 @@ import {
   mayManageOwners,
 } from '../../governance/contracts/organization-public.api.ts'
 import type { AccountOwnershipFacts } from '../../governance/contracts/organization-public.api.ts'
-import type { ResourceScope } from '../../../core/resource/scope.ts'
+import type { ResourceScope } from '../../../core/resource/resource-scope.core.ts'
 import { capabilitiesFor } from '../domain/channel-group-binding-capabilities.model.ts'
 import type { LineCapability } from '../domain/channel-group-binding-capabilities.model.ts'
 import type { ManagedLineResource } from './channel-group-binding-settings.out-port.ts'

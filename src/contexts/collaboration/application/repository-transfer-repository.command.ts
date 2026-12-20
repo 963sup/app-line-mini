@@ -1,4 +1,4 @@
-import { matchesRequiredSubject } from '../../../core/authorization/expected-subject.ts'
+import { matchesRequiredSubject } from '../../../core/authorization/authorization-expected-subject.core.ts'
 import type { ResolveWriteOwner } from './repository-manage-repository.out-port.ts'
 import type { Transfer, TransferIntent } from './repository-transfer-repository.out-port.ts'
 

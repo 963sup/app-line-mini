@@ -1,5 +1,5 @@
-import type { ResourceScope } from '../../../core/resource/scope.ts'
-import { sameResourceRef } from '../../../core/resource/ref.ts'
+import type { ResourceScope } from '../../../core/resource/resource-scope.core.ts'
+import { sameResourceRef } from '../../../core/resource/resource-ref.core.ts'
 
 export type SourceVersion = Readonly<{
   source: 'Content' | 'Repository'

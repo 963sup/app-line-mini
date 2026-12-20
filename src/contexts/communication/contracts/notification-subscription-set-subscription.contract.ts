@@ -4,7 +4,7 @@ import {
   watchPolicy,
 } from './notification-repository-subscription.schema.ts'
 import * as v from 'valibot'
-import type { OperationContract } from '../../../core/operation/contract.ts'
+import type { OperationContract } from '../../../core/operation/operation-contract.core.ts'
 
 export const setSubscriptionContract = {
   operationId: 'notification.subscription.set',

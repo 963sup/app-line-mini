@@ -1,5 +1,5 @@
 import type { RepositoryEvent } from '../contracts/repository-public.api.ts'
-import type { TransactionScope } from '../../../core/transaction/scope.ts'
+import type { TransactionScope } from '../../../core/transaction/transaction-scope.core.ts'
 import { applyCollaboration } from '../../communication/contracts/notification-public.api.ts'
 import type {
   CollaborationCandidate,

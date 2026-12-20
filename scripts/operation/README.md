@@ -14,9 +14,9 @@ flowchart TD
 
 | File                                                         | Responsibility                                                     |
 | ------------------------------------------------------------ | ------------------------------------------------------------------ |
-| [operation-scaffold.ts](operation-scaffold.ts)               | Create or extend named HTTP/RPC wiring and contract tests          |
-| [operation-contracts.ts](operation-contracts.ts)             | Check Operation ID, Schema, production entry points, and inventory |
-| [operation-api-route-table.ts](operation-api-route-table.ts) | Generate and verify API route inventory                            |
+| [operation-scaffold.ts](operation-scaffold.tool.ts)               | Create or extend named HTTP/RPC wiring and contract tests          |
+| [operation-contracts.ts](operation-contracts.tool.ts)             | Check Operation ID, Schema, production entry points, and inventory |
+| [operation-api-route-table.ts](operation-api-route-table.tool.ts) | Generate and verify API route inventory                            |
 
 The inventory checker validates verification status and local test references. It does not run the tests. Follow the [inventory conventions](../../docs/development/operations.md#按意圖前綴查閱清冊).
 

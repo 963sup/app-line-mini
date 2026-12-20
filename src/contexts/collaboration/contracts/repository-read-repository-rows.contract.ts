@@ -1,5 +1,5 @@
 import * as v from 'valibot'
-import { resourceFieldSchema } from '../../../core/resource/input.ts'
+import { resourceFieldSchema } from '../../../core/resource/resource-input.core.ts'
 import { repositoryProjectionFields } from './repository-projection.schema.ts'
 
 export const readRepositoryRowsContract = {

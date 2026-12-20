@@ -3,7 +3,7 @@ import {
   parsedResourceInput,
   resourceFieldSchema,
   resourceFields,
-} from '../../../core/resource/input.ts'
+} from '../../../core/resource/resource-input.core.ts'
 import {
   isOrganizationId,
   organizationScope,

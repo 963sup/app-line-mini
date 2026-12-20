@@ -1,5 +1,5 @@
 import type { GroupBindingSettings } from './channel-group-binding-settings.out-port.ts'
-import type { ResourceScope } from '../../../core/resource/scope.ts'
+import type { ResourceScope } from '../../../core/resource/resource-scope.core.ts'
 import { matchesBindingScope } from '../domain/channel-group-binding-resource-group.model.ts'
 
 /** Resolves the enabled binding for the current resource ownership generation and verifies Bot presence. */

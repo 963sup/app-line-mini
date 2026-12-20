@@ -33,7 +33,7 @@ flowchart LR
 
 ## Code placement
 
-- The [Identity Entry Point](../../../adapters/in/http/principal.server.ts) delivers a Principal only after verifying source and credentials. Login and registration distinguish personal accounts (`account`), LINE identities (`identity`), and public names (`username`) first.
+- The [Identity Entry Point](../../../adapters/in/http/http-principal.server.ts) delivers a Principal only after verifying source and credentials. Login and registration distinguish personal accounts (`account`), LINE identities (`identity`), and public names (`username`) first.
 - Check direct assignments and affiliations in [Relationship](domain/authorization/README.md) against the same [Account](../organization/domain/account/README.md) snapshot.
 - Check group presence, resource generation and capability activation in [Group Binding](../../communication/channel/domain/group-binding/README.md).
 - Profiles, follows, Gist, sponsorship, achievements, and reminders are managed by `profile`, `follow`, `gist`, `sponsors`, `achievement`, and `reminder`, respectively.

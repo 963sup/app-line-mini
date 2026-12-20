@@ -38,7 +38,7 @@ Configure according to public and privileged boundaries. Deployment values are i
 
 ## Static Dependencies
 
-Verify against the [Cross-boundary Dependency Matrix](../../docs/development/architecture.md#跨邊界依賴矩陣), `AGENTS.md`, and [Architecture Check Guide](../../docs/development/verification/ast.md). Trace user-visible configuration to [client.browser.ts](client.browser.ts) and [line.ts](line.ts). For server consumers, trace by purpose to [server.server.ts](server.server.ts) or [required-env.server.ts](required-env.server.ts).
+Verify against the [Cross-boundary Dependency Matrix](../../docs/development/architecture.md#跨邊界依賴矩陣), `AGENTS.md`, and [Architecture Check Guide](../../docs/development/verification/ast.md). Trace user-visible configuration to [client.browser.ts](environment-client.browser.ts) and [line.ts](environment-line.config.ts). For server consumers, trace by purpose to [server.server.ts](environment-server.server.ts) or [required-env.server.ts](environment-required-env.server.ts).
 
 <a id="內部構件分類"></a>
 
@@ -72,10 +72,10 @@ If public eligibility is uncertain, default to Server-only; first verify platfor
 
 | File                                             | Existing Exports                          | Purpose                                              |
 | ------------------------------------------------ | ----------------------------------------- | ---------------------------------------------------- |
-| [client.browser.ts](client.browser.ts)           | clientEnv                                 | Named public configuration                           |
-| [line.ts](line.ts)                               | lineEntries, LineEntry, resolveLineEntry  | Public entry mapping and resolution                  |
-| [server.server.ts](server.server.ts)             | ServerKey, serverEnv, requiredProviderKey | Server environment values and required Provider Keys |
-| [required-env.server.ts](required-env.server.ts) | requiredEnv                               | Required configuration validation                    |
+| [client.browser.ts](environment-client.browser.ts)           | clientEnv                                 | Named public configuration                           |
+| [line.ts](environment-line.config.ts)                               | lineEntries, LineEntry, resolveLineEntry  | Public entry mapping and resolution                  |
+| [server.server.ts](environment-server.server.ts)             | ServerKey, serverEnv, requiredProviderKey | Server environment values and required Provider Keys |
+| [required-env.server.ts](environment-required-env.server.ts) | requiredEnv                               | Required configuration validation                    |
 
 Use named entry points according to actual consumers; do not create a root barrel mixing Browser/Server. `serverEnv` retains original values and may return `undefined`. `requiredEnv` and `requiredProviderKey` trim whitespace and reject missing values. The former identifies the configuration name in errors, while the latter returns a generic service-not-configured error.
 
@@ -141,7 +141,7 @@ The local Vite application on an isolated host connects to Auth, Firestore, and 
 
 Browser configuration → Read Vite public values; LINE configuration → Resolve entries; Server → Read named Keys; Read named Keys → Required-value validation.
 
-[Browser Configuration](client.browser.ts) · [LINE Configuration](line.ts) · [Server](server.server.ts) · [Required-value Validation](required-env.server.ts)
+[Browser Configuration](environment-client.browser.ts) · [LINE Configuration](environment-line.config.ts) · [Server](environment-server.server.ts) · [Required-value Validation](environment-required-env.server.ts)
 
 [Cross-layer Dependencies](../../docs/development/architecture.md) · [Design Trade-offs](#spec-設計決策)
 

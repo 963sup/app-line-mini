@@ -1,6 +1,9 @@
 import * as v from 'valibot'
-import type { OperationContract } from '../../../core/operation/contract.ts'
-import { parsedResourceInput, resourceFieldSchema } from '../../../core/resource/input.ts'
+import type { OperationContract } from '../../../core/operation/operation-contract.core.ts'
+import {
+  parsedResourceInput,
+  resourceFieldSchema,
+} from '../../../core/resource/resource-input.core.ts'
 import { parseSetNoticeStateInput } from './notification-set-notice-state-input.schema.ts'
 
 export const setNoticeStateContract = {

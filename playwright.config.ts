@@ -1,5 +1,5 @@
 import { defineConfig } from '@playwright/test'
-import './mocks/firebase/require-emulators.ts'
+import './mocks/firebase/firebase-require-emulators.mock.ts'
 
 if (process.env.LINE_MOCK_PLATFORM_URL || process.env.VERCEL)
   throw new Error('E2E requires its own local simulator')
@@ -18,7 +18,7 @@ export default defineConfig({
   },
   webServer: {
     command:
-      'node --import ./mocks/line/start-simulator.ts node_modules/vite/bin/vite.js --mode firebase-local --host 127.0.0.1 --strictPort --port ' +
+      'node --import ./mocks/line/line-start-simulator.mock.ts node_modules/vite/bin/vite.js --mode firebase-local --host 127.0.0.1 --strictPort --port ' +
       port,
     port,
     reuseExistingServer: false,

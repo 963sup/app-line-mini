@@ -1,6 +1,6 @@
-import type { UnitOfWork } from '../../../core/transaction/unit-of-work.ts'
-import type { TransactionScope } from '../../../core/transaction/scope.ts'
-import { matchesRequiredSubject } from '../../../core/authorization/expected-subject.ts'
+import type { UnitOfWork } from '../../../core/transaction/transaction-unit-of-work.core.ts'
+import type { TransactionScope } from '../../../core/transaction/transaction-scope.core.ts'
+import { matchesRequiredSubject } from '../../../core/authorization/authorization-expected-subject.core.ts'
 import type { AccountOwnershipFacts } from '../contracts/organization-public.api.ts'
 import { decideName, usernameTarget } from '../domain/organization-username.model.ts'
 import {
@@ -13,8 +13,8 @@ import type { UsernameStore } from './organization-username-store.out-port.ts'
 import { readUsername, resolveUsername } from './organization-read-username.query.ts'
 import { teamAddressGeneration } from '../domain/organization-username-address-access.policy.ts'
 import { slugTarget } from '../domain/organization-username-address.model.ts'
-import { namespaceEntry, resolveName } from '../../../core/resource/namespace.ts'
-import type { Namespace } from '../../../core/resource/namespace.ts'
+import { namespaceEntry, resolveName } from '../../../core/resource/resource-namespace.core.ts'
+import type { Namespace } from '../../../core/resource/resource-namespace.core.ts'
 import type { Binding, SlugStore } from './organization-slug-store.out-port.ts'
 
 type SlugInput =

@@ -1,4 +1,4 @@
-import { coordinates } from '../../../core/resource/coordinates.ts'
+import { coordinates } from '../../../core/resource/resource-coordinates.core.ts'
 
 /** A saved point belongs to the repository. Only Activity interprets the optional radius. */
 export type RepositorySite = { address?: string; addressCenter?: string }

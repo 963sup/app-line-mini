@@ -997,7 +997,7 @@
   ],
   "cases": [
   {
-    "file": "tests/properties/team-alignment.test.ts",
+    "file": "tests/properties/properties-team-alignment.test.ts",
     "title": "only owners configure team creation and member-created teams grant maintainer to the creator",
     "digest": "5ef1db434e992a62db5e782658e9619d011dd1fbe835984d41587a471d9bd8f8",
     "observations": {
@@ -1006,7 +1006,7 @@
     }
   },
     {
-      "file": "tests/e2e/session.spec.ts",
+      "file": "tests/e2e/e2e-session.spec.ts",
       "title": "a session survives reload but cannot cross sign-out and a second login",
       "digest": "f02cc34625b0d7cfa39a66121c5321d18107a422233704a01888445423f7de1f",
       "observations": {
@@ -1015,7 +1015,7 @@
       }
     },
     {
-      "file": "tests/e2e/business.spec.ts",
+      "file": "tests/e2e/e2e-business.spec.ts",
       "title": "my directory recomputes enterprise qualification across organizations without expanding account access",
       "digest": "573e57e15b041a2f48d64a37f2e8ab53c193ec8d76c7d499dd326a86a717a256",
       "observations": {
@@ -1023,7 +1023,7 @@
       }
     },
     {
-      "file": "tests/e2e/business.spec.ts",
+      "file": "tests/e2e/e2e-business.spec.ts",
       "title": "only owners can change membership, teams and governance",
       "digest": "267cfe000c63731a68c2b4ce76b8e060c24f391ec9a4e75e6b174ecfbf1c6bec",
       "observations": {
@@ -1041,7 +1041,7 @@
       }
     },
     {
-      "file": "tests/e2e/preference.spec.ts",
+      "file": "tests/e2e/e2e-preference.spec.ts",
       "title": "private language survives session resume and rejects a stale account",
       "digest": "585e34a35aa5b805de84adb6811fdecf567080db83ce63062a955839dacecffa",
       "observations": {
@@ -1049,7 +1049,7 @@
       }
     },
     {
-      "file": "tests/e2e/repository.spec.ts",
+      "file": "tests/e2e/e2e-repository.spec.ts",
       "title": "enterprise team write ends at unlink and cannot revive on relink",
       "digest": "b67911424e3c3bd56c2ea51cd52fad810c851c95bb936b4cfc93458888934c5d",
       "observations": {
@@ -1060,7 +1060,7 @@
       }
     },
     {
-      "file": "tests/properties/line-operations.test.ts",
+      "file": "tests/properties/properties-line-operations.test.ts",
       "title": "binding lifecycle",
       "digest": "acfbf75423102e1f7d02e6d488f293e83718e34711c35277fc2a8c4254f22864",
       "observations": {
@@ -1072,7 +1072,7 @@
       }
     },
     {
-      "file": "tests/e2e/line-registration.spec.ts",
+      "file": "tests/e2e/e2e-line-registration.spec.ts",
       "title": "LINE verifies the original bytes before parsing a webhook",
       "digest": "b01506874c023bd74932c717538960515b384328e629b4e0a25410cc47e22d2c",
       "observations": {
@@ -1080,7 +1080,7 @@
       }
     },
     {
-      "file": "tests/e2e/repository.spec.ts",
+      "file": "tests/e2e/e2e-repository.spec.ts",
       "title": "private repository access follows the active grant",
       "digest": "6369dd92a7789186733955b8eb9119fce401feba0bbff2c666e5bbf7330a91a9",
       "observations": {
@@ -1094,7 +1094,7 @@
       }
     },
     {
-      "file": "tests/properties/line-operations.test.ts",
+      "file": "tests/properties/properties-line-operations.test.ts",
       "title": "participation lifecycle",
       "digest": "94ad862dd806330c735c64229f2e928794e38c344f1ba9e06f1469504a488c2e",
       "observations": {
@@ -1105,7 +1105,7 @@
       }
     },
     {
-      "file": "tests/e2e/business.spec.ts",
+      "file": "tests/e2e/e2e-business.spec.ts",
       "title": "versioned content rejects stale writes and isolates private revisions",
       "digest": "4fd22d474c899b83583de39bda1af2133a1393f4b1691c1943fd8c8d738a3120",
       "observations": {
@@ -1116,7 +1116,7 @@
       }
     },
     {
-      "file": "tests/e2e/business.spec.ts",
+      "file": "tests/e2e/e2e-business.spec.ts",
       "title": "personal projects and expenses are private and versioned",
       "digest": "be755203d0340009d560256500eae5bb199d160c772f5c1eff9e22ba1c1e8ac7",
       "observations": {
@@ -1128,7 +1128,7 @@
       }
     },
     {
-      "file": "tests/properties/line-operations.test.ts",
+      "file": "tests/properties/properties-line-operations.test.ts",
       "title": "digest lifecycle",
       "digest": "5567a437b7740c743a09528ce02821c1f8f8ae54f95c5319b077ea337b543251",
       "observations": {
@@ -1138,7 +1138,7 @@
       }
     },
     {
-      "file": "tests/e2e/business.spec.ts",
+      "file": "tests/e2e/e2e-business.spec.ts",
       "title": "a member submits evidence and only an independent manager can approve",
       "digest": "1d7e75b80eb00964b239328ef2c9d7474a01f5634cf7dea9b7faaeb8051f6418",
       "observations": {
@@ -1149,7 +1149,7 @@
       }
     },
     {
-      "file": "tests/properties/line-operations.test.ts",
+      "file": "tests/properties/properties-line-operations.test.ts",
       "title": "compatibility",
       "digest": "3d1a11bd26e538546f82bb00f444d410fdc6b9a0901458399bd16ea007735cec",
       "observations": {
@@ -1157,7 +1157,7 @@
       }
     },
     {
-      "file": "tests/properties/gov-account.test.ts",
+      "file": "tests/properties/properties-gov-account.test.ts",
       "title": "historical and canonical names require the same live account in all lookup modes",
       "digest": "367e38aff65c49cdbb20fadf1ce7b57c61e59165f78e0a2be09989877fa657f2",
       "observations": {
@@ -1166,7 +1166,7 @@
       }
     },
     {
-      "file": "tests/properties/gov-account.test.ts",
+      "file": "tests/properties/properties-gov-account.test.ts",
       "title": "rename replay reports the prior version without restoring an alias or surviving revocation",
       "digest": "e6e3875acd67a20d83dae34aa7b407d453d209ab8a0c9b25c6a2e4b946980a0d",
       "observations": {
@@ -1174,7 +1174,7 @@
       }
     },
     {
-      "file": "tests/properties/gov-account.test.ts",
+      "file": "tests/properties/properties-gov-account.test.ts",
       "title": "bulk team lookup cannot borrow another roster even if a malformed row has the requested team id",
       "digest": "20aa219b9425bc05b4daf82b6811dfdfb619b98f6d391e98811cc31a118c067f",
       "observations": {
@@ -1182,7 +1182,7 @@
       }
     },
     {
-      "file": "tests/properties/gov-account.test.ts",
+      "file": "tests/properties/properties-gov-account.test.ts",
       "title": "slug lookup verifies the same account and live team incarnation before reading the canonical slug",
       "digest": "172bf1bac52397dc76c398e67e14750baf1d46a0fda5751ea74f65b599e27ce1",
       "observations": {
@@ -1190,7 +1190,7 @@
       }
     },
     {
-      "file": "tests/properties/gov-identity.test.ts",
+      "file": "tests/properties/properties-gov-identity.test.ts",
       "title": "only a live account can issue or resume a projected session",
       "digest": "d4c955b9735f8810255ae7a85aa37d34264608e7022aa5e57ae4643df421c829",
       "observations": {
@@ -1198,7 +1198,7 @@
       }
     },
     {
-      "file": "tests/properties/gov-identity.test.ts",
+      "file": "tests/properties/properties-gov-identity.test.ts",
       "title": "a principal needs a live profile while only session projection needs a display name",
       "digest": "0b9cc609d88f736ed61c347bac5aade059a8c1828d443f7e18d7b3c6310f3ab2",
       "observations": {
@@ -1206,7 +1206,7 @@
       }
     },
     {
-      "file": "tests/properties/gov-identity.test.ts",
+      "file": "tests/properties/properties-gov-identity.test.ts",
       "title": "revoke all requires matching live identities before applying the latest authentication time",
       "digest": "b42909737d555a8042556ca4525ce4a57f29f5757ad97ce6d510139946daca70",
       "observations": {
@@ -1214,7 +1214,7 @@
       }
     },
     {
-      "file": "tests/properties/gov-invitation.test.ts",
+      "file": "tests/properties/properties-gov-invitation.test.ts",
       "title": "invitation governance shares roster facts within one read and discards them on revocation",
       "digest": "f2bcf0ba939f2c96aa3c6c38af8dfc29fdc31fa1c039d10a74cae306798353a5",
       "observations": {
@@ -1222,7 +1222,7 @@
       }
     },
     {
-      "file": "tests/properties/gov-invitation.test.ts",
+      "file": "tests/properties/properties-gov-invitation.test.ts",
       "title": "enterprise oversight cannot substitute for an organization owner or a missing child roster",
       "digest": "c6b29ad527f12784c2b835642a84e564863a1e2a3215d783bfc3b853b62d9685",
       "observations": {
@@ -1230,7 +1230,7 @@
       }
     },
     {
-      "file": "tests/properties/gov-invitation.test.ts",
+      "file": "tests/properties/properties-gov-invitation.test.ts",
       "title": "an inbox hint cannot grant after the issuer loses authority at the same numeric version",
       "digest": "ceebf2b00e369857e357575ba59305ccf6aaa12a77f93cec078d47e42faf8f89",
       "observations": {
@@ -1239,7 +1239,7 @@
       }
     },
     {
-      "file": "tests/properties/gov-membership.test.ts",
+      "file": "tests/properties/properties-gov-membership.test.ts",
       "title": "only a current member can change their own visibility at the observed version",
       "digest": "fd457f0e6eb6189cd1d8ca61c3e14ffde7d79ba01b60bb0fd97f8af4bb1083d8",
       "observations": {
@@ -1247,7 +1247,7 @@
       }
     },
     {
-      "file": "tests/properties/gov-membership.test.ts",
+      "file": "tests/properties/properties-gov-membership.test.ts",
       "title": "a roster reader cannot recover hidden or expired memberships from disclosure markers",
       "digest": "206d31519129d335857bf38e5b4c286aba26fa38713ee13954b1ca88e33703d7",
       "observations": {
@@ -1255,7 +1255,7 @@
       }
     },
     {
-      "file": "tests/properties/gov-membership.test.ts",
+      "file": "tests/properties/properties-gov-membership.test.ts",
       "title": "maintainers require concurrent account and team membership at read, grant and revoke",
       "digest": "1899dd72b818f5f638bf9378ddb1ee9194ddb35d6429de1c4859150cf57077a9",
       "observations": {
@@ -1264,7 +1264,7 @@
       }
     },
   {
-    "file": "tests/properties/identity-proof.test.ts",
+    "file": "tests/properties/properties-identity-proof.test.ts",
     "title": "LINE exchange rechecks a disabled account and rejects a foreign origin before verification",
     "digest": "593dc284a44f1d29d2e445723d5d957806937f17eb27f3334277b38c7528f3f1",
     "observations": {
@@ -1272,7 +1272,7 @@
     }
   },
   {
-    "file": "tests/properties/identity-proof.test.ts",
+    "file": "tests/properties/properties-identity-proof.test.ts",
     "title": "session creation fails closed on provider refusal and invalid origins",
     "digest": "5e92a4ab937083b0e2a1cf3d695dc3e86cfccc4bf6ea099a8ca28167f1f9b05f",
     "observations": {
@@ -1280,7 +1280,7 @@
     }
   },
   {
-    "file": "tests/properties/identity-proof.test.ts",
+    "file": "tests/properties/properties-identity-proof.test.ts",
     "title": "local sign-out clears only this cookie and an invalid scope never revokes",
     "digest": "5ab85048416163c0f285b6b45f2fe6b99fcd75193f96adbc6ad25ef233361f39",
     "observations": {
@@ -1288,7 +1288,7 @@
     }
   },
   {
-    "file": "tests/properties/identity-proof.test.ts",
+    "file": "tests/properties/properties-identity-proof.test.ts",
     "title": "failed removal commit schedules no external call and a later delivery retry uses its own attempt",
     "digest": "a87844c5b1b20d99efbbd76e3ef0543f619ab9c8e44a22f61bc680e04a9c3e8d",
     "observations": {
@@ -1296,7 +1296,7 @@
     }
   },
   {
-    "file": "tests/properties/identity-proof.test.ts",
+    "file": "tests/properties/properties-identity-proof.test.ts",
     "title": "Telegram identity discloses only a fresh verified link status",
     "digest": "ba9b89599aef3806ccb5de48db69185a0d4a6df615c08e5d91be887505c11ba1",
     "observations": {
@@ -1304,7 +1304,7 @@
     }
   },
   {
-    "file": "tests/properties/account-proof.test.ts",
+    "file": "tests/properties/properties-account-proof.test.ts",
     "title": "account mutations and projections reject a foreign kind at the same version",
     "digest": "035768f5ef58868a9dd5b0c911428bff801a2afd4cbf9ce3e8be06a147445b81",
     "observations": {
@@ -1321,7 +1321,7 @@
     }
   },
   {
-    "file": "tests/properties/account-proof.test.ts",
+    "file": "tests/properties/properties-account-proof.test.ts",
     "title": "inspect and rename require a live owner and the expected account revision",
     "digest": "a1e7d1c82a5546c3da7cacc26b47e3d32342e5d1851a7cf875b56805f74e7384",
     "observations": {
@@ -1332,7 +1332,7 @@
     }
   },
   {
-    "file": "tests/properties/account-proof.test.ts",
+    "file": "tests/properties/properties-account-proof.test.ts",
     "title": "visibility changes revoke old summary links without transferring management",
     "digest": "9a10d4555c03346d355aa75b71ab6d8b4c8e201a2a1189c0cc5d908d8d027c7d",
     "observations": {
@@ -1342,7 +1342,7 @@
     }
   },
   {
-    "file": "tests/properties/account-proof.test.ts",
+    "file": "tests/properties/properties-account-proof.test.ts",
     "title": "deletion rechecks dependencies and revision before staging any removal",
     "digest": "2787b2c72753e1fefc9609da8ad63beb6e5fa240011bb1ebd28c766d5aa7d311",
     "observations": {
@@ -1351,7 +1351,7 @@
     }
   },
   {
-    "file": "tests/properties/account-proof.test.ts",
+    "file": "tests/properties/properties-account-proof.test.ts",
     "title": "governance distinguishes linked entry from direct ownership",
     "digest": "5417dfab3a1fa0cdb9b673a3b918a5cdd3b60021b624ea580c471b515e9dd82d",
     "observations": {
@@ -1359,7 +1359,7 @@
     }
   },
   {
-    "file": "tests/properties/account-proof.test.ts",
+    "file": "tests/properties/properties-account-proof.test.ts",
     "title": "public repository summaries follow current ownership and generation",
     "digest": "91cda807ca1efca19193192d717d16c4ebf37177657029c7777c2ab3f4a3aacb",
     "observations": {
@@ -1367,7 +1367,7 @@
     }
   },
   {
-    "file": "tests/properties/team-proof.test.ts",
+    "file": "tests/properties/properties-team-proof.test.ts",
     "title": "every team edit requires the requested account, current role and observed version",
     "digest": "4f67e5a708e24d08aaa402ae6b005c80becacce04d0e0220074c1c888de74c76",
     "observations": {
@@ -1379,7 +1379,7 @@
     }
   },
   {
-    "file": "tests/properties/team-proof.test.ts",
+    "file": "tests/properties/properties-team-proof.test.ts",
     "title": "a rejected removal cannot bypass the link guard and recreation gets a different incarnation",
     "digest": "f5038c1b164f70d70ab6574e8efde5c8bd2f282fbf82faaade5e5eabd1ed0ee7",
     "observations": {
@@ -1388,7 +1388,7 @@
     }
   },
   {
-    "file": "tests/properties/team-proof.test.ts",
+    "file": "tests/properties/properties-team-proof.test.ts",
     "title": "maintainer edits keep identity and cannot publish a failed or stale write",
     "digest": "9ad4dc9397ada4375c02896b2f6c816fdab99706b11e74f72049da5ff95b3b00",
     "observations": {
@@ -1397,7 +1397,7 @@
     }
   },
   {
-    "file": "tests/properties/team-proof.test.ts",
+    "file": "tests/properties/properties-team-proof.test.ts",
     "title": "moving a team validates the entire lineage before writing and permits safe detachment",
     "digest": "e7bcd9eac03158497425a435c004a9a7dbfd5d92606c2089b55cdd489e11cb70",
     "observations": {
@@ -1406,7 +1406,7 @@
     }
   },
   {
-    "file": "tests/properties/username-proof.test.ts",
+    "file": "tests/properties/properties-username-proof.test.ts",
     "title": "username conflicts preserve the previous alias and revoke management independently of lookup",
     "digest": "c8db6a52fe336d29479276e8366004c4d0583d1ab1db05541c6ee5d1e811c02a",
     "observations": {
@@ -1416,7 +1416,7 @@
     }
   },
   {
-    "file": "tests/properties/username-proof.test.ts",
+    "file": "tests/properties/properties-username-proof.test.ts",
     "title": "bulk addresses hide a transferred repository and suppress every segment after roster loss",
     "digest": "7914e8d9ac6596217892c08e9bfa6344579a6ccc03c3c19a688809cc4039cf79",
     "observations": {
@@ -1424,7 +1424,7 @@
     }
   },
   {
-    "file": "tests/properties/username-proof.test.ts",
+    "file": "tests/properties/properties-username-proof.test.ts",
     "title": "team slug claim is recorded once and a new incarnation cannot read or replay it",
     "digest": "2a8dc76261e48fbdcbfce1d5858054f6b734d605b2412a57eefe4baee4482dec",
     "observations": {
@@ -1434,7 +1434,7 @@
     }
   },
   {
-    "file": "tests/properties/directory-proof.test.ts",
+    "file": "tests/properties/properties-directory-proof.test.ts",
     "title": "the private reader checks the requested and returned accounts and projects no extra fields",
     "digest": "8ce552cd3cff291987788d4030721d25971666765b9df77a9fcbde76f403e4ea",
     "observations": {
@@ -1442,7 +1442,7 @@
     }
   },
   {
-    "file": "tests/properties/directory-proof.test.ts",
+    "file": "tests/properties/properties-directory-proof.test.ts",
     "title": "a directory continuation is scoped to its actor and view and never revives removed sources",
     "digest": "b8b793df7a7fe00de9d01c0a63dec85d2dd9ca6c89b81d52fcd7840d78e8cc2e",
     "observations": {
@@ -1450,7 +1450,7 @@
     }
   },
   {
-    "file": "tests/properties/directory-proof.test.ts",
+    "file": "tests/properties/properties-directory-proof.test.ts",
     "title": "search separates profile pickers selected owners and the current grant set",
     "digest": "ceb2d6e5744206028a5b24ec1ab4582aeab1004601e2435e930979182fd6b61b",
     "observations": {
@@ -1458,7 +1458,7 @@
     }
   },
   {
-    "file": "tests/properties/directory-proof.test.ts",
+    "file": "tests/properties/properties-directory-proof.test.ts",
     "title": "rename forwards only the current profile and reports a missing record without fallback",
     "digest": "d3df543fb4ec10d338adfd2df130ed2167d0a48bbe74b824b9c7759473a26ee1",
     "observations": {
@@ -1466,7 +1466,7 @@
     }
   },
   {
-    "file": "tests/properties/roster-commit.test.ts",
+    "file": "tests/properties/properties-roster-commit.test.ts",
     "title": "owner operations preserve membership, apply one conditional replacement and reject stale authority",
     "digest": "ff1768016a205b02dabd5d7fe512bf7d5d30584f4610115148d843ef8c5eed0a",
     "observations": {
@@ -1476,7 +1476,7 @@
     }
   },
   {
-    "file": "tests/properties/roster-commit.test.ts",
+    "file": "tests/properties/properties-roster-commit.test.ts",
     "title": "affiliation requires both owners and team assignment requires enterprise authority with both versions",
     "digest": "3ae7f814e5017c83707f6d4e1fa0f06252348d079a8b5814fb89409c19a7733a",
     "observations": {
@@ -1487,7 +1487,7 @@
     }
   },
   {
-    "file": "tests/properties/roster-commit.test.ts",
+    "file": "tests/properties/properties-roster-commit.test.ts",
     "title": "a membership publication is visible only after commit and cannot outlive the reader",
     "digest": "ca5cf0824b92ba150d657d3a2713511e0f295982db5e0de2b22d2636b0ec050f",
     "observations": {
@@ -1496,7 +1496,7 @@
     }
   },
   {
-    "file": "tests/properties/invitation-proof.test.ts",
+    "file": "tests/properties/properties-invitation-proof.test.ts",
     "title": "a replacement after failed delivery fences stale revocation and duplicate attempts",
     "digest": "f11f7baf018cd94fa15af6bccc4049e5bd8c3efcedaba2237f8309f7ed2c9290",
     "observations": {
@@ -1505,7 +1505,7 @@
     }
   },
   {
-    "file": "tests/properties/invitation-proof.test.ts",
+    "file": "tests/properties/properties-invitation-proof.test.ts",
     "title": "account acceptance retries a rejected join and never grants again for the receipt",
     "digest": "11de21b09d8fceeea1f00e9d751dea15a4e07a6006f5e018bcffb399dbd92852",
     "observations": {
@@ -1514,7 +1514,7 @@
     }
   },
   {
-    "file": "tests/properties/invitation-proof.test.ts",
+    "file": "tests/properties/properties-invitation-proof.test.ts",
     "title": "a repository link admits one holder and replays only the receipt after authority loss",
     "digest": "50a6269d2e08d578865db8f8dc14d5b3fe271e8f3610c42d59ba72f3aac76416",
     "observations": {
@@ -1524,7 +1524,7 @@
     }
   },
   {
-    "file": "tests/properties/invitation-proof.test.ts",
+    "file": "tests/properties/properties-invitation-proof.test.ts",
     "title": "a preview may not consume a stale or expired link",
     "digest": "123ada192513446860cd4ea7fe7517141cdf6d42c9a618bfc4fa4df83b9c36b0",
     "observations": {
@@ -1532,7 +1532,7 @@
     }
   },
   {
-    "file": "tests/properties/invitation-proof.test.ts",
+    "file": "tests/properties/properties-invitation-proof.test.ts",
     "title": "the same directory isolates inbox recipients and repository governance across expiry",
     "digest": "b31e9374781b96f18b1fac559d4eb0121c1eadfb93e4de488a64c6d8776ab98f",
     "observations": {

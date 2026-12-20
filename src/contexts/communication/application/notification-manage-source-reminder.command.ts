@@ -1,6 +1,6 @@
-import type { UnitOfWork } from '../../../core/transaction/unit-of-work.ts'
-import type { TransactionScope } from '../../../core/transaction/scope.ts'
-import { canAdvanceVersion } from '../../../core/resource/version.ts'
+import type { UnitOfWork } from '../../../core/transaction/transaction-unit-of-work.core.ts'
+import type { TransactionScope } from '../../../core/transaction/transaction-scope.core.ts'
+import { canAdvanceVersion } from '../../../core/resource/resource-version.core.ts'
 import {
   advanceSourceReminder,
   currentDelivery,

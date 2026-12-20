@@ -135,7 +135,7 @@ Simulate required success, rejection, retries, and unsupported cases; fail immed
 
 ## Development Example
 
-[seed.ts](firebase/seed.ts) uses [require-emulators.ts](firebase/require-emulators.ts) to check all three loopback addresses for Auth, Firestore, and Storage before creating test identities, then verifies the Firebase demo project. [line-webhook.ts](fixtures/line-webhook.ts) supplies signature test data.
+[seed.ts](firebase/firebase-seed.mock.ts) uses [require-emulators.ts](firebase/firebase-require-emulators.mock.ts) to check all three loopback addresses for Auth, Firestore, and Storage before creating test identities, then verifies the Firebase demo project. [line-webhook.ts](fixtures/fixtures-line-webhook.mock.ts) supplies signature test data.
 
 <a id="機械化驗收"></a>
 

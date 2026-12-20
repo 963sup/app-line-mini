@@ -1,4 +1,4 @@
-import type { ResourceScope } from '../../../core/resource/scope.ts'
+import type { ResourceScope } from '../../../core/resource/resource-scope.core.ts'
 
 export type Holding = Readonly<{ location?: string; custodianId?: string }>
 export type Balance = Holding & { readonly quantity: number }

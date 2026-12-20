@@ -1,5 +1,5 @@
 import type { CheckInOutEvent } from '../contracts/repository-public.api.ts'
-import type { TransactionScope } from '../../../core/transaction/scope.ts'
+import type { TransactionScope } from '../../../core/transaction/transaction-scope.core.ts'
 
 type Destination = {
   channel?: 'line' | 'telegram'

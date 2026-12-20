@@ -25,7 +25,7 @@ jobs:
       - run: pnpm lint:oracles
       - run: pnpm check:oracle-docs
       - run: pnpm check:oracles
-      - run: pnpm exec tsc --ignoreConfig --strict --skipLibCheck --noEmit --target es2022 --module esnext --moduleResolution bundler --allowImportingTsExtensions scripts/verify/oracle-*.ts tests/oracles/*/*.oracle.test.ts vitest.oracles.config.ts
+      - run: pnpm exec tsc --ignoreConfig --strict --skipLibCheck --noEmit --target es2022 --module esnext --moduleResolution bundler --allowImportingTsExtensions scripts/verify/verify-oracle-*.tool.ts tests/oracles/*/*.oracle.test.ts vitest.oracles.config.ts
       - name: Run isolated mutation campaign
         run: pnpm test:oracles --seed 42
       - name: Collect portable reports
@@ -66,7 +66,7 @@ jobs:
         run: |
           set -euo pipefail
           base=$(git merge-base "$BASE" "$HEAD_SHA")
-          changes=$(git diff --name-status "$base" "$HEAD_SHA" -- tests/oracles/ tests/properties/ tooling/oracle-lint/ scripts/verify/oracle-catalog.ts scripts/verify/oracle-run.ts scripts/operation/operation-contracts.ts .github/workflows/oracle-docs.yml vitest.oracles.config.ts)
+          changes=$(git diff --name-status "$base" "$HEAD_SHA" -- tests/oracles/ tests/properties/ tooling/oracle-lint/ scripts/verify/verify-oracle-catalog.tool.ts scripts/verify/verify-oracle-run.tool.ts scripts/operation/operation-contracts.tool.ts .github/workflows/oracle-docs.yml vitest.oracles.config.ts)
           commands() {
             git show "$1:package.json" | jq -cS '.scripts | with_entries(select(.key | contains("oracle")))'
           }

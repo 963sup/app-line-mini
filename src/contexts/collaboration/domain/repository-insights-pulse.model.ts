@@ -1,4 +1,4 @@
-import { utcDayMs, utcDayStart } from '../../../core/time/calendar-day.ts'
+import { utcDayMs, utcDayStart } from '../../../core/time/time-calendar-day.core.ts'
 
 /** Count complete UTC days plus the current day through the observation instant. */
 export function pulseWindow(days: 7 | 30, now: number) {

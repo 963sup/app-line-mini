@@ -1,5 +1,8 @@
 import * as v from 'valibot'
-import { parsedResourceInput, resourceFieldSchema } from '../../../core/resource/input.ts'
+import {
+  parsedResourceInput,
+  resourceFieldSchema,
+} from '../../../core/resource/resource-input.core.ts'
 import { parseReadWikiInput } from './repository-read-wiki-input.schema.ts'
 
 const scope = { subject: resourceFieldSchema, repositoryId: resourceFieldSchema }

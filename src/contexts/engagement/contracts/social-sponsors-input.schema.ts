@@ -1,4 +1,4 @@
-import { resourceSegmentSchema } from '../../../core/resource/input.ts'
+import { resourceSegmentSchema } from '../../../core/resource/resource-input.core.ts'
 import * as v from 'valibot'
 import { isOrganizationId } from '../../governance/contracts/organization-public.api.ts'
 

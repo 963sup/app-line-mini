@@ -2,7 +2,7 @@ import type {
   ActivityLocation,
   CheckInSession,
 } from '../domain/workforce-attendance-participation.model.ts'
-import type { EventFact } from '../../../core/event/fact.ts'
+import type { EventFact } from '../../../core/event/event-fact.core.ts'
 
 export type {
   ActivityLocation,

@@ -120,7 +120,7 @@ Enterprise 與 Organization 更新時保留穩定帳戶 ID。刪除由有效 Own
 
 [本人 Profile HTTP 入口](../../../routes/api/handlers/iam/profile/user-profile.http.server.ts) 驗證更名與刪除輸入並解析 Session。[Account 用例](../../engagement/application/social-change-user-profile.command.ts)依已驗證的 UID 更新或移除個人檔案，刪除需明確確認。[更名與重新載入驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/browser/profile.spec.ts)
 
-企業治理目錄依管理者對企業的當前資格列出實際所屬組織，並區分能否進入及管理個別組織。個人切換器仍以本人 memberships 為來源。企業 Team 的組織指派和解除重用雙方治理資格及版本檢查。團隊網址以組織 ID 和組織內的團隊 UUID 定位可見 Members、Repositories、Child teams、Settings。[治理查詢](../../../bootstrap/dependencies/account/firestore/governance.server.ts) · [帳戶頁](../../../app/pages/iam/account/owner-account-page.tsx) · [Team 導覽與操作驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/browser/team-switcher.spec.ts)
+企業治理目錄依管理者對企業的當前資格列出實際所屬組織，並區分能否進入及管理個別組織。個人切換器仍以本人 memberships 為來源。企業 Team 的組織指派和解除重用雙方治理資格及版本檢查。團隊網址以組織 ID 和組織內的團隊 UUID 定位可見 Members、Repositories、Child teams、Settings。[治理查詢](../../../bootstrap/dependencies/account/firestore/account-governance.server.ts) · [帳戶頁](../../../app/pages/iam/account/iam-owner-account.page.tsx) · [Team 導覽與操作驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/browser/team-switcher.spec.ts)
 
 組織 Owner 可將團隊移至同組織的另一個父團隊或解除父團隊。命令檢查祖先鏈，拒絕自我、後代及不存在的父團隊，並以組織版本保護並行變更。Child teams 由同一份 parentTeamId 推導。組織 People 的 Organization permissions 與 Enterprise permissions 入口沿用各名冊的授權。[團隊命令](../application/organization-manage-teams.command.ts) · [規則案例 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/iam/tests/application/team/manage-teams.test.ts)
 
@@ -128,7 +128,7 @@ Enterprise 與 Organization 更新時保留穩定帳戶 ID。刪除由有效 Own
 
 團隊父子關係限同組織、雙方 Visible 且無環，解除父團隊後保留團隊自身與成員；追蹤雙方須為不同使用者。[領域實作](../domain/organization-structure-hierarchy.model.ts) · [相關構件](../../engagement/domain/social-follow.model.ts) · [交易與驗收](ports.md)
 
-所有權管理入口的 `inspect` 讀取帳戶版本、成員與直接 Owner，沿用有效 Owner 檢查。讀取與異動共用 HTTP 路徑，異動命令只承接寫入。[請求分派](../../../bootstrap/operations/account/ownership/manage-owners.server.ts) · [入口驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/resource-lifecycle.spec.ts)
+所有權管理入口的 `inspect` 讀取帳戶版本、成員與直接 Owner，沿用有效 Owner 檢查。讀取與異動共用 HTTP 路徑，異動命令只承接寫入。[請求分派](../../../bootstrap/operations/account/ownership/account-manage-owners.server.ts) · [入口驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/resource-lifecycle.spec.ts)
 
 個人頁面的追蹤設定使用 POST RPC；驗證 Session 主體後由 Account 的用例判斷自我追蹤與目標可見性。 [Operation 入口與行為驗收](../../../../docs/development/operations.md#傳輸入口與意圖的雙向對照)
 

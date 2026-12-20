@@ -80,7 +80,7 @@ Bootstrap 只可匯入 [四個具名入口](integrations/openai/README.md)。tra
 
 ## Browser maps
 
-The [Google Maps browser adapter](integrations/google-maps/interactive-map.browser.ts) exposes drag completion, camera center, bounds fitting and numbered markers through the shared SDK loader. The App owns candidate order and explicit selection. Server map credentials stay outside the browser.
+The [Google Maps browser adapter](integrations/google-maps/google-maps-interactive-map.browser.ts) exposes drag completion, camera center, bounds fitting and numbered markers through the shared SDK loader. The App owns candidate order and explicit selection. Server map credentials stay outside the browser.
 
 ## Repository 多地點
 

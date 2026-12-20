@@ -24,7 +24,7 @@ Resource.Intangible shares policy snapshots, filters authorized unresolved items
 - `confirmed-item` derives the Tools view from effective items and maintains confirmed conversation dates and reminders.
 - `daily-digest` decides subscriptions and schedules; subscriptions and cursors belong to policy generations.
 
-Routes receive [Webhook](../../../../src/bootstrap/operations/line-messaging/line-webhook.server.ts); Bootstrap wires use cases, transactions and Adapters, preserving each commit boundary. Infrastructure handles LINE signature verification and parsing and OpenAI calls. Application obtains facts through named Ports and coordinates them; Domain handles pure rules only. Provide public contracts according to consumers without generic dispatchers.
+Routes receive [Webhook](../../../../src/bootstrap/operations/line-messaging/line-messaging-line-webhook.server.ts); Bootstrap wires use cases, transactions and Adapters, preserving each commit boundary. Infrastructure handles LINE signature verification and parsing and OpenAI calls. Application obtains facts through named Ports and coordinates them; Domain handles pure rules only. Provide public contracts according to consumers without generic dispatchers.
 
 <a id="diagram-01"></a>
 
@@ -42,7 +42,7 @@ flowchart TD
 
 [Group interaction transaction](interaction.md) · [Source policy](message-policy.md) · [Conversation transaction](../conversation/architecture.md) · [Repository notifications](../../../../src/contexts/collaboration/repository/CONTEXT.md). Group notifications and conversational direct-message summaries retain separate contracts.
 
-**Wired to-do handover.** When a policy reviewer [confirms a to-do candidate](../../../../src/contexts/communication/application/channel-prepare-conversation-operation.command.ts), Conversation checks version and evidence and calls a named Project operation via [Bootstrap](../../../../src/bootstrap/operations/line-messaging/conversation-tools.server.ts). Project decides task adoption in the same transaction as conversation confirmation. New types require approval of both contracts.
+**Wired to-do handover.** When a policy reviewer [confirms a to-do candidate](../../../../src/contexts/communication/application/channel-prepare-conversation-operation.command.ts), Conversation checks version and evidence and calls a named Project operation via [Bootstrap](../../../../src/bootstrap/operations/line-messaging/line-messaging-conversation-tools.server.ts). Project decides task adoption in the same transaction as conversation confirmation. New types require approval of both contracts.
 
 <a id="八項公理的適用方式"></a>
 

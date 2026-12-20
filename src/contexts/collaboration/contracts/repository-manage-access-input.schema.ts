@@ -1,5 +1,5 @@
 import { isRepositoryRole } from './repository-role.schema.ts'
-import { resourceFields } from '../../../core/resource/input.ts'
+import { resourceFields } from '../../../core/resource/resource-input.core.ts'
 import { isOrganizationId, isTeamId } from '../../governance/contracts/organization-public.api.ts'
 import type { OrganizationAccessRequest } from '../application/repository-access-policy.in-port.ts'
 import type { NamedAccessCommand } from '../application/repository-named-access.out-port.ts'

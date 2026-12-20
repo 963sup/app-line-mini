@@ -20,7 +20,7 @@ Discussion Reply 是同一 Discussion 內指向一則頂層留言的回覆。父
 
 - Repository 是資源的來源容器及授權範圍。
 - Issue 是 Repository 內可指派、可追蹤的工作。[結案原因](../domain/repository-issue.model.ts)使用 `completed`（完成）、`not_planned`（不計畫處理）或 `duplicate`（重複）。三者都表示已關閉，只有完成符合首次完成成就。工作版本、內容版次及單筆留言版本各自檢查。
-- Issue Template 是供個人保存的工序標題清單。使用者可在「模板」管理清單。 [模板入口](../../../app/features/repository/issue-template/issue-templates.tsx)
+- Issue Template 是供個人保存的工序標題清單。使用者可在「模板」管理清單。 [模板入口](../../../app/features/repository/issue-template/repository-issue-templates.view.tsx)
 - Project Item 以穩定 Issue ID 參照來源工作。
 
 - Discussion 是以 Category 組織的討論。答案是討論內被採納的留言。

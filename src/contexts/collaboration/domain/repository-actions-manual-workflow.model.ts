@@ -1,4 +1,4 @@
-import { nextUtcHourOfDay } from '../../../core/time/calendar-day.ts'
+import { nextUtcHourOfDay } from '../../../core/time/time-calendar-day.core.ts'
 import { attemptTiming, isAttemptTime } from './repository-actions-attempt-timing.model.ts'
 import { snapshotWorkflow } from './repository-actions-automations.model.ts'
 import type { snapshotTriggers } from './repository-actions-automations.model.ts'

@@ -1,7 +1,7 @@
 import { HeadContent, Scripts, createRootRoute } from '@tanstack/react-router'
-import { NotFoundPage } from '../app/pages/not-found-page'
+import { NotFoundPage } from '../app/pages/pages-not-found.page'
 import styles from '../app/styles/globals.css?url'
-import { DocumentLayout } from '../app/layouts/document/document-layout'
+import { DocumentLayout } from '../app/layouts/document/document-main.layout'
 
 export const Route = createRootRoute({
   head: () => ({

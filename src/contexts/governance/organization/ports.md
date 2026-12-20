@@ -8,9 +8,9 @@ Disclose directory entries according to current eligibility. A directory entry g
 
 | 能力與用例           | 操作者、資源、授權及狀態效果                                                                    | 模型／用例、入口或 Port                                                                                                                                                | Adapter／組裝與驗收                                                                                                                                                                                                                                                                                          |
 | -------------------- | ----------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 帳戶治理與名冊       | 有效 Owner 管理所屬帳戶。以版本更新指派／結構，拒絕移除最後有效 Owner、跨組織或有環父子關係。   | [manage-owners](../application/organization-manage-owners.command.ts) · [契約](../application/organization-manage-owners.in-port.ts)                                             | [接線](../../../infrastructure/persistence/organization/firestore/ownership.server.ts) · [驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/ownership.test.ts)                                                                                        |
-| 組織與團隊           | 管理者對同一帳戶的 Team 改名或換父團隊。以帳戶版次檢查結構；查詢只列可進入範圍。                | [manage-teams](../application/organization-manage-teams.command.ts) · [契約](../contracts/organization-manage-teams-input.schema.ts)                                                    | [接線](../../../bootstrap/operations/account/teams.server.ts) · [驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/iam/tests/application/team/manage-teams.test.ts)                                                                               |
-| 帳戶目錄             | 本人從 Session 進入帳戶切換器，依 memberships 與資格列出帳戶。                                  | [list-my-accounts](../application/organization-list-my-accounts.query.ts) · [契約](../contracts/organization-directory-list-my-accounts.contract.ts)                            | [接線](../../../bootstrap/dependencies/account/firestore/list-my-accounts.server.ts) · [驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/iam/tests/application/directory/list-my-accounts.test.ts)                                               |
+| 帳戶治理與名冊       | 有效 Owner 管理所屬帳戶。以版本更新指派／結構，拒絕移除最後有效 Owner、跨組織或有環父子關係。   | [manage-owners](../application/organization-manage-owners.command.ts) · [契約](../application/organization-manage-owners.in-port.ts)                                             | [接線](../../../infrastructure/persistence/organization/firestore/organization-ownership.server.ts) · [驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/ownership.test.ts)                                                                                        |
+| 組織與團隊           | 管理者對同一帳戶的 Team 改名或換父團隊。以帳戶版次檢查結構；查詢只列可進入範圍。                | [manage-teams](../application/organization-manage-teams.command.ts) · [契約](../contracts/organization-manage-teams-input.schema.ts)                                                    | [接線](../../../bootstrap/operations/account/account-teams.server.ts) · [驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/iam/tests/application/team/manage-teams.test.ts)                                                                               |
+| 帳戶目錄             | 本人從 Session 進入帳戶切換器，依 memberships 與資格列出帳戶。                                  | [list-my-accounts](../application/organization-list-my-accounts.query.ts) · [契約](../contracts/organization-directory-list-my-accounts.contract.ts)                            | [接線](../../../bootstrap/dependencies/account/firestore/account-list-my-accounts.server.ts) · [驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/iam/tests/application/directory/list-my-accounts.test.ts)                                               |
 
 [治理查詢](../application/organization-read-account-governance.query.ts)先確認直接 Owner，才在同一唯讀快照查關聯組織。[資源搜尋](../application/organization-search-directory.query.ts)依查詢範圍選擇來源，個人選擇器只查 Profile。
 
@@ -18,7 +18,7 @@ Disclose directory entries according to current eligibility. A directory entry g
 
 ### Username 設定
 
-[伺服器入口](../../../bootstrap/operations/account/username/username.server.ts) 只接受受信任的 Principal。[占名](../application/organization-change-username.command.ts)與[管理查詢](../application/organization-read-username.query.ts)先檢核目標，再透過 [UsernameStore](../application/organization-username-store.out-port.ts) 在同次嘗試重驗有效 Owner。[Slug 用例](../application/organization-slug.command.ts)只在更名時開啟寫入交易，解析與查閱使用唯讀快照。
+[伺服器入口](../../../bootstrap/operations/account/username/account-username.server.ts) 只接受受信任的 Principal。[占名](../application/organization-change-username.command.ts)與[管理查詢](../application/organization-read-username.query.ts)先檢核目標，再透過 [UsernameStore](../application/organization-username-store.out-port.ts) 在同次嘗試重驗有效 Owner。[Slug 用例](../application/organization-slug.command.ts)只在更名時開啟寫入交易，解析與查閱使用唯讀快照。
 
 - `account.username.change` 的[命令](../application/organization-change-username.command.ts)要求 subject、目標、username、expectedVersion 和 requestId。請求鍵為 1–128 個 ASCII 英數、底線或連字號。首次占名使用版本 0，禁止推測或覆寫現名。
 - `account.username.read` 的[查詢](../application/organization-read-username.query.ts)依穩定目標或單一名稱讀取，回傳 unassigned、current 或 redirect。無資格、目標消失或綁定不完整均回傳 not-found，不公開帳戶對應。
@@ -28,19 +28,19 @@ Disclose directory entries according to current eligibility. A directory entry g
 
 ### 合成企業審核試點
 
-[私訊入口](../../../bootstrap/operations/line-messaging/line-review.server.ts)依開發 Bot、申請人與審核員隔離案件。[儲存介面](../../../infrastructure/persistence/organization/firestore/review-trial.server.ts)在同一交易讀取最新案件與事件收據，接受時寫入案件、事件歷程和 LINE 待送工作。無效意圖只保留防重收據，查詢不寫入。派送前重驗設定與當前案件，失效工作停止派送。[整合驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/line-review.test.ts)
+[私訊入口](../../../bootstrap/operations/line-messaging/line-messaging-line-review.server.ts)依開發 Bot、申請人與審核員隔離案件。[儲存介面](../../../infrastructure/persistence/organization/firestore/organization-review-trial.server.ts)在同一交易讀取最新案件與事件收據，接受時寫入案件、事件歷程和 LINE 待送工作。無效意圖只保留防重收據，查詢不寫入。派送前重驗設定與當前案件，失效工作停止派送。[整合驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/line-review.test.ts)
 
 ### 帳戶公開網址
 
 `account.username.resolve` 是已登入的[唯讀 RPC](../../../routes/functions/iam/username/resolve-username.functions.ts)。`/:username` 以 LINE 登入後的實際 Principal 查核使用者公開檔案資格或組織目前成員資格。設定查詢仍限定本人與有效 Owner。不存在、已刪除、無權或缺少正反向綁定時不回傳目標。私有回應禁止 HTTP 快取。
 
-[頁面](../../../app/pages/iam/profile/username-route.tsx)沿用 SPA。舊名稱及大小寫差異直接替換為現名，個人頁只保留 `tab=followers` 或 `tab=following`，不轉送任意查詢或錨點。組織頁提供已授權的工作區連結。穩定 ID 深層連結仍有效。[Repository](../../../app/pages/repository/repository-slug-route.tsx) 與 [Team](../../../app/pages/iam/team/team-slug-route.tsx) 由 [Slug 命令與解析](../application/organization-slug.command.ts) 核對目前世代和不可重派的歷史綁定。若重讀時版本或世代變更，舊草稿停用，取消後才能編輯目前資源。分享只使用已提交的名稱。[名稱與可見性](domain/username/README.md#spec-網址與可見性)區分匿名摘要及登入後的資源解析。
+[頁面](../../../app/pages/iam/profile/iam-username.route.tsx)沿用 SPA。舊名稱及大小寫差異直接替換為現名，個人頁只保留 `tab=followers` 或 `tab=following`，不轉送任意查詢或錨點。組織頁提供已授權的工作區連結。穩定 ID 深層連結仍有效。[Repository](../../../app/pages/repository/repository-slug.route.tsx) 與 [Team](../../../app/pages/iam/team/iam-team-slug.route.tsx) 由 [Slug 命令與解析](../application/organization-slug.command.ts) 核對目前世代和不可重派的歷史綁定。若重讀時版本或世代變更，舊草稿停用，取消後才能編輯目前資源。分享只使用已提交的名稱。[名稱與可見性](domain/username/README.md#spec-網址與可見性)區分匿名摘要及登入後的資源解析。
 
 [account.address.list](../../../routes/functions/iam/addresses/list-addresses.functions.ts) 由[地址查詢](../application/organization-list-addresses.query.ts)在同一唯讀快照按登入者查詢 1 至 100 筆目標。分批去重讀取目前 Username、Slug 與反向綁定，依原順序保留重複項。帳戶只回傳 Username，子資源須同時符合目前擁有者、世代、存取資格及兩段名稱，否則該項回傳 `null`。未登入或身分不符拒絕整批。導航結果不授予存取權，開啟時仍由目的頁重驗。
 
 ### 帳戶所有權與交易
 
-[所有權服務](../application/organization-ownership.service.ts)將有效名冊投影為跨域授權事實。[所有權 Adapter](../../../infrastructure/persistence/organization/firestore/ownership.server.ts)以 `firestoreOwnership` 供獨立操作使用。參與既有交易時，`ownershipInScope` 只接受當次範圍，每次操作都檢查範圍仍有效。[邀請加入驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/ownership.test.ts)核對成員與權限通知共同提交或回滾，並拒絕過期範圍與沿用舊版本的重送。
+[所有權服務](../application/organization-ownership.service.ts)將有效名冊投影為跨域授權事實。[所有權 Adapter](../../../infrastructure/persistence/organization/firestore/organization-ownership.server.ts)以 `firestoreOwnership` 供獨立操作使用。參與既有交易時，`ownershipInScope` 只接受當次範圍，每次操作都檢查範圍仍有效。[邀請加入驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/ownership.test.ts)核對成員與權限通知共同提交或回滾，並拒絕過期範圍與沿用舊版本的重送。
 
 ### 帳戶可見性
 
@@ -59,7 +59,7 @@ Disclose directory entries according to current eligibility. A directory entry g
 
 [服務](../application/organization-ownership.service.ts)核對來源 ID、操作者及版本，取得使用者存在證據。[領域判定](../domain/organization-ownership.model.ts)回傳無效、最後 Owner、無變更或替換。舊版本回 conflict，即使異動意圖相同也不略過版本檢查。直接新增遇到殘留指派回 invalid，邀請加入埠回 false。
 
-[提交端](../../../infrastructure/persistence/organization/firestore/ownership.server.ts)重讀帳戶版本並重驗新增使用者，原子提交名冊、團隊清理、受影響的連結組織版本及存取變更標記。任一必要版本無法推進時整筆拒絕。上述 Oracle 觀察服務與領域結果，交易需另以模擬器驗證。
+[提交端](../../../infrastructure/persistence/organization/firestore/organization-ownership.server.ts)重讀帳戶版本並重驗新增使用者，原子提交名冊、團隊清理、受影響的連結組織版本及存取變更標記。任一必要版本無法推進時整筆拒絕。上述 Oracle 觀察服務與領域結果，交易需另以模擬器驗證。
 
 帳戶維護、團隊管理、贊助頁及組織使用者名稱沿用直接 Owner 判定。既有回呼只可限縮 Owner 路徑。團隊維護者的更名與可見性資格另行判定。
 

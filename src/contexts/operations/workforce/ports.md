@@ -34,7 +34,7 @@
 
 ## 人力操作
 
-[Resource RPC](../../../routes/functions/resource/human/human.functions.ts)使用[具名契約](../contracts/workforce-human-human.contract.ts)。[Repository.Action](../../../bootstrap/operations/repository/actions/human-action.server.ts)調用 Human，[Repository.Activity](../../collaboration/application/repository-project-human-activity.query.ts)依申請時間由新到舊映射授權結果，不另存副本。從打卡紀錄展開「人力參與與申請」。時間欄依裝置時區輸入，傳送 Unix 毫秒。LINE 仍僅支援既有打卡。
+[Resource RPC](../../../routes/functions/resource/human/human.functions.ts)使用[具名契約](../contracts/workforce-human-human.contract.ts)。[Repository.Action](../../../bootstrap/operations/repository/actions/repository-human-action.server.ts)調用 Human，[Repository.Activity](../../collaboration/application/repository-project-human-activity.query.ts)依申請時間由新到舊映射授權結果，不另存副本。從打卡紀錄展開「人力參與與申請」。時間欄依裝置時區輸入，傳送 Unix 毫秒。LINE 仍僅支援既有打卡。
 
 | resource.human 操作                                   | 輸入與結果                                                                      |
 | ----------------------------------------------------- | ------------------------------------------------------------------------------- |

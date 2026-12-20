@@ -1,0 +1,39 @@
+import { timelineRows } from '../views/repository-issue-timeline.model'
+import { queryOptions } from '@tanstack/react-query'
+import type { Issue } from '../../../../contexts/collaboration/contracts/repository-client.api'
+import { repositoryKeys } from '../repository-query-keys.model'
+
+export async function issueRequest<T>(path: string, init: RequestInit): Promise<T> {
+  const response = await fetch(path, init)
+  if (!response.ok) throw response
+  return response.json()
+}
+
+export function issuePath(ownerId: string, repositoryId: string, number?: number) {
+  const path = `/api/repositories/${encodeURIComponent(ownerId)}/${encodeURIComponent(repositoryId)}/issues`
+  return number === undefined ? path : `${path}/${number}`
+}
+
+export function issueListOptions(
+  subject: string,
+  ownerId: string,
+  repositoryId: string,
+  detailNumber?: number,
+) {
+  return queryOptions({
+    queryKey: repositoryKeys.issueView(subject, ownerId, repositoryId, detailNumber),
+    queryFn: async ({ signal }) => {
+      const result = await issueRequest<{ issues: Array<Issue>; canManage: boolean }>(
+        `${issuePath(ownerId, repositoryId, detailNumber)}?${new URLSearchParams({ expectedSubject: subject })}`,
+        { signal },
+      )
+      return {
+        ...result,
+        issues: result.issues.map((issue) => ({
+          ...issue,
+          timeline: detailNumber === undefined ? [] : timelineRows(issue),
+        })),
+      }
+    },
+  })
+}

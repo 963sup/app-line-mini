@@ -36,7 +36,7 @@ Contribution statistics (business ownership) → repository charter; Contributio
 
 Same creator opens Issues across Repositories, attributed by server creation time, closure date irrelevant → Creation time and creator present?; Creation time and creator present? (No) → Exclude; closure time is not a substitute; Creation time and creator present? (Yes, completed year) → Include UTC year start, exclude next year start and later; Creation time and creator present? (Yes, current year) → From UTC year start until earlier of next day midnight and next year start, exclusive of end.
 
-[Responsibility boundary](#architecture) · [contributions.server.ts](../../../../../infrastructure/persistence/repository/firestore/contributions.server.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/repository/tests/integration/contribution/read-contributions.test.ts)
+[Responsibility boundary](#architecture) · [contributions.server.ts](../../../../../infrastructure/persistence/repository/firestore/repository-contributions.server.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/repository/tests/integration/contribution/read-contributions.test.ts)
 
 <a id="施工順序"></a>
 

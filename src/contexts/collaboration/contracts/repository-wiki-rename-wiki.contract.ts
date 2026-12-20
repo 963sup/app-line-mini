@@ -1,10 +1,10 @@
 import * as v from 'valibot'
-import type { OperationContract } from '../../../core/operation/contract.ts'
+import type { OperationContract } from '../../../core/operation/operation-contract.core.ts'
 import {
   parsedResourceInput,
   resourceFieldSchema,
   resourceFields,
-} from '../../../core/resource/input.ts'
+} from '../../../core/resource/resource-input.core.ts'
 import { wikiSlug, wikiVersion } from '../domain/repository-wiki.model.ts'
 
 function parseRenameWikiInput(input: unknown) {

@@ -1,6 +1,6 @@
 import { directoryOwners } from '../contracts/organization-public.api.ts'
 import * as v from 'valibot'
-import type { CursorContinuation } from '../../../core/query/cursor.ts'
+import type { CursorContinuation } from '../../../core/query/query-cursor.core.ts'
 import type { GlobalResource, ResourcePageInput } from '../contracts/iam-public.api.ts'
 
 /** Each yielded batch commits only the scanned prefix, even if the next read fails. */

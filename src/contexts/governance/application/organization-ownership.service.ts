@@ -3,7 +3,7 @@ import type { OwnershipFacts, OwnershipSnapshot } from '../domain/organization-o
 import { governedAccountKind } from '../domain/organization-account-governance-namespace.model.ts'
 import { evaluateResourceOwnerAccess } from '../domain/organization-ownership-access-owner.policy.ts'
 import type { AccountOwnershipFacts } from '../contracts/organization-public.api.ts'
-import { canAdvanceVersion } from '../../../core/resource/version.ts'
+import { canAdvanceVersion } from '../../../core/resource/resource-version.core.ts'
 import { governanceCreationKind } from '../domain/organization-account-governed-account.model.ts'
 import type { GovernedAccount } from '../domain/organization-account-governed-account.model.ts'
 import { canEstablishEnterprise } from '../domain/organization-account-organization.model.ts'

@@ -4,15 +4,15 @@
 
 費用交易 Store 與同一交易中可重讀的 Content File Revision。Bootstrap 組裝來源 Adapter，由 Repository 與 IAM 在同一交易提供來源權限與所有者資格。Finance 的具名應用契約將其轉成費用申請及核銷資格，供 HTTP、直接 Tools 與群聊草稿共用。
 
-[HTTP](../../../../../routes/api/finance/claims/route.ts) · [輸入輸出及 Operation ID](../../../contracts/resource-expense-claim-expense-claim.contract.ts) · [Bootstrap](../../../../../bootstrap/operations/finance/expense-claim.server.ts) · [用例](../../../application/resource-manage-expense-claim.command.ts) · [出站 Port](../../../application/resource-expense-claim-store.out-port.ts) · [Firestore Adapter](../../../../../infrastructure/persistence/resource/firestore/expense-claim.server.ts) · [隔離交易驗證 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/context-activation.test.ts)
+[HTTP](../../../../../routes/api/finance/claims/route.ts) · [輸入輸出及 Operation ID](../../../contracts/resource-expense-claim-expense-claim.contract.ts) · [Bootstrap](../../../../../bootstrap/operations/finance/finance-expense-claim.server.ts) · [用例](../../../application/resource-manage-expense-claim.command.ts) · [出站 Port](../../../application/resource-expense-claim-store.out-port.ts) · [Firestore Adapter](../../../../../infrastructure/persistence/resource/firestore/resource-expense-claim.server.ts) · [隔離交易驗證 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/context-activation.test.ts)
 
 [庫內費用用例](../../../application/resource-repository-expenses.service.ts)先核對歸屬再以目前世代綁定 Store。[資格判斷](../../../application/resource-expense-claim-access.service.ts)與[清單投影](../../../application/resource-read-expense-claims.query.ts)共用單筆揭露規則。[核准費用彙總](model.md#核准費用彙總)逐筆依同一資格重讀。
 
-[個人費用總覽](../../../application/resource-read-personal-expenses.query.ts)從同一次交易讀取本人會員資格、草稿與申報，並在 Application 篩選付款組織。[費用 Adapter](../../../../../infrastructure/persistence/resource/firestore/user-expense.server.ts) 與收據寫入共用有效的 TransactionScope。
+[個人費用總覽](../../../application/resource-read-personal-expenses.query.ts)從同一次交易讀取本人會員資格、草稿與申報，並在 Application 篩選付款組織。[費用 Adapter](../../../../../infrastructure/persistence/resource/firestore/resource-user-expense.server.ts) 與收據寫入共用有效的 TransactionScope。
 
 ## 預算入口
 
-預算及財務意圖共用[資源路徑與世代欄位](../../../contracts/resource-budget-scope.schema.ts)。[BudgetStore](../../../application/resource-budget-dependencies.out-port.ts) 讀取單筆及列出子層時都必須傳入完整的 BudgetIdentity。企業根預算的兩個世代皆為 0。組織預算只固定歸附世代，儲存庫預算另固定所有權世代。[儲存鍵](../../../../../infrastructure/persistence/resource/firestore/budget-key.server.ts)依序編碼企業、組織、儲存庫、歸附世代及所有權世代。缺少的組織或儲存庫以 `null` 表示，預算文件、子層查詢、費率回執與財務意圖沿用相同編碼。
+預算及財務意圖共用[資源路徑與世代欄位](../../../contracts/resource-budget-scope.schema.ts)。[BudgetStore](../../../application/resource-budget-dependencies.out-port.ts) 讀取單筆及列出子層時都必須傳入完整的 BudgetIdentity。企業根預算的兩個世代皆為 0。組織預算只固定歸附世代，儲存庫預算另固定所有權世代。[儲存鍵](../../../../../infrastructure/persistence/resource/firestore/resource-budget-key.server.ts)依序編碼企業、組織、儲存庫、歸附世代及所有權世代。缺少的組織或儲存庫以 `null` 表示，預算文件、子層查詢、費率回執與財務意圖沿用相同編碼。
 
 | Operation                                   | 意圖                                                  |
 | ------------------------------------------- | ----------------------------------------------------- |

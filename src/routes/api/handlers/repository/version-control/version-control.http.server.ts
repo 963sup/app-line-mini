@@ -1,11 +1,11 @@
-import { isInputRecord } from '../../../../../core/operation/record.ts'
+import { isInputRecord } from '../../../../../core/operation/operation-record.core.ts'
 import * as v from 'valibot'
-import { withPrincipal } from '../../../../../bootstrap/index.server.ts'
-import { contractJsonEndpoint } from '../../../../../infrastructure/http/response/json-endpoint.server.ts'
+import { withPrincipal } from '../../../../../bootstrap/bootstrap-public.server.ts'
+import { contractJsonEndpoint } from '../../../../../infrastructure/http/response/http-json-endpoint.server.ts'
 import {
   manageVersionControlForActor,
   readVersionResourceForActor,
-} from '../../../../../bootstrap/operations/repository/index.server.ts'
+} from '../../../../../bootstrap/operations/repository/repository-public.server.ts'
 import { manageVersionControlContract } from '../../../../../contexts/collaboration/contracts/repository-version-control-manage-version-control.contract.ts'
 import { listBranchesContract } from '../../../../../contexts/collaboration/contracts/repository-version-control-list-branches.contract.ts'
 import { readBranchContract } from '../../../../../contexts/collaboration/contracts/repository-version-control-read-branch.contract.ts'

@@ -16,4 +16,4 @@ flowchart TD
     Root --> N3["calendarDayTimestamp / isCalendarDay · canonical dates"]
 ```
 
-Implementation: [calendar-day.ts](calendar-day.ts).
+Implementation: [calendar-day.ts](time-calendar-day.core.ts).

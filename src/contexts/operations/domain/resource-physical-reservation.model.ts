@@ -1,6 +1,6 @@
 import type { Item } from './resource-physical-item.model.ts'
-import type { ResourceScope } from '../../../core/resource/scope.ts'
-import { sameResourceRef } from '../../../core/resource/ref.ts'
+import type { ResourceScope } from '../../../core/resource/resource-scope.core.ts'
+import { sameResourceRef } from '../../../core/resource/resource-ref.core.ts'
 
 type Period = Readonly<{ from: number; until: number }>
 type Reservation = Period &

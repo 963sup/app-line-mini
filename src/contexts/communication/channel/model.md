@@ -80,7 +80,7 @@
 
 **相同欄位的不同規則。** 明示訊息和 AI 候選都檢查真實日曆日期。兩者共用 Core 的公曆日期驗證，但標記行程必須有日期，候選允許未知；明示報帳亦有 AI 候選未提供的幣別與金額。保留各自的輸入型別與來源身分，僅在投影時轉為可顯示的事項。[標記語法](../domain/channel-conversation-item.model.ts)
 
-**邊界輸入。** [模型欄位與提案](../domain/channel-conversation-candidate.model.ts)以純型別描述，[Core](../../../core/time/calendar-day.ts) 驗證公曆日期，Conversation 決定哪些指令必須明示日期。[Valibot 輸入](../contracts/channel-conversation-candidate.schema.ts)服務人工操作及候選供應者；有無日期、待審與已確認仍由具名模型決定。
+**邊界輸入。** [模型欄位與提案](../domain/channel-conversation-candidate.model.ts)以純型別描述，[Core](../../../core/time/time-calendar-day.core.ts) 驗證公曆日期，Conversation 決定哪些指令必須明示日期。[Valibot 輸入](../contracts/channel-conversation-candidate.schema.ts)服務人工操作及候選供應者；有無日期、待審與已確認仍由具名模型決定。
 
 候選與訊息審核屬同一政策世代下的證據決定。[讀取投影](../application/channel-read-conversation-projections.query.ts)使用來源版次產生審核清單、工具識別與完成狀態。發布與核銷各由目的命令另行成立。
 

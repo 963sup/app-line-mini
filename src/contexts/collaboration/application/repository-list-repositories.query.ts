@@ -1,4 +1,4 @@
-import { matchesExpectedSubject } from '../../../core/authorization/expected-subject.ts'
+import { matchesExpectedSubject } from '../../../core/authorization/authorization-expected-subject.core.ts'
 
 /** A current direct grant can disclose a repository without granting entry to its owner's namespace. */
 export async function listRepositories<TRow extends { id: string; name: string }>(

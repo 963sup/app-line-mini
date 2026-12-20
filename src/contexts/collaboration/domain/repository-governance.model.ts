@@ -1,4 +1,7 @@
-import { canAdvanceVersion, isImmediateVersionSuccessor } from '../../../core/resource/version.ts'
+import {
+  canAdvanceVersion,
+  isImmediateVersionSuccessor,
+} from '../../../core/resource/resource-version.core.ts'
 
 type Governance = { archived: boolean; governanceVersion: number }
 type Visibility = { visible: boolean; version: number }

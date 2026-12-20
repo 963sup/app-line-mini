@@ -1,10 +1,10 @@
 import * as v from 'valibot'
 import { createServerFn } from '@tanstack/react-start'
 import { getRequest } from '@tanstack/react-start/server'
-import { operationResponse } from '../../../../infrastructure/http/middleware/server-function-middleware.ts'
+import { operationResponse } from '../../../../infrastructure/http/middleware/http-server-function-middleware.adapter.ts'
 import { readInvitationsContract } from '../../../../contexts/governance/contracts/iam-invitation-read-invitations.contract.ts'
-import { readInvitationsForActor } from '../../../../bootstrap/operations/iam/index.server.ts'
-import { withPrincipal } from '../../../../bootstrap/index.server.ts'
+import { readInvitationsForActor } from '../../../../bootstrap/operations/iam/iam-public.server.ts'
+import { withPrincipal } from '../../../../bootstrap/bootstrap-public.server.ts'
 
 export const listInvitations = createServerFn({ method: 'GET' })
   .middleware([operationResponse])

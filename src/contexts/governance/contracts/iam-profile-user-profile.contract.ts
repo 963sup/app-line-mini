@@ -3,7 +3,7 @@ import {
   parsedResourceInput,
   resourceFieldSchema,
   resourceFields,
-} from '../../../core/resource/input.ts'
+} from '../../../core/resource/resource-input.core.ts'
 import { parseProfileStatus } from './iam-status-input.schema.ts'
 import { interfaceLocales } from '../../platform/contracts/preference-public.api.ts'
 

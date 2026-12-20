@@ -75,7 +75,7 @@ The diagram includes imports, analysis sources, and command references, not stag
 
 [setup.sh](dev/setup.sh) only prepares specified environment capabilities and forwards the caller's commands and exit codes. Run directly with Bash if pnpm is absent; use `pnpm dev:setup` if a compatible version exists. See [Environment Preparation](../docs/development/workflow/pnpm.md#新工作階段的環境準備); do not add acceptance orchestrators.
 
-Named commands are maintained by [package.json](../package.json). `pnpm dev:vite` and `pnpm dev:worker` manage child processes, stop signals, and failure exits through the [LINE Launcher](dev/line.ts). [LINE Development Guide](../docs/development/integrations/line/README.md) · [Rich Menu Publishing](../.github/README.md#公開入口)
+Named commands are maintained by [package.json](../package.json). `pnpm dev:vite` and `pnpm dev:worker` manage child processes, stop signals, and failure exits through the [LINE Launcher](dev/dev-line.tool.ts). [LINE Development Guide](../docs/development/integrations/line/README.md) · [Rich Menu Publishing](../.github/README.md#公開入口)
 
 <a id="驗收執行"></a>
 
@@ -98,7 +98,7 @@ The previous test inventory and Node selector were retired. Check the current pa
 
 From the repository root run `pnpm check:strategy` after dependency preparation. This read-only check resolves active roots, validates cross-owner graph entries, checks duplicate collection claims and joins operation evidence. It fails on mismatches. Use `pnpm check:contracts` for transport and public ID validation. Static declarations do not prove runtime writes.
 
-Capture `node scripts/verify/strategy.ts --list > /tmp/before.json` before a move. After the move run `node scripts/verify/strategy.ts --compare=/tmp/before.json --list > /tmp/after.json`. Compare mapping, modules and collection paths separately with jq and diff. Contract metadata, operation identities, Current evidence retention, prior Law ownership, invariant text, calibration factories and enumerated calibration floors are checked automatically. Review intentional differences before rebasing.
+Capture `node scripts/verify/verify-strategy.tool.ts --list > /tmp/before.json` before a move. After the move run `node scripts/verify/verify-strategy.tool.ts --compare=/tmp/before.json --list > /tmp/after.json`. Compare mapping, modules and collection paths separately with jq and diff. Contract metadata, operation identities, Current evidence retention, prior Law ownership, invariant text, calibration factories and enumerated calibration floors are checked automatically. Review intentional differences before rebasing.
 
 Supply `--report=<path-to-results.json>` from the same revision and seed to attach killed mutant IDs by Law. Empty reports and non-killed outcomes fail this check. Keep the original run and revision with each snapshot. Null means no direct count or observed kill supplied. It never proves zero gaps. The Oracle runner enforces mutation floors and complete baseline coverage independently.
 
@@ -108,9 +108,9 @@ Use the [review contract](../docs/architecture/adr/0006-semantic-evidence.md). R
 
 ```sh
 tmp=$(mktemp -d)
-node scripts/verify/strategy.ts --list > "$tmp/before.json"
+node scripts/verify/verify-strategy.tool.ts --list > "$tmp/before.json"
 # After the proposed change, use results.json from the same code and seed.
-node scripts/verify/strategy.ts --compare="$tmp/before.json" --report="$REPORT" --list > "$tmp/after.json"
+node scripts/verify/verify-strategy.tool.ts --compare="$tmp/before.json" --report="$REPORT" --list > "$tmp/after.json"
 jq '.operations[] | select(.coverage=="unverified")' "$tmp/after.json"
 jq '.catalog[] | {id,authority,kind,lawIds,operations,checks,sources}' "$tmp/after.json"
 jq '.routes | group_by(.route) | map({route:.[0].route,count:length})' "$tmp/after.json"
@@ -120,16 +120,16 @@ Run `pnpm test:oracles --seed 42` for the complete campaign and set REPORT to it
 
 ## Verification obligations
 
-Run `pnpm check:strategy` and inspect `node scripts/verify/strategy.ts --list | jq '.obligations[] | select(.risk=="P0")'`. Join operations, catalog and obligations on intent as described in [ADR-0008](../docs/architecture/adr/0008-verification-obligations.md). Review every change to a profile challenge or test observation. If a scenario changes, inspect the digest mismatch in the strategy assertion and verify the entire affected case before accepting a new digest.
+Run `pnpm check:strategy` and inspect `node scripts/verify/verify-strategy.tool.ts --list | jq '.obligations[] | select(.risk=="P0")'`. Join operations, catalog and obligations on intent as described in [ADR-0008](../docs/architecture/adr/0008-verification-obligations.md). Review every change to a profile challenge or test observation. If a scenario changes, inspect the digest mismatch in the strategy assertion and verify the entire affected case before accepting a new digest.
 
-Capture the pre-change list outside tracked files. Run `pnpm test:oracles --seed 42` and supply its complete results file to `node scripts/verify/strategy.ts --compare="$BASE" --report="$RESULTS" --list`. A baseline containing mutation routes requires a report. Check the run inputs and source revision separately. A narrow replay is diagnostic only. Keep the original comparison file when recording a successor.
+Capture the pre-change list outside tracked files. Run `pnpm test:oracles --seed 42` and supply its complete results file to `node scripts/verify/verify-strategy.tool.ts --compare="$BASE" --report="$RESULTS" --list`. A baseline containing mutation routes requires a report. Check the run inputs and source revision separately. A narrow replay is diagnostic only. Keep the original comparison file when recording a successor.
 
 ## Decision trace
 
 From the repository root use Node with installed dependencies. The existing strategy command reads [reviewed scope](verify/decisions.json) and emits derived relationships to stdout. It writes no application data. See [ADR-0009](../docs/architecture/adr/0009-decision-trace.md) for the tuple format and [verification obligations](#verification-obligations) for comparison inputs.
 
 ```sh
-node scripts/verify/strategy.ts --list > "$SNAPSHOT"
+node scripts/verify/verify-strategy.tool.ts --list > "$SNAPSHOT"
 jq '.trace.decisions[] | select(.authority=="iam/invitation")' "$SNAPSHOT"
 jq '.trace.facts[] | select(.authority=="preference/localization")' "$SNAPSHOT"
 jq '.trace.alignment[] | select(.decisions|length==0)' "$SNAPSHOT"

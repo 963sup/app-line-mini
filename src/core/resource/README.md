@@ -18,4 +18,4 @@ flowchart LR
     Root --> N5["coordinates.ts / location.ts · geolocation and location values"]
 ```
 
-Implementation: [ref.ts](ref.ts) · [scope.ts](scope.ts) · [namespace.ts](namespace.ts) · [input.ts](input.ts) · [version.ts](version.ts) · [coordinates.ts](coordinates.ts) · [location.ts](location.ts).
+Implementation: [ref.ts](resource-ref.core.ts) · [scope.ts](resource-scope.core.ts) · [namespace.ts](resource-namespace.core.ts) · [input.ts](resource-input.core.ts) · [version.ts](resource-version.core.ts) · [coordinates.ts](resource-coordinates.core.ts) · [location.ts](resource-location.core.ts).

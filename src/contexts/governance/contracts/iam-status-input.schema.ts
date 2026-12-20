@@ -1,4 +1,4 @@
-import { resourceFields } from '../../../core/resource/input.ts'
+import { resourceFields } from '../../../core/resource/resource-input.core.ts'
 import { isOrganizationId } from './organization-public.api.ts'
 import {
   isProfileStatusExpiration,

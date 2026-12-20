@@ -1,4 +1,4 @@
-import { resourceFields } from '../../../core/resource/input.ts'
+import { resourceFields } from '../../../core/resource/resource-input.core.ts'
 
 export function parseReadStarsInput(input: unknown): {
   subject: string

@@ -1,50 +1,50 @@
 {
   "tests": {
-    "tests/oracles/preference/interface-locale.oracle.test.ts": 8,
-    "tests/oracles/channel/group-binding.oracle.test.ts": 17,
-    "tests/oracles/iam/invitation-management.oracle.test.ts": 31,
-    "tests/oracles/iam/invitation-redemption.oracle.test.ts": 261,
-    "tests/oracles/iam/invitation.oracle.test.ts": 28,
-    "tests/oracles/integration/access-delivery.oracle.test.ts": 45,
-    "tests/oracles/iam/line-registration.oracle.test.ts": 56,
-    "tests/oracles/integration/transaction-scope.oracle.test.ts": 10,
-    "tests/oracles/project/repository-link.oracle.test.ts": 8,
-    "tests/oracles/project/revision.oracle.test.ts": 14,
-    "tests/oracles/repository/group-delivery.oracle.test.ts": 8,
-    "tests/oracles/repository/team-grants.oracle.test.ts": 12,
-    "tests/oracles/repository/enterprise-team.oracle.test.ts": 24,
-    "tests/oracles/resource/budget.oracle.test.ts": 14,
-    "tests/oracles/resource/expense-claim.oracle.test.ts": 8,
-    "tests/oracles/resource/points.oracle.test.ts": 10,
-    "tests/oracles/integration/line-events.oracle.test.ts": 10,
-    "tests/oracles/integration/dispatch.oracle.test.ts": 12,
-    "tests/oracles/integration/conversation.oracle.test.ts": 65,
-    "tests/oracles/iam/repository-permission.oracle.test.ts": 61,
-    "tests/oracles/organization/affiliation.oracle.test.ts": 10,
-    "tests/oracles/organization/ownership-transition.oracle.test.ts": 10,
-    "tests/oracles/organization/directory-entry.oracle.test.ts": 11,
-    "tests/oracles/organization/governance-state.oracle.test.ts": 8,
-    "tests/oracles/organization/enterprise-membership.oracle.test.ts": 12,
-    "tests/oracles/organization/owner-access.oracle.test.ts": 10,
-    "tests/oracles/organization/team-membership.oracle.test.ts": 8,
-    "tests/oracles/gist/publication.oracle.test.ts": 14,
-    "tests/oracles/social/follow.oracle.test.ts": 2,
-    "tests/oracles/recognition/achievement.oracle.test.ts": 3,
-    "tests/oracles/social/bookmark.oracle.test.ts": 6,
-    "tests/oracles/notification/notice.oracle.test.ts": 5,
-    "tests/oracles/workforce/leave.oracle.test.ts": 6,
-    "tests/oracles/resource/daily-spend.oracle.test.ts": 10,
-    "tests/oracles/channel/endpoint.oracle.test.ts": 9,
-    "tests/oracles/iam/identity-removal.oracle.test.ts": 11,
-    "tests/oracles/iam/line-exchange.oracle.test.ts": 10,
-    "tests/oracles/iam/session-identity.oracle.test.ts": 6,
-    "tests/oracles/iam/telegram-proof.oracle.test.ts": 16,
-    "tests/oracles/organization/directory-owners.oracle.test.ts": 7,
-    "tests/oracles/organization/governance-access.oracle.test.ts": 20,
-    "tests/oracles/organization/team-projection.oracle.test.ts": 19,
-    "tests/oracles/organization/team.oracle.test.ts": 50,
-    "tests/oracles/organization/username-management.oracle.test.ts": 14,
-    "tests/oracles/social/profile-edit.oracle.test.ts": 10
+    "tests/oracles/preference/preference-interface-locale.oracle.test.ts": 8,
+    "tests/oracles/channel/channel-group-binding.oracle.test.ts": 17,
+    "tests/oracles/iam/iam-invitation-management.oracle.test.ts": 31,
+    "tests/oracles/iam/iam-invitation-redemption.oracle.test.ts": 261,
+    "tests/oracles/iam/iam-invitation.oracle.test.ts": 28,
+    "tests/oracles/integration/integration-access-delivery.oracle.test.ts": 45,
+    "tests/oracles/iam/iam-line-registration.oracle.test.ts": 56,
+    "tests/oracles/integration/integration-transaction-scope.oracle.test.ts": 10,
+    "tests/oracles/project/project-repository-link.oracle.test.ts": 8,
+    "tests/oracles/project/project-revision.oracle.test.ts": 14,
+    "tests/oracles/repository/repository-group-delivery.oracle.test.ts": 8,
+    "tests/oracles/repository/repository-team-grants.oracle.test.ts": 12,
+    "tests/oracles/repository/repository-enterprise-team.oracle.test.ts": 24,
+    "tests/oracles/resource/resource-budget.oracle.test.ts": 14,
+    "tests/oracles/resource/resource-expense-claim.oracle.test.ts": 8,
+    "tests/oracles/resource/resource-points.oracle.test.ts": 10,
+    "tests/oracles/integration/integration-line-events.oracle.test.ts": 10,
+    "tests/oracles/integration/integration-dispatch.oracle.test.ts": 12,
+    "tests/oracles/integration/integration-conversation.oracle.test.ts": 65,
+    "tests/oracles/iam/iam-repository-permission.oracle.test.ts": 61,
+    "tests/oracles/organization/organization-affiliation.oracle.test.ts": 10,
+    "tests/oracles/organization/organization-ownership-transition.oracle.test.ts": 10,
+    "tests/oracles/organization/organization-directory-entry.oracle.test.ts": 11,
+    "tests/oracles/organization/organization-governance-state.oracle.test.ts": 8,
+    "tests/oracles/organization/organization-enterprise-membership.oracle.test.ts": 12,
+    "tests/oracles/organization/organization-owner-access.oracle.test.ts": 10,
+    "tests/oracles/organization/organization-team-membership.oracle.test.ts": 8,
+    "tests/oracles/gist/gist-publication.oracle.test.ts": 14,
+    "tests/oracles/social/social-follow.oracle.test.ts": 2,
+    "tests/oracles/recognition/recognition-achievement.oracle.test.ts": 3,
+    "tests/oracles/social/social-bookmark.oracle.test.ts": 6,
+    "tests/oracles/notification/notification-notice.oracle.test.ts": 5,
+    "tests/oracles/workforce/workforce-leave.oracle.test.ts": 6,
+    "tests/oracles/resource/resource-daily-spend.oracle.test.ts": 10,
+    "tests/oracles/channel/channel-endpoint.oracle.test.ts": 9,
+    "tests/oracles/iam/iam-identity-removal.oracle.test.ts": 11,
+    "tests/oracles/iam/iam-line-exchange.oracle.test.ts": 10,
+    "tests/oracles/iam/iam-session-identity.oracle.test.ts": 6,
+    "tests/oracles/iam/iam-telegram-proof.oracle.test.ts": 16,
+    "tests/oracles/organization/organization-directory-owners.oracle.test.ts": 7,
+    "tests/oracles/organization/organization-governance-access.oracle.test.ts": 20,
+    "tests/oracles/organization/organization-team-projection.oracle.test.ts": 19,
+    "tests/oracles/organization/organization-team.oracle.test.ts": 50,
+    "tests/oracles/organization/organization-username-management.oracle.test.ts": 14,
+    "tests/oracles/social/social-profile-edit.oracle.test.ts": 10
   },
   "sources": {
     "src/contexts/platform/domain/preference-localization-interface-locale.model.ts": {
@@ -107,12 +107,12 @@
       "maxGaps": 0,
       "maxUnowned": 0
     },
-    "src/infrastructure/integrations/line/messaging/delivery/retry-protocol.server.ts": {
+    "src/infrastructure/integrations/line/messaging/delivery/line-retry-protocol.server.ts": {
       "minKilled": 35,
       "maxGaps": 0,
       "maxUnowned": 0
     },
-    "src/infrastructure/integrations/line/messaging/events/events.ts": {
+    "src/infrastructure/integrations/line/messaging/events/line-events.protocol.ts": {
       "minKilled": 243,
       "maxGaps": 0,
       "maxUnowned": 0
@@ -162,42 +162,42 @@
       "maxGaps": 0,
       "maxUnowned": 0
     },
-    "src/core/resource/version.ts": {
+    "src/core/resource/resource-version.core.ts": {
       "minKilled": 11,
       "maxGaps": 0,
       "maxUnowned": 0
     },
-    "src/infrastructure/integrations/firebase-admin/firestore/transaction-scope.server.ts": {
+    "src/infrastructure/integrations/firebase-admin/firestore/firebase-admin-transaction-scope.server.ts": {
       "minKilled": 40,
       "maxGaps": 0,
       "maxUnowned": 0
     },
-    "src/adapters/out/messaging/dispatch.ts": {
+    "src/adapters/out/messaging/messaging-dispatch.adapter.ts": {
       "minKilled": 20,
       "maxGaps": 0,
       "maxUnowned": 0
     },
-    "src/adapters/out/messaging/telegram/telegram-ping.server.ts": {
+    "src/adapters/out/messaging/telegram/messaging-telegram-ping.server.ts": {
       "minKilled": 15,
       "maxGaps": 0,
       "maxUnowned": 0
     },
-    "src/adapters/out/integrations/assistant-check.server.ts": {
+    "src/adapters/out/integrations/integrations-assistant-check.server.ts": {
       "minKilled": 14,
       "maxGaps": 0,
       "maxUnowned": 0
     },
-    "src/adapters/out/integrations/conversation-candidates.server.ts": {
+    "src/adapters/out/integrations/integrations-conversation-candidates.server.ts": {
       "minKilled": 158,
       "maxGaps": 0,
       "maxUnowned": 0
     },
-    "src/adapters/out/integrations/conversation-media.server.ts": {
+    "src/adapters/out/integrations/integrations-conversation-media.server.ts": {
       "minKilled": 89,
       "maxGaps": 0,
       "maxUnowned": 0
     },
-    "src/adapters/out/integrations/conversation-summary.server.ts": {
+    "src/adapters/out/integrations/integrations-conversation-summary.server.ts": {
       "minKilled": 97,
       "maxGaps": 0,
       "maxUnowned": 0
@@ -267,7 +267,7 @@
       "maxGaps": 0,
       "maxUnowned": 0
     },
-    "src/adapters/in/telegram/mini-app.server.ts": {
+    "src/adapters/in/telegram/telegram-mini-app.server.ts": {
       "minKilled": 49,
       "maxGaps": 0,
       "maxUnowned": 0

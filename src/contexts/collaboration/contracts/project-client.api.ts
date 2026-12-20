@@ -1,4 +1,4 @@
-export { parseResourceNumber } from '../../../core/resource/location.ts'
+export { parseResourceNumber } from '../../../core/resource/resource-location.core.ts'
 export type { ViewAction } from '../application/project-manage-views.out-port.ts'
 export type {
   DraftProjectItem,
@@ -19,4 +19,4 @@ export type { DraftChange } from '../application/project-manage-draft.out-port.t
 export { generateIterationOptions } from '../domain/project-tracking-project-field.model.ts'
 
 /** Project date and iteration fields share the source's canonical calendar-day parser. */
-export { calendarDayTimestamp as projectDateTimestamp } from '../../../core/time/calendar-day.ts'
+export { calendarDayTimestamp as projectDateTimestamp } from '../../../core/time/time-calendar-day.core.ts'

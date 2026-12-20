@@ -34,7 +34,7 @@ Direct references: [list-my-projects.ts](../../../application/project-list-my-pr
 
 Three authorized records, preserving source order and set → Filter by title fragment; Filter by title fragment (matches ignoring case) → List matching Items in original order; Filter by title fragment (no match) → Return empty set; List matching Items in original order & return empty set (clear criteria) → Three authorized records with source order and set preserved.
 
-[Responsibility boundary](#architecture) · [select-project-items.ts](../../../../../app/features/project/views/select-project-items.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/contract/project-view-selection.test.ts)
+[Responsibility boundary](#architecture) · [select-project-items.ts](../../../../../app/features/project/views/project-select-project-items.model.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/contract/project-view-selection.test.ts)
 
 <a id="施工順序"></a>
 

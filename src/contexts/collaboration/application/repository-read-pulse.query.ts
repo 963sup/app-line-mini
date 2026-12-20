@@ -1,7 +1,7 @@
 import { canViewOrganizationParticipation } from '../../operations/contracts/workforce-public.api.ts'
 import type { IssueClosed } from '../domain/repository-issue.model.ts'
 import type { RepositoryEvent } from '../contracts/repository-public.api.ts'
-import { utcDayKey, utcDayMs } from '../../../core/time/calendar-day.ts'
+import { utcDayKey, utcDayMs } from '../../../core/time/time-calendar-day.core.ts'
 import { pulseWindow } from '../domain/repository-insights-pulse.model.ts'
 import { listRepositoryParticipants } from './repository-list-participants.query.ts'
 

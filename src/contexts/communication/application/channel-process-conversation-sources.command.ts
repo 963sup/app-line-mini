@@ -1,7 +1,7 @@
 import type { ConversationEvidenceStore } from './channel-evidence-store.out-port.ts'
 import { collectEvidence } from '../domain/channel-conversation-evidence.model.ts'
-import type { TransactionScope } from '../../../core/transaction/scope.ts'
-import type { UnitOfWork } from '../../../core/transaction/unit-of-work.ts'
+import type { TransactionScope } from '../../../core/transaction/transaction-scope.core.ts'
+import type { UnitOfWork } from '../../../core/transaction/transaction-unit-of-work.core.ts'
 import { authorizedConversation } from './channel-permits-conversation-policy.query.ts'
 import {
   candidateSourceText,

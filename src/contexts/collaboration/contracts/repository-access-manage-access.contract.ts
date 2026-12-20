@@ -1,5 +1,8 @@
 import * as v from 'valibot'
-import { parsedResourceInput, resourceFieldSchema } from '../../../core/resource/input.ts'
+import {
+  parsedResourceInput,
+  resourceFieldSchema,
+} from '../../../core/resource/resource-input.core.ts'
 import { parseManageAccessInput } from './repository-manage-access-input.schema.ts'
 import { isOrganizationId } from '../../governance/contracts/organization-public.api.ts'
 import { repositoryRoles } from './repository-role.schema.ts'

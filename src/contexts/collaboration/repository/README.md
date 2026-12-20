@@ -226,7 +226,7 @@ Verify transaction concurrency and authorization separately using [Integration E
 
 ### User Journey and Delivery Scope
 
-The person initiates check-in/check-out from MINI App or a bound group. The diagram below focuses on [Activity Transaction](../../../infrastructure/persistence/repository/firestore/activity.server.ts) decision order.
+The person initiates check-in/check-out from MINI App or a bound group. The diagram below focuses on [Activity Transaction](../../../infrastructure/persistence/repository/firestore/repository-activity.server.ts) decision order.
 
 - Current eligibility and specified expected generation pass? (No) → Reject or conflict; Current eligibility and specified expected generation pass? (Yes) → Existing receipt?; Existing receipt? (Yes) → Reconcile without duplicate writes.
 - Existing receipt? (No) → Repository archived?; Repository archived? (Yes) → Reject or conflict; Repository archived? (No) → Geofence decision.

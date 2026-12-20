@@ -1,4 +1,4 @@
-import { canAdvanceVersion } from '../../../core/resource/version.ts'
+import { canAdvanceVersion } from '../../../core/resource/resource-version.core.ts'
 
 type TeamGrant<TRole> = { id: string; incarnation: string; role?: TRole }
 type AccessState = { archived: boolean; accessVersion?: number }

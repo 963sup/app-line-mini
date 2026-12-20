@@ -27,9 +27,9 @@ src/app/
 
 ## Repository 地點選擇
 
-[LocationPicker](features/repository/location/location-picker.tsx) 供地址選點、搜尋候選比較與圍欄預覽共用。具名搜尋沿用 Repository 查詢範圍，最多顯示五個編號候選。唯讀預覽只允許移動視角。選址模式接受 GPS、點擊或拖曳結束時的中心，後來的選擇會使先前未完成的定位與地址解析失效。
+[LocationPicker](features/repository/location/repository-location-picker.view.tsx) 供地址選點、搜尋候選比較與圍欄預覽共用。具名搜尋沿用 Repository 查詢範圍，最多顯示五個編號候選。唯讀預覽只允許移動視角。選址模式接受 GPS、點擊或拖曳結束時的中心，後來的選擇會使先前未完成的定位與地址解析失效。
 
-[設定表單](features/repository/location/repository-address-settings.tsx) 持有草稿。套用選點只更新草稿，儲存仍使用原治理版本。圍欄半徑以公尺為單位，四個快捷值與自訂輸入共用同一欄位。搜尋候選與已儲存地點分開。只有逐筆確認並儲存的設定才影響打卡。
+[設定表單](features/repository/location/repository-address-settings.view.tsx) 持有草稿。套用選點只更新草稿，儲存仍使用原治理版本。圍欄半徑以公尺為單位，四個快捷值與自訂輸入共用同一欄位。搜尋候選與已儲存地點分開。只有逐筆確認並儲存的設定才影響打卡。
 
 ## Repository 多地點
 
@@ -37,6 +37,6 @@ src/app/
 
 ## 組織地圖
 
-[組織地圖](features/repository/location/organization-map.tsx) 按登入者和組織隔離查詢。重新驗證或失敗時隱藏前次資料。只把具備合法座標的已授權地點交給兩個渲染器，依名稱、半徑上限與圍欄狀態篩選後再群聚。距離起點可選已授權地點或主動取得的裝置位置，GPS 留在目前畫面，不送至地點 RPC。距離以公里表示，使用球面直線距離。
+[組織地圖](features/repository/location/repository-organization-map.view.tsx) 按登入者和組織隔離查詢。重新驗證或失敗時隱藏前次資料。只把具備合法座標的已授權地點交給兩個渲染器，依名稱、半徑上限與圍欄狀態篩選後再群聚。距離起點可選已授權地點或主動取得的裝置位置，GPS 留在目前畫面，不送至地點 RPC。距離以公里表示，使用球面直線距離。
 
-[地球](features/repository/location/organization-globe.tsx) 以 D3 正射投影在 SVG 呈現球面，載入 world-atlas 的 Natural Earth 陸地資料。只繪製面向鏡頭的標記。拖曳、方向鍵、縮放及旋轉改變視角。兩個視圖均以三維單位球格網分組，群聚或同座標地點可透過清單逐筆選取。
+[地球](features/repository/location/repository-organization-globe.view.tsx) 以 D3 正射投影在 SVG 呈現球面，載入 world-atlas 的 Natural Earth 陸地資料。只繪製面向鏡頭的標記。拖曳、方向鍵、縮放及旋轉改變視角。兩個視圖均以三維單位球格網分組，群聚或同座標地點可透過清單逐筆選取。

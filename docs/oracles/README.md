@@ -6,101 +6,101 @@
 
 ## channel
 
-- [endpoint](channel/endpoint.md) · [Oracle](../../tests/oracles/channel/endpoint.oracle.test.ts) · CH-END-01
-- [group-binding](channel/group-binding.md) · [Oracle](../../tests/oracles/channel/group-binding.oracle.test.ts) · BIND-01
-- [group-recording](channel/group-recording.md) · [Oracle](../../tests/oracles/channel/group-recording.oracle.test.ts) · GROUP-RECORD-01
+- [endpoint](channel/endpoint.md) · [Oracle](../../tests/oracles/channel/channel-endpoint.oracle.test.ts) · CH-END-01
+- [group-binding](channel/group-binding.md) · [Oracle](../../tests/oracles/channel/channel-group-binding.oracle.test.ts) · BIND-01
+- [group-recording](channel/group-recording.md) · [Oracle](../../tests/oracles/channel/channel-group-recording.oracle.test.ts) · GROUP-RECORD-01
 
 ## gist
 
-- [publication](gist/publication.md) · [Oracle](../../tests/oracles/gist/publication.oracle.test.ts) · GIST-01
+- [publication](gist/publication.md) · [Oracle](../../tests/oracles/gist/gist-publication.oracle.test.ts) · GIST-01
 
 ## iam
 
-- [identity-removal](iam/identity-removal.md) · [Oracle](../../tests/oracles/iam/identity-removal.oracle.test.ts) · IAM-DELETE-01
-- [invitation-management](iam/invitation-management.md) · [Oracle](../../tests/oracles/iam/invitation-management.oracle.test.ts) · IAM-MGT-01
-- [invitation-redemption](iam/invitation-redemption.md) · [Oracle](../../tests/oracles/iam/invitation-redemption.oracle.test.ts) · IAM-RED-01, IAM-RED-02, IAM-RED-03, IAM-RED-04, IAM-RED-05, IAM-RED-06, IAM-RED-07
-- [invitation](iam/invitation.md) · [Oracle](../../tests/oracles/iam/invitation.oracle.test.ts) · IAM-INV-01, IAM-INV-02, IAM-INV-03
-- [line-exchange](iam/line-exchange.md) · [Oracle](../../tests/oracles/iam/line-exchange.oracle.test.ts) · IAM-EXCHANGE-01
-- [line-registration](iam/line-registration.md) · [Oracle](../../tests/oracles/iam/line-registration.oracle.test.ts) · IAM-REG-01
-- [repository-permission](iam/repository-permission.md) · [Oracle](../../tests/oracles/iam/repository-permission.oracle.test.ts) · IAM-REPO-TEAM-01, IAM-REPO-ACCESS-01
-- [session-identity](iam/session-identity.md) · [Oracle](../../tests/oracles/iam/session-identity.oracle.test.ts) · IAM-SESSION-01
-- [telegram-proof](iam/telegram-proof.md) · [Oracle](../../tests/oracles/iam/telegram-proof.oracle.test.ts) · TELEGRAM-PROOF-01
+- [identity-removal](iam/identity-removal.md) · [Oracle](../../tests/oracles/iam/iam-identity-removal.oracle.test.ts) · IAM-DELETE-01
+- [invitation-management](iam/invitation-management.md) · [Oracle](../../tests/oracles/iam/iam-invitation-management.oracle.test.ts) · IAM-MGT-01
+- [invitation-redemption](iam/invitation-redemption.md) · [Oracle](../../tests/oracles/iam/iam-invitation-redemption.oracle.test.ts) · IAM-RED-01, IAM-RED-02, IAM-RED-03, IAM-RED-04, IAM-RED-05, IAM-RED-06, IAM-RED-07
+- [invitation](iam/invitation.md) · [Oracle](../../tests/oracles/iam/iam-invitation.oracle.test.ts) · IAM-INV-01, IAM-INV-02, IAM-INV-03
+- [line-exchange](iam/line-exchange.md) · [Oracle](../../tests/oracles/iam/iam-line-exchange.oracle.test.ts) · IAM-EXCHANGE-01
+- [line-registration](iam/line-registration.md) · [Oracle](../../tests/oracles/iam/iam-line-registration.oracle.test.ts) · IAM-REG-01
+- [repository-permission](iam/repository-permission.md) · [Oracle](../../tests/oracles/iam/iam-repository-permission.oracle.test.ts) · IAM-REPO-TEAM-01, IAM-REPO-ACCESS-01
+- [session-identity](iam/session-identity.md) · [Oracle](../../tests/oracles/iam/iam-session-identity.oracle.test.ts) · IAM-SESSION-01
+- [telegram-proof](iam/telegram-proof.md) · [Oracle](../../tests/oracles/iam/iam-telegram-proof.oracle.test.ts) · TELEGRAM-PROOF-01
 
 ## integration
 
-- [access-delivery](integration/access-delivery.md) · [Oracle](../../tests/oracles/integration/access-delivery.oracle.test.ts) · reader, delivery, personal-role, grant-boundary, admission
-- [conversation](integration/conversation.md) · [Oracle](../../tests/oracles/integration/conversation.oracle.test.ts) · CONV-CHECK-01, CONV-SUMMARY-01, CONV-CANDIDATE-01, CONV-MEDIA-01
-- [dispatch](integration/dispatch.md) · [Oracle](../../tests/oracles/integration/dispatch.oracle.test.ts) · MSG-DISPATCH-01
-- [google-calendar](integration/google-calendar.md) · [Oracle](../../tests/oracles/integration/google-calendar.oracle.test.ts) · GOOGLE-CALENDAR-01
-- [line-command-help](integration/line-command-help.md) · [Oracle](../../tests/oracles/integration/line-command-help.oracle.test.ts) · LINE-HELP-01
-- [line-events](integration/line-events.md) · [Oracle](../../tests/oracles/integration/line-events.oracle.test.ts) · LINE-EVENT-01
-- [line-operations](integration/line-operations.md) · [Oracle](../../tests/oracles/integration/line-operations.oracle.test.ts) · LINE-ACTOR-01
-- [transaction-scope](integration/transaction-scope.md) · [Oracle](../../tests/oracles/integration/transaction-scope.oracle.test.ts) · TX-SCOPE-01
+- [access-delivery](integration/access-delivery.md) · [Oracle](../../tests/oracles/integration/integration-access-delivery.oracle.test.ts) · reader, delivery, personal-role, grant-boundary, admission
+- [conversation](integration/conversation.md) · [Oracle](../../tests/oracles/integration/integration-conversation.oracle.test.ts) · CONV-CHECK-01, CONV-SUMMARY-01, CONV-CANDIDATE-01, CONV-MEDIA-01
+- [dispatch](integration/dispatch.md) · [Oracle](../../tests/oracles/integration/integration-dispatch.oracle.test.ts) · MSG-DISPATCH-01
+- [google-calendar](integration/google-calendar.md) · [Oracle](../../tests/oracles/integration/integration-google-calendar.oracle.test.ts) · GOOGLE-CALENDAR-01
+- [line-command-help](integration/line-command-help.md) · [Oracle](../../tests/oracles/integration/integration-line-command-help.oracle.test.ts) · LINE-HELP-01
+- [line-events](integration/line-events.md) · [Oracle](../../tests/oracles/integration/integration-line-events.oracle.test.ts) · LINE-EVENT-01
+- [line-operations](integration/line-operations.md) · [Oracle](../../tests/oracles/integration/integration-line-operations.oracle.test.ts) · LINE-ACTOR-01
+- [transaction-scope](integration/transaction-scope.md) · [Oracle](../../tests/oracles/integration/integration-transaction-scope.oracle.test.ts) · TX-SCOPE-01
 
 ## notification
 
-- [notice](notification/notice.md) · [Oracle](../../tests/oracles/notification/notice.oracle.test.ts) · NTF-01
-- [private-delivery](notification/private-delivery.md) · [Oracle](../../tests/oracles/notification/private-delivery.oracle.test.ts) · NOTIFY-CONSENT-01
+- [notice](notification/notice.md) · [Oracle](../../tests/oracles/notification/notification-notice.oracle.test.ts) · NTF-01
+- [private-delivery](notification/private-delivery.md) · [Oracle](../../tests/oracles/notification/notification-private-delivery.oracle.test.ts) · NOTIFY-CONSENT-01
 
 ## organization
 
-- [address-access](organization/address-access.md) · [Oracle](../../tests/oracles/organization/address-access.oracle.test.ts) · ORG-ADDR-01
-- [affiliation](organization/affiliation.md) · [Oracle](../../tests/oracles/organization/affiliation.oracle.test.ts) · IAM-AFF-01
-- [directory-entry](organization/directory-entry.md) · [Oracle](../../tests/oracles/organization/directory-entry.oracle.test.ts) · IAM-DIR-01
-- [directory-owners](organization/directory-owners.md) · [Oracle](../../tests/oracles/organization/directory-owners.oracle.test.ts) · ORG-DIR-02
-- [disclosure](organization/disclosure.md) · [Oracle](../../tests/oracles/organization/disclosure.oracle.test.ts) · ORG-DISCLOSE-01
-- [enterprise-membership](organization/enterprise-membership.md) · [Oracle](../../tests/oracles/organization/enterprise-membership.oracle.test.ts) · IAM-ENT-01
-- [governance-access](organization/governance-access.md) · [Oracle](../../tests/oracles/organization/governance-access.oracle.test.ts) · ORG-ACCOUNT-01, ORG-ACCOUNT-02
-- [governance-state](organization/governance-state.md) · [Oracle](../../tests/oracles/organization/governance-state.oracle.test.ts) · IAM-ROOT-01
-- [owner-access](organization/owner-access.md) · [Oracle](../../tests/oracles/organization/owner-access.oracle.test.ts) · IAM-AUTH-01
-- [ownership-transition](organization/ownership-transition.md) · [Oracle](../../tests/oracles/organization/ownership-transition.oracle.test.ts) · IAM-ROSTER-01
-- [team-membership](organization/team-membership.md) · [Oracle](../../tests/oracles/organization/team-membership.oracle.test.ts) · IAM-MEM-01
-- [team-projection](organization/team-projection.md) · [Oracle](../../tests/oracles/organization/team-projection.oracle.test.ts) · ORG-TEAM-03, ORG-TEAM-04
-- [team](organization/team.md) · [Oracle](../../tests/oracles/organization/team.oracle.test.ts) · ORG-TEAM-01, ORG-TEAM-02
-- [username-management](organization/username-management.md) · [Oracle](../../tests/oracles/organization/username-management.oracle.test.ts) · ORG-NAME-01
+- [address-access](organization/address-access.md) · [Oracle](../../tests/oracles/organization/organization-address-access.oracle.test.ts) · ORG-ADDR-01
+- [affiliation](organization/affiliation.md) · [Oracle](../../tests/oracles/organization/organization-affiliation.oracle.test.ts) · IAM-AFF-01
+- [directory-entry](organization/directory-entry.md) · [Oracle](../../tests/oracles/organization/organization-directory-entry.oracle.test.ts) · IAM-DIR-01
+- [directory-owners](organization/directory-owners.md) · [Oracle](../../tests/oracles/organization/organization-directory-owners.oracle.test.ts) · ORG-DIR-02
+- [disclosure](organization/disclosure.md) · [Oracle](../../tests/oracles/organization/organization-disclosure.oracle.test.ts) · ORG-DISCLOSE-01
+- [enterprise-membership](organization/enterprise-membership.md) · [Oracle](../../tests/oracles/organization/organization-enterprise-membership.oracle.test.ts) · IAM-ENT-01
+- [governance-access](organization/governance-access.md) · [Oracle](../../tests/oracles/organization/organization-governance-access.oracle.test.ts) · ORG-ACCOUNT-01, ORG-ACCOUNT-02
+- [governance-state](organization/governance-state.md) · [Oracle](../../tests/oracles/organization/organization-governance-state.oracle.test.ts) · IAM-ROOT-01
+- [owner-access](organization/owner-access.md) · [Oracle](../../tests/oracles/organization/organization-owner-access.oracle.test.ts) · IAM-AUTH-01
+- [ownership-transition](organization/ownership-transition.md) · [Oracle](../../tests/oracles/organization/organization-ownership-transition.oracle.test.ts) · IAM-ROSTER-01
+- [team-membership](organization/team-membership.md) · [Oracle](../../tests/oracles/organization/organization-team-membership.oracle.test.ts) · IAM-MEM-01
+- [team-projection](organization/team-projection.md) · [Oracle](../../tests/oracles/organization/organization-team-projection.oracle.test.ts) · ORG-TEAM-03, ORG-TEAM-04
+- [team](organization/team.md) · [Oracle](../../tests/oracles/organization/organization-team.oracle.test.ts) · ORG-TEAM-01, ORG-TEAM-02
+- [username-management](organization/username-management.md) · [Oracle](../../tests/oracles/organization/organization-username-management.oracle.test.ts) · ORG-NAME-01
 
 ## preference
 
-- [interface-locale](preference/interface-locale.md) · [Oracle](../../tests/oracles/preference/interface-locale.oracle.test.ts) · PREF-LOCALE-01
+- [interface-locale](preference/interface-locale.md) · [Oracle](../../tests/oracles/preference/preference-interface-locale.oracle.test.ts) · PREF-LOCALE-01
 
 ## project
 
-- [repository-link](project/repository-link.md) · [Oracle](../../tests/oracles/project/repository-link.oracle.test.ts) · PRJ-LINK-01
-- [revision](project/revision.md) · [Oracle](../../tests/oracles/project/revision.oracle.test.ts) · PRJ-REV-01
+- [repository-link](project/repository-link.md) · [Oracle](../../tests/oracles/project/project-repository-link.oracle.test.ts) · PRJ-LINK-01
+- [revision](project/revision.md) · [Oracle](../../tests/oracles/project/project-revision.oracle.test.ts) · PRJ-REV-01
 
 ## recognition
 
-- [achievement](recognition/achievement.md) · [Oracle](../../tests/oracles/recognition/achievement.oracle.test.ts) · REC-01
+- [achievement](recognition/achievement.md) · [Oracle](../../tests/oracles/recognition/recognition-achievement.oracle.test.ts) · REC-01
 
 ## repository
 
-- [enterprise-team](repository/enterprise-team.md) · [Oracle](../../tests/oracles/repository/enterprise-team.oracle.test.ts) · REPO-ET-01, REPO-ET-02
-- [group-delivery](repository/group-delivery.md) · [Oracle](../../tests/oracles/repository/group-delivery.oracle.test.ts) · REPO-GROUP-01
-- [internal-visibility](repository/internal-visibility.md) · [Oracle](../../tests/oracles/repository/internal-visibility.oracle.test.ts) · REPO-VIS-01, REPO-VIS-02, REPO-VIS-03, REPO-VIS-04, REPO-VIS-05
-- [issue-participation](repository/issue-participation.md) · [Oracle](../../tests/oracles/repository/issue-participation.oracle.test.ts) · REPO-ISSUE-ACTORS-01
-- [issue-relations](repository/issue-relations.md) · [Oracle](../../tests/oracles/repository/issue-relations.oracle.test.ts) · REPO-GRAPH-01
-- [organization-map](repository/organization-map.md) · [Oracle](../../tests/oracles/repository/organization-map.oracle.test.ts) · ORG-MAP-01
-- [team-grants](repository/team-grants.md) · [Oracle](../../tests/oracles/repository/team-grants.oracle.test.ts) · REPO-TEAM-01
+- [enterprise-team](repository/enterprise-team.md) · [Oracle](../../tests/oracles/repository/repository-enterprise-team.oracle.test.ts) · REPO-ET-01, REPO-ET-02
+- [group-delivery](repository/group-delivery.md) · [Oracle](../../tests/oracles/repository/repository-group-delivery.oracle.test.ts) · REPO-GROUP-01
+- [internal-visibility](repository/internal-visibility.md) · [Oracle](../../tests/oracles/repository/repository-internal-visibility.oracle.test.ts) · REPO-VIS-01, REPO-VIS-02, REPO-VIS-03, REPO-VIS-04, REPO-VIS-05
+- [issue-participation](repository/issue-participation.md) · [Oracle](../../tests/oracles/repository/repository-issue-participation.oracle.test.ts) · REPO-ISSUE-ACTORS-01
+- [issue-relations](repository/issue-relations.md) · [Oracle](../../tests/oracles/repository/repository-issue-relations.oracle.test.ts) · REPO-GRAPH-01
+- [organization-map](repository/organization-map.md) · [Oracle](../../tests/oracles/repository/repository-organization-map.oracle.test.ts) · ORG-MAP-01
+- [team-grants](repository/team-grants.md) · [Oracle](../../tests/oracles/repository/repository-team-grants.oracle.test.ts) · REPO-TEAM-01
 
 ## resource
 
-- [budget](resource/budget.md) · [Oracle](../../tests/oracles/resource/budget.oracle.test.ts) · RES-BUD-01
-- [daily-spend](resource/daily-spend.md) · [Oracle](../../tests/oracles/resource/daily-spend.oracle.test.ts) · RES-CAP-01
-- [expense-claim](resource/expense-claim.md) · [Oracle](../../tests/oracles/resource/expense-claim.oracle.test.ts) · RES-EXP-01
-- [points](resource/points.md) · [Oracle](../../tests/oracles/resource/points.oracle.test.ts) · RES-PTS-01
+- [budget](resource/budget.md) · [Oracle](../../tests/oracles/resource/resource-budget.oracle.test.ts) · RES-BUD-01
+- [daily-spend](resource/daily-spend.md) · [Oracle](../../tests/oracles/resource/resource-daily-spend.oracle.test.ts) · RES-CAP-01
+- [expense-claim](resource/expense-claim.md) · [Oracle](../../tests/oracles/resource/resource-expense-claim.oracle.test.ts) · RES-EXP-01
+- [points](resource/points.md) · [Oracle](../../tests/oracles/resource/resource-points.oracle.test.ts) · RES-PTS-01
 
 ## social
 
-- [bookmark](social/bookmark.md) · [Oracle](../../tests/oracles/social/bookmark.oracle.test.ts) · SPN-01
-- [follow](social/follow.md) · [Oracle](../../tests/oracles/social/follow.oracle.test.ts) · SOC-01
-- [profile-edit](social/profile-edit.md) · [Oracle](../../tests/oracles/social/profile-edit.oracle.test.ts) · SOCIAL-PROFILE-01
+- [bookmark](social/bookmark.md) · [Oracle](../../tests/oracles/social/social-bookmark.oracle.test.ts) · SPN-01
+- [follow](social/follow.md) · [Oracle](../../tests/oracles/social/social-follow.oracle.test.ts) · SOC-01
+- [profile-edit](social/profile-edit.md) · [Oracle](../../tests/oracles/social/social-profile-edit.oracle.test.ts) · SOCIAL-PROFILE-01
 
 ## workforce
 
-- [calendar-cache](workforce/calendar-cache.md) · [Oracle](../../tests/oracles/workforce/calendar-cache.oracle.test.ts) · HUMAN-CALENDAR-CACHE-01
-- [calendar](workforce/calendar.md) · [Oracle](../../tests/oracles/workforce/calendar.oracle.test.ts) · HUMAN-CALENDAR-01
-- [geofence](workforce/geofence.md) · [Oracle](../../tests/oracles/workforce/geofence.oracle.test.ts) · SITE-FENCE-01, ATT-LOC-01
-- [leave](workforce/leave.md) · [Oracle](../../tests/oracles/workforce/leave.oracle.test.ts) · WFL-01
-- [movement](workforce/movement.md) · [Oracle](../../tests/oracles/workforce/movement.oracle.test.ts) · ATT-MOVE-01
-- [schedule](workforce/schedule.md) · [Oracle](../../tests/oracles/workforce/schedule.oracle.test.ts) · HUMAN-SCHEDULE-01
-- [time-interval](workforce/time-interval.md) · [Oracle](../../tests/oracles/workforce/time-interval.oracle.test.ts) · HUMAN-TIME-01
+- [calendar-cache](workforce/calendar-cache.md) · [Oracle](../../tests/oracles/workforce/workforce-calendar-cache.oracle.test.ts) · HUMAN-CALENDAR-CACHE-01
+- [calendar](workforce/calendar.md) · [Oracle](../../tests/oracles/workforce/workforce-calendar.oracle.test.ts) · HUMAN-CALENDAR-01
+- [geofence](workforce/geofence.md) · [Oracle](../../tests/oracles/workforce/workforce-geofence.oracle.test.ts) · SITE-FENCE-01, ATT-LOC-01
+- [leave](workforce/leave.md) · [Oracle](../../tests/oracles/workforce/workforce-leave.oracle.test.ts) · WFL-01
+- [movement](workforce/movement.md) · [Oracle](../../tests/oracles/workforce/workforce-movement.oracle.test.ts) · ATT-MOVE-01
+- [schedule](workforce/schedule.md) · [Oracle](../../tests/oracles/workforce/workforce-schedule.oracle.test.ts) · HUMAN-SCHEDULE-01
+- [time-interval](workforce/time-interval.md) · [Oracle](../../tests/oracles/workforce/workforce-time-interval.oracle.test.ts) · HUMAN-TIME-01

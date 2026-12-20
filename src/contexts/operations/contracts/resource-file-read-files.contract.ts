@@ -1,5 +1,5 @@
 import * as v from 'valibot'
-import { resourceFieldSchema } from '../../../core/resource/input.ts'
+import { resourceFieldSchema } from '../../../core/resource/resource-input.core.ts'
 
 const scope = { subject: resourceFieldSchema, repositoryId: resourceFieldSchema }
 const fileId = v.pipe(v.string(), v.regex(/^[a-f0-9]{64}$/))

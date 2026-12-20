@@ -1,4 +1,4 @@
-import type { EventFact } from '../../../core/event/fact.ts'
+import type { EventFact } from '../../../core/event/event-fact.core.ts'
 
 export type CollaborationResourceKind = 'issue' | 'pull' | 'discussion'
 export type CollaborationEventType =

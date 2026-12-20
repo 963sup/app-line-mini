@@ -1,4 +1,4 @@
-import { canAdvanceVersion } from '../../../core/resource/version.ts'
+import { canAdvanceVersion } from '../../../core/resource/resource-version.core.ts'
 import { issuerIdentity, matchesIssuer } from './resource-financial-points-program.model.ts'
 import type { PointsIssuer } from './resource-financial-points-program.model.ts'
 

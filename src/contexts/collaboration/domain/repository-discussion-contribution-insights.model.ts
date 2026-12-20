@@ -1,4 +1,4 @@
-import { utcDayKey, utcDayMs, utcDayStart } from '../../../core/time/calendar-day.ts'
+import { utcDayKey, utcDayMs, utcDayStart } from '../../../core/time/time-calendar-day.core.ts'
 
 export type DiscussionContribution = {
   authorId?: string

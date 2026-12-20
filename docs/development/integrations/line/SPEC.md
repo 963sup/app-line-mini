@@ -42,4 +42,4 @@ The four application entries are presentation choices for the same business oper
 
 These are selection guidelines, not fixed action-to-entry mappings. All entries share source use cases and business authorization rules; the entry or window size grants no additional permission. Respect the [official LIFF opening and closing behavior](https://developers.line.biz/en/docs/liff/developing-liff-apps/) and verify the actual window and destination on a device.
 
-Configuration authority: [line.ts](../../../../src/environments/line.ts). Use the existing URL builder and [endpoint configuration](README.md#公開入口與動態路由); do not duplicate IDs.
+Configuration authority: [line.ts](../../../../src/environments/environment-line.config.ts). Use the existing URL builder and [endpoint configuration](README.md#公開入口與動態路由); do not duplicate IDs.

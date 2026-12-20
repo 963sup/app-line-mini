@@ -3,7 +3,7 @@ import {
   utcDayKey,
   utcDayMs,
   utcDayStart,
-} from '../../../core/time/calendar-day.ts'
+} from '../../../core/time/time-calendar-day.core.ts'
 
 export function contributionPeriod(year: number | undefined, now = Date.now()) {
   const today = new Date(now)

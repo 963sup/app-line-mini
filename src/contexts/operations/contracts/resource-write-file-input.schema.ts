@@ -1,4 +1,4 @@
-import { resourceFields } from '../../../core/resource/input.ts'
+import { resourceFields } from '../../../core/resource/resource-input.core.ts'
 import { maxFileBytes } from './resource-public.api.ts'
 
 export function parseWriteFileInput(data: unknown) {

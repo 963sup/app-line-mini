@@ -17,4 +17,4 @@ flowchart LR
     Root --> N4["EventSubscription · named consumers"]
 ```
 
-Implementation: [fact.ts](fact.ts).
+Implementation: [fact.ts](event-fact.core.ts).

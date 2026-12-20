@@ -1,6 +1,6 @@
 import * as v from 'valibot'
-import { resourceFieldSchema } from '../../../core/resource/input.ts'
-import type { OperationContract } from '../../../core/operation/contract.ts'
+import { resourceFieldSchema } from '../../../core/resource/resource-input.core.ts'
+import type { OperationContract } from '../../../core/operation/operation-contract.core.ts'
 
 const repositoryId = v.pipe(v.string(), v.uuid())
 const target = v.strictObject({ ownerId: resourceFieldSchema, repositoryId })

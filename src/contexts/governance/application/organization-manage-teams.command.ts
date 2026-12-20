@@ -1,6 +1,6 @@
 import { reviewParent } from '../domain/organization-structure-parent-review.policy.ts'
 import { permitsOwnerAction } from '../domain/organization-ownership.model.ts'
-import { canAdvanceVersion } from '../../../core/resource/version.ts'
+import { canAdvanceVersion } from '../../../core/resource/resource-version.core.ts'
 import type { TeamCommand } from './organization-manage-teams.in-port.ts'
 import { changeEnterpriseAffiliation } from '../domain/organization-structure-affiliation.model.ts'
 import { governedAccountKind } from '../domain/organization-account-governance-namespace.model.ts'

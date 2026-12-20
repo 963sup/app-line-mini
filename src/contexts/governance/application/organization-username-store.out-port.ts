@@ -1,4 +1,4 @@
-import { namespaceEntry } from '../../../core/resource/namespace.ts'
+import { namespaceEntry } from '../../../core/resource/resource-namespace.core.ts'
 import type {
   UsernameReceipt,
   UsernameState,

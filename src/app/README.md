@@ -42,7 +42,7 @@ Choose responsibility directories according to the [Code Placement Decision Tree
 | `i18n/`                                                          | Cross-page Locale, compiled translations, and formatting; does not own business facts.                                                                                                                                                                                                       |
 | `feedback/`, `styles/`                                           | Shared operation feedback and error presentation; global styles and Design Tokens.                                                                                                                                                                                                           |
 
-Named capability queries, mutations, forms, and query keys belong to source Features, such as [Project To-dos](features/project/task/index.ts). [Confirmed Work Workflow](./workflows/confirmed-work/index.ts) coordinates account and repository selection, Repository receipt selection slots, and interaction rereads for group chats and direct lists.
+Named capability queries, mutations, forms, and query keys belong to source Features, such as [Project To-dos](features/project/task/project-task.entry.ts). [Confirmed Work Workflow](./workflows/confirmed-work/confirmed-work-public.entry.ts) coordinates account and repository selection, Repository receipt selection slots, and interaction rereads for group chats and direct lists.
 
 Current Features include named platform tool capabilities such as `rich-menu/` and `geolocation/`; they do not require new Bounded Contexts. Shared error text and read-failure prompts belong to `feedback/`; consumers determine retry actions. Create subdirectories only when multiple components clearly share responsibility; prefer existing source capability files and naming.
 
@@ -56,7 +56,7 @@ Current Features include named platform tool capabilities such as `rich-menu/` a
 | feedback  | Shared operation feedback, error presentation, notification prompts, and presentation rules                      | Business error semantics, success conditions, retry policy, Router error boundaries, domain state |
 | layouts   | Shared shells, sidebars, content slots, parent Routes, and scope Providers                                       | Page-specific content and direct data reads/writes                                                |
 | pages     | Complete screens, page-specific URLs, navigation, composition, and arrangement                                   | Business queries, mutations, and direct data reads/writes                                         |
-| query     | [Rereads by Key](query/refresh.ts), handling within-batch deduplication, unfinished reads, and cache replacement | Business query keys, mutation impact scope, authorization, and data access                        |
+| query     | [Rereads by Key](query/query-refresh.model.ts), handling within-batch deduplication, unfinished reads, and cache replacement | Business query keys, mutation impact scope, authorization, and data access                        |
 | styles    | Global CSS, themes, Design Tokens                                                                                | Capability-specific CSS and business state                                                        |
 | widgets   | Cross-domain capability display composition, event wiring, slots                                                 | Multi-step mutation order, direct RPC or platform operations                                      |
 | workflows | Cross-domain steps, partial success, retries, cross-domain cache coordination                                    | Server business invariants, direct RPC or platform operations                                     |
@@ -136,7 +136,7 @@ Use existing TanStack Query and scoped QueryClient; scope Query Keys by verified
 
 ## Mini App Accounts and Queries
 
-[Account Selection Workflow](workflows/account-selection/use-account-selection.ts) uses Account Feature directory data and updates relevant Queries when permissions change. See [Mini App Shell](layouts/README.md) for Query Client lifecycle during identity switches.
+[Account Selection Workflow](workflows/account-selection/account-selection-use-account-selection.model.ts) uses Account Feature directory data and updates relevant Queries when permissions change. See [Mini App Shell](layouts/README.md) for Query Client lifecycle during identity switches.
 
 <a id="開發範例"></a>
 

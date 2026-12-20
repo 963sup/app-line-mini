@@ -1,5 +1,5 @@
-import type { UnitOfWork } from '../../../core/transaction/unit-of-work.ts'
-import type { TransactionScope } from '../../../core/transaction/scope.ts'
+import type { UnitOfWork } from '../../../core/transaction/transaction-unit-of-work.core.ts'
+import type { TransactionScope } from '../../../core/transaction/transaction-scope.core.ts'
 import { enqueueDueDigests } from './channel-enqueue-due-digests.command.ts'
 import { digestDay, dueDigestItems } from '../contracts/notification-public.api.ts'
 import type { Tool } from '../domain/channel-confirmed-item-confirmed-tools.model.ts'

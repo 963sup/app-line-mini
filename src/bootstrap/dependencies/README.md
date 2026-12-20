@@ -25,7 +25,7 @@ Source Port → Dependency provider; Data owner Adapter → Dependency provider;
 | Location                                           | Responsibility                                                             |
 | -------------------------------------------------- | -------------------------------------------------------------------------- |
 | [account](account/), [iam](iam/)                   | Account and eligibility dependencies                                       |
-| [Resource.Financial](resource/financial.server.ts) | Transaction dependencies for budgets and points grants                     |
+| [Resource.Financial](resource/resource-financial.server.ts) | Transaction dependencies for budgets and points grants                     |
 | [repository](repository/), [project](project/)     | Resources, governance, source reads/writes, and cross-domain collaboration |
 | [content](content/), [repository](repository/)     | Source data and event consumption dependencies                             |
 

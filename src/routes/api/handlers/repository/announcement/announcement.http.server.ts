@@ -1,18 +1,18 @@
 /** @publicHttpRoute /api/content/announcements */
-import { withPrincipal } from '../../../../../bootstrap/index.server.ts'
+import { withPrincipal } from '../../../../../bootstrap/bootstrap-public.server.ts'
 import {
   markAnnouncementRead,
   performAnnouncement,
   performAnnouncementFeed,
   performAnnouncementInbox,
   performAnnouncementList,
-} from '../../../../../bootstrap/operations/content/index.server.ts'
+} from '../../../../../bootstrap/operations/content/content-public.server.ts'
 import { announcementContract } from '../../../../../contexts/collaboration/contracts/repository-announcement-announcement.contract.ts'
-import { contractJsonEndpoint } from '../../../../../infrastructure/http/response/json-endpoint.server.ts'
+import { contractJsonEndpoint } from '../../../../../infrastructure/http/response/http-json-endpoint.server.ts'
 import {
   matchesExpectedSubject,
   matchesRequiredSubject,
-} from '../../../../../core/authorization/expected-subject.ts'
+} from '../../../../../core/authorization/authorization-expected-subject.core.ts'
 
 export function POST({ request }: { request: Request }) {
   return contractJsonEndpoint(

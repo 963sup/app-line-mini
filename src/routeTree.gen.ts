@@ -9,42 +9,42 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as appLayoutsMiniAppMiniAppRouteRouteImport } from './app/layouts/mini-app/mini-app-route'
-import { Route as appPagesGlobalEntryRouteRouteImport } from './app/pages/global/entry-route'
-import { Route as appPagesIamProfileUsernameRouteRouteImport } from './app/pages/iam/profile/username-route'
-import { Route as appPagesRepositoryAnnouncementAnnouncementsRouteRouteImport } from './app/pages/repository/announcement/announcements-route'
-import { Route as appPagesCalendarCalendarRouteRouteImport } from './app/pages/calendar/calendar-route'
-import { Route as appPagesRepositoryConversationChatImportRouteRouteImport } from './app/pages/repository/conversation/chat-import-route'
-import { Route as appPagesGlobalDashboardRouteRouteImport } from './app/pages/global/dashboard-route'
-import { Route as appPagesExploreExploreRouteRouteImport } from './app/pages/explore/explore-route'
-import { Route as appPagesGlobalFeedRouteRouteImport } from './app/pages/global/feed-route'
-import { Route as appPagesGeolocationGeolocationPageRouteImport } from './app/pages/geolocation/geolocation-page'
-import { Route as appPagesIamAccountGistsRouteRouteImport } from './app/pages/iam/account/gists-route'
-import { Route as appPagesGlobalHomeRouteRouteImport } from './app/pages/global/home-route'
-import { Route as appPagesNotificationNotificationsRouteRouteImport } from './app/pages/notification/notifications-route'
-import { Route as appPagesResourceFinancialPointsPointsRouteRouteImport } from './app/pages/resource/financial/points/points-route'
-import { Route as appPagesIamProfileProfileRouteRouteImport } from './app/pages/iam/profile/profile-route'
-import { Route as appPagesIamAccountRemindersRouteRouteImport } from './app/pages/iam/account/reminders-route'
-import { Route as appPagesRichMenuRichMenuRouteRouteImport } from './app/pages/rich-menu/rich-menu-route'
-import { Route as appPagesExploreSearchRouteRouteImport } from './app/pages/explore/search-route'
-import { Route as appPagesIamAccountSponsorsRouteRouteImport } from './app/pages/iam/account/sponsors-route'
-import { Route as appPagesProjectTasksRouteRouteImport } from './app/pages/project/tasks-route'
-import { Route as appPagesRepositoryIssuesTemplatesPageRouteImport } from './app/pages/repository/issues/templates-page'
+import { Route as appLayoutsMiniAppMiniAppMainDotrouteRouteImport } from './app/layouts/mini-app/mini-app-main.route'
+import { Route as appPagesGlobalGlobalEntryDotrouteRouteImport } from './app/pages/global/global-entry.route'
+import { Route as appPagesIamProfileIamUsernameDotrouteRouteImport } from './app/pages/iam/profile/iam-username.route'
+import { Route as appPagesRepositoryAnnouncementRepositoryAnnouncementsDotrouteRouteImport } from './app/pages/repository/announcement/repository-announcements.route'
+import { Route as appPagesCalendarCalendarMainDotrouteRouteImport } from './app/pages/calendar/calendar-main.route'
+import { Route as appPagesRepositoryConversationRepositoryChatImportDotrouteRouteImport } from './app/pages/repository/conversation/repository-chat-import.route'
+import { Route as appPagesGlobalGlobalDashboardDotrouteRouteImport } from './app/pages/global/global-dashboard.route'
+import { Route as appPagesExploreExploreMainDotrouteRouteImport } from './app/pages/explore/explore-main.route'
+import { Route as appPagesGlobalGlobalFeedDotrouteRouteImport } from './app/pages/global/global-feed.route'
+import { Route as appPagesGeolocationGeolocationMainDotpageRouteImport } from './app/pages/geolocation/geolocation-main.page'
+import { Route as appPagesIamAccountIamGistsDotrouteRouteImport } from './app/pages/iam/account/iam-gists.route'
+import { Route as appPagesGlobalGlobalHomeDotrouteRouteImport } from './app/pages/global/global-home.route'
+import { Route as appPagesNotificationNotificationNotificationsDotrouteRouteImport } from './app/pages/notification/notification-notifications.route'
+import { Route as appPagesResourceFinancialPointsResourcePointsDotrouteRouteImport } from './app/pages/resource/financial/points/resource-points.route'
+import { Route as appPagesIamProfileIamProfileDotrouteRouteImport } from './app/pages/iam/profile/iam-profile.route'
+import { Route as appPagesIamAccountIamRemindersDotrouteRouteImport } from './app/pages/iam/account/iam-reminders.route'
+import { Route as appPagesRichMenuRichMenuMainDotrouteRouteImport } from './app/pages/rich-menu/rich-menu-main.route'
+import { Route as appPagesExploreExploreSearchDotrouteRouteImport } from './app/pages/explore/explore-search.route'
+import { Route as appPagesIamAccountIamSponsorsDotrouteRouteImport } from './app/pages/iam/account/iam-sponsors.route'
+import { Route as appPagesProjectProjectTasksDotrouteRouteImport } from './app/pages/project/project-tasks.route'
+import { Route as appPagesRepositoryIssuesRepositoryTemplatesDotpageRouteImport } from './app/pages/repository/issues/repository-templates.page'
 import { Route as ApiFirebaseSessionRouteRouteImport } from './routes/api/firebase-session/route'
 import { Route as ApiFirebaseTokenRouteRouteImport } from './routes/api/firebase-token/route'
-import { Route as appPagesRepositoryRepositorySlugRouteRouteImport } from './app/pages/repository/repository-slug-route'
-import { Route as appPagesGlobalBrowseRouteRouteImport } from './app/pages/global/browse-route'
-import { Route as appPagesIamAccountEnterpriseRouteRouteImport } from './app/pages/iam/account/enterprise-route'
-import { Route as appPagesResourceFinancialFinanceApplicationsRouteRouteImport } from './app/pages/resource/financial/finance-applications-route'
-import { Route as appPagesResourceFinancialFinanceApprovalsRouteRouteImport } from './app/pages/resource/financial/finance-approvals-route'
-import { Route as appPagesResourceFinancialFinanceBudgetRouteRouteImport } from './app/pages/resource/financial/finance-budget-route'
-import { Route as appPagesResourceFinancialFinanceLedgerRouteRouteImport } from './app/pages/resource/financial/finance-ledger-route'
-import { Route as appPagesResourceFinancialFinanceReconciliationRouteRouteImport } from './app/pages/resource/financial/finance-reconciliation-route'
-import { Route as appPagesIamProfileCurrentProfileRouteRouteImport } from './app/pages/iam/profile/current-profile-route'
-import { Route as appPagesIamProfileAccountProfileRouteRouteImport } from './app/pages/iam/profile/account-profile-route'
-import { Route as appPagesQuickAppointmentRouteRouteImport } from './app/pages/quick/appointment-route'
-import { Route as appPagesQuickParticipationRouteRouteImport } from './app/pages/quick/participation-route'
-import { Route as appPagesQuickReportRouteRouteImport } from './app/pages/quick/report-route'
+import { Route as appPagesRepositoryRepositorySlugDotrouteRouteImport } from './app/pages/repository/repository-slug.route'
+import { Route as appPagesGlobalGlobalBrowseDotrouteRouteImport } from './app/pages/global/global-browse.route'
+import { Route as appPagesIamAccountIamEnterpriseDotrouteRouteImport } from './app/pages/iam/account/iam-enterprise.route'
+import { Route as appPagesResourceFinancialResourceFinanceApplicationsDotrouteRouteImport } from './app/pages/resource/financial/resource-finance-applications.route'
+import { Route as appPagesResourceFinancialResourceFinanceApprovalsDotrouteRouteImport } from './app/pages/resource/financial/resource-finance-approvals.route'
+import { Route as appPagesResourceFinancialResourceFinanceBudgetDotrouteRouteImport } from './app/pages/resource/financial/resource-finance-budget.route'
+import { Route as appPagesResourceFinancialResourceFinanceLedgerDotrouteRouteImport } from './app/pages/resource/financial/resource-finance-ledger.route'
+import { Route as appPagesResourceFinancialResourceFinanceReconciliationDotrouteRouteImport } from './app/pages/resource/financial/resource-finance-reconciliation.route'
+import { Route as appPagesIamProfileIamCurrentProfileDotrouteRouteImport } from './app/pages/iam/profile/iam-current-profile.route'
+import { Route as appPagesIamProfileIamAccountProfileDotrouteRouteImport } from './app/pages/iam/profile/iam-account-profile.route'
+import { Route as appPagesQuickQuickAppointmentDotrouteRouteImport } from './app/pages/quick/quick-appointment.route'
+import { Route as appPagesQuickQuickParticipationDotrouteRouteImport } from './app/pages/quick/quick-participation.route'
+import { Route as appPagesQuickQuickReportDotrouteRouteImport } from './app/pages/quick/quick-report.route'
 import { Route as ApiAccountListMyAccountsRouteRouteImport } from './routes/api/account/list-my-accounts/route'
 import { Route as ApiAccountManageOwnersRouteRouteImport } from './routes/api/account/manage-owners/route'
 import { Route as ApiAccountManageTeamsRouteRouteImport } from './routes/api/account/manage-teams/route'
@@ -70,37 +70,37 @@ import { Route as ApiRepositoryReadPublicContainerRouteRouteImport } from './rou
 import { Route as ApiTelegramIdentityRouteRouteImport } from './routes/api/telegram/identity/route'
 import { Route as ApiTelegramWebhookRouteRouteImport } from './routes/api/telegram/webhook/route'
 import { Route as ApiUserProfileRouteRouteImport } from './routes/api/user/profile/route'
-import { Route as appPagesRepositoryRepositorySectionSlugRouteRouteImport } from './app/pages/repository/repository-section-slug-route'
-import { Route as appPagesIamTeamTeamSlugRouteRouteImport } from './app/pages/iam/team/team-slug-route'
-import { Route as appPagesIamAccountOrganizationRouteRouteImport } from './app/pages/iam/account/organization-route'
-import { Route as appPagesProjectOwnerProjectsRouteRouteImport } from './app/pages/project/owner-projects-route'
-import { Route as appLayoutsProjectProjectRouteRouteImport } from './app/layouts/project/project-route'
-import { Route as appPagesRepositoryOwnerRepositoriesRouteRouteImport } from './app/pages/repository/owner-repositories-route'
-import { Route as appLayoutsRepositoryRepositoryRouteRouteImport } from './app/layouts/repository/repository-route'
+import { Route as appPagesRepositoryRepositorySectionSlugDotrouteRouteImport } from './app/pages/repository/repository-section-slug.route'
+import { Route as appPagesIamTeamIamTeamSlugDotrouteRouteImport } from './app/pages/iam/team/iam-team-slug.route'
+import { Route as appPagesIamAccountIamOrganizationDotrouteRouteImport } from './app/pages/iam/account/iam-organization.route'
+import { Route as appPagesProjectProjectOwnerProjectsDotrouteRouteImport } from './app/pages/project/project-owner-projects.route'
+import { Route as appLayoutsProjectProjectMainDotrouteRouteImport } from './app/layouts/project/project-main.route'
+import { Route as appPagesRepositoryRepositoryOwnerRepositoriesDotrouteRouteImport } from './app/pages/repository/repository-owner-repositories.route'
+import { Route as appLayoutsRepositoryRepositoryMainDotrouteRouteImport } from './app/layouts/repository/repository-main.route'
 import { Route as ApiRepositoryFilesDownloadRouteRouteImport } from './routes/api/repository/files/download/route'
-import { Route as appPagesRepositoryRepositoryItemSlugRouteRouteImport } from './app/pages/repository/repository-item-slug-route'
-import { Route as appPagesIamTeamEnterpriseTeamAddressRouteRouteImport } from './app/pages/iam/team/enterprise-team-address-route'
-import { Route as appPagesProjectOrganizationProjectRouteRouteImport } from './app/pages/project/organization-project-route'
-import { Route as appPagesIamTeamOrganizationTeamAddressRouteRouteImport } from './app/pages/iam/team/organization-team-address-route'
-import { Route as appPagesProjectProjectItemsRouteRouteImport } from './app/pages/project/project-items-route'
-import { Route as appPagesProjectProjectInsightsPageRouteImport } from './app/pages/project/project-insights-page'
-import { Route as appPagesProjectProjectSettingsRouteRouteImport } from './app/pages/project/project-settings-route'
-import { Route as appPagesRepositoryRepositoryIndexRouteRouteImport } from './app/pages/repository/repository-index-route'
-import { Route as appLayoutsRepositoryActionsRouteRouteImport } from './app/layouts/repository/actions-route'
-import { Route as appPagesRepositoryActivityRedirectRouteRouteImport } from './app/pages/repository/activity-redirect-route'
-import { Route as appLayoutsRepositoryContentRouteRouteImport } from './app/layouts/repository/content-route'
-import { Route as appPagesRepositoryVersionControlForkRouteRouteImport } from './app/pages/repository/version-control/fork-route'
-import { Route as appLayoutsRepositoryInsightsRouteRouteImport } from './app/layouts/repository/insights-route'
-import { Route as appLayoutsRepositoryIssuesRouteRouteImport } from './app/layouts/repository/issues-route'
-import { Route as appPagesRepositoryIssuesLabelsPageRouteImport } from './app/pages/repository/issues/labels-page'
-import { Route as appPagesRepositoryLocationRouteRouteImport } from './app/pages/repository/location-route'
-import { Route as appPagesRepositoryIssuesMilestonesPageRouteImport } from './app/pages/repository/issues/milestones-page'
-import { Route as appPagesRepositoryRepositoryProjectsRouteRouteImport } from './app/pages/repository/repository-projects-route'
-import { Route as appPagesRepositoryVersionControlPullsRouteRouteImport } from './app/pages/repository/version-control/pulls-route'
-import { Route as appPagesRepositoryInsightsPulseRouteRouteImport } from './app/pages/repository/insights/pulse-route'
-import { Route as appPagesRepositorySecurityRouteRouteImport } from './app/pages/repository/security-route'
-import { Route as appPagesRepositoryRepositorySettingsRouteRouteImport } from './app/pages/repository/repository-settings-route'
-import { Route as appPagesRepositoryRepositoryViewsRouteRouteImport } from './app/pages/repository/repository-views-route'
+import { Route as appPagesRepositoryRepositoryItemSlugDotrouteRouteImport } from './app/pages/repository/repository-item-slug.route'
+import { Route as appPagesIamTeamIamEnterpriseTeamAddressDotrouteRouteImport } from './app/pages/iam/team/iam-enterprise-team-address.route'
+import { Route as appPagesProjectProjectOrganizationProjectDotrouteRouteImport } from './app/pages/project/project-organization-project.route'
+import { Route as appPagesIamTeamIamOrganizationTeamAddressDotrouteRouteImport } from './app/pages/iam/team/iam-organization-team-address.route'
+import { Route as appPagesProjectProjectItemsDotrouteRouteImport } from './app/pages/project/project-items.route'
+import { Route as appPagesProjectProjectInsightsDotpageRouteImport } from './app/pages/project/project-insights.page'
+import { Route as appPagesProjectProjectSettingsDotrouteRouteImport } from './app/pages/project/project-settings.route'
+import { Route as appPagesRepositoryRepositoryIndexDotrouteRouteImport } from './app/pages/repository/repository-index.route'
+import { Route as appLayoutsRepositoryRepositoryActionsDotrouteRouteImport } from './app/layouts/repository/repository-actions.route'
+import { Route as appPagesRepositoryRepositoryActivityRedirectDotrouteRouteImport } from './app/pages/repository/repository-activity-redirect.route'
+import { Route as appLayoutsRepositoryRepositoryContentDotrouteRouteImport } from './app/layouts/repository/repository-content.route'
+import { Route as appPagesRepositoryVersionControlRepositoryForkDotrouteRouteImport } from './app/pages/repository/version-control/repository-fork.route'
+import { Route as appLayoutsRepositoryRepositoryInsightsDotrouteRouteImport } from './app/layouts/repository/repository-insights.route'
+import { Route as appLayoutsRepositoryRepositoryIssuesDotrouteRouteImport } from './app/layouts/repository/repository-issues.route'
+import { Route as appPagesRepositoryIssuesRepositoryLabelsDotpageRouteImport } from './app/pages/repository/issues/repository-labels.page'
+import { Route as appPagesRepositoryRepositoryLocationDotrouteRouteImport } from './app/pages/repository/repository-location.route'
+import { Route as appPagesRepositoryIssuesRepositoryMilestonesDotpageRouteImport } from './app/pages/repository/issues/repository-milestones.page'
+import { Route as appPagesRepositoryRepositoryProjectsDotrouteRouteImport } from './app/pages/repository/repository-projects.route'
+import { Route as appPagesRepositoryVersionControlRepositoryPullsDotrouteRouteImport } from './app/pages/repository/version-control/repository-pulls.route'
+import { Route as appPagesRepositoryInsightsRepositoryPulseDotrouteRouteImport } from './app/pages/repository/insights/repository-pulse.route'
+import { Route as appPagesRepositoryRepositorySecurityDotrouteRouteImport } from './app/pages/repository/repository-security.route'
+import { Route as appPagesRepositoryRepositorySettingsDotrouteRouteImport } from './app/pages/repository/repository-settings.route'
+import { Route as appPagesRepositoryRepositoryViewsDotrouteRouteImport } from './app/pages/repository/repository-views.route'
 import { Route as ApiRepositoriesOwnerIdRepositoryIdBranchesRouteRouteImport } from './routes/api/repositories/$ownerId/$repositoryId/branches/route'
 import { Route as ApiRepositoriesOwnerIdRepositoryIdCommitsRouteRouteImport } from './routes/api/repositories/$ownerId/$repositoryId/commits/route'
 import { Route as ApiRepositoriesOwnerIdRepositoryIdForksRouteRouteImport } from './routes/api/repositories/$ownerId/$repositoryId/forks/route'
@@ -108,26 +108,26 @@ import { Route as ApiRepositoriesOwnerIdRepositoryIdPullsRouteRouteImport } from
 import { Route as ApiRepositoriesOwnerIdRepositoryIdTagsRouteRouteImport } from './routes/api/repositories/$ownerId/$repositoryId/tags/route'
 import { Route as ApiRepositoriesOwnerIdRepositoryIdTopicsRouteRouteImport } from './routes/api/repositories/$ownerId/$repositoryId/topics/route'
 import { Route as ApiRepositoriesOwnerIdRepositoryIdVersionControlRouteRouteImport } from './routes/api/repositories/$ownerId/$repositoryId/version-control/route'
-import { Route as appPagesIamTeamTeamRouteRouteImport } from './app/pages/iam/team/team-route'
-import { Route as appPagesProjectProjectViewRouteRouteImport } from './app/pages/project/project-view-route'
-import { Route as appPagesRepositoryActionsActionsRouteRouteImport } from './app/pages/repository/actions/actions-route'
-import { Route as appPagesRepositoryActivityPageRouteImport } from './app/pages/repository/activity-page'
-import { Route as appPagesRepositoryFilesContentIndexRouteRouteImport } from './app/pages/repository/files/content-index-route'
-import { Route as appPagesRepositoryVersionControlBranchesRouteRouteImport } from './app/pages/repository/version-control/branches-route'
-import { Route as appPagesRepositoryVersionControlCommitsRouteRouteImport } from './app/pages/repository/version-control/commits-route'
-import { Route as appPagesRepositoryFilesDocumentsRouteRouteImport } from './app/pages/repository/files/documents-route'
-import { Route as appPagesRepositorySlotsRouteRouteImport } from './app/pages/repository/slots-route'
-import { Route as appPagesRepositoryVersionControlVersionsRouteRouteImport } from './app/pages/repository/version-control/versions-route'
-import { Route as appPagesRepositoryDiscussionsDiscussionsRouteRouteImport } from './app/pages/repository/discussions/discussions-route'
-import { Route as appPagesRepositoryDiscussionsDiscussionDetailsRouteRouteImport } from './app/pages/repository/discussions/discussion-details-route'
-import { Route as appPagesRepositoryFilesFilesRedirectRouteRouteImport } from './app/pages/repository/files/files-redirect-route'
-import { Route as appPagesRepositoryFilesFileDetailsRedirectRouteRouteImport } from './app/pages/repository/files/file-details-redirect-route'
-import { Route as appPagesRepositoryInsightsInsightsIndexRouteRouteImport } from './app/pages/repository/insights/insights-index-route'
-import { Route as appPagesRepositoryInsightsInsightsRouteRouteImport } from './app/pages/repository/insights/insights-route'
-import { Route as appPagesRepositoryIssuesIssuesRouteRouteImport } from './app/pages/repository/issues/issues-route'
-import { Route as appPagesRepositoryIssuesIssueDetailsRouteRouteImport } from './app/pages/repository/issues/issue-details-route'
-import { Route as appPagesRepositoryWikiWikiRouteRouteImport } from './app/pages/repository/wiki/wiki-route'
-import { Route as appPagesRepositoryWikiWikiArticleRouteRouteImport } from './app/pages/repository/wiki/wiki-article-route'
+import { Route as appPagesIamTeamIamTeamDotrouteRouteImport } from './app/pages/iam/team/iam-team.route'
+import { Route as appPagesProjectProjectViewDotrouteRouteImport } from './app/pages/project/project-view.route'
+import { Route as appPagesRepositoryActionsRepositoryActionsDotrouteRouteImport } from './app/pages/repository/actions/repository-actions.route'
+import { Route as appPagesRepositoryRepositoryActivityDotpageRouteImport } from './app/pages/repository/repository-activity.page'
+import { Route as appPagesRepositoryFilesRepositoryContentIndexDotrouteRouteImport } from './app/pages/repository/files/repository-content-index.route'
+import { Route as appPagesRepositoryVersionControlRepositoryBranchesDotrouteRouteImport } from './app/pages/repository/version-control/repository-branches.route'
+import { Route as appPagesRepositoryVersionControlRepositoryCommitsDotrouteRouteImport } from './app/pages/repository/version-control/repository-commits.route'
+import { Route as appPagesRepositoryFilesRepositoryDocumentsDotrouteRouteImport } from './app/pages/repository/files/repository-documents.route'
+import { Route as appPagesRepositoryRepositorySlotsDotrouteRouteImport } from './app/pages/repository/repository-slots.route'
+import { Route as appPagesRepositoryVersionControlRepositoryVersionsDotrouteRouteImport } from './app/pages/repository/version-control/repository-versions.route'
+import { Route as appPagesRepositoryDiscussionsRepositoryDiscussionsDotrouteRouteImport } from './app/pages/repository/discussions/repository-discussions.route'
+import { Route as appPagesRepositoryDiscussionsRepositoryDiscussionDetailsDotrouteRouteImport } from './app/pages/repository/discussions/repository-discussion-details.route'
+import { Route as appPagesRepositoryFilesRepositoryFilesRedirectDotrouteRouteImport } from './app/pages/repository/files/repository-files-redirect.route'
+import { Route as appPagesRepositoryFilesRepositoryFileDetailsRedirectDotrouteRouteImport } from './app/pages/repository/files/repository-file-details-redirect.route'
+import { Route as appPagesRepositoryInsightsRepositoryInsightsIndexDotrouteRouteImport } from './app/pages/repository/insights/repository-insights-index.route'
+import { Route as appPagesRepositoryInsightsRepositoryInsightsDotrouteRouteImport } from './app/pages/repository/insights/repository-insights.route'
+import { Route as appPagesRepositoryIssuesRepositoryIssuesDotrouteRouteImport } from './app/pages/repository/issues/repository-issues.route'
+import { Route as appPagesRepositoryIssuesRepositoryIssueDetailsDotrouteRouteImport } from './app/pages/repository/issues/repository-issue-details.route'
+import { Route as appPagesRepositoryWikiRepositoryWikiDotrouteRouteImport } from './app/pages/repository/wiki/repository-wiki.route'
+import { Route as appPagesRepositoryWikiRepositoryWikiArticleDotrouteRouteImport } from './app/pages/repository/wiki/repository-wiki-article.route'
 import { Route as ApiRepositoriesOwnerIdRepositoryIdBranchesBranchRouteRouteImport } from './routes/api/repositories/$ownerId/$repositoryId/branches/$branch/route'
 import { Route as ApiRepositoriesOwnerIdRepositoryIdCommitsRefRouteRouteImport } from './routes/api/repositories/$ownerId/$repositoryId/commits/$ref/route'
 import { Route as ApiRepositoriesOwnerIdRepositoryIdCompareBaseheadRouteRouteImport } from './routes/api/repositories/$ownerId/$repositoryId/compare/$basehead/route'
@@ -136,9 +136,9 @@ import { Route as ApiRepositoriesOwnerIdRepositoryIdIssuesIndexRouteImport } fro
 import { Route as ApiRepositoriesOwnerIdRepositoryIdIssuesIssueNumberRouteRouteImport } from './routes/api/repositories/$ownerId/$repositoryId/issues/$issueNumber/route'
 import { Route as ApiRepositoriesOwnerIdRepositoryIdPropertiesValuesRouteRouteImport } from './routes/api/repositories/$ownerId/$repositoryId/properties/values/route'
 import { Route as ApiRepositoriesOwnerIdRepositoryIdPullsPullNumberRouteRouteImport } from './routes/api/repositories/$ownerId/$repositoryId/pulls/$pullNumber/route'
-import { Route as appPagesRepositoryActionsActionRunRouteRouteImport } from './app/pages/repository/actions/action-run-route'
-import { Route as appPagesRepositoryFilesFilesRouteRouteImport } from './app/pages/repository/files/files-route'
-import { Route as appPagesRepositoryFilesFileDetailsRouteRouteImport } from './app/pages/repository/files/file-details-route'
+import { Route as appPagesRepositoryActionsRepositoryActionRunDotrouteRouteImport } from './app/pages/repository/actions/repository-action-run.route'
+import { Route as appPagesRepositoryFilesRepositoryFilesDotrouteRouteImport } from './app/pages/repository/files/repository-files.route'
+import { Route as appPagesRepositoryFilesRepositoryFileDetailsDotrouteRouteImport } from './app/pages/repository/files/repository-file-details.route'
 import { Route as ApiRepositoriesOwnerIdRepositoryIdActionsRunsChar123RunIdChar125RouteRouteImport } from './routes/api/repositories/$ownerId/$repositoryId/actions/runs/{-$runId}/route'
 import { Route as ApiRepositoriesOwnerIdRepositoryIdActionsWorkflowsSnapshotInventoryRouteRouteImport } from './routes/api/repositories/$ownerId/$repositoryId/actions/workflows/snapshot-inventory/route'
 import { Route as ApiRepositoriesOwnerIdRepositoryIdIssuesIssueNumberCommentsRouteRouteImport } from './routes/api/repositories/$ownerId/$repositoryId/issues/$issueNumber/comments/route'
@@ -148,128 +148,132 @@ import { Route as ApiRepositoriesOwnerIdRepositoryIdActionsWorkflowsSnapshotInve
 import { Route as ApiRepositoriesOwnerIdRepositoryIdActionsWorkflowsSnapshotInventoryDispatchesRouteRouteImport } from './routes/api/repositories/$ownerId/$repositoryId/actions/workflows/snapshot-inventory/dispatches/route'
 import { Route as ApiRepositoriesOwnerIdRepositoryIdActionsWorkflowsSnapshotInventoryEnableRouteRouteImport } from './routes/api/repositories/$ownerId/$repositoryId/actions/workflows/snapshot-inventory/enable/route'
 
-const appLayoutsMiniAppMiniAppRouteRoute =
-  appLayoutsMiniAppMiniAppRouteRouteImport.update({
+const appLayoutsMiniAppMiniAppMainDotrouteRoute =
+  appLayoutsMiniAppMiniAppMainDotrouteRouteImport.update({
     id: '/_mini-app',
     getParentRoute: () => rootRouteImport,
   } as any)
-const appPagesGlobalEntryRouteRoute =
-  appPagesGlobalEntryRouteRouteImport.update({
+const appPagesGlobalGlobalEntryDotrouteRoute =
+  appPagesGlobalGlobalEntryDotrouteRouteImport.update({
     id: '/',
     path: '/',
-    getParentRoute: () => appLayoutsMiniAppMiniAppRouteRoute,
+    getParentRoute: () => appLayoutsMiniAppMiniAppMainDotrouteRoute,
   } as any)
-const appPagesIamProfileUsernameRouteRoute =
-  appPagesIamProfileUsernameRouteRouteImport.update({
+const appPagesIamProfileIamUsernameDotrouteRoute =
+  appPagesIamProfileIamUsernameDotrouteRouteImport.update({
     id: '/$username',
     path: '/$username',
-    getParentRoute: () => appLayoutsMiniAppMiniAppRouteRoute,
+    getParentRoute: () => appLayoutsMiniAppMiniAppMainDotrouteRoute,
   } as any)
-const appPagesRepositoryAnnouncementAnnouncementsRouteRoute =
-  appPagesRepositoryAnnouncementAnnouncementsRouteRouteImport.update({
-    id: '/announcements',
-    path: '/announcements',
-    getParentRoute: () => appLayoutsMiniAppMiniAppRouteRoute,
-  } as any)
-const appPagesCalendarCalendarRouteRoute =
-  appPagesCalendarCalendarRouteRouteImport.update({
+const appPagesRepositoryAnnouncementRepositoryAnnouncementsDotrouteRoute =
+  appPagesRepositoryAnnouncementRepositoryAnnouncementsDotrouteRouteImport.update(
+    {
+      id: '/announcements',
+      path: '/announcements',
+      getParentRoute: () => appLayoutsMiniAppMiniAppMainDotrouteRoute,
+    } as any,
+  )
+const appPagesCalendarCalendarMainDotrouteRoute =
+  appPagesCalendarCalendarMainDotrouteRouteImport.update({
     id: '/calendar',
     path: '/calendar',
-    getParentRoute: () => appLayoutsMiniAppMiniAppRouteRoute,
+    getParentRoute: () => appLayoutsMiniAppMiniAppMainDotrouteRoute,
   } as any)
-const appPagesRepositoryConversationChatImportRouteRoute =
-  appPagesRepositoryConversationChatImportRouteRouteImport.update({
+const appPagesRepositoryConversationRepositoryChatImportDotrouteRoute =
+  appPagesRepositoryConversationRepositoryChatImportDotrouteRouteImport.update({
     id: '/chat-import',
     path: '/chat-import',
-    getParentRoute: () => appLayoutsMiniAppMiniAppRouteRoute,
+    getParentRoute: () => appLayoutsMiniAppMiniAppMainDotrouteRoute,
   } as any)
-const appPagesGlobalDashboardRouteRoute =
-  appPagesGlobalDashboardRouteRouteImport.update({
+const appPagesGlobalGlobalDashboardDotrouteRoute =
+  appPagesGlobalGlobalDashboardDotrouteRouteImport.update({
     id: '/dashboard',
     path: '/dashboard',
-    getParentRoute: () => appLayoutsMiniAppMiniAppRouteRoute,
+    getParentRoute: () => appLayoutsMiniAppMiniAppMainDotrouteRoute,
   } as any)
-const appPagesExploreExploreRouteRoute =
-  appPagesExploreExploreRouteRouteImport.update({
+const appPagesExploreExploreMainDotrouteRoute =
+  appPagesExploreExploreMainDotrouteRouteImport.update({
     id: '/explore',
     path: '/explore',
-    getParentRoute: () => appLayoutsMiniAppMiniAppRouteRoute,
+    getParentRoute: () => appLayoutsMiniAppMiniAppMainDotrouteRoute,
   } as any)
-const appPagesGlobalFeedRouteRoute = appPagesGlobalFeedRouteRouteImport.update({
-  id: '/feed',
-  path: '/feed',
-  getParentRoute: () => appLayoutsMiniAppMiniAppRouteRoute,
-} as any)
-const appPagesGeolocationGeolocationPageRoute =
-  appPagesGeolocationGeolocationPageRouteImport.update({
+const appPagesGlobalGlobalFeedDotrouteRoute =
+  appPagesGlobalGlobalFeedDotrouteRouteImport.update({
+    id: '/feed',
+    path: '/feed',
+    getParentRoute: () => appLayoutsMiniAppMiniAppMainDotrouteRoute,
+  } as any)
+const appPagesGeolocationGeolocationMainDotpageRoute =
+  appPagesGeolocationGeolocationMainDotpageRouteImport.update({
     id: '/geolocation',
     path: '/geolocation',
-    getParentRoute: () => appLayoutsMiniAppMiniAppRouteRoute,
+    getParentRoute: () => appLayoutsMiniAppMiniAppMainDotrouteRoute,
   } as any)
-const appPagesIamAccountGistsRouteRoute =
-  appPagesIamAccountGistsRouteRouteImport.update({
+const appPagesIamAccountIamGistsDotrouteRoute =
+  appPagesIamAccountIamGistsDotrouteRouteImport.update({
     id: '/gists',
     path: '/gists',
-    getParentRoute: () => appLayoutsMiniAppMiniAppRouteRoute,
+    getParentRoute: () => appLayoutsMiniAppMiniAppMainDotrouteRoute,
   } as any)
-const appPagesGlobalHomeRouteRoute = appPagesGlobalHomeRouteRouteImport.update({
-  id: '/home',
-  path: '/home',
-  getParentRoute: () => appLayoutsMiniAppMiniAppRouteRoute,
-} as any)
-const appPagesNotificationNotificationsRouteRoute =
-  appPagesNotificationNotificationsRouteRouteImport.update({
+const appPagesGlobalGlobalHomeDotrouteRoute =
+  appPagesGlobalGlobalHomeDotrouteRouteImport.update({
+    id: '/home',
+    path: '/home',
+    getParentRoute: () => appLayoutsMiniAppMiniAppMainDotrouteRoute,
+  } as any)
+const appPagesNotificationNotificationNotificationsDotrouteRoute =
+  appPagesNotificationNotificationNotificationsDotrouteRouteImport.update({
     id: '/notifications',
     path: '/notifications',
-    getParentRoute: () => appLayoutsMiniAppMiniAppRouteRoute,
+    getParentRoute: () => appLayoutsMiniAppMiniAppMainDotrouteRoute,
   } as any)
-const appPagesResourceFinancialPointsPointsRouteRoute =
-  appPagesResourceFinancialPointsPointsRouteRouteImport.update({
+const appPagesResourceFinancialPointsResourcePointsDotrouteRoute =
+  appPagesResourceFinancialPointsResourcePointsDotrouteRouteImport.update({
     id: '/points',
     path: '/points',
-    getParentRoute: () => appLayoutsMiniAppMiniAppRouteRoute,
+    getParentRoute: () => appLayoutsMiniAppMiniAppMainDotrouteRoute,
   } as any)
-const appPagesIamProfileProfileRouteRoute =
-  appPagesIamProfileProfileRouteRouteImport.update({
+const appPagesIamProfileIamProfileDotrouteRoute =
+  appPagesIamProfileIamProfileDotrouteRouteImport.update({
     id: '/profile',
     path: '/profile',
-    getParentRoute: () => appLayoutsMiniAppMiniAppRouteRoute,
+    getParentRoute: () => appLayoutsMiniAppMiniAppMainDotrouteRoute,
   } as any)
-const appPagesIamAccountRemindersRouteRoute =
-  appPagesIamAccountRemindersRouteRouteImport.update({
+const appPagesIamAccountIamRemindersDotrouteRoute =
+  appPagesIamAccountIamRemindersDotrouteRouteImport.update({
     id: '/reminders',
     path: '/reminders',
-    getParentRoute: () => appLayoutsMiniAppMiniAppRouteRoute,
+    getParentRoute: () => appLayoutsMiniAppMiniAppMainDotrouteRoute,
   } as any)
-const appPagesRichMenuRichMenuRouteRoute =
-  appPagesRichMenuRichMenuRouteRouteImport.update({
+const appPagesRichMenuRichMenuMainDotrouteRoute =
+  appPagesRichMenuRichMenuMainDotrouteRouteImport.update({
     id: '/rich-menu',
     path: '/rich-menu',
-    getParentRoute: () => appLayoutsMiniAppMiniAppRouteRoute,
+    getParentRoute: () => appLayoutsMiniAppMiniAppMainDotrouteRoute,
   } as any)
-const appPagesExploreSearchRouteRoute =
-  appPagesExploreSearchRouteRouteImport.update({
+const appPagesExploreExploreSearchDotrouteRoute =
+  appPagesExploreExploreSearchDotrouteRouteImport.update({
     id: '/search',
     path: '/search',
-    getParentRoute: () => appLayoutsMiniAppMiniAppRouteRoute,
+    getParentRoute: () => appLayoutsMiniAppMiniAppMainDotrouteRoute,
   } as any)
-const appPagesIamAccountSponsorsRouteRoute =
-  appPagesIamAccountSponsorsRouteRouteImport.update({
+const appPagesIamAccountIamSponsorsDotrouteRoute =
+  appPagesIamAccountIamSponsorsDotrouteRouteImport.update({
     id: '/sponsors',
     path: '/sponsors',
-    getParentRoute: () => appLayoutsMiniAppMiniAppRouteRoute,
+    getParentRoute: () => appLayoutsMiniAppMiniAppMainDotrouteRoute,
   } as any)
-const appPagesProjectTasksRouteRoute =
-  appPagesProjectTasksRouteRouteImport.update({
+const appPagesProjectProjectTasksDotrouteRoute =
+  appPagesProjectProjectTasksDotrouteRouteImport.update({
     id: '/tasks',
     path: '/tasks',
-    getParentRoute: () => appLayoutsMiniAppMiniAppRouteRoute,
+    getParentRoute: () => appLayoutsMiniAppMiniAppMainDotrouteRoute,
   } as any)
-const appPagesRepositoryIssuesTemplatesPageRoute =
-  appPagesRepositoryIssuesTemplatesPageRouteImport.update({
+const appPagesRepositoryIssuesRepositoryTemplatesDotpageRoute =
+  appPagesRepositoryIssuesRepositoryTemplatesDotpageRouteImport.update({
     id: '/templates',
     path: '/templates',
-    getParentRoute: () => appLayoutsMiniAppMiniAppRouteRoute,
+    getParentRoute: () => appLayoutsMiniAppMiniAppMainDotrouteRoute,
   } as any)
 const ApiFirebaseSessionRouteRoute = ApiFirebaseSessionRouteRouteImport.update({
   id: '/api/firebase-session',
@@ -281,83 +285,87 @@ const ApiFirebaseTokenRouteRoute = ApiFirebaseTokenRouteRouteImport.update({
   path: '/api/firebase-token',
   getParentRoute: () => rootRouteImport,
 } as any)
-const appPagesRepositoryRepositorySlugRouteRoute =
-  appPagesRepositoryRepositorySlugRouteRouteImport.update({
+const appPagesRepositoryRepositorySlugDotrouteRoute =
+  appPagesRepositoryRepositorySlugDotrouteRouteImport.update({
     id: '/$username/$slug',
     path: '/$username/$slug',
-    getParentRoute: () => appLayoutsMiniAppMiniAppRouteRoute,
+    getParentRoute: () => appLayoutsMiniAppMiniAppMainDotrouteRoute,
   } as any)
-const appPagesGlobalBrowseRouteRoute =
-  appPagesGlobalBrowseRouteRouteImport.update({
+const appPagesGlobalGlobalBrowseDotrouteRoute =
+  appPagesGlobalGlobalBrowseDotrouteRouteImport.update({
     id: '/browse/$section',
     path: '/browse/$section',
-    getParentRoute: () => appLayoutsMiniAppMiniAppRouteRoute,
+    getParentRoute: () => appLayoutsMiniAppMiniAppMainDotrouteRoute,
   } as any)
-const appPagesIamAccountEnterpriseRouteRoute =
-  appPagesIamAccountEnterpriseRouteRouteImport.update({
+const appPagesIamAccountIamEnterpriseDotrouteRoute =
+  appPagesIamAccountIamEnterpriseDotrouteRouteImport.update({
     id: '/enterprises/$enterpriseId',
     path: '/enterprises/$enterpriseId',
-    getParentRoute: () => appLayoutsMiniAppMiniAppRouteRoute,
+    getParentRoute: () => appLayoutsMiniAppMiniAppMainDotrouteRoute,
   } as any)
-const appPagesResourceFinancialFinanceApplicationsRouteRoute =
-  appPagesResourceFinancialFinanceApplicationsRouteRouteImport.update({
-    id: '/finance/applications',
-    path: '/finance/applications',
-    getParentRoute: () => appLayoutsMiniAppMiniAppRouteRoute,
-  } as any)
-const appPagesResourceFinancialFinanceApprovalsRouteRoute =
-  appPagesResourceFinancialFinanceApprovalsRouteRouteImport.update({
+const appPagesResourceFinancialResourceFinanceApplicationsDotrouteRoute =
+  appPagesResourceFinancialResourceFinanceApplicationsDotrouteRouteImport.update(
+    {
+      id: '/finance/applications',
+      path: '/finance/applications',
+      getParentRoute: () => appLayoutsMiniAppMiniAppMainDotrouteRoute,
+    } as any,
+  )
+const appPagesResourceFinancialResourceFinanceApprovalsDotrouteRoute =
+  appPagesResourceFinancialResourceFinanceApprovalsDotrouteRouteImport.update({
     id: '/finance/approvals',
     path: '/finance/approvals',
-    getParentRoute: () => appLayoutsMiniAppMiniAppRouteRoute,
+    getParentRoute: () => appLayoutsMiniAppMiniAppMainDotrouteRoute,
   } as any)
-const appPagesResourceFinancialFinanceBudgetRouteRoute =
-  appPagesResourceFinancialFinanceBudgetRouteRouteImport.update({
+const appPagesResourceFinancialResourceFinanceBudgetDotrouteRoute =
+  appPagesResourceFinancialResourceFinanceBudgetDotrouteRouteImport.update({
     id: '/finance/budget',
     path: '/finance/budget',
-    getParentRoute: () => appLayoutsMiniAppMiniAppRouteRoute,
+    getParentRoute: () => appLayoutsMiniAppMiniAppMainDotrouteRoute,
   } as any)
-const appPagesResourceFinancialFinanceLedgerRouteRoute =
-  appPagesResourceFinancialFinanceLedgerRouteRouteImport.update({
+const appPagesResourceFinancialResourceFinanceLedgerDotrouteRoute =
+  appPagesResourceFinancialResourceFinanceLedgerDotrouteRouteImport.update({
     id: '/finance/ledger',
     path: '/finance/ledger',
-    getParentRoute: () => appLayoutsMiniAppMiniAppRouteRoute,
+    getParentRoute: () => appLayoutsMiniAppMiniAppMainDotrouteRoute,
   } as any)
-const appPagesResourceFinancialFinanceReconciliationRouteRoute =
-  appPagesResourceFinancialFinanceReconciliationRouteRouteImport.update({
-    id: '/finance/reconciliation',
-    path: '/finance/reconciliation',
-    getParentRoute: () => appLayoutsMiniAppMiniAppRouteRoute,
-  } as any)
-const appPagesIamProfileCurrentProfileRouteRoute =
-  appPagesIamProfileCurrentProfileRouteRouteImport.update({
+const appPagesResourceFinancialResourceFinanceReconciliationDotrouteRoute =
+  appPagesResourceFinancialResourceFinanceReconciliationDotrouteRouteImport.update(
+    {
+      id: '/finance/reconciliation',
+      path: '/finance/reconciliation',
+      getParentRoute: () => appLayoutsMiniAppMiniAppMainDotrouteRoute,
+    } as any,
+  )
+const appPagesIamProfileIamCurrentProfileDotrouteRoute =
+  appPagesIamProfileIamCurrentProfileDotrouteRouteImport.update({
     id: '/',
     path: '/',
-    getParentRoute: () => appPagesIamProfileProfileRouteRoute,
+    getParentRoute: () => appPagesIamProfileIamProfileDotrouteRoute,
   } as any)
-const appPagesIamProfileAccountProfileRouteRoute =
-  appPagesIamProfileAccountProfileRouteRouteImport.update({
+const appPagesIamProfileIamAccountProfileDotrouteRoute =
+  appPagesIamProfileIamAccountProfileDotrouteRouteImport.update({
     id: '/$accountId',
     path: '/$accountId',
-    getParentRoute: () => appPagesIamProfileProfileRouteRoute,
+    getParentRoute: () => appPagesIamProfileIamProfileDotrouteRoute,
   } as any)
-const appPagesQuickAppointmentRouteRoute =
-  appPagesQuickAppointmentRouteRouteImport.update({
+const appPagesQuickQuickAppointmentDotrouteRoute =
+  appPagesQuickQuickAppointmentDotrouteRouteImport.update({
     id: '/quick/appointment',
     path: '/quick/appointment',
-    getParentRoute: () => appLayoutsMiniAppMiniAppRouteRoute,
+    getParentRoute: () => appLayoutsMiniAppMiniAppMainDotrouteRoute,
   } as any)
-const appPagesQuickParticipationRouteRoute =
-  appPagesQuickParticipationRouteRouteImport.update({
+const appPagesQuickQuickParticipationDotrouteRoute =
+  appPagesQuickQuickParticipationDotrouteRouteImport.update({
     id: '/quick/participation',
     path: '/quick/participation',
-    getParentRoute: () => appLayoutsMiniAppMiniAppRouteRoute,
+    getParentRoute: () => appLayoutsMiniAppMiniAppMainDotrouteRoute,
   } as any)
-const appPagesQuickReportRouteRoute =
-  appPagesQuickReportRouteRouteImport.update({
+const appPagesQuickQuickReportDotrouteRoute =
+  appPagesQuickQuickReportDotrouteRouteImport.update({
     id: '/quick/report',
     path: '/quick/report',
-    getParentRoute: () => appLayoutsMiniAppMiniAppRouteRoute,
+    getParentRoute: () => appLayoutsMiniAppMiniAppMainDotrouteRoute,
   } as any)
 const ApiAccountListMyAccountsRouteRoute =
   ApiAccountListMyAccountsRouteRouteImport.update({
@@ -503,47 +511,47 @@ const ApiUserProfileRouteRoute = ApiUserProfileRouteRouteImport.update({
   path: '/api/user/profile',
   getParentRoute: () => rootRouteImport,
 } as any)
-const appPagesRepositoryRepositorySectionSlugRouteRoute =
-  appPagesRepositoryRepositorySectionSlugRouteRouteImport.update({
+const appPagesRepositoryRepositorySectionSlugDotrouteRoute =
+  appPagesRepositoryRepositorySectionSlugDotrouteRouteImport.update({
     id: '/$username/$slug/$section',
     path: '/$username/$slug/$section',
-    getParentRoute: () => appLayoutsMiniAppMiniAppRouteRoute,
+    getParentRoute: () => appLayoutsMiniAppMiniAppMainDotrouteRoute,
   } as any)
-const appPagesIamTeamTeamSlugRouteRoute =
-  appPagesIamTeamTeamSlugRouteRouteImport.update({
+const appPagesIamTeamIamTeamSlugDotrouteRoute =
+  appPagesIamTeamIamTeamSlugDotrouteRouteImport.update({
     id: '/$username/teams/$slug',
     path: '/$username/teams/$slug',
-    getParentRoute: () => appLayoutsMiniAppMiniAppRouteRoute,
+    getParentRoute: () => appLayoutsMiniAppMiniAppMainDotrouteRoute,
   } as any)
-const appPagesIamAccountOrganizationRouteRoute =
-  appPagesIamAccountOrganizationRouteRouteImport.update({
+const appPagesIamAccountIamOrganizationDotrouteRoute =
+  appPagesIamAccountIamOrganizationDotrouteRouteImport.update({
     id: '/organizations/$organizationId/',
     path: '/organizations/$organizationId/',
-    getParentRoute: () => appLayoutsMiniAppMiniAppRouteRoute,
+    getParentRoute: () => appLayoutsMiniAppMiniAppMainDotrouteRoute,
   } as any)
-const appPagesProjectOwnerProjectsRouteRoute =
-  appPagesProjectOwnerProjectsRouteRouteImport.update({
+const appPagesProjectProjectOwnerProjectsDotrouteRoute =
+  appPagesProjectProjectOwnerProjectsDotrouteRouteImport.update({
     id: '/projects/$ownerId/',
     path: '/projects/$ownerId/',
-    getParentRoute: () => appLayoutsMiniAppMiniAppRouteRoute,
+    getParentRoute: () => appLayoutsMiniAppMiniAppMainDotrouteRoute,
   } as any)
-const appLayoutsProjectProjectRouteRoute =
-  appLayoutsProjectProjectRouteRouteImport.update({
+const appLayoutsProjectProjectMainDotrouteRoute =
+  appLayoutsProjectProjectMainDotrouteRouteImport.update({
     id: '/projects/$ownerId/$projectNumber',
     path: '/projects/$ownerId/$projectNumber',
-    getParentRoute: () => appLayoutsMiniAppMiniAppRouteRoute,
+    getParentRoute: () => appLayoutsMiniAppMiniAppMainDotrouteRoute,
   } as any)
-const appPagesRepositoryOwnerRepositoriesRouteRoute =
-  appPagesRepositoryOwnerRepositoriesRouteRouteImport.update({
+const appPagesRepositoryRepositoryOwnerRepositoriesDotrouteRoute =
+  appPagesRepositoryRepositoryOwnerRepositoriesDotrouteRouteImport.update({
     id: '/repositories/$ownerId/',
     path: '/repositories/$ownerId/',
-    getParentRoute: () => appLayoutsMiniAppMiniAppRouteRoute,
+    getParentRoute: () => appLayoutsMiniAppMiniAppMainDotrouteRoute,
   } as any)
-const appLayoutsRepositoryRepositoryRouteRoute =
-  appLayoutsRepositoryRepositoryRouteRouteImport.update({
+const appLayoutsRepositoryRepositoryMainDotrouteRoute =
+  appLayoutsRepositoryRepositoryMainDotrouteRouteImport.update({
     id: '/repositories/$ownerId/$repositoryId',
     path: '/repositories/$ownerId/$repositoryId',
-    getParentRoute: () => appLayoutsMiniAppMiniAppRouteRoute,
+    getParentRoute: () => appLayoutsMiniAppMiniAppMainDotrouteRoute,
   } as any)
 const ApiRepositoryFilesDownloadRouteRoute =
   ApiRepositoryFilesDownloadRouteRouteImport.update({
@@ -551,143 +559,143 @@ const ApiRepositoryFilesDownloadRouteRoute =
     path: '/api/repository/files/download',
     getParentRoute: () => rootRouteImport,
   } as any)
-const appPagesRepositoryRepositoryItemSlugRouteRoute =
-  appPagesRepositoryRepositoryItemSlugRouteRouteImport.update({
+const appPagesRepositoryRepositoryItemSlugDotrouteRoute =
+  appPagesRepositoryRepositoryItemSlugDotrouteRouteImport.update({
     id: '/$username/$slug/$section/$number',
     path: '/$username/$slug/$section/$number',
-    getParentRoute: () => appLayoutsMiniAppMiniAppRouteRoute,
+    getParentRoute: () => appLayoutsMiniAppMiniAppMainDotrouteRoute,
   } as any)
-const appPagesIamTeamEnterpriseTeamAddressRouteRoute =
-  appPagesIamTeamEnterpriseTeamAddressRouteRouteImport.update({
+const appPagesIamTeamIamEnterpriseTeamAddressDotrouteRoute =
+  appPagesIamTeamIamEnterpriseTeamAddressDotrouteRouteImport.update({
     id: '/enterprises/$username/teams/$slug',
     path: '/enterprises/$username/teams/$slug',
-    getParentRoute: () => appLayoutsMiniAppMiniAppRouteRoute,
+    getParentRoute: () => appLayoutsMiniAppMiniAppMainDotrouteRoute,
   } as any)
-const appPagesProjectOrganizationProjectRouteRoute =
-  appPagesProjectOrganizationProjectRouteRouteImport.update({
+const appPagesProjectProjectOrganizationProjectDotrouteRoute =
+  appPagesProjectProjectOrganizationProjectDotrouteRouteImport.update({
     id: '/orgs/$username/projects/$projectNumber',
     path: '/orgs/$username/projects/$projectNumber',
-    getParentRoute: () => appLayoutsMiniAppMiniAppRouteRoute,
+    getParentRoute: () => appLayoutsMiniAppMiniAppMainDotrouteRoute,
   } as any)
-const appPagesIamTeamOrganizationTeamAddressRouteRoute =
-  appPagesIamTeamOrganizationTeamAddressRouteRouteImport.update({
+const appPagesIamTeamIamOrganizationTeamAddressDotrouteRoute =
+  appPagesIamTeamIamOrganizationTeamAddressDotrouteRouteImport.update({
     id: '/orgs/$username/teams/$slug',
     path: '/orgs/$username/teams/$slug',
-    getParentRoute: () => appLayoutsMiniAppMiniAppRouteRoute,
+    getParentRoute: () => appLayoutsMiniAppMiniAppMainDotrouteRoute,
   } as any)
-const appPagesProjectProjectItemsRouteRoute =
-  appPagesProjectProjectItemsRouteRouteImport.update({
+const appPagesProjectProjectItemsDotrouteRoute =
+  appPagesProjectProjectItemsDotrouteRouteImport.update({
     id: '/',
     path: '/',
-    getParentRoute: () => appLayoutsProjectProjectRouteRoute,
+    getParentRoute: () => appLayoutsProjectProjectMainDotrouteRoute,
   } as any)
-const appPagesProjectProjectInsightsPageRoute =
-  appPagesProjectProjectInsightsPageRouteImport.update({
+const appPagesProjectProjectInsightsDotpageRoute =
+  appPagesProjectProjectInsightsDotpageRouteImport.update({
     id: '/insights',
     path: '/insights',
-    getParentRoute: () => appLayoutsProjectProjectRouteRoute,
+    getParentRoute: () => appLayoutsProjectProjectMainDotrouteRoute,
   } as any)
-const appPagesProjectProjectSettingsRouteRoute =
-  appPagesProjectProjectSettingsRouteRouteImport.update({
+const appPagesProjectProjectSettingsDotrouteRoute =
+  appPagesProjectProjectSettingsDotrouteRouteImport.update({
     id: '/settings',
     path: '/settings',
-    getParentRoute: () => appLayoutsProjectProjectRouteRoute,
+    getParentRoute: () => appLayoutsProjectProjectMainDotrouteRoute,
   } as any)
-const appPagesRepositoryRepositoryIndexRouteRoute =
-  appPagesRepositoryRepositoryIndexRouteRouteImport.update({
+const appPagesRepositoryRepositoryIndexDotrouteRoute =
+  appPagesRepositoryRepositoryIndexDotrouteRouteImport.update({
     id: '/',
     path: '/',
-    getParentRoute: () => appLayoutsRepositoryRepositoryRouteRoute,
+    getParentRoute: () => appLayoutsRepositoryRepositoryMainDotrouteRoute,
   } as any)
-const appLayoutsRepositoryActionsRouteRoute =
-  appLayoutsRepositoryActionsRouteRouteImport.update({
+const appLayoutsRepositoryRepositoryActionsDotrouteRoute =
+  appLayoutsRepositoryRepositoryActionsDotrouteRouteImport.update({
     id: '/actions',
     path: '/actions',
-    getParentRoute: () => appLayoutsRepositoryRepositoryRouteRoute,
+    getParentRoute: () => appLayoutsRepositoryRepositoryMainDotrouteRoute,
   } as any)
-const appPagesRepositoryActivityRedirectRouteRoute =
-  appPagesRepositoryActivityRedirectRouteRouteImport.update({
+const appPagesRepositoryRepositoryActivityRedirectDotrouteRoute =
+  appPagesRepositoryRepositoryActivityRedirectDotrouteRouteImport.update({
     id: '/activity',
     path: '/activity',
-    getParentRoute: () => appLayoutsRepositoryRepositoryRouteRoute,
+    getParentRoute: () => appLayoutsRepositoryRepositoryMainDotrouteRoute,
   } as any)
-const appLayoutsRepositoryContentRouteRoute =
-  appLayoutsRepositoryContentRouteRouteImport.update({
+const appLayoutsRepositoryRepositoryContentDotrouteRoute =
+  appLayoutsRepositoryRepositoryContentDotrouteRouteImport.update({
     id: '/content',
     path: '/content',
-    getParentRoute: () => appLayoutsRepositoryRepositoryRouteRoute,
+    getParentRoute: () => appLayoutsRepositoryRepositoryMainDotrouteRoute,
   } as any)
-const appPagesRepositoryVersionControlForkRouteRoute =
-  appPagesRepositoryVersionControlForkRouteRouteImport.update({
+const appPagesRepositoryVersionControlRepositoryForkDotrouteRoute =
+  appPagesRepositoryVersionControlRepositoryForkDotrouteRouteImport.update({
     id: '/fork',
     path: '/fork',
-    getParentRoute: () => appLayoutsRepositoryRepositoryRouteRoute,
+    getParentRoute: () => appLayoutsRepositoryRepositoryMainDotrouteRoute,
   } as any)
-const appLayoutsRepositoryInsightsRouteRoute =
-  appLayoutsRepositoryInsightsRouteRouteImport.update({
+const appLayoutsRepositoryRepositoryInsightsDotrouteRoute =
+  appLayoutsRepositoryRepositoryInsightsDotrouteRouteImport.update({
     id: '/insights',
     path: '/insights',
-    getParentRoute: () => appLayoutsRepositoryRepositoryRouteRoute,
+    getParentRoute: () => appLayoutsRepositoryRepositoryMainDotrouteRoute,
   } as any)
-const appLayoutsRepositoryIssuesRouteRoute =
-  appLayoutsRepositoryIssuesRouteRouteImport.update({
+const appLayoutsRepositoryRepositoryIssuesDotrouteRoute =
+  appLayoutsRepositoryRepositoryIssuesDotrouteRouteImport.update({
     id: '/issues',
     path: '/issues',
-    getParentRoute: () => appLayoutsRepositoryRepositoryRouteRoute,
+    getParentRoute: () => appLayoutsRepositoryRepositoryMainDotrouteRoute,
   } as any)
-const appPagesRepositoryIssuesLabelsPageRoute =
-  appPagesRepositoryIssuesLabelsPageRouteImport.update({
+const appPagesRepositoryIssuesRepositoryLabelsDotpageRoute =
+  appPagesRepositoryIssuesRepositoryLabelsDotpageRouteImport.update({
     id: '/labels',
     path: '/labels',
-    getParentRoute: () => appLayoutsRepositoryRepositoryRouteRoute,
+    getParentRoute: () => appLayoutsRepositoryRepositoryMainDotrouteRoute,
   } as any)
-const appPagesRepositoryLocationRouteRoute =
-  appPagesRepositoryLocationRouteRouteImport.update({
+const appPagesRepositoryRepositoryLocationDotrouteRoute =
+  appPagesRepositoryRepositoryLocationDotrouteRouteImport.update({
     id: '/location',
     path: '/location',
-    getParentRoute: () => appLayoutsRepositoryRepositoryRouteRoute,
+    getParentRoute: () => appLayoutsRepositoryRepositoryMainDotrouteRoute,
   } as any)
-const appPagesRepositoryIssuesMilestonesPageRoute =
-  appPagesRepositoryIssuesMilestonesPageRouteImport.update({
+const appPagesRepositoryIssuesRepositoryMilestonesDotpageRoute =
+  appPagesRepositoryIssuesRepositoryMilestonesDotpageRouteImport.update({
     id: '/milestones',
     path: '/milestones',
-    getParentRoute: () => appLayoutsRepositoryRepositoryRouteRoute,
+    getParentRoute: () => appLayoutsRepositoryRepositoryMainDotrouteRoute,
   } as any)
-const appPagesRepositoryRepositoryProjectsRouteRoute =
-  appPagesRepositoryRepositoryProjectsRouteRouteImport.update({
+const appPagesRepositoryRepositoryProjectsDotrouteRoute =
+  appPagesRepositoryRepositoryProjectsDotrouteRouteImport.update({
     id: '/projects',
     path: '/projects',
-    getParentRoute: () => appLayoutsRepositoryRepositoryRouteRoute,
+    getParentRoute: () => appLayoutsRepositoryRepositoryMainDotrouteRoute,
   } as any)
-const appPagesRepositoryVersionControlPullsRouteRoute =
-  appPagesRepositoryVersionControlPullsRouteRouteImport.update({
+const appPagesRepositoryVersionControlRepositoryPullsDotrouteRoute =
+  appPagesRepositoryVersionControlRepositoryPullsDotrouteRouteImport.update({
     id: '/pulls',
     path: '/pulls',
-    getParentRoute: () => appLayoutsRepositoryRepositoryRouteRoute,
+    getParentRoute: () => appLayoutsRepositoryRepositoryMainDotrouteRoute,
   } as any)
-const appPagesRepositoryInsightsPulseRouteRoute =
-  appPagesRepositoryInsightsPulseRouteRouteImport.update({
+const appPagesRepositoryInsightsRepositoryPulseDotrouteRoute =
+  appPagesRepositoryInsightsRepositoryPulseDotrouteRouteImport.update({
     id: '/pulse',
     path: '/pulse',
-    getParentRoute: () => appLayoutsRepositoryRepositoryRouteRoute,
+    getParentRoute: () => appLayoutsRepositoryRepositoryMainDotrouteRoute,
   } as any)
-const appPagesRepositorySecurityRouteRoute =
-  appPagesRepositorySecurityRouteRouteImport.update({
+const appPagesRepositoryRepositorySecurityDotrouteRoute =
+  appPagesRepositoryRepositorySecurityDotrouteRouteImport.update({
     id: '/security',
     path: '/security',
-    getParentRoute: () => appLayoutsRepositoryRepositoryRouteRoute,
+    getParentRoute: () => appLayoutsRepositoryRepositoryMainDotrouteRoute,
   } as any)
-const appPagesRepositoryRepositorySettingsRouteRoute =
-  appPagesRepositoryRepositorySettingsRouteRouteImport.update({
+const appPagesRepositoryRepositorySettingsDotrouteRoute =
+  appPagesRepositoryRepositorySettingsDotrouteRouteImport.update({
     id: '/settings',
     path: '/settings',
-    getParentRoute: () => appLayoutsRepositoryRepositoryRouteRoute,
+    getParentRoute: () => appLayoutsRepositoryRepositoryMainDotrouteRoute,
   } as any)
-const appPagesRepositoryRepositoryViewsRouteRoute =
-  appPagesRepositoryRepositoryViewsRouteRouteImport.update({
+const appPagesRepositoryRepositoryViewsDotrouteRoute =
+  appPagesRepositoryRepositoryViewsDotrouteRouteImport.update({
     id: '/views',
     path: '/views',
-    getParentRoute: () => appLayoutsRepositoryRepositoryRouteRoute,
+    getParentRoute: () => appLayoutsRepositoryRepositoryMainDotrouteRoute,
   } as any)
 const ApiRepositoriesOwnerIdRepositoryIdBranchesRouteRoute =
   ApiRepositoriesOwnerIdRepositoryIdBranchesRouteRouteImport.update({
@@ -731,125 +739,129 @@ const ApiRepositoriesOwnerIdRepositoryIdVersionControlRouteRoute =
     path: '/api/repositories/$ownerId/$repositoryId/version-control',
     getParentRoute: () => rootRouteImport,
   } as any)
-const appPagesIamTeamTeamRouteRoute =
-  appPagesIamTeamTeamRouteRouteImport.update({
+const appPagesIamTeamIamTeamDotrouteRoute =
+  appPagesIamTeamIamTeamDotrouteRouteImport.update({
     id: '/organizations/$organizationId/teams/$teamId/{-$teamPage}',
     path: '/organizations/$organizationId/teams/$teamId/{-$teamPage}',
-    getParentRoute: () => appLayoutsMiniAppMiniAppRouteRoute,
+    getParentRoute: () => appLayoutsMiniAppMiniAppMainDotrouteRoute,
   } as any)
-const appPagesProjectProjectViewRouteRoute =
-  appPagesProjectProjectViewRouteRouteImport.update({
+const appPagesProjectProjectViewDotrouteRoute =
+  appPagesProjectProjectViewDotrouteRouteImport.update({
     id: '/views/$viewId',
     path: '/views/$viewId',
-    getParentRoute: () => appLayoutsProjectProjectRouteRoute,
+    getParentRoute: () => appLayoutsProjectProjectMainDotrouteRoute,
   } as any)
-const appPagesRepositoryActionsActionsRouteRoute =
-  appPagesRepositoryActionsActionsRouteRouteImport.update({
+const appPagesRepositoryActionsRepositoryActionsDotrouteRoute =
+  appPagesRepositoryActionsRepositoryActionsDotrouteRouteImport.update({
     id: '/',
     path: '/',
-    getParentRoute: () => appLayoutsRepositoryActionsRouteRoute,
+    getParentRoute: () => appLayoutsRepositoryRepositoryActionsDotrouteRoute,
   } as any)
-const appPagesRepositoryActivityPageRoute =
-  appPagesRepositoryActivityPageRouteImport.update({
+const appPagesRepositoryRepositoryActivityDotpageRoute =
+  appPagesRepositoryRepositoryActivityDotpageRouteImport.update({
     id: '/activity',
     path: '/activity',
-    getParentRoute: () => appLayoutsRepositoryActionsRouteRoute,
+    getParentRoute: () => appLayoutsRepositoryRepositoryActionsDotrouteRoute,
   } as any)
-const appPagesRepositoryFilesContentIndexRouteRoute =
-  appPagesRepositoryFilesContentIndexRouteRouteImport.update({
+const appPagesRepositoryFilesRepositoryContentIndexDotrouteRoute =
+  appPagesRepositoryFilesRepositoryContentIndexDotrouteRouteImport.update({
     id: '/',
     path: '/',
-    getParentRoute: () => appLayoutsRepositoryContentRouteRoute,
+    getParentRoute: () => appLayoutsRepositoryRepositoryContentDotrouteRoute,
   } as any)
-const appPagesRepositoryVersionControlBranchesRouteRoute =
-  appPagesRepositoryVersionControlBranchesRouteRouteImport.update({
+const appPagesRepositoryVersionControlRepositoryBranchesDotrouteRoute =
+  appPagesRepositoryVersionControlRepositoryBranchesDotrouteRouteImport.update({
     id: '/branches',
     path: '/branches',
-    getParentRoute: () => appLayoutsRepositoryContentRouteRoute,
+    getParentRoute: () => appLayoutsRepositoryRepositoryContentDotrouteRoute,
   } as any)
-const appPagesRepositoryVersionControlCommitsRouteRoute =
-  appPagesRepositoryVersionControlCommitsRouteRouteImport.update({
+const appPagesRepositoryVersionControlRepositoryCommitsDotrouteRoute =
+  appPagesRepositoryVersionControlRepositoryCommitsDotrouteRouteImport.update({
     id: '/commits',
     path: '/commits',
-    getParentRoute: () => appLayoutsRepositoryContentRouteRoute,
+    getParentRoute: () => appLayoutsRepositoryRepositoryContentDotrouteRoute,
   } as any)
-const appPagesRepositoryFilesDocumentsRouteRoute =
-  appPagesRepositoryFilesDocumentsRouteRouteImport.update({
+const appPagesRepositoryFilesRepositoryDocumentsDotrouteRoute =
+  appPagesRepositoryFilesRepositoryDocumentsDotrouteRouteImport.update({
     id: '/documents',
     path: '/documents',
-    getParentRoute: () => appLayoutsRepositoryContentRouteRoute,
+    getParentRoute: () => appLayoutsRepositoryRepositoryContentDotrouteRoute,
   } as any)
-const appPagesRepositorySlotsRouteRoute =
-  appPagesRepositorySlotsRouteRouteImport.update({
+const appPagesRepositoryRepositorySlotsDotrouteRoute =
+  appPagesRepositoryRepositorySlotsDotrouteRouteImport.update({
     id: '/slots',
     path: '/slots',
-    getParentRoute: () => appLayoutsRepositoryContentRouteRoute,
+    getParentRoute: () => appLayoutsRepositoryRepositoryContentDotrouteRoute,
   } as any)
-const appPagesRepositoryVersionControlVersionsRouteRoute =
-  appPagesRepositoryVersionControlVersionsRouteRouteImport.update({
+const appPagesRepositoryVersionControlRepositoryVersionsDotrouteRoute =
+  appPagesRepositoryVersionControlRepositoryVersionsDotrouteRouteImport.update({
     id: '/versions',
     path: '/versions',
-    getParentRoute: () => appLayoutsRepositoryContentRouteRoute,
+    getParentRoute: () => appLayoutsRepositoryRepositoryContentDotrouteRoute,
   } as any)
-const appPagesRepositoryDiscussionsDiscussionsRouteRoute =
-  appPagesRepositoryDiscussionsDiscussionsRouteRouteImport.update({
+const appPagesRepositoryDiscussionsRepositoryDiscussionsDotrouteRoute =
+  appPagesRepositoryDiscussionsRepositoryDiscussionsDotrouteRouteImport.update({
     id: '/discussions/',
     path: '/discussions/',
-    getParentRoute: () => appLayoutsRepositoryRepositoryRouteRoute,
+    getParentRoute: () => appLayoutsRepositoryRepositoryMainDotrouteRoute,
   } as any)
-const appPagesRepositoryDiscussionsDiscussionDetailsRouteRoute =
-  appPagesRepositoryDiscussionsDiscussionDetailsRouteRouteImport.update({
-    id: '/discussions/$discussionNumber',
-    path: '/discussions/$discussionNumber',
-    getParentRoute: () => appLayoutsRepositoryRepositoryRouteRoute,
-  } as any)
-const appPagesRepositoryFilesFilesRedirectRouteRoute =
-  appPagesRepositoryFilesFilesRedirectRouteRouteImport.update({
+const appPagesRepositoryDiscussionsRepositoryDiscussionDetailsDotrouteRoute =
+  appPagesRepositoryDiscussionsRepositoryDiscussionDetailsDotrouteRouteImport.update(
+    {
+      id: '/discussions/$discussionNumber',
+      path: '/discussions/$discussionNumber',
+      getParentRoute: () => appLayoutsRepositoryRepositoryMainDotrouteRoute,
+    } as any,
+  )
+const appPagesRepositoryFilesRepositoryFilesRedirectDotrouteRoute =
+  appPagesRepositoryFilesRepositoryFilesRedirectDotrouteRouteImport.update({
     id: '/files/',
     path: '/files/',
-    getParentRoute: () => appLayoutsRepositoryRepositoryRouteRoute,
+    getParentRoute: () => appLayoutsRepositoryRepositoryMainDotrouteRoute,
   } as any)
-const appPagesRepositoryFilesFileDetailsRedirectRouteRoute =
-  appPagesRepositoryFilesFileDetailsRedirectRouteRouteImport.update({
-    id: '/files/$fileId',
-    path: '/files/$fileId',
-    getParentRoute: () => appLayoutsRepositoryRepositoryRouteRoute,
-  } as any)
-const appPagesRepositoryInsightsInsightsIndexRouteRoute =
-  appPagesRepositoryInsightsInsightsIndexRouteRouteImport.update({
+const appPagesRepositoryFilesRepositoryFileDetailsRedirectDotrouteRoute =
+  appPagesRepositoryFilesRepositoryFileDetailsRedirectDotrouteRouteImport.update(
+    {
+      id: '/files/$fileId',
+      path: '/files/$fileId',
+      getParentRoute: () => appLayoutsRepositoryRepositoryMainDotrouteRoute,
+    } as any,
+  )
+const appPagesRepositoryInsightsRepositoryInsightsIndexDotrouteRoute =
+  appPagesRepositoryInsightsRepositoryInsightsIndexDotrouteRouteImport.update({
     id: '/',
     path: '/',
-    getParentRoute: () => appLayoutsRepositoryInsightsRouteRoute,
+    getParentRoute: () => appLayoutsRepositoryRepositoryInsightsDotrouteRoute,
   } as any)
-const appPagesRepositoryInsightsInsightsRouteRoute =
-  appPagesRepositoryInsightsInsightsRouteRouteImport.update({
+const appPagesRepositoryInsightsRepositoryInsightsDotrouteRoute =
+  appPagesRepositoryInsightsRepositoryInsightsDotrouteRouteImport.update({
     id: '/$section',
     path: '/$section',
-    getParentRoute: () => appLayoutsRepositoryInsightsRouteRoute,
+    getParentRoute: () => appLayoutsRepositoryRepositoryInsightsDotrouteRoute,
   } as any)
-const appPagesRepositoryIssuesIssuesRouteRoute =
-  appPagesRepositoryIssuesIssuesRouteRouteImport.update({
+const appPagesRepositoryIssuesRepositoryIssuesDotrouteRoute =
+  appPagesRepositoryIssuesRepositoryIssuesDotrouteRouteImport.update({
     id: '/',
     path: '/',
-    getParentRoute: () => appLayoutsRepositoryIssuesRouteRoute,
+    getParentRoute: () => appLayoutsRepositoryRepositoryIssuesDotrouteRoute,
   } as any)
-const appPagesRepositoryIssuesIssueDetailsRouteRoute =
-  appPagesRepositoryIssuesIssueDetailsRouteRouteImport.update({
+const appPagesRepositoryIssuesRepositoryIssueDetailsDotrouteRoute =
+  appPagesRepositoryIssuesRepositoryIssueDetailsDotrouteRouteImport.update({
     id: '/$issueNumber',
     path: '/$issueNumber',
-    getParentRoute: () => appLayoutsRepositoryIssuesRouteRoute,
+    getParentRoute: () => appLayoutsRepositoryRepositoryIssuesDotrouteRoute,
   } as any)
-const appPagesRepositoryWikiWikiRouteRoute =
-  appPagesRepositoryWikiWikiRouteRouteImport.update({
+const appPagesRepositoryWikiRepositoryWikiDotrouteRoute =
+  appPagesRepositoryWikiRepositoryWikiDotrouteRouteImport.update({
     id: '/wiki/',
     path: '/wiki/',
-    getParentRoute: () => appLayoutsRepositoryRepositoryRouteRoute,
+    getParentRoute: () => appLayoutsRepositoryRepositoryMainDotrouteRoute,
   } as any)
-const appPagesRepositoryWikiWikiArticleRouteRoute =
-  appPagesRepositoryWikiWikiArticleRouteRouteImport.update({
+const appPagesRepositoryWikiRepositoryWikiArticleDotrouteRoute =
+  appPagesRepositoryWikiRepositoryWikiArticleDotrouteRouteImport.update({
     id: '/wiki/$slug',
     path: '/wiki/$slug',
-    getParentRoute: () => appLayoutsRepositoryRepositoryRouteRoute,
+    getParentRoute: () => appLayoutsRepositoryRepositoryMainDotrouteRoute,
   } as any)
 const ApiRepositoriesOwnerIdRepositoryIdBranchesBranchRouteRoute =
   ApiRepositoriesOwnerIdRepositoryIdBranchesBranchRouteRouteImport.update({
@@ -899,23 +911,23 @@ const ApiRepositoriesOwnerIdRepositoryIdPullsPullNumberRouteRoute =
     path: '/$pullNumber',
     getParentRoute: () => ApiRepositoriesOwnerIdRepositoryIdPullsRouteRoute,
   } as any)
-const appPagesRepositoryActionsActionRunRouteRoute =
-  appPagesRepositoryActionsActionRunRouteRouteImport.update({
+const appPagesRepositoryActionsRepositoryActionRunDotrouteRoute =
+  appPagesRepositoryActionsRepositoryActionRunDotrouteRouteImport.update({
     id: '/runs/$runId',
     path: '/runs/$runId',
-    getParentRoute: () => appLayoutsRepositoryActionsRouteRoute,
+    getParentRoute: () => appLayoutsRepositoryRepositoryActionsDotrouteRoute,
   } as any)
-const appPagesRepositoryFilesFilesRouteRoute =
-  appPagesRepositoryFilesFilesRouteRouteImport.update({
+const appPagesRepositoryFilesRepositoryFilesDotrouteRoute =
+  appPagesRepositoryFilesRepositoryFilesDotrouteRouteImport.update({
     id: '/files/',
     path: '/files/',
-    getParentRoute: () => appLayoutsRepositoryContentRouteRoute,
+    getParentRoute: () => appLayoutsRepositoryRepositoryContentDotrouteRoute,
   } as any)
-const appPagesRepositoryFilesFileDetailsRouteRoute =
-  appPagesRepositoryFilesFileDetailsRouteRouteImport.update({
+const appPagesRepositoryFilesRepositoryFileDetailsDotrouteRoute =
+  appPagesRepositoryFilesRepositoryFileDetailsDotrouteRouteImport.update({
     id: '/files/$fileId',
     path: '/files/$fileId',
-    getParentRoute: () => appLayoutsRepositoryContentRouteRoute,
+    getParentRoute: () => appLayoutsRepositoryRepositoryContentDotrouteRoute,
   } as any)
 const ApiRepositoriesOwnerIdRepositoryIdActionsRunsChar123RunIdChar125RouteRoute =
   ApiRepositoriesOwnerIdRepositoryIdActionsRunsChar123RunIdChar125RouteRouteImport.update(
@@ -987,28 +999,41 @@ const ApiRepositoriesOwnerIdRepositoryIdActionsWorkflowsSnapshotInventoryEnableR
   )
 
 export interface FileRoutesByFullPath {
-  '/': typeof appPagesGlobalEntryRouteRoute
+  '/': typeof appPagesGlobalGlobalEntryDotrouteRoute
+  '/$username': typeof appPagesIamProfileIamUsernameDotrouteRoute
+  '/announcements': typeof appPagesRepositoryAnnouncementRepositoryAnnouncementsDotrouteRoute
+  '/calendar': typeof appPagesCalendarCalendarMainDotrouteRoute
+  '/chat-import': typeof appPagesRepositoryConversationRepositoryChatImportDotrouteRoute
+  '/dashboard': typeof appPagesGlobalGlobalDashboardDotrouteRoute
+  '/explore': typeof appPagesExploreExploreMainDotrouteRoute
+  '/feed': typeof appPagesGlobalGlobalFeedDotrouteRoute
+  '/gists': typeof appPagesIamAccountIamGistsDotrouteRoute
+  '/home': typeof appPagesGlobalGlobalHomeDotrouteRoute
+  '/notifications': typeof appPagesNotificationNotificationNotificationsDotrouteRoute
+  '/points': typeof appPagesResourceFinancialPointsResourcePointsDotrouteRoute
+  '/profile': typeof appPagesIamProfileIamProfileDotrouteRouteWithChildren
+  '/reminders': typeof appPagesIamAccountIamRemindersDotrouteRoute
+  '/rich-menu': typeof appPagesRichMenuRichMenuMainDotrouteRoute
+  '/search': typeof appPagesExploreExploreSearchDotrouteRoute
+  '/sponsors': typeof appPagesIamAccountIamSponsorsDotrouteRoute
+  '/tasks': typeof appPagesProjectProjectTasksDotrouteRoute
   '/api/firebase-session': typeof ApiFirebaseSessionRouteRoute
   '/api/firebase-token': typeof ApiFirebaseTokenRouteRoute
-  '/$username': typeof appPagesIamProfileUsernameRouteRoute
-  '/announcements': typeof appPagesRepositoryAnnouncementAnnouncementsRouteRoute
-  '/calendar': typeof appPagesCalendarCalendarRouteRoute
-  '/chat-import': typeof appPagesRepositoryConversationChatImportRouteRoute
-  '/dashboard': typeof appPagesGlobalDashboardRouteRoute
-  '/explore': typeof appPagesExploreExploreRouteRoute
-  '/feed': typeof appPagesGlobalFeedRouteRoute
-  '/geolocation': typeof appPagesGeolocationGeolocationPageRoute
-  '/gists': typeof appPagesIamAccountGistsRouteRoute
-  '/home': typeof appPagesGlobalHomeRouteRoute
-  '/notifications': typeof appPagesNotificationNotificationsRouteRoute
-  '/points': typeof appPagesResourceFinancialPointsPointsRouteRoute
-  '/profile': typeof appPagesIamProfileProfileRouteRouteWithChildren
-  '/reminders': typeof appPagesIamAccountRemindersRouteRoute
-  '/rich-menu': typeof appPagesRichMenuRichMenuRouteRoute
-  '/search': typeof appPagesExploreSearchRouteRoute
-  '/sponsors': typeof appPagesIamAccountSponsorsRouteRoute
-  '/tasks': typeof appPagesProjectTasksRouteRoute
-  '/templates': typeof appPagesRepositoryIssuesTemplatesPageRoute
+  '/geolocation': typeof appPagesGeolocationGeolocationMainDotpageRoute
+  '/templates': typeof appPagesRepositoryIssuesRepositoryTemplatesDotpageRoute
+  '/profile/': typeof appPagesIamProfileIamCurrentProfileDotrouteRoute
+  '/$username/$slug': typeof appPagesRepositoryRepositorySlugDotrouteRoute
+  '/browse/$section': typeof appPagesGlobalGlobalBrowseDotrouteRoute
+  '/enterprises/$enterpriseId': typeof appPagesIamAccountIamEnterpriseDotrouteRoute
+  '/finance/applications': typeof appPagesResourceFinancialResourceFinanceApplicationsDotrouteRoute
+  '/finance/approvals': typeof appPagesResourceFinancialResourceFinanceApprovalsDotrouteRoute
+  '/finance/budget': typeof appPagesResourceFinancialResourceFinanceBudgetDotrouteRoute
+  '/finance/ledger': typeof appPagesResourceFinancialResourceFinanceLedgerDotrouteRoute
+  '/finance/reconciliation': typeof appPagesResourceFinancialResourceFinanceReconciliationDotrouteRoute
+  '/profile/$accountId': typeof appPagesIamProfileIamAccountProfileDotrouteRoute
+  '/quick/appointment': typeof appPagesQuickQuickAppointmentDotrouteRoute
+  '/quick/participation': typeof appPagesQuickQuickParticipationDotrouteRoute
+  '/quick/report': typeof appPagesQuickQuickReportDotrouteRoute
   '/api/account/list-my-accounts': typeof ApiAccountListMyAccountsRouteRoute
   '/api/account/manage-owners': typeof ApiAccountManageOwnersRouteRoute
   '/api/account/manage-teams': typeof ApiAccountManageTeamsRouteRoute
@@ -1033,28 +1058,35 @@ export interface FileRoutesByFullPath {
   '/api/telegram/identity': typeof ApiTelegramIdentityRouteRoute
   '/api/telegram/webhook': typeof ApiTelegramWebhookRouteRoute
   '/api/user/profile': typeof ApiUserProfileRouteRoute
-  '/profile/': typeof appPagesIamProfileCurrentProfileRouteRoute
-  '/$username/$slug': typeof appPagesRepositoryRepositorySlugRouteRoute
-  '/browse/$section': typeof appPagesGlobalBrowseRouteRoute
-  '/enterprises/$enterpriseId': typeof appPagesIamAccountEnterpriseRouteRoute
-  '/finance/applications': typeof appPagesResourceFinancialFinanceApplicationsRouteRoute
-  '/finance/approvals': typeof appPagesResourceFinancialFinanceApprovalsRouteRoute
-  '/finance/budget': typeof appPagesResourceFinancialFinanceBudgetRouteRoute
-  '/finance/ledger': typeof appPagesResourceFinancialFinanceLedgerRouteRoute
-  '/finance/reconciliation': typeof appPagesResourceFinancialFinanceReconciliationRouteRoute
-  '/profile/$accountId': typeof appPagesIamProfileAccountProfileRouteRoute
-  '/quick/appointment': typeof appPagesQuickAppointmentRouteRoute
-  '/quick/participation': typeof appPagesQuickParticipationRouteRoute
-  '/quick/report': typeof appPagesQuickReportRouteRoute
   '/api/repository/': typeof ApiRepositoryIndexRoute
+  '/organizations/$organizationId/': typeof appPagesIamAccountIamOrganizationDotrouteRoute
+  '/projects/$ownerId/': typeof appPagesProjectProjectOwnerProjectsDotrouteRoute
+  '/repositories/$ownerId/': typeof appPagesRepositoryRepositoryOwnerRepositoriesDotrouteRoute
+  '/$username/$slug/$section': typeof appPagesRepositoryRepositorySectionSlugDotrouteRoute
+  '/$username/teams/$slug': typeof appPagesIamTeamIamTeamSlugDotrouteRoute
+  '/projects/$ownerId/$projectNumber': typeof appLayoutsProjectProjectMainDotrouteRouteWithChildren
+  '/repositories/$ownerId/$repositoryId': typeof appLayoutsRepositoryRepositoryMainDotrouteRouteWithChildren
   '/api/repository/files/download': typeof ApiRepositoryFilesDownloadRouteRoute
-  '/organizations/$organizationId/': typeof appPagesIamAccountOrganizationRouteRoute
-  '/projects/$ownerId/': typeof appPagesProjectOwnerProjectsRouteRoute
-  '/repositories/$ownerId/': typeof appPagesRepositoryOwnerRepositoriesRouteRoute
-  '/$username/$slug/$section': typeof appPagesRepositoryRepositorySectionSlugRouteRoute
-  '/$username/teams/$slug': typeof appPagesIamTeamTeamSlugRouteRoute
-  '/projects/$ownerId/$projectNumber': typeof appLayoutsProjectProjectRouteRouteWithChildren
-  '/repositories/$ownerId/$repositoryId': typeof appLayoutsRepositoryRepositoryRouteRouteWithChildren
+  '/projects/$ownerId/$projectNumber/': typeof appPagesProjectProjectItemsDotrouteRoute
+  '/repositories/$ownerId/$repositoryId/': typeof appPagesRepositoryRepositoryIndexDotrouteRoute
+  '/$username/$slug/$section/$number': typeof appPagesRepositoryRepositoryItemSlugDotrouteRoute
+  '/enterprises/$username/teams/$slug': typeof appPagesIamTeamIamEnterpriseTeamAddressDotrouteRoute
+  '/orgs/$username/projects/$projectNumber': typeof appPagesProjectProjectOrganizationProjectDotrouteRoute
+  '/orgs/$username/teams/$slug': typeof appPagesIamTeamIamOrganizationTeamAddressDotrouteRoute
+  '/projects/$ownerId/$projectNumber/settings': typeof appPagesProjectProjectSettingsDotrouteRoute
+  '/repositories/$ownerId/$repositoryId/actions': typeof appLayoutsRepositoryRepositoryActionsDotrouteRouteWithChildren
+  '/repositories/$ownerId/$repositoryId/activity': typeof appPagesRepositoryRepositoryActivityRedirectDotrouteRoute
+  '/repositories/$ownerId/$repositoryId/content': typeof appLayoutsRepositoryRepositoryContentDotrouteRouteWithChildren
+  '/repositories/$ownerId/$repositoryId/fork': typeof appPagesRepositoryVersionControlRepositoryForkDotrouteRoute
+  '/repositories/$ownerId/$repositoryId/insights': typeof appLayoutsRepositoryRepositoryInsightsDotrouteRouteWithChildren
+  '/repositories/$ownerId/$repositoryId/issues': typeof appLayoutsRepositoryRepositoryIssuesDotrouteRouteWithChildren
+  '/repositories/$ownerId/$repositoryId/location': typeof appPagesRepositoryRepositoryLocationDotrouteRoute
+  '/repositories/$ownerId/$repositoryId/projects': typeof appPagesRepositoryRepositoryProjectsDotrouteRoute
+  '/repositories/$ownerId/$repositoryId/pulls': typeof appPagesRepositoryVersionControlRepositoryPullsDotrouteRoute
+  '/repositories/$ownerId/$repositoryId/pulse': typeof appPagesRepositoryInsightsRepositoryPulseDotrouteRoute
+  '/repositories/$ownerId/$repositoryId/security': typeof appPagesRepositoryRepositorySecurityDotrouteRoute
+  '/repositories/$ownerId/$repositoryId/settings': typeof appPagesRepositoryRepositorySettingsDotrouteRoute
+  '/repositories/$ownerId/$repositoryId/views': typeof appPagesRepositoryRepositoryViewsDotrouteRoute
   '/api/repositories/$ownerId/$repositoryId/branches': typeof ApiRepositoriesOwnerIdRepositoryIdBranchesRouteRouteWithChildren
   '/api/repositories/$ownerId/$repositoryId/commits': typeof ApiRepositoriesOwnerIdRepositoryIdCommitsRouteRouteWithChildren
   '/api/repositories/$ownerId/$repositoryId/forks': typeof ApiRepositoriesOwnerIdRepositoryIdForksRouteRoute
@@ -1062,29 +1094,28 @@ export interface FileRoutesByFullPath {
   '/api/repositories/$ownerId/$repositoryId/tags': typeof ApiRepositoriesOwnerIdRepositoryIdTagsRouteRoute
   '/api/repositories/$ownerId/$repositoryId/topics': typeof ApiRepositoriesOwnerIdRepositoryIdTopicsRouteRoute
   '/api/repositories/$ownerId/$repositoryId/version-control': typeof ApiRepositoriesOwnerIdRepositoryIdVersionControlRouteRoute
-  '/projects/$ownerId/$projectNumber/': typeof appPagesProjectProjectItemsRouteRoute
-  '/repositories/$ownerId/$repositoryId/': typeof appPagesRepositoryRepositoryIndexRouteRoute
-  '/$username/$slug/$section/$number': typeof appPagesRepositoryRepositoryItemSlugRouteRoute
-  '/enterprises/$username/teams/$slug': typeof appPagesIamTeamEnterpriseTeamAddressRouteRoute
-  '/orgs/$username/projects/$projectNumber': typeof appPagesProjectOrganizationProjectRouteRoute
-  '/orgs/$username/teams/$slug': typeof appPagesIamTeamOrganizationTeamAddressRouteRoute
-  '/projects/$ownerId/$projectNumber/insights': typeof appPagesProjectProjectInsightsPageRoute
-  '/projects/$ownerId/$projectNumber/settings': typeof appPagesProjectProjectSettingsRouteRoute
-  '/repositories/$ownerId/$repositoryId/actions': typeof appLayoutsRepositoryActionsRouteRouteWithChildren
-  '/repositories/$ownerId/$repositoryId/activity': typeof appPagesRepositoryActivityRedirectRouteRoute
-  '/repositories/$ownerId/$repositoryId/content': typeof appLayoutsRepositoryContentRouteRouteWithChildren
-  '/repositories/$ownerId/$repositoryId/fork': typeof appPagesRepositoryVersionControlForkRouteRoute
-  '/repositories/$ownerId/$repositoryId/insights': typeof appLayoutsRepositoryInsightsRouteRouteWithChildren
-  '/repositories/$ownerId/$repositoryId/issues': typeof appLayoutsRepositoryIssuesRouteRouteWithChildren
-  '/repositories/$ownerId/$repositoryId/labels': typeof appPagesRepositoryIssuesLabelsPageRoute
-  '/repositories/$ownerId/$repositoryId/location': typeof appPagesRepositoryLocationRouteRoute
-  '/repositories/$ownerId/$repositoryId/milestones': typeof appPagesRepositoryIssuesMilestonesPageRoute
-  '/repositories/$ownerId/$repositoryId/projects': typeof appPagesRepositoryRepositoryProjectsRouteRoute
-  '/repositories/$ownerId/$repositoryId/pulls': typeof appPagesRepositoryVersionControlPullsRouteRoute
-  '/repositories/$ownerId/$repositoryId/pulse': typeof appPagesRepositoryInsightsPulseRouteRoute
-  '/repositories/$ownerId/$repositoryId/security': typeof appPagesRepositorySecurityRouteRoute
-  '/repositories/$ownerId/$repositoryId/settings': typeof appPagesRepositoryRepositorySettingsRouteRoute
-  '/repositories/$ownerId/$repositoryId/views': typeof appPagesRepositoryRepositoryViewsRouteRoute
+  '/projects/$ownerId/$projectNumber/insights': typeof appPagesProjectProjectInsightsDotpageRoute
+  '/repositories/$ownerId/$repositoryId/labels': typeof appPagesRepositoryIssuesRepositoryLabelsDotpageRoute
+  '/repositories/$ownerId/$repositoryId/milestones': typeof appPagesRepositoryIssuesRepositoryMilestonesDotpageRoute
+  '/repositories/$ownerId/$repositoryId/actions/': typeof appPagesRepositoryActionsRepositoryActionsDotrouteRoute
+  '/repositories/$ownerId/$repositoryId/content/': typeof appPagesRepositoryFilesRepositoryContentIndexDotrouteRoute
+  '/repositories/$ownerId/$repositoryId/discussions/': typeof appPagesRepositoryDiscussionsRepositoryDiscussionsDotrouteRoute
+  '/repositories/$ownerId/$repositoryId/files/': typeof appPagesRepositoryFilesRepositoryFilesRedirectDotrouteRoute
+  '/repositories/$ownerId/$repositoryId/insights/': typeof appPagesRepositoryInsightsRepositoryInsightsIndexDotrouteRoute
+  '/repositories/$ownerId/$repositoryId/issues/': typeof appPagesRepositoryIssuesRepositoryIssuesDotrouteRoute
+  '/repositories/$ownerId/$repositoryId/wiki/': typeof appPagesRepositoryWikiRepositoryWikiDotrouteRoute
+  '/organizations/$organizationId/teams/$teamId/{-$teamPage}': typeof appPagesIamTeamIamTeamDotrouteRoute
+  '/projects/$ownerId/$projectNumber/views/$viewId': typeof appPagesProjectProjectViewDotrouteRoute
+  '/repositories/$ownerId/$repositoryId/content/branches': typeof appPagesRepositoryVersionControlRepositoryBranchesDotrouteRoute
+  '/repositories/$ownerId/$repositoryId/content/commits': typeof appPagesRepositoryVersionControlRepositoryCommitsDotrouteRoute
+  '/repositories/$ownerId/$repositoryId/content/documents': typeof appPagesRepositoryFilesRepositoryDocumentsDotrouteRoute
+  '/repositories/$ownerId/$repositoryId/content/slots': typeof appPagesRepositoryRepositorySlotsDotrouteRoute
+  '/repositories/$ownerId/$repositoryId/content/versions': typeof appPagesRepositoryVersionControlRepositoryVersionsDotrouteRoute
+  '/repositories/$ownerId/$repositoryId/discussions/$discussionNumber': typeof appPagesRepositoryDiscussionsRepositoryDiscussionDetailsDotrouteRoute
+  '/repositories/$ownerId/$repositoryId/files/$fileId': typeof appPagesRepositoryFilesRepositoryFileDetailsRedirectDotrouteRoute
+  '/repositories/$ownerId/$repositoryId/insights/$section': typeof appPagesRepositoryInsightsRepositoryInsightsDotrouteRoute
+  '/repositories/$ownerId/$repositoryId/issues/$issueNumber': typeof appPagesRepositoryIssuesRepositoryIssueDetailsDotrouteRoute
+  '/repositories/$ownerId/$repositoryId/wiki/$slug': typeof appPagesRepositoryWikiRepositoryWikiArticleDotrouteRoute
   '/api/repositories/$ownerId/$repositoryId/branches/$branch': typeof ApiRepositoriesOwnerIdRepositoryIdBranchesBranchRouteRoute
   '/api/repositories/$ownerId/$repositoryId/commits/$ref': typeof ApiRepositoriesOwnerIdRepositoryIdCommitsRefRouteRoute
   '/api/repositories/$ownerId/$repositoryId/compare/$basehead': typeof ApiRepositoriesOwnerIdRepositoryIdCompareBaseheadRouteRoute
@@ -1092,33 +1123,14 @@ export interface FileRoutesByFullPath {
   '/api/repositories/$ownerId/$repositoryId/issues/$issueNumber': typeof ApiRepositoriesOwnerIdRepositoryIdIssuesIssueNumberRouteRouteWithChildren
   '/api/repositories/$ownerId/$repositoryId/properties/values': typeof ApiRepositoriesOwnerIdRepositoryIdPropertiesValuesRouteRoute
   '/api/repositories/$ownerId/$repositoryId/pulls/$pullNumber': typeof ApiRepositoriesOwnerIdRepositoryIdPullsPullNumberRouteRoute
-  '/repositories/$ownerId/$repositoryId/actions/': typeof appPagesRepositoryActionsActionsRouteRoute
-  '/repositories/$ownerId/$repositoryId/content/': typeof appPagesRepositoryFilesContentIndexRouteRoute
-  '/repositories/$ownerId/$repositoryId/discussions/': typeof appPagesRepositoryDiscussionsDiscussionsRouteRoute
-  '/repositories/$ownerId/$repositoryId/files/': typeof appPagesRepositoryFilesFilesRedirectRouteRoute
-  '/repositories/$ownerId/$repositoryId/insights/': typeof appPagesRepositoryInsightsInsightsIndexRouteRoute
-  '/repositories/$ownerId/$repositoryId/issues/': typeof appPagesRepositoryIssuesIssuesRouteRoute
-  '/repositories/$ownerId/$repositoryId/wiki/': typeof appPagesRepositoryWikiWikiRouteRoute
-  '/organizations/$organizationId/teams/$teamId/{-$teamPage}': typeof appPagesIamTeamTeamRouteRoute
-  '/projects/$ownerId/$projectNumber/views/$viewId': typeof appPagesProjectProjectViewRouteRoute
-  '/repositories/$ownerId/$repositoryId/actions/activity': typeof appPagesRepositoryActivityPageRoute
-  '/repositories/$ownerId/$repositoryId/content/branches': typeof appPagesRepositoryVersionControlBranchesRouteRoute
-  '/repositories/$ownerId/$repositoryId/content/commits': typeof appPagesRepositoryVersionControlCommitsRouteRoute
-  '/repositories/$ownerId/$repositoryId/content/documents': typeof appPagesRepositoryFilesDocumentsRouteRoute
-  '/repositories/$ownerId/$repositoryId/content/slots': typeof appPagesRepositorySlotsRouteRoute
-  '/repositories/$ownerId/$repositoryId/content/versions': typeof appPagesRepositoryVersionControlVersionsRouteRoute
-  '/repositories/$ownerId/$repositoryId/discussions/$discussionNumber': typeof appPagesRepositoryDiscussionsDiscussionDetailsRouteRoute
-  '/repositories/$ownerId/$repositoryId/files/$fileId': typeof appPagesRepositoryFilesFileDetailsRedirectRouteRoute
-  '/repositories/$ownerId/$repositoryId/insights/$section': typeof appPagesRepositoryInsightsInsightsRouteRoute
-  '/repositories/$ownerId/$repositoryId/issues/$issueNumber': typeof appPagesRepositoryIssuesIssueDetailsRouteRoute
-  '/repositories/$ownerId/$repositoryId/wiki/$slug': typeof appPagesRepositoryWikiWikiArticleRouteRoute
+  '/repositories/$ownerId/$repositoryId/actions/activity': typeof appPagesRepositoryRepositoryActivityDotpageRoute
   '/api/repositories/$ownerId/$repositoryId/issues/': typeof ApiRepositoriesOwnerIdRepositoryIdIssuesIndexRoute
+  '/repositories/$ownerId/$repositoryId/content/files/': typeof appPagesRepositoryFilesRepositoryFilesDotrouteRoute
+  '/repositories/$ownerId/$repositoryId/actions/runs/$runId': typeof appPagesRepositoryActionsRepositoryActionRunDotrouteRoute
+  '/repositories/$ownerId/$repositoryId/content/files/$fileId': typeof appPagesRepositoryFilesRepositoryFileDetailsDotrouteRoute
   '/api/repositories/$ownerId/$repositoryId/actions/runs/{-$runId}': typeof ApiRepositoriesOwnerIdRepositoryIdActionsRunsChar123RunIdChar125RouteRoute
   '/api/repositories/$ownerId/$repositoryId/actions/workflows/snapshot-inventory': typeof ApiRepositoriesOwnerIdRepositoryIdActionsWorkflowsSnapshotInventoryRouteRouteWithChildren
   '/api/repositories/$ownerId/$repositoryId/issues/$issueNumber/comments': typeof ApiRepositoriesOwnerIdRepositoryIdIssuesIssueNumberCommentsRouteRoute
-  '/repositories/$ownerId/$repositoryId/content/files/': typeof appPagesRepositoryFilesFilesRouteRoute
-  '/repositories/$ownerId/$repositoryId/actions/runs/$runId': typeof appPagesRepositoryActionsActionRunRouteRoute
-  '/repositories/$ownerId/$repositoryId/content/files/$fileId': typeof appPagesRepositoryFilesFileDetailsRouteRoute
   '/api/repositories/$ownerId/$repositoryId/actions/runs/$runId/cancel': typeof ApiRepositoriesOwnerIdRepositoryIdActionsRunsRunIdCancelRouteRoute
   '/api/repositories/$ownerId/$repositoryId/actions/runs/$runId/rerun': typeof ApiRepositoriesOwnerIdRepositoryIdActionsRunsRunIdRerunRouteRoute
   '/api/repositories/$ownerId/$repositoryId/actions/workflows/snapshot-inventory/disable': typeof ApiRepositoriesOwnerIdRepositoryIdActionsWorkflowsSnapshotInventoryDisableRouteRoute
@@ -1126,27 +1138,40 @@ export interface FileRoutesByFullPath {
   '/api/repositories/$ownerId/$repositoryId/actions/workflows/snapshot-inventory/enable': typeof ApiRepositoriesOwnerIdRepositoryIdActionsWorkflowsSnapshotInventoryEnableRouteRoute
 }
 export interface FileRoutesByTo {
+  '/': typeof appPagesGlobalGlobalEntryDotrouteRoute
+  '/$username': typeof appPagesIamProfileIamUsernameDotrouteRoute
+  '/announcements': typeof appPagesRepositoryAnnouncementRepositoryAnnouncementsDotrouteRoute
+  '/calendar': typeof appPagesCalendarCalendarMainDotrouteRoute
+  '/chat-import': typeof appPagesRepositoryConversationRepositoryChatImportDotrouteRoute
+  '/dashboard': typeof appPagesGlobalGlobalDashboardDotrouteRoute
+  '/explore': typeof appPagesExploreExploreMainDotrouteRoute
+  '/feed': typeof appPagesGlobalGlobalFeedDotrouteRoute
+  '/gists': typeof appPagesIamAccountIamGistsDotrouteRoute
+  '/home': typeof appPagesGlobalGlobalHomeDotrouteRoute
+  '/notifications': typeof appPagesNotificationNotificationNotificationsDotrouteRoute
+  '/points': typeof appPagesResourceFinancialPointsResourcePointsDotrouteRoute
+  '/reminders': typeof appPagesIamAccountIamRemindersDotrouteRoute
+  '/rich-menu': typeof appPagesRichMenuRichMenuMainDotrouteRoute
+  '/search': typeof appPagesExploreExploreSearchDotrouteRoute
+  '/sponsors': typeof appPagesIamAccountIamSponsorsDotrouteRoute
+  '/tasks': typeof appPagesProjectProjectTasksDotrouteRoute
   '/api/firebase-session': typeof ApiFirebaseSessionRouteRoute
   '/api/firebase-token': typeof ApiFirebaseTokenRouteRoute
-  '/': typeof appPagesGlobalEntryRouteRoute
-  '/$username': typeof appPagesIamProfileUsernameRouteRoute
-  '/announcements': typeof appPagesRepositoryAnnouncementAnnouncementsRouteRoute
-  '/calendar': typeof appPagesCalendarCalendarRouteRoute
-  '/chat-import': typeof appPagesRepositoryConversationChatImportRouteRoute
-  '/dashboard': typeof appPagesGlobalDashboardRouteRoute
-  '/explore': typeof appPagesExploreExploreRouteRoute
-  '/feed': typeof appPagesGlobalFeedRouteRoute
-  '/geolocation': typeof appPagesGeolocationGeolocationPageRoute
-  '/gists': typeof appPagesIamAccountGistsRouteRoute
-  '/home': typeof appPagesGlobalHomeRouteRoute
-  '/notifications': typeof appPagesNotificationNotificationsRouteRoute
-  '/points': typeof appPagesResourceFinancialPointsPointsRouteRoute
-  '/reminders': typeof appPagesIamAccountRemindersRouteRoute
-  '/rich-menu': typeof appPagesRichMenuRichMenuRouteRoute
-  '/search': typeof appPagesExploreSearchRouteRoute
-  '/sponsors': typeof appPagesIamAccountSponsorsRouteRoute
-  '/tasks': typeof appPagesProjectTasksRouteRoute
-  '/templates': typeof appPagesRepositoryIssuesTemplatesPageRoute
+  '/geolocation': typeof appPagesGeolocationGeolocationMainDotpageRoute
+  '/templates': typeof appPagesRepositoryIssuesRepositoryTemplatesDotpageRoute
+  '/profile': typeof appPagesIamProfileIamCurrentProfileDotrouteRoute
+  '/$username/$slug': typeof appPagesRepositoryRepositorySlugDotrouteRoute
+  '/browse/$section': typeof appPagesGlobalGlobalBrowseDotrouteRoute
+  '/enterprises/$enterpriseId': typeof appPagesIamAccountIamEnterpriseDotrouteRoute
+  '/finance/applications': typeof appPagesResourceFinancialResourceFinanceApplicationsDotrouteRoute
+  '/finance/approvals': typeof appPagesResourceFinancialResourceFinanceApprovalsDotrouteRoute
+  '/finance/budget': typeof appPagesResourceFinancialResourceFinanceBudgetDotrouteRoute
+  '/finance/ledger': typeof appPagesResourceFinancialResourceFinanceLedgerDotrouteRoute
+  '/finance/reconciliation': typeof appPagesResourceFinancialResourceFinanceReconciliationDotrouteRoute
+  '/profile/$accountId': typeof appPagesIamProfileIamAccountProfileDotrouteRoute
+  '/quick/appointment': typeof appPagesQuickQuickAppointmentDotrouteRoute
+  '/quick/participation': typeof appPagesQuickQuickParticipationDotrouteRoute
+  '/quick/report': typeof appPagesQuickQuickReportDotrouteRoute
   '/api/account/list-my-accounts': typeof ApiAccountListMyAccountsRouteRoute
   '/api/account/manage-owners': typeof ApiAccountManageOwnersRouteRoute
   '/api/account/manage-teams': typeof ApiAccountManageTeamsRouteRoute
@@ -1171,26 +1196,29 @@ export interface FileRoutesByTo {
   '/api/telegram/identity': typeof ApiTelegramIdentityRouteRoute
   '/api/telegram/webhook': typeof ApiTelegramWebhookRouteRoute
   '/api/user/profile': typeof ApiUserProfileRouteRoute
-  '/profile': typeof appPagesIamProfileCurrentProfileRouteRoute
-  '/$username/$slug': typeof appPagesRepositoryRepositorySlugRouteRoute
-  '/browse/$section': typeof appPagesGlobalBrowseRouteRoute
-  '/enterprises/$enterpriseId': typeof appPagesIamAccountEnterpriseRouteRoute
-  '/finance/applications': typeof appPagesResourceFinancialFinanceApplicationsRouteRoute
-  '/finance/approvals': typeof appPagesResourceFinancialFinanceApprovalsRouteRoute
-  '/finance/budget': typeof appPagesResourceFinancialFinanceBudgetRouteRoute
-  '/finance/ledger': typeof appPagesResourceFinancialFinanceLedgerRouteRoute
-  '/finance/reconciliation': typeof appPagesResourceFinancialFinanceReconciliationRouteRoute
-  '/profile/$accountId': typeof appPagesIamProfileAccountProfileRouteRoute
-  '/quick/appointment': typeof appPagesQuickAppointmentRouteRoute
-  '/quick/participation': typeof appPagesQuickParticipationRouteRoute
-  '/quick/report': typeof appPagesQuickReportRouteRoute
   '/api/repository': typeof ApiRepositoryIndexRoute
+  '/organizations/$organizationId': typeof appPagesIamAccountIamOrganizationDotrouteRoute
+  '/projects/$ownerId': typeof appPagesProjectProjectOwnerProjectsDotrouteRoute
+  '/repositories/$ownerId': typeof appPagesRepositoryRepositoryOwnerRepositoriesDotrouteRoute
+  '/$username/$slug/$section': typeof appPagesRepositoryRepositorySectionSlugDotrouteRoute
+  '/$username/teams/$slug': typeof appPagesIamTeamIamTeamSlugDotrouteRoute
   '/api/repository/files/download': typeof ApiRepositoryFilesDownloadRouteRoute
-  '/organizations/$organizationId': typeof appPagesIamAccountOrganizationRouteRoute
-  '/projects/$ownerId': typeof appPagesProjectOwnerProjectsRouteRoute
-  '/repositories/$ownerId': typeof appPagesRepositoryOwnerRepositoriesRouteRoute
-  '/$username/$slug/$section': typeof appPagesRepositoryRepositorySectionSlugRouteRoute
-  '/$username/teams/$slug': typeof appPagesIamTeamTeamSlugRouteRoute
+  '/projects/$ownerId/$projectNumber': typeof appPagesProjectProjectItemsDotrouteRoute
+  '/repositories/$ownerId/$repositoryId': typeof appPagesRepositoryRepositoryIndexDotrouteRoute
+  '/$username/$slug/$section/$number': typeof appPagesRepositoryRepositoryItemSlugDotrouteRoute
+  '/enterprises/$username/teams/$slug': typeof appPagesIamTeamIamEnterpriseTeamAddressDotrouteRoute
+  '/orgs/$username/projects/$projectNumber': typeof appPagesProjectProjectOrganizationProjectDotrouteRoute
+  '/orgs/$username/teams/$slug': typeof appPagesIamTeamIamOrganizationTeamAddressDotrouteRoute
+  '/projects/$ownerId/$projectNumber/settings': typeof appPagesProjectProjectSettingsDotrouteRoute
+  '/repositories/$ownerId/$repositoryId/activity': typeof appPagesRepositoryRepositoryActivityRedirectDotrouteRoute
+  '/repositories/$ownerId/$repositoryId/fork': typeof appPagesRepositoryVersionControlRepositoryForkDotrouteRoute
+  '/repositories/$ownerId/$repositoryId/location': typeof appPagesRepositoryRepositoryLocationDotrouteRoute
+  '/repositories/$ownerId/$repositoryId/projects': typeof appPagesRepositoryRepositoryProjectsDotrouteRoute
+  '/repositories/$ownerId/$repositoryId/pulls': typeof appPagesRepositoryVersionControlRepositoryPullsDotrouteRoute
+  '/repositories/$ownerId/$repositoryId/pulse': typeof appPagesRepositoryInsightsRepositoryPulseDotrouteRoute
+  '/repositories/$ownerId/$repositoryId/security': typeof appPagesRepositoryRepositorySecurityDotrouteRoute
+  '/repositories/$ownerId/$repositoryId/settings': typeof appPagesRepositoryRepositorySettingsDotrouteRoute
+  '/repositories/$ownerId/$repositoryId/views': typeof appPagesRepositoryRepositoryViewsDotrouteRoute
   '/api/repositories/$ownerId/$repositoryId/branches': typeof ApiRepositoriesOwnerIdRepositoryIdBranchesRouteRouteWithChildren
   '/api/repositories/$ownerId/$repositoryId/commits': typeof ApiRepositoriesOwnerIdRepositoryIdCommitsRouteRouteWithChildren
   '/api/repositories/$ownerId/$repositoryId/forks': typeof ApiRepositoriesOwnerIdRepositoryIdForksRouteRoute
@@ -1198,25 +1226,28 @@ export interface FileRoutesByTo {
   '/api/repositories/$ownerId/$repositoryId/tags': typeof ApiRepositoriesOwnerIdRepositoryIdTagsRouteRoute
   '/api/repositories/$ownerId/$repositoryId/topics': typeof ApiRepositoriesOwnerIdRepositoryIdTopicsRouteRoute
   '/api/repositories/$ownerId/$repositoryId/version-control': typeof ApiRepositoriesOwnerIdRepositoryIdVersionControlRouteRoute
-  '/projects/$ownerId/$projectNumber': typeof appPagesProjectProjectItemsRouteRoute
-  '/repositories/$ownerId/$repositoryId': typeof appPagesRepositoryRepositoryIndexRouteRoute
-  '/$username/$slug/$section/$number': typeof appPagesRepositoryRepositoryItemSlugRouteRoute
-  '/enterprises/$username/teams/$slug': typeof appPagesIamTeamEnterpriseTeamAddressRouteRoute
-  '/orgs/$username/projects/$projectNumber': typeof appPagesProjectOrganizationProjectRouteRoute
-  '/orgs/$username/teams/$slug': typeof appPagesIamTeamOrganizationTeamAddressRouteRoute
-  '/projects/$ownerId/$projectNumber/insights': typeof appPagesProjectProjectInsightsPageRoute
-  '/projects/$ownerId/$projectNumber/settings': typeof appPagesProjectProjectSettingsRouteRoute
-  '/repositories/$ownerId/$repositoryId/activity': typeof appPagesRepositoryActivityRedirectRouteRoute
-  '/repositories/$ownerId/$repositoryId/fork': typeof appPagesRepositoryVersionControlForkRouteRoute
-  '/repositories/$ownerId/$repositoryId/labels': typeof appPagesRepositoryIssuesLabelsPageRoute
-  '/repositories/$ownerId/$repositoryId/location': typeof appPagesRepositoryLocationRouteRoute
-  '/repositories/$ownerId/$repositoryId/milestones': typeof appPagesRepositoryIssuesMilestonesPageRoute
-  '/repositories/$ownerId/$repositoryId/projects': typeof appPagesRepositoryRepositoryProjectsRouteRoute
-  '/repositories/$ownerId/$repositoryId/pulls': typeof appPagesRepositoryVersionControlPullsRouteRoute
-  '/repositories/$ownerId/$repositoryId/pulse': typeof appPagesRepositoryInsightsPulseRouteRoute
-  '/repositories/$ownerId/$repositoryId/security': typeof appPagesRepositorySecurityRouteRoute
-  '/repositories/$ownerId/$repositoryId/settings': typeof appPagesRepositoryRepositorySettingsRouteRoute
-  '/repositories/$ownerId/$repositoryId/views': typeof appPagesRepositoryRepositoryViewsRouteRoute
+  '/projects/$ownerId/$projectNumber/insights': typeof appPagesProjectProjectInsightsDotpageRoute
+  '/repositories/$ownerId/$repositoryId/labels': typeof appPagesRepositoryIssuesRepositoryLabelsDotpageRoute
+  '/repositories/$ownerId/$repositoryId/milestones': typeof appPagesRepositoryIssuesRepositoryMilestonesDotpageRoute
+  '/repositories/$ownerId/$repositoryId/actions': typeof appPagesRepositoryActionsRepositoryActionsDotrouteRoute
+  '/repositories/$ownerId/$repositoryId/content': typeof appPagesRepositoryFilesRepositoryContentIndexDotrouteRoute
+  '/repositories/$ownerId/$repositoryId/discussions': typeof appPagesRepositoryDiscussionsRepositoryDiscussionsDotrouteRoute
+  '/repositories/$ownerId/$repositoryId/files': typeof appPagesRepositoryFilesRepositoryFilesRedirectDotrouteRoute
+  '/repositories/$ownerId/$repositoryId/insights': typeof appPagesRepositoryInsightsRepositoryInsightsIndexDotrouteRoute
+  '/repositories/$ownerId/$repositoryId/issues': typeof appPagesRepositoryIssuesRepositoryIssuesDotrouteRoute
+  '/repositories/$ownerId/$repositoryId/wiki': typeof appPagesRepositoryWikiRepositoryWikiDotrouteRoute
+  '/organizations/$organizationId/teams/$teamId/{-$teamPage}': typeof appPagesIamTeamIamTeamDotrouteRoute
+  '/projects/$ownerId/$projectNumber/views/$viewId': typeof appPagesProjectProjectViewDotrouteRoute
+  '/repositories/$ownerId/$repositoryId/content/branches': typeof appPagesRepositoryVersionControlRepositoryBranchesDotrouteRoute
+  '/repositories/$ownerId/$repositoryId/content/commits': typeof appPagesRepositoryVersionControlRepositoryCommitsDotrouteRoute
+  '/repositories/$ownerId/$repositoryId/content/documents': typeof appPagesRepositoryFilesRepositoryDocumentsDotrouteRoute
+  '/repositories/$ownerId/$repositoryId/content/slots': typeof appPagesRepositoryRepositorySlotsDotrouteRoute
+  '/repositories/$ownerId/$repositoryId/content/versions': typeof appPagesRepositoryVersionControlRepositoryVersionsDotrouteRoute
+  '/repositories/$ownerId/$repositoryId/discussions/$discussionNumber': typeof appPagesRepositoryDiscussionsRepositoryDiscussionDetailsDotrouteRoute
+  '/repositories/$ownerId/$repositoryId/files/$fileId': typeof appPagesRepositoryFilesRepositoryFileDetailsRedirectDotrouteRoute
+  '/repositories/$ownerId/$repositoryId/insights/$section': typeof appPagesRepositoryInsightsRepositoryInsightsDotrouteRoute
+  '/repositories/$ownerId/$repositoryId/issues/$issueNumber': typeof appPagesRepositoryIssuesRepositoryIssueDetailsDotrouteRoute
+  '/repositories/$ownerId/$repositoryId/wiki/$slug': typeof appPagesRepositoryWikiRepositoryWikiArticleDotrouteRoute
   '/api/repositories/$ownerId/$repositoryId/branches/$branch': typeof ApiRepositoriesOwnerIdRepositoryIdBranchesBranchRouteRoute
   '/api/repositories/$ownerId/$repositoryId/commits/$ref': typeof ApiRepositoriesOwnerIdRepositoryIdCommitsRefRouteRoute
   '/api/repositories/$ownerId/$repositoryId/compare/$basehead': typeof ApiRepositoriesOwnerIdRepositoryIdCompareBaseheadRouteRoute
@@ -1224,33 +1255,14 @@ export interface FileRoutesByTo {
   '/api/repositories/$ownerId/$repositoryId/issues/$issueNumber': typeof ApiRepositoriesOwnerIdRepositoryIdIssuesIssueNumberRouteRouteWithChildren
   '/api/repositories/$ownerId/$repositoryId/properties/values': typeof ApiRepositoriesOwnerIdRepositoryIdPropertiesValuesRouteRoute
   '/api/repositories/$ownerId/$repositoryId/pulls/$pullNumber': typeof ApiRepositoriesOwnerIdRepositoryIdPullsPullNumberRouteRoute
-  '/repositories/$ownerId/$repositoryId/actions': typeof appPagesRepositoryActionsActionsRouteRoute
-  '/repositories/$ownerId/$repositoryId/content': typeof appPagesRepositoryFilesContentIndexRouteRoute
-  '/repositories/$ownerId/$repositoryId/discussions': typeof appPagesRepositoryDiscussionsDiscussionsRouteRoute
-  '/repositories/$ownerId/$repositoryId/files': typeof appPagesRepositoryFilesFilesRedirectRouteRoute
-  '/repositories/$ownerId/$repositoryId/insights': typeof appPagesRepositoryInsightsInsightsIndexRouteRoute
-  '/repositories/$ownerId/$repositoryId/issues': typeof appPagesRepositoryIssuesIssuesRouteRoute
-  '/repositories/$ownerId/$repositoryId/wiki': typeof appPagesRepositoryWikiWikiRouteRoute
-  '/organizations/$organizationId/teams/$teamId/{-$teamPage}': typeof appPagesIamTeamTeamRouteRoute
-  '/projects/$ownerId/$projectNumber/views/$viewId': typeof appPagesProjectProjectViewRouteRoute
-  '/repositories/$ownerId/$repositoryId/actions/activity': typeof appPagesRepositoryActivityPageRoute
-  '/repositories/$ownerId/$repositoryId/content/branches': typeof appPagesRepositoryVersionControlBranchesRouteRoute
-  '/repositories/$ownerId/$repositoryId/content/commits': typeof appPagesRepositoryVersionControlCommitsRouteRoute
-  '/repositories/$ownerId/$repositoryId/content/documents': typeof appPagesRepositoryFilesDocumentsRouteRoute
-  '/repositories/$ownerId/$repositoryId/content/slots': typeof appPagesRepositorySlotsRouteRoute
-  '/repositories/$ownerId/$repositoryId/content/versions': typeof appPagesRepositoryVersionControlVersionsRouteRoute
-  '/repositories/$ownerId/$repositoryId/discussions/$discussionNumber': typeof appPagesRepositoryDiscussionsDiscussionDetailsRouteRoute
-  '/repositories/$ownerId/$repositoryId/files/$fileId': typeof appPagesRepositoryFilesFileDetailsRedirectRouteRoute
-  '/repositories/$ownerId/$repositoryId/insights/$section': typeof appPagesRepositoryInsightsInsightsRouteRoute
-  '/repositories/$ownerId/$repositoryId/issues/$issueNumber': typeof appPagesRepositoryIssuesIssueDetailsRouteRoute
-  '/repositories/$ownerId/$repositoryId/wiki/$slug': typeof appPagesRepositoryWikiWikiArticleRouteRoute
+  '/repositories/$ownerId/$repositoryId/actions/activity': typeof appPagesRepositoryRepositoryActivityDotpageRoute
   '/api/repositories/$ownerId/$repositoryId/issues': typeof ApiRepositoriesOwnerIdRepositoryIdIssuesIndexRoute
+  '/repositories/$ownerId/$repositoryId/content/files': typeof appPagesRepositoryFilesRepositoryFilesDotrouteRoute
+  '/repositories/$ownerId/$repositoryId/actions/runs/$runId': typeof appPagesRepositoryActionsRepositoryActionRunDotrouteRoute
+  '/repositories/$ownerId/$repositoryId/content/files/$fileId': typeof appPagesRepositoryFilesRepositoryFileDetailsDotrouteRoute
   '/api/repositories/$ownerId/$repositoryId/actions/runs/{-$runId}': typeof ApiRepositoriesOwnerIdRepositoryIdActionsRunsChar123RunIdChar125RouteRoute
   '/api/repositories/$ownerId/$repositoryId/actions/workflows/snapshot-inventory': typeof ApiRepositoriesOwnerIdRepositoryIdActionsWorkflowsSnapshotInventoryRouteRouteWithChildren
   '/api/repositories/$ownerId/$repositoryId/issues/$issueNumber/comments': typeof ApiRepositoriesOwnerIdRepositoryIdIssuesIssueNumberCommentsRouteRoute
-  '/repositories/$ownerId/$repositoryId/content/files': typeof appPagesRepositoryFilesFilesRouteRoute
-  '/repositories/$ownerId/$repositoryId/actions/runs/$runId': typeof appPagesRepositoryActionsActionRunRouteRoute
-  '/repositories/$ownerId/$repositoryId/content/files/$fileId': typeof appPagesRepositoryFilesFileDetailsRouteRoute
   '/api/repositories/$ownerId/$repositoryId/actions/runs/$runId/cancel': typeof ApiRepositoriesOwnerIdRepositoryIdActionsRunsRunIdCancelRouteRoute
   '/api/repositories/$ownerId/$repositoryId/actions/runs/$runId/rerun': typeof ApiRepositoriesOwnerIdRepositoryIdActionsRunsRunIdRerunRouteRoute
   '/api/repositories/$ownerId/$repositoryId/actions/workflows/snapshot-inventory/disable': typeof ApiRepositoriesOwnerIdRepositoryIdActionsWorkflowsSnapshotInventoryDisableRouteRoute
@@ -1259,29 +1271,42 @@ export interface FileRoutesByTo {
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/_mini-app': typeof appLayoutsMiniAppMiniAppRouteRouteWithChildren
+  '/_mini-app': typeof appLayoutsMiniAppMiniAppMainDotrouteRouteWithChildren
+  '/_mini-app/': typeof appPagesGlobalGlobalEntryDotrouteRoute
+  '/_mini-app/$username': typeof appPagesIamProfileIamUsernameDotrouteRoute
+  '/_mini-app/announcements': typeof appPagesRepositoryAnnouncementRepositoryAnnouncementsDotrouteRoute
+  '/_mini-app/calendar': typeof appPagesCalendarCalendarMainDotrouteRoute
+  '/_mini-app/chat-import': typeof appPagesRepositoryConversationRepositoryChatImportDotrouteRoute
+  '/_mini-app/dashboard': typeof appPagesGlobalGlobalDashboardDotrouteRoute
+  '/_mini-app/explore': typeof appPagesExploreExploreMainDotrouteRoute
+  '/_mini-app/feed': typeof appPagesGlobalGlobalFeedDotrouteRoute
+  '/_mini-app/gists': typeof appPagesIamAccountIamGistsDotrouteRoute
+  '/_mini-app/home': typeof appPagesGlobalGlobalHomeDotrouteRoute
+  '/_mini-app/notifications': typeof appPagesNotificationNotificationNotificationsDotrouteRoute
+  '/_mini-app/points': typeof appPagesResourceFinancialPointsResourcePointsDotrouteRoute
+  '/_mini-app/profile': typeof appPagesIamProfileIamProfileDotrouteRouteWithChildren
+  '/_mini-app/reminders': typeof appPagesIamAccountIamRemindersDotrouteRoute
+  '/_mini-app/rich-menu': typeof appPagesRichMenuRichMenuMainDotrouteRoute
+  '/_mini-app/search': typeof appPagesExploreExploreSearchDotrouteRoute
+  '/_mini-app/sponsors': typeof appPagesIamAccountIamSponsorsDotrouteRoute
+  '/_mini-app/tasks': typeof appPagesProjectProjectTasksDotrouteRoute
   '/api/firebase-session': typeof ApiFirebaseSessionRouteRoute
   '/api/firebase-token': typeof ApiFirebaseTokenRouteRoute
-  '/_mini-app/': typeof appPagesGlobalEntryRouteRoute
-  '/_mini-app/$username': typeof appPagesIamProfileUsernameRouteRoute
-  '/_mini-app/announcements': typeof appPagesRepositoryAnnouncementAnnouncementsRouteRoute
-  '/_mini-app/calendar': typeof appPagesCalendarCalendarRouteRoute
-  '/_mini-app/chat-import': typeof appPagesRepositoryConversationChatImportRouteRoute
-  '/_mini-app/dashboard': typeof appPagesGlobalDashboardRouteRoute
-  '/_mini-app/explore': typeof appPagesExploreExploreRouteRoute
-  '/_mini-app/feed': typeof appPagesGlobalFeedRouteRoute
-  '/_mini-app/geolocation': typeof appPagesGeolocationGeolocationPageRoute
-  '/_mini-app/gists': typeof appPagesIamAccountGistsRouteRoute
-  '/_mini-app/home': typeof appPagesGlobalHomeRouteRoute
-  '/_mini-app/notifications': typeof appPagesNotificationNotificationsRouteRoute
-  '/_mini-app/points': typeof appPagesResourceFinancialPointsPointsRouteRoute
-  '/_mini-app/profile': typeof appPagesIamProfileProfileRouteRouteWithChildren
-  '/_mini-app/reminders': typeof appPagesIamAccountRemindersRouteRoute
-  '/_mini-app/rich-menu': typeof appPagesRichMenuRichMenuRouteRoute
-  '/_mini-app/search': typeof appPagesExploreSearchRouteRoute
-  '/_mini-app/sponsors': typeof appPagesIamAccountSponsorsRouteRoute
-  '/_mini-app/tasks': typeof appPagesProjectTasksRouteRoute
-  '/_mini-app/templates': typeof appPagesRepositoryIssuesTemplatesPageRoute
+  '/_mini-app/geolocation': typeof appPagesGeolocationGeolocationMainDotpageRoute
+  '/_mini-app/templates': typeof appPagesRepositoryIssuesRepositoryTemplatesDotpageRoute
+  '/_mini-app/profile/': typeof appPagesIamProfileIamCurrentProfileDotrouteRoute
+  '/_mini-app/$username/$slug': typeof appPagesRepositoryRepositorySlugDotrouteRoute
+  '/_mini-app/browse/$section': typeof appPagesGlobalGlobalBrowseDotrouteRoute
+  '/_mini-app/enterprises/$enterpriseId': typeof appPagesIamAccountIamEnterpriseDotrouteRoute
+  '/_mini-app/finance/applications': typeof appPagesResourceFinancialResourceFinanceApplicationsDotrouteRoute
+  '/_mini-app/finance/approvals': typeof appPagesResourceFinancialResourceFinanceApprovalsDotrouteRoute
+  '/_mini-app/finance/budget': typeof appPagesResourceFinancialResourceFinanceBudgetDotrouteRoute
+  '/_mini-app/finance/ledger': typeof appPagesResourceFinancialResourceFinanceLedgerDotrouteRoute
+  '/_mini-app/finance/reconciliation': typeof appPagesResourceFinancialResourceFinanceReconciliationDotrouteRoute
+  '/_mini-app/profile/$accountId': typeof appPagesIamProfileIamAccountProfileDotrouteRoute
+  '/_mini-app/quick/appointment': typeof appPagesQuickQuickAppointmentDotrouteRoute
+  '/_mini-app/quick/participation': typeof appPagesQuickQuickParticipationDotrouteRoute
+  '/_mini-app/quick/report': typeof appPagesQuickQuickReportDotrouteRoute
   '/api/account/list-my-accounts': typeof ApiAccountListMyAccountsRouteRoute
   '/api/account/manage-owners': typeof ApiAccountManageOwnersRouteRoute
   '/api/account/manage-teams': typeof ApiAccountManageTeamsRouteRoute
@@ -1306,28 +1331,35 @@ export interface FileRoutesById {
   '/api/telegram/identity': typeof ApiTelegramIdentityRouteRoute
   '/api/telegram/webhook': typeof ApiTelegramWebhookRouteRoute
   '/api/user/profile': typeof ApiUserProfileRouteRoute
-  '/_mini-app/profile/': typeof appPagesIamProfileCurrentProfileRouteRoute
-  '/_mini-app/$username/$slug': typeof appPagesRepositoryRepositorySlugRouteRoute
-  '/_mini-app/browse/$section': typeof appPagesGlobalBrowseRouteRoute
-  '/_mini-app/enterprises/$enterpriseId': typeof appPagesIamAccountEnterpriseRouteRoute
-  '/_mini-app/finance/applications': typeof appPagesResourceFinancialFinanceApplicationsRouteRoute
-  '/_mini-app/finance/approvals': typeof appPagesResourceFinancialFinanceApprovalsRouteRoute
-  '/_mini-app/finance/budget': typeof appPagesResourceFinancialFinanceBudgetRouteRoute
-  '/_mini-app/finance/ledger': typeof appPagesResourceFinancialFinanceLedgerRouteRoute
-  '/_mini-app/finance/reconciliation': typeof appPagesResourceFinancialFinanceReconciliationRouteRoute
-  '/_mini-app/profile/$accountId': typeof appPagesIamProfileAccountProfileRouteRoute
-  '/_mini-app/quick/appointment': typeof appPagesQuickAppointmentRouteRoute
-  '/_mini-app/quick/participation': typeof appPagesQuickParticipationRouteRoute
-  '/_mini-app/quick/report': typeof appPagesQuickReportRouteRoute
   '/api/repository/': typeof ApiRepositoryIndexRoute
+  '/_mini-app/organizations/$organizationId/': typeof appPagesIamAccountIamOrganizationDotrouteRoute
+  '/_mini-app/projects/$ownerId/': typeof appPagesProjectProjectOwnerProjectsDotrouteRoute
+  '/_mini-app/repositories/$ownerId/': typeof appPagesRepositoryRepositoryOwnerRepositoriesDotrouteRoute
+  '/_mini-app/$username/$slug/$section': typeof appPagesRepositoryRepositorySectionSlugDotrouteRoute
+  '/_mini-app/$username/teams/$slug': typeof appPagesIamTeamIamTeamSlugDotrouteRoute
+  '/_mini-app/projects/$ownerId/$projectNumber': typeof appLayoutsProjectProjectMainDotrouteRouteWithChildren
+  '/_mini-app/repositories/$ownerId/$repositoryId': typeof appLayoutsRepositoryRepositoryMainDotrouteRouteWithChildren
   '/api/repository/files/download': typeof ApiRepositoryFilesDownloadRouteRoute
-  '/_mini-app/organizations/$organizationId/': typeof appPagesIamAccountOrganizationRouteRoute
-  '/_mini-app/projects/$ownerId/': typeof appPagesProjectOwnerProjectsRouteRoute
-  '/_mini-app/repositories/$ownerId/': typeof appPagesRepositoryOwnerRepositoriesRouteRoute
-  '/_mini-app/$username/$slug/$section': typeof appPagesRepositoryRepositorySectionSlugRouteRoute
-  '/_mini-app/$username/teams/$slug': typeof appPagesIamTeamTeamSlugRouteRoute
-  '/_mini-app/projects/$ownerId/$projectNumber': typeof appLayoutsProjectProjectRouteRouteWithChildren
-  '/_mini-app/repositories/$ownerId/$repositoryId': typeof appLayoutsRepositoryRepositoryRouteRouteWithChildren
+  '/_mini-app/projects/$ownerId/$projectNumber/': typeof appPagesProjectProjectItemsDotrouteRoute
+  '/_mini-app/repositories/$ownerId/$repositoryId/': typeof appPagesRepositoryRepositoryIndexDotrouteRoute
+  '/_mini-app/$username/$slug/$section/$number': typeof appPagesRepositoryRepositoryItemSlugDotrouteRoute
+  '/_mini-app/enterprises/$username/teams/$slug': typeof appPagesIamTeamIamEnterpriseTeamAddressDotrouteRoute
+  '/_mini-app/orgs/$username/projects/$projectNumber': typeof appPagesProjectProjectOrganizationProjectDotrouteRoute
+  '/_mini-app/orgs/$username/teams/$slug': typeof appPagesIamTeamIamOrganizationTeamAddressDotrouteRoute
+  '/_mini-app/projects/$ownerId/$projectNumber/settings': typeof appPagesProjectProjectSettingsDotrouteRoute
+  '/_mini-app/repositories/$ownerId/$repositoryId/actions': typeof appLayoutsRepositoryRepositoryActionsDotrouteRouteWithChildren
+  '/_mini-app/repositories/$ownerId/$repositoryId/activity': typeof appPagesRepositoryRepositoryActivityRedirectDotrouteRoute
+  '/_mini-app/repositories/$ownerId/$repositoryId/content': typeof appLayoutsRepositoryRepositoryContentDotrouteRouteWithChildren
+  '/_mini-app/repositories/$ownerId/$repositoryId/fork': typeof appPagesRepositoryVersionControlRepositoryForkDotrouteRoute
+  '/_mini-app/repositories/$ownerId/$repositoryId/insights': typeof appLayoutsRepositoryRepositoryInsightsDotrouteRouteWithChildren
+  '/_mini-app/repositories/$ownerId/$repositoryId/issues': typeof appLayoutsRepositoryRepositoryIssuesDotrouteRouteWithChildren
+  '/_mini-app/repositories/$ownerId/$repositoryId/location': typeof appPagesRepositoryRepositoryLocationDotrouteRoute
+  '/_mini-app/repositories/$ownerId/$repositoryId/projects': typeof appPagesRepositoryRepositoryProjectsDotrouteRoute
+  '/_mini-app/repositories/$ownerId/$repositoryId/pulls': typeof appPagesRepositoryVersionControlRepositoryPullsDotrouteRoute
+  '/_mini-app/repositories/$ownerId/$repositoryId/pulse': typeof appPagesRepositoryInsightsRepositoryPulseDotrouteRoute
+  '/_mini-app/repositories/$ownerId/$repositoryId/security': typeof appPagesRepositoryRepositorySecurityDotrouteRoute
+  '/_mini-app/repositories/$ownerId/$repositoryId/settings': typeof appPagesRepositoryRepositorySettingsDotrouteRoute
+  '/_mini-app/repositories/$ownerId/$repositoryId/views': typeof appPagesRepositoryRepositoryViewsDotrouteRoute
   '/api/repositories/$ownerId/$repositoryId/branches': typeof ApiRepositoriesOwnerIdRepositoryIdBranchesRouteRouteWithChildren
   '/api/repositories/$ownerId/$repositoryId/commits': typeof ApiRepositoriesOwnerIdRepositoryIdCommitsRouteRouteWithChildren
   '/api/repositories/$ownerId/$repositoryId/forks': typeof ApiRepositoriesOwnerIdRepositoryIdForksRouteRoute
@@ -1335,29 +1367,28 @@ export interface FileRoutesById {
   '/api/repositories/$ownerId/$repositoryId/tags': typeof ApiRepositoriesOwnerIdRepositoryIdTagsRouteRoute
   '/api/repositories/$ownerId/$repositoryId/topics': typeof ApiRepositoriesOwnerIdRepositoryIdTopicsRouteRoute
   '/api/repositories/$ownerId/$repositoryId/version-control': typeof ApiRepositoriesOwnerIdRepositoryIdVersionControlRouteRoute
-  '/_mini-app/projects/$ownerId/$projectNumber/': typeof appPagesProjectProjectItemsRouteRoute
-  '/_mini-app/repositories/$ownerId/$repositoryId/': typeof appPagesRepositoryRepositoryIndexRouteRoute
-  '/_mini-app/$username/$slug/$section/$number': typeof appPagesRepositoryRepositoryItemSlugRouteRoute
-  '/_mini-app/enterprises/$username/teams/$slug': typeof appPagesIamTeamEnterpriseTeamAddressRouteRoute
-  '/_mini-app/orgs/$username/projects/$projectNumber': typeof appPagesProjectOrganizationProjectRouteRoute
-  '/_mini-app/orgs/$username/teams/$slug': typeof appPagesIamTeamOrganizationTeamAddressRouteRoute
-  '/_mini-app/projects/$ownerId/$projectNumber/insights': typeof appPagesProjectProjectInsightsPageRoute
-  '/_mini-app/projects/$ownerId/$projectNumber/settings': typeof appPagesProjectProjectSettingsRouteRoute
-  '/_mini-app/repositories/$ownerId/$repositoryId/actions': typeof appLayoutsRepositoryActionsRouteRouteWithChildren
-  '/_mini-app/repositories/$ownerId/$repositoryId/activity': typeof appPagesRepositoryActivityRedirectRouteRoute
-  '/_mini-app/repositories/$ownerId/$repositoryId/content': typeof appLayoutsRepositoryContentRouteRouteWithChildren
-  '/_mini-app/repositories/$ownerId/$repositoryId/fork': typeof appPagesRepositoryVersionControlForkRouteRoute
-  '/_mini-app/repositories/$ownerId/$repositoryId/insights': typeof appLayoutsRepositoryInsightsRouteRouteWithChildren
-  '/_mini-app/repositories/$ownerId/$repositoryId/issues': typeof appLayoutsRepositoryIssuesRouteRouteWithChildren
-  '/_mini-app/repositories/$ownerId/$repositoryId/labels': typeof appPagesRepositoryIssuesLabelsPageRoute
-  '/_mini-app/repositories/$ownerId/$repositoryId/location': typeof appPagesRepositoryLocationRouteRoute
-  '/_mini-app/repositories/$ownerId/$repositoryId/milestones': typeof appPagesRepositoryIssuesMilestonesPageRoute
-  '/_mini-app/repositories/$ownerId/$repositoryId/projects': typeof appPagesRepositoryRepositoryProjectsRouteRoute
-  '/_mini-app/repositories/$ownerId/$repositoryId/pulls': typeof appPagesRepositoryVersionControlPullsRouteRoute
-  '/_mini-app/repositories/$ownerId/$repositoryId/pulse': typeof appPagesRepositoryInsightsPulseRouteRoute
-  '/_mini-app/repositories/$ownerId/$repositoryId/security': typeof appPagesRepositorySecurityRouteRoute
-  '/_mini-app/repositories/$ownerId/$repositoryId/settings': typeof appPagesRepositoryRepositorySettingsRouteRoute
-  '/_mini-app/repositories/$ownerId/$repositoryId/views': typeof appPagesRepositoryRepositoryViewsRouteRoute
+  '/_mini-app/projects/$ownerId/$projectNumber/insights': typeof appPagesProjectProjectInsightsDotpageRoute
+  '/_mini-app/repositories/$ownerId/$repositoryId/labels': typeof appPagesRepositoryIssuesRepositoryLabelsDotpageRoute
+  '/_mini-app/repositories/$ownerId/$repositoryId/milestones': typeof appPagesRepositoryIssuesRepositoryMilestonesDotpageRoute
+  '/_mini-app/repositories/$ownerId/$repositoryId/actions/': typeof appPagesRepositoryActionsRepositoryActionsDotrouteRoute
+  '/_mini-app/repositories/$ownerId/$repositoryId/content/': typeof appPagesRepositoryFilesRepositoryContentIndexDotrouteRoute
+  '/_mini-app/repositories/$ownerId/$repositoryId/discussions/': typeof appPagesRepositoryDiscussionsRepositoryDiscussionsDotrouteRoute
+  '/_mini-app/repositories/$ownerId/$repositoryId/files/': typeof appPagesRepositoryFilesRepositoryFilesRedirectDotrouteRoute
+  '/_mini-app/repositories/$ownerId/$repositoryId/insights/': typeof appPagesRepositoryInsightsRepositoryInsightsIndexDotrouteRoute
+  '/_mini-app/repositories/$ownerId/$repositoryId/issues/': typeof appPagesRepositoryIssuesRepositoryIssuesDotrouteRoute
+  '/_mini-app/repositories/$ownerId/$repositoryId/wiki/': typeof appPagesRepositoryWikiRepositoryWikiDotrouteRoute
+  '/_mini-app/organizations/$organizationId/teams/$teamId/{-$teamPage}': typeof appPagesIamTeamIamTeamDotrouteRoute
+  '/_mini-app/projects/$ownerId/$projectNumber/views/$viewId': typeof appPagesProjectProjectViewDotrouteRoute
+  '/_mini-app/repositories/$ownerId/$repositoryId/content/branches': typeof appPagesRepositoryVersionControlRepositoryBranchesDotrouteRoute
+  '/_mini-app/repositories/$ownerId/$repositoryId/content/commits': typeof appPagesRepositoryVersionControlRepositoryCommitsDotrouteRoute
+  '/_mini-app/repositories/$ownerId/$repositoryId/content/documents': typeof appPagesRepositoryFilesRepositoryDocumentsDotrouteRoute
+  '/_mini-app/repositories/$ownerId/$repositoryId/content/slots': typeof appPagesRepositoryRepositorySlotsDotrouteRoute
+  '/_mini-app/repositories/$ownerId/$repositoryId/content/versions': typeof appPagesRepositoryVersionControlRepositoryVersionsDotrouteRoute
+  '/_mini-app/repositories/$ownerId/$repositoryId/discussions/$discussionNumber': typeof appPagesRepositoryDiscussionsRepositoryDiscussionDetailsDotrouteRoute
+  '/_mini-app/repositories/$ownerId/$repositoryId/files/$fileId': typeof appPagesRepositoryFilesRepositoryFileDetailsRedirectDotrouteRoute
+  '/_mini-app/repositories/$ownerId/$repositoryId/insights/$section': typeof appPagesRepositoryInsightsRepositoryInsightsDotrouteRoute
+  '/_mini-app/repositories/$ownerId/$repositoryId/issues/$issueNumber': typeof appPagesRepositoryIssuesRepositoryIssueDetailsDotrouteRoute
+  '/_mini-app/repositories/$ownerId/$repositoryId/wiki/$slug': typeof appPagesRepositoryWikiRepositoryWikiArticleDotrouteRoute
   '/api/repositories/$ownerId/$repositoryId/branches/$branch': typeof ApiRepositoriesOwnerIdRepositoryIdBranchesBranchRouteRoute
   '/api/repositories/$ownerId/$repositoryId/commits/$ref': typeof ApiRepositoriesOwnerIdRepositoryIdCommitsRefRouteRoute
   '/api/repositories/$ownerId/$repositoryId/compare/$basehead': typeof ApiRepositoriesOwnerIdRepositoryIdCompareBaseheadRouteRoute
@@ -1365,33 +1396,14 @@ export interface FileRoutesById {
   '/api/repositories/$ownerId/$repositoryId/issues/$issueNumber': typeof ApiRepositoriesOwnerIdRepositoryIdIssuesIssueNumberRouteRouteWithChildren
   '/api/repositories/$ownerId/$repositoryId/properties/values': typeof ApiRepositoriesOwnerIdRepositoryIdPropertiesValuesRouteRoute
   '/api/repositories/$ownerId/$repositoryId/pulls/$pullNumber': typeof ApiRepositoriesOwnerIdRepositoryIdPullsPullNumberRouteRoute
-  '/_mini-app/repositories/$ownerId/$repositoryId/actions/': typeof appPagesRepositoryActionsActionsRouteRoute
-  '/_mini-app/repositories/$ownerId/$repositoryId/content/': typeof appPagesRepositoryFilesContentIndexRouteRoute
-  '/_mini-app/repositories/$ownerId/$repositoryId/discussions/': typeof appPagesRepositoryDiscussionsDiscussionsRouteRoute
-  '/_mini-app/repositories/$ownerId/$repositoryId/files/': typeof appPagesRepositoryFilesFilesRedirectRouteRoute
-  '/_mini-app/repositories/$ownerId/$repositoryId/insights/': typeof appPagesRepositoryInsightsInsightsIndexRouteRoute
-  '/_mini-app/repositories/$ownerId/$repositoryId/issues/': typeof appPagesRepositoryIssuesIssuesRouteRoute
-  '/_mini-app/repositories/$ownerId/$repositoryId/wiki/': typeof appPagesRepositoryWikiWikiRouteRoute
-  '/_mini-app/organizations/$organizationId/teams/$teamId/{-$teamPage}': typeof appPagesIamTeamTeamRouteRoute
-  '/_mini-app/projects/$ownerId/$projectNumber/views/$viewId': typeof appPagesProjectProjectViewRouteRoute
-  '/_mini-app/repositories/$ownerId/$repositoryId/actions/activity': typeof appPagesRepositoryActivityPageRoute
-  '/_mini-app/repositories/$ownerId/$repositoryId/content/branches': typeof appPagesRepositoryVersionControlBranchesRouteRoute
-  '/_mini-app/repositories/$ownerId/$repositoryId/content/commits': typeof appPagesRepositoryVersionControlCommitsRouteRoute
-  '/_mini-app/repositories/$ownerId/$repositoryId/content/documents': typeof appPagesRepositoryFilesDocumentsRouteRoute
-  '/_mini-app/repositories/$ownerId/$repositoryId/content/slots': typeof appPagesRepositorySlotsRouteRoute
-  '/_mini-app/repositories/$ownerId/$repositoryId/content/versions': typeof appPagesRepositoryVersionControlVersionsRouteRoute
-  '/_mini-app/repositories/$ownerId/$repositoryId/discussions/$discussionNumber': typeof appPagesRepositoryDiscussionsDiscussionDetailsRouteRoute
-  '/_mini-app/repositories/$ownerId/$repositoryId/files/$fileId': typeof appPagesRepositoryFilesFileDetailsRedirectRouteRoute
-  '/_mini-app/repositories/$ownerId/$repositoryId/insights/$section': typeof appPagesRepositoryInsightsInsightsRouteRoute
-  '/_mini-app/repositories/$ownerId/$repositoryId/issues/$issueNumber': typeof appPagesRepositoryIssuesIssueDetailsRouteRoute
-  '/_mini-app/repositories/$ownerId/$repositoryId/wiki/$slug': typeof appPagesRepositoryWikiWikiArticleRouteRoute
+  '/_mini-app/repositories/$ownerId/$repositoryId/actions/activity': typeof appPagesRepositoryRepositoryActivityDotpageRoute
   '/api/repositories/$ownerId/$repositoryId/issues/': typeof ApiRepositoriesOwnerIdRepositoryIdIssuesIndexRoute
+  '/_mini-app/repositories/$ownerId/$repositoryId/content/files/': typeof appPagesRepositoryFilesRepositoryFilesDotrouteRoute
+  '/_mini-app/repositories/$ownerId/$repositoryId/actions/runs/$runId': typeof appPagesRepositoryActionsRepositoryActionRunDotrouteRoute
+  '/_mini-app/repositories/$ownerId/$repositoryId/content/files/$fileId': typeof appPagesRepositoryFilesRepositoryFileDetailsDotrouteRoute
   '/api/repositories/$ownerId/$repositoryId/actions/runs/{-$runId}': typeof ApiRepositoriesOwnerIdRepositoryIdActionsRunsChar123RunIdChar125RouteRoute
   '/api/repositories/$ownerId/$repositoryId/actions/workflows/snapshot-inventory': typeof ApiRepositoriesOwnerIdRepositoryIdActionsWorkflowsSnapshotInventoryRouteRouteWithChildren
   '/api/repositories/$ownerId/$repositoryId/issues/$issueNumber/comments': typeof ApiRepositoriesOwnerIdRepositoryIdIssuesIssueNumberCommentsRouteRoute
-  '/_mini-app/repositories/$ownerId/$repositoryId/content/files/': typeof appPagesRepositoryFilesFilesRouteRoute
-  '/_mini-app/repositories/$ownerId/$repositoryId/actions/runs/$runId': typeof appPagesRepositoryActionsActionRunRouteRoute
-  '/_mini-app/repositories/$ownerId/$repositoryId/content/files/$fileId': typeof appPagesRepositoryFilesFileDetailsRouteRoute
   '/api/repositories/$ownerId/$repositoryId/actions/runs/$runId/cancel': typeof ApiRepositoriesOwnerIdRepositoryIdActionsRunsRunIdCancelRouteRoute
   '/api/repositories/$ownerId/$repositoryId/actions/runs/$runId/rerun': typeof ApiRepositoriesOwnerIdRepositoryIdActionsRunsRunIdRerunRouteRoute
   '/api/repositories/$ownerId/$repositoryId/actions/workflows/snapshot-inventory/disable': typeof ApiRepositoriesOwnerIdRepositoryIdActionsWorkflowsSnapshotInventoryDisableRouteRoute
@@ -1402,8 +1414,6 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/api/firebase-session'
-    | '/api/firebase-token'
     | '/$username'
     | '/announcements'
     | '/calendar'
@@ -1411,7 +1421,6 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/explore'
     | '/feed'
-    | '/geolocation'
     | '/gists'
     | '/home'
     | '/notifications'
@@ -1422,31 +1431,10 @@ export interface FileRouteTypes {
     | '/search'
     | '/sponsors'
     | '/tasks'
+    | '/api/firebase-session'
+    | '/api/firebase-token'
+    | '/geolocation'
     | '/templates'
-    | '/api/account/list-my-accounts'
-    | '/api/account/manage-owners'
-    | '/api/account/manage-teams'
-    | '/api/account/read-account'
-    | '/api/automation/follow-ups'
-    | '/api/content/announcements'
-    | '/api/finance/claims'
-    | '/api/iam/change-owner-eligibility'
-    | '/api/iam/change-team-membership'
-    | '/api/internal/retry-repository-events'
-    | '/api/knowledge/entries'
-    | '/api/line/group-notifications'
-    | '/api/line/webhook'
-    | '/api/project/create-project'
-    | '/api/project/list-my-projects'
-    | '/api/project/manage'
-    | '/api/project/manage-issue-items'
-    | '/api/project/read-public-container'
-    | '/api/repository/manage'
-    | '/api/repository/manage-access'
-    | '/api/repository/read-public-container'
-    | '/api/telegram/identity'
-    | '/api/telegram/webhook'
-    | '/api/user/profile'
     | '/profile/'
     | '/$username/$slug'
     | '/browse/$section'
@@ -1460,107 +1448,6 @@ export interface FileRouteTypes {
     | '/quick/appointment'
     | '/quick/participation'
     | '/quick/report'
-    | '/api/repository/'
-    | '/api/repository/files/download'
-    | '/organizations/$organizationId/'
-    | '/projects/$ownerId/'
-    | '/repositories/$ownerId/'
-    | '/$username/$slug/$section'
-    | '/$username/teams/$slug'
-    | '/projects/$ownerId/$projectNumber'
-    | '/repositories/$ownerId/$repositoryId'
-    | '/api/repositories/$ownerId/$repositoryId/branches'
-    | '/api/repositories/$ownerId/$repositoryId/commits'
-    | '/api/repositories/$ownerId/$repositoryId/forks'
-    | '/api/repositories/$ownerId/$repositoryId/pulls'
-    | '/api/repositories/$ownerId/$repositoryId/tags'
-    | '/api/repositories/$ownerId/$repositoryId/topics'
-    | '/api/repositories/$ownerId/$repositoryId/version-control'
-    | '/projects/$ownerId/$projectNumber/'
-    | '/repositories/$ownerId/$repositoryId/'
-    | '/$username/$slug/$section/$number'
-    | '/enterprises/$username/teams/$slug'
-    | '/orgs/$username/projects/$projectNumber'
-    | '/orgs/$username/teams/$slug'
-    | '/projects/$ownerId/$projectNumber/insights'
-    | '/projects/$ownerId/$projectNumber/settings'
-    | '/repositories/$ownerId/$repositoryId/actions'
-    | '/repositories/$ownerId/$repositoryId/activity'
-    | '/repositories/$ownerId/$repositoryId/content'
-    | '/repositories/$ownerId/$repositoryId/fork'
-    | '/repositories/$ownerId/$repositoryId/insights'
-    | '/repositories/$ownerId/$repositoryId/issues'
-    | '/repositories/$ownerId/$repositoryId/labels'
-    | '/repositories/$ownerId/$repositoryId/location'
-    | '/repositories/$ownerId/$repositoryId/milestones'
-    | '/repositories/$ownerId/$repositoryId/projects'
-    | '/repositories/$ownerId/$repositoryId/pulls'
-    | '/repositories/$ownerId/$repositoryId/pulse'
-    | '/repositories/$ownerId/$repositoryId/security'
-    | '/repositories/$ownerId/$repositoryId/settings'
-    | '/repositories/$ownerId/$repositoryId/views'
-    | '/api/repositories/$ownerId/$repositoryId/branches/$branch'
-    | '/api/repositories/$ownerId/$repositoryId/commits/$ref'
-    | '/api/repositories/$ownerId/$repositoryId/compare/$basehead'
-    | '/api/repositories/$ownerId/$repositoryId/contents/$resourceId'
-    | '/api/repositories/$ownerId/$repositoryId/issues/$issueNumber'
-    | '/api/repositories/$ownerId/$repositoryId/properties/values'
-    | '/api/repositories/$ownerId/$repositoryId/pulls/$pullNumber'
-    | '/repositories/$ownerId/$repositoryId/actions/'
-    | '/repositories/$ownerId/$repositoryId/content/'
-    | '/repositories/$ownerId/$repositoryId/discussions/'
-    | '/repositories/$ownerId/$repositoryId/files/'
-    | '/repositories/$ownerId/$repositoryId/insights/'
-    | '/repositories/$ownerId/$repositoryId/issues/'
-    | '/repositories/$ownerId/$repositoryId/wiki/'
-    | '/organizations/$organizationId/teams/$teamId/{-$teamPage}'
-    | '/projects/$ownerId/$projectNumber/views/$viewId'
-    | '/repositories/$ownerId/$repositoryId/actions/activity'
-    | '/repositories/$ownerId/$repositoryId/content/branches'
-    | '/repositories/$ownerId/$repositoryId/content/commits'
-    | '/repositories/$ownerId/$repositoryId/content/documents'
-    | '/repositories/$ownerId/$repositoryId/content/slots'
-    | '/repositories/$ownerId/$repositoryId/content/versions'
-    | '/repositories/$ownerId/$repositoryId/discussions/$discussionNumber'
-    | '/repositories/$ownerId/$repositoryId/files/$fileId'
-    | '/repositories/$ownerId/$repositoryId/insights/$section'
-    | '/repositories/$ownerId/$repositoryId/issues/$issueNumber'
-    | '/repositories/$ownerId/$repositoryId/wiki/$slug'
-    | '/api/repositories/$ownerId/$repositoryId/issues/'
-    | '/api/repositories/$ownerId/$repositoryId/actions/runs/{-$runId}'
-    | '/api/repositories/$ownerId/$repositoryId/actions/workflows/snapshot-inventory'
-    | '/api/repositories/$ownerId/$repositoryId/issues/$issueNumber/comments'
-    | '/repositories/$ownerId/$repositoryId/content/files/'
-    | '/repositories/$ownerId/$repositoryId/actions/runs/$runId'
-    | '/repositories/$ownerId/$repositoryId/content/files/$fileId'
-    | '/api/repositories/$ownerId/$repositoryId/actions/runs/$runId/cancel'
-    | '/api/repositories/$ownerId/$repositoryId/actions/runs/$runId/rerun'
-    | '/api/repositories/$ownerId/$repositoryId/actions/workflows/snapshot-inventory/disable'
-    | '/api/repositories/$ownerId/$repositoryId/actions/workflows/snapshot-inventory/dispatches'
-    | '/api/repositories/$ownerId/$repositoryId/actions/workflows/snapshot-inventory/enable'
-  fileRoutesByTo: FileRoutesByTo
-  to:
-    | '/api/firebase-session'
-    | '/api/firebase-token'
-    | '/'
-    | '/$username'
-    | '/announcements'
-    | '/calendar'
-    | '/chat-import'
-    | '/dashboard'
-    | '/explore'
-    | '/feed'
-    | '/geolocation'
-    | '/gists'
-    | '/home'
-    | '/notifications'
-    | '/points'
-    | '/reminders'
-    | '/rich-menu'
-    | '/search'
-    | '/sponsors'
-    | '/tasks'
-    | '/templates'
     | '/api/account/list-my-accounts'
     | '/api/account/manage-owners'
     | '/api/account/manage-teams'
@@ -1585,6 +1472,107 @@ export interface FileRouteTypes {
     | '/api/telegram/identity'
     | '/api/telegram/webhook'
     | '/api/user/profile'
+    | '/api/repository/'
+    | '/organizations/$organizationId/'
+    | '/projects/$ownerId/'
+    | '/repositories/$ownerId/'
+    | '/$username/$slug/$section'
+    | '/$username/teams/$slug'
+    | '/projects/$ownerId/$projectNumber'
+    | '/repositories/$ownerId/$repositoryId'
+    | '/api/repository/files/download'
+    | '/projects/$ownerId/$projectNumber/'
+    | '/repositories/$ownerId/$repositoryId/'
+    | '/$username/$slug/$section/$number'
+    | '/enterprises/$username/teams/$slug'
+    | '/orgs/$username/projects/$projectNumber'
+    | '/orgs/$username/teams/$slug'
+    | '/projects/$ownerId/$projectNumber/settings'
+    | '/repositories/$ownerId/$repositoryId/actions'
+    | '/repositories/$ownerId/$repositoryId/activity'
+    | '/repositories/$ownerId/$repositoryId/content'
+    | '/repositories/$ownerId/$repositoryId/fork'
+    | '/repositories/$ownerId/$repositoryId/insights'
+    | '/repositories/$ownerId/$repositoryId/issues'
+    | '/repositories/$ownerId/$repositoryId/location'
+    | '/repositories/$ownerId/$repositoryId/projects'
+    | '/repositories/$ownerId/$repositoryId/pulls'
+    | '/repositories/$ownerId/$repositoryId/pulse'
+    | '/repositories/$ownerId/$repositoryId/security'
+    | '/repositories/$ownerId/$repositoryId/settings'
+    | '/repositories/$ownerId/$repositoryId/views'
+    | '/api/repositories/$ownerId/$repositoryId/branches'
+    | '/api/repositories/$ownerId/$repositoryId/commits'
+    | '/api/repositories/$ownerId/$repositoryId/forks'
+    | '/api/repositories/$ownerId/$repositoryId/pulls'
+    | '/api/repositories/$ownerId/$repositoryId/tags'
+    | '/api/repositories/$ownerId/$repositoryId/topics'
+    | '/api/repositories/$ownerId/$repositoryId/version-control'
+    | '/projects/$ownerId/$projectNumber/insights'
+    | '/repositories/$ownerId/$repositoryId/labels'
+    | '/repositories/$ownerId/$repositoryId/milestones'
+    | '/repositories/$ownerId/$repositoryId/actions/'
+    | '/repositories/$ownerId/$repositoryId/content/'
+    | '/repositories/$ownerId/$repositoryId/discussions/'
+    | '/repositories/$ownerId/$repositoryId/files/'
+    | '/repositories/$ownerId/$repositoryId/insights/'
+    | '/repositories/$ownerId/$repositoryId/issues/'
+    | '/repositories/$ownerId/$repositoryId/wiki/'
+    | '/organizations/$organizationId/teams/$teamId/{-$teamPage}'
+    | '/projects/$ownerId/$projectNumber/views/$viewId'
+    | '/repositories/$ownerId/$repositoryId/content/branches'
+    | '/repositories/$ownerId/$repositoryId/content/commits'
+    | '/repositories/$ownerId/$repositoryId/content/documents'
+    | '/repositories/$ownerId/$repositoryId/content/slots'
+    | '/repositories/$ownerId/$repositoryId/content/versions'
+    | '/repositories/$ownerId/$repositoryId/discussions/$discussionNumber'
+    | '/repositories/$ownerId/$repositoryId/files/$fileId'
+    | '/repositories/$ownerId/$repositoryId/insights/$section'
+    | '/repositories/$ownerId/$repositoryId/issues/$issueNumber'
+    | '/repositories/$ownerId/$repositoryId/wiki/$slug'
+    | '/api/repositories/$ownerId/$repositoryId/branches/$branch'
+    | '/api/repositories/$ownerId/$repositoryId/commits/$ref'
+    | '/api/repositories/$ownerId/$repositoryId/compare/$basehead'
+    | '/api/repositories/$ownerId/$repositoryId/contents/$resourceId'
+    | '/api/repositories/$ownerId/$repositoryId/issues/$issueNumber'
+    | '/api/repositories/$ownerId/$repositoryId/properties/values'
+    | '/api/repositories/$ownerId/$repositoryId/pulls/$pullNumber'
+    | '/repositories/$ownerId/$repositoryId/actions/activity'
+    | '/api/repositories/$ownerId/$repositoryId/issues/'
+    | '/repositories/$ownerId/$repositoryId/content/files/'
+    | '/repositories/$ownerId/$repositoryId/actions/runs/$runId'
+    | '/repositories/$ownerId/$repositoryId/content/files/$fileId'
+    | '/api/repositories/$ownerId/$repositoryId/actions/runs/{-$runId}'
+    | '/api/repositories/$ownerId/$repositoryId/actions/workflows/snapshot-inventory'
+    | '/api/repositories/$ownerId/$repositoryId/issues/$issueNumber/comments'
+    | '/api/repositories/$ownerId/$repositoryId/actions/runs/$runId/cancel'
+    | '/api/repositories/$ownerId/$repositoryId/actions/runs/$runId/rerun'
+    | '/api/repositories/$ownerId/$repositoryId/actions/workflows/snapshot-inventory/disable'
+    | '/api/repositories/$ownerId/$repositoryId/actions/workflows/snapshot-inventory/dispatches'
+    | '/api/repositories/$ownerId/$repositoryId/actions/workflows/snapshot-inventory/enable'
+  fileRoutesByTo: FileRoutesByTo
+  to:
+    | '/'
+    | '/$username'
+    | '/announcements'
+    | '/calendar'
+    | '/chat-import'
+    | '/dashboard'
+    | '/explore'
+    | '/feed'
+    | '/gists'
+    | '/home'
+    | '/notifications'
+    | '/points'
+    | '/reminders'
+    | '/rich-menu'
+    | '/search'
+    | '/sponsors'
+    | '/tasks'
+    | '/api/firebase-session'
+    | '/api/firebase-token'
+    | '/geolocation'
+    | '/templates'
     | '/profile'
     | '/$username/$slug'
     | '/browse/$section'
@@ -1598,103 +1586,6 @@ export interface FileRouteTypes {
     | '/quick/appointment'
     | '/quick/participation'
     | '/quick/report'
-    | '/api/repository'
-    | '/api/repository/files/download'
-    | '/organizations/$organizationId'
-    | '/projects/$ownerId'
-    | '/repositories/$ownerId'
-    | '/$username/$slug/$section'
-    | '/$username/teams/$slug'
-    | '/api/repositories/$ownerId/$repositoryId/branches'
-    | '/api/repositories/$ownerId/$repositoryId/commits'
-    | '/api/repositories/$ownerId/$repositoryId/forks'
-    | '/api/repositories/$ownerId/$repositoryId/pulls'
-    | '/api/repositories/$ownerId/$repositoryId/tags'
-    | '/api/repositories/$ownerId/$repositoryId/topics'
-    | '/api/repositories/$ownerId/$repositoryId/version-control'
-    | '/projects/$ownerId/$projectNumber'
-    | '/repositories/$ownerId/$repositoryId'
-    | '/$username/$slug/$section/$number'
-    | '/enterprises/$username/teams/$slug'
-    | '/orgs/$username/projects/$projectNumber'
-    | '/orgs/$username/teams/$slug'
-    | '/projects/$ownerId/$projectNumber/insights'
-    | '/projects/$ownerId/$projectNumber/settings'
-    | '/repositories/$ownerId/$repositoryId/activity'
-    | '/repositories/$ownerId/$repositoryId/fork'
-    | '/repositories/$ownerId/$repositoryId/labels'
-    | '/repositories/$ownerId/$repositoryId/location'
-    | '/repositories/$ownerId/$repositoryId/milestones'
-    | '/repositories/$ownerId/$repositoryId/projects'
-    | '/repositories/$ownerId/$repositoryId/pulls'
-    | '/repositories/$ownerId/$repositoryId/pulse'
-    | '/repositories/$ownerId/$repositoryId/security'
-    | '/repositories/$ownerId/$repositoryId/settings'
-    | '/repositories/$ownerId/$repositoryId/views'
-    | '/api/repositories/$ownerId/$repositoryId/branches/$branch'
-    | '/api/repositories/$ownerId/$repositoryId/commits/$ref'
-    | '/api/repositories/$ownerId/$repositoryId/compare/$basehead'
-    | '/api/repositories/$ownerId/$repositoryId/contents/$resourceId'
-    | '/api/repositories/$ownerId/$repositoryId/issues/$issueNumber'
-    | '/api/repositories/$ownerId/$repositoryId/properties/values'
-    | '/api/repositories/$ownerId/$repositoryId/pulls/$pullNumber'
-    | '/repositories/$ownerId/$repositoryId/actions'
-    | '/repositories/$ownerId/$repositoryId/content'
-    | '/repositories/$ownerId/$repositoryId/discussions'
-    | '/repositories/$ownerId/$repositoryId/files'
-    | '/repositories/$ownerId/$repositoryId/insights'
-    | '/repositories/$ownerId/$repositoryId/issues'
-    | '/repositories/$ownerId/$repositoryId/wiki'
-    | '/organizations/$organizationId/teams/$teamId/{-$teamPage}'
-    | '/projects/$ownerId/$projectNumber/views/$viewId'
-    | '/repositories/$ownerId/$repositoryId/actions/activity'
-    | '/repositories/$ownerId/$repositoryId/content/branches'
-    | '/repositories/$ownerId/$repositoryId/content/commits'
-    | '/repositories/$ownerId/$repositoryId/content/documents'
-    | '/repositories/$ownerId/$repositoryId/content/slots'
-    | '/repositories/$ownerId/$repositoryId/content/versions'
-    | '/repositories/$ownerId/$repositoryId/discussions/$discussionNumber'
-    | '/repositories/$ownerId/$repositoryId/files/$fileId'
-    | '/repositories/$ownerId/$repositoryId/insights/$section'
-    | '/repositories/$ownerId/$repositoryId/issues/$issueNumber'
-    | '/repositories/$ownerId/$repositoryId/wiki/$slug'
-    | '/api/repositories/$ownerId/$repositoryId/issues'
-    | '/api/repositories/$ownerId/$repositoryId/actions/runs/{-$runId}'
-    | '/api/repositories/$ownerId/$repositoryId/actions/workflows/snapshot-inventory'
-    | '/api/repositories/$ownerId/$repositoryId/issues/$issueNumber/comments'
-    | '/repositories/$ownerId/$repositoryId/content/files'
-    | '/repositories/$ownerId/$repositoryId/actions/runs/$runId'
-    | '/repositories/$ownerId/$repositoryId/content/files/$fileId'
-    | '/api/repositories/$ownerId/$repositoryId/actions/runs/$runId/cancel'
-    | '/api/repositories/$ownerId/$repositoryId/actions/runs/$runId/rerun'
-    | '/api/repositories/$ownerId/$repositoryId/actions/workflows/snapshot-inventory/disable'
-    | '/api/repositories/$ownerId/$repositoryId/actions/workflows/snapshot-inventory/dispatches'
-    | '/api/repositories/$ownerId/$repositoryId/actions/workflows/snapshot-inventory/enable'
-  id:
-    | '__root__'
-    | '/_mini-app'
-    | '/api/firebase-session'
-    | '/api/firebase-token'
-    | '/_mini-app/'
-    | '/_mini-app/$username'
-    | '/_mini-app/announcements'
-    | '/_mini-app/calendar'
-    | '/_mini-app/chat-import'
-    | '/_mini-app/dashboard'
-    | '/_mini-app/explore'
-    | '/_mini-app/feed'
-    | '/_mini-app/geolocation'
-    | '/_mini-app/gists'
-    | '/_mini-app/home'
-    | '/_mini-app/notifications'
-    | '/_mini-app/points'
-    | '/_mini-app/profile'
-    | '/_mini-app/reminders'
-    | '/_mini-app/rich-menu'
-    | '/_mini-app/search'
-    | '/_mini-app/sponsors'
-    | '/_mini-app/tasks'
-    | '/_mini-app/templates'
     | '/api/account/list-my-accounts'
     | '/api/account/manage-owners'
     | '/api/account/manage-teams'
@@ -1719,6 +1610,103 @@ export interface FileRouteTypes {
     | '/api/telegram/identity'
     | '/api/telegram/webhook'
     | '/api/user/profile'
+    | '/api/repository'
+    | '/organizations/$organizationId'
+    | '/projects/$ownerId'
+    | '/repositories/$ownerId'
+    | '/$username/$slug/$section'
+    | '/$username/teams/$slug'
+    | '/api/repository/files/download'
+    | '/projects/$ownerId/$projectNumber'
+    | '/repositories/$ownerId/$repositoryId'
+    | '/$username/$slug/$section/$number'
+    | '/enterprises/$username/teams/$slug'
+    | '/orgs/$username/projects/$projectNumber'
+    | '/orgs/$username/teams/$slug'
+    | '/projects/$ownerId/$projectNumber/settings'
+    | '/repositories/$ownerId/$repositoryId/activity'
+    | '/repositories/$ownerId/$repositoryId/fork'
+    | '/repositories/$ownerId/$repositoryId/location'
+    | '/repositories/$ownerId/$repositoryId/projects'
+    | '/repositories/$ownerId/$repositoryId/pulls'
+    | '/repositories/$ownerId/$repositoryId/pulse'
+    | '/repositories/$ownerId/$repositoryId/security'
+    | '/repositories/$ownerId/$repositoryId/settings'
+    | '/repositories/$ownerId/$repositoryId/views'
+    | '/api/repositories/$ownerId/$repositoryId/branches'
+    | '/api/repositories/$ownerId/$repositoryId/commits'
+    | '/api/repositories/$ownerId/$repositoryId/forks'
+    | '/api/repositories/$ownerId/$repositoryId/pulls'
+    | '/api/repositories/$ownerId/$repositoryId/tags'
+    | '/api/repositories/$ownerId/$repositoryId/topics'
+    | '/api/repositories/$ownerId/$repositoryId/version-control'
+    | '/projects/$ownerId/$projectNumber/insights'
+    | '/repositories/$ownerId/$repositoryId/labels'
+    | '/repositories/$ownerId/$repositoryId/milestones'
+    | '/repositories/$ownerId/$repositoryId/actions'
+    | '/repositories/$ownerId/$repositoryId/content'
+    | '/repositories/$ownerId/$repositoryId/discussions'
+    | '/repositories/$ownerId/$repositoryId/files'
+    | '/repositories/$ownerId/$repositoryId/insights'
+    | '/repositories/$ownerId/$repositoryId/issues'
+    | '/repositories/$ownerId/$repositoryId/wiki'
+    | '/organizations/$organizationId/teams/$teamId/{-$teamPage}'
+    | '/projects/$ownerId/$projectNumber/views/$viewId'
+    | '/repositories/$ownerId/$repositoryId/content/branches'
+    | '/repositories/$ownerId/$repositoryId/content/commits'
+    | '/repositories/$ownerId/$repositoryId/content/documents'
+    | '/repositories/$ownerId/$repositoryId/content/slots'
+    | '/repositories/$ownerId/$repositoryId/content/versions'
+    | '/repositories/$ownerId/$repositoryId/discussions/$discussionNumber'
+    | '/repositories/$ownerId/$repositoryId/files/$fileId'
+    | '/repositories/$ownerId/$repositoryId/insights/$section'
+    | '/repositories/$ownerId/$repositoryId/issues/$issueNumber'
+    | '/repositories/$ownerId/$repositoryId/wiki/$slug'
+    | '/api/repositories/$ownerId/$repositoryId/branches/$branch'
+    | '/api/repositories/$ownerId/$repositoryId/commits/$ref'
+    | '/api/repositories/$ownerId/$repositoryId/compare/$basehead'
+    | '/api/repositories/$ownerId/$repositoryId/contents/$resourceId'
+    | '/api/repositories/$ownerId/$repositoryId/issues/$issueNumber'
+    | '/api/repositories/$ownerId/$repositoryId/properties/values'
+    | '/api/repositories/$ownerId/$repositoryId/pulls/$pullNumber'
+    | '/repositories/$ownerId/$repositoryId/actions/activity'
+    | '/api/repositories/$ownerId/$repositoryId/issues'
+    | '/repositories/$ownerId/$repositoryId/content/files'
+    | '/repositories/$ownerId/$repositoryId/actions/runs/$runId'
+    | '/repositories/$ownerId/$repositoryId/content/files/$fileId'
+    | '/api/repositories/$ownerId/$repositoryId/actions/runs/{-$runId}'
+    | '/api/repositories/$ownerId/$repositoryId/actions/workflows/snapshot-inventory'
+    | '/api/repositories/$ownerId/$repositoryId/issues/$issueNumber/comments'
+    | '/api/repositories/$ownerId/$repositoryId/actions/runs/$runId/cancel'
+    | '/api/repositories/$ownerId/$repositoryId/actions/runs/$runId/rerun'
+    | '/api/repositories/$ownerId/$repositoryId/actions/workflows/snapshot-inventory/disable'
+    | '/api/repositories/$ownerId/$repositoryId/actions/workflows/snapshot-inventory/dispatches'
+    | '/api/repositories/$ownerId/$repositoryId/actions/workflows/snapshot-inventory/enable'
+  id:
+    | '__root__'
+    | '/_mini-app'
+    | '/_mini-app/'
+    | '/_mini-app/$username'
+    | '/_mini-app/announcements'
+    | '/_mini-app/calendar'
+    | '/_mini-app/chat-import'
+    | '/_mini-app/dashboard'
+    | '/_mini-app/explore'
+    | '/_mini-app/feed'
+    | '/_mini-app/gists'
+    | '/_mini-app/home'
+    | '/_mini-app/notifications'
+    | '/_mini-app/points'
+    | '/_mini-app/profile'
+    | '/_mini-app/reminders'
+    | '/_mini-app/rich-menu'
+    | '/_mini-app/search'
+    | '/_mini-app/sponsors'
+    | '/_mini-app/tasks'
+    | '/api/firebase-session'
+    | '/api/firebase-token'
+    | '/_mini-app/geolocation'
+    | '/_mini-app/templates'
     | '/_mini-app/profile/'
     | '/_mini-app/$username/$slug'
     | '/_mini-app/browse/$section'
@@ -1732,8 +1720,31 @@ export interface FileRouteTypes {
     | '/_mini-app/quick/appointment'
     | '/_mini-app/quick/participation'
     | '/_mini-app/quick/report'
+    | '/api/account/list-my-accounts'
+    | '/api/account/manage-owners'
+    | '/api/account/manage-teams'
+    | '/api/account/read-account'
+    | '/api/automation/follow-ups'
+    | '/api/content/announcements'
+    | '/api/finance/claims'
+    | '/api/iam/change-owner-eligibility'
+    | '/api/iam/change-team-membership'
+    | '/api/internal/retry-repository-events'
+    | '/api/knowledge/entries'
+    | '/api/line/group-notifications'
+    | '/api/line/webhook'
+    | '/api/project/create-project'
+    | '/api/project/list-my-projects'
+    | '/api/project/manage'
+    | '/api/project/manage-issue-items'
+    | '/api/project/read-public-container'
+    | '/api/repository/manage'
+    | '/api/repository/manage-access'
+    | '/api/repository/read-public-container'
+    | '/api/telegram/identity'
+    | '/api/telegram/webhook'
+    | '/api/user/profile'
     | '/api/repository/'
-    | '/api/repository/files/download'
     | '/_mini-app/organizations/$organizationId/'
     | '/_mini-app/projects/$ownerId/'
     | '/_mini-app/repositories/$ownerId/'
@@ -1741,20 +1752,13 @@ export interface FileRouteTypes {
     | '/_mini-app/$username/teams/$slug'
     | '/_mini-app/projects/$ownerId/$projectNumber'
     | '/_mini-app/repositories/$ownerId/$repositoryId'
-    | '/api/repositories/$ownerId/$repositoryId/branches'
-    | '/api/repositories/$ownerId/$repositoryId/commits'
-    | '/api/repositories/$ownerId/$repositoryId/forks'
-    | '/api/repositories/$ownerId/$repositoryId/pulls'
-    | '/api/repositories/$ownerId/$repositoryId/tags'
-    | '/api/repositories/$ownerId/$repositoryId/topics'
-    | '/api/repositories/$ownerId/$repositoryId/version-control'
+    | '/api/repository/files/download'
     | '/_mini-app/projects/$ownerId/$projectNumber/'
     | '/_mini-app/repositories/$ownerId/$repositoryId/'
     | '/_mini-app/$username/$slug/$section/$number'
     | '/_mini-app/enterprises/$username/teams/$slug'
     | '/_mini-app/orgs/$username/projects/$projectNumber'
     | '/_mini-app/orgs/$username/teams/$slug'
-    | '/_mini-app/projects/$ownerId/$projectNumber/insights'
     | '/_mini-app/projects/$ownerId/$projectNumber/settings'
     | '/_mini-app/repositories/$ownerId/$repositoryId/actions'
     | '/_mini-app/repositories/$ownerId/$repositoryId/activity'
@@ -1762,22 +1766,23 @@ export interface FileRouteTypes {
     | '/_mini-app/repositories/$ownerId/$repositoryId/fork'
     | '/_mini-app/repositories/$ownerId/$repositoryId/insights'
     | '/_mini-app/repositories/$ownerId/$repositoryId/issues'
-    | '/_mini-app/repositories/$ownerId/$repositoryId/labels'
     | '/_mini-app/repositories/$ownerId/$repositoryId/location'
-    | '/_mini-app/repositories/$ownerId/$repositoryId/milestones'
     | '/_mini-app/repositories/$ownerId/$repositoryId/projects'
     | '/_mini-app/repositories/$ownerId/$repositoryId/pulls'
     | '/_mini-app/repositories/$ownerId/$repositoryId/pulse'
     | '/_mini-app/repositories/$ownerId/$repositoryId/security'
     | '/_mini-app/repositories/$ownerId/$repositoryId/settings'
     | '/_mini-app/repositories/$ownerId/$repositoryId/views'
-    | '/api/repositories/$ownerId/$repositoryId/branches/$branch'
-    | '/api/repositories/$ownerId/$repositoryId/commits/$ref'
-    | '/api/repositories/$ownerId/$repositoryId/compare/$basehead'
-    | '/api/repositories/$ownerId/$repositoryId/contents/$resourceId'
-    | '/api/repositories/$ownerId/$repositoryId/issues/$issueNumber'
-    | '/api/repositories/$ownerId/$repositoryId/properties/values'
-    | '/api/repositories/$ownerId/$repositoryId/pulls/$pullNumber'
+    | '/api/repositories/$ownerId/$repositoryId/branches'
+    | '/api/repositories/$ownerId/$repositoryId/commits'
+    | '/api/repositories/$ownerId/$repositoryId/forks'
+    | '/api/repositories/$ownerId/$repositoryId/pulls'
+    | '/api/repositories/$ownerId/$repositoryId/tags'
+    | '/api/repositories/$ownerId/$repositoryId/topics'
+    | '/api/repositories/$ownerId/$repositoryId/version-control'
+    | '/_mini-app/projects/$ownerId/$projectNumber/insights'
+    | '/_mini-app/repositories/$ownerId/$repositoryId/labels'
+    | '/_mini-app/repositories/$ownerId/$repositoryId/milestones'
     | '/_mini-app/repositories/$ownerId/$repositoryId/actions/'
     | '/_mini-app/repositories/$ownerId/$repositoryId/content/'
     | '/_mini-app/repositories/$ownerId/$repositoryId/discussions/'
@@ -1787,7 +1792,6 @@ export interface FileRouteTypes {
     | '/_mini-app/repositories/$ownerId/$repositoryId/wiki/'
     | '/_mini-app/organizations/$organizationId/teams/$teamId/{-$teamPage}'
     | '/_mini-app/projects/$ownerId/$projectNumber/views/$viewId'
-    | '/_mini-app/repositories/$ownerId/$repositoryId/actions/activity'
     | '/_mini-app/repositories/$ownerId/$repositoryId/content/branches'
     | '/_mini-app/repositories/$ownerId/$repositoryId/content/commits'
     | '/_mini-app/repositories/$ownerId/$repositoryId/content/documents'
@@ -1798,13 +1802,21 @@ export interface FileRouteTypes {
     | '/_mini-app/repositories/$ownerId/$repositoryId/insights/$section'
     | '/_mini-app/repositories/$ownerId/$repositoryId/issues/$issueNumber'
     | '/_mini-app/repositories/$ownerId/$repositoryId/wiki/$slug'
+    | '/api/repositories/$ownerId/$repositoryId/branches/$branch'
+    | '/api/repositories/$ownerId/$repositoryId/commits/$ref'
+    | '/api/repositories/$ownerId/$repositoryId/compare/$basehead'
+    | '/api/repositories/$ownerId/$repositoryId/contents/$resourceId'
+    | '/api/repositories/$ownerId/$repositoryId/issues/$issueNumber'
+    | '/api/repositories/$ownerId/$repositoryId/properties/values'
+    | '/api/repositories/$ownerId/$repositoryId/pulls/$pullNumber'
+    | '/_mini-app/repositories/$ownerId/$repositoryId/actions/activity'
     | '/api/repositories/$ownerId/$repositoryId/issues/'
-    | '/api/repositories/$ownerId/$repositoryId/actions/runs/{-$runId}'
-    | '/api/repositories/$ownerId/$repositoryId/actions/workflows/snapshot-inventory'
-    | '/api/repositories/$ownerId/$repositoryId/issues/$issueNumber/comments'
     | '/_mini-app/repositories/$ownerId/$repositoryId/content/files/'
     | '/_mini-app/repositories/$ownerId/$repositoryId/actions/runs/$runId'
     | '/_mini-app/repositories/$ownerId/$repositoryId/content/files/$fileId'
+    | '/api/repositories/$ownerId/$repositoryId/actions/runs/{-$runId}'
+    | '/api/repositories/$ownerId/$repositoryId/actions/workflows/snapshot-inventory'
+    | '/api/repositories/$ownerId/$repositoryId/issues/$issueNumber/comments'
     | '/api/repositories/$ownerId/$repositoryId/actions/runs/$runId/cancel'
     | '/api/repositories/$ownerId/$repositoryId/actions/runs/$runId/rerun'
     | '/api/repositories/$ownerId/$repositoryId/actions/workflows/snapshot-inventory/disable'
@@ -1813,7 +1825,7 @@ export interface FileRouteTypes {
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  appLayoutsMiniAppMiniAppRouteRoute: typeof appLayoutsMiniAppMiniAppRouteRouteWithChildren
+  appLayoutsMiniAppMiniAppMainDotrouteRoute: typeof appLayoutsMiniAppMiniAppMainDotrouteRouteWithChildren
   ApiFirebaseSessionRouteRoute: typeof ApiFirebaseSessionRouteRoute
   ApiFirebaseTokenRouteRoute: typeof ApiFirebaseTokenRouteRoute
   ApiAccountListMyAccountsRouteRoute: typeof ApiAccountListMyAccountsRouteRoute
@@ -1866,148 +1878,148 @@ declare module '@tanstack/react-router' {
       id: '/_mini-app'
       path: ''
       fullPath: '/'
-      preLoaderRoute: typeof appLayoutsMiniAppMiniAppRouteRouteImport
+      preLoaderRoute: typeof appLayoutsMiniAppMiniAppMainDotrouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_mini-app/': {
       id: '/_mini-app/'
       path: '/'
       fullPath: '/'
-      preLoaderRoute: typeof appPagesGlobalEntryRouteRouteImport
-      parentRoute: typeof appLayoutsMiniAppMiniAppRouteRoute
+      preLoaderRoute: typeof appPagesGlobalGlobalEntryDotrouteRouteImport
+      parentRoute: typeof appLayoutsMiniAppMiniAppMainDotrouteRoute
     }
     '/_mini-app/$username': {
       id: '/_mini-app/$username'
       path: '/$username'
       fullPath: '/$username'
-      preLoaderRoute: typeof appPagesIamProfileUsernameRouteRouteImport
-      parentRoute: typeof appLayoutsMiniAppMiniAppRouteRoute
+      preLoaderRoute: typeof appPagesIamProfileIamUsernameDotrouteRouteImport
+      parentRoute: typeof appLayoutsMiniAppMiniAppMainDotrouteRoute
     }
     '/_mini-app/announcements': {
       id: '/_mini-app/announcements'
       path: '/announcements'
       fullPath: '/announcements'
-      preLoaderRoute: typeof appPagesRepositoryAnnouncementAnnouncementsRouteRouteImport
-      parentRoute: typeof appLayoutsMiniAppMiniAppRouteRoute
+      preLoaderRoute: typeof appPagesRepositoryAnnouncementRepositoryAnnouncementsDotrouteRouteImport
+      parentRoute: typeof appLayoutsMiniAppMiniAppMainDotrouteRoute
     }
     '/_mini-app/calendar': {
       id: '/_mini-app/calendar'
       path: '/calendar'
       fullPath: '/calendar'
-      preLoaderRoute: typeof appPagesCalendarCalendarRouteRouteImport
-      parentRoute: typeof appLayoutsMiniAppMiniAppRouteRoute
+      preLoaderRoute: typeof appPagesCalendarCalendarMainDotrouteRouteImport
+      parentRoute: typeof appLayoutsMiniAppMiniAppMainDotrouteRoute
     }
     '/_mini-app/chat-import': {
       id: '/_mini-app/chat-import'
       path: '/chat-import'
       fullPath: '/chat-import'
-      preLoaderRoute: typeof appPagesRepositoryConversationChatImportRouteRouteImport
-      parentRoute: typeof appLayoutsMiniAppMiniAppRouteRoute
+      preLoaderRoute: typeof appPagesRepositoryConversationRepositoryChatImportDotrouteRouteImport
+      parentRoute: typeof appLayoutsMiniAppMiniAppMainDotrouteRoute
     }
     '/_mini-app/dashboard': {
       id: '/_mini-app/dashboard'
       path: '/dashboard'
       fullPath: '/dashboard'
-      preLoaderRoute: typeof appPagesGlobalDashboardRouteRouteImport
-      parentRoute: typeof appLayoutsMiniAppMiniAppRouteRoute
+      preLoaderRoute: typeof appPagesGlobalGlobalDashboardDotrouteRouteImport
+      parentRoute: typeof appLayoutsMiniAppMiniAppMainDotrouteRoute
     }
     '/_mini-app/explore': {
       id: '/_mini-app/explore'
       path: '/explore'
       fullPath: '/explore'
-      preLoaderRoute: typeof appPagesExploreExploreRouteRouteImport
-      parentRoute: typeof appLayoutsMiniAppMiniAppRouteRoute
+      preLoaderRoute: typeof appPagesExploreExploreMainDotrouteRouteImport
+      parentRoute: typeof appLayoutsMiniAppMiniAppMainDotrouteRoute
     }
     '/_mini-app/feed': {
       id: '/_mini-app/feed'
       path: '/feed'
       fullPath: '/feed'
-      preLoaderRoute: typeof appPagesGlobalFeedRouteRouteImport
-      parentRoute: typeof appLayoutsMiniAppMiniAppRouteRoute
+      preLoaderRoute: typeof appPagesGlobalGlobalFeedDotrouteRouteImport
+      parentRoute: typeof appLayoutsMiniAppMiniAppMainDotrouteRoute
     }
     '/_mini-app/geolocation': {
       id: '/_mini-app/geolocation'
       path: '/geolocation'
       fullPath: '/geolocation'
-      preLoaderRoute: typeof appPagesGeolocationGeolocationPageRouteImport
-      parentRoute: typeof appLayoutsMiniAppMiniAppRouteRoute
+      preLoaderRoute: typeof appPagesGeolocationGeolocationMainDotpageRouteImport
+      parentRoute: typeof appLayoutsMiniAppMiniAppMainDotrouteRoute
     }
     '/_mini-app/gists': {
       id: '/_mini-app/gists'
       path: '/gists'
       fullPath: '/gists'
-      preLoaderRoute: typeof appPagesIamAccountGistsRouteRouteImport
-      parentRoute: typeof appLayoutsMiniAppMiniAppRouteRoute
+      preLoaderRoute: typeof appPagesIamAccountIamGistsDotrouteRouteImport
+      parentRoute: typeof appLayoutsMiniAppMiniAppMainDotrouteRoute
     }
     '/_mini-app/home': {
       id: '/_mini-app/home'
       path: '/home'
       fullPath: '/home'
-      preLoaderRoute: typeof appPagesGlobalHomeRouteRouteImport
-      parentRoute: typeof appLayoutsMiniAppMiniAppRouteRoute
+      preLoaderRoute: typeof appPagesGlobalGlobalHomeDotrouteRouteImport
+      parentRoute: typeof appLayoutsMiniAppMiniAppMainDotrouteRoute
     }
     '/_mini-app/notifications': {
       id: '/_mini-app/notifications'
       path: '/notifications'
       fullPath: '/notifications'
-      preLoaderRoute: typeof appPagesNotificationNotificationsRouteRouteImport
-      parentRoute: typeof appLayoutsMiniAppMiniAppRouteRoute
+      preLoaderRoute: typeof appPagesNotificationNotificationNotificationsDotrouteRouteImport
+      parentRoute: typeof appLayoutsMiniAppMiniAppMainDotrouteRoute
     }
     '/_mini-app/points': {
       id: '/_mini-app/points'
       path: '/points'
       fullPath: '/points'
-      preLoaderRoute: typeof appPagesResourceFinancialPointsPointsRouteRouteImport
-      parentRoute: typeof appLayoutsMiniAppMiniAppRouteRoute
+      preLoaderRoute: typeof appPagesResourceFinancialPointsResourcePointsDotrouteRouteImport
+      parentRoute: typeof appLayoutsMiniAppMiniAppMainDotrouteRoute
     }
     '/_mini-app/profile': {
       id: '/_mini-app/profile'
       path: '/profile'
       fullPath: '/profile'
-      preLoaderRoute: typeof appPagesIamProfileProfileRouteRouteImport
-      parentRoute: typeof appLayoutsMiniAppMiniAppRouteRoute
+      preLoaderRoute: typeof appPagesIamProfileIamProfileDotrouteRouteImport
+      parentRoute: typeof appLayoutsMiniAppMiniAppMainDotrouteRoute
     }
     '/_mini-app/reminders': {
       id: '/_mini-app/reminders'
       path: '/reminders'
       fullPath: '/reminders'
-      preLoaderRoute: typeof appPagesIamAccountRemindersRouteRouteImport
-      parentRoute: typeof appLayoutsMiniAppMiniAppRouteRoute
+      preLoaderRoute: typeof appPagesIamAccountIamRemindersDotrouteRouteImport
+      parentRoute: typeof appLayoutsMiniAppMiniAppMainDotrouteRoute
     }
     '/_mini-app/rich-menu': {
       id: '/_mini-app/rich-menu'
       path: '/rich-menu'
       fullPath: '/rich-menu'
-      preLoaderRoute: typeof appPagesRichMenuRichMenuRouteRouteImport
-      parentRoute: typeof appLayoutsMiniAppMiniAppRouteRoute
+      preLoaderRoute: typeof appPagesRichMenuRichMenuMainDotrouteRouteImport
+      parentRoute: typeof appLayoutsMiniAppMiniAppMainDotrouteRoute
     }
     '/_mini-app/search': {
       id: '/_mini-app/search'
       path: '/search'
       fullPath: '/search'
-      preLoaderRoute: typeof appPagesExploreSearchRouteRouteImport
-      parentRoute: typeof appLayoutsMiniAppMiniAppRouteRoute
+      preLoaderRoute: typeof appPagesExploreExploreSearchDotrouteRouteImport
+      parentRoute: typeof appLayoutsMiniAppMiniAppMainDotrouteRoute
     }
     '/_mini-app/sponsors': {
       id: '/_mini-app/sponsors'
       path: '/sponsors'
       fullPath: '/sponsors'
-      preLoaderRoute: typeof appPagesIamAccountSponsorsRouteRouteImport
-      parentRoute: typeof appLayoutsMiniAppMiniAppRouteRoute
+      preLoaderRoute: typeof appPagesIamAccountIamSponsorsDotrouteRouteImport
+      parentRoute: typeof appLayoutsMiniAppMiniAppMainDotrouteRoute
     }
     '/_mini-app/tasks': {
       id: '/_mini-app/tasks'
       path: '/tasks'
       fullPath: '/tasks'
-      preLoaderRoute: typeof appPagesProjectTasksRouteRouteImport
-      parentRoute: typeof appLayoutsMiniAppMiniAppRouteRoute
+      preLoaderRoute: typeof appPagesProjectProjectTasksDotrouteRouteImport
+      parentRoute: typeof appLayoutsMiniAppMiniAppMainDotrouteRoute
     }
     '/_mini-app/templates': {
       id: '/_mini-app/templates'
       path: '/templates'
       fullPath: '/templates'
-      preLoaderRoute: typeof appPagesRepositoryIssuesTemplatesPageRouteImport
-      parentRoute: typeof appLayoutsMiniAppMiniAppRouteRoute
+      preLoaderRoute: typeof appPagesRepositoryIssuesRepositoryTemplatesDotpageRouteImport
+      parentRoute: typeof appLayoutsMiniAppMiniAppMainDotrouteRoute
     }
     '/api/firebase-session': {
       id: '/api/firebase-session'
@@ -2027,92 +2039,92 @@ declare module '@tanstack/react-router' {
       id: '/_mini-app/$username/$slug'
       path: '/$username/$slug'
       fullPath: '/$username/$slug'
-      preLoaderRoute: typeof appPagesRepositoryRepositorySlugRouteRouteImport
-      parentRoute: typeof appLayoutsMiniAppMiniAppRouteRoute
+      preLoaderRoute: typeof appPagesRepositoryRepositorySlugDotrouteRouteImport
+      parentRoute: typeof appLayoutsMiniAppMiniAppMainDotrouteRoute
     }
     '/_mini-app/browse/$section': {
       id: '/_mini-app/browse/$section'
       path: '/browse/$section'
       fullPath: '/browse/$section'
-      preLoaderRoute: typeof appPagesGlobalBrowseRouteRouteImport
-      parentRoute: typeof appLayoutsMiniAppMiniAppRouteRoute
+      preLoaderRoute: typeof appPagesGlobalGlobalBrowseDotrouteRouteImport
+      parentRoute: typeof appLayoutsMiniAppMiniAppMainDotrouteRoute
     }
     '/_mini-app/enterprises/$enterpriseId': {
       id: '/_mini-app/enterprises/$enterpriseId'
       path: '/enterprises/$enterpriseId'
       fullPath: '/enterprises/$enterpriseId'
-      preLoaderRoute: typeof appPagesIamAccountEnterpriseRouteRouteImport
-      parentRoute: typeof appLayoutsMiniAppMiniAppRouteRoute
+      preLoaderRoute: typeof appPagesIamAccountIamEnterpriseDotrouteRouteImport
+      parentRoute: typeof appLayoutsMiniAppMiniAppMainDotrouteRoute
     }
     '/_mini-app/finance/applications': {
       id: '/_mini-app/finance/applications'
       path: '/finance/applications'
       fullPath: '/finance/applications'
-      preLoaderRoute: typeof appPagesResourceFinancialFinanceApplicationsRouteRouteImport
-      parentRoute: typeof appLayoutsMiniAppMiniAppRouteRoute
+      preLoaderRoute: typeof appPagesResourceFinancialResourceFinanceApplicationsDotrouteRouteImport
+      parentRoute: typeof appLayoutsMiniAppMiniAppMainDotrouteRoute
     }
     '/_mini-app/finance/approvals': {
       id: '/_mini-app/finance/approvals'
       path: '/finance/approvals'
       fullPath: '/finance/approvals'
-      preLoaderRoute: typeof appPagesResourceFinancialFinanceApprovalsRouteRouteImport
-      parentRoute: typeof appLayoutsMiniAppMiniAppRouteRoute
+      preLoaderRoute: typeof appPagesResourceFinancialResourceFinanceApprovalsDotrouteRouteImport
+      parentRoute: typeof appLayoutsMiniAppMiniAppMainDotrouteRoute
     }
     '/_mini-app/finance/budget': {
       id: '/_mini-app/finance/budget'
       path: '/finance/budget'
       fullPath: '/finance/budget'
-      preLoaderRoute: typeof appPagesResourceFinancialFinanceBudgetRouteRouteImport
-      parentRoute: typeof appLayoutsMiniAppMiniAppRouteRoute
+      preLoaderRoute: typeof appPagesResourceFinancialResourceFinanceBudgetDotrouteRouteImport
+      parentRoute: typeof appLayoutsMiniAppMiniAppMainDotrouteRoute
     }
     '/_mini-app/finance/ledger': {
       id: '/_mini-app/finance/ledger'
       path: '/finance/ledger'
       fullPath: '/finance/ledger'
-      preLoaderRoute: typeof appPagesResourceFinancialFinanceLedgerRouteRouteImport
-      parentRoute: typeof appLayoutsMiniAppMiniAppRouteRoute
+      preLoaderRoute: typeof appPagesResourceFinancialResourceFinanceLedgerDotrouteRouteImport
+      parentRoute: typeof appLayoutsMiniAppMiniAppMainDotrouteRoute
     }
     '/_mini-app/finance/reconciliation': {
       id: '/_mini-app/finance/reconciliation'
       path: '/finance/reconciliation'
       fullPath: '/finance/reconciliation'
-      preLoaderRoute: typeof appPagesResourceFinancialFinanceReconciliationRouteRouteImport
-      parentRoute: typeof appLayoutsMiniAppMiniAppRouteRoute
+      preLoaderRoute: typeof appPagesResourceFinancialResourceFinanceReconciliationDotrouteRouteImport
+      parentRoute: typeof appLayoutsMiniAppMiniAppMainDotrouteRoute
     }
     '/_mini-app/profile/': {
       id: '/_mini-app/profile/'
       path: '/'
       fullPath: '/profile/'
-      preLoaderRoute: typeof appPagesIamProfileCurrentProfileRouteRouteImport
-      parentRoute: typeof appPagesIamProfileProfileRouteRoute
+      preLoaderRoute: typeof appPagesIamProfileIamCurrentProfileDotrouteRouteImport
+      parentRoute: typeof appPagesIamProfileIamProfileDotrouteRoute
     }
     '/_mini-app/profile/$accountId': {
       id: '/_mini-app/profile/$accountId'
       path: '/$accountId'
       fullPath: '/profile/$accountId'
-      preLoaderRoute: typeof appPagesIamProfileAccountProfileRouteRouteImport
-      parentRoute: typeof appPagesIamProfileProfileRouteRoute
+      preLoaderRoute: typeof appPagesIamProfileIamAccountProfileDotrouteRouteImport
+      parentRoute: typeof appPagesIamProfileIamProfileDotrouteRoute
     }
     '/_mini-app/quick/appointment': {
       id: '/_mini-app/quick/appointment'
       path: '/quick/appointment'
       fullPath: '/quick/appointment'
-      preLoaderRoute: typeof appPagesQuickAppointmentRouteRouteImport
-      parentRoute: typeof appLayoutsMiniAppMiniAppRouteRoute
+      preLoaderRoute: typeof appPagesQuickQuickAppointmentDotrouteRouteImport
+      parentRoute: typeof appLayoutsMiniAppMiniAppMainDotrouteRoute
     }
     '/_mini-app/quick/participation': {
       id: '/_mini-app/quick/participation'
       path: '/quick/participation'
       fullPath: '/quick/participation'
-      preLoaderRoute: typeof appPagesQuickParticipationRouteRouteImport
-      parentRoute: typeof appLayoutsMiniAppMiniAppRouteRoute
+      preLoaderRoute: typeof appPagesQuickQuickParticipationDotrouteRouteImport
+      parentRoute: typeof appLayoutsMiniAppMiniAppMainDotrouteRoute
     }
     '/_mini-app/quick/report': {
       id: '/_mini-app/quick/report'
       path: '/quick/report'
       fullPath: '/quick/report'
-      preLoaderRoute: typeof appPagesQuickReportRouteRouteImport
-      parentRoute: typeof appLayoutsMiniAppMiniAppRouteRoute
+      preLoaderRoute: typeof appPagesQuickQuickReportDotrouteRouteImport
+      parentRoute: typeof appLayoutsMiniAppMiniAppMainDotrouteRoute
     }
     '/api/account/list-my-accounts': {
       id: '/api/account/list-my-accounts'
@@ -2293,50 +2305,50 @@ declare module '@tanstack/react-router' {
       id: '/_mini-app/$username/$slug/$section'
       path: '/$username/$slug/$section'
       fullPath: '/$username/$slug/$section'
-      preLoaderRoute: typeof appPagesRepositoryRepositorySectionSlugRouteRouteImport
-      parentRoute: typeof appLayoutsMiniAppMiniAppRouteRoute
+      preLoaderRoute: typeof appPagesRepositoryRepositorySectionSlugDotrouteRouteImport
+      parentRoute: typeof appLayoutsMiniAppMiniAppMainDotrouteRoute
     }
     '/_mini-app/$username/teams/$slug': {
       id: '/_mini-app/$username/teams/$slug'
       path: '/$username/teams/$slug'
       fullPath: '/$username/teams/$slug'
-      preLoaderRoute: typeof appPagesIamTeamTeamSlugRouteRouteImport
-      parentRoute: typeof appLayoutsMiniAppMiniAppRouteRoute
+      preLoaderRoute: typeof appPagesIamTeamIamTeamSlugDotrouteRouteImport
+      parentRoute: typeof appLayoutsMiniAppMiniAppMainDotrouteRoute
     }
     '/_mini-app/organizations/$organizationId/': {
       id: '/_mini-app/organizations/$organizationId/'
       path: '/organizations/$organizationId'
       fullPath: '/organizations/$organizationId/'
-      preLoaderRoute: typeof appPagesIamAccountOrganizationRouteRouteImport
-      parentRoute: typeof appLayoutsMiniAppMiniAppRouteRoute
+      preLoaderRoute: typeof appPagesIamAccountIamOrganizationDotrouteRouteImport
+      parentRoute: typeof appLayoutsMiniAppMiniAppMainDotrouteRoute
     }
     '/_mini-app/projects/$ownerId/': {
       id: '/_mini-app/projects/$ownerId/'
       path: '/projects/$ownerId'
       fullPath: '/projects/$ownerId/'
-      preLoaderRoute: typeof appPagesProjectOwnerProjectsRouteRouteImport
-      parentRoute: typeof appLayoutsMiniAppMiniAppRouteRoute
+      preLoaderRoute: typeof appPagesProjectProjectOwnerProjectsDotrouteRouteImport
+      parentRoute: typeof appLayoutsMiniAppMiniAppMainDotrouteRoute
     }
     '/_mini-app/projects/$ownerId/$projectNumber': {
       id: '/_mini-app/projects/$ownerId/$projectNumber'
       path: '/projects/$ownerId/$projectNumber'
       fullPath: '/projects/$ownerId/$projectNumber'
-      preLoaderRoute: typeof appLayoutsProjectProjectRouteRouteImport
-      parentRoute: typeof appLayoutsMiniAppMiniAppRouteRoute
+      preLoaderRoute: typeof appLayoutsProjectProjectMainDotrouteRouteImport
+      parentRoute: typeof appLayoutsMiniAppMiniAppMainDotrouteRoute
     }
     '/_mini-app/repositories/$ownerId/': {
       id: '/_mini-app/repositories/$ownerId/'
       path: '/repositories/$ownerId'
       fullPath: '/repositories/$ownerId/'
-      preLoaderRoute: typeof appPagesRepositoryOwnerRepositoriesRouteRouteImport
-      parentRoute: typeof appLayoutsMiniAppMiniAppRouteRoute
+      preLoaderRoute: typeof appPagesRepositoryRepositoryOwnerRepositoriesDotrouteRouteImport
+      parentRoute: typeof appLayoutsMiniAppMiniAppMainDotrouteRoute
     }
     '/_mini-app/repositories/$ownerId/$repositoryId': {
       id: '/_mini-app/repositories/$ownerId/$repositoryId'
       path: '/repositories/$ownerId/$repositoryId'
       fullPath: '/repositories/$ownerId/$repositoryId'
-      preLoaderRoute: typeof appLayoutsRepositoryRepositoryRouteRouteImport
-      parentRoute: typeof appLayoutsMiniAppMiniAppRouteRoute
+      preLoaderRoute: typeof appLayoutsRepositoryRepositoryMainDotrouteRouteImport
+      parentRoute: typeof appLayoutsMiniAppMiniAppMainDotrouteRoute
     }
     '/api/repository/files/download': {
       id: '/api/repository/files/download'
@@ -2349,162 +2361,162 @@ declare module '@tanstack/react-router' {
       id: '/_mini-app/$username/$slug/$section/$number'
       path: '/$username/$slug/$section/$number'
       fullPath: '/$username/$slug/$section/$number'
-      preLoaderRoute: typeof appPagesRepositoryRepositoryItemSlugRouteRouteImport
-      parentRoute: typeof appLayoutsMiniAppMiniAppRouteRoute
+      preLoaderRoute: typeof appPagesRepositoryRepositoryItemSlugDotrouteRouteImport
+      parentRoute: typeof appLayoutsMiniAppMiniAppMainDotrouteRoute
     }
     '/_mini-app/enterprises/$username/teams/$slug': {
       id: '/_mini-app/enterprises/$username/teams/$slug'
       path: '/enterprises/$username/teams/$slug'
       fullPath: '/enterprises/$username/teams/$slug'
-      preLoaderRoute: typeof appPagesIamTeamEnterpriseTeamAddressRouteRouteImport
-      parentRoute: typeof appLayoutsMiniAppMiniAppRouteRoute
+      preLoaderRoute: typeof appPagesIamTeamIamEnterpriseTeamAddressDotrouteRouteImport
+      parentRoute: typeof appLayoutsMiniAppMiniAppMainDotrouteRoute
     }
     '/_mini-app/orgs/$username/projects/$projectNumber': {
       id: '/_mini-app/orgs/$username/projects/$projectNumber'
       path: '/orgs/$username/projects/$projectNumber'
       fullPath: '/orgs/$username/projects/$projectNumber'
-      preLoaderRoute: typeof appPagesProjectOrganizationProjectRouteRouteImport
-      parentRoute: typeof appLayoutsMiniAppMiniAppRouteRoute
+      preLoaderRoute: typeof appPagesProjectProjectOrganizationProjectDotrouteRouteImport
+      parentRoute: typeof appLayoutsMiniAppMiniAppMainDotrouteRoute
     }
     '/_mini-app/orgs/$username/teams/$slug': {
       id: '/_mini-app/orgs/$username/teams/$slug'
       path: '/orgs/$username/teams/$slug'
       fullPath: '/orgs/$username/teams/$slug'
-      preLoaderRoute: typeof appPagesIamTeamOrganizationTeamAddressRouteRouteImport
-      parentRoute: typeof appLayoutsMiniAppMiniAppRouteRoute
+      preLoaderRoute: typeof appPagesIamTeamIamOrganizationTeamAddressDotrouteRouteImport
+      parentRoute: typeof appLayoutsMiniAppMiniAppMainDotrouteRoute
     }
     '/_mini-app/projects/$ownerId/$projectNumber/': {
       id: '/_mini-app/projects/$ownerId/$projectNumber/'
       path: '/'
       fullPath: '/projects/$ownerId/$projectNumber/'
-      preLoaderRoute: typeof appPagesProjectProjectItemsRouteRouteImport
-      parentRoute: typeof appLayoutsProjectProjectRouteRoute
+      preLoaderRoute: typeof appPagesProjectProjectItemsDotrouteRouteImport
+      parentRoute: typeof appLayoutsProjectProjectMainDotrouteRoute
     }
     '/_mini-app/projects/$ownerId/$projectNumber/insights': {
       id: '/_mini-app/projects/$ownerId/$projectNumber/insights'
       path: '/insights'
       fullPath: '/projects/$ownerId/$projectNumber/insights'
-      preLoaderRoute: typeof appPagesProjectProjectInsightsPageRouteImport
-      parentRoute: typeof appLayoutsProjectProjectRouteRoute
+      preLoaderRoute: typeof appPagesProjectProjectInsightsDotpageRouteImport
+      parentRoute: typeof appLayoutsProjectProjectMainDotrouteRoute
     }
     '/_mini-app/projects/$ownerId/$projectNumber/settings': {
       id: '/_mini-app/projects/$ownerId/$projectNumber/settings'
       path: '/settings'
       fullPath: '/projects/$ownerId/$projectNumber/settings'
-      preLoaderRoute: typeof appPagesProjectProjectSettingsRouteRouteImport
-      parentRoute: typeof appLayoutsProjectProjectRouteRoute
+      preLoaderRoute: typeof appPagesProjectProjectSettingsDotrouteRouteImport
+      parentRoute: typeof appLayoutsProjectProjectMainDotrouteRoute
     }
     '/_mini-app/repositories/$ownerId/$repositoryId/': {
       id: '/_mini-app/repositories/$ownerId/$repositoryId/'
       path: '/'
       fullPath: '/repositories/$ownerId/$repositoryId/'
-      preLoaderRoute: typeof appPagesRepositoryRepositoryIndexRouteRouteImport
-      parentRoute: typeof appLayoutsRepositoryRepositoryRouteRoute
+      preLoaderRoute: typeof appPagesRepositoryRepositoryIndexDotrouteRouteImport
+      parentRoute: typeof appLayoutsRepositoryRepositoryMainDotrouteRoute
     }
     '/_mini-app/repositories/$ownerId/$repositoryId/actions': {
       id: '/_mini-app/repositories/$ownerId/$repositoryId/actions'
       path: '/actions'
       fullPath: '/repositories/$ownerId/$repositoryId/actions'
-      preLoaderRoute: typeof appLayoutsRepositoryActionsRouteRouteImport
-      parentRoute: typeof appLayoutsRepositoryRepositoryRouteRoute
+      preLoaderRoute: typeof appLayoutsRepositoryRepositoryActionsDotrouteRouteImport
+      parentRoute: typeof appLayoutsRepositoryRepositoryMainDotrouteRoute
     }
     '/_mini-app/repositories/$ownerId/$repositoryId/activity': {
       id: '/_mini-app/repositories/$ownerId/$repositoryId/activity'
       path: '/activity'
       fullPath: '/repositories/$ownerId/$repositoryId/activity'
-      preLoaderRoute: typeof appPagesRepositoryActivityRedirectRouteRouteImport
-      parentRoute: typeof appLayoutsRepositoryRepositoryRouteRoute
+      preLoaderRoute: typeof appPagesRepositoryRepositoryActivityRedirectDotrouteRouteImport
+      parentRoute: typeof appLayoutsRepositoryRepositoryMainDotrouteRoute
     }
     '/_mini-app/repositories/$ownerId/$repositoryId/content': {
       id: '/_mini-app/repositories/$ownerId/$repositoryId/content'
       path: '/content'
       fullPath: '/repositories/$ownerId/$repositoryId/content'
-      preLoaderRoute: typeof appLayoutsRepositoryContentRouteRouteImport
-      parentRoute: typeof appLayoutsRepositoryRepositoryRouteRoute
+      preLoaderRoute: typeof appLayoutsRepositoryRepositoryContentDotrouteRouteImport
+      parentRoute: typeof appLayoutsRepositoryRepositoryMainDotrouteRoute
     }
     '/_mini-app/repositories/$ownerId/$repositoryId/fork': {
       id: '/_mini-app/repositories/$ownerId/$repositoryId/fork'
       path: '/fork'
       fullPath: '/repositories/$ownerId/$repositoryId/fork'
-      preLoaderRoute: typeof appPagesRepositoryVersionControlForkRouteRouteImport
-      parentRoute: typeof appLayoutsRepositoryRepositoryRouteRoute
+      preLoaderRoute: typeof appPagesRepositoryVersionControlRepositoryForkDotrouteRouteImport
+      parentRoute: typeof appLayoutsRepositoryRepositoryMainDotrouteRoute
     }
     '/_mini-app/repositories/$ownerId/$repositoryId/insights': {
       id: '/_mini-app/repositories/$ownerId/$repositoryId/insights'
       path: '/insights'
       fullPath: '/repositories/$ownerId/$repositoryId/insights'
-      preLoaderRoute: typeof appLayoutsRepositoryInsightsRouteRouteImport
-      parentRoute: typeof appLayoutsRepositoryRepositoryRouteRoute
+      preLoaderRoute: typeof appLayoutsRepositoryRepositoryInsightsDotrouteRouteImport
+      parentRoute: typeof appLayoutsRepositoryRepositoryMainDotrouteRoute
     }
     '/_mini-app/repositories/$ownerId/$repositoryId/issues': {
       id: '/_mini-app/repositories/$ownerId/$repositoryId/issues'
       path: '/issues'
       fullPath: '/repositories/$ownerId/$repositoryId/issues'
-      preLoaderRoute: typeof appLayoutsRepositoryIssuesRouteRouteImport
-      parentRoute: typeof appLayoutsRepositoryRepositoryRouteRoute
+      preLoaderRoute: typeof appLayoutsRepositoryRepositoryIssuesDotrouteRouteImport
+      parentRoute: typeof appLayoutsRepositoryRepositoryMainDotrouteRoute
     }
     '/_mini-app/repositories/$ownerId/$repositoryId/labels': {
       id: '/_mini-app/repositories/$ownerId/$repositoryId/labels'
       path: '/labels'
       fullPath: '/repositories/$ownerId/$repositoryId/labels'
-      preLoaderRoute: typeof appPagesRepositoryIssuesLabelsPageRouteImport
-      parentRoute: typeof appLayoutsRepositoryRepositoryRouteRoute
+      preLoaderRoute: typeof appPagesRepositoryIssuesRepositoryLabelsDotpageRouteImport
+      parentRoute: typeof appLayoutsRepositoryRepositoryMainDotrouteRoute
     }
     '/_mini-app/repositories/$ownerId/$repositoryId/location': {
       id: '/_mini-app/repositories/$ownerId/$repositoryId/location'
       path: '/location'
       fullPath: '/repositories/$ownerId/$repositoryId/location'
-      preLoaderRoute: typeof appPagesRepositoryLocationRouteRouteImport
-      parentRoute: typeof appLayoutsRepositoryRepositoryRouteRoute
+      preLoaderRoute: typeof appPagesRepositoryRepositoryLocationDotrouteRouteImport
+      parentRoute: typeof appLayoutsRepositoryRepositoryMainDotrouteRoute
     }
     '/_mini-app/repositories/$ownerId/$repositoryId/milestones': {
       id: '/_mini-app/repositories/$ownerId/$repositoryId/milestones'
       path: '/milestones'
       fullPath: '/repositories/$ownerId/$repositoryId/milestones'
-      preLoaderRoute: typeof appPagesRepositoryIssuesMilestonesPageRouteImport
-      parentRoute: typeof appLayoutsRepositoryRepositoryRouteRoute
+      preLoaderRoute: typeof appPagesRepositoryIssuesRepositoryMilestonesDotpageRouteImport
+      parentRoute: typeof appLayoutsRepositoryRepositoryMainDotrouteRoute
     }
     '/_mini-app/repositories/$ownerId/$repositoryId/projects': {
       id: '/_mini-app/repositories/$ownerId/$repositoryId/projects'
       path: '/projects'
       fullPath: '/repositories/$ownerId/$repositoryId/projects'
-      preLoaderRoute: typeof appPagesRepositoryRepositoryProjectsRouteRouteImport
-      parentRoute: typeof appLayoutsRepositoryRepositoryRouteRoute
+      preLoaderRoute: typeof appPagesRepositoryRepositoryProjectsDotrouteRouteImport
+      parentRoute: typeof appLayoutsRepositoryRepositoryMainDotrouteRoute
     }
     '/_mini-app/repositories/$ownerId/$repositoryId/pulls': {
       id: '/_mini-app/repositories/$ownerId/$repositoryId/pulls'
       path: '/pulls'
       fullPath: '/repositories/$ownerId/$repositoryId/pulls'
-      preLoaderRoute: typeof appPagesRepositoryVersionControlPullsRouteRouteImport
-      parentRoute: typeof appLayoutsRepositoryRepositoryRouteRoute
+      preLoaderRoute: typeof appPagesRepositoryVersionControlRepositoryPullsDotrouteRouteImport
+      parentRoute: typeof appLayoutsRepositoryRepositoryMainDotrouteRoute
     }
     '/_mini-app/repositories/$ownerId/$repositoryId/pulse': {
       id: '/_mini-app/repositories/$ownerId/$repositoryId/pulse'
       path: '/pulse'
       fullPath: '/repositories/$ownerId/$repositoryId/pulse'
-      preLoaderRoute: typeof appPagesRepositoryInsightsPulseRouteRouteImport
-      parentRoute: typeof appLayoutsRepositoryRepositoryRouteRoute
+      preLoaderRoute: typeof appPagesRepositoryInsightsRepositoryPulseDotrouteRouteImport
+      parentRoute: typeof appLayoutsRepositoryRepositoryMainDotrouteRoute
     }
     '/_mini-app/repositories/$ownerId/$repositoryId/security': {
       id: '/_mini-app/repositories/$ownerId/$repositoryId/security'
       path: '/security'
       fullPath: '/repositories/$ownerId/$repositoryId/security'
-      preLoaderRoute: typeof appPagesRepositorySecurityRouteRouteImport
-      parentRoute: typeof appLayoutsRepositoryRepositoryRouteRoute
+      preLoaderRoute: typeof appPagesRepositoryRepositorySecurityDotrouteRouteImport
+      parentRoute: typeof appLayoutsRepositoryRepositoryMainDotrouteRoute
     }
     '/_mini-app/repositories/$ownerId/$repositoryId/settings': {
       id: '/_mini-app/repositories/$ownerId/$repositoryId/settings'
       path: '/settings'
       fullPath: '/repositories/$ownerId/$repositoryId/settings'
-      preLoaderRoute: typeof appPagesRepositoryRepositorySettingsRouteRouteImport
-      parentRoute: typeof appLayoutsRepositoryRepositoryRouteRoute
+      preLoaderRoute: typeof appPagesRepositoryRepositorySettingsDotrouteRouteImport
+      parentRoute: typeof appLayoutsRepositoryRepositoryMainDotrouteRoute
     }
     '/_mini-app/repositories/$ownerId/$repositoryId/views': {
       id: '/_mini-app/repositories/$ownerId/$repositoryId/views'
       path: '/views'
       fullPath: '/repositories/$ownerId/$repositoryId/views'
-      preLoaderRoute: typeof appPagesRepositoryRepositoryViewsRouteRouteImport
-      parentRoute: typeof appLayoutsRepositoryRepositoryRouteRoute
+      preLoaderRoute: typeof appPagesRepositoryRepositoryViewsDotrouteRouteImport
+      parentRoute: typeof appLayoutsRepositoryRepositoryMainDotrouteRoute
     }
     '/api/repositories/$ownerId/$repositoryId/branches': {
       id: '/api/repositories/$ownerId/$repositoryId/branches'
@@ -2559,141 +2571,141 @@ declare module '@tanstack/react-router' {
       id: '/_mini-app/organizations/$organizationId/teams/$teamId/{-$teamPage}'
       path: '/organizations/$organizationId/teams/$teamId/{-$teamPage}'
       fullPath: '/organizations/$organizationId/teams/$teamId/{-$teamPage}'
-      preLoaderRoute: typeof appPagesIamTeamTeamRouteRouteImport
-      parentRoute: typeof appLayoutsMiniAppMiniAppRouteRoute
+      preLoaderRoute: typeof appPagesIamTeamIamTeamDotrouteRouteImport
+      parentRoute: typeof appLayoutsMiniAppMiniAppMainDotrouteRoute
     }
     '/_mini-app/projects/$ownerId/$projectNumber/views/$viewId': {
       id: '/_mini-app/projects/$ownerId/$projectNumber/views/$viewId'
       path: '/views/$viewId'
       fullPath: '/projects/$ownerId/$projectNumber/views/$viewId'
-      preLoaderRoute: typeof appPagesProjectProjectViewRouteRouteImport
-      parentRoute: typeof appLayoutsProjectProjectRouteRoute
+      preLoaderRoute: typeof appPagesProjectProjectViewDotrouteRouteImport
+      parentRoute: typeof appLayoutsProjectProjectMainDotrouteRoute
     }
     '/_mini-app/repositories/$ownerId/$repositoryId/actions/': {
       id: '/_mini-app/repositories/$ownerId/$repositoryId/actions/'
       path: '/'
       fullPath: '/repositories/$ownerId/$repositoryId/actions/'
-      preLoaderRoute: typeof appPagesRepositoryActionsActionsRouteRouteImport
-      parentRoute: typeof appLayoutsRepositoryActionsRouteRoute
+      preLoaderRoute: typeof appPagesRepositoryActionsRepositoryActionsDotrouteRouteImport
+      parentRoute: typeof appLayoutsRepositoryRepositoryActionsDotrouteRoute
     }
     '/_mini-app/repositories/$ownerId/$repositoryId/actions/activity': {
       id: '/_mini-app/repositories/$ownerId/$repositoryId/actions/activity'
       path: '/activity'
       fullPath: '/repositories/$ownerId/$repositoryId/actions/activity'
-      preLoaderRoute: typeof appPagesRepositoryActivityPageRouteImport
-      parentRoute: typeof appLayoutsRepositoryActionsRouteRoute
+      preLoaderRoute: typeof appPagesRepositoryRepositoryActivityDotpageRouteImport
+      parentRoute: typeof appLayoutsRepositoryRepositoryActionsDotrouteRoute
     }
     '/_mini-app/repositories/$ownerId/$repositoryId/content/': {
       id: '/_mini-app/repositories/$ownerId/$repositoryId/content/'
       path: '/'
       fullPath: '/repositories/$ownerId/$repositoryId/content/'
-      preLoaderRoute: typeof appPagesRepositoryFilesContentIndexRouteRouteImport
-      parentRoute: typeof appLayoutsRepositoryContentRouteRoute
+      preLoaderRoute: typeof appPagesRepositoryFilesRepositoryContentIndexDotrouteRouteImport
+      parentRoute: typeof appLayoutsRepositoryRepositoryContentDotrouteRoute
     }
     '/_mini-app/repositories/$ownerId/$repositoryId/content/branches': {
       id: '/_mini-app/repositories/$ownerId/$repositoryId/content/branches'
       path: '/branches'
       fullPath: '/repositories/$ownerId/$repositoryId/content/branches'
-      preLoaderRoute: typeof appPagesRepositoryVersionControlBranchesRouteRouteImport
-      parentRoute: typeof appLayoutsRepositoryContentRouteRoute
+      preLoaderRoute: typeof appPagesRepositoryVersionControlRepositoryBranchesDotrouteRouteImport
+      parentRoute: typeof appLayoutsRepositoryRepositoryContentDotrouteRoute
     }
     '/_mini-app/repositories/$ownerId/$repositoryId/content/commits': {
       id: '/_mini-app/repositories/$ownerId/$repositoryId/content/commits'
       path: '/commits'
       fullPath: '/repositories/$ownerId/$repositoryId/content/commits'
-      preLoaderRoute: typeof appPagesRepositoryVersionControlCommitsRouteRouteImport
-      parentRoute: typeof appLayoutsRepositoryContentRouteRoute
+      preLoaderRoute: typeof appPagesRepositoryVersionControlRepositoryCommitsDotrouteRouteImport
+      parentRoute: typeof appLayoutsRepositoryRepositoryContentDotrouteRoute
     }
     '/_mini-app/repositories/$ownerId/$repositoryId/content/documents': {
       id: '/_mini-app/repositories/$ownerId/$repositoryId/content/documents'
       path: '/documents'
       fullPath: '/repositories/$ownerId/$repositoryId/content/documents'
-      preLoaderRoute: typeof appPagesRepositoryFilesDocumentsRouteRouteImport
-      parentRoute: typeof appLayoutsRepositoryContentRouteRoute
+      preLoaderRoute: typeof appPagesRepositoryFilesRepositoryDocumentsDotrouteRouteImport
+      parentRoute: typeof appLayoutsRepositoryRepositoryContentDotrouteRoute
     }
     '/_mini-app/repositories/$ownerId/$repositoryId/content/slots': {
       id: '/_mini-app/repositories/$ownerId/$repositoryId/content/slots'
       path: '/slots'
       fullPath: '/repositories/$ownerId/$repositoryId/content/slots'
-      preLoaderRoute: typeof appPagesRepositorySlotsRouteRouteImport
-      parentRoute: typeof appLayoutsRepositoryContentRouteRoute
+      preLoaderRoute: typeof appPagesRepositoryRepositorySlotsDotrouteRouteImport
+      parentRoute: typeof appLayoutsRepositoryRepositoryContentDotrouteRoute
     }
     '/_mini-app/repositories/$ownerId/$repositoryId/content/versions': {
       id: '/_mini-app/repositories/$ownerId/$repositoryId/content/versions'
       path: '/versions'
       fullPath: '/repositories/$ownerId/$repositoryId/content/versions'
-      preLoaderRoute: typeof appPagesRepositoryVersionControlVersionsRouteRouteImport
-      parentRoute: typeof appLayoutsRepositoryContentRouteRoute
+      preLoaderRoute: typeof appPagesRepositoryVersionControlRepositoryVersionsDotrouteRouteImport
+      parentRoute: typeof appLayoutsRepositoryRepositoryContentDotrouteRoute
     }
     '/_mini-app/repositories/$ownerId/$repositoryId/discussions/': {
       id: '/_mini-app/repositories/$ownerId/$repositoryId/discussions/'
       path: '/discussions'
       fullPath: '/repositories/$ownerId/$repositoryId/discussions/'
-      preLoaderRoute: typeof appPagesRepositoryDiscussionsDiscussionsRouteRouteImport
-      parentRoute: typeof appLayoutsRepositoryRepositoryRouteRoute
+      preLoaderRoute: typeof appPagesRepositoryDiscussionsRepositoryDiscussionsDotrouteRouteImport
+      parentRoute: typeof appLayoutsRepositoryRepositoryMainDotrouteRoute
     }
     '/_mini-app/repositories/$ownerId/$repositoryId/discussions/$discussionNumber': {
       id: '/_mini-app/repositories/$ownerId/$repositoryId/discussions/$discussionNumber'
       path: '/discussions/$discussionNumber'
       fullPath: '/repositories/$ownerId/$repositoryId/discussions/$discussionNumber'
-      preLoaderRoute: typeof appPagesRepositoryDiscussionsDiscussionDetailsRouteRouteImport
-      parentRoute: typeof appLayoutsRepositoryRepositoryRouteRoute
+      preLoaderRoute: typeof appPagesRepositoryDiscussionsRepositoryDiscussionDetailsDotrouteRouteImport
+      parentRoute: typeof appLayoutsRepositoryRepositoryMainDotrouteRoute
     }
     '/_mini-app/repositories/$ownerId/$repositoryId/files/': {
       id: '/_mini-app/repositories/$ownerId/$repositoryId/files/'
       path: '/files'
       fullPath: '/repositories/$ownerId/$repositoryId/files/'
-      preLoaderRoute: typeof appPagesRepositoryFilesFilesRedirectRouteRouteImport
-      parentRoute: typeof appLayoutsRepositoryRepositoryRouteRoute
+      preLoaderRoute: typeof appPagesRepositoryFilesRepositoryFilesRedirectDotrouteRouteImport
+      parentRoute: typeof appLayoutsRepositoryRepositoryMainDotrouteRoute
     }
     '/_mini-app/repositories/$ownerId/$repositoryId/files/$fileId': {
       id: '/_mini-app/repositories/$ownerId/$repositoryId/files/$fileId'
       path: '/files/$fileId'
       fullPath: '/repositories/$ownerId/$repositoryId/files/$fileId'
-      preLoaderRoute: typeof appPagesRepositoryFilesFileDetailsRedirectRouteRouteImport
-      parentRoute: typeof appLayoutsRepositoryRepositoryRouteRoute
+      preLoaderRoute: typeof appPagesRepositoryFilesRepositoryFileDetailsRedirectDotrouteRouteImport
+      parentRoute: typeof appLayoutsRepositoryRepositoryMainDotrouteRoute
     }
     '/_mini-app/repositories/$ownerId/$repositoryId/insights/': {
       id: '/_mini-app/repositories/$ownerId/$repositoryId/insights/'
       path: '/'
       fullPath: '/repositories/$ownerId/$repositoryId/insights/'
-      preLoaderRoute: typeof appPagesRepositoryInsightsInsightsIndexRouteRouteImport
-      parentRoute: typeof appLayoutsRepositoryInsightsRouteRoute
+      preLoaderRoute: typeof appPagesRepositoryInsightsRepositoryInsightsIndexDotrouteRouteImport
+      parentRoute: typeof appLayoutsRepositoryRepositoryInsightsDotrouteRoute
     }
     '/_mini-app/repositories/$ownerId/$repositoryId/insights/$section': {
       id: '/_mini-app/repositories/$ownerId/$repositoryId/insights/$section'
       path: '/$section'
       fullPath: '/repositories/$ownerId/$repositoryId/insights/$section'
-      preLoaderRoute: typeof appPagesRepositoryInsightsInsightsRouteRouteImport
-      parentRoute: typeof appLayoutsRepositoryInsightsRouteRoute
+      preLoaderRoute: typeof appPagesRepositoryInsightsRepositoryInsightsDotrouteRouteImport
+      parentRoute: typeof appLayoutsRepositoryRepositoryInsightsDotrouteRoute
     }
     '/_mini-app/repositories/$ownerId/$repositoryId/issues/': {
       id: '/_mini-app/repositories/$ownerId/$repositoryId/issues/'
       path: '/'
       fullPath: '/repositories/$ownerId/$repositoryId/issues/'
-      preLoaderRoute: typeof appPagesRepositoryIssuesIssuesRouteRouteImport
-      parentRoute: typeof appLayoutsRepositoryIssuesRouteRoute
+      preLoaderRoute: typeof appPagesRepositoryIssuesRepositoryIssuesDotrouteRouteImport
+      parentRoute: typeof appLayoutsRepositoryRepositoryIssuesDotrouteRoute
     }
     '/_mini-app/repositories/$ownerId/$repositoryId/issues/$issueNumber': {
       id: '/_mini-app/repositories/$ownerId/$repositoryId/issues/$issueNumber'
       path: '/$issueNumber'
       fullPath: '/repositories/$ownerId/$repositoryId/issues/$issueNumber'
-      preLoaderRoute: typeof appPagesRepositoryIssuesIssueDetailsRouteRouteImport
-      parentRoute: typeof appLayoutsRepositoryIssuesRouteRoute
+      preLoaderRoute: typeof appPagesRepositoryIssuesRepositoryIssueDetailsDotrouteRouteImport
+      parentRoute: typeof appLayoutsRepositoryRepositoryIssuesDotrouteRoute
     }
     '/_mini-app/repositories/$ownerId/$repositoryId/wiki/': {
       id: '/_mini-app/repositories/$ownerId/$repositoryId/wiki/'
       path: '/wiki'
       fullPath: '/repositories/$ownerId/$repositoryId/wiki/'
-      preLoaderRoute: typeof appPagesRepositoryWikiWikiRouteRouteImport
-      parentRoute: typeof appLayoutsRepositoryRepositoryRouteRoute
+      preLoaderRoute: typeof appPagesRepositoryWikiRepositoryWikiDotrouteRouteImport
+      parentRoute: typeof appLayoutsRepositoryRepositoryMainDotrouteRoute
     }
     '/_mini-app/repositories/$ownerId/$repositoryId/wiki/$slug': {
       id: '/_mini-app/repositories/$ownerId/$repositoryId/wiki/$slug'
       path: '/wiki/$slug'
       fullPath: '/repositories/$ownerId/$repositoryId/wiki/$slug'
-      preLoaderRoute: typeof appPagesRepositoryWikiWikiArticleRouteRouteImport
-      parentRoute: typeof appLayoutsRepositoryRepositoryRouteRoute
+      preLoaderRoute: typeof appPagesRepositoryWikiRepositoryWikiArticleDotrouteRouteImport
+      parentRoute: typeof appLayoutsRepositoryRepositoryMainDotrouteRoute
     }
     '/api/repositories/$ownerId/$repositoryId/branches/$branch': {
       id: '/api/repositories/$ownerId/$repositoryId/branches/$branch'
@@ -2755,22 +2767,22 @@ declare module '@tanstack/react-router' {
       id: '/_mini-app/repositories/$ownerId/$repositoryId/actions/runs/$runId'
       path: '/runs/$runId'
       fullPath: '/repositories/$ownerId/$repositoryId/actions/runs/$runId'
-      preLoaderRoute: typeof appPagesRepositoryActionsActionRunRouteRouteImport
-      parentRoute: typeof appLayoutsRepositoryActionsRouteRoute
+      preLoaderRoute: typeof appPagesRepositoryActionsRepositoryActionRunDotrouteRouteImport
+      parentRoute: typeof appLayoutsRepositoryRepositoryActionsDotrouteRoute
     }
     '/_mini-app/repositories/$ownerId/$repositoryId/content/files/': {
       id: '/_mini-app/repositories/$ownerId/$repositoryId/content/files/'
       path: '/files'
       fullPath: '/repositories/$ownerId/$repositoryId/content/files/'
-      preLoaderRoute: typeof appPagesRepositoryFilesFilesRouteRouteImport
-      parentRoute: typeof appLayoutsRepositoryContentRouteRoute
+      preLoaderRoute: typeof appPagesRepositoryFilesRepositoryFilesDotrouteRouteImport
+      parentRoute: typeof appLayoutsRepositoryRepositoryContentDotrouteRoute
     }
     '/_mini-app/repositories/$ownerId/$repositoryId/content/files/$fileId': {
       id: '/_mini-app/repositories/$ownerId/$repositoryId/content/files/$fileId'
       path: '/files/$fileId'
       fullPath: '/repositories/$ownerId/$repositoryId/content/files/$fileId'
-      preLoaderRoute: typeof appPagesRepositoryFilesFileDetailsRouteRouteImport
-      parentRoute: typeof appLayoutsRepositoryContentRouteRoute
+      preLoaderRoute: typeof appPagesRepositoryFilesRepositoryFileDetailsDotrouteRouteImport
+      parentRoute: typeof appLayoutsRepositoryRepositoryContentDotrouteRoute
     }
     '/api/repositories/$ownerId/$repositoryId/actions/runs/{-$runId}': {
       id: '/api/repositories/$ownerId/$repositoryId/actions/runs/{-$runId}'
@@ -2831,334 +2843,357 @@ declare module '@tanstack/react-router' {
   }
 }
 
-interface appPagesIamProfileProfileRouteRouteChildren {
-  appPagesIamProfileCurrentProfileRouteRoute: typeof appPagesIamProfileCurrentProfileRouteRoute
-  appPagesIamProfileAccountProfileRouteRoute: typeof appPagesIamProfileAccountProfileRouteRoute
+interface appPagesIamProfileIamProfileDotrouteRouteChildren {
+  appPagesIamProfileIamCurrentProfileDotrouteRoute: typeof appPagesIamProfileIamCurrentProfileDotrouteRoute
+  appPagesIamProfileIamAccountProfileDotrouteRoute: typeof appPagesIamProfileIamAccountProfileDotrouteRoute
 }
 
-const appPagesIamProfileProfileRouteRouteChildren: appPagesIamProfileProfileRouteRouteChildren =
+const appPagesIamProfileIamProfileDotrouteRouteChildren: appPagesIamProfileIamProfileDotrouteRouteChildren =
   {
-    appPagesIamProfileCurrentProfileRouteRoute:
-      appPagesIamProfileCurrentProfileRouteRoute,
-    appPagesIamProfileAccountProfileRouteRoute:
-      appPagesIamProfileAccountProfileRouteRoute,
+    appPagesIamProfileIamCurrentProfileDotrouteRoute:
+      appPagesIamProfileIamCurrentProfileDotrouteRoute,
+    appPagesIamProfileIamAccountProfileDotrouteRoute:
+      appPagesIamProfileIamAccountProfileDotrouteRoute,
   }
 
-const appPagesIamProfileProfileRouteRouteWithChildren =
-  appPagesIamProfileProfileRouteRoute._addFileChildren(
-    appPagesIamProfileProfileRouteRouteChildren,
+const appPagesIamProfileIamProfileDotrouteRouteWithChildren =
+  appPagesIamProfileIamProfileDotrouteRoute._addFileChildren(
+    appPagesIamProfileIamProfileDotrouteRouteChildren,
   )
 
-interface appLayoutsProjectProjectRouteRouteChildren {
-  appPagesProjectProjectItemsRouteRoute: typeof appPagesProjectProjectItemsRouteRoute
-  appPagesProjectProjectInsightsPageRoute: typeof appPagesProjectProjectInsightsPageRoute
-  appPagesProjectProjectSettingsRouteRoute: typeof appPagesProjectProjectSettingsRouteRoute
-  appPagesProjectProjectViewRouteRoute: typeof appPagesProjectProjectViewRouteRoute
+interface appLayoutsProjectProjectMainDotrouteRouteChildren {
+  appPagesProjectProjectItemsDotrouteRoute: typeof appPagesProjectProjectItemsDotrouteRoute
+  appPagesProjectProjectSettingsDotrouteRoute: typeof appPagesProjectProjectSettingsDotrouteRoute
+  appPagesProjectProjectInsightsDotpageRoute: typeof appPagesProjectProjectInsightsDotpageRoute
+  appPagesProjectProjectViewDotrouteRoute: typeof appPagesProjectProjectViewDotrouteRoute
 }
 
-const appLayoutsProjectProjectRouteRouteChildren: appLayoutsProjectProjectRouteRouteChildren =
+const appLayoutsProjectProjectMainDotrouteRouteChildren: appLayoutsProjectProjectMainDotrouteRouteChildren =
   {
-    appPagesProjectProjectItemsRouteRoute:
-      appPagesProjectProjectItemsRouteRoute,
-    appPagesProjectProjectInsightsPageRoute:
-      appPagesProjectProjectInsightsPageRoute,
-    appPagesProjectProjectSettingsRouteRoute:
-      appPagesProjectProjectSettingsRouteRoute,
-    appPagesProjectProjectViewRouteRoute: appPagesProjectProjectViewRouteRoute,
+    appPagesProjectProjectItemsDotrouteRoute:
+      appPagesProjectProjectItemsDotrouteRoute,
+    appPagesProjectProjectSettingsDotrouteRoute:
+      appPagesProjectProjectSettingsDotrouteRoute,
+    appPagesProjectProjectInsightsDotpageRoute:
+      appPagesProjectProjectInsightsDotpageRoute,
+    appPagesProjectProjectViewDotrouteRoute:
+      appPagesProjectProjectViewDotrouteRoute,
   }
 
-const appLayoutsProjectProjectRouteRouteWithChildren =
-  appLayoutsProjectProjectRouteRoute._addFileChildren(
-    appLayoutsProjectProjectRouteRouteChildren,
+const appLayoutsProjectProjectMainDotrouteRouteWithChildren =
+  appLayoutsProjectProjectMainDotrouteRoute._addFileChildren(
+    appLayoutsProjectProjectMainDotrouteRouteChildren,
   )
 
-interface appLayoutsRepositoryActionsRouteRouteChildren {
-  appPagesRepositoryActionsActionsRouteRoute: typeof appPagesRepositoryActionsActionsRouteRoute
-  appPagesRepositoryActivityPageRoute: typeof appPagesRepositoryActivityPageRoute
-  appPagesRepositoryActionsActionRunRouteRoute: typeof appPagesRepositoryActionsActionRunRouteRoute
+interface appLayoutsRepositoryRepositoryActionsDotrouteRouteChildren {
+  appPagesRepositoryActionsRepositoryActionsDotrouteRoute: typeof appPagesRepositoryActionsRepositoryActionsDotrouteRoute
+  appPagesRepositoryRepositoryActivityDotpageRoute: typeof appPagesRepositoryRepositoryActivityDotpageRoute
+  appPagesRepositoryActionsRepositoryActionRunDotrouteRoute: typeof appPagesRepositoryActionsRepositoryActionRunDotrouteRoute
 }
 
-const appLayoutsRepositoryActionsRouteRouteChildren: appLayoutsRepositoryActionsRouteRouteChildren =
+const appLayoutsRepositoryRepositoryActionsDotrouteRouteChildren: appLayoutsRepositoryRepositoryActionsDotrouteRouteChildren =
   {
-    appPagesRepositoryActionsActionsRouteRoute:
-      appPagesRepositoryActionsActionsRouteRoute,
-    appPagesRepositoryActivityPageRoute: appPagesRepositoryActivityPageRoute,
-    appPagesRepositoryActionsActionRunRouteRoute:
-      appPagesRepositoryActionsActionRunRouteRoute,
+    appPagesRepositoryActionsRepositoryActionsDotrouteRoute:
+      appPagesRepositoryActionsRepositoryActionsDotrouteRoute,
+    appPagesRepositoryRepositoryActivityDotpageRoute:
+      appPagesRepositoryRepositoryActivityDotpageRoute,
+    appPagesRepositoryActionsRepositoryActionRunDotrouteRoute:
+      appPagesRepositoryActionsRepositoryActionRunDotrouteRoute,
   }
 
-const appLayoutsRepositoryActionsRouteRouteWithChildren =
-  appLayoutsRepositoryActionsRouteRoute._addFileChildren(
-    appLayoutsRepositoryActionsRouteRouteChildren,
+const appLayoutsRepositoryRepositoryActionsDotrouteRouteWithChildren =
+  appLayoutsRepositoryRepositoryActionsDotrouteRoute._addFileChildren(
+    appLayoutsRepositoryRepositoryActionsDotrouteRouteChildren,
   )
 
-interface appLayoutsRepositoryContentRouteRouteChildren {
-  appPagesRepositoryFilesContentIndexRouteRoute: typeof appPagesRepositoryFilesContentIndexRouteRoute
-  appPagesRepositoryVersionControlBranchesRouteRoute: typeof appPagesRepositoryVersionControlBranchesRouteRoute
-  appPagesRepositoryVersionControlCommitsRouteRoute: typeof appPagesRepositoryVersionControlCommitsRouteRoute
-  appPagesRepositoryFilesDocumentsRouteRoute: typeof appPagesRepositoryFilesDocumentsRouteRoute
-  appPagesRepositorySlotsRouteRoute: typeof appPagesRepositorySlotsRouteRoute
-  appPagesRepositoryVersionControlVersionsRouteRoute: typeof appPagesRepositoryVersionControlVersionsRouteRoute
-  appPagesRepositoryFilesFilesRouteRoute: typeof appPagesRepositoryFilesFilesRouteRoute
-  appPagesRepositoryFilesFileDetailsRouteRoute: typeof appPagesRepositoryFilesFileDetailsRouteRoute
+interface appLayoutsRepositoryRepositoryContentDotrouteRouteChildren {
+  appPagesRepositoryFilesRepositoryContentIndexDotrouteRoute: typeof appPagesRepositoryFilesRepositoryContentIndexDotrouteRoute
+  appPagesRepositoryVersionControlRepositoryBranchesDotrouteRoute: typeof appPagesRepositoryVersionControlRepositoryBranchesDotrouteRoute
+  appPagesRepositoryVersionControlRepositoryCommitsDotrouteRoute: typeof appPagesRepositoryVersionControlRepositoryCommitsDotrouteRoute
+  appPagesRepositoryFilesRepositoryDocumentsDotrouteRoute: typeof appPagesRepositoryFilesRepositoryDocumentsDotrouteRoute
+  appPagesRepositoryRepositorySlotsDotrouteRoute: typeof appPagesRepositoryRepositorySlotsDotrouteRoute
+  appPagesRepositoryVersionControlRepositoryVersionsDotrouteRoute: typeof appPagesRepositoryVersionControlRepositoryVersionsDotrouteRoute
+  appPagesRepositoryFilesRepositoryFilesDotrouteRoute: typeof appPagesRepositoryFilesRepositoryFilesDotrouteRoute
+  appPagesRepositoryFilesRepositoryFileDetailsDotrouteRoute: typeof appPagesRepositoryFilesRepositoryFileDetailsDotrouteRoute
 }
 
-const appLayoutsRepositoryContentRouteRouteChildren: appLayoutsRepositoryContentRouteRouteChildren =
+const appLayoutsRepositoryRepositoryContentDotrouteRouteChildren: appLayoutsRepositoryRepositoryContentDotrouteRouteChildren =
   {
-    appPagesRepositoryFilesContentIndexRouteRoute:
-      appPagesRepositoryFilesContentIndexRouteRoute,
-    appPagesRepositoryVersionControlBranchesRouteRoute:
-      appPagesRepositoryVersionControlBranchesRouteRoute,
-    appPagesRepositoryVersionControlCommitsRouteRoute:
-      appPagesRepositoryVersionControlCommitsRouteRoute,
-    appPagesRepositoryFilesDocumentsRouteRoute:
-      appPagesRepositoryFilesDocumentsRouteRoute,
-    appPagesRepositorySlotsRouteRoute: appPagesRepositorySlotsRouteRoute,
-    appPagesRepositoryVersionControlVersionsRouteRoute:
-      appPagesRepositoryVersionControlVersionsRouteRoute,
-    appPagesRepositoryFilesFilesRouteRoute:
-      appPagesRepositoryFilesFilesRouteRoute,
-    appPagesRepositoryFilesFileDetailsRouteRoute:
-      appPagesRepositoryFilesFileDetailsRouteRoute,
+    appPagesRepositoryFilesRepositoryContentIndexDotrouteRoute:
+      appPagesRepositoryFilesRepositoryContentIndexDotrouteRoute,
+    appPagesRepositoryVersionControlRepositoryBranchesDotrouteRoute:
+      appPagesRepositoryVersionControlRepositoryBranchesDotrouteRoute,
+    appPagesRepositoryVersionControlRepositoryCommitsDotrouteRoute:
+      appPagesRepositoryVersionControlRepositoryCommitsDotrouteRoute,
+    appPagesRepositoryFilesRepositoryDocumentsDotrouteRoute:
+      appPagesRepositoryFilesRepositoryDocumentsDotrouteRoute,
+    appPagesRepositoryRepositorySlotsDotrouteRoute:
+      appPagesRepositoryRepositorySlotsDotrouteRoute,
+    appPagesRepositoryVersionControlRepositoryVersionsDotrouteRoute:
+      appPagesRepositoryVersionControlRepositoryVersionsDotrouteRoute,
+    appPagesRepositoryFilesRepositoryFilesDotrouteRoute:
+      appPagesRepositoryFilesRepositoryFilesDotrouteRoute,
+    appPagesRepositoryFilesRepositoryFileDetailsDotrouteRoute:
+      appPagesRepositoryFilesRepositoryFileDetailsDotrouteRoute,
   }
 
-const appLayoutsRepositoryContentRouteRouteWithChildren =
-  appLayoutsRepositoryContentRouteRoute._addFileChildren(
-    appLayoutsRepositoryContentRouteRouteChildren,
+const appLayoutsRepositoryRepositoryContentDotrouteRouteWithChildren =
+  appLayoutsRepositoryRepositoryContentDotrouteRoute._addFileChildren(
+    appLayoutsRepositoryRepositoryContentDotrouteRouteChildren,
   )
 
-interface appLayoutsRepositoryInsightsRouteRouteChildren {
-  appPagesRepositoryInsightsInsightsIndexRouteRoute: typeof appPagesRepositoryInsightsInsightsIndexRouteRoute
-  appPagesRepositoryInsightsInsightsRouteRoute: typeof appPagesRepositoryInsightsInsightsRouteRoute
+interface appLayoutsRepositoryRepositoryInsightsDotrouteRouteChildren {
+  appPagesRepositoryInsightsRepositoryInsightsIndexDotrouteRoute: typeof appPagesRepositoryInsightsRepositoryInsightsIndexDotrouteRoute
+  appPagesRepositoryInsightsRepositoryInsightsDotrouteRoute: typeof appPagesRepositoryInsightsRepositoryInsightsDotrouteRoute
 }
 
-const appLayoutsRepositoryInsightsRouteRouteChildren: appLayoutsRepositoryInsightsRouteRouteChildren =
+const appLayoutsRepositoryRepositoryInsightsDotrouteRouteChildren: appLayoutsRepositoryRepositoryInsightsDotrouteRouteChildren =
   {
-    appPagesRepositoryInsightsInsightsIndexRouteRoute:
-      appPagesRepositoryInsightsInsightsIndexRouteRoute,
-    appPagesRepositoryInsightsInsightsRouteRoute:
-      appPagesRepositoryInsightsInsightsRouteRoute,
+    appPagesRepositoryInsightsRepositoryInsightsIndexDotrouteRoute:
+      appPagesRepositoryInsightsRepositoryInsightsIndexDotrouteRoute,
+    appPagesRepositoryInsightsRepositoryInsightsDotrouteRoute:
+      appPagesRepositoryInsightsRepositoryInsightsDotrouteRoute,
   }
 
-const appLayoutsRepositoryInsightsRouteRouteWithChildren =
-  appLayoutsRepositoryInsightsRouteRoute._addFileChildren(
-    appLayoutsRepositoryInsightsRouteRouteChildren,
+const appLayoutsRepositoryRepositoryInsightsDotrouteRouteWithChildren =
+  appLayoutsRepositoryRepositoryInsightsDotrouteRoute._addFileChildren(
+    appLayoutsRepositoryRepositoryInsightsDotrouteRouteChildren,
   )
 
-interface appLayoutsRepositoryIssuesRouteRouteChildren {
-  appPagesRepositoryIssuesIssuesRouteRoute: typeof appPagesRepositoryIssuesIssuesRouteRoute
-  appPagesRepositoryIssuesIssueDetailsRouteRoute: typeof appPagesRepositoryIssuesIssueDetailsRouteRoute
+interface appLayoutsRepositoryRepositoryIssuesDotrouteRouteChildren {
+  appPagesRepositoryIssuesRepositoryIssuesDotrouteRoute: typeof appPagesRepositoryIssuesRepositoryIssuesDotrouteRoute
+  appPagesRepositoryIssuesRepositoryIssueDetailsDotrouteRoute: typeof appPagesRepositoryIssuesRepositoryIssueDetailsDotrouteRoute
 }
 
-const appLayoutsRepositoryIssuesRouteRouteChildren: appLayoutsRepositoryIssuesRouteRouteChildren =
+const appLayoutsRepositoryRepositoryIssuesDotrouteRouteChildren: appLayoutsRepositoryRepositoryIssuesDotrouteRouteChildren =
   {
-    appPagesRepositoryIssuesIssuesRouteRoute:
-      appPagesRepositoryIssuesIssuesRouteRoute,
-    appPagesRepositoryIssuesIssueDetailsRouteRoute:
-      appPagesRepositoryIssuesIssueDetailsRouteRoute,
+    appPagesRepositoryIssuesRepositoryIssuesDotrouteRoute:
+      appPagesRepositoryIssuesRepositoryIssuesDotrouteRoute,
+    appPagesRepositoryIssuesRepositoryIssueDetailsDotrouteRoute:
+      appPagesRepositoryIssuesRepositoryIssueDetailsDotrouteRoute,
   }
 
-const appLayoutsRepositoryIssuesRouteRouteWithChildren =
-  appLayoutsRepositoryIssuesRouteRoute._addFileChildren(
-    appLayoutsRepositoryIssuesRouteRouteChildren,
+const appLayoutsRepositoryRepositoryIssuesDotrouteRouteWithChildren =
+  appLayoutsRepositoryRepositoryIssuesDotrouteRoute._addFileChildren(
+    appLayoutsRepositoryRepositoryIssuesDotrouteRouteChildren,
   )
 
-interface appLayoutsRepositoryRepositoryRouteRouteChildren {
-  appPagesRepositoryRepositoryIndexRouteRoute: typeof appPagesRepositoryRepositoryIndexRouteRoute
-  appLayoutsRepositoryActionsRouteRoute: typeof appLayoutsRepositoryActionsRouteRouteWithChildren
-  appPagesRepositoryActivityRedirectRouteRoute: typeof appPagesRepositoryActivityRedirectRouteRoute
-  appLayoutsRepositoryContentRouteRoute: typeof appLayoutsRepositoryContentRouteRouteWithChildren
-  appPagesRepositoryVersionControlForkRouteRoute: typeof appPagesRepositoryVersionControlForkRouteRoute
-  appLayoutsRepositoryInsightsRouteRoute: typeof appLayoutsRepositoryInsightsRouteRouteWithChildren
-  appLayoutsRepositoryIssuesRouteRoute: typeof appLayoutsRepositoryIssuesRouteRouteWithChildren
-  appPagesRepositoryIssuesLabelsPageRoute: typeof appPagesRepositoryIssuesLabelsPageRoute
-  appPagesRepositoryLocationRouteRoute: typeof appPagesRepositoryLocationRouteRoute
-  appPagesRepositoryIssuesMilestonesPageRoute: typeof appPagesRepositoryIssuesMilestonesPageRoute
-  appPagesRepositoryRepositoryProjectsRouteRoute: typeof appPagesRepositoryRepositoryProjectsRouteRoute
-  appPagesRepositoryVersionControlPullsRouteRoute: typeof appPagesRepositoryVersionControlPullsRouteRoute
-  appPagesRepositoryInsightsPulseRouteRoute: typeof appPagesRepositoryInsightsPulseRouteRoute
-  appPagesRepositorySecurityRouteRoute: typeof appPagesRepositorySecurityRouteRoute
-  appPagesRepositoryRepositorySettingsRouteRoute: typeof appPagesRepositoryRepositorySettingsRouteRoute
-  appPagesRepositoryRepositoryViewsRouteRoute: typeof appPagesRepositoryRepositoryViewsRouteRoute
-  appPagesRepositoryDiscussionsDiscussionsRouteRoute: typeof appPagesRepositoryDiscussionsDiscussionsRouteRoute
-  appPagesRepositoryFilesFilesRedirectRouteRoute: typeof appPagesRepositoryFilesFilesRedirectRouteRoute
-  appPagesRepositoryWikiWikiRouteRoute: typeof appPagesRepositoryWikiWikiRouteRoute
-  appPagesRepositoryDiscussionsDiscussionDetailsRouteRoute: typeof appPagesRepositoryDiscussionsDiscussionDetailsRouteRoute
-  appPagesRepositoryFilesFileDetailsRedirectRouteRoute: typeof appPagesRepositoryFilesFileDetailsRedirectRouteRoute
-  appPagesRepositoryWikiWikiArticleRouteRoute: typeof appPagesRepositoryWikiWikiArticleRouteRoute
+interface appLayoutsRepositoryRepositoryMainDotrouteRouteChildren {
+  appPagesRepositoryRepositoryIndexDotrouteRoute: typeof appPagesRepositoryRepositoryIndexDotrouteRoute
+  appLayoutsRepositoryRepositoryActionsDotrouteRoute: typeof appLayoutsRepositoryRepositoryActionsDotrouteRouteWithChildren
+  appPagesRepositoryRepositoryActivityRedirectDotrouteRoute: typeof appPagesRepositoryRepositoryActivityRedirectDotrouteRoute
+  appLayoutsRepositoryRepositoryContentDotrouteRoute: typeof appLayoutsRepositoryRepositoryContentDotrouteRouteWithChildren
+  appPagesRepositoryVersionControlRepositoryForkDotrouteRoute: typeof appPagesRepositoryVersionControlRepositoryForkDotrouteRoute
+  appLayoutsRepositoryRepositoryInsightsDotrouteRoute: typeof appLayoutsRepositoryRepositoryInsightsDotrouteRouteWithChildren
+  appLayoutsRepositoryRepositoryIssuesDotrouteRoute: typeof appLayoutsRepositoryRepositoryIssuesDotrouteRouteWithChildren
+  appPagesRepositoryRepositoryLocationDotrouteRoute: typeof appPagesRepositoryRepositoryLocationDotrouteRoute
+  appPagesRepositoryRepositoryProjectsDotrouteRoute: typeof appPagesRepositoryRepositoryProjectsDotrouteRoute
+  appPagesRepositoryVersionControlRepositoryPullsDotrouteRoute: typeof appPagesRepositoryVersionControlRepositoryPullsDotrouteRoute
+  appPagesRepositoryInsightsRepositoryPulseDotrouteRoute: typeof appPagesRepositoryInsightsRepositoryPulseDotrouteRoute
+  appPagesRepositoryRepositorySecurityDotrouteRoute: typeof appPagesRepositoryRepositorySecurityDotrouteRoute
+  appPagesRepositoryRepositorySettingsDotrouteRoute: typeof appPagesRepositoryRepositorySettingsDotrouteRoute
+  appPagesRepositoryRepositoryViewsDotrouteRoute: typeof appPagesRepositoryRepositoryViewsDotrouteRoute
+  appPagesRepositoryIssuesRepositoryLabelsDotpageRoute: typeof appPagesRepositoryIssuesRepositoryLabelsDotpageRoute
+  appPagesRepositoryIssuesRepositoryMilestonesDotpageRoute: typeof appPagesRepositoryIssuesRepositoryMilestonesDotpageRoute
+  appPagesRepositoryDiscussionsRepositoryDiscussionsDotrouteRoute: typeof appPagesRepositoryDiscussionsRepositoryDiscussionsDotrouteRoute
+  appPagesRepositoryFilesRepositoryFilesRedirectDotrouteRoute: typeof appPagesRepositoryFilesRepositoryFilesRedirectDotrouteRoute
+  appPagesRepositoryWikiRepositoryWikiDotrouteRoute: typeof appPagesRepositoryWikiRepositoryWikiDotrouteRoute
+  appPagesRepositoryDiscussionsRepositoryDiscussionDetailsDotrouteRoute: typeof appPagesRepositoryDiscussionsRepositoryDiscussionDetailsDotrouteRoute
+  appPagesRepositoryFilesRepositoryFileDetailsRedirectDotrouteRoute: typeof appPagesRepositoryFilesRepositoryFileDetailsRedirectDotrouteRoute
+  appPagesRepositoryWikiRepositoryWikiArticleDotrouteRoute: typeof appPagesRepositoryWikiRepositoryWikiArticleDotrouteRoute
 }
 
-const appLayoutsRepositoryRepositoryRouteRouteChildren: appLayoutsRepositoryRepositoryRouteRouteChildren =
+const appLayoutsRepositoryRepositoryMainDotrouteRouteChildren: appLayoutsRepositoryRepositoryMainDotrouteRouteChildren =
   {
-    appPagesRepositoryRepositoryIndexRouteRoute:
-      appPagesRepositoryRepositoryIndexRouteRoute,
-    appLayoutsRepositoryActionsRouteRoute:
-      appLayoutsRepositoryActionsRouteRouteWithChildren,
-    appPagesRepositoryActivityRedirectRouteRoute:
-      appPagesRepositoryActivityRedirectRouteRoute,
-    appLayoutsRepositoryContentRouteRoute:
-      appLayoutsRepositoryContentRouteRouteWithChildren,
-    appPagesRepositoryVersionControlForkRouteRoute:
-      appPagesRepositoryVersionControlForkRouteRoute,
-    appLayoutsRepositoryInsightsRouteRoute:
-      appLayoutsRepositoryInsightsRouteRouteWithChildren,
-    appLayoutsRepositoryIssuesRouteRoute:
-      appLayoutsRepositoryIssuesRouteRouteWithChildren,
-    appPagesRepositoryIssuesLabelsPageRoute:
-      appPagesRepositoryIssuesLabelsPageRoute,
-    appPagesRepositoryLocationRouteRoute: appPagesRepositoryLocationRouteRoute,
-    appPagesRepositoryIssuesMilestonesPageRoute:
-      appPagesRepositoryIssuesMilestonesPageRoute,
-    appPagesRepositoryRepositoryProjectsRouteRoute:
-      appPagesRepositoryRepositoryProjectsRouteRoute,
-    appPagesRepositoryVersionControlPullsRouteRoute:
-      appPagesRepositoryVersionControlPullsRouteRoute,
-    appPagesRepositoryInsightsPulseRouteRoute:
-      appPagesRepositoryInsightsPulseRouteRoute,
-    appPagesRepositorySecurityRouteRoute: appPagesRepositorySecurityRouteRoute,
-    appPagesRepositoryRepositorySettingsRouteRoute:
-      appPagesRepositoryRepositorySettingsRouteRoute,
-    appPagesRepositoryRepositoryViewsRouteRoute:
-      appPagesRepositoryRepositoryViewsRouteRoute,
-    appPagesRepositoryDiscussionsDiscussionsRouteRoute:
-      appPagesRepositoryDiscussionsDiscussionsRouteRoute,
-    appPagesRepositoryFilesFilesRedirectRouteRoute:
-      appPagesRepositoryFilesFilesRedirectRouteRoute,
-    appPagesRepositoryWikiWikiRouteRoute: appPagesRepositoryWikiWikiRouteRoute,
-    appPagesRepositoryDiscussionsDiscussionDetailsRouteRoute:
-      appPagesRepositoryDiscussionsDiscussionDetailsRouteRoute,
-    appPagesRepositoryFilesFileDetailsRedirectRouteRoute:
-      appPagesRepositoryFilesFileDetailsRedirectRouteRoute,
-    appPagesRepositoryWikiWikiArticleRouteRoute:
-      appPagesRepositoryWikiWikiArticleRouteRoute,
+    appPagesRepositoryRepositoryIndexDotrouteRoute:
+      appPagesRepositoryRepositoryIndexDotrouteRoute,
+    appLayoutsRepositoryRepositoryActionsDotrouteRoute:
+      appLayoutsRepositoryRepositoryActionsDotrouteRouteWithChildren,
+    appPagesRepositoryRepositoryActivityRedirectDotrouteRoute:
+      appPagesRepositoryRepositoryActivityRedirectDotrouteRoute,
+    appLayoutsRepositoryRepositoryContentDotrouteRoute:
+      appLayoutsRepositoryRepositoryContentDotrouteRouteWithChildren,
+    appPagesRepositoryVersionControlRepositoryForkDotrouteRoute:
+      appPagesRepositoryVersionControlRepositoryForkDotrouteRoute,
+    appLayoutsRepositoryRepositoryInsightsDotrouteRoute:
+      appLayoutsRepositoryRepositoryInsightsDotrouteRouteWithChildren,
+    appLayoutsRepositoryRepositoryIssuesDotrouteRoute:
+      appLayoutsRepositoryRepositoryIssuesDotrouteRouteWithChildren,
+    appPagesRepositoryRepositoryLocationDotrouteRoute:
+      appPagesRepositoryRepositoryLocationDotrouteRoute,
+    appPagesRepositoryRepositoryProjectsDotrouteRoute:
+      appPagesRepositoryRepositoryProjectsDotrouteRoute,
+    appPagesRepositoryVersionControlRepositoryPullsDotrouteRoute:
+      appPagesRepositoryVersionControlRepositoryPullsDotrouteRoute,
+    appPagesRepositoryInsightsRepositoryPulseDotrouteRoute:
+      appPagesRepositoryInsightsRepositoryPulseDotrouteRoute,
+    appPagesRepositoryRepositorySecurityDotrouteRoute:
+      appPagesRepositoryRepositorySecurityDotrouteRoute,
+    appPagesRepositoryRepositorySettingsDotrouteRoute:
+      appPagesRepositoryRepositorySettingsDotrouteRoute,
+    appPagesRepositoryRepositoryViewsDotrouteRoute:
+      appPagesRepositoryRepositoryViewsDotrouteRoute,
+    appPagesRepositoryIssuesRepositoryLabelsDotpageRoute:
+      appPagesRepositoryIssuesRepositoryLabelsDotpageRoute,
+    appPagesRepositoryIssuesRepositoryMilestonesDotpageRoute:
+      appPagesRepositoryIssuesRepositoryMilestonesDotpageRoute,
+    appPagesRepositoryDiscussionsRepositoryDiscussionsDotrouteRoute:
+      appPagesRepositoryDiscussionsRepositoryDiscussionsDotrouteRoute,
+    appPagesRepositoryFilesRepositoryFilesRedirectDotrouteRoute:
+      appPagesRepositoryFilesRepositoryFilesRedirectDotrouteRoute,
+    appPagesRepositoryWikiRepositoryWikiDotrouteRoute:
+      appPagesRepositoryWikiRepositoryWikiDotrouteRoute,
+    appPagesRepositoryDiscussionsRepositoryDiscussionDetailsDotrouteRoute:
+      appPagesRepositoryDiscussionsRepositoryDiscussionDetailsDotrouteRoute,
+    appPagesRepositoryFilesRepositoryFileDetailsRedirectDotrouteRoute:
+      appPagesRepositoryFilesRepositoryFileDetailsRedirectDotrouteRoute,
+    appPagesRepositoryWikiRepositoryWikiArticleDotrouteRoute:
+      appPagesRepositoryWikiRepositoryWikiArticleDotrouteRoute,
   }
 
-const appLayoutsRepositoryRepositoryRouteRouteWithChildren =
-  appLayoutsRepositoryRepositoryRouteRoute._addFileChildren(
-    appLayoutsRepositoryRepositoryRouteRouteChildren,
+const appLayoutsRepositoryRepositoryMainDotrouteRouteWithChildren =
+  appLayoutsRepositoryRepositoryMainDotrouteRoute._addFileChildren(
+    appLayoutsRepositoryRepositoryMainDotrouteRouteChildren,
   )
 
-interface appLayoutsMiniAppMiniAppRouteRouteChildren {
-  appPagesGlobalEntryRouteRoute: typeof appPagesGlobalEntryRouteRoute
-  appPagesIamProfileUsernameRouteRoute: typeof appPagesIamProfileUsernameRouteRoute
-  appPagesRepositoryAnnouncementAnnouncementsRouteRoute: typeof appPagesRepositoryAnnouncementAnnouncementsRouteRoute
-  appPagesCalendarCalendarRouteRoute: typeof appPagesCalendarCalendarRouteRoute
-  appPagesRepositoryConversationChatImportRouteRoute: typeof appPagesRepositoryConversationChatImportRouteRoute
-  appPagesGlobalDashboardRouteRoute: typeof appPagesGlobalDashboardRouteRoute
-  appPagesExploreExploreRouteRoute: typeof appPagesExploreExploreRouteRoute
-  appPagesGlobalFeedRouteRoute: typeof appPagesGlobalFeedRouteRoute
-  appPagesGeolocationGeolocationPageRoute: typeof appPagesGeolocationGeolocationPageRoute
-  appPagesIamAccountGistsRouteRoute: typeof appPagesIamAccountGistsRouteRoute
-  appPagesGlobalHomeRouteRoute: typeof appPagesGlobalHomeRouteRoute
-  appPagesNotificationNotificationsRouteRoute: typeof appPagesNotificationNotificationsRouteRoute
-  appPagesResourceFinancialPointsPointsRouteRoute: typeof appPagesResourceFinancialPointsPointsRouteRoute
-  appPagesIamProfileProfileRouteRoute: typeof appPagesIamProfileProfileRouteRouteWithChildren
-  appPagesIamAccountRemindersRouteRoute: typeof appPagesIamAccountRemindersRouteRoute
-  appPagesRichMenuRichMenuRouteRoute: typeof appPagesRichMenuRichMenuRouteRoute
-  appPagesExploreSearchRouteRoute: typeof appPagesExploreSearchRouteRoute
-  appPagesIamAccountSponsorsRouteRoute: typeof appPagesIamAccountSponsorsRouteRoute
-  appPagesProjectTasksRouteRoute: typeof appPagesProjectTasksRouteRoute
-  appPagesRepositoryIssuesTemplatesPageRoute: typeof appPagesRepositoryIssuesTemplatesPageRoute
-  appPagesRepositoryRepositorySlugRouteRoute: typeof appPagesRepositoryRepositorySlugRouteRoute
-  appPagesGlobalBrowseRouteRoute: typeof appPagesGlobalBrowseRouteRoute
-  appPagesIamAccountEnterpriseRouteRoute: typeof appPagesIamAccountEnterpriseRouteRoute
-  appPagesResourceFinancialFinanceApplicationsRouteRoute: typeof appPagesResourceFinancialFinanceApplicationsRouteRoute
-  appPagesResourceFinancialFinanceApprovalsRouteRoute: typeof appPagesResourceFinancialFinanceApprovalsRouteRoute
-  appPagesResourceFinancialFinanceBudgetRouteRoute: typeof appPagesResourceFinancialFinanceBudgetRouteRoute
-  appPagesResourceFinancialFinanceLedgerRouteRoute: typeof appPagesResourceFinancialFinanceLedgerRouteRoute
-  appPagesResourceFinancialFinanceReconciliationRouteRoute: typeof appPagesResourceFinancialFinanceReconciliationRouteRoute
-  appPagesQuickAppointmentRouteRoute: typeof appPagesQuickAppointmentRouteRoute
-  appPagesQuickParticipationRouteRoute: typeof appPagesQuickParticipationRouteRoute
-  appPagesQuickReportRouteRoute: typeof appPagesQuickReportRouteRoute
-  appPagesIamAccountOrganizationRouteRoute: typeof appPagesIamAccountOrganizationRouteRoute
-  appPagesProjectOwnerProjectsRouteRoute: typeof appPagesProjectOwnerProjectsRouteRoute
-  appPagesRepositoryOwnerRepositoriesRouteRoute: typeof appPagesRepositoryOwnerRepositoriesRouteRoute
-  appPagesRepositoryRepositorySectionSlugRouteRoute: typeof appPagesRepositoryRepositorySectionSlugRouteRoute
-  appPagesIamTeamTeamSlugRouteRoute: typeof appPagesIamTeamTeamSlugRouteRoute
-  appLayoutsProjectProjectRouteRoute: typeof appLayoutsProjectProjectRouteRouteWithChildren
-  appLayoutsRepositoryRepositoryRouteRoute: typeof appLayoutsRepositoryRepositoryRouteRouteWithChildren
-  appPagesRepositoryRepositoryItemSlugRouteRoute: typeof appPagesRepositoryRepositoryItemSlugRouteRoute
-  appPagesIamTeamEnterpriseTeamAddressRouteRoute: typeof appPagesIamTeamEnterpriseTeamAddressRouteRoute
-  appPagesProjectOrganizationProjectRouteRoute: typeof appPagesProjectOrganizationProjectRouteRoute
-  appPagesIamTeamOrganizationTeamAddressRouteRoute: typeof appPagesIamTeamOrganizationTeamAddressRouteRoute
-  appPagesIamTeamTeamRouteRoute: typeof appPagesIamTeamTeamRouteRoute
+interface appLayoutsMiniAppMiniAppMainDotrouteRouteChildren {
+  appPagesGlobalGlobalEntryDotrouteRoute: typeof appPagesGlobalGlobalEntryDotrouteRoute
+  appPagesIamProfileIamUsernameDotrouteRoute: typeof appPagesIamProfileIamUsernameDotrouteRoute
+  appPagesRepositoryAnnouncementRepositoryAnnouncementsDotrouteRoute: typeof appPagesRepositoryAnnouncementRepositoryAnnouncementsDotrouteRoute
+  appPagesCalendarCalendarMainDotrouteRoute: typeof appPagesCalendarCalendarMainDotrouteRoute
+  appPagesRepositoryConversationRepositoryChatImportDotrouteRoute: typeof appPagesRepositoryConversationRepositoryChatImportDotrouteRoute
+  appPagesGlobalGlobalDashboardDotrouteRoute: typeof appPagesGlobalGlobalDashboardDotrouteRoute
+  appPagesExploreExploreMainDotrouteRoute: typeof appPagesExploreExploreMainDotrouteRoute
+  appPagesGlobalGlobalFeedDotrouteRoute: typeof appPagesGlobalGlobalFeedDotrouteRoute
+  appPagesIamAccountIamGistsDotrouteRoute: typeof appPagesIamAccountIamGistsDotrouteRoute
+  appPagesGlobalGlobalHomeDotrouteRoute: typeof appPagesGlobalGlobalHomeDotrouteRoute
+  appPagesNotificationNotificationNotificationsDotrouteRoute: typeof appPagesNotificationNotificationNotificationsDotrouteRoute
+  appPagesResourceFinancialPointsResourcePointsDotrouteRoute: typeof appPagesResourceFinancialPointsResourcePointsDotrouteRoute
+  appPagesIamProfileIamProfileDotrouteRoute: typeof appPagesIamProfileIamProfileDotrouteRouteWithChildren
+  appPagesIamAccountIamRemindersDotrouteRoute: typeof appPagesIamAccountIamRemindersDotrouteRoute
+  appPagesRichMenuRichMenuMainDotrouteRoute: typeof appPagesRichMenuRichMenuMainDotrouteRoute
+  appPagesExploreExploreSearchDotrouteRoute: typeof appPagesExploreExploreSearchDotrouteRoute
+  appPagesIamAccountIamSponsorsDotrouteRoute: typeof appPagesIamAccountIamSponsorsDotrouteRoute
+  appPagesProjectProjectTasksDotrouteRoute: typeof appPagesProjectProjectTasksDotrouteRoute
+  appPagesGeolocationGeolocationMainDotpageRoute: typeof appPagesGeolocationGeolocationMainDotpageRoute
+  appPagesRepositoryIssuesRepositoryTemplatesDotpageRoute: typeof appPagesRepositoryIssuesRepositoryTemplatesDotpageRoute
+  appPagesRepositoryRepositorySlugDotrouteRoute: typeof appPagesRepositoryRepositorySlugDotrouteRoute
+  appPagesGlobalGlobalBrowseDotrouteRoute: typeof appPagesGlobalGlobalBrowseDotrouteRoute
+  appPagesIamAccountIamEnterpriseDotrouteRoute: typeof appPagesIamAccountIamEnterpriseDotrouteRoute
+  appPagesResourceFinancialResourceFinanceApplicationsDotrouteRoute: typeof appPagesResourceFinancialResourceFinanceApplicationsDotrouteRoute
+  appPagesResourceFinancialResourceFinanceApprovalsDotrouteRoute: typeof appPagesResourceFinancialResourceFinanceApprovalsDotrouteRoute
+  appPagesResourceFinancialResourceFinanceBudgetDotrouteRoute: typeof appPagesResourceFinancialResourceFinanceBudgetDotrouteRoute
+  appPagesResourceFinancialResourceFinanceLedgerDotrouteRoute: typeof appPagesResourceFinancialResourceFinanceLedgerDotrouteRoute
+  appPagesResourceFinancialResourceFinanceReconciliationDotrouteRoute: typeof appPagesResourceFinancialResourceFinanceReconciliationDotrouteRoute
+  appPagesQuickQuickAppointmentDotrouteRoute: typeof appPagesQuickQuickAppointmentDotrouteRoute
+  appPagesQuickQuickParticipationDotrouteRoute: typeof appPagesQuickQuickParticipationDotrouteRoute
+  appPagesQuickQuickReportDotrouteRoute: typeof appPagesQuickQuickReportDotrouteRoute
+  appPagesIamAccountIamOrganizationDotrouteRoute: typeof appPagesIamAccountIamOrganizationDotrouteRoute
+  appPagesProjectProjectOwnerProjectsDotrouteRoute: typeof appPagesProjectProjectOwnerProjectsDotrouteRoute
+  appPagesRepositoryRepositoryOwnerRepositoriesDotrouteRoute: typeof appPagesRepositoryRepositoryOwnerRepositoriesDotrouteRoute
+  appPagesRepositoryRepositorySectionSlugDotrouteRoute: typeof appPagesRepositoryRepositorySectionSlugDotrouteRoute
+  appPagesIamTeamIamTeamSlugDotrouteRoute: typeof appPagesIamTeamIamTeamSlugDotrouteRoute
+  appLayoutsProjectProjectMainDotrouteRoute: typeof appLayoutsProjectProjectMainDotrouteRouteWithChildren
+  appLayoutsRepositoryRepositoryMainDotrouteRoute: typeof appLayoutsRepositoryRepositoryMainDotrouteRouteWithChildren
+  appPagesRepositoryRepositoryItemSlugDotrouteRoute: typeof appPagesRepositoryRepositoryItemSlugDotrouteRoute
+  appPagesIamTeamIamEnterpriseTeamAddressDotrouteRoute: typeof appPagesIamTeamIamEnterpriseTeamAddressDotrouteRoute
+  appPagesProjectProjectOrganizationProjectDotrouteRoute: typeof appPagesProjectProjectOrganizationProjectDotrouteRoute
+  appPagesIamTeamIamOrganizationTeamAddressDotrouteRoute: typeof appPagesIamTeamIamOrganizationTeamAddressDotrouteRoute
+  appPagesIamTeamIamTeamDotrouteRoute: typeof appPagesIamTeamIamTeamDotrouteRoute
 }
 
-const appLayoutsMiniAppMiniAppRouteRouteChildren: appLayoutsMiniAppMiniAppRouteRouteChildren =
+const appLayoutsMiniAppMiniAppMainDotrouteRouteChildren: appLayoutsMiniAppMiniAppMainDotrouteRouteChildren =
   {
-    appPagesGlobalEntryRouteRoute: appPagesGlobalEntryRouteRoute,
-    appPagesIamProfileUsernameRouteRoute: appPagesIamProfileUsernameRouteRoute,
-    appPagesRepositoryAnnouncementAnnouncementsRouteRoute:
-      appPagesRepositoryAnnouncementAnnouncementsRouteRoute,
-    appPagesCalendarCalendarRouteRoute: appPagesCalendarCalendarRouteRoute,
-    appPagesRepositoryConversationChatImportRouteRoute:
-      appPagesRepositoryConversationChatImportRouteRoute,
-    appPagesGlobalDashboardRouteRoute: appPagesGlobalDashboardRouteRoute,
-    appPagesExploreExploreRouteRoute: appPagesExploreExploreRouteRoute,
-    appPagesGlobalFeedRouteRoute: appPagesGlobalFeedRouteRoute,
-    appPagesGeolocationGeolocationPageRoute:
-      appPagesGeolocationGeolocationPageRoute,
-    appPagesIamAccountGistsRouteRoute: appPagesIamAccountGistsRouteRoute,
-    appPagesGlobalHomeRouteRoute: appPagesGlobalHomeRouteRoute,
-    appPagesNotificationNotificationsRouteRoute:
-      appPagesNotificationNotificationsRouteRoute,
-    appPagesResourceFinancialPointsPointsRouteRoute:
-      appPagesResourceFinancialPointsPointsRouteRoute,
-    appPagesIamProfileProfileRouteRoute:
-      appPagesIamProfileProfileRouteRouteWithChildren,
-    appPagesIamAccountRemindersRouteRoute:
-      appPagesIamAccountRemindersRouteRoute,
-    appPagesRichMenuRichMenuRouteRoute: appPagesRichMenuRichMenuRouteRoute,
-    appPagesExploreSearchRouteRoute: appPagesExploreSearchRouteRoute,
-    appPagesIamAccountSponsorsRouteRoute: appPagesIamAccountSponsorsRouteRoute,
-    appPagesProjectTasksRouteRoute: appPagesProjectTasksRouteRoute,
-    appPagesRepositoryIssuesTemplatesPageRoute:
-      appPagesRepositoryIssuesTemplatesPageRoute,
-    appPagesRepositoryRepositorySlugRouteRoute:
-      appPagesRepositoryRepositorySlugRouteRoute,
-    appPagesGlobalBrowseRouteRoute: appPagesGlobalBrowseRouteRoute,
-    appPagesIamAccountEnterpriseRouteRoute:
-      appPagesIamAccountEnterpriseRouteRoute,
-    appPagesResourceFinancialFinanceApplicationsRouteRoute:
-      appPagesResourceFinancialFinanceApplicationsRouteRoute,
-    appPagesResourceFinancialFinanceApprovalsRouteRoute:
-      appPagesResourceFinancialFinanceApprovalsRouteRoute,
-    appPagesResourceFinancialFinanceBudgetRouteRoute:
-      appPagesResourceFinancialFinanceBudgetRouteRoute,
-    appPagesResourceFinancialFinanceLedgerRouteRoute:
-      appPagesResourceFinancialFinanceLedgerRouteRoute,
-    appPagesResourceFinancialFinanceReconciliationRouteRoute:
-      appPagesResourceFinancialFinanceReconciliationRouteRoute,
-    appPagesQuickAppointmentRouteRoute: appPagesQuickAppointmentRouteRoute,
-    appPagesQuickParticipationRouteRoute: appPagesQuickParticipationRouteRoute,
-    appPagesQuickReportRouteRoute: appPagesQuickReportRouteRoute,
-    appPagesIamAccountOrganizationRouteRoute:
-      appPagesIamAccountOrganizationRouteRoute,
-    appPagesProjectOwnerProjectsRouteRoute:
-      appPagesProjectOwnerProjectsRouteRoute,
-    appPagesRepositoryOwnerRepositoriesRouteRoute:
-      appPagesRepositoryOwnerRepositoriesRouteRoute,
-    appPagesRepositoryRepositorySectionSlugRouteRoute:
-      appPagesRepositoryRepositorySectionSlugRouteRoute,
-    appPagesIamTeamTeamSlugRouteRoute: appPagesIamTeamTeamSlugRouteRoute,
-    appLayoutsProjectProjectRouteRoute:
-      appLayoutsProjectProjectRouteRouteWithChildren,
-    appLayoutsRepositoryRepositoryRouteRoute:
-      appLayoutsRepositoryRepositoryRouteRouteWithChildren,
-    appPagesRepositoryRepositoryItemSlugRouteRoute:
-      appPagesRepositoryRepositoryItemSlugRouteRoute,
-    appPagesIamTeamEnterpriseTeamAddressRouteRoute:
-      appPagesIamTeamEnterpriseTeamAddressRouteRoute,
-    appPagesProjectOrganizationProjectRouteRoute:
-      appPagesProjectOrganizationProjectRouteRoute,
-    appPagesIamTeamOrganizationTeamAddressRouteRoute:
-      appPagesIamTeamOrganizationTeamAddressRouteRoute,
-    appPagesIamTeamTeamRouteRoute: appPagesIamTeamTeamRouteRoute,
+    appPagesGlobalGlobalEntryDotrouteRoute:
+      appPagesGlobalGlobalEntryDotrouteRoute,
+    appPagesIamProfileIamUsernameDotrouteRoute:
+      appPagesIamProfileIamUsernameDotrouteRoute,
+    appPagesRepositoryAnnouncementRepositoryAnnouncementsDotrouteRoute:
+      appPagesRepositoryAnnouncementRepositoryAnnouncementsDotrouteRoute,
+    appPagesCalendarCalendarMainDotrouteRoute:
+      appPagesCalendarCalendarMainDotrouteRoute,
+    appPagesRepositoryConversationRepositoryChatImportDotrouteRoute:
+      appPagesRepositoryConversationRepositoryChatImportDotrouteRoute,
+    appPagesGlobalGlobalDashboardDotrouteRoute:
+      appPagesGlobalGlobalDashboardDotrouteRoute,
+    appPagesExploreExploreMainDotrouteRoute:
+      appPagesExploreExploreMainDotrouteRoute,
+    appPagesGlobalGlobalFeedDotrouteRoute:
+      appPagesGlobalGlobalFeedDotrouteRoute,
+    appPagesIamAccountIamGistsDotrouteRoute:
+      appPagesIamAccountIamGistsDotrouteRoute,
+    appPagesGlobalGlobalHomeDotrouteRoute:
+      appPagesGlobalGlobalHomeDotrouteRoute,
+    appPagesNotificationNotificationNotificationsDotrouteRoute:
+      appPagesNotificationNotificationNotificationsDotrouteRoute,
+    appPagesResourceFinancialPointsResourcePointsDotrouteRoute:
+      appPagesResourceFinancialPointsResourcePointsDotrouteRoute,
+    appPagesIamProfileIamProfileDotrouteRoute:
+      appPagesIamProfileIamProfileDotrouteRouteWithChildren,
+    appPagesIamAccountIamRemindersDotrouteRoute:
+      appPagesIamAccountIamRemindersDotrouteRoute,
+    appPagesRichMenuRichMenuMainDotrouteRoute:
+      appPagesRichMenuRichMenuMainDotrouteRoute,
+    appPagesExploreExploreSearchDotrouteRoute:
+      appPagesExploreExploreSearchDotrouteRoute,
+    appPagesIamAccountIamSponsorsDotrouteRoute:
+      appPagesIamAccountIamSponsorsDotrouteRoute,
+    appPagesProjectProjectTasksDotrouteRoute:
+      appPagesProjectProjectTasksDotrouteRoute,
+    appPagesGeolocationGeolocationMainDotpageRoute:
+      appPagesGeolocationGeolocationMainDotpageRoute,
+    appPagesRepositoryIssuesRepositoryTemplatesDotpageRoute:
+      appPagesRepositoryIssuesRepositoryTemplatesDotpageRoute,
+    appPagesRepositoryRepositorySlugDotrouteRoute:
+      appPagesRepositoryRepositorySlugDotrouteRoute,
+    appPagesGlobalGlobalBrowseDotrouteRoute:
+      appPagesGlobalGlobalBrowseDotrouteRoute,
+    appPagesIamAccountIamEnterpriseDotrouteRoute:
+      appPagesIamAccountIamEnterpriseDotrouteRoute,
+    appPagesResourceFinancialResourceFinanceApplicationsDotrouteRoute:
+      appPagesResourceFinancialResourceFinanceApplicationsDotrouteRoute,
+    appPagesResourceFinancialResourceFinanceApprovalsDotrouteRoute:
+      appPagesResourceFinancialResourceFinanceApprovalsDotrouteRoute,
+    appPagesResourceFinancialResourceFinanceBudgetDotrouteRoute:
+      appPagesResourceFinancialResourceFinanceBudgetDotrouteRoute,
+    appPagesResourceFinancialResourceFinanceLedgerDotrouteRoute:
+      appPagesResourceFinancialResourceFinanceLedgerDotrouteRoute,
+    appPagesResourceFinancialResourceFinanceReconciliationDotrouteRoute:
+      appPagesResourceFinancialResourceFinanceReconciliationDotrouteRoute,
+    appPagesQuickQuickAppointmentDotrouteRoute:
+      appPagesQuickQuickAppointmentDotrouteRoute,
+    appPagesQuickQuickParticipationDotrouteRoute:
+      appPagesQuickQuickParticipationDotrouteRoute,
+    appPagesQuickQuickReportDotrouteRoute:
+      appPagesQuickQuickReportDotrouteRoute,
+    appPagesIamAccountIamOrganizationDotrouteRoute:
+      appPagesIamAccountIamOrganizationDotrouteRoute,
+    appPagesProjectProjectOwnerProjectsDotrouteRoute:
+      appPagesProjectProjectOwnerProjectsDotrouteRoute,
+    appPagesRepositoryRepositoryOwnerRepositoriesDotrouteRoute:
+      appPagesRepositoryRepositoryOwnerRepositoriesDotrouteRoute,
+    appPagesRepositoryRepositorySectionSlugDotrouteRoute:
+      appPagesRepositoryRepositorySectionSlugDotrouteRoute,
+    appPagesIamTeamIamTeamSlugDotrouteRoute:
+      appPagesIamTeamIamTeamSlugDotrouteRoute,
+    appLayoutsProjectProjectMainDotrouteRoute:
+      appLayoutsProjectProjectMainDotrouteRouteWithChildren,
+    appLayoutsRepositoryRepositoryMainDotrouteRoute:
+      appLayoutsRepositoryRepositoryMainDotrouteRouteWithChildren,
+    appPagesRepositoryRepositoryItemSlugDotrouteRoute:
+      appPagesRepositoryRepositoryItemSlugDotrouteRoute,
+    appPagesIamTeamIamEnterpriseTeamAddressDotrouteRoute:
+      appPagesIamTeamIamEnterpriseTeamAddressDotrouteRoute,
+    appPagesProjectProjectOrganizationProjectDotrouteRoute:
+      appPagesProjectProjectOrganizationProjectDotrouteRoute,
+    appPagesIamTeamIamOrganizationTeamAddressDotrouteRoute:
+      appPagesIamTeamIamOrganizationTeamAddressDotrouteRoute,
+    appPagesIamTeamIamTeamDotrouteRoute: appPagesIamTeamIamTeamDotrouteRoute,
   }
 
-const appLayoutsMiniAppMiniAppRouteRouteWithChildren =
-  appLayoutsMiniAppMiniAppRouteRoute._addFileChildren(
-    appLayoutsMiniAppMiniAppRouteRouteChildren,
+const appLayoutsMiniAppMiniAppMainDotrouteRouteWithChildren =
+  appLayoutsMiniAppMiniAppMainDotrouteRoute._addFileChildren(
+    appLayoutsMiniAppMiniAppMainDotrouteRouteChildren,
   )
 
 interface ApiRepositoriesOwnerIdRepositoryIdBranchesRouteRouteChildren {
@@ -3243,8 +3278,8 @@ const ApiRepositoriesOwnerIdRepositoryIdActionsWorkflowsSnapshotInventoryRouteRo
   )
 
 const rootRouteChildren: RootRouteChildren = {
-  appLayoutsMiniAppMiniAppRouteRoute:
-    appLayoutsMiniAppMiniAppRouteRouteWithChildren,
+  appLayoutsMiniAppMiniAppMainDotrouteRoute:
+    appLayoutsMiniAppMiniAppMainDotrouteRouteWithChildren,
   ApiFirebaseSessionRouteRoute: ApiFirebaseSessionRouteRoute,
   ApiFirebaseTokenRouteRoute: ApiFirebaseTokenRouteRoute,
   ApiAccountListMyAccountsRouteRoute: ApiAccountListMyAccountsRouteRoute,

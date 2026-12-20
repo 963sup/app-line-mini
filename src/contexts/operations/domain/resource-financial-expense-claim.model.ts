@@ -1,7 +1,7 @@
 import type { FixedFileReference } from './resource-information-asset.model.ts'
 import { isExpenseCurrency } from './resource-financial-expense-amount.model.ts'
 import type { ExpenseCurrency } from './resource-financial-expense-amount.model.ts'
-import { canAdvanceVersion } from '../../../core/resource/version.ts'
+import { canAdvanceVersion } from '../../../core/resource/resource-version.core.ts'
 
 export type ExpenseClaim = {
   id: string

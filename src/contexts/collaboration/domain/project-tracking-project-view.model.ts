@@ -1,4 +1,4 @@
-import { canAdvanceVersion } from '../../../core/resource/version.ts'
+import { canAdvanceVersion } from '../../../core/resource/resource-version.core.ts'
 
 export const projectLayouts = ['table', 'board', 'roadmap', 'matrix'] as const
 export interface ProjectViewSummary {

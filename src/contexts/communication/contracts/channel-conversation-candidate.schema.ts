@@ -3,7 +3,7 @@ import type {
   CandidateChange,
   CandidateFields,
 } from '../domain/channel-conversation-candidate.model.ts'
-import { isCalendarDay } from '../../../core/time/calendar-day.ts'
+import { isCalendarDay } from '../../../core/time/time-calendar-day.core.ts'
 
 const date = v.pipe(v.string(), v.regex(/^\d{4}-\d{2}-\d{2}$/), v.check<string>(isCalendarDay))
 export const candidateFields = v.object({

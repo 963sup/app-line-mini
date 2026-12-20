@@ -136,3 +136,9 @@ Leverage TypeScript native semantic tooling and TanStack Oracles throughout deve
 ## 上線前的內部契約
 
 零正式用戶期間，內部契約只保留現行格式。變更時同步更新呼叫端、儲存模型、測試資料、負向案例與文件，刪除被取代的入口。禁止用團隊 ID 代替建立識別碼，或以版本零補足缺失的授權。新增替代格式前須在所屬領域記錄外部契約或真實資料需求與移除條件。保留外部協定驗證、業務歷史、冪等收據與撤權保護。執行 pnpm check:dependencies 和對應測試。此規則不授權清除遠端資料。首次正式上線前重新審查資料相容策略。
+
+## Repository source naming
+
+- Name owned TypeScript modules `<module>-<concept>.<role>.ts` or `.tsx`. Use lowercase kebab-case. Derive the module from the owning feature, provider, persistence context or tool family. Keep runtime suffixes such as `.server.ts` and `.browser.ts`.
+- Use the registered context owner for business code. Use the suite or Oracle owner for tests. Keep the toolchain's exact config names, generated router entries, file-based routes, registered UI primitives and external skill entry points.
+- Run `pnpm check:dependencies` before delivery. [Source naming](scripts/check/check-naming.tool.ts) checks tracked and new source paths, including scripts, mocks and tests. Update the scaffold and [regression tests](tests/properties/properties-naming.test.ts) when introducing a role.

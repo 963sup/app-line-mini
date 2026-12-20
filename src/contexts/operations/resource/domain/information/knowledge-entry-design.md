@@ -244,8 +244,8 @@ Content 以單一 knowledge-entry 模組管理主張與決策，沿用一個聚�
 - [Domain implementation](../../../domain/resource-information-knowledge-entry.model.ts)
 - [Application use case](../../../application/resource-manage-knowledge-entry.command.ts)
 - [Outbound Port](../../../application/resource-knowledge-entry-store.out-port.ts)
-- [Bootstrap](../../../../../bootstrap/operations/content/knowledge-entry.server.ts)
-- [Firestore Adapter](../../../../../infrastructure/persistence/resource/firestore/knowledge-entry.server.ts)
+- [Bootstrap](../../../../../bootstrap/operations/content/content-knowledge-entry.server.ts)
+- [Firestore Adapter](../../../../../infrastructure/persistence/resource/firestore/resource-knowledge-entry.server.ts)
 - [Integration tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/context-activation.test.ts)
 
 分析起始基準：`work`，commit `677697fafbe856b62cfdfc9293b3eed3f1a9df24`。撰寫前已重新查閱現行 Charter、Model、Domain 及 Application。此文件僅保存候選設計，不修改現行程式、權責或公開契約。

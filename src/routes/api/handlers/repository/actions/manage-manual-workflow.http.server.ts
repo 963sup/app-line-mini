@@ -1,10 +1,10 @@
-import { isInputRecord } from '../../../../../core/operation/record.ts'
-import { withPrincipal } from '../../../../../bootstrap/index.server.ts'
-import { contractJsonEndpoint } from '../../../../../infrastructure/http/response/json-endpoint.server.ts'
+import { isInputRecord } from '../../../../../core/operation/operation-record.core.ts'
+import { withPrincipal } from '../../../../../bootstrap/bootstrap-public.server.ts'
+import { contractJsonEndpoint } from '../../../../../infrastructure/http/response/http-json-endpoint.server.ts'
 import {
   manageManualWorkflowForActor,
   readManualWorkflowForActor,
-} from '../../../../../bootstrap/operations/repository/index.server.ts'
+} from '../../../../../bootstrap/operations/repository/repository-public.server.ts'
 import { dispatchWorkflowContract } from '../../../../../contexts/collaboration/contracts/repository-actions-dispatch-workflow.contract.ts'
 import { enableWorkflowContract } from '../../../../../contexts/collaboration/contracts/repository-actions-enable-workflow.contract.ts'
 import { disableWorkflowContract } from '../../../../../contexts/collaboration/contracts/repository-actions-disable-workflow.contract.ts'

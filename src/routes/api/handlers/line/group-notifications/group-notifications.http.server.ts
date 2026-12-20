@@ -1,6 +1,6 @@
 /** @publicHttpRoute /api/line/group-notifications */
 import { parse } from 'valibot'
-import { withPrincipal } from '../../../../../bootstrap/index.server.ts'
+import { withPrincipal } from '../../../../../bootstrap/bootstrap-public.server.ts'
 import {
   checkConversationAssistant,
   conversationReviewInbox,
@@ -9,19 +9,19 @@ import {
   managedGroupResources,
   operateConversation,
   operateGroupSettings,
-} from '../../../../../bootstrap/operations/line-messaging/index.server.ts'
+} from '../../../../../bootstrap/operations/line-messaging/line-messaging-public.server.ts'
 import {
   assistantScope,
   conversationInput,
 } from '../../../../../contexts/communication/contracts/channel-conversation-input.schema.ts'
 import { manageGroupBindingContract } from '../../../../../contexts/communication/contracts/channel-ownership-manage-group-binding.contract.ts'
-import { manageGroupBindingForActor } from '../../../../../bootstrap/operations/account/index.server.ts'
+import { manageGroupBindingForActor } from '../../../../../bootstrap/operations/account/account-public.server.ts'
 import {
   groupId,
   groupWorkInput,
 } from '../../../../../contexts/communication/contracts/channel-group-binding-input.schema.ts'
-import { expectedActor } from '../../../../../core/resource/input.ts'
-import { jsonEndpoint } from '../../../../../infrastructure/http/response/json-endpoint.server.ts'
+import { expectedActor } from '../../../../../core/resource/resource-input.core.ts'
+import { jsonEndpoint } from '../../../../../infrastructure/http/response/http-json-endpoint.server.ts'
 
 /** 將同一 POST 的交談、群組設定交給已驗證操作者的操作入口。 */
 export function groupNotificationSettings({ request }: { request: Request }) {

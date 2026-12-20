@@ -1,5 +1,5 @@
 import * as m from '@/app/i18n/generated/messages.js'
-import { failureText } from '@/app/feedback/failure-text'
+import { failureText } from '@/app/feedback/feedback-failure-text.model'
 import { createRouter, useRouter } from '@tanstack/react-router'
 import type { ErrorComponentProps } from '@tanstack/react-router'
 import { routeTree } from './routeTree.gen'

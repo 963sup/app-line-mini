@@ -1,4 +1,4 @@
-import { resourceFields } from '../../../core/resource/input.ts'
+import { resourceFields } from '../../../core/resource/resource-input.core.ts'
 import { milestoneTitleAndDate } from '../domain/repository-milestone.model.ts'
 import type { MilestoneWrite } from '../application/repository-manage-milestones.out-port.ts'
 

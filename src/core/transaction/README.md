@@ -17,4 +17,4 @@ flowchart TD
     Root --> N4["Source Ports · share the same Scope"]
 ```
 
-Implementation: [scope.ts](scope.ts) · [unit-of-work.ts](unit-of-work.ts).
+Implementation: [scope.ts](transaction-scope.core.ts) · [unit-of-work.ts](transaction-unit-of-work.core.ts).

@@ -1,4 +1,4 @@
-import type { ResourceScope } from '../../../core/resource/scope.ts'
+import type { ResourceScope } from '../../../core/resource/resource-scope.core.ts'
 
 export type GroupCheckInIntent = {
   capability: 'check-in-out'

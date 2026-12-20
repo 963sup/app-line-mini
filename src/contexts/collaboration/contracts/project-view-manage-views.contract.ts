@@ -1,6 +1,6 @@
 import { projectLayouts } from '../domain/project-tracking-project-view.model.ts'
 import * as v from 'valibot'
-import { resourceFieldSchema } from '../../../core/resource/input.ts'
+import { resourceFieldSchema } from '../../../core/resource/resource-input.core.ts'
 
 const target = {
   subject: resourceFieldSchema,

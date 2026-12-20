@@ -18,7 +18,7 @@
 ## Data and environment isolation
 
 - **MUST** Use only synthetic fixtures and test accounts; prohibit real personal data, production credentials and preloaded valid tokens.
-- **MUST** Before seed writes, confirm Auth, Firestore and Storage use loopback Emulators for the same demo project. [Environment guard](firebase/require-emulators.ts)
+- **MUST** Before seed writes, confirm Auth, Firestore and Storage use loopback Emulators for the same demo project. [Environment guard](firebase/firebase-require-emulators.mock.ts)
 - **MUST** Keep initial data reproducible; isolate mutable case data by actual Actor, resource and environment. Avoid relying on residue from other cases.
 - **MUST** Stop with diagnostics if required local configuration is missing, target verification fails or simulation services disconnect.
 - **MUST NOT** Automatically fall back to production services, write production data or replace production security boundaries with mocks.

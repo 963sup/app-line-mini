@@ -1,6 +1,9 @@
 import { governanceScope } from './organization-ownership-input.schema.ts'
 import * as v from 'valibot'
-import { parsedResourceInput, resourceFieldSchema } from '../../../core/resource/input.ts'
+import {
+  parsedResourceInput,
+  resourceFieldSchema,
+} from '../../../core/resource/resource-input.core.ts'
 import { parseChangeOwnerEligibilityInput } from './organization-change-owner-eligibility-input.schema.ts'
 
 const scope = {

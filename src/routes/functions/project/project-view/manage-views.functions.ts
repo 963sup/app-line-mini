@@ -1,9 +1,9 @@
 import * as v from 'valibot'
 import { createServerFn } from '@tanstack/react-start'
 import { getRequest } from '@tanstack/react-start/server'
-import { operationResponse } from '../../../../infrastructure/http/middleware/server-function-middleware.ts'
-import { withPrincipal } from '../../../../bootstrap/index.server.ts'
-import { manageViewsForActor } from '../../../../bootstrap/operations/project/index.server.ts'
+import { operationResponse } from '../../../../infrastructure/http/middleware/http-server-function-middleware.adapter.ts'
+import { withPrincipal } from '../../../../bootstrap/bootstrap-public.server.ts'
+import { manageViewsForActor } from '../../../../bootstrap/operations/project/project-public.server.ts'
 import { manageViewsContract } from '../../../../contexts/collaboration/contracts/project-view-manage-views.contract.ts'
 
 export const run = createServerFn({ method: 'POST' })

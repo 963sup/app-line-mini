@@ -40,7 +40,7 @@ Preserve necessary public interfaces even in short files or files containing onl
 
 ## Batch renaming named functions
 
-[refactor:rename](../../../../scripts/dev/rename.ts) uses the native Checker and AST for recurring cross-file renames. It supports a single named top-level exported function, named imports and re-exports without aliases, and direct calls. Run it from the workspace root with Git-tracked relative paths and ASCII identifiers.
+[refactor:rename](../../../../scripts/dev/dev-rename.tool.ts) uses the native Checker and AST for recurring cross-file renames. It supports a single named top-level exported function, named imports and re-exports without aliases, and direct calls. Run it from the workspace root with Git-tracked relative paths and ASCII identifiers.
 
 The following example previews an existing case only. It grants no authorization to change this public contract.
 

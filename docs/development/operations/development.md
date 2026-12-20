@@ -2,7 +2,7 @@
 
 <a id="操作開發步驟"></a>
 
-[OperationContract](../../../src/core/operation/contract.ts) uses Standard Schema. HttpMetadata represents the inline `http` field, and status specifies the success status code.
+[OperationContract](../../../src/core/operation/operation-contract.core.ts) uses Standard Schema. HttpMetadata represents the inline `http` field, and status specifies the success status code.
 
 <a id="diagram-01"></a>
 

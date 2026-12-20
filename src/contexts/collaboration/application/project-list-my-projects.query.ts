@@ -1,6 +1,6 @@
 import { projectFieldValues } from '../domain/project-tracking-project-field.model.ts'
 import { isRetainedProjectItem } from '../domain/project-planning-project-item.model.ts'
-import { matchesExpectedSubject } from '../../../core/authorization/expected-subject.ts'
+import { matchesExpectedSubject } from '../../../core/authorization/authorization-expected-subject.core.ts'
 import type { ReadOwner } from './project-access.service.ts'
 import type {
   ListOwnedProjects,

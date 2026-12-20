@@ -1,4 +1,4 @@
-import type { TransactionScope } from '../../../core/transaction/scope.ts'
+import type { TransactionScope } from '../../../core/transaction/transaction-scope.core.ts'
 
 type Target = { recipientId: string } | { repositoryId: string }
 type PrepareRemoval = (scope: TransactionScope, target: Target) => Promise<() => void>

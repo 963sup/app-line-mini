@@ -1,4 +1,4 @@
-import { matching } from '../../../core/query/title.ts'
+import { matching } from '../../../core/query/query-title.core.ts'
 
 export async function searchProjects(
   subject: string,

@@ -1,4 +1,7 @@
-import { canAdvanceVersion, isImmediateVersionSuccessor } from '../../../core/resource/version.ts'
+import {
+  canAdvanceVersion,
+  isImmediateVersionSuccessor,
+} from '../../../core/resource/resource-version.core.ts'
 import { isPositivePoints } from './resource-financial-receipt.model.ts'
 import type { FixedFileReference } from './resource-information-asset.model.ts'
 import type { BudgetIdentity, CheckoutRate } from './resource-financial-budget.model.ts'

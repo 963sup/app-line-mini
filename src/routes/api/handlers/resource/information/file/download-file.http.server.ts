@@ -1,6 +1,6 @@
 /** @publicHttpRoute /api/repository/files/download */
-import { withPrincipal } from '../../../../../../bootstrap/index.server.ts'
-import { readStoredFile } from '../../../../../../bootstrap/operations/content/index.server.ts'
+import { withPrincipal } from '../../../../../../bootstrap/bootstrap-public.server.ts'
+import { readStoredFile } from '../../../../../../bootstrap/operations/content/content-public.server.ts'
 
 async function downloadFile(
   { subject }: { subject: string },

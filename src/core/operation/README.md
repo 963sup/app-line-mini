@@ -95,4 +95,4 @@ Valibot wiring for resource fields is limited to the existing admission scope of
 
 The repository-wide operation inventory (including Project) must correspond to named source contracts or explicitly registered compatibility protocols. Published platform protocols and compatibility adapters are checked individually by `check:contracts`. Each retained protocol must explain its transport responsibilities and source; new business intents must register named source contracts.
 
-[Input Shape Check](record.ts) only excludes non-objects, arrays, and null. Field checks, platform validation, and business authorization remain the responsibility of their respective entry points and sources.
+[Input Shape Check](operation-record.core.ts) only excludes non-objects, arrays, and null. Field checks, platform validation, and business authorization remain the responsibility of their respective entry points and sources.

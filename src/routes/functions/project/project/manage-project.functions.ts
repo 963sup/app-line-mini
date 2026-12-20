@@ -1,11 +1,11 @@
 import * as v from 'valibot'
 import { createServerFn } from '@tanstack/react-start'
 import { getRequest } from '@tanstack/react-start/server'
-import { withPrincipal } from '../../../../bootstrap/index.server.ts'
-import { operationResponse } from '../../../../infrastructure/http/middleware/server-function-middleware.ts'
-import { operationOutputFor } from '../../../../core/operation/contract.ts'
-import { resourceFieldSchema } from '../../../../core/resource/input.ts'
-import { performProjectChange } from '../../../../bootstrap/operations/project/index.server.ts'
+import { withPrincipal } from '../../../../bootstrap/bootstrap-public.server.ts'
+import { operationResponse } from '../../../../infrastructure/http/middleware/http-server-function-middleware.adapter.ts'
+import { operationOutputFor } from '../../../../core/operation/operation-contract.core.ts'
+import { resourceFieldSchema } from '../../../../core/resource/resource-input.core.ts'
+import { performProjectChange } from '../../../../bootstrap/operations/project/project-public.server.ts'
 import { manageProjectContract } from '../../../../contexts/collaboration/contracts/project-manage-project.contract.ts'
 
 const rpcInput = v.intersect([

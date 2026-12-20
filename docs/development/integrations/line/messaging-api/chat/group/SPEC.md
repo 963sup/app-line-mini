@@ -33,4 +33,4 @@ On the resource Page, use `LineGroupNotifications` from the Interaction Feature 
 
 `POST /api/line/group-notifications` uses the same settings entry point. Resource-based requests send `resource` and `action` along with `groupId`, `capability`, and `enabled` as applicable. Supported actions are `inspect`, `bind`, `remove`, `set-state`, and `set-capability`. The `inspect` action returns each pairing’s status and available capabilities. The original Repository notification request format still reads and writes the same binding through this endpoint.
 
-[Feature entry point](../../../../../../../src/app/features/interaction/index.ts) · [Input contract](../../../../../../../src/contexts/communication/contracts/channel-group-binding-input.schema.ts) · [HTTP endpoint](../../../../../../../src/routes/api/line/group-notifications/route.ts)
+[Feature entry point](../../../../../../../src/app/features/interaction/interaction-public.entry.ts) · [Input contract](../../../../../../../src/contexts/communication/contracts/channel-group-binding-input.schema.ts) · [HTTP endpoint](../../../../../../../src/routes/api/line/group-notifications/route.ts)

@@ -36,7 +36,7 @@ Milestones (business ownership) → repository charter; Milestones (cross-domain
 
 Assign milestone to R1 Issue; check Repository ownership by identity → Milestone belongs to R1 and is valid?; Milestone belongs to R1 and is valid? (Yes) → Create reference by identity; matching name is insufficient; Milestone belongs to R1 and is valid? (No, e.g. R2 milestone) → Reject and retain original reference.
 
-[Responsibility boundary](#architecture) · [classifications.server.ts](../../../../../infrastructure/persistence/repository/firestore/classifications.server.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/repository/tests/integration/milestone/manage-milestones.test.ts)
+[Responsibility boundary](#architecture) · [classifications.server.ts](../../../../../infrastructure/persistence/repository/firestore/repository-classifications.server.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/repository/tests/integration/milestone/manage-milestones.test.ts)
 
 <a id="施工順序"></a>
 

@@ -1,5 +1,5 @@
 import { createServerFn } from '@tanstack/react-start'
-import { isNativeDraft } from '../../../infrastructure/integrations/line/messaging/rich-menu/grid'
+import { isNativeDraft } from '../../../infrastructure/integrations/line/messaging/rich-menu/line-grid.protocol'
 
 export const renderPng = createServerFn({ method: 'POST' })
   .validator((input: unknown) => {

@@ -18,7 +18,7 @@ Applicants need to know which data revision was accepted, what is missing and th
 
 Run `pnpm dev:line-review` and open the local URL printed in the terminal. Left and right simulate the two people's LINE direct messages. Follow the diagram; stopping the process clears data.
 
-The [pilot page](../../../scripts/dev/line-review.ts) uses a [local synthetic journey](../../../mocks/line/review-trial.ts) to verify signatures, Account state transitions and local Messaging API push. Buttons carry only choice and case ID; forwarding grants no access. Two fixed test identities share a process without real registry lookup, production IAM, persistence or delivery recovery. YES only records a passed test revision check; "申請開通" (apply for activation) changes no account or service permissions. Production chat decisions remain inactive.
+The [pilot page](../../../scripts/dev/dev-line-review.tool.ts) uses a [local synthetic journey](../../../mocks/line/line-review-trial.mock.ts) to verify signatures, Account state transitions and local Messaging API push. Buttons carry only choice and case ID; forwarding grants no access. Two fixed test identities share a process without real registry lookup, production IAM, persistence or delivery recovery. YES only records a passed test revision check; "申請開通" (apply for activation) changes no account or service permissions. Production chat decisions remain inactive.
 
 For a manual check, submit a synthetic case and compare both views after the reviewer decides. Retry the original action and verify the accepted revision stays unchanged. Signature rejection, role isolation, concurrent decisions and recipient checks still require executable evidence. [Contract cases (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/contract/line-review.test.ts) prove only the local flow, not production Webhook routing or real-device acceptance.
 
@@ -44,7 +44,7 @@ journey
 ### Current baseline
 
 - The [creation use case](../../../src/contexts/governance/application/organization-ownership.service.ts) checks governance eligibility, creation conditions and organization version on Enterprise creation for a specified organization. [Existing Operation inventory](../../development/operations.md) includes `account.enterprise.create` and `account.sponsorPage.publish`; this proposal changes neither.
-- [Finance review](../../../src/contexts/operations/resource/domain/financial/ports.md) has its own receipt, eligibility and transaction rules. Its [approval page](../../../src/app/pages/resource/financial/finance-approvals-route.tsx) is a navigation reference. Neither supplies platform review permissions.
+- [Finance review](../../../src/contexts/operations/resource/domain/financial/ports.md) has its own receipt, eligibility and transaction rules. Its [approval page](../../../src/app/pages/resource/financial/resource-finance-approvals.route.tsx) is a navigation reference. Neither supplies platform review permissions.
 - [Global resource views](../collaboration/global-resource-views.md) includes reviews in Notifications. Reuse existing MINI App and notification entry; first version adds no separate admin site, generic case collection or workflow engine.
 
 <a id="已選範圍與替代方案"></a>
@@ -232,7 +232,7 @@ Terminal states have no subsequent transitions. When reviewed data changes, old 
 
 ## 5. LINE and in-app notifications
 
-V1 uses one-to-one prompts with URI Action. [LINE action documentation](https://developers.line.biz/en/docs/messaging-api/actions/) explains different URI and Postback entry points. [Current Webhook](../../../src/bootstrap/operations/line-messaging/line-webhook.server.ts) and [delivery mechanism](../../../src/infrastructure/persistence/messaging/line-outbox.server.ts) are integration references only. Individual review push recipient eligibility, message type and device reachability require separate verification.
+V1 uses one-to-one prompts with URI Action. [LINE action documentation](https://developers.line.biz/en/docs/messaging-api/actions/) explains different URI and Postback entry points. [Current Webhook](../../../src/bootstrap/operations/line-messaging/line-messaging-line-webhook.server.ts) and [delivery mechanism](../../../src/infrastructure/persistence/messaging/messaging-line-outbox.server.ts) are integration references only. Individual review push recipient eligibility, message type and device reachability require separate verification.
 
 | Candidate source event | Recipient                                            | Minimum LINE copy and action                                  | Expiry handling                                              |
 | ---------------------- | ---------------------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------ |

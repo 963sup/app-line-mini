@@ -33,5 +33,5 @@
 
 ## LINE development environment
 
-- **MUST** Default the [LINE launcher](dev/line.ts) to the local simulator and stop on disconnection. For explicit `--real` runs, verify the dedicated development project and Bot.
+- **MUST** Default the [LINE launcher](dev/dev-line.tool.ts) to the local simulator and stop on disconnection. For explicit `--real` runs, verify the dedicated development project and Bot.
 - **MUST NOT** Automatically fall back to production services.

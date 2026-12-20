@@ -1,7 +1,7 @@
 /** @publicHttpRoute /api/repository/read-public-container */
-import { contractJsonEndpoint } from '../../../../../infrastructure/http/response/json-endpoint.server.ts'
+import { contractJsonEndpoint } from '../../../../../infrastructure/http/response/http-json-endpoint.server.ts'
 import { readPublicContainerContract } from '../../../../../contexts/collaboration/contracts/repository-read-public-container.contract.ts'
-import { readPublicRepositorySummary } from '../../../../../bootstrap/operations/repository/index.server.ts'
+import { readPublicRepositorySummary } from '../../../../../bootstrap/operations/repository/repository-public.server.ts'
 
 export function GET({ request }: { request: Request }) {
   return contractJsonEndpoint(request, readPublicContainerContract, readPublicRepositorySummary)

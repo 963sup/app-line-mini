@@ -1,5 +1,5 @@
 import type { FixedFileReference } from './resource-information-asset.model.ts'
-import { canAdvanceVersion } from '../../../core/resource/version.ts'
+import { canAdvanceVersion } from '../../../core/resource/resource-version.core.ts'
 
 export type KnowledgeEntry = {
   id: string

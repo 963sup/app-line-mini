@@ -1,4 +1,4 @@
-import { matchesRequiredSubject } from '../../../core/authorization/expected-subject.ts'
+import { matchesRequiredSubject } from '../../../core/authorization/authorization-expected-subject.core.ts'
 
 /** One paid read for a bounded upload. A candidate grants no authority to save a template. */
 export async function previewIssueTemplate(

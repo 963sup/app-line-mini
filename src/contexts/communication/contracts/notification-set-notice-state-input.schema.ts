@@ -1,5 +1,5 @@
 import { isNoticeField } from '../domain/notification-inbox-notice-state.model.ts'
-import { resourceFields } from '../../../core/resource/input.ts'
+import { resourceFields } from '../../../core/resource/resource-input.core.ts'
 
 export function parseSetNoticeStateInput(input: unknown) {
   const { subject, field } = resourceFields(input, ['subject', 'field'])

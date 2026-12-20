@@ -2,7 +2,7 @@ export {
   parseResourceNumber,
   repositoryPath,
   type RepositoryItemLocation,
-} from '../../../core/resource/location.ts'
+} from '../../../core/resource/resource-location.core.ts'
 export type { ManageIssueCommand } from '../application/repository-manage-issue.in-port.ts'
 export type { NamedAccessCommand } from '../application/repository-named-access.out-port.ts'
 export type { DiscussionCommand } from '../domain/repository-discussion.model.ts'
@@ -82,7 +82,7 @@ export { publicMetrics } from '../domain/repository-actions-public-metrics.model
 export { reviewDependencies } from '../domain/repository-issue-relation-graph-dependency-insights.model.ts'
 
 export { distanceInKm } from '../domain/repository-location.model.ts'
-export { coordinates } from '../../../core/resource/coordinates.ts'
+export { coordinates } from '../../../core/resource/resource-coordinates.core.ts'
 export type {
   AssignmentNotice,
   InboxCursor,

@@ -1,8 +1,8 @@
 import { isOrganizationId } from './organization-account-governed-account.model.ts'
-import { planNameChange } from '../../../core/resource/namespace.ts'
-import type { NameBindings, Namespace } from '../../../core/resource/namespace.ts'
-import { sameResourceRef } from '../../../core/resource/ref.ts'
-import type { ResourceRef } from '../../../core/resource/ref.ts'
+import { planNameChange } from '../../../core/resource/resource-namespace.core.ts'
+import type { NameBindings, Namespace } from '../../../core/resource/resource-namespace.core.ts'
+import { sameResourceRef } from '../../../core/resource/resource-ref.core.ts'
+import type { ResourceRef } from '../../../core/resource/resource-ref.core.ts'
 
 /** Public names span both kinds. The account ID is stable across renames. */
 export type UsernameTarget = ResourceRef<'User' | 'Organization'>

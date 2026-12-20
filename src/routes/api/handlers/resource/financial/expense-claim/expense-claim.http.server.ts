@@ -1,14 +1,14 @@
 /** @publicHttpRoute /api/finance/claims */
-import { withPrincipal } from '../../../../../../bootstrap/index.server.ts'
+import { withPrincipal } from '../../../../../../bootstrap/bootstrap-public.server.ts'
 import {
   performExpenseClaim,
   performExpenseClaimList,
   performExpenseClaimSummary,
   performUserExpense,
-} from '../../../../../../bootstrap/operations/finance/index.server.ts'
+} from '../../../../../../bootstrap/operations/finance/finance-public.server.ts'
 import { expenseClaimContract } from '../../../../../../contexts/operations/contracts/resource-expense-claim-expense-claim.contract.ts'
-import { contractJsonEndpoint } from '../../../../../../infrastructure/http/response/json-endpoint.server.ts'
-import { matchesExpectedSubject } from '../../../../../../core/authorization/expected-subject.ts'
+import { contractJsonEndpoint } from '../../../../../../infrastructure/http/response/http-json-endpoint.server.ts'
+import { matchesExpectedSubject } from '../../../../../../core/authorization/authorization-expected-subject.core.ts'
 
 export function POST({ request }: { request: Request }) {
   return contractJsonEndpoint(request, expenseClaimContract, (input) =>

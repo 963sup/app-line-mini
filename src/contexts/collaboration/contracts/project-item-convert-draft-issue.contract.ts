@@ -1,6 +1,6 @@
 import * as v from 'valibot'
-import type { OperationContract } from '../../../core/operation/contract.ts'
-import { resourceFieldSchema } from '../../../core/resource/input.ts'
+import type { OperationContract } from '../../../core/operation/operation-contract.core.ts'
+import { resourceFieldSchema } from '../../../core/resource/resource-input.core.ts'
 /** Preserves the Item ID and creates its source Issue under the destination's creation policy. */
 export const convertDraftIssueContract = {
   operationId: 'project.projectItem.convertDraftIssue',

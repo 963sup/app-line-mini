@@ -1,6 +1,6 @@
 import type { AssistantSettings } from './channel-conversation-operation.in-port.ts'
-import type { TransactionScope } from '../../../core/transaction/scope.ts'
-import type { UnitOfWork } from '../../../core/transaction/unit-of-work.ts'
+import type { TransactionScope } from '../../../core/transaction/transaction-scope.core.ts'
+import type { UnitOfWork } from '../../../core/transaction/transaction-unit-of-work.core.ts'
 import { authorizedConversation } from './channel-permits-conversation-policy.query.ts'
 import { confirmedTools } from '../domain/channel-confirmed-item-confirmed-tools.model.ts'
 import type { Tool } from '../domain/channel-confirmed-item-confirmed-tools.model.ts'

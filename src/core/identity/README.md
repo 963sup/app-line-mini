@@ -16,4 +16,4 @@ flowchart TD
     Root --> N3["Source use case · independently checks resource and operation access"]
 ```
 
-Implementation: [principal.ts](principal.ts).
+Implementation: [principal.ts](identity-principal.core.ts).

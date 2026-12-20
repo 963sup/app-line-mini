@@ -1,6 +1,6 @@
 import { advanceWork } from '../domain/channel-group-binding-group-work.model.ts'
 import type { WorkChange } from '../domain/channel-group-binding-group-work.model.ts'
-import type { ResourceScope } from '../../../core/resource/scope.ts'
+import type { ResourceScope } from '../../../core/resource/resource-scope.core.ts'
 import { bindingSettingsTarget } from './channel-resolve-line-resource.query.ts'
 import type { resolveLineResource } from './channel-resolve-line-resource.query.ts'
 import {

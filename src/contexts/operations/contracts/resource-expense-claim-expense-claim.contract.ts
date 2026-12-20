@@ -1,5 +1,5 @@
 import { expenseCurrencies } from './resource-public.api.ts'
-import { asciiResourceIdSchema } from '../../../core/resource/input.ts'
+import { asciiResourceIdSchema } from '../../../core/resource/resource-input.core.ts'
 import * as v from 'valibot'
 
 const version = v.pipe(v.number(), v.safeInteger(), v.minValue(1))

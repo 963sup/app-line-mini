@@ -1,5 +1,5 @@
 import { attemptTiming, isAttemptTime } from './repository-actions-attempt-timing.model.ts'
-import { utcDayKey, utcDayMs } from '../../../core/time/calendar-day.ts'
+import { utcDayKey, utcDayMs } from '../../../core/time/time-calendar-day.core.ts'
 import { internalClosureWorkflow } from './repository-actions-automations.model.ts'
 
 export type RunMetric = {

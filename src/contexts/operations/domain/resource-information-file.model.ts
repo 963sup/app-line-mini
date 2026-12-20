@@ -1,4 +1,4 @@
-import { canAdvanceVersion } from '../../../core/resource/version.ts'
+import { canAdvanceVersion } from '../../../core/resource/resource-version.core.ts'
 
 type StoredFile = { path: string; name: string; size: number; sha256: string }
 export const maxFileBytes = 4 * 1024 * 1024

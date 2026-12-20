@@ -1,4 +1,4 @@
-import { asciiResourceIdSchema } from '../../../core/resource/input.ts'
+import { asciiResourceIdSchema } from '../../../core/resource/resource-input.core.ts'
 import * as v from 'valibot'
 
 const date = v.nullable(v.pipe(v.string(), v.regex(/^\d{4}-\d{2}-\d{2}$/u)))

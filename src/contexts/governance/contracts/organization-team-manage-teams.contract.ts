@@ -3,7 +3,7 @@ import {
   governanceScope as scope,
 } from './organization-ownership-input.schema.ts'
 import * as v from 'valibot'
-import { parsedResourceInput } from '../../../core/resource/input.ts'
+import { parsedResourceInput } from '../../../core/resource/resource-input.core.ts'
 import { parseManageTeamsInput } from './organization-manage-teams-input.schema.ts'
 import { isOwnerAccountId, isTeamId } from './organization-account-selection.schema.ts'
 

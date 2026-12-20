@@ -1,5 +1,5 @@
-import type { UnitOfWork } from '../../../core/transaction/unit-of-work.ts'
-import type { TransactionScope } from '../../../core/transaction/scope.ts'
+import type { UnitOfWork } from '../../../core/transaction/transaction-unit-of-work.core.ts'
+import type { TransactionScope } from '../../../core/transaction/transaction-scope.core.ts'
 import type { Conversation, ConversationSummary } from '../domain/channel-conversation.model.ts'
 import type { ConversationResponsePorts } from './channel-response-delivery.out-port.ts'
 

@@ -1,10 +1,10 @@
 import { createServerFn } from '@tanstack/react-start'
 import { getRequest } from '@tanstack/react-start/server'
-import { operationResponse } from '../../../../infrastructure/http/middleware/server-function-middleware.ts'
+import { operationResponse } from '../../../../infrastructure/http/middleware/http-server-function-middleware.adapter.ts'
 import * as v from 'valibot'
 import { listMyProjectsContract } from '../../../../contexts/collaboration/contracts/project-list-my-projects.contract.ts'
-import { listMyProjectsForActor } from '../../../../bootstrap/operations/project/index.server.ts'
-import { withPrincipal } from '../../../../bootstrap/index.server.ts'
+import { listMyProjectsForActor } from '../../../../bootstrap/operations/project/project-public.server.ts'
+import { withPrincipal } from '../../../../bootstrap/bootstrap-public.server.ts'
 
 export const run = createServerFn({ method: 'POST' })
   .middleware([operationResponse])

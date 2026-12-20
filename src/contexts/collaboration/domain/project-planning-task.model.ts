@@ -1,4 +1,4 @@
-import { isCalendarDay } from '../../../core/time/calendar-day.ts'
+import { isCalendarDay } from '../../../core/time/time-calendar-day.core.ts'
 
 /** A planning task in a User or Repository scope, carrying no Repository Issue state. */
 export type ProjectTask = {

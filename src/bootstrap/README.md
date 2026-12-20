@@ -21,7 +21,7 @@ Subpaths: [dependencies](dependencies/README.md#diagram-overview) · [events](ev
 
 Wire according to actual use cases. Bootstrap is the sole server-side Composition Root, responsible for named operations, dependency injection, event subscriptions, and cross-domain transaction composition; it does not become a new owner of business facts. [Current Architecture](../../docs/development/architecture.md) · `AGENTS.md`
 
-[index.server.ts](index.server.ts) exports `withPrincipal` and `Principal`. See [Operation Composition](operations/README.md) for named use cases, [Dependency Providers](dependencies/README.md) for transactions and Port wiring, and [Event Bus](events/repository-event-bus.server.ts) for Repository event wiring.
+[index.server.ts](bootstrap-public.server.ts) exports `withPrincipal` and `Principal`. See [Operation Composition](operations/README.md) for named use cases, [Dependency Providers](dependencies/README.md) for transactions and Port wiring, and [Event Bus](events/bootstrap-repository-event-bus.server.ts) for Repository event wiring.
 
 Group operations by Context, business module, or named cross-domain use case. Platform operation grouping, such as LINE, does not imply a new Context. Build wiring based on actual consumer needs, without prebuilding generic DI Containers, Service Locators, or new composition roots.
 
@@ -52,7 +52,7 @@ Verify against the [Cross-boundary Dependency Matrix](../../docs/development/arc
 | Dependency provider                    | Owning Context or cross-domain capability under dependencies/                                                           |
 | Transaction composition                | dependencies/; create or pass shared transaction scope                                                                  |
 | Event subscription                     | events/; wire source events and consuming Handlers                                                                      |
-| Principal boundary                     | [index.server.ts](index.server.ts) and [operations/account/principal.server.ts](operations/account/principal.server.ts) |
+| Principal boundary                     | [index.server.ts](bootstrap-public.server.ts) and [operations/account/principal.server.ts](operations/account/account-principal.server.ts) |
 | Technical Adapter                      | Infrastructure                                                                                                          |
 | Business Command, Query, Event Handler | Source Context Application                                                                                              |
 
@@ -74,14 +74,14 @@ First trace production entry points, source use cases, actual consumers, and dat
 
 | Entry Point                                                                    | Designated Consumers and Purpose                                                               |
 | ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------- |
-| [index.server.ts](index.server.ts)                                             | Production server entry point; withPrincipal, Principal type                                   |
+| [index.server.ts](bootstrap-public.server.ts)                                             | Production server entry point; withPrincipal, Principal type                                   |
 | Domain-specific index.server.ts under [operations/](operations/README.md)      | HTTP/RPC static reference. Worker and lazily loaded operations retain independent entry points |
 | Named providers under dependencies/                                            | Bootstrap internal composition and existing designated consumers                               |
-| [events/repository-event-bus.server.ts](events/repository-event-bus.server.ts) | repositoryEventBus; Repository event wiring                                                    |
+| [events/repository-event-bus.server.ts](events/bootstrap-repository-event-bus.server.ts) | repositoryEventBus; Repository event wiring                                                    |
 
 Before adding public operations, check the [Operation Inventory](../../docs/development/operations.md) and [Operation Contracts](../core/operation/README.md). Retain published Operation IDs, RPC IDs, HTTP paths, identity, and result formats. Do not expand the root barrel for import convenience.
 
-[Management Wiring](operations/repository/repository/manage-repository.server.ts) injects IAM Owner resolution and source storage capabilities. [Source Use Cases](../contexts/collaboration/application/repository-manage-repository.command.ts) distinguish lifecycle and descriptive field changes. Recheck source eligibility and version within the same transaction before commit. Project, Content, and Finance determine their own read/write eligibility and record validity; Routes owns RPC composition formats. [Named Operations](operations/README.md)
+[Management Wiring](operations/repository/repository/repository-manage-repository.server.ts) injects IAM Owner resolution and source storage capabilities. [Source Use Cases](../contexts/collaboration/application/repository-manage-repository.command.ts) distinguish lifecycle and descriptive field changes. Recheck source eligibility and version within the same transaction before commit. Project, Content, and Finance determine their own read/write eligibility and record validity; Routes owns RPC composition formats. [Named Operations](operations/README.md)
 
 <a id="命名規範"></a>
 
@@ -116,7 +116,7 @@ Runtime calls do not imply that A statically imports B's private use cases. Cros
 
 ## LINE, Webhook, and Background Work Wiring
 
-Repository writes and schedules share event wiring. [Schedule Entry Point](operations/repository-events/retry-repository-events.server.ts) injects source work. Only start services after [Inbound Verification](../adapters/in/http/maintenance.server.ts) passes. [Executor](../infrastructure/execution/poll.server.ts) manages concurrency, exception propagation, and bounded draining. Firebase administrative operations retain environment isolation; Webhook, Worker, and scheduling select LINE capabilities through production entry points.
+Repository writes and schedules share event wiring. [Schedule Entry Point](operations/repository-events/repository-events-retry-repository-events.server.ts) injects source work. Only start services after [Inbound Verification](../adapters/in/http/http-maintenance.server.ts) passes. [Executor](../infrastructure/execution/execution-poll.server.ts) manages concurrency, exception propagation, and bounded draining. Firebase administrative operations retain environment isolation; Webhook, Worker, and scheduling select LINE capabilities through production entry points.
 
 [Channel Adapter](../adapters/README.md) handles inbound protocols and response mapping; Infrastructure encapsulates SDKs. IAM provides identity and binding facts, while Repository and Resource determine their respective source eligibility. Retain separate Token Exchange and Firebase Session, and Webhook Route → Bootstrap → LINE signature-verification Adapter wiring; dispatch or persist inbound records only after successful signature verification. Immediate Reply, Push, and Service Message each follow existing protocols and retry policies, rather than applying one retry strategy to all external operations. Schedules and Workers must not bypass source use case business eligibility and data ownership. For specific changes, follow [Architecture](../../docs/development/architecture.md) and `../infrastructure/integrations/line/AGENTS.md`.
 
@@ -156,7 +156,7 @@ Repository use cases determine deduplication, result records, and reply work for
 
 ## Shared Transaction Execution Entry Point
 
-Under current transaction governance, new transaction entry points compose [Core UnitOfWork](../core/transaction/unit-of-work.ts) and source Ports. A [Named Provider](dependencies/resource/financial.server.ts) selects the Points Adapter, source [Application](../contexts/operations/application/resource-operate-points.command.ts) determines transaction scope and points policies, and [Firestore UnitOfWork](../infrastructure/integrations/firebase-admin/firestore/unit-of-work.server.ts) executes native transactions. Read-only entry points use `readFirestoreSnapshot` from the same executor. Rebind all dependencies on transaction retry. Bootstrap must not open SDK transactions directly or create Scopes itself.
+Under current transaction governance, new transaction entry points compose [Core UnitOfWork](../core/transaction/transaction-unit-of-work.core.ts) and source Ports. A [Named Provider](dependencies/resource/resource-financial.server.ts) selects the Points Adapter, source [Application](../contexts/operations/application/resource-operate-points.command.ts) determines transaction scope and points policies, and [Firestore UnitOfWork](../infrastructure/integrations/firebase-admin/firestore/firebase-admin-unit-of-work.server.ts) executes native transactions. Read-only entry points use `readFirestoreSnapshot` from the same executor. Rebind all dependencies on transaction retry. Bootstrap must not open SDK transactions directly or create Scopes itself.
 
 <a id="architecture"></a>
 
@@ -170,7 +170,7 @@ Under current transaction governance, new transaction entry points compose [Core
 
 Entry point provides withPrincipal → Named operation; Dependency provider (injects source Ports) → Named operation; Dependency provider (injects transaction executor) → Named operation.
 
-[Entry Point](index.server.ts) · [Named Operations](operations/README.md) · [Dependency Providers](dependencies/README.md)
+[Entry Point](bootstrap-public.server.ts) · [Named Operations](operations/README.md) · [Dependency Providers](dependencies/README.md)
 
 [Cross-layer Dependencies](../../docs/development/architecture.md) · [Design Trade-offs](#spec-設計決策)
 

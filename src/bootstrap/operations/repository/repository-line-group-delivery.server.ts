@@ -1,0 +1,54 @@
+/** @publicServerContract */
+import { notificationSource } from '../../../adapters/out/persistence/persistence-group-sources.adapter.ts'
+import type { ResourceScope } from '../../../core/resource/resource-scope.core.ts'
+import { stageIssueClosure } from '../../../adapters/out/messaging/line/messaging-line-issue-closure.server.ts'
+import type { TransactionScope } from '../../../core/transaction/transaction-scope.core.ts'
+import { lineGroupBindingAccess } from '../account/account-line-group-bindings.server.ts'
+import type {
+  IssueClosed,
+  LineGroupDelivery,
+} from '../../../contexts/collaboration/contracts/repository-public.api.ts'
+import {
+  mayDeliverLineGroupNotification,
+  notifyLineGroupOfIssueClosure,
+} from '../../../contexts/collaboration/contracts/repository-application.api.ts'
+import { readRepositoryScopeState } from './repository-collaboration.server.ts'
+
+import { lineMessage } from '../../../infrastructure/integrations/line/messaging/messages/line-locale.protocol.ts'
+import { miniAppUrl } from '../../../infrastructure/integrations/line/mini-app/line-url.protocol.ts'
+import { stageScopedPush } from '../../../infrastructure/persistence/messaging/messaging-line-outbox.server.ts'
+import { deliveryRetryKey } from '../../../infrastructure/integrations/line/messaging/delivery/line-retry-protocol.server.ts'
+
+/** Saves the eligible closure notification in the event handler's transaction. */
+export function enqueueGroupIssueClosure(scope: TransactionScope, event: IssueClosed) {
+  return notifyLineGroupOfIssueClosure(
+    event,
+    {
+      ...deliverySources(scope),
+      repository: (id) => readRepositoryScopeState(scope, id),
+    },
+    (notification) =>
+      stageIssueClosure(notification, {
+        miniAppUrl,
+        lineMessage,
+        deliveryRetryKey,
+        stage: (key, request, guard) => stageScopedPush(scope, key, request, guard),
+      }),
+  )
+}
+
+export function mayDeliverLineGroup(scope: TransactionScope, input: LineGroupDelivery) {
+  return mayDeliverLineGroupNotification(input, {
+    ...deliverySources(scope),
+    repository: (id) => readRepositoryScopeState(scope, id),
+  })
+}
+
+function deliverySources(scope: TransactionScope) {
+  const store = lineGroupBindingAccess(scope)
+  return {
+    bindings: async (resource: ResourceScope) =>
+      (await store.bindings(resource)).map(notificationSource),
+    isPresent: store.isPresent,
+  }
+}

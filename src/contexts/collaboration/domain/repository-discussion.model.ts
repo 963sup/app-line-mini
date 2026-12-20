@@ -1,5 +1,5 @@
 import type { CommentReactionChange } from './repository-comment-reactions.model.ts'
-import { canAdvanceVersion } from '../../../core/resource/version.ts'
+import { canAdvanceVersion } from '../../../core/resource/resource-version.core.ts'
 
 type DiscussionState = {
   version: number

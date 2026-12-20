@@ -1,4 +1,4 @@
-import { matchesRequiredSubject } from '../../../core/authorization/expected-subject.ts'
+import { matchesRequiredSubject } from '../../../core/authorization/authorization-expected-subject.core.ts'
 import type { ProjectOwner, ReadOwner } from './project-access.service.ts'
 import type {
   RepositoryLink,

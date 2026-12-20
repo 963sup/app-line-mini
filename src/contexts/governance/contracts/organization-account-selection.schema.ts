@@ -2,7 +2,7 @@ import * as v from 'valibot'
 import {
   isResourceField as isAccountId,
   resourceFieldSchema,
-} from '../../../core/resource/input.ts'
+} from '../../../core/resource/resource-input.core.ts'
 import { usernameTarget } from '../domain/organization-username.model.ts'
 
 import {

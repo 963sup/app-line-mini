@@ -1,5 +1,5 @@
-import type { UnitOfWork } from '../../../core/transaction/unit-of-work.ts'
-import type { TransactionScope } from '../../../core/transaction/scope.ts'
+import type { UnitOfWork } from '../../../core/transaction/transaction-unit-of-work.core.ts'
+import type { TransactionScope } from '../../../core/transaction/transaction-scope.core.ts'
 import { changeWatch } from '../contracts/notification-public.api.ts'
 import type { ActiveWatch, WatchChange } from '../contracts/notification-public.api.ts'
 

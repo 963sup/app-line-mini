@@ -1,4 +1,4 @@
-import type { TransactionScope } from '../../../core/transaction/scope.ts'
+import type { TransactionScope } from '../../../core/transaction/transaction-scope.core.ts'
 import type { ThreadAssignment, ThreadState } from '../domain/notification-inbox-thread.model.ts'
 
 /** The assignment fact, current eligibility and personal thread must share the consumer attempt. */

@@ -1,4 +1,4 @@
-import { asciiResourceIdSchema } from '../../../core/resource/input.ts'
+import { asciiResourceIdSchema } from '../../../core/resource/resource-input.core.ts'
 import * as v from 'valibot'
 
 const title = v.pipe(v.string(), v.trim(), v.nonEmpty(), v.maxLength(512))

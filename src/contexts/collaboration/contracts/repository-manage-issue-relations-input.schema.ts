@@ -1,5 +1,5 @@
-import { parseResourceNumber } from '../../../core/resource/location.ts'
-import { resourceFields } from '../../../core/resource/input.ts'
+import { parseResourceNumber } from '../../../core/resource/resource-location.core.ts'
+import { resourceFields } from '../../../core/resource/resource-input.core.ts'
 
 export function parseManageIssueRelationsInput(input: unknown) {
   const { subject, repositoryId, sourceId, kind, action, targetRepositoryId, targetNumber } =

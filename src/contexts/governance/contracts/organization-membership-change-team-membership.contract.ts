@@ -3,7 +3,7 @@ import {
   teamChangeOutput as output,
 } from './organization-ownership-input.schema.ts'
 import * as v from 'valibot'
-import { parsedResourceInput } from '../../../core/resource/input.ts'
+import { parsedResourceInput } from '../../../core/resource/resource-input.core.ts'
 import { parseChangeTeamMembershipInput } from './organization-change-team-membership-input.schema.ts'
 import { isTeamId } from './organization-account-selection.schema.ts'
 

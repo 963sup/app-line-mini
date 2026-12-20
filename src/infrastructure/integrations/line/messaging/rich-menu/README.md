@@ -11,8 +11,8 @@ Production `publish-native` rebuilds all Messaging API menus for the target Bot.
 
 Failure midway may leave partial menus or no default. After resolving failure, rerun production publication from cleanup. Local verification does not clean the production channel.
 
-[Native representation and hotspots](grid.ts) · [Artwork](artwork.ts) · [Image rendering](render.server.ts) · [Management](manage-menu.server.ts) · [Native publication](publish-native.server.ts)
+[Native representation and hotspots](line-grid.protocol.ts) · [Artwork](line-artwork.protocol.ts) · [Image rendering](line-render.server.ts) · [Management](line-manage-menu.server.ts) · [Native publication](line-publish-native.server.ts)
 
-Editing interactions reside in [Rich Menu Feature](../../../../../app/features/rich-menu/); publication commands are wired through [LINE scripts](../../../../../../scripts/line/) and [GitHub Workflow](../../../../../../.github/workflows/rich-menu.yml). See [AGENTS.md](AGENTS.md) for publication sequence and cleanup boundaries.
+Editing interactions reside in [Rich Menu Feature](../../../../../app/features/rich-menu/rich-menu-public.entry); publication commands are wired through [LINE scripts](../../../../../../scripts/line/) and [GitHub Workflow](../../../../../../.github/workflows/rich-menu.yml). See [AGENTS.md](AGENTS.md) for publication sequence and cleanup boundaries.
 
 [Native acceptance](../../../../../../tests/rich-menu-native.test.ts) · [Publication tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/rich-menu-publish.test.ts) · [Rendering tests (archived)](https://github.com/963sup/app-line-mini/tree/368f21330423fd370741cde43e1a4a2e68f788e6/tests/rich-menu-render)

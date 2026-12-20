@@ -1,7 +1,10 @@
 import * as v from 'valibot'
 import { commentReactionKind } from './repository-comment-reaction.schema.ts'
 import { parseManageDiscussionsInput } from './repository-manage-discussions-input.schema.ts'
-import { parsedResourceInput, resourceFieldSchema } from '../../../core/resource/input.ts'
+import {
+  parsedResourceInput,
+  resourceFieldSchema,
+} from '../../../core/resource/resource-input.core.ts'
 
 const scope = { subject: resourceFieldSchema, repositoryId: resourceFieldSchema }
 const version = v.number()

@@ -1,10 +1,13 @@
-import { canAdvanceVersion, isImmediateVersionSuccessor } from '../../../core/resource/version.ts'
+import {
+  canAdvanceVersion,
+  isImmediateVersionSuccessor,
+} from '../../../core/resource/resource-version.core.ts'
 import {
   calendarDayTimestamp,
   isCalendarDay,
   utcDayKey,
   utcDayMs,
-} from '../../../core/time/calendar-day.ts'
+} from '../../../core/time/time-calendar-day.core.ts'
 
 export type ProjectFieldKind = 'text' | 'number' | 'date' | 'single-select' | 'iteration'
 

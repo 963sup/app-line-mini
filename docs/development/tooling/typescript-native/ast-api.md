@@ -17,7 +17,7 @@ import { resolve } from 'node:path'
 
 const api = new API()
 const config = resolve('tsconfig.json')
-const file = resolve('src/app/layouts/repository/repository-section-layout.tsx')
+const file = resolve('src/app/layouts/repository/repository-section.layout.tsx')
 let snapshot
 try {
   snapshot = api.createSnapshot({ openProjects: [config] })

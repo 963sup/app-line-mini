@@ -1,4 +1,4 @@
-import { isResourceField } from '../../../core/resource/input.ts'
+import { isResourceField } from '../../../core/resource/resource-input.core.ts'
 import type { ResolveWriteOwner } from './repository-manage-repository.out-port.ts'
 import { createRepository, repositoryName } from '../domain/repository-definition.model.ts'
 import type { RepositoryCreationPort } from './repository-create-repository.out-port.ts'

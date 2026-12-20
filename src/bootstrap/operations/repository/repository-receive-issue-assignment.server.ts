@@ -1,0 +1,21 @@
+/** @publicServerContract */
+import type { TransactionScope } from '../../../core/transaction/transaction-scope.core.ts'
+import type { IssueAssigned } from '../../../contexts/collaboration/contracts/repository-public.api.ts'
+import { receiveIssueAssignment as receive } from '../../../contexts/collaboration/contracts/repository-application.api.ts'
+import {
+  readIssueThread,
+  saveIssueThread,
+} from '../../../infrastructure/persistence/repository/firestore/repository-thread.server.ts'
+import { accountUserExists } from '../account/account-collaboration.server.ts'
+import { findIssueAssignment, readVisibleIssueSource } from './repository-collaboration.server.ts'
+
+/** Bind the inbox subscriber to the event consumer's existing transaction. */
+export function receiveIssueAssignment(scope: TransactionScope, event: IssueAssigned) {
+  return receive(scope, event, {
+    findIssueAssignment,
+    accountUserExists,
+    readVisibleIssueSource,
+    readThread: readIssueThread,
+    saveThread: saveIssueThread,
+  })
+}

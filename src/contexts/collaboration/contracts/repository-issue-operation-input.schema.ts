@@ -1,5 +1,5 @@
 import * as v from 'valibot'
-import { expectedActor, resourceFieldSchema } from '../../../core/resource/input.ts'
+import { expectedActor, resourceFieldSchema } from '../../../core/resource/resource-input.core.ts'
 import { parseIssueResource } from './repository-issue-resource.schema.ts'
 import { parseManageIssueInput } from './repository-manage-issue-input.schema.ts'
 

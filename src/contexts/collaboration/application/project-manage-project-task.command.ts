@@ -1,6 +1,6 @@
-import { matchesRequiredSubject } from '../../../core/authorization/expected-subject.ts'
-import type { TransactionScope } from '../../../core/transaction/scope.ts'
-import type { UnitOfWork } from '../../../core/transaction/unit-of-work.ts'
+import { matchesRequiredSubject } from '../../../core/authorization/authorization-expected-subject.core.ts'
+import type { TransactionScope } from '../../../core/transaction/transaction-scope.core.ts'
+import type { UnitOfWork } from '../../../core/transaction/transaction-unit-of-work.core.ts'
 import type { ProjectFieldDefinition } from '../domain/project-tracking-project-field.model.ts'
 import {
   isRetainedProjectItem,

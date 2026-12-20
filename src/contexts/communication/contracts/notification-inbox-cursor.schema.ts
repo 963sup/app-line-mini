@@ -1,4 +1,4 @@
-import type { CursorInput } from '../../../core/query/cursor.ts'
+import type { CursorInput } from '../../../core/query/query-cursor.core.ts'
 
 export type InboxCursor = {
   seconds: number

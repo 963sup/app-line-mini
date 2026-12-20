@@ -1,6 +1,6 @@
 import type { User } from '../domain/organization-account-user.model.ts'
 import { directoryOwners } from '../domain/organization-account-directory-owners.model.ts'
-import { matching } from '../../../core/query/title.ts'
+import { matching } from '../../../core/query/query-title.core.ts'
 
 export type SearchScope = {
   subject: string

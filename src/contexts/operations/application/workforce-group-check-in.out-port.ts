@@ -1,4 +1,4 @@
-import type { ResourceScope } from '../../../core/resource/scope.ts'
+import type { ResourceScope } from '../../../core/resource/resource-scope.core.ts'
 
 /** Only the attendance window and resource facts enter the check-in decision. */
 export type CheckInSource = {

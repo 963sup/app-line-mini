@@ -1,4 +1,4 @@
-import { isCalendarDay } from '../../../core/time/calendar-day.ts'
+import { isCalendarDay } from '../../../core/time/time-calendar-day.core.ts'
 
 /** A calendar day has no invented UTC interval. A date-null calendar entry awaits a date. */
 export type CalendarEntry = { cancelledAt?: number } & (

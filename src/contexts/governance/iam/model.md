@@ -58,7 +58,7 @@ IAM 管理發行、到期、收件人及單次核銷。帳戶加入依直接名�
 ## 資格與授權寫入的分工
 
 - **authorization** 由 IAM 提供無狀態 Domain Service。Repository Role 及其來源是此次決策值；名冊、Team 世代、庫歸屬與封存狀態來自本次來源讀取。查權不產生可延用的授權事件。
-- **membership** 的增減成員指令直接呼叫組織所有權服務。移除直接 Owner 由 Account 的 remove 負責。IAM 不組裝替代名冊。[成員可見性](../application/organization-change-owner-eligibility.command.ts) · [交易組裝](../../../bootstrap/operations/iam/membership/change-owner-eligibility.server.ts)
+- **membership** 的增減成員指令直接呼叫組織所有權服務。移除直接 Owner 由 Account 的 remove 負責。IAM 不組裝替代名冊。[成員可見性](../application/organization-change-owner-eligibility.command.ts) · [交易組裝](../../../bootstrap/operations/iam/membership/iam-change-owner-eligibility.server.ts)
 - **存取邀請與核銷**的根是 AccessInvitation。目標 Scope 和 Attempt 定位一次發行，逾期是依時間判斷的狀態。Invitation 定義邀請純模型；IAM 管理邀請紀錄與核銷生命週期。Repository 持有具名摘要讀權與個人直接角色，Account 持有成員事實。核銷、寫入資格及記錄結果共用交易；獨立提交 accepted 會使拒絕與成功紀錄矛盾。
 
 **Repository 角色與優先順序。** Relationship 的[角色值](../domain/iam-authorization-role.model.ts)供[授權評估](../domain/iam-authorization-permission.policy.ts)與公開驗證使用。[Repository 角色接點](../../collaboration/contracts/repository-role.schema.ts)由[授權輸入](../../collaboration/contracts/repository-manage-access-input.schema.ts)和[寫入 Port](../../collaboration/application/repository-manage-access.out-port.ts)共用。

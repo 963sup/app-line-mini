@@ -48,7 +48,7 @@ Logical entity diagram; fields are domain projections, not SQL table definitions
 - SESSION 1 to 0..1 ACTIVE_CHECK_IN : referenced_by; SESSION 1 to 0..1 LOCATION_EVIDENCE : checkInLocation; SESSION 1 to 0..1 LOCATION_EVIDENCE : checkOutLocation.
 - SESSION：string id、string subject、number checkedInAt、number checkedOutAt、number ownerGeneration；ACTIVE_CHECK_IN：string userId PK、string ownerId、string repositoryId、string sessionId、number ownerGeneration；LOCATION_EVIDENCE：number latitude、number longitude、number accuracy、number capturedAt。
 
-[Transaction](../../../../../infrastructure/persistence/repository/firestore/activity.server.ts) simultaneously creates or updates the session, sets or deletes the pointer, and creates receipts, events, and required pending deliveries. Coordinates must not be included in [Public Events](../../../../operations/contracts/workforce-activity.schema.ts).
+[Transaction](../../../../../infrastructure/persistence/repository/firestore/repository-activity.server.ts) simultaneously creates or updates the session, sets or deletes the pointer, and creates receipts, events, and required pending deliveries. Coordinates must not be included in [Public Events](../../../../operations/contracts/workforce-activity.schema.ts).
 
 <a id="spec"></a>
 

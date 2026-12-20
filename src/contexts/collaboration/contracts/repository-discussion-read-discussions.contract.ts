@@ -1,7 +1,7 @@
 import * as v from 'valibot'
 import { commentHistory } from './repository-comment-history.schema.ts'
 import { commentReactions } from './repository-comment-reaction.schema.ts'
-import { resourceFieldSchema } from '../../../core/resource/input.ts'
+import { resourceFieldSchema } from '../../../core/resource/resource-input.core.ts'
 
 const scope = { subject: resourceFieldSchema, repositoryId: resourceFieldSchema }
 const number = v.pipe(v.number(), v.safeInteger(), v.minValue(1))

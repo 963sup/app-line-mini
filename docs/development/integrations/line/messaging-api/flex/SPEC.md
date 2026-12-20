@@ -6,4 +6,4 @@ Flex is a message object with `type: flex`, `altText` and `contents`. Contents a
 
 An action on a supported component is separate from the message format: Message sends text, Postback sends an event, URI opens a destination. Check the [official action matrix](https://developers.line.biz/en/docs/messaging-api/actions/) for each component. Quick Reply is a separate message property, not a Flex component. Do not infer success from a button tap.
 
-Reuse the existing [Flex message builder](../../../../../../src/infrastructure/integrations/line/messaging/messages/flex/message.ts). Validate payloads and preview layout with the official Flex Message Simulator; verify real device rendering separately. Follow [LINE acceptance](../../CHECKLIST.md).
+Reuse the existing [Flex message builder](../../../../../../src/infrastructure/integrations/line/messaging/messages/flex/line-message.protocol.ts). Validate payloads and preview layout with the official Flex Message Simulator; verify real device rendering separately. Follow [LINE acceptance](../../CHECKLIST.md).

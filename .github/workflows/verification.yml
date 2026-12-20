@@ -46,7 +46,7 @@ jobs:
       - run: pnpm exec tsc -p tests/properties
       - run: pnpm exec vitest run --config tests/properties/vitest.config.ts
       - run: pnpm exec playwright install --with-deps chromium --only-shell
-      - run: pnpm firebase:exec "node scripts/check/enterprise-teams-emulator.ts"
+      - run: pnpm firebase:exec "node scripts/check/check-enterprise-teams-emulator.tool.ts"
       - run: pnpm test:e2e
       # The dedicated Oracle workflow runs the isolated mutation campaign.
       - uses: actions/upload-artifact@v4

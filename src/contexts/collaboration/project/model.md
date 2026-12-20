@@ -56,7 +56,7 @@ Field 與 Field Value 由 Project 所有，各自保留版次。新增欄位使�
 
 **預設與週期**。單選預設值在新建草稿及收錄 Issue 的交易內固定，修改預設不變更既有項目。Iteration 可指定起始日和持續天數產生三個明確且連續的週期，仍可自訂起訖與間隔。週期由欄位定義持有，日期包含起訖日，不得重疊。Item 只保存週期 ID，日期修改不需改寫 Item。
 
-**視圖**。Board 引用本 Project 有效單選或 Iteration 欄位，移動卡片修改相同的 Field Value。[Roadmap 現行畫面](../../../app/features/project/views/project-roadmap-view.tsx)依下圖決定排程。Milestone 期限由來源授權查詢投影，不複製到 Project 欄位。
+**視圖**。Board 引用本 Project 有效單選或 Iteration 欄位，移動卡片修改相同的 Field Value。[Roadmap 現行畫面](../../../app/features/project/views/project-roadmap-view.view.tsx)依下圖決定排程。Milestone 期限由來源授權查詢投影，不複製到 Project 欄位。
 
 - 已指定 Iteration 欄位？ （是）→ 取 Item 所選週期的起訖日；已指定 Iteration 欄位？ （否）→ 依日期欄位取開始日，是否指定結束欄位？；依日期欄位取開始日，是否指定結束欄位？ （是）→ 取該欄位值。
 - 依日期欄位取開始日，是否指定結束欄位？ （否）→ Issue 取 Milestone 到期日，草稿無此來源；取 Item 所選週期的起訖日 → 可用日期；取該欄位值 → 可用日期。

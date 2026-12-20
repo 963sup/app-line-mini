@@ -15,4 +15,4 @@ flowchart TD
     Root --> N2["matchesRequiredSubject · required binding"]
 ```
 
-Implementation: [expected-subject.ts](expected-subject.ts).
+Implementation: [expected-subject.ts](authorization-expected-subject.core.ts).

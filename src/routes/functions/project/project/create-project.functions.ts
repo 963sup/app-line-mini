@@ -1,11 +1,11 @@
 import { createServerFn } from '@tanstack/react-start'
 import { getRequest } from '@tanstack/react-start/server'
-import { withPrincipal } from '../../../../bootstrap/index.server.ts'
-import { operationResponse } from '../../../../infrastructure/http/middleware/server-function-middleware'
-import { resourceFields } from '../../../../core/resource/input'
+import { withPrincipal } from '../../../../bootstrap/bootstrap-public.server.ts'
+import { operationResponse } from '../../../../infrastructure/http/middleware/http-server-function-middleware.adapter'
+import { resourceFields } from '../../../../core/resource/resource-input.core'
 import * as v from 'valibot'
 import { createProjectContract } from '../../../../contexts/collaboration/contracts/project-create-project.contract.ts'
-import { createProjectForActor } from '../../../../bootstrap/operations/project/index.server.ts'
+import { createProjectForActor } from '../../../../bootstrap/operations/project/project-public.server.ts'
 
 // Older HTTP clients submit only the business fields. The UI also pins its original session.
 const rpcInput = v.intersect([

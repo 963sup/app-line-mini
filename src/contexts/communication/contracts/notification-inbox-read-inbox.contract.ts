@@ -1,5 +1,5 @@
 import * as v from 'valibot'
-import type { OperationContract } from '../../../core/operation/contract.ts'
+import type { OperationContract } from '../../../core/operation/operation-contract.core.ts'
 import type { AssignmentNotice } from './notification-public.api.ts'
 
 import { cursorSchema, readInboxInput } from './notification-read-inbox-input.schema.ts'

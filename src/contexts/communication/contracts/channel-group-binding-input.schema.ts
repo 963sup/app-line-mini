@@ -1,6 +1,6 @@
 import * as v from 'valibot'
-import { resourceFieldSchema } from '../../../core/resource/input.ts'
-import { resourceKinds } from '../../../core/resource/scope.ts'
+import { resourceFieldSchema } from '../../../core/resource/resource-input.core.ts'
+import { resourceKinds } from '../../../core/resource/resource-scope.core.ts'
 import { lineCapabilities } from '../domain/channel-group-binding-capabilities.model.ts'
 
 export const groupId = v.pipe(v.string(), v.regex(/^C[0-9a-f]{32}$/i))

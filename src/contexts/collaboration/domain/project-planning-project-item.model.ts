@@ -1,4 +1,7 @@
-import { canAdvanceVersion, isImmediateVersionSuccessor } from '../../../core/resource/version.ts'
+import {
+  canAdvanceVersion,
+  isImmediateVersionSuccessor,
+} from '../../../core/resource/resource-version.core.ts'
 import {
   initialFieldValues,
   isValidProjectFieldValue,

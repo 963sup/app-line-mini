@@ -1,5 +1,5 @@
 import { canReadAccount } from '../domain/organization-account-access-account.policy.ts'
-import type { Principal } from '../../../core/identity/principal.ts'
+import type { Principal } from '../../../core/identity/identity-principal.core.ts'
 import type { AccountAccess } from './organization-read-account.out-port.ts'
 
 export async function readAccount(

@@ -1,4 +1,4 @@
-import { resourceFields } from '../../../core/resource/input.ts'
+import { resourceFields } from '../../../core/resource/resource-input.core.ts'
 import type { LabelTarget } from '../domain/repository-label.model.ts'
 
 export function labelTarget(data: unknown): LabelTarget {

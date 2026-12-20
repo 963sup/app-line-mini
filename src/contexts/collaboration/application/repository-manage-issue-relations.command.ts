@@ -1,4 +1,4 @@
-import { matchesRequiredSubject } from '../../../core/authorization/expected-subject.ts'
+import { matchesRequiredSubject } from '../../../core/authorization/authorization-expected-subject.core.ts'
 import type { RelationIntent, WriteRelation } from './repository-manage-issue-relations.out-port.ts'
 
 export async function manageIssueRelations(

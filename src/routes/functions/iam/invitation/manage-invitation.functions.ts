@@ -1,11 +1,11 @@
 import * as v from 'valibot'
 import { createServerFn } from '@tanstack/react-start'
 import { getRequest } from '@tanstack/react-start/server'
-import { operationResponse } from '../../../../infrastructure/http/middleware/server-function-middleware.ts'
-import { operationOutputFor } from '../../../../core/operation/contract.ts'
+import { operationResponse } from '../../../../infrastructure/http/middleware/http-server-function-middleware.adapter.ts'
+import { operationOutputFor } from '../../../../core/operation/operation-contract.core.ts'
 import { manageInvitationContract } from '../../../../contexts/governance/contracts/iam-invitation-manage-invitation.contract.ts'
-import { writeInvitationForActor } from '../../../../bootstrap/operations/iam/index.server.ts'
-import { withPrincipal } from '../../../../bootstrap/index.server.ts'
+import { writeInvitationForActor } from '../../../../bootstrap/operations/iam/iam-public.server.ts'
+import { withPrincipal } from '../../../../bootstrap/bootstrap-public.server.ts'
 
 export const manageInvitation = createServerFn({ method: 'POST' })
   .middleware([operationResponse])

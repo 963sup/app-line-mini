@@ -19,4 +19,4 @@ flowchart LR
     Root --> N4["Cancel unfinished reads, then invalidate original Query"]
 ```
 
-Implementation: [refresh.ts](refresh.ts) · [Read policy](query-policy.ts). When source read fails, do not continue disclosure or execution using previous data or eligibility retained by a Query.
+Implementation: [refresh.ts](query-refresh.model.ts) · [Read policy](query-policy.model.ts). When source read fails, do not continue disclosure or execution using previous data or eligibility retained by a Query.

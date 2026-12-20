@@ -1,5 +1,8 @@
-import { canAdvanceVersion } from '../../../core/resource/version.ts'
-import { calendarDayTimestamp, nextUtcHourOfDay } from '../../../core/time/calendar-day.ts'
+import { canAdvanceVersion } from '../../../core/resource/resource-version.core.ts'
+import {
+  calendarDayTimestamp,
+  nextUtcHourOfDay,
+} from '../../../core/time/time-calendar-day.core.ts'
 
 /** A personal deadline subscription references the owning resource, not a copied task or date. */
 export type SourceReminderTarget =

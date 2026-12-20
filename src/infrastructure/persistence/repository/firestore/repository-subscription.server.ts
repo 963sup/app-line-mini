@@ -1,5 +1,5 @@
-import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
-import type { TransactionScope } from '../../../../core/transaction/scope.ts'
+import { stableTupleKey } from '../../firestore/firestore-stable-tuple-key.server.ts'
+import type { TransactionScope } from '../../../../core/transaction/transaction-scope.core.ts'
 import {
   watchKinds,
   watchesActivity,
@@ -9,7 +9,7 @@ import type {
   CandidatePage,
   CollaborationFact,
 } from '../../../../contexts/communication/contracts/notification-persistence.api.ts'
-import { firestoreTransaction } from '../../../integrations/firebase-admin/firestore/transaction-scope.server.ts'
+import { firestoreTransaction } from '../../../integrations/firebase-admin/firestore/firebase-admin-transaction-scope.server.ts'
 
 function subscriptionTransactionRef(
   scope: TransactionScope,

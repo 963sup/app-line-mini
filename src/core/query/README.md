@@ -15,4 +15,4 @@ flowchart TD
     Root --> N2["title.ts · TitledResource, ordering, and matching"]
 ```
 
-Implementation: [cursor.ts](cursor.ts) · [title.ts](title.ts).
+Implementation: [cursor.ts](query-cursor.core.ts) · [title.ts](query-title.core.ts).

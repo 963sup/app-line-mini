@@ -1,7 +1,7 @@
 import type { Citation } from './channel-conversation-citation.model.ts'
 import type { Candidate } from './channel-conversation-candidate.model.ts'
 import { conversationItem } from './channel-conversation-item.model.ts'
-import type { ResourceScope } from '../../../core/resource/scope.ts'
+import type { ResourceScope } from '../../../core/resource/resource-scope.core.ts'
 
 export const conversationMessageLimit = 100
 

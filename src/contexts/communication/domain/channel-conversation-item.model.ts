@@ -1,4 +1,4 @@
-import { isCalendarDay } from '../../../core/time/calendar-day.ts'
+import { isCalendarDay } from '../../../core/time/time-calendar-day.core.ts'
 
 export type ConversationItem =
   | { kind: 'task' | 'announcement'; title: string }

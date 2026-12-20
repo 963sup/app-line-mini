@@ -2,7 +2,7 @@
 
 ## 待驗證 · 確認標題搜尋的 50 筆上限由誰決定
 
-[matching()](query/title.ts) 在比對、排序後固定執行 slice(0, 50)。[查詢說明](query/README.md) 沒有定義所有消費端共享此上限的依據。
+[matching()](query/query-title.core.ts) 在比對、排序後固定執行 slice(0, 50)。[查詢說明](query/README.md) 沒有定義所有消費端共享此上限的依據。
 
 - [ ] 盤點呼叫端。若上限屬共同契約就明文記錄，若各來源需求不同則由來源指定，保留現有呼叫結果。
 

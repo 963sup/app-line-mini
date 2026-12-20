@@ -16,4 +16,4 @@
 
 ## Platform acceptance
 
-Extend the [session scenario](../../tests/e2e/preference.spec.ts) with separate evidence for device fallback, account switching during an in-flight request and public profile redaction. Apply [candidate gates](../../docs/architecture/adr/0007-platform.md) before opening another context.
+Extend the [session scenario](../../tests/e2e/e2e-preference.spec.ts) with separate evidence for device fallback, account switching during an in-flight request and public profile redaction. Apply [candidate gates](../../docs/architecture/adr/0007-platform.md) before opening another context.

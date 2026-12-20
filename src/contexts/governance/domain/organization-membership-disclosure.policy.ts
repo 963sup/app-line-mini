@@ -1,4 +1,4 @@
-import { canAdvanceVersion } from '../../../core/resource/version.ts'
+import { canAdvanceVersion } from '../../../core/resource/resource-version.core.ts'
 import { governedAccountKind } from './organization-account-governance-namespace.model.ts'
 import type { GovernedAccount } from './organization-account-governed-account.model.ts'
 import { rosterAuthority } from './organization-membership-access-directory.policy.ts'

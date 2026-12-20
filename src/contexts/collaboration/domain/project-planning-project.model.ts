@@ -1,4 +1,7 @@
-import { canAdvanceVersion, isImmediateVersionSuccessor } from '../../../core/resource/version.ts'
+import {
+  canAdvanceVersion,
+  isImmediateVersionSuccessor,
+} from '../../../core/resource/resource-version.core.ts'
 
 export function projectTitle(value: unknown): string | undefined {
   if (typeof value !== 'string' || value.length > 512) return undefined

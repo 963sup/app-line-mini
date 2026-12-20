@@ -1,5 +1,5 @@
 /// <reference lib="esnext.temporal" />
-import { isCalendarDay } from '../../../core/time/calendar-day.ts'
+import { isCalendarDay } from '../../../core/time/time-calendar-day.core.ts'
 import { partitionIntervals } from './workforce-working-time-time-interval.model.ts'
 
 type CalendarEvent = Readonly<{

@@ -1,0 +1,117 @@
+import { isInterfaceLocale } from '../../../../contexts/platform/contracts/preference-public.api.ts'
+import type { InterfaceLocale } from '../../../../contexts/platform/contracts/preference-public.api.ts'
+import { gistLibraryRef } from '../../gist/firestore/gist-gists.server.ts'
+import { prepareChatRemoval } from '../../channel/firestore/channel-chat-link.server.ts'
+import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/firebase-admin-native-transaction.server.ts'
+import type { TransactionScope } from '../../../../core/transaction/transaction-scope.core.ts'
+import { FieldValue } from 'firebase-admin/firestore'
+import { decideProfileStatus } from '../../../../contexts/engagement/contracts/social-persistence.api.ts'
+import type {
+  ProfileStatus,
+  ProfileStatusCommand,
+} from '../../../../contexts/engagement/contracts/social-persistence.api.ts'
+import { ownershipInScope } from '../../organization/firestore/organization-ownership.server.ts'
+import { deleteLineIdentity } from './iam-line-identity.server.ts'
+import { adminFirestore } from '../../../integrations/firebase-admin/firestore/firebase-admin-firestore.server.ts'
+import { firestoreTransaction } from '../../../integrations/firebase-admin/firestore/firebase-admin-transaction-scope.server.ts'
+import { enqueueIdentityDeletion } from './iam-identity-deletions.server.ts'
+
+export async function renameFirestoreProfile(
+  uid: string,
+  displayName: string,
+  bio?: string,
+  details?: { company?: string; location?: string; avatarUrl?: string },
+) {
+  const firestore = adminFirestore()
+  const reference = firestore.collection('users').doc(uid)
+  return runFirestoreTransaction(firestore, async (transaction) => {
+    if (!(await transaction.get(reference)).exists) return false
+    transaction.update(reference, {
+      displayName,
+      ...details,
+      ...(bio === undefined ? {} : { bio }),
+    })
+    return true
+  })
+}
+
+/** Read only the private locale, joining the caller's transaction when supplied. */
+export async function readFirestoreInterfaceLocale(uid: string, scope?: TransactionScope) {
+  const handles = scope ? firestoreTransaction(scope) : undefined
+  const ref = (handles?.db ?? adminFirestore()).collection('users').doc(uid)
+  const profile = handles ? await handles.transaction.get(ref) : await ref.get()
+  const locale = profile.get('interfaceLocale')
+  return isInterfaceLocale(locale) ? locale : undefined
+}
+
+/** Only a current personal account can update its private locale; repeat writes are safe. */
+export function writeFirestoreInterfaceLocale(uid: string, locale: InterfaceLocale) {
+  const db = adminFirestore()
+  const ref = db.collection('users').doc(uid)
+  return runFirestoreTransaction(db, async (tx) => {
+    const profile = await tx.get(ref)
+    if (!profile.exists) return { status: 'not-found' } as const
+    if (profile.get('interfaceLocale') !== locale) tx.update(ref, { interfaceLocale: locale })
+    return { status: 'ok' } as const
+  })
+}
+
+export function writeFirestoreProfileStatus(uid: string, command: ProfileStatusCommand) {
+  const db = adminFirestore()
+  const ref = db.collection('users').doc(uid)
+  return runFirestoreTransaction(db, async (tx, scope) => {
+    const profile = await tx.get(ref)
+    if (!profile.exists) return { status: 'not-found' } as const
+    if (command.action === 'clear-status') {
+      tx.update(ref, { profileStatus: FieldValue.delete() })
+      return { status: 'ok' } as const
+    }
+    const organization = command.organizationId
+      ? await ownershipInScope(scope).readEffective(command.organizationId)
+      : undefined
+    const decision = decideProfileStatus(
+      uid,
+      command,
+      profile.get('profileStatus') as ProfileStatus | undefined,
+      organization,
+      Date.now(),
+    )
+    if (decision.status !== 'ok') return decision
+    tx.update(ref, { profileStatus: decision.value })
+    return { status: 'ok' } as const
+  })
+}
+
+/** Prepare source-owned deletion without staging any writes before cross-context checks finish. */
+export function profileRemovalStore(scope: TransactionScope, uid: string) {
+  const { db, transaction } = firestoreTransaction(scope)
+  const reference = db.collection('users').doc(uid)
+  return {
+    async profile() {
+      const profile = await transaction.get(reference)
+      if (!profile.exists) return
+      const bindingId: unknown = profile.get('bindingId')
+      return { bindingId: typeof bindingId === 'string' ? bindingId : undefined }
+    },
+    async hasMembership() {
+      const memberships = db.collection('accounts').where('members', 'array-contains', uid)
+      return !(await transaction.get(memberships.limit(1))).empty
+    },
+    async prepareRemoval(bindingId?: string) {
+      const removeChat = await prepareChatRemoval(scope, uid)
+      const [incoming, outgoing] = await Promise.all([
+        transaction.get(db.collection('accountFollows').where('followed', '==', uid)),
+        transaction.get(db.collection('accountFollows').where('follower', '==', uid)),
+      ])
+      return () => {
+        const { transaction: tx } = firestoreTransaction(scope)
+        tx.delete(reference)
+        removeChat()
+        tx.delete(gistLibraryRef(db, uid))
+        if (bindingId !== undefined) deleteLineIdentity(db, tx, bindingId)
+        for (const edge of [...incoming.docs, ...outgoing.docs]) tx.delete(edge.ref)
+      }
+    },
+    enqueueDeletion: () => enqueueIdentityDeletion(scope, uid),
+  }
+}

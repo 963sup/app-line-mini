@@ -1,5 +1,5 @@
-import type { TransactionScope } from '../../../core/transaction/scope.ts'
-import { isResourceField } from '../../../core/resource/input.ts'
+import type { TransactionScope } from '../../../core/transaction/transaction-scope.core.ts'
+import { isResourceField } from '../../../core/resource/resource-input.core.ts'
 import { repositoryName } from '../domain/repository-definition.model.ts'
 import type { addressSettings } from '../domain/repository-location-address.model.ts'
 import type {

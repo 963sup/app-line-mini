@@ -1,5 +1,5 @@
 import * as v from 'valibot'
-import { resourceFieldSchema } from '../../../core/resource/input.ts'
+import { resourceFieldSchema } from '../../../core/resource/resource-input.core.ts'
 
 const fieldId = v.pipe(v.string(), v.regex(/^[a-z0-9-]{1,128}$/i))
 const documentId = v.pipe(v.string(), v.regex(/^[a-z0-9_-]{1,128}$/i))

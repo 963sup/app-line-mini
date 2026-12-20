@@ -1,5 +1,5 @@
 import type { GroupWork } from './channel-group-binding-group-work.model.ts'
-import type { ResourceScope } from '../../../core/resource/scope.ts'
+import type { ResourceScope } from '../../../core/resource/resource-scope.core.ts'
 import type { LineCapability } from './channel-group-binding-capabilities.model.ts'
 
 export type GroupBinding = {
