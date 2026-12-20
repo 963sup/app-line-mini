@@ -14,7 +14,7 @@
 
 ### Trace callers
 
-Direct references: [manage-gists.ts](../../application/commands/gist/manage-gists.ts), [gist-library.ts](../../application/ports/out/gist/gist-library.ts).
+Direct references: [manage-gists.ts](../../../application/gist-manage-gists.command.ts), [gist-library.ts](../../../application/gist-library.out-port.ts).
 
 <a id="spec"></a>
 
@@ -34,7 +34,7 @@ Direct references: [manage-gists.ts](../../application/commands/gist/manage-gist
 
 Author makes public Gist private (author rereads) → Still visible; Author makes public Gist private (previous reader rereads) → Omit the item; Author makes public Gist private (edit using previous version) → Reject overwrite.
 
-[Responsibility boundary](#architecture) · [gist.ts](gist.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/account-gists-sponsors.test.ts)
+[Responsibility boundary](#architecture) · [gist.ts](../../../domain/gist-publication-gist.model.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/account-gists-sponsors.test.ts)
 
 <a id="施工順序"></a>
 

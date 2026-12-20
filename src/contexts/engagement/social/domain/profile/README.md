@@ -36,7 +36,7 @@ Personal profile (business ownership) → account charter; Personal profile (cro
 
 Is the Profile summary reader signed in? (No) → Do not provide private account or public Profile summaries; Is the Profile summary reader signed in? (Yes) → Reading own profile?; Reading own profile? (Yes) → Can read private account summary; Reading own profile? (No) → Can read only public Profile summary; Public container → Follow its source contract separately.
 
-[Responsibility boundary](#architecture) · [access-account.ts](../../../../governance/organization/domain/account/access-account.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/iam/tests/application/profile/read-public-profile.test.ts)
+[Responsibility boundary](#architecture) · [access-account.ts](../../../../governance/domain/organization-account-access-account.policy.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/iam/tests/application/profile/read-public-profile.test.ts)
 
 <a id="施工順序"></a>
 

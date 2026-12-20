@@ -1,5 +1,5 @@
 /** @publicHttpRoute /api/repository/manage */
-import { manageRepositoryContract } from '../../../../../contexts/collaboration/repository/contracts/operations/repository/manage-repository.contract.ts'
+import { manageRepositoryContract } from '../../../../../contexts/collaboration/contracts/repository-manage-repository.contract.ts'
 import { withPrincipal } from '../../../../../bootstrap/index.server.ts'
 import { contractJsonEndpoint } from '../../../../../infrastructure/http/response/json-endpoint.server.ts'
 import { manageRepositoryForActor } from '../../../../../bootstrap/operations/repository/index.server.ts'

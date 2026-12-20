@@ -2,12 +2,12 @@ import { serverEnv } from '../../../../../environments/server.server.ts'
 import {
   isTrialParticipant,
   trialRecipient,
-} from '../../../../../contexts/governance/organization/contracts/index.ts'
+} from '../../../../../contexts/governance/contracts/organization-public.api.ts'
 import type {
   TrialCase,
   TrialIntent,
   TrialParticipants,
-} from '../../../../../contexts/governance/organization/contracts/index.ts'
+} from '../../../../../contexts/governance/contracts/organization-public.api.ts'
 import { isInputRecord } from '../../../../../core/operation/record.ts'
 import { reviewPrompt } from './review.ts'
 import { deliveryRetryKey } from '../delivery/retry-protocol.server.ts'

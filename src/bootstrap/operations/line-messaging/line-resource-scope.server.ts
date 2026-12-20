@@ -1,7 +1,7 @@
-import { readResourceOwnerAccess } from '../../../contexts/governance/organization/contracts/application.ts'
+import { readResourceOwnerAccess } from '../../../contexts/governance/contracts/organization-application.api.ts'
 import type { TransactionScope } from '../../../core/transaction/scope.ts'
 import type { ResourceScope } from '../../../core/resource/scope.ts'
-import { resolveLineResourceFromFacts } from '../../../contexts/communication/channel/contracts/application.ts'
+import { resolveLineResourceFromFacts } from '../../../contexts/communication/contracts/channel-application.api.ts'
 import { accountUserExists, readAccountOwnership } from '../account/collaboration.server.ts'
 import { readRepositoryScopeState } from '../repository/collaboration.server.ts'
 

@@ -14,7 +14,7 @@
 
 ### Trace callers
 
-Direct references: [change-team-membership.ts](../../../../organization/application/commands/membership/change-team-membership.ts), [invitations.ts](../../../application/ports/in/grant/invitations.ts), [invitation-repositories.ts](../../../application/ports/out/grant/invitation-repositories.ts).
+Direct references: [change-team-membership.ts](../../../../application/organization-change-team-membership.command.ts), [invitations.ts](../../../../application/iam-invitations.in-port.ts), [invitation-repositories.ts](../../../../application/iam-invitation-repositories.out-port.ts).
 
 <a id="spec"></a>
 
@@ -34,7 +34,7 @@ Direct references: [change-team-membership.ts](../../../../organization/applicat
 
 Recheck after removing direct read role for private Repository; consider only Team authorization → Team grant available for reevaluation?; Team grant available for reevaluation? (No) → Deny read; Team grant available for reevaluation? (Yes) → Current membership and Team generation still valid?; Current membership and Team generation still valid? (No) → Deny read; Current membership and Team generation still valid? (Yes) → Read within Team scope, without reusing invalid assignments.
 
-[Responsibility boundary](#architecture) · [permission.ts](../../../domain/authorization/permission.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/repository-named-access.test.ts)
+[Responsibility boundary](#architecture) · [permission.ts](../../../../domain/iam-authorization-permission.policy.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/repository-named-access.test.ts)
 
 <a id="施工順序"></a>
 

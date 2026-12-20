@@ -81,7 +81,7 @@
 
 ### 4.1 Named Operations
 
-現行 Operation ID 不變；共同 HTTP 入口為 `POST /api/knowledge/entries`。實際契約見 [knowledge-entry.contract.ts](../../contracts/operations/knowledge-entry/knowledge-entry.contract.ts)。
+現行 Operation ID 不變；共同 HTTP 入口為 `POST /api/knowledge/entries`。實際契約見 [knowledge-entry.contract.ts](../../../contracts/resource-knowledge-entry-knowledge-entry.contract.ts)。
 
 | Operation ID                      | Actor / Authorization                               | Policy / State                                                    |
 | --------------------------------- | --------------------------------------------------- | ----------------------------------------------------------------- |
@@ -95,7 +95,7 @@
 
 ## 5. Candidate TypeScript Model
 
-現行 [Domain 實作](knowledge-entry.ts) 已具備純函式狀態轉移及版本控制。候選模型採 Discriminated Union，強化決策紀錄與狀態之間的型別關係，不建立通用 Aggregate Base Class。
+現行 [Domain 實作](../../../domain/resource-information-knowledge-entry.model.ts) 已具備純函式狀態轉移及版本控制。候選模型採 Discriminated Union，強化決策紀錄與狀態之間的型別關係，不建立通用 Aggregate Base Class。
 
 ```typescript
 type KnowledgeScope = Readonly<{
@@ -241,9 +241,9 @@ Content 以單一 knowledge-entry 模組管理主張與決策，沿用一個聚�
 - [Ubiquitous Language](../../../../collaboration/repository/language.md)
 - [Current Domain Model](../../../../collaboration/repository/model.md)
 - [Operations and Ports](../../../../collaboration/repository/ports.md)
-- [Domain implementation](knowledge-entry.ts)
-- [Application use case](../../application/commands/information/manage-knowledge-entry.ts)
-- [Outbound Port](../../application/ports/out/information/knowledge-entry-store.ts)
+- [Domain implementation](../../../domain/resource-information-knowledge-entry.model.ts)
+- [Application use case](../../../application/resource-manage-knowledge-entry.command.ts)
+- [Outbound Port](../../../application/resource-knowledge-entry-store.out-port.ts)
 - [Bootstrap](../../../../../bootstrap/operations/content/knowledge-entry.server.ts)
 - [Firestore Adapter](../../../../../infrastructure/persistence/resource/firestore/knowledge-entry.server.ts)
 - [Integration tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/context-activation.test.ts)

@@ -18,7 +18,7 @@ Repository 提供來源身分與歸屬 → 庫內工作、活動及已成立事�
 
 [模型](model.md) · [操作與驗收](ports.md) · [子域與跨域關係](../../domain-map.md)
 
-庫的管理入口由 [Repository 用例](application/commands/repository/manage-repository.ts)裁定操作與結果。IAM 提供當前資格，持久化僅依同次交易讀得的版本與來源規則提交。
+庫的管理入口由 [Repository 用例](../application/repository-manage-repository.command.ts)裁定操作與結果。IAM 提供當前資格，持久化僅依同次交易讀得的版本與來源規則提交。
 
 ## 版本控制與庫內協作
 
@@ -28,7 +28,7 @@ Repository 提供來源身分與歸屬 → 庫內工作、活動及已成立事�
 
 Issue 的清單視圖共用來源庫讀取契約。建立交易保存伺服器驗證的建立者與建立時間。建立、指派、結案、重開及新增留言更新活動時間，重送留言沿用原有時間。本文或留言的 `@{帳戶 ID}` 提及在寫入時核對帳戶存在且可讀來源庫，每則內容核對前 20 個不同帳戶。舊資料缺少建立者、活動或提及紀錄時保留未知，正常新寫入可補上後續活動。[清單入口](../../../app/pages/repository/issues/issues-route.tsx) · [寫入交易](../../../bootstrap/dependencies/repository/firestore/issue.server.ts) · [瀏覽器驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/e2e/repository-issues.spec.ts)
 
-[Issue 領域模型](domain/issue/issue.ts)決定指派、關閉及重開。[協作決定](domain/issue/work-state.ts)整合當前指派資格、事件版次與時間軸，持久化端在同一次交易記錄其結果。Discussion 的採納、取消採納、關閉及重開由[Discussion 領域模型](domain/discussion/discussion.ts)決定。[問答關閉後的操作](#discussion-與回答採納)與[回覆規則](#留言反應與衍生-issue)見各節。
+[Issue 領域模型](../domain/repository-issue.model.ts)決定指派、關閉及重開。[協作決定](../domain/repository-issue-work-state.model.ts)整合當前指派資格、事件版次與時間軸，持久化端在同一次交易記錄其結果。Discussion 的採納、取消採納、關閉及重開由[Discussion 領域模型](../domain/repository-discussion.model.ts)決定。[問答關閉後的操作](#discussion-與回答採納)與[回覆規則](#留言反應與衍生-issue)見各節。
 
 Repository 是資源的來源歸屬與協作邊界。Issue 使用穩定 ID 與庫內編號。現行個人／組織授權由平台 Session 對應，具有完整 Repository 讀權者可在未封存的庫開立 Issue，Triage 及以上角色可指派、關閉或重開。
 
@@ -47,13 +47,13 @@ Issue 資源 API 使用 Owner、來源庫 ID 及庫內編號定位。Owner 與�
 
 ### Issue 操作與工序模板
 
-[Issue 規則](domain/issue/README.md) · [建立與管理契約](application/commands/issue/manage-issue.ts)
+[Issue 規則](domain/issue/README.md) · [建立與管理契約](../application/repository-manage-issue.command.ts)
 
-工序模板可手動輸入，也可由已登入的使用者從 PDF 或圖片擷取模板名稱及按順序排列的工序。[候選格式](contracts/operations/issue/issue-template.input.ts)與編輯表單共用名稱 120 字、最多 50 道工序、每道 512 字的限制。辨識時可缺名稱或沒有工序，儲存時名稱及工序皆須有值。辨識結果只帶入編輯表單，確認儲存才寫入個人模板庫。[模板頁面](../../../app/features/repository/issue-template/issue-templates.tsx) · [工序辨識入口](../../../routes/functions/repository/issue/recognize-issue-template.functions.ts)
+工序模板可手動輸入，也可由已登入的使用者從 PDF 或圖片擷取模板名稱及按順序排列的工序。[候選格式](../contracts/repository-issue-template-input.schema.ts)與編輯表單共用名稱 120 字、最多 50 道工序、每道 512 字的限制。辨識時可缺名稱或沒有工序，儲存時名稱及工序皆須有值。辨識結果只帶入編輯表單，確認儲存才寫入個人模板庫。[模板頁面](../../../app/features/repository/issue-template/issue-templates.tsx) · [工序辨識入口](../../../routes/functions/repository/issue/recognize-issue-template.functions.ts)
 
 ### Repository Access 與頁面入口
 
-Repository Access 的現有 HTTP 契約在同一入口處理 `inspect`、預設權限及團隊授權。`inspect` 提供同一管理範圍的版本及可用團隊，異動先套用相同的存取檢查，再以提交時的版本決定是否接受寫入。[入口](../../../routes/api/handlers/repository/access/manage-access.http.server.ts) · [用例](application/commands/access/access-policy.ts) · [過期版本驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/repository/tests/application/access/manage-access.test.ts)
+Repository Access 的現有 HTTP 契約在同一入口處理 `inspect`、預設權限及團隊授權。`inspect` 提供同一管理範圍的版本及可用團隊，異動先套用相同的存取檢查，再以提交時的版本決定是否接受寫入。[入口](../../../routes/api/handlers/repository/access/manage-access.http.server.ts) · [用例](../application/repository-access-policy.command.ts) · [過期版本驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/repository/tests/application/access/manage-access.test.ts)
 
 Repository 相關資源的交付狀態與新增能力驗收見[Repository 資源基準 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/resource-lifecycle.test.ts)。
 
@@ -61,15 +61,15 @@ Repository 相關資源的交付狀態與新增能力驗收見[Repository 資源
 
 ### 摘要可見性與所有權移轉
 
-[設定摘要可見性](application/commands/repository/set-visibility.ts)後，訪客可從容器網址或[公開查詢](application/queries/repository/read-public-container.ts)讀取標題。頁面與 HTTP API 共用此查詢。查詢依來源可見性只回傳標題，未公開與查無資料共用同一結果。來源內容、收錄及成員資料維持原有授權。
+[設定摘要可見性](../application/repository-set-visibility.command.ts)後，訪客可從容器網址或[公開查詢](../application/repository-read-public-container.query.ts)讀取標題。頁面與 HTTP API 共用此查詢。查詢依來源可見性只回傳標題，未公開與查無資料共用同一結果。來源內容、收錄及成員資料維持原有授權。
 
-[所有權移轉](application/commands/repository/transfer-repository.ts)要求操作者同時管理來源與目的所有者帳戶。保留來源身分、檔案版本及 Project Item，移轉後由新所有者決定是否重新公開。
+[所有權移轉](../application/repository-transfer-repository.command.ts)要求操作者同時管理來源與目的所有者帳戶。保留來源身分、檔案版本及 Project Item，移轉後由新所有者決定是否重新公開。
 
 ### Actions 與 Insights
 
-Actions 預設列出執行紀錄。選擇工作流程後才顯示觸發條件，只有具執行權限且流程已啟用時才讀取分支。清單與詳情共用 Workflow Run 查詢。正式網址以 Owner 及庫 ID 定位；清單接受 Workflow 篩選，詳情以 Run ID 定位。在同一交易驗證來源庫的歸屬與讀取權。HTTP 接入解析資源與篩選並驗證 Session，Composition 注入 Firestore 讀取 Port，查詢依來源庫讀取權返回結果。UI 以登入主體、Owner、Repository 及 Run 或 Workflow 篩選定位快取。工作區收到存取變更時，以同一登入主體及 Owner 範圍刷新或重設。[HTTP Adapter](../../../routes/api/handlers/repository/actions/read-action-runs.http.server.ts) · [查詢](application/queries/actions/read-action-runs.ts) · [Query Key](../../../app/features/repository/query-keys.ts)
+Actions 預設列出執行紀錄。選擇工作流程後才顯示觸發條件，只有具執行權限且流程已啟用時才讀取分支。清單與詳情共用 Workflow Run 查詢。正式網址以 Owner 及庫 ID 定位；清單接受 Workflow 篩選，詳情以 Run ID 定位。在同一交易驗證來源庫的歸屬與讀取權。HTTP 接入解析資源與篩選並驗證 Session，Composition 注入 Firestore 讀取 Port，查詢依來源庫讀取權返回結果。UI 以登入主體、Owner、Repository 及 Run 或 Workflow 篩選定位快取。工作區收到存取變更時，以同一登入主體及 Owner 範圍刷新或重設。[HTTP Adapter](../../../routes/api/handlers/repository/actions/read-action-runs.http.server.ts) · [查詢](../application/repository-read-action-runs.query.ts) · [Query Key](../../../app/features/repository/query-keys.ts)
 
-Insights 的七天用量依當下讀取權與可見流程目錄計算同庫 Run 數。目錄為空時顯示「目前沒有開放的業務工作流程」。Issues 的五種清單投影沿用議題讀取結果；清單與詳情共享操作授權。 [用量契約](contracts/operations/actions/read-actions-usage.contract.ts) · [Issues 視圖](domain/issue/select-issue-view.ts)
+Insights 的七天用量依當下讀取權與可見流程目錄計算同庫 Run 數。目錄為空時顯示「目前沒有開放的業務工作流程」。Issues 的五種清單投影沿用議題讀取結果；清單與詳情共享操作授權。 [用量契約](../contracts/repository-actions-read-actions-usage.contract.ts) · [Issues 視圖](../domain/repository-issue-select-issue-view.model.ts)
 
 ### Discussion 與回答採納
 
@@ -108,7 +108,7 @@ Issue 可有本文及獨立留言。具完整來源庫讀權者可在未封存�
 
 ### 庫內工作與活動
 
-Issue 本文及留言每次最多解析二十個不同提及帳戶。來源交易確認可見性。Pulse 使用 UTC 日界，重關可增加事件數，同一 Issue 只計一次。[領域實作](domain/issue/mentions.ts) · [相關構件](domain/insights/pulse.ts) · [交易與驗收](ports.md)
+Issue 本文及留言每次最多解析二十個不同提及帳戶。來源交易確認可見性。Pulse 使用 UTC 日界，重關可增加事件數，同一 Issue 只計一次。[領域實作](../domain/repository-issue-mentions.model.ts) · [相關構件](../domain/repository-insights-pulse.model.ts) · [交易與驗收](ports.md)
 
 ## 收藏契約
 
@@ -122,7 +122,7 @@ Issue 本文及留言每次最多解析二十個不同提及帳戶。來源交�
 
 ## 個人貢獻
 
-Repository 以 Issue 的建立者與伺服器建立時間計算一次建立貢獻，涵蓋該人在其他所有者的庫建立的 Issue。缺少建立資料的舊 Issue 不計。過去一年與指定曆年都按 UTC 日界統計。[明細期間](domain/insights/period.ts)取指定日或月與查詢期間的交集，包含起點、不含終點。年度總數、每日格子、月份摘要與明細依查閱者當前的 Issue 讀取權過濾。公開容器摘要或具名摘要權限不授予 Issue 活動讀取權。[查詢與撤權驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/repository/tests/integration/contribution/read-contributions.test.ts)
+Repository 以 Issue 的建立者與伺服器建立時間計算一次建立貢獻，涵蓋該人在其他所有者的庫建立的 Issue。缺少建立資料的舊 Issue 不計。過去一年與指定曆年都按 UTC 日界統計。[明細期間](../domain/repository-insights-period.model.ts)取指定日或月與查詢期間的交集，包含起點、不含終點。年度總數、每日格子、月份摘要與明細依查閱者當前的 Issue 讀取權過濾。公開容器摘要或具名摘要權限不授予 Issue 活動讀取權。[查詢與撤權驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/repository/tests/integration/contribution/read-contributions.test.ts)
 
 ### 協作洞察
 
@@ -132,17 +132,17 @@ Repository 以 Issue 的建立者與伺服器建立時間計算一次建立貢�
 
 ### Repository Location
 
-Repository 可保存一個選填地址。管理者在「設定 → 地址」儲存、替換或清除地址，可輸入文字或由地圖選取經緯度，確認後才儲存；封存後唯讀。已授權的儲存庫頁面可顯示地址，包含直接授權的讀者。移轉時地址隨穩定 Repository ID 保留。公開摘要仍只回傳名稱。缺少地址的舊文件無須遷移。[地址規則](domain/location/address.ts) · [操作驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/browser/repository-address.spec.ts)
+Repository 可保存一個選填地址。管理者在「設定 → 地址」儲存、替換或清除地址，可輸入文字或由地圖選取經緯度，確認後才儲存；封存後唯讀。已授權的儲存庫頁面可顯示地址，包含直接授權的讀者。移轉時地址隨穩定 Repository ID 保留。公開摘要仍只回傳名稱。缺少地址的舊文件無須遷移。[地址規則](../domain/repository-location-address.model.ts) · [操作驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/browser/repository-address.spec.ts)
 
-「儲存庫位置」保留獨立頁面。[位置查詢](application/queries/location/read-location.ts)以目前庫為 A，從使用者可讀的個人或組織庫選擇 B。伺服器在同一唯讀交易驗證兩端的 Owner 與完整讀權。公開或僅摘要權限不能查詢。交易結束才呼叫外部服務。查詢不會建立 Workflow、寫入打卡位置或修改圍籬。
+「儲存庫位置」保留獨立頁面。[位置查詢](../application/repository-read-location.query.ts)以目前庫為 A，從使用者可讀的個人或組織庫選擇 B。伺服器在同一唯讀交易驗證兩端的 Owner 與完整讀權。公開或僅摘要權限不能查詢。交易結束才呼叫外部服務。查詢不會建立 Workflow、寫入打卡位置或修改圍籬。
 
-- [位置規則](domain/location/location.ts)優先採用已確認座標，兼容地址欄直接保存的經緯度。測距需要座標或氣象無法辨識縣市時，純文字地址交由 Google Geocoding 尋找唯一且完整的結果。Google Static Maps 使用兩端座標，地圖失敗仍可顯示球面直線距離。結果以公里表示，打卡換算成公尺。
+- [位置規則](../domain/repository-location.model.ts)優先採用已確認座標，兼容地址欄直接保存的經緯度。測距需要座標或氣象無法辨識縣市時，純文字地址交由 Google Geocoding 尋找唯一且完整的結果。Google Static Maps 使用兩端座標，地圖失敗仍可顯示球面直線距離。結果以公里表示，打卡換算成公尺。
 - 開啟位置頁即依地址辨識縣市。有座標且地址未指明縣市時，以 Google Geocoding 反查臺灣行政區。中央氣象署只接收縣市。無法唯一判定時不預設地點。外部服務需設定 CWA_API_KEY、GOOGLE_MAPS_API_KEY（Geocoding、Static Maps），互動式選址另用 VITE_GOOGLE_MAPS_BROWSER_KEY。
 - 經確認的中心獨立保存。關閉圍籬只移除半徑，清除地址才同時移除中心。既有無中心的資料不自動回填。舊 Tools 氣象與測距頁面、GET 協定已移除，位置頁僅提交儲存庫識別。
 
 每個 Repository 保留一個主地址，另可儲存最多 19 個有座標的地點。主地址供既有氣象、測距和導航使用。各地點可獨立啟用一個打卡圍籬。地址文字與圍籬中心分開儲存。管理者先在「地址」選取地圖位置或輸入經緯度，再於「圍籬」啟用限制並設定正整數公尺半徑。變更地址文字時，須確認沿用原座標或指定新位置。圍籬啟用期間，設定頁會保留半徑，並要求先停用圍籬才能清除地址或座標。兩頁共用同一組地點與治理版本，版本過期時須重讀再編輯。既有以地址經緯度設定的圍籬仍可打卡。簽到與簽退在活動交易中讀取目前圍籬，要求定位精度範圍完全位於任一啟用的圓內（含邊界）。清除地址時一併清除座標。未啟用圍籬時保留原有打卡流程。[地址設定](../../../app/features/repository/location/repository-address-settings.tsx) · [活動驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/e2e/activity.spec.ts)
 
-Issue 的 HTTP 資源以 Owner 與 Repository ID 定位，以庫內編號讀取單筆、留言、關閉與重開。建立與留言沿用請求識別，狀態切換沿用版本檢查，所有操作使用原有 Repository 存取政策。[API 路由](../../../routes/api/README.md) · [瀏覽器驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/e2e/repository-issues.spec.ts) 應用內清單、詳情與寫入沿用現行具名入口及來源授權。HTTP 依資源定位、查詢與命令順序接入。詳情在來源交易內按 Repository ID 與 Issue Number 查找，對當前可讀的來源關係才投影摘要。[查詢契約](contracts/operations/issue/issue-resource.ts) · [命令契約](contracts/operations/issue/manage-issue.input.ts)
+Issue 的 HTTP 資源以 Owner 與 Repository ID 定位，以庫內編號讀取單筆、留言、關閉與重開。建立與留言沿用請求識別，狀態切換沿用版本檢查，所有操作使用原有 Repository 存取政策。[API 路由](../../../routes/api/README.md) · [瀏覽器驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/e2e/repository-issues.spec.ts) 應用內清單、詳情與寫入沿用現行具名入口及來源授權。HTTP 依資源定位、查詢與命令順序接入。詳情在來源交易內按 Repository ID 與 Issue Number 查找，對當前可讀的來源關係才投影摘要。[查詢契約](../contracts/repository-issue-resource.schema.ts) · [命令契約](../contracts/repository-manage-issue-input.schema.ts)
 
 ### 個人收藏清單
 
@@ -156,7 +156,7 @@ Wiki 儲存原始文字。讀取目前或歷史版本與編輯預覽使用同一
 
 ### Repository Activity 與具名關係
 
-[群組打卡](../../operations/workforce/application/commands/participation/group-check-in.ts)依綁定、啟用時間、在席與當前來源授權選出唯一儲存庫。依 LINE destination 和 event ID 去重，拒絕也留下結果。活動變更、事件、[收據](../../../infrastructure/persistence/workforce/firestore/group-check-in.server.ts)與待回覆工作共同提交，重送不再執行。
+[群組打卡](../../operations/application/workforce-group-check-in.command.ts)依綁定、啟用時間、在席與當前來源授權選出唯一儲存庫。依 LINE destination 和 event ID 去重，拒絕也留下結果。活動變更、事件、[收據](../../../infrastructure/persistence/workforce/firestore/group-check-in.server.ts)與待回覆工作共同提交，重送不再執行。
 
 所有儲存庫在名稱旁提供 Actions 的手動簽到與簽退，從「自動化 → 打卡紀錄」查閱場次。[Human](../../operations/resource/ports.md#human-參與配對)判定資格與重送，Activity 在同一交易保存紀錄。個人庫（含 Fork）限本人，組織庫限具完整庫讀權的現行成員。Fork 依自己的歸屬與場次判定，同庫分支共用場次。個人庫不啟用組織的簽退審核或 LINE 群組打卡。查詢未完成或拒絕時不顯示操作。簽到記錄伺服器時間與可用位置，簽退配對同一筆簽到；未配對紀錄是已成立事實，不是未履行的出勤或工時義務。紀錄、配對指標、重送收據及事件在同一交易提交。`participation` 查詢按 Owner、目前授權及日期範圍，去重取得參與者，並按臺北簽到日期彙總活動日曆。[活動入口](../../../routes/functions/repository/activity/repository-activity.functions.ts) · [交易驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/activity.test.ts)
 
@@ -166,7 +166,7 @@ Repository Contributor 依可讀來源庫內 Issue 的 createdBy 與成果數量
 
 Profile Contribution Graph 依相同來源的建立日期統計。具名存取管理的 collaborators 清單由 IAM 對目前 Owner、組織成員及直接授權帳戶的有效讀權推導。上述查詢均不保存名單或統計副本。
 
-Repository Participants 可在 Pulse 所選期間查閱。Issue 關閉與指派事件使用 actorId，歷史指派缺少操作者時不以接收者代填。活動事件只對目前 Owner 範圍內有活動讀權的查閱者生效。Issue 詳情則由來源 Issue 的作者、目前指派與留言作者推導 Participants。[Repository 查詢](application/queries/repository/list-participants.ts) · [Issue 查詢](domain/issue/participants.ts)
+Repository Participants 可在 Pulse 所選期間查閱。Issue 關閉與指派事件使用 actorId，歷史指派缺少操作者時不以接收者代填。活動事件只對目前 Owner 範圍內有活動讀權的查閱者生效。Issue 詳情則由來源 Issue 的作者、目前指派與留言作者推導 Participants。[Repository 查詢](../application/repository-list-participants.query.ts) · [Issue 查詢](../domain/repository-issue-participants.model.ts)
 
 個人及組織庫共用同一 Repository ID、定位與生命週期。直接角色與團隊角色由庫文件保存。IAM 以授權時的組織及 Repository 快照決定能力。直接摘要讀者、公開摘要及業務成果各自具備獨立的可見性規則。
 
@@ -174,7 +174,7 @@ Repository 事件與訂閱投遞工作同筆建立。排程以獨立游標每次
 
 ## Repository Event Bus
 
-需要獨立業務反應的命令，將狀態、穩定事件 ID 及各訂閱者的待投遞紀錄原子提交。訂閱者只在當次回呼使用交易範圍，持久效果與投遞確認原子提交。投影依來源庫當下讀權與事件發生時間計算，Run 和重試次數只用於執行追蹤。[公開事件契約](contracts/index.ts) · [失敗與並行重送 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/issue-achievement.test.ts)
+需要獨立業務反應的命令，將狀態、穩定事件 ID 及各訂閱者的待投遞紀錄原子提交。訂閱者只在當次回呼使用交易範圍，持久效果與投遞確認原子提交。投影依來源庫當下讀權與事件發生時間計算，Run 和重試次數只用於執行追蹤。[公開事件契約](../contracts/repository-public.api.ts) · [失敗與並行重送 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/issue-achievement.test.ts)
 
 ## 資源與活動範圍
 
@@ -200,11 +200,11 @@ Account 擁有群組設定。 [群組綁定契約](../../../../docs/design/line/
 
 ### Issue 內容修訂與來源事件
 
-Issue 作者或當前 Write 角色可在可讀、未封存的來源庫編輯標題及本文；內容版次從 1 起獨立於工作版本及留言版本。相同版次的無變更意圖不產生修訂或事件，過期版次拒絕。實際修訂在共享 UnitOfWork 保存當前內容、不可變前版快照與 IssueEdited 事件及待投遞工作；詳情顯示最近 20 個前版。新提及帳戶先經來源可讀性核對，再交 Repository 收件匣決定通知資格。原建立意圖摘要保留，舊記錄首次實際編輯時取其原有內容，不批次回填。 [用例](application/commands/issue/edit-issue.ts) · [驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/issue-edit-notification.test.ts)
+Issue 作者或當前 Write 角色可在可讀、未封存的來源庫編輯標題及本文；內容版次從 1 起獨立於工作版本及留言版本。相同版次的無變更意圖不產生修訂或事件，過期版次拒絕。實際修訂在共享 UnitOfWork 保存當前內容、不可變前版快照與 IssueEdited 事件及待投遞工作；詳情顯示最近 20 個前版。新提及帳戶先經來源可讀性核對，再交 Repository 收件匣決定通知資格。原建立意圖摘要保留，舊記錄首次實際編輯時取其原有內容，不批次回填。 [用例](../application/repository-edit-issue.command.ts) · [驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/issue-edit-notification.test.ts)
 
 ### 資源協作 occurrence
 
-Issue 建立（含跨 Context 共用建立入口）、留言、重開；Discussion 建立、留言／回覆、採納答案；Pull Request 建立、審查請求／提交、留言及合併，在來源交易內保存 [協作事實](domain/repository/collaboration-event.ts) 與待投遞。Issue 既有指派、內容修訂、關閉事實增補獨立協作版次，不改變既有消費者的業務序列。直接命令提交後嘗試有界投遞；外層交易建立的 Issue 由既有待投遞排程恢復。未變更或重送命令不重複建立 occurrence。Repository 收件匣自行決定收件人，不回寫來源狀態。 [驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/repository-collaboration-notifications.test.ts)
+Issue 建立（含跨 Context 共用建立入口）、留言、重開；Discussion 建立、留言／回覆、採納答案；Pull Request 建立、審查請求／提交、留言及合併，在來源交易內保存 [協作事實](../domain/repository-collaboration-event.model.ts) 與待投遞。Issue 既有指派、內容修訂、關閉事實增補獨立協作版次，不改變既有消費者的業務序列。直接命令提交後嘗試有界投遞；外層交易建立的 Issue 由既有待投遞排程恢復。未變更或重送命令不重複建立 occurrence。Repository 收件匣自行決定收件人，不回寫來源狀態。 [驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/repository-collaboration-notifications.test.ts)
 
 Repository Insights 的統計圖表使用已授權的既有版本、議題事件、討論、觀測及投遞投影。週／日提交以 UTC 與預設分支可達歷史為準；Pulse 保留本庫各分支新提交及目前可讀合併請求事件的原口徑。Frequency 分列文件新增、修改、移除次數及 Data 文字行數增減。移除量在圖上以負軸表示，資料表顯示非負數量。文字比較超出預算時，該週行數為未知，文件統計仍有效。未觀測區間保留 null；已知零值不視為缺失。流量每日不重複訪客不可跨日加總為唯一訪客。DAG 只顯示本庫真實父提交、Fork 篩選只作用於已獲授權的候選清單。
 
@@ -262,7 +262,7 @@ Activity 的 list 可帶 sessionId，依現行庫讀權及本人身分精確查�
 
 收件匣（Inbox）顯示未處理的通知串。已儲存（Saved）與已處理（Done）分別依各自旗標選取，可同時包含同一通知串。伺服器依接收者、檢視及儲存庫查詢，使用事件時間與 Thread ID 排序並分頁，逐頁以目前來源授權解析明細。搜尋同時比對來源編號、標題和儲存庫名稱，依可選的新舊順序跨頁查詢。儲存庫側欄顯示目前授權可見的未處理通知串總數，與頁碼和搜尋無關。批次操作逐筆授權後在同一交易提交。[設計與歷史合併規則](../../../../docs/design/collaboration/notification-threads.md)
 
-操作契約見[讀取收件匣](application/queries/inbox/read-inbox.ts)與[更新個人通知狀態](../../communication/notification/application/commands/inbox/set-notice-state.ts)。
+操作契約見[讀取收件匣](../application/repository-read-inbox.query.ts)與[更新個人通知狀態](../../communication/application/notification-set-notice-state.command.ts)。
 
 個人收件匣消費下列 Repository 來源事件。LINE 群組通知另消費 Repository 的 `IssueClosed` 公開事件，由 Channel 提供群組綁定、Repository 判定派送資格，再由 LINE 出站 Adapter 投遞。[事件協作](../../README.md#具名跨域契約)
 
@@ -288,7 +288,7 @@ Issue 關閉的群組通知只派給明確綁定、公開且未封存的來源�
 
 ### 內容提及第一切片
 
-消費 Repository 的 IssueEdited 時，Repository 收件匣針對新提及、非操作者且仍存在、可讀來源的接收者更新同一 Issue Thread；重送不重設旗標。指派版本與內容提及版次分開比較；通知排序時間不倒退。兩種原因皆遵守停收與恢復訂閱的時間界線，並保留儲存狀態。收件匣標示最近來源活動原因，舊資料缺少 reason 時視為 assignment。既有提及與指派消費者保留獨立序列。 [用例](application/event-handlers/inbox/receive-issue-mention.ts) · [驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/issue-edit-notification.test.ts)
+消費 Repository 的 IssueEdited 時，Repository 收件匣針對新提及、非操作者且仍存在、可讀來源的接收者更新同一 Issue Thread；重送不重設旗標。指派版本與內容提及版次分開比較；通知排序時間不倒退。兩種原因皆遵守停收與恢復訂閱的時間界線，並保留儲存狀態。收件匣標示最近來源活動原因，舊資料缺少 reason 時視為 assignment。既有提及與指派消費者保留獨立序列。 [用例](../application/repository-receive-issue-mention.handler.ts) · [驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/issue-edit-notification.test.ts)
 
 ### 協作頁面按需重讀
 

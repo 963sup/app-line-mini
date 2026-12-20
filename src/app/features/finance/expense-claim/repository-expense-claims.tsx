@@ -22,7 +22,7 @@ import {
   expenseDecimal,
   expenseMinorUnits,
   isExpenseCurrency,
-} from '../../../../contexts/operations/resource/contracts/client'
+} from '../../../../contexts/operations/contracts/resource-client.api'
 import { operateExpenseClaim } from './operate-expense-claim'
 import type { ExpenseClaimInput } from './operate-expense-claim'
 

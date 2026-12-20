@@ -1,7 +1,7 @@
 import type {
   Issue,
   IssueRelation,
-} from '../../../../contexts/collaboration/repository/contracts/client.ts'
+} from '../../../../contexts/collaboration/contracts/repository-client.api.ts'
 
 export type Question = 'all' | 'upstream' | 'downstream' | 'children' | 'parent'
 

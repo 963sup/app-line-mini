@@ -22,7 +22,7 @@
 
 ## 實體清冊內部交易
 
-[manageInventory](application/commands/physical/manage-inventory.ts) 使用[交易介面](application/ports/out/physical/inventory.ts)與 [Firestore 實作](../../../infrastructure/persistence/resource/firestore/inventory.server.ts)。無公開 RPC、UI 或 Repository.Action 接線。呼叫端須在同一交易重驗操作者、作用域、世代與整份清冊的讀寫資格，保管人及關聯作業亦須由來源確認。內部布林參數不可接受用戶端授權聲明。
+[manageInventory](../application/resource-manage-inventory.command.ts) 使用[交易介面](../application/resource-inventory.out-port.ts)與 [Firestore 實作](../../../infrastructure/persistence/resource/firestore/inventory.server.ts)。無公開 RPC、UI 或 Repository.Action 接線。呼叫端須在同一交易重驗操作者、作用域、世代與整份清冊的讀寫資格，保管人及關聯作業亦須由來源確認。內部布林參數不可接受用戶端授權聲明。
 
 - 同作用域、世代、操作者與請求識別下，相同意圖回傳原 ID，異意圖衝突。新異動核對預期版本，物品、不可覆寫的紀錄與收據同時提交。
 - list 按物品 ID 升序每頁 50 筆，以 next 續讀。get 讀單件。history 按版本降序每次最多 50 筆，以下一頁之前的末筆版本續讀。
@@ -51,20 +51,20 @@
 
 | 入口                                                                     | 來源與輸出                                                                                   |
 | ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
-| [listInformation](application/queries/information/list-information.ts)   | 已綁定觀看者和儲存庫的清冊來源，回傳授權摘要或不可見                                         |
-| [resolveReference](application/queries/information/resolve-reference.ts) | 作業引用與交易內的固定版次查詢，回傳核對後的引用或不可見。來源異常向上傳遞，未確認時不得寫入 |
+| [listInformation](../application/resource-list-information.query.ts)   | 已綁定觀看者和儲存庫的清冊來源，回傳授權摘要或不可見                                         |
+| [resolveReference](../application/resource-resolve-reference.query.ts) | 作業引用與交易內的固定版次查詢，回傳核對後的引用或不可見。來源異常向上傳遞，未確認時不得寫入 |
 
-[來源 Port](application/ports/out/information/information-source.ts) · [查詢驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/resource/tests/application/information/information.test.ts) · [檔案撤權 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/resource/tests/integration/information/read-files.test.ts) · [Issue 證據與移轉 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/repository/tests/integration/issue/manage-issue-evidence.test.ts)
+[來源 Port](../application/resource-information-source.out-port.ts) · [查詢驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/resource/tests/application/information/information.test.ts) · [檔案撤權 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/resource/tests/integration/information/read-files.test.ts) · [Issue 證據與移轉 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/repository/tests/integration/issue/manage-issue-evidence.test.ts)
 
 ## 財務純契約
 
-[Financial 純模型](domain/financial/model.md)透過 [Resource 公開契約](contracts/index.ts)提供預算、撥配、耗用、財務意圖、費用核銷與交易證據規則；無新增 RPC 或資料集合。Resource.Financial 持有具名財務與 Points 帳本用例、原 Operation 契約、原集合及原交易接線。
+[Financial 純模型](domain/financial/model.md)透過 [Resource 公開契約](../contracts/resource-public.api.ts)提供預算、撥配、耗用、財務意圖、費用核銷與交易證據規則；無新增 RPC 或資料集合。Resource.Financial 持有具名財務與 Points 帳本用例、原 Operation 契約、原集合及原交易接線。
 
 | 消費者                                                                 | 交易內的責任                                                                            |
 | ---------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| [Finance 預算](application/commands/financial/operate-budget.ts)       | 先核對預算身分、歸屬與權限，再使用[容量計算與摘要](domain/financial/capacity.ts)        |
-| [Points 具名查帳](application/commands/financial/operate-points.ts)    | 重驗授權、發行者與持有人，交由[收據投影](domain/financial/receipt.ts)核對意圖及來源組織 |
-| [Finance 對帳](application/commands/financial/operate-disbursement.ts) | 依已核定金額核對原交易及沖銷，保留來源的拒絕與未執行語意                                |
+| [Finance 預算](../application/resource-operate-budget.command.ts)       | 先核對預算身分、歸屬與權限，再使用[容量計算與摘要](../domain/resource-financial-capacity.model.ts)        |
+| [Points 具名查帳](../application/resource-operate-points.command.ts)    | 重驗授權、發行者與持有人，交由[收據投影](../domain/resource-financial-receipt.model.ts)核對意圖及來源組織 |
+| [Finance 對帳](../application/resource-operate-disbursement.command.ts) | 依已核定金額核對原交易及沖銷，保留來源的拒絕與未執行語意                                |
 
 [純規則 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/resource/tests/domain/financial.test.ts) · [預算 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/finance-budget.test.ts) · [共同提交 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/finance-disbursement.test.ts) · [帳本隔離 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/points-ledger.test.ts)
 
@@ -72,28 +72,28 @@
 
 | 語意                       | Resource Application／Port                                                                                                                                                                                                                                  | 原來源接線                                          |
 | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
-| 預算、支用及簽退審核       | [operateBudget](application/commands/financial/operate-budget.ts)、[operateDisbursement](application/commands/financial/operate-disbursement.ts)、[receiveCheckout](application/event-handlers/financial/receive-checkout.ts)                               | Finance Operation、原 Finance 集合、Points 同交易   |
-| 費用申報、草稿、查詢與彙總 | [庫內申報與彙總](application/services/financial/repository-expenses.ts)、[個人](application/commands/financial/manage-personal-expense.ts)、[群聊](application/commands/financial/manage-conversation-expense.ts)、[Port](application/ports/out/financial) | 原 Finance Operation 與授權、固定證據及資料 Adapter |
-| 檔案發布、歷史及擷取       | [publishRepositoryFile](application/commands/information/write-file.ts)、[readFiles](application/queries/information/read-files.ts)、[extractWorkItems](application/queries/information/extract-work-items.ts)                                              | 原 Content Operation、Storage 及 Firestore          |
-| 知識生命週期               | [operateKnowledgeEntry](application/commands/information/manage-knowledge-entry.ts)、[Knowledge Port](application/ports/out/information/knowledge-entry-store.ts)                                                                                           | Content 來源權限、固定證據及原交易                  |
+| 預算、支用及簽退審核       | [operateBudget](../application/resource-operate-budget.command.ts)、[operateDisbursement](../application/resource-operate-disbursement.command.ts)、[receiveCheckout](../application/resource-receive-checkout.handler.ts)                               | Finance Operation、原 Finance 集合、Points 同交易   |
+| 費用申報、草稿、查詢與彙總 | [庫內申報與彙總](../application/resource-repository-expenses.service.ts)、[個人](../application/resource-manage-personal-expense.command.ts)、[群聊](../application/resource-manage-conversation-expense.command.ts)、[Port](../application/resource-expense-claim-store.out-port.ts) | 原 Finance Operation 與授權、固定證據及資料 Adapter |
+| 檔案發布、歷史及擷取       | [publishRepositoryFile](../application/resource-write-file.command.ts)、[readFiles](../application/resource-read-files.query.ts)、[extractWorkItems](../application/resource-extract-work-items.query.ts)                                              | 原 Content Operation、Storage 及 Firestore          |
+| 知識生命週期               | [operateKnowledgeEntry](../application/resource-manage-knowledge-entry.command.ts)、[Knowledge Port](../application/resource-knowledge-entry-store.out-port.ts)                                                                                           | Content 來源權限、固定證據及原交易                  |
 
-Bootstrap 由 [Resource application 契約](contracts/application.ts) 組裝上述用例；Infrastructure 經 [Resource persistence 契約](contracts/persistence.ts) 實作 Port。保留原 Operation ID、集合與歷史資料，無新授權或資料移轉。
+Bootstrap 由 [Resource application 契約](../contracts/resource-application.api.ts) 組裝上述用例；Infrastructure 經 [Resource persistence 契約](../contracts/resource-persistence.api.ts) 實作 Port。保留原 Operation ID、集合與歷史資料，無新授權或資料移轉。
 
 ## Files
 
 Resource.Information 持有檔案和不可變修訂。讀取及寫入由來源 Repository 的現行資格決定，下載按固定版次解析實體物件。跨域消費者在原有交易內經 Resource.Information 查核版本。Issue 證據關係仍由 Repository 寫入。[領域契約](domain/information/file/README.md) · [Content 版本查核](../../../bootstrap/operations/content/file/read-file-reference.server.ts) · [寫入驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/resource/tests/integration/information/write-file.test.ts) · [讀取驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/resource/tests/integration/information/read-files.test.ts)。
 
-上傳前驗管理資格，發布交易重驗來源並套用[版次政策](domain/information/file.ts)。封存後僅允許內容相符的舊收據重送。明確失敗或重送僅清理本次未採用的物件，提交結果不明時保留。
+上傳前驗管理資格，發布交易重驗來源並套用[版次政策](../domain/resource-information-file.model.ts)。封存後僅允許內容相符的舊收據重送。明確失敗或重送僅清理本次未採用的物件，提交結果不明時保留。
 
 擷取前逐檔解析授權版次，驗大小、SHA-256 與 PDF 檔頭。Information 在預檢、每次辨識前及回傳前重驗同一歸屬世代與寫權。[擷取 Adapter](../../../adapters/out/integrations/work-item-extraction.server.ts)處理期限、完整性、模型欄位及安全錯誤映射。每檔最多 200 列，僅供預覽，待使用者確認後由 Repository 提交分支。
 
-[提取工項](contracts/operations/file/extract-work-items.contract.ts)每檔上限 4 MiB，模型每檔 150 秒、全批 240 秒。區分版次查詢失敗、物件不存在、儲存服務拒絕與串流不完整。辨識錯誤只回分類及選取位置，介面標示檔名與版次。失敗不自動重送或部分寫入。
+[提取工項](../contracts/resource-file-extract-work-items.contract.ts)每檔上限 4 MiB，模型每檔 150 秒、全批 240 秒。區分版次查詢失敗、物件不存在、儲存服務拒絕與串流不完整。辨識錯誤只回分類及選取位置，介面標示檔名與版次。失敗不自動重送或部分寫入。
 
 ## 知識條目
 
 既有 `POST /api/knowledge/entries` 保留 `knowledge.knowledgeEntry.*` 的 read、draft、verify、publish、withdraw 五個 Operation ID。`operateKnowledgeEntry` 在同一 UnitOfWork 讀取來源權限、歸屬世代、條目與證據。Bootstrap 注入 Repository 查詢、File 版次查詢與交易執行器。實體集合沿用 `knowledgeEntries`，文件鍵與儲存欄位不變。
 
-[HTTP](../../../routes/api/knowledge/entries/route.ts) · [輸入輸出及 Operation ID](contracts/operations/knowledge-entry/knowledge-entry.contract.ts) · [Bootstrap](../../../bootstrap/operations/content/knowledge-entry.server.ts) · [用例](application/commands/information/manage-knowledge-entry.ts) · [出站 Port](application/ports/out/information/knowledge-entry-store.ts) · [Firestore Adapter](../../../infrastructure/persistence/resource/firestore/knowledge-entry.server.ts) · [隔離交易驗證 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/context-activation.test.ts)
+[HTTP](../../../routes/api/knowledge/entries/route.ts) · [輸入輸出及 Operation ID](../contracts/resource-knowledge-entry-knowledge-entry.contract.ts) · [Bootstrap](../../../bootstrap/operations/content/knowledge-entry.server.ts) · [用例](../application/resource-manage-knowledge-entry.command.ts) · [出站 Port](../application/resource-knowledge-entry-store.out-port.ts) · [Firestore Adapter](../../../infrastructure/persistence/resource/firestore/knowledge-entry.server.ts) · [隔離交易驗證 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/context-activation.test.ts)
 
 <a id="intangible--ai-群組助理"></a>
 <a id="群聊與證據"></a>

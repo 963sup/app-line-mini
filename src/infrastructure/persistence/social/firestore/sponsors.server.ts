@@ -1,11 +1,11 @@
 import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/native-transaction.server.ts'
 import type { DocumentSnapshot, Firestore } from 'firebase-admin/firestore'
-import { isOrganizationId } from '../../../../contexts/governance/organization/contracts/index.ts'
+import { isOrganizationId } from '../../../../contexts/governance/contracts/organization-public.api.ts'
 import type {
   SponsorAccount,
   SponsorPages,
   SponsorProfile,
-} from '../../../../contexts/engagement/social/contracts/persistence.ts'
+} from '../../../../contexts/engagement/contracts/social-persistence.api.ts'
 import { ownershipInScope } from '../../organization/firestore/ownership.server.ts'
 
 function account(doc: DocumentSnapshot, kind: SponsorAccount['kind']): SponsorAccount {

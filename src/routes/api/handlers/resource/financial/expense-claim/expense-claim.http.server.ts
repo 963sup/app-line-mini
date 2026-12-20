@@ -6,7 +6,7 @@ import {
   performExpenseClaimSummary,
   performUserExpense,
 } from '../../../../../../bootstrap/operations/finance/index.server.ts'
-import { expenseClaimContract } from '../../../../../../contexts/operations/resource/contracts/operations/expense-claim/expense-claim.contract.ts'
+import { expenseClaimContract } from '../../../../../../contexts/operations/contracts/resource-expense-claim-expense-claim.contract.ts'
 import { contractJsonEndpoint } from '../../../../../../infrastructure/http/response/json-endpoint.server.ts'
 import { matchesExpectedSubject } from '../../../../../../core/authorization/expected-subject.ts'
 

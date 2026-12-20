@@ -14,7 +14,7 @@
 
 ### Trace callers
 
-Direct references: [create-project.ts](../../application/commands/project/create-project.ts), [manage-project.ts](../../application/commands/project/manage-project.ts).
+Direct references: [create-project.ts](../../../application/project-create-project.command.ts), [manage-project.ts](../../../application/project-manage-project.command.ts).
 
 <a id="spec"></a>
 
@@ -34,7 +34,7 @@ Direct references: [create-project.ts](../../application/commands/project/create
 
 Same-name Projects: Owner A and Owner B each have number 1 (query separately) → Distinguish by Owner plus number; name is insufficient for location; create with whitespace-only title → invalid, do not call persistence.
 
-[Responsibility boundary](#architecture) · [create-project.ts](../../application/commands/project/create-project.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/business-workspace.test.ts)
+[Responsibility boundary](#architecture) · [create-project.ts](../../../application/project-create-project.command.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/business-workspace.test.ts)
 
 <a id="施工順序"></a>
 

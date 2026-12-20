@@ -5,7 +5,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import type {
   TrafficSection,
   VersionScope,
-} from '../../../../contexts/collaboration/repository/contracts/client.ts'
+} from '../../../../contexts/collaboration/contracts/repository-client.api.ts'
 import { run as observe } from '../../../../routes/functions/repository/traffic/observe-visit.functions'
 
 // Attribute the document referrer once, only on its landing route. Never transmit a URL.

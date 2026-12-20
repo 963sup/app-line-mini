@@ -5,12 +5,12 @@ import {
   mentionedTeamMembers,
   teamMentionKeys,
   visibleTeams,
-} from '../../src/contexts/governance/organization/contracts/application.ts'
-import type { TeamManagement } from '../../src/contexts/governance/organization/contracts/application.ts'
-import { manageTeamsContract } from '../../src/contexts/governance/organization/contracts/operations/team/manage-teams.contract.ts'
-import { effectiveRepositoryPermission } from '../../src/contexts/collaboration/repository/contracts/repository-permission.ts'
-import { updateTeamMembership } from '../../src/contexts/governance/organization/domain/membership/membership.ts'
-import { changeTeams } from '../../src/contexts/governance/organization/domain/account/team.ts'
+} from '../../src/contexts/governance/contracts/organization-application.api.ts'
+import type { TeamManagement } from '../../src/contexts/governance/contracts/organization-application.api.ts'
+import { manageTeamsContract } from '../../src/contexts/governance/contracts/organization-team-manage-teams.contract.ts'
+import { effectiveRepositoryPermission } from '../../src/contexts/collaboration/contracts/repository-permission.schema.ts'
+import { updateTeamMembership } from '../../src/contexts/governance/domain/organization-membership.model.ts'
+import { changeTeams } from '../../src/contexts/governance/domain/organization-account-team.model.ts'
 
 const org = 'organization:aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa'
 const ent = 'enterprise:bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb'

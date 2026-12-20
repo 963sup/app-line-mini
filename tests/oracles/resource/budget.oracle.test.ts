@@ -49,8 +49,8 @@ import {
   availableBudget,
   capacitySummary,
   isValidCapacity,
-} from '../../../src/contexts/operations/resource/domain/financial/capacity.ts'
-import { planBudgetChange } from '../../../src/contexts/operations/resource/domain/financial/budget.ts'
+} from '../../../src/contexts/operations/domain/resource-financial-capacity.model.ts'
+import { planBudgetChange } from '../../../src/contexts/operations/domain/resource-financial-budget.model.ts'
 
 const quantity = fc.integer({ min: 0, max: 12 })
 const invalid = [-1, 0.5, Number.MAX_SAFE_INTEGER + 1]
@@ -83,9 +83,9 @@ oracleProperty<typeof histories extends fc.Arbitrary<infer H> ? H : never, unkno
     limits: '未涵蓋費率、收據保存、授權或 Firestore 原子提交。',
   },
   owns: [
-    'src/contexts/operations/resource/domain/financial/capacity.ts#isValidCapacity',
-    'src/contexts/operations/resource/domain/financial/capacity.ts#capacitySummary',
-    'src/contexts/operations/resource/domain/financial/capacity.ts#availableBudget',
+    'src/contexts/operations/domain/resource-financial-capacity.model.ts#isValidCapacity',
+    'src/contexts/operations/domain/resource-financial-capacity.model.ts#capacitySummary',
+    'src/contexts/operations/domain/resource-financial-capacity.model.ts#availableBudget',
   ],
   histories: {
     arbitrary: histories,

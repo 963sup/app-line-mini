@@ -48,9 +48,9 @@ import * as fc from 'fast-check'
 import {
   joinInvitedMembership,
   ownershipServices,
-} from '../../../src/contexts/governance/organization/application/services/ownership/ownership.ts'
-import { changeOwnership } from '../../../src/contexts/governance/organization/domain/ownership/ownership.ts'
-import type { OwnershipAction } from '../../../src/contexts/governance/organization/domain/ownership/ownership.ts'
+} from '../../../src/contexts/governance/application/organization-ownership.service.ts'
+import { changeOwnership } from '../../../src/contexts/governance/domain/organization-ownership.model.ts'
+import type { OwnershipAction } from '../../../src/contexts/governance/domain/organization-ownership.model.ts'
 
 const law = 'IAM-ROSTER-01'
 const id = 'organization:x'
@@ -148,13 +148,13 @@ oracleProperty<Array<string>, unknown>({
     limits: '替代儲存埠觀察寫入。',
   },
   owns: [
-    'src/contexts/governance/organization/domain/ownership/ownership.ts#admitDirectMember',
-    'src/contexts/governance/organization/domain/ownership/ownership.ts#decideRosterChange',
-    'src/contexts/governance/organization/domain/ownership/ownership.ts#effectiveDirectOwners',
-    'src/contexts/governance/organization/domain/ownership/ownership.ts#permitsOwnerAction',
-    'src/contexts/governance/organization/domain/ownership/ownership.ts#changeOwnership',
-    'src/contexts/governance/organization/domain/ownership/ownership.ts#preservesOwner',
-    'src/contexts/governance/organization/domain/ownership/ownership.ts#mayManageOwners',
+    'src/contexts/governance/domain/organization-ownership.model.ts#admitDirectMember',
+    'src/contexts/governance/domain/organization-ownership.model.ts#decideRosterChange',
+    'src/contexts/governance/domain/organization-ownership.model.ts#effectiveDirectOwners',
+    'src/contexts/governance/domain/organization-ownership.model.ts#permitsOwnerAction',
+    'src/contexts/governance/domain/organization-ownership.model.ts#changeOwnership',
+    'src/contexts/governance/domain/organization-ownership.model.ts#preservesOwner',
+    'src/contexts/governance/domain/organization-ownership.model.ts#mayManageOwners',
   ],
   histories: {
     arbitrary: fc.array(fc.constantFrom(...names), { minLength: 1, maxLength: 32 }),

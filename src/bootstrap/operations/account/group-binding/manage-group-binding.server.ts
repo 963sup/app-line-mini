@@ -1,7 +1,7 @@
 import * as v from 'valibot'
 import type { Principal } from '../../../../core/identity/principal.ts'
 import { operationOutputFor } from '../../../../core/operation/contract.ts'
-import { manageGroupBindingContract } from '../../../../contexts/communication/channel/contracts/operations/ownership/manage-group-binding.contract.ts'
+import { manageGroupBindingContract } from '../../../../contexts/communication/contracts/channel-ownership-manage-group-binding.contract.ts'
 import { operateGroupSettings } from '../../line-messaging/line-group-notifications.server.ts'
 
 export async function manageGroupBindingForActor(

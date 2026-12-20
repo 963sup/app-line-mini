@@ -1,7 +1,7 @@
 import { projectTaskListKey } from '../query-keys'
 import { infiniteQueryOptions } from '@tanstack/react-query'
 import { run } from '../../../../routes/functions/project/task/task.functions'
-import type { TaskRequest } from '../../../../contexts/collaboration/project/contracts/operations/task/task.contract'
+import type { TaskRequest } from '../../../../contexts/collaboration/contracts/project-task-task.contract'
 
 /** A single paginated source read shared by the task tools and the bounded home preview. */
 export function taskListOptions(scope: Pick<TaskRequest, 'subject' | 'ownerId' | 'repositoryId'>) {

@@ -38,7 +38,7 @@ Repository 為作業提出預約 → 資源來源核對資格與時段；資源�
 
 [Human](domain/human/model.md) 保留人力容量分類，尚無獨立配置承諾。技師本人以 Actor 身分對一次作業提出簽到或簽退。接受後由 [Workforce](../workforce/model.md) 維護場次與觀測事實。人力占用、工時核定與發放資格依各自規則判定。本人通知意圖須綁定該次操作者與歸屬世代，[重送](ports.md#human-參與配對)不新增事件。
 
-群組打卡由 [Workforce](../workforce/application/ports/out/participation/group-check-in.ts) 定義來源 Port，只讀資源、歸屬、在席及打卡生效窗口。多個合格目標時拒絕自動選擇。
+群組打卡由 [Workforce](../application/workforce-group-check-in.out-port.ts) 定義來源 Port，只讀資源、歸屬、在席及打卡生效窗口。多個合格目標時拒絕自動選擇。
 
 <a id="intangible--群聊模型"></a>
 <a id="群組與政策作用域"></a>

@@ -22,12 +22,12 @@ import {
   activeProfileStatus,
   isProfileStatusExpiration,
   profileStatusLimit,
-} from '../../../../contexts/engagement/social/contracts/client.ts'
+} from '../../../../contexts/engagement/contracts/social-client.api.ts'
 import type {
   ProfileStatus,
   ProfileStatusCommand,
   ProfileStatusExpiration,
-} from '../../../../contexts/engagement/social/contracts/client.ts'
+} from '../../../../contexts/engagement/contracts/social-client.api.ts'
 
 const suggestions = [
   { emoji: '🌴', message: 'On vacation' },

@@ -1,13 +1,13 @@
 import { expect, it, vi } from 'vitest'
-import { manageOwners } from '../../src/contexts/governance/organization/application/commands/ownership/manage-owners.ts'
-import { readAddressSummary } from '../../src/contexts/governance/organization/application/queries/directory/read-public-summary.ts'
-import { readAccountGovernance } from '../../src/contexts/governance/organization/application/queries/ownership/read-account-governance.ts'
+import { manageOwners } from '../../src/contexts/governance/application/organization-manage-owners.command.ts'
+import { readAddressSummary } from '../../src/contexts/governance/application/organization-read-public-summary.query.ts'
+import { readAccountGovernance } from '../../src/contexts/governance/application/organization-read-account-governance.query.ts'
 import {
   ownershipServices,
   stageAccountRemoval,
-} from '../../src/contexts/governance/organization/application/services/ownership/ownership.ts'
-import type { GovernedAccount } from '../../src/contexts/governance/organization/domain/account/governed-account.ts'
-import type { OwnershipRequest } from '../../src/contexts/governance/organization/application/ports/in/ownership/manage-owners.ts'
+} from '../../src/contexts/governance/application/organization-ownership.service.ts'
+import type { GovernedAccount } from '../../src/contexts/governance/domain/organization-account-governed-account.model.ts'
+import type { OwnershipRequest } from '../../src/contexts/governance/application/organization-manage-owners.in-port.ts'
 
 const uuid = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa'
 const org = 'organization:' + uuid

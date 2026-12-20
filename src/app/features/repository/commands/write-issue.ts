@@ -3,7 +3,7 @@ import { run as manageComments } from '../../../../routes/functions/repository/i
 import type {
   Issue,
   ManageIssueCommand,
-} from '../../../../contexts/collaboration/repository/contracts/client'
+} from '../../../../contexts/collaboration/contracts/repository-client.api'
 
 export type IssueCommand = ManageIssueCommand<{ issueNumber: number }>
 /** Existing HTTP commands retain their contract; comment revisions use the source RPC. */

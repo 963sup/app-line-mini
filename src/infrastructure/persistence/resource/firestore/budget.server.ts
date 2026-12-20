@@ -1,5 +1,5 @@
 import { budgetKey } from './budget-key.server.ts'
-import { parentBudgetIdentity } from '../../../../contexts/operations/resource/contracts/persistence.ts'
+import { parentBudgetIdentity } from '../../../../contexts/operations/contracts/resource-persistence.api.ts'
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
 import { documentIdPage } from '../../firestore/document-id-page.server.ts'
 import type { TransactionScope } from '../../../../core/transaction/scope.ts'
@@ -7,7 +7,7 @@ import type {
   Budget,
   BudgetReceipt,
   BudgetStore,
-} from '../../../../contexts/operations/resource/contracts/persistence.ts'
+} from '../../../../contexts/operations/contracts/resource-persistence.api.ts'
 import { firestoreTransaction } from '../../../integrations/firebase-admin/firestore/transaction-scope.server.ts'
 
 /** Finance owns budget capacity and immutable operation receipts; never writes Points documents. */

@@ -3,7 +3,7 @@ import {
   manageFirebaseSession as manage,
   firebaseSessionPrincipal as principal,
 } from '../../../../infrastructure/integrations/firebase-admin/auth/session-http.server.ts'
-import { sessionIdentity } from '../../../../contexts/governance/iam/contracts/application.ts'
+import { sessionIdentity } from '../../../../contexts/governance/contracts/iam-application.api.ts'
 import { readIdentityProfile } from '../../../../infrastructure/persistence/iam/firestore/line-identity.server.ts'
 
 const identity = sessionIdentity(readIdentityProfile)

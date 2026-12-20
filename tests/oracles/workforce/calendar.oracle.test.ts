@@ -44,7 +44,7 @@ Resource Human 人力領域模型與時段運算。
 外部同步與版本保存由後續流程決定。
 */
 import { differs, oracleProperty, pass } from '@tanstack/oracles'
-import { calendarSegments } from '../../../src/contexts/operations/workforce/domain/scheduling/calendar.ts'
+import { calendarSegments } from '../../../src/contexts/operations/domain/workforce-scheduling-calendar.model.ts'
 
 type Edition = Parameters<typeof calendarSegments>[1]
 type Span = Parameters<typeof calendarSegments>[0]
@@ -152,7 +152,7 @@ oracleProperty<Sample, unknown>({
     authority: 'Resource Human',
     limits: 'Synthetic editions.',
   },
-  owns: ['src/contexts/operations/workforce/domain/scheduling/calendar.ts#calendarSegments'],
+  owns: ['src/contexts/operations/domain/workforce-scheduling-calendar.model.ts#calendarSegments'],
   histories,
   label: (s) => s.label,
   model: ({ label, edition, span: observation, rows }) => {

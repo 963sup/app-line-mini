@@ -2,8 +2,8 @@ import type { ReactNode } from 'react'
 import * as m from '@/app/i18n/generated/messages.js'
 import { publicFailureText } from '@/app/feedback/failure-text'
 import { ReadFailure } from '@/app/feedback/read-failure'
-import { securityPolicies } from '../../../../contexts/collaboration/repository/contracts/client'
-import type { VersionScope } from '../../../../contexts/collaboration/repository/contracts/client'
+import { securityPolicies } from '../../../../contexts/collaboration/contracts/repository-client.api'
+import type { VersionScope } from '../../../../contexts/collaboration/contracts/repository-client.api'
 import { useVersions } from '../version-control/version-queries'
 
 /** Read only the authorized default branch. Presence says nothing about policy quality. */

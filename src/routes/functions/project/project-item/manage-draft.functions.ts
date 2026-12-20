@@ -4,7 +4,7 @@ import { getRequest } from '@tanstack/react-start/server'
 import { operationResponse } from '../../../../infrastructure/http/middleware/server-function-middleware.ts'
 import { withPrincipal } from '../../../../bootstrap/index.server.ts'
 import { manageDraftForActor } from '../../../../bootstrap/operations/project/index.server.ts'
-import { manageDraftContract } from '../../../../contexts/collaboration/project/contracts/operations/project-item/manage-draft.contract.ts'
+import { manageDraftContract } from '../../../../contexts/collaboration/contracts/project-item-manage-draft.contract.ts'
 
 export const run = createServerFn({ method: 'POST' })
   .middleware([operationResponse])

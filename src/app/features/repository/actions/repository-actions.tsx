@@ -15,11 +15,11 @@ import {
   hasBranchHead,
   isAttemptTime,
   snapshotWorkflow,
-} from '../../../../contexts/collaboration/repository/contracts/client'
+} from '../../../../contexts/collaboration/contracts/repository-client.api'
 import type {
   WorkflowCommand,
   WorkflowId,
-} from '../../../../contexts/collaboration/repository/contracts/client'
+} from '../../../../contexts/collaboration/contracts/repository-client.api'
 import { useVersions } from '../version-control/version-queries'
 import { run as readWorkflow } from '../../../../routes/functions/repository/actions/read-manual-workflow.functions'
 import { manageWorkflow } from './workflow-client'

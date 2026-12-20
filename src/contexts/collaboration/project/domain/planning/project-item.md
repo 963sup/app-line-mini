@@ -56,7 +56,7 @@ The following compares decisions before draft use cases call write Ports. Both u
 
 After trimming leading and trailing whitespace, title must be 1 to 512 UTF-16 code units. Item ID is returned only on successful creation. See [comparison cases](#spec-對照案例) for identity and source reference on conversion.
 
-[Create draft](../../application/commands/project-item/create-draft-issue.ts) · [Edit and delete](../../application/commands/project-item/manage-draft.ts)
+[Create draft](../../../application/project-create-draft-issue.command.ts) · [Edit and delete](../../../application/project-manage-draft.command.ts)
 
 <a id="spec"></a>
 
@@ -82,6 +82,6 @@ Verify Item identity and source reference after converting draft to Issue.
 
 Convert draft to Issue: check inclusion and target (first conversion) → Draft → Linked, retain Item identity, order, and field values; Convert draft to Issue: check inclusion and target (already references same Issue) → Plan replay; destination still must confirm; Convert draft to Issue: check inclusion and target (different Issue or inclusion absent) → reject; do not change source reference.
 
-[Charter: scope and delivery stage](../../CONTEXT.md) · [Responsibility boundary](#architecture) · [project-item.ts](project-item.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/project/tests/integration/project-item/convert-draft-issue.test.ts)
+[Charter: scope and delivery stage](../../CONTEXT.md) · [Responsibility boundary](#architecture) · [project-item.ts](../../../domain/project-planning-project-item.model.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/project/tests/integration/project-item/convert-draft-issue.test.ts)
 
 [Conversion and query verification (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/project/tests/application/project-item/manage-issue-items.test.ts) covers changing to different Issue, Owner transfer, destination Repository mismatch, source rejection, and revocation across pages. Replay only checks source; allow creation and binding only on first conversion.

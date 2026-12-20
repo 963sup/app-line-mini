@@ -1,4 +1,4 @@
-import type { RepositoryItemLocation } from '../../../contexts/collaboration/repository/contracts/client'
+import type { RepositoryItemLocation } from '../../../contexts/collaboration/contracts/repository-client.api'
 import { itemLocation, publicItemLocation } from './repository-item-location'
 import type { ItemSection } from './repository-item-location'
 import type { ReactNode, Ref } from 'react'

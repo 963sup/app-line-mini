@@ -19,7 +19,7 @@
 - **MUST** Separate definitions, triggers, runs, attempts, operation intents and source outcomes. Specify retry, cancellation, failure and compensation behavior. Verify partial completion when a later source refuses an operation.
 - **SHOULD** Trace each attempt to its own result and the independent source result.
 - **MUST** Reuse source events and consumer transactions for new cross-context reactions; verify atomic business commit and pending work, and no duplicate effect from replay of the same event.
-- **MUST** Recheck owner generation, source access and receipt identity on deferred work. Preserve the current scope through task creation and terminal writes. [Scheduled operations](application/commands/actions/appointment.ts)
+- **MUST** Recheck owner generation, source access and receipt identity on deferred work. Preserve the current scope through task creation and terminal writes. [Scheduled operations](../application/repository-appointment.command.ts)
 - **MUST** Keep Workflow, Run and Attempt in [Actions](domain/actions/README.md). A trigger or Run result cannot authorize or replace a source Operation.
 
 ## Work, relationships and collaboration

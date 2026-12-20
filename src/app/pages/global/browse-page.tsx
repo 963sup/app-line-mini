@@ -5,7 +5,7 @@ import { useMiniAppContext } from '../../layouts/mini-app/mini-app-context'
 import type {
   GlobalResource,
   ResourceView,
-} from '../../../contexts/governance/iam/contracts/client'
+} from '../../../contexts/governance/contracts/iam-client.api'
 import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
 
 export function BrowsePage({

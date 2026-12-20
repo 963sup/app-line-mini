@@ -14,7 +14,7 @@ Matching retries have no effects. No management action grants access.
 
 ## Authority
 [IAM model](../../../src/contexts/governance/iam/model.md) and the existing
-[command contract](../../../src/contexts/governance/iam/application/commands/grant/access-invitation.ts).
+[command contract](../../../src/contexts/governance/application/iam-access-invitation.command.ts).
 The table characterizes current behavior without adding policy.
 
 ## Invariants
@@ -35,11 +35,11 @@ Checks requested effects, not durable commits or concurrent execution.
 ## Unresolved Design Decisions
 No claim about future retry policies.
 */
-import { permitsDirectRole } from '../../../src/contexts/collaboration/repository/domain/repository/grants.ts'
+import { permitsDirectRole } from '../../../src/contexts/collaboration/domain/repository-grants.policy.ts'
 import { differs, oracleProperty, pass } from '@tanstack/oracles'
-import { changeAccessInvitation } from '../../../src/contexts/governance/iam/application/commands/grant/access-invitation.ts'
-import type { AccessInvitation } from '../../../src/contexts/governance/iam/domain/invitation/invitation.ts'
-import type { InvitationCommand } from '../../../src/contexts/governance/iam/application/ports/in/grant/invitations.ts'
+import { changeAccessInvitation } from '../../../src/contexts/governance/application/iam-access-invitation.command.ts'
+import type { AccessInvitation } from '../../../src/contexts/governance/domain/iam-invitation.model.ts'
+import type { InvitationCommand } from '../../../src/contexts/governance/application/iam-invitations.in-port.ts'
 
 const ownerId = 'organization:org'
 const target = { ownerId, repositoryId: 'repo' }
@@ -126,8 +126,8 @@ oracleProperty<Scenario, Trace>({
     limits: 'Synthetic serial commands.',
   },
   owns: [
-    'src/contexts/collaboration/repository/domain/repository/grants.ts#permitsDirectRole',
-    'src/contexts/governance/iam/application/commands/grant/access-invitation.ts#changeAccessInvitation',
+    'src/contexts/collaboration/domain/repository-grants.policy.ts#permitsDirectRole',
+    'src/contexts/governance/application/iam-access-invitation.command.ts#changeAccessInvitation',
   ],
   histories: { enumerated: cases, states: ['send', 'create-link', 'revoke'] },
   reached: (h) => [h.command.action],

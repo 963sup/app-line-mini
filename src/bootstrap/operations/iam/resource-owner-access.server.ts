@@ -2,7 +2,7 @@
 import {
   readResourceOwnerAccess as readAccess,
   resolveResourceWriteOwner as writeOwner,
-} from '../../../contexts/governance/organization/contracts/application.ts'
+} from '../../../contexts/governance/contracts/organization-application.api.ts'
 import type { TransactionScope } from '../../../core/transaction/scope.ts'
 import { readAccountOwnership } from '../account/collaboration.server.ts'
 

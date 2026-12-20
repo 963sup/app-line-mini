@@ -44,7 +44,7 @@ The verifier and profile store are simulated. Cookie creation and provider revoc
 No additional access rights follow from a session.
 */
 import { differs, oracleProperty, pass } from '@tanstack/oracles'
-import { sessionIdentity } from '../../../src/contexts/governance/iam/application/services/identity/session-identity.ts'
+import { sessionIdentity } from '../../../src/contexts/governance/application/iam-session-identity.service.ts'
 
 const id = 'IAM-SESSION-01'
 const projection = { uid: 'a', displayName: 'Ann', interfaceLocale: 'en' }
@@ -74,9 +74,7 @@ oracleProperty<(typeof histories)[number], unknown>({
     authority: 'IAM session principal and revocation contract',
     limits: 'Provider verification precedes these decisions.',
   },
-  owns: [
-    'src/contexts/governance/iam/application/services/identity/session-identity.ts#sessionIdentity',
-  ],
+  owns: ['src/contexts/governance/application/iam-session-identity.service.ts#sessionIdentity'],
   histories,
   label: (h) => h.name,
   model: (h) => [

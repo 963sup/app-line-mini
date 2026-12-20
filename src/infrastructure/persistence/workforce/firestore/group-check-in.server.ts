@@ -2,7 +2,7 @@ import type { TransactionScope } from '../../../../core/transaction/scope.ts'
 import { firestoreTransaction } from '../../../integrations/firebase-admin/firestore/transaction-scope.server.ts'
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
 import type { Firestore, Transaction } from 'firebase-admin/firestore'
-import type { GroupCheckInRecord } from '../../../../contexts/operations/workforce/contracts/persistence.ts'
+import type { GroupCheckInRecord } from '../../../../contexts/operations/contracts/workforce-persistence.api.ts'
 
 function groupCheckInReceipt(db: Firestore, destination: string, eventId: string) {
   const id = stableTupleKey([destination, eventId])

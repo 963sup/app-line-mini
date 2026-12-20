@@ -2,7 +2,7 @@
 import { withPrincipal } from '../../../../../bootstrap/index.server.ts'
 import { contractJsonEndpoint } from '../../../../../infrastructure/http/response/json-endpoint.server.ts'
 import { readRepositoryActionRuns } from '../../../../../bootstrap/operations/repository/index.server.ts'
-import { readActionRunsContract } from '../../../../../contexts/collaboration/repository/contracts/operations/actions/read-action-runs.contract.ts'
+import { readActionRunsContract } from '../../../../../contexts/collaboration/contracts/repository-actions-read-action-runs.contract.ts'
 
 export function readActionRuns({
   request,

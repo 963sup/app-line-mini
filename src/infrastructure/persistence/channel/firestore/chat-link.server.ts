@@ -1,7 +1,7 @@
 import type {
   ChatLink,
   ChatLinkStore,
-} from '../../../../contexts/communication/channel/contracts/persistence.ts'
+} from '../../../../contexts/communication/contracts/channel-persistence.api.ts'
 
 import type { TransactionScope } from '../../../../core/transaction/scope.ts'
 import { firestoreTransaction } from '../../../integrations/firebase-admin/firestore/transaction-scope.server.ts'

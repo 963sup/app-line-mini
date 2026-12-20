@@ -7,7 +7,7 @@ import {
   commitGroupCheckIn,
   runGroupCheckIn,
   toggleHumanInterval,
-} from '../../../contexts/operations/workforce/contracts/application.ts'
+} from '../../../contexts/operations/contracts/workforce-application.api.ts'
 import { lineGroupReply } from '../../../infrastructure/integrations/line/messaging/group/group-reply.ts'
 import { receiveCheckIn } from '../../../adapters/in/line/group-command.ts'
 import type { UnitOfWork } from '../../../core/transaction/unit-of-work.ts'

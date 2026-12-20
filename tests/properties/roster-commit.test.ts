@@ -1,4 +1,4 @@
-import { readMembersContract } from '../../src/contexts/governance/organization/contracts/operations/membership/read-members.contract.ts'
+import { readMembersContract } from '../../src/contexts/governance/contracts/organization-membership-read-members.contract.ts'
 import { expect, test, vi } from 'vitest'
 import { parse } from 'valibot'
 import {
@@ -7,11 +7,11 @@ import {
   ownershipServices,
   readMembers,
   setMembershipVisibility,
-} from '../../src/contexts/governance/organization/contracts/application.ts'
-import type { TeamManagement } from '../../src/contexts/governance/organization/contracts/application.ts'
-import { manageOwnersContract } from '../../src/contexts/governance/organization/contracts/operations/ownership/manage-owners.contract.ts'
-import { manageTeamsContract } from '../../src/contexts/governance/organization/contracts/operations/team/manage-teams.contract.ts'
-import { changeOwnerEligibilityContract } from '../../src/contexts/governance/organization/contracts/operations/membership/change-owner-eligibility.contract.ts'
+} from '../../src/contexts/governance/contracts/organization-application.api.ts'
+import type { TeamManagement } from '../../src/contexts/governance/contracts/organization-application.api.ts'
+import { manageOwnersContract } from '../../src/contexts/governance/contracts/organization-ownership-manage-owners.contract.ts'
+import { manageTeamsContract } from '../../src/contexts/governance/contracts/organization-team-manage-teams.contract.ts'
+import { changeOwnerEligibilityContract } from '../../src/contexts/governance/contracts/organization-membership-change-owner-eligibility.contract.ts'
 
 const accountId = 'organization:11111111-1111-1111-1111-111111111111'
 const enterpriseId = 'enterprise:22222222-2222-2222-2222-222222222222'

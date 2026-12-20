@@ -12,13 +12,13 @@
 
 [User](user.md) retains a UID across profile edits. [Organization](organization.md) and [Enterprise](enterprise.md) each own an independent versioned roster. [Team](team.md) changes within its parent account. A cross-account link changes the organization without transferring ownership of the enterprise team.
 
-[Governance state](governance-state.ts) starts each Enterprise or Organization at version 1 with the creator as its only direct member and direct Owner. A missing name stays absent. Each account owns its own roster and version. [Relationship](../ownership/ownership.ts) checks current direct assignments against the roster and protects the last effective Owner. See the [initial state Oracle](../../../../../../docs/oracles/organization/governance-state.md).
+[Governance state](../../../domain/organization-account-governance-state.model.ts) starts each Enterprise or Organization at version 1 with the creator as its only direct member and direct Owner. A missing name stays absent. Each account owns its own roster and version. [Relationship](../../../domain/organization-ownership.model.ts) checks current direct assignments against the roster and protects the last effective Owner. See the [initial state Oracle](../../../../../../docs/oracles/organization/governance-state.md).
 
 <a id="追查呼叫端"></a>
 
 ### Trace callers
 
-Trace [creation and ownership](../../application/services/ownership/ownership.ts) and [team changes](../../application/commands/team/manage-teams.ts).
+Trace [creation and ownership](../../../application/organization-ownership.service.ts) and [team changes](../../../application/organization-manage-teams.command.ts).
 
 <a id="spec"></a>
 
@@ -38,7 +38,7 @@ Trace [creation and ownership](../../application/services/ownership/ownership.ts
 
 Effective Owner decision (on roster and directly assigned) → Count as effective Owner; Effective Owner decision (management role only) → Do not count; Effective Owner decision (attempt to remove last Owner) → Reject; roster and assignments unchanged on reread.
 
-[Responsibility boundary](#architecture) · [Owner decision](../ownership/ownership.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/ownership.test.ts)
+[Responsibility boundary](#architecture) · [Owner decision](../../../domain/organization-ownership.model.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/ownership.test.ts)
 
 <a id="spec-圖解"></a>
 

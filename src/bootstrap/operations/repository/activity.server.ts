@@ -10,11 +10,11 @@ import {
   listEligibleActivities,
   operateParticipation,
   readOwnActiveParticipation,
-} from '../../../contexts/operations/workforce/contracts/application.ts'
+} from '../../../contexts/operations/contracts/workforce-application.api.ts'
 import type {
   Access,
   ActivityScope,
-} from '../../../contexts/operations/workforce/contracts/index.ts'
+} from '../../../contexts/operations/contracts/workforce-public.api.ts'
 import type { TransactionScope } from '../../../core/transaction/scope.ts'
 import { adminFirestore } from '../../../infrastructure/integrations/firebase-admin/firestore/firestore.server.ts'
 import {
@@ -24,7 +24,7 @@ import {
 import type {
   ActivityInput,
   RepositoryEventBus,
-} from '../../../contexts/collaboration/repository/contracts/index.ts'
+} from '../../../contexts/collaboration/contracts/repository-public.api.ts'
 import {
   activityReader,
   participationCommand,

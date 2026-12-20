@@ -45,7 +45,7 @@
 */
 import { differs, oracleProperty, pass } from '@tanstack/oracles'
 import * as fc from 'fast-check'
-import { initialGovernance } from '../../../src/contexts/governance/organization/domain/account/governance-state.ts'
+import { initialGovernance } from '../../../src/contexts/governance/domain/organization-account-governance-state.model.ts'
 
 const law = 'IAM-ROOT-01'
 const choices = ['personal', 'named', 'empty', 'other'] as const
@@ -58,7 +58,7 @@ oracleProperty<Array<(typeof choices)[number]>, unknown>({
     limits: '限初始快照。',
   },
   owns: [
-    'src/contexts/governance/organization/domain/account/governance-state.ts#initialGovernance',
+    'src/contexts/governance/domain/organization-account-governance-state.model.ts#initialGovernance',
   ],
   histories: {
     arbitrary: histories,

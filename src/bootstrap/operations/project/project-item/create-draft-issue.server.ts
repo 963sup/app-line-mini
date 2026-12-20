@@ -5,8 +5,8 @@ import { firestoreProjects } from '../../../dependencies/project/firestore/proje
 import {
   applyProjectEdit,
   createDraftIssue,
-} from '../../../../contexts/collaboration/project/contracts/application.ts'
-import type { DraftIntent } from '../../../../contexts/collaboration/project/contracts/application.ts'
+} from '../../../../contexts/collaboration/contracts/project-application.api.ts'
+import type { DraftIntent } from '../../../../contexts/collaboration/contracts/project-application.api.ts'
 
 export function createDraftIssueForActor(
   { subject }: Principal,

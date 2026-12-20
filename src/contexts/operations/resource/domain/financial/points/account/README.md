@@ -14,7 +14,7 @@
 
 ### Trace callers
 
-Direct references: [manage-points.ts](../../../../application/commands/financial/manage-points.ts), [operate-points.ts](../../../../application/commands/financial/operate-points.ts), [points-dependencies.ts](../../../../application/ports/out/financial/points-dependencies.ts).
+Direct references: [manage-points.ts](../../../../../application/resource-manage-points.command.ts), [operate-points.ts](../../../../../application/resource-operate-points.command.ts), [points-dependencies.ts](../../../../../application/resource-points-dependencies.out-port.ts).
 
 <a id="spec"></a>
 
@@ -34,7 +34,7 @@ Direct references: [manage-points.ts](../../../../application/commands/financial
 
 A and B in same enterprise each receive 10 points, then fully reverse A's direct grant (Account A) → Return to opening balance; A and B in same enterprise each receive 10 points, then fully reverse A's direct grant (Account B) → Still increased by 10; A and B in same enterprise each receive 10 points, then fully reverse A's direct grant (verify per account) → Versions consecutive and post-transaction balances consistent.
 
-[Responsibility boundary](#architecture) · [points-account.ts](points-account.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/points-ledger.test.ts)
+[Responsibility boundary](#architecture) · [points-account.ts](../../../../../domain/resource-financial-points-account.model.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/points-ledger.test.ts)
 
 <a id="spec-圖解"></a>
 

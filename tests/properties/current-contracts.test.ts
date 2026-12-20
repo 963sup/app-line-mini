@@ -1,20 +1,20 @@
-import { collectEvidence } from '../../src/contexts/communication/channel/domain/conversation/evidence.ts'
-import type { Conversation } from '../../src/contexts/communication/channel/domain/conversation/conversation.ts'
+import { collectEvidence } from '../../src/contexts/communication/domain/channel-conversation-evidence.model.ts'
+import type { Conversation } from '../../src/contexts/communication/domain/channel-conversation.model.ts'
 import {
   checkInReceiptIntent,
   checkInReceiptStatus,
-} from '../../src/contexts/operations/workforce/domain/attendance/check-in-receipt.ts'
+} from '../../src/contexts/operations/domain/workforce-attendance-check-in-receipt.model.ts'
 import { expect, it, vi } from 'vitest'
 import { safeParse } from 'valibot'
-import { schema } from '../../src/contexts/engagement/social/contracts/operations/sponsors/sponsors.input.ts'
-import { expenseClaimContract } from '../../src/contexts/operations/resource/contracts/operations/expense-claim/expense-claim.contract.ts'
-import { pointsContract } from '../../src/contexts/operations/resource/contracts/operations/points/points.contract.ts'
-import { setSubscriptionContract } from '../../src/contexts/communication/notification/contracts/operations/subscription/set-subscription.contract.ts'
-import { resolveFileRevision } from '../../src/contexts/operations/resource/application/queries/information/read-files.ts'
+import { schema } from '../../src/contexts/engagement/contracts/social-sponsors-input.schema.ts'
+import { expenseClaimContract } from '../../src/contexts/operations/contracts/resource-expense-claim-expense-claim.contract.ts'
+import { pointsContract } from '../../src/contexts/operations/contracts/resource-points-points.contract.ts'
+import { setSubscriptionContract } from '../../src/contexts/communication/contracts/notification-subscription-set-subscription.contract.ts'
+import { resolveFileRevision } from '../../src/contexts/operations/application/resource-read-files.query.ts'
 import {
   sameDiscussionComment,
   sameDiscussionOpening,
-} from '../../src/contexts/collaboration/repository/domain/discussion/discussion.ts'
+} from '../../src/contexts/collaboration/domain/repository-discussion.model.ts'
 
 const id = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa'
 it('requires explicit sponsor and personal expense actions', () => {

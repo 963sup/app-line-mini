@@ -47,8 +47,8 @@ import { differs, oracleProperty, pass } from '@tanstack/oracles'
 import {
   changeGist,
   visibleGists,
-} from '../../../src/contexts/collaboration/gist/domain/publication/gist.ts'
-import type { GistMutation } from '../../../src/contexts/collaboration/gist/domain/publication/gist.ts'
+} from '../../../src/contexts/collaboration/domain/gist-publication-gist.model.ts'
+import type { GistMutation } from '../../../src/contexts/collaboration/domain/gist-publication-gist.model.ts'
 
 const id = 'GIST-01'
 const first = {
@@ -124,8 +124,8 @@ oracleProperty<(typeof histories)[number], unknown>({
     limits: 'Pure decisions.',
   },
   owns: [
-    'src/contexts/collaboration/gist/domain/publication/gist.ts#visibleGists',
-    'src/contexts/collaboration/gist/domain/publication/gist.ts#changeGist',
+    'src/contexts/collaboration/domain/gist-publication-gist.model.ts#visibleGists',
+    'src/contexts/collaboration/domain/gist-publication-gist.model.ts#changeGist',
   ],
   histories,
   label: (h) => h.name,

@@ -44,7 +44,7 @@ Human 排班模型及勞動部國定假日調移與補假說明。
 班表持久化及發布流程另定。
 */
 import { differs, oracleProperty, pass } from '@tanstack/oracles'
-import { resolveSchedule } from '../../../src/contexts/operations/workforce/domain/scheduling/schedule.ts'
+import { resolveSchedule } from '../../../src/contexts/operations/domain/workforce-scheduling-schedule.model.ts'
 
 type Plan = Parameters<typeof resolveSchedule>[0]
 type Edition = Parameters<typeof resolveSchedule>[1]
@@ -215,8 +215,8 @@ oracleProperty<Case, unknown>({
     limits: 'Confirmed holiday facts.',
   },
   owns: [
-    'src/contexts/operations/workforce/domain/scheduling/schedule.ts#resolveSchedule',
-    'src/contexts/operations/workforce/domain/scheduling/schedule.ts#plannedShifts',
+    'src/contexts/operations/domain/workforce-scheduling-schedule.model.ts#resolveSchedule',
+    'src/contexts/operations/domain/workforce-scheduling-schedule.model.ts#plannedShifts',
   ],
   histories,
   label: (s) => s.label,

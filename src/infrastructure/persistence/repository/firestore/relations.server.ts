@@ -1,12 +1,12 @@
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
 import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/native-transaction.server.ts'
-import { permitsIssueRelation } from '../../../../contexts/collaboration/repository/contracts/persistence.ts'
+import { permitsIssueRelation } from '../../../../contexts/collaboration/contracts/repository-persistence.api.ts'
 import type { Firestore } from 'firebase-admin/firestore'
 import type { RepositoryProvider } from './repository.server.ts'
 import type {
   RelationIntent,
   WriteRelation,
-} from '../../../../contexts/collaboration/repository/contracts/persistence.ts'
+} from '../../../../contexts/collaboration/contracts/repository-persistence.api.ts'
 
 type Scope = { ownerId: string; ownerVersion: number | null }
 type Edge = {

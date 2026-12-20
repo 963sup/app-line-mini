@@ -45,13 +45,13 @@
 */
 import { differs, oracleProperty, pass } from '@tanstack/oracles'
 import * as fc from 'fast-check'
-import { readAccount } from '../../../src/contexts/governance/organization/application/queries/directory/read-account.ts'
-import { listMyAccounts } from '../../../src/contexts/governance/organization/application/queries/directory/list-my-accounts.ts'
-import { visibleTeams } from '../../../src/contexts/governance/organization/application/queries/team/visible-teams.ts'
+import { readAccount } from '../../../src/contexts/governance/application/organization-read-account.query.ts'
+import { listMyAccounts } from '../../../src/contexts/governance/application/organization-list-my-accounts.query.ts'
+import { visibleTeams } from '../../../src/contexts/governance/application/organization-visible-teams.query.ts'
 import {
   canEnterAccount,
   canEnterTeam,
-} from '../../../src/contexts/governance/organization/domain/membership/access-directory.ts'
+} from '../../../src/contexts/governance/domain/organization-membership-access-directory.policy.ts'
 
 // Subject, selection, response, extra restriction, expected reads and result.
 const denied = { status: 'forbidden' }
@@ -92,9 +92,9 @@ oracleProperty<Array<number>, unknown>({
     limits: '只驗證目錄查詢。',
   },
   owns: [
-    'src/contexts/governance/organization/application/queries/directory/read-account.ts#readAccount',
-    'src/contexts/governance/organization/domain/membership/access-directory.ts#canEnterAccount',
-    'src/contexts/governance/organization/domain/membership/access-directory.ts#canEnterTeam',
+    'src/contexts/governance/application/organization-read-account.query.ts#readAccount',
+    'src/contexts/governance/domain/organization-membership-access-directory.policy.ts#canEnterAccount',
+    'src/contexts/governance/domain/organization-membership-access-directory.policy.ts#canEnterTeam',
   ],
   histories: {
     arbitrary: fc.array(fc.integer({ min: 0, max: 31 }), { minLength: 1, maxLength: 32 }),

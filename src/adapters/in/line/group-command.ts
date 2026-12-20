@@ -1,6 +1,6 @@
 import { naturalQuestion } from './natural-question.ts'
 import { isResourceField } from '../../../core/resource/input.ts'
-import type { GroupCheckInIntent } from '../../../contexts/operations/workforce/contracts/index.ts'
+import type { GroupCheckInIntent } from '../../../contexts/operations/contracts/workforce-public.api.ts'
 
 function resolveLineCommand(text: string): GroupCheckInIntent | undefined {
   const [command, target, extra] = text.trim().split(/\s+/, 3)

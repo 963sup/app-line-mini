@@ -9,8 +9,8 @@ import { LineGroupNotifications } from '../../features/interaction'
 import type {
   GroupWork,
   WorkChange,
-} from '../../../contexts/communication/channel/contracts/client'
-import type { ResourceScope } from '../../../contexts/governance/iam/contracts/client'
+} from '../../../contexts/communication/contracts/channel-client.api'
+import type { ResourceScope } from '../../../contexts/governance/contracts/iam-client.api'
 
 const labels = {
   bindings: m.line_bindings,

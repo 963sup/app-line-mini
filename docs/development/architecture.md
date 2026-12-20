@@ -24,7 +24,7 @@ The system is a modular monolith. DDD defines Contexts by business language and 
 
 [Governance scope](../../src/contexts/domain-map.md#resource-scope-與-business-capability) identifies resources and ownership. [Source charters](../../src/contexts/README.md#領域文件閱讀索引) define business semantics and delivery scope. Account owns accounts, memberships, and direct Owners. Relationship provides pure models for relationships, roles, and permissions. IAM coordinates eligibility decisions and invitation redemption. The source Context then determines permitted transitions or disclosures using current resources and policies. Check both ends of cross-resource relationships separately.
 
-For example, a Project Item represents inclusion and a Repository Issue represents work. Converting a draft preserves the Item ID. Issue creation and the inclusion update must succeed together. Each side maintains its own rules and coordinates through the same transaction. [Conversion contract](../../src/contexts/collaboration/project/contracts/operations/project-item/convert-draft-issue.contract.ts) · [Transaction example](#共同交易)
+For example, a Project Item represents inclusion and a Repository Issue represents work. Converting a draft preserves the Item ID. Issue creation and the inclusion update must succeed together. Each side maintains its own rules and coordinates through the same transaction. [Conversion contract](../../src/contexts/collaboration/contracts/project-item-convert-draft-issue.contract.ts) · [Transaction example](#共同交易)
 
 <a id="靜態依賴"></a>
 
@@ -244,13 +244,13 @@ Transport uses [`bootstrap/index.server.ts`](../../src/bootstrap/index.server.ts
 
 **Consumers define requirements, sources define facts, Adapters implement requirements, and Bootstrap selects implementations.** Public entry points expose only what actual consumers need. Avoid global re-exports. No Context needs to provide every entry point.
 
-| `contexts/<context>/contracts/` | Contents                                                                                                          | Consumers and restrictions                                                                                                                            |
+| `contexts/<subdomain>/contracts/` | Contents                                                                                                          | Consumers and restrictions                                                                                                                            |
 | ------------------------------- | ----------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `client.ts`                     | Browser-safe types, schemas, and pure models                                                                      | App and necessary transport mappings. Exclude privileged code.                                                                                        |
-| `operations/`                   | Operation ID, input and output schemas, validation requirements, and applicable HTTP metadata for a single intent | RPC and HTTP Inbound Adapters. Existing Features and Bootstrap use only required transport types or schemas.                                          |
-| `application.ts`                | Named use cases in this Context and types needed for composition                                                  | Bootstrap. No direct access from Adapters or browsers.                                                                                                |
-| `persistence.ts`                | Ports, data protocols, and necessary pure invariants                                                              | Data Adapters and Bootstrap. Never import Adapters back into this contract.                                                                           |
-| `index.ts`                      | Cross-Context types, pure policies, and integration events                                                        | Registered peer Contexts. Bootstrap and Infrastructure access required pure contracts for named wiring. App and Routes never import this entry point. |
+| `<module>-client.api.ts`                     | Browser-safe types, schemas, and pure models                                                                      | App and necessary transport mappings. Exclude privileged code.                                                                                        |
+| `*.contract.ts`                   | Operation ID, input and output schemas, validation requirements, and applicable HTTP metadata for a single intent | RPC and HTTP Inbound Adapters. Existing Features and Bootstrap use only required transport types or schemas.                                          |
+| `<module>-application.api.ts`                | Named use cases in this Context and types needed for composition                                                  | Bootstrap. No direct access from Adapters or browsers.                                                                                                |
+| `<module>-persistence.api.ts`                | Ports, data protocols, and necessary pure invariants                                                              | Data Adapters and Bootstrap. Never import Adapters back into this contract.                                                                           |
+| `<module>-public.api.ts`                      | Cross-Context types, pure policies, and integration events                                                        | Registered peer Contexts. Bootstrap and Infrastructure access required pure contracts for named wiring. App and Routes never import this entry point. |
 
 Use the [handover register](../../src/contexts/responsibility-transfer.md) to distinguish collection stewardship from legacy Adapter locations.
 
@@ -293,29 +293,29 @@ The following graph traces imports through the actual modules for Project draft 
 
 ```mermaid
 flowchart TD
-  Op["Bootstrap · Conversion operation"] --> Use["contracts/application.ts"]
+  Op["Bootstrap · Conversion operation"] --> Use["contracts/<module>-application.api.ts"]
   Use --> App["Application · convertDraftIssue"]
   App -->|Types| Port["Project · Conversion Port"]
   Use -->|Exported intent types| Port
   Op --> Bind["Bootstrap · Project dependency provider"]
   Bind -->|Inject use case within transaction| Use
   Bind --> Store["Project Adapter"]
-  Store -->|Pure rules and types| Data["contracts/persistence.ts"]
+  Store -->|Pure rules and types| Data["contracts/<module>-persistence.api.ts"]
   Data -->|Types| Port
   Bind --> Repo["Bootstrap · Repository collaboration entry point"]
   Op --> Access["Bootstrap · Repository access check"]
 ```
 
-The [conversion operation](../../src/bootstrap/operations/project/project-item/convert-draft-issue.server.ts) passes the conversion function from the [Project Adapter](../../src/infrastructure/persistence/project/firestore/project.server.ts) to the [use case](../../src/contexts/collaboration/project/application/commands/project-item/convert-draft-issue.ts). The [dependency provider](../../src/bootstrap/dependencies/project/firestore/project.server.ts) injects Application’s conversion and paginated projection functions along with Repository’s creation and verification capabilities. The Adapter supplies data and conditional writes in the same attempt. Project decides how to handle retries, binding, and disclosure. The conversion use case depends on its own Context’s [Conversion Port](../../src/contexts/collaboration/project/application/ports/out/project-item/convert-draft-issue.ts).
+The [conversion operation](../../src/bootstrap/operations/project/project-item/convert-draft-issue.server.ts) passes the conversion function from the [Project Adapter](../../src/infrastructure/persistence/project/firestore/project.server.ts) to the [use case](../../src/contexts/collaboration/application/project-convert-draft-issue.command.ts). The [dependency provider](../../src/bootstrap/dependencies/project/firestore/project.server.ts) injects Application’s conversion and paginated projection functions along with Repository’s creation and verification capabilities. The Adapter supplies data and conditional writes in the same attempt. Project decides how to handle retries, binding, and disclosure. The conversion use case depends on its own Context’s [Conversion Port](../../src/contexts/collaboration/application/project-convert-draft-issue.out-port.ts).
 
 | Context component    | Allowed dependencies and responsibilities                                                                                                                                                                                                                  |
 | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `domain/`            | Local Domain and pure Core mechanisms only. Bind approved cross-Context contracts outside Domain. Keep invariants and internal Domain Events free of Application, Ports and I/O.                                                                           |
 | `application/`       | Local Domain, required Ports, Core, necessary pure contracts, and registered public interfaces of other Contexts. Coordinate Commands, Queries, and Event Handlers. Prefer local type definitions to imports through the Context’s own public entry point. |
-| `application/ports/` | Express only consumer requirements, necessary domain types, and data contracts. Never depend on concrete implementations or import calling use cases.                                                                                                      |
+| `application/*-port.ts` | Express only consumer requirements, necessary domain types, and data contracts. Never depend on concrete implementations or import calling use cases.                                                                                                      |
 | `contracts/`         | Separate contracts as specified above. Pure contracts cannot export private use cases, technical implementations, or credentials. Publishers expose cross-Context integration events.                                                                      |
 
-Only `contracts/application.ts` can connect use cases to Bootstrap. Other contracts and Ports cannot depend back on use cases through re-exports or local services, even for types alone. Place commands shared by transport and use cases in `application/ports/in/`, and data capabilities implemented by Adapters in `application/ports/out/`. Keep types used by only one use case beside it. Avoid empty interfaces.
+Only `contracts/<module>-application.api.ts` can connect use cases to Bootstrap. Other contracts and Ports cannot depend back on use cases through re-exports or local services, even for types alone. Place commands shared by transport and use cases in `application/*-port.tsin/`, and data capabilities implemented by Adapters in `application/*-port.tsout/`. Keep types used by only one use case beside it. Avoid empty interfaces.
 
 <a id="context-內部構件與跨域協作"></a>
 

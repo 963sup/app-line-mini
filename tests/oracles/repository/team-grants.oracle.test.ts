@@ -50,7 +50,7 @@ import {
   changeRepositoryTeamGrant,
   repositoryTeamChange,
   repositoryTeamDirectory,
-} from '../../../src/contexts/collaboration/repository/domain/repository/grants.ts'
+} from '../../../src/contexts/collaboration/domain/repository-grants.policy.ts'
 
 const ownerId = 'organization:o'
 const sibling = { id: 's', incarnation: 's' }
@@ -69,12 +69,12 @@ oracleProperty<typeof histories extends fc.Arbitrary<infer H> ? H : never, unkno
     limits: '以已讀取的 IAM 快照與角色事實驗證，不驗證快照隔離或實際寫入。',
   },
   owns: [
-    'src/contexts/collaboration/repository/domain/repository/grants.ts#acceptsRepositoryScope',
-    'src/contexts/collaboration/repository/domain/repository/grants.ts#changeRepositoryTeamGrant',
-    'src/contexts/collaboration/repository/domain/repository/grants.ts#repositoryTeamChange',
-    'src/contexts/collaboration/repository/domain/repository/grants.ts#repositoryTeamDirectory',
-    'src/contexts/collaboration/repository/domain/repository/grants.ts#currentGrants',
-    'src/contexts/collaboration/repository/domain/repository/grants.ts#assignedTeams',
+    'src/contexts/collaboration/domain/repository-grants.policy.ts#acceptsRepositoryScope',
+    'src/contexts/collaboration/domain/repository-grants.policy.ts#changeRepositoryTeamGrant',
+    'src/contexts/collaboration/domain/repository-grants.policy.ts#repositoryTeamChange',
+    'src/contexts/collaboration/domain/repository-grants.policy.ts#repositoryTeamDirectory',
+    'src/contexts/collaboration/domain/repository-grants.policy.ts#currentGrants',
+    'src/contexts/collaboration/domain/repository-grants.policy.ts#assignedTeams',
   ],
   histories: {
     arbitrary: histories,

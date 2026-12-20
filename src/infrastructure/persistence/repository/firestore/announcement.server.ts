@@ -10,7 +10,7 @@ import type { Firestore, QueryDocumentSnapshot } from 'firebase-admin/firestore'
 import type {
   Announcement,
   AnnouncementStore,
-} from '../../../../contexts/collaboration/repository/contracts/persistence.ts'
+} from '../../../../contexts/collaboration/contracts/repository-persistence.api.ts'
 
 export function announcementStore(
   attempt: TransactionScope,

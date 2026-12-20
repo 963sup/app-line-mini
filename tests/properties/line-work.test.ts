@@ -2,11 +2,11 @@ import { expect, it } from 'vitest'
 import {
   advanceWork,
   permitsWork,
-} from '../../src/contexts/communication/channel/domain/group-binding/group-work.ts'
+} from '../../src/contexts/communication/domain/channel-group-binding-group-work.model.ts'
 import type {
   GroupWork,
   WorkChange,
-} from '../../src/contexts/communication/channel/domain/group-binding/group-work.ts'
+} from '../../src/contexts/communication/domain/channel-group-binding-group-work.model.ts'
 
 it('requires a complete report before delivery and prevents skipped or duplicated reviews', () => {
   const run = (

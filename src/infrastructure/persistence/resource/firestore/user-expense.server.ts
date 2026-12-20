@@ -4,7 +4,7 @@ import { firestoreTransaction } from '../../../integrations/firebase-admin/fires
 import type {
   ExpenseClaim,
   PersonalExpenseDraft,
-} from '../../../../contexts/operations/resource/contracts/persistence.ts'
+} from '../../../../contexts/operations/contracts/resource-persistence.api.ts'
 
 function userExpenseKey(kind: 'draft' | 'claim', userId: string, id: string) {
   return stableTupleKey([kind === 'draft' ? 'User draft' : 'User claim', userId, id])

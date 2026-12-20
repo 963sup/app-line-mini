@@ -1,10 +1,10 @@
 import type { TransactionScope } from '../../../../core/transaction/scope.ts'
 import { parseUsername } from '../../../../core/resource/namespace.ts'
-import { usernameTarget } from '../../../../contexts/governance/organization/contracts/index.ts'
+import { usernameTarget } from '../../../../contexts/governance/contracts/organization-public.api.ts'
 import type {
   UsernameStore,
   UsernameTarget,
-} from '../../../../contexts/governance/organization/contracts/persistence.ts'
+} from '../../../../contexts/governance/contracts/organization-persistence.api.ts'
 import { firestoreTransaction } from '../../../integrations/firebase-admin/firestore/transaction-scope.server.ts'
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
 

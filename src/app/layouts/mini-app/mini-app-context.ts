@@ -1,5 +1,5 @@
 import type { AddressObserver } from '../../features/account/address-links'
-import type { AccountDirectoryEntry } from '../../../contexts/governance/organization/contracts/client'
+import type { AccountDirectoryEntry } from '../../../contexts/governance/contracts/organization-client.api'
 
 import { createContext, useContext } from 'react'
 import type { useAccountDirectory } from '../../features/account/directory'

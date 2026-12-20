@@ -5,7 +5,7 @@ import type {
   ProjectField,
   ProjectItem,
   ProjectViewSummary,
-} from '../../../../contexts/collaboration/project/contracts/client.ts'
+} from '../../../../contexts/collaboration/contracts/project-client.api.ts'
 import { ProjectFieldCell } from './project-field-controls'
 import type { ProjectScope } from '../query-keys'
 

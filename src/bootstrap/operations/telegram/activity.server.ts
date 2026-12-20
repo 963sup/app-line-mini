@@ -1,4 +1,4 @@
-import { authorizePrivateActivity } from '../../../contexts/collaboration/repository/contracts/application.ts'
+import { authorizePrivateActivity } from '../../../contexts/collaboration/contracts/repository-application.api.ts'
 import { deliverTelegramActivity } from '../../../adapters/out/messaging/telegram/activity.server.ts'
 import { telegramActivityQueue } from '../../../infrastructure/persistence/messaging/telegram-activity.server.ts'
 import { readActivityDestination } from '../../../infrastructure/persistence/iam/firestore/line-identity.server.ts'

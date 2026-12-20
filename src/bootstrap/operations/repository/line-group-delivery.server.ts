@@ -7,11 +7,11 @@ import { lineGroupBindingAccess } from '../account/line-group-bindings.server.ts
 import type {
   IssueClosed,
   LineGroupDelivery,
-} from '../../../contexts/collaboration/repository/contracts/index.ts'
+} from '../../../contexts/collaboration/contracts/repository-public.api.ts'
 import {
   mayDeliverLineGroupNotification,
   notifyLineGroupOfIssueClosure,
-} from '../../../contexts/collaboration/repository/contracts/application.ts'
+} from '../../../contexts/collaboration/contracts/repository-application.api.ts'
 import { readRepositoryScopeState } from './collaboration.server.ts'
 
 import { lineMessage } from '../../../infrastructure/integrations/line/messaging/messages/locale.ts'

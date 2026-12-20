@@ -13,7 +13,7 @@ import { Button } from '../../../../shadcn/components/ui/button'
 import { Input } from '../../../../shadcn/components/ui/input'
 import { run as readWiki } from '../../../../routes/functions/repository/wiki/read-wiki.functions'
 import { run as reviseWiki } from '../../../../routes/functions/repository/wiki/revise-wiki.functions'
-import type { WikiEdit } from '../../../../contexts/collaboration/repository/contracts/client.ts'
+import type { WikiEdit } from '../../../../contexts/collaboration/contracts/repository-client.api.ts'
 
 import { run as renameWiki } from '../../../../routes/functions/repository/wiki/rename-wiki.functions'
 

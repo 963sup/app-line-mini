@@ -1,11 +1,11 @@
 import { readCompleteView } from './read-complete-view.server.ts'
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
 import type { DocumentReference, Transaction } from 'firebase-admin/firestore'
-import { commentReactionKinds } from '../../../../contexts/collaboration/repository/contracts/persistence.ts'
+import { commentReactionKinds } from '../../../../contexts/collaboration/contracts/repository-persistence.api.ts'
 import type {
   CommentReaction,
   CommentReactionChange,
-} from '../../../../contexts/collaboration/repository/contracts/persistence.ts'
+} from '../../../../contexts/collaboration/contracts/repository-persistence.api.ts'
 
 /** Apply a relation only after the caller has verified the source comment and authorization in this transaction. */
 export async function writeCommentReaction(

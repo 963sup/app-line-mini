@@ -7,7 +7,7 @@ import { useProjectList } from '../project/project-queries'
 import type {
   TaskRequest,
   TaskRow,
-} from '../../../../contexts/collaboration/project/contracts/operations/task/task.contract.ts'
+} from '../../../../contexts/collaboration/contracts/project-task-task.contract.ts'
 
 type Move = Extract<TaskRequest, { action: 'move-to-project' }>
 

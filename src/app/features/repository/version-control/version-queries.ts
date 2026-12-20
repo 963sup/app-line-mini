@@ -1,5 +1,5 @@
 import { useRepository } from '../use-repository'
-import type { VersionScope } from '../../../../contexts/collaboration/repository/contracts/client.ts'
+import type { VersionScope } from '../../../../contexts/collaboration/contracts/repository-client.api.ts'
 import { run as readVersionControl } from '../../../../routes/functions/repository/version-control/read-version-control.functions'
 
 /** The workspace and insights share a single actor/owner/repository-scoped source query. */

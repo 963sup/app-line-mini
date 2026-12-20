@@ -1,8 +1,8 @@
 import { expect, it, vi } from 'vitest'
-import { readAccount } from '../../src/contexts/governance/organization/application/queries/directory/read-account.ts'
-import { searchResourceDirectory } from '../../src/contexts/governance/organization/application/queries/directory/search-directory.ts'
-import { listDirectoryPage } from '../../src/contexts/governance/iam/application/queries/directory/list-directory-page.ts'
-import { changeUserProfile } from '../../src/contexts/engagement/social/application/commands/profile/change-user-profile.ts'
+import { readAccount } from '../../src/contexts/governance/application/organization-read-account.query.ts'
+import { searchResourceDirectory } from '../../src/contexts/governance/application/organization-search-directory.query.ts'
+import { listDirectoryPage } from '../../src/contexts/governance/application/iam-list-directory-page.query.ts'
+import { changeUserProfile } from '../../src/contexts/engagement/application/social-change-user-profile.command.ts'
 
 it('the private reader checks the requested and returned accounts and projects no extra fields', async () => {
   const viewer = { subject: 'viewer' }

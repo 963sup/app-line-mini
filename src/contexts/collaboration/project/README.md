@@ -10,7 +10,7 @@ Item inclusion, draft conversion and visible progress. Start with the [mandate a
 
 ## Directory responsibility overview
 
-[Authorization and Versions](application/services/project/project-access.ts) are resolved by use cases. Draft conversion must check both Project and Repository and commit them together.
+[Authorization and Versions](../application/project-access.service.ts) are resolved by use cases. Draft conversion must check both Project and Repository and commit them together.
 
 <a id="diagram-overview"></a>
 
@@ -41,7 +41,7 @@ Repository owns source Issues and creation eligibility → Project inclusion; Pr
 
 ## Public Entry Points
 
-[Public contracts](contracts) · [Operations and verification](ports.md) · [Project Operations (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/browser/projects.spec.ts).
+[Public contracts](../contracts/project-application.api.ts) · [Operations and verification](ports.md) · [Project Operations (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/browser/projects.spec.ts).
 
 <a id="依驗收目標選模組"></a>
 
@@ -97,7 +97,7 @@ Project inclusion (reference) → Repository Issue; Project inclusion (remove in
 
 P1 and P2 include the same Issue → Remove P1 inclusion; Remove P1 inclusion → P2 and the source Issue remain; Remove P1 inclusion → P1 no longer lists it; P1 no longer lists it (retry original conversion command) → Must not reinclude it.
 
-[Charter](CONTEXT.md) · [manage-issue-items.ts](application/commands/project-item/manage-issue-items.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/project/tests/integration/project-field/manage-fields.test.ts)
+[Charter](CONTEXT.md) · [manage-issue-items.ts](../application/project-manage-issue-items.command.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/project/tests/integration/project-field/manage-fields.test.ts)
 
 <a id="施工順序"></a>
 

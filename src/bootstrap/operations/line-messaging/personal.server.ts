@@ -1,4 +1,4 @@
-import { personal } from '../../../contexts/communication/channel/contracts/application.ts'
+import { personal } from '../../../contexts/communication/contracts/channel-application.api.ts'
 import { personalEvent } from '../../../adapters/in/line/personal.ts'
 import type { WebhookBatch } from '../../../adapters/in/line/payload.ts'
 import { adminFirestore } from '../../../infrastructure/integrations/firebase-admin/firestore/firestore.server.ts'

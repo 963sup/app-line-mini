@@ -2,8 +2,8 @@ import { expect, test, vi } from 'vitest'
 import {
   changeAccessInvitation,
   readInvitations,
-} from '../../src/contexts/governance/iam/contracts/application.ts'
-import { newInvitation } from '../../src/contexts/governance/iam/contracts/index.ts'
+} from '../../src/contexts/governance/contracts/iam-application.api.ts'
+import { newInvitation } from '../../src/contexts/governance/contracts/iam-public.api.ts'
 
 const ownerId = 'organization:a'
 const owner = { id: ownerId, version: 7, members: ['owner', 'member'], directOwners: ['owner'] }

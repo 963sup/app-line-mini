@@ -3,12 +3,12 @@ import { receiveLineLogin } from '../../src/adapters/in/line/login.server.ts'
 import { receiveMiniAppIdentity } from '../../src/adapters/in/telegram/mini-app.server.ts'
 import { readBoundedBody } from '../../src/infrastructure/http/request/bounded-body.server.ts'
 import { configuredMiniAppVerifier } from '../../src/infrastructure/integrations/telegram/mini-app.server.ts'
-import { exchangeLineLogin } from '../../src/contexts/governance/iam/application/commands/identity/exchange-line-credential.ts'
-import { registeredLineIdentity } from '../../src/contexts/governance/iam/application/services/identity/registered-line-identity.ts'
+import { exchangeLineLogin } from '../../src/contexts/governance/application/iam-exchange-line-credential.command.ts'
+import { registeredLineIdentity } from '../../src/contexts/governance/application/iam-registered-line-identity.service.ts'
 import {
   removeProfileWithIdentity,
   retryIdentityDeletionJobs,
-} from '../../src/contexts/governance/iam/application/commands/identity/delete-firebase-identity.ts'
+} from '../../src/contexts/governance/application/iam-delete-firebase-identity.command.ts'
 import { manageFirebaseSession } from '../../src/bootstrap/operations/account/identity/firebase-session.server.ts'
 
 const auth = vi.hoisted(() => ({

@@ -4,7 +4,7 @@
 
 ## Composing the settings UI
 
-Each combination of group ID and full resource scope has a single [binding](../../../../../../../src/contexts/governance/iam/domain/group-binding/resource-group.ts). The diagram shows logical relationships. The binding stores capabilities and their effective times.
+Each combination of group ID and full resource scope has a single [binding](../../../../../../../src/contexts/communication/domain/channel-group-binding-resource-group.model.ts). The diagram shows logical relationships. The binding stores capabilities and their effective times.
 
 <a id="diagram-01"></a>
 
@@ -33,4 +33,4 @@ On the resource Page, use `LineGroupNotifications` from the Interaction Feature 
 
 `POST /api/line/group-notifications` uses the same settings entry point. Resource-based requests send `resource` and `action` along with `groupId`, `capability`, and `enabled` as applicable. Supported actions are `inspect`, `bind`, `remove`, `set-state`, and `set-capability`. The `inspect` action returns each pairing’s status and available capabilities. The original Repository notification request format still reads and writes the same binding through this endpoint.
 
-[Feature entry point](../../../../../../../src/app/features/interaction/index.ts) · [Input contract](../../../../../../../src/contexts/governance/iam/contracts/operations/group-binding.input.ts) · [HTTP endpoint](../../../../../../../src/routes/api/line/group-notifications/route.ts)
+[Feature entry point](../../../../../../../src/app/features/interaction/index.ts) · [Input contract](../../../../../../../src/contexts/communication/contracts/channel-group-binding-input.schema.ts) · [HTTP endpoint](../../../../../../../src/routes/api/line/group-notifications/route.ts)

@@ -30,7 +30,7 @@ import { run as recognizeIssueTemplate } from '../../../../routes/functions/repo
 import {
   issueTemplateLimits,
   templateDocumentTypes,
-} from '../../../../contexts/collaboration/repository/contracts/operations/issue/issue-template.input.ts'
+} from '../../../../contexts/collaboration/contracts/repository-issue-template-input.schema.ts'
 
 const { maxNameLength, maxTitles, maxTitleLength } = issueTemplateLimits
 

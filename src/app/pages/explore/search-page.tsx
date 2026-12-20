@@ -1,6 +1,6 @@
 import * as m from '@/app/i18n/generated/messages.js'
 import type { ReactNode } from 'react'
-import type { SearchHit } from '../../../contexts/governance/iam/contracts/client'
+import type { SearchHit } from '../../../contexts/governance/contracts/iam-client.api'
 import { useMiniAppContext } from '../../layouts/mini-app/mini-app-context'
 import { ResourceSearch } from '../../widgets/resource-search'
 import type { SearchSort } from '../../features/account/search-sort'

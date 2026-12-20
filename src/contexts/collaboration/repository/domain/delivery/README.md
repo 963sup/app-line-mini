@@ -14,7 +14,7 @@
 
 ### Trace callers
 
-Direct references: [line-group-issue-closed.ts](../../application/event-handlers/delivery/line-group-issue-closed.ts), [group-notification-sources.ts](../../application/ports/out/delivery/group-notification-sources.ts).
+Direct references: [line-group-issue-closed.ts](../../../application/repository-line-group-issue-closed.handler.ts), [group-notification-sources.ts](../../../application/repository-group-notification-sources.out-port.ts).
 
 <a id="spec"></a>
 
@@ -34,10 +34,10 @@ Direct references: [line-group-issue-closed.ts](../../application/event-handlers
 
 Public unarchived source queues Issue closure notification → Binding still valid before sending or on retry?; Binding still valid before sending or on retry? (No) → Stop delivery; Binding still valid before sending or on retry? (Yes) → Source still public and unarchived?; Source still public and unarchived? (No) → Stop delivery; Source still public and unarchived? (Yes) → Recheck delivery eligibility.
 
-[Responsibility boundary](#architecture) · [group-delivery.ts](group-delivery.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/line-group-notifications.test.ts)
+[Responsibility boundary](#architecture) · [group-delivery.ts](../../../domain/repository-delivery-group-delivery.model.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/line-group-notifications.test.ts)
 
 <a id="撤權與取消"></a>
 
 ### Revocation and cancellation
 
-[Scheduling and pre-send checks](../../application/event-handlers/delivery/line-group-issue-closed.ts) share IAM's effective capability window and determine recipient eligibility based on current Repository state. Enqueuing work grants no ongoing read access. [Integration cases (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/line-group-notifications.test.ts) cover stopping delivery after departure and deduplication on redelivery.
+[Scheduling and pre-send checks](../../../application/repository-line-group-issue-closed.handler.ts) share IAM's effective capability window and determine recipient eligibility based on current Repository state. Enqueuing work grants no ongoing read access. [Integration cases (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/line-group-notifications.test.ts) cover stopping delivery after departure and deduplication on redelivery.

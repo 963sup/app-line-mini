@@ -49,9 +49,9 @@ import {
   expenseClaimAccess,
   expenseClaimRepositoryAccess,
   readExpenseClaim,
-} from '../../../src/contexts/operations/resource/application/services/financial/expense-claim-access.ts'
-import { manageExpenseClaim } from '../../../src/contexts/operations/resource/application/commands/financial/manage-expense-claim.ts'
-import type { ExpenseClaim } from '../../../src/contexts/operations/resource/domain/financial/expense-claim.ts'
+} from '../../../src/contexts/operations/application/resource-expense-claim-access.service.ts'
+import { manageExpenseClaim } from '../../../src/contexts/operations/application/resource-manage-expense-claim.command.ts'
+import type { ExpenseClaim } from '../../../src/contexts/operations/domain/resource-financial-expense-claim.model.ts'
 
 const cases = Array.from({ length: 256 }, (_, i) => i)
 function scenario(i: number) {
@@ -76,9 +76,9 @@ oracleProperty<typeof histories extends fc.Arbitrary<infer H> ? H : never, unkno
     limits: '合成交易提供角色與證據存在性，不驗證 IAM 實際取證或並發。',
   },
   owns: [
-    'src/contexts/operations/resource/application/services/financial/expense-claim-access.ts#expenseClaimRepositoryAccess',
-    'src/contexts/operations/resource/application/services/financial/expense-claim-access.ts#expenseClaimAccess',
-    'src/contexts/operations/resource/application/services/financial/expense-claim-access.ts#readExpenseClaim',
+    'src/contexts/operations/application/resource-expense-claim-access.service.ts#expenseClaimRepositoryAccess',
+    'src/contexts/operations/application/resource-expense-claim-access.service.ts#expenseClaimAccess',
+    'src/contexts/operations/application/resource-expense-claim-access.service.ts#readExpenseClaim',
   ],
   histories: {
     arbitrary: histories,

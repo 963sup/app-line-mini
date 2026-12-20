@@ -14,7 +14,7 @@
 
 ### Trace callers
 
-Direct references: [manage-knowledge-entry.ts](../../../application/commands/information/manage-knowledge-entry.ts), [knowledge-entry-store.ts](../../../application/ports/out/information/knowledge-entry-store.ts).
+Direct references: [manage-knowledge-entry.ts](../../../../application/resource-manage-knowledge-entry.command.ts), [knowledge-entry-store.ts](../../../../application/resource-knowledge-entry-store.out-port.ts).
 
 <a id="spec"></a>
 
@@ -34,6 +34,6 @@ Direct references: [manage-knowledge-entry.ts](../../../application/commands/inf
 
 Draft (skip verification and publish directly) → Reject; Draft (valid fixed evidence in same Repository) → Verified; Verified (publish) → Public result does not disclose internal decisions; Public result does not disclose internal decisions (withdrawal or invalid evidence) → Ordinary readers cannot obtain protected content.
 
-[Responsibility boundary](#architecture) · [knowledge-entry.ts](../knowledge-entry.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/context-activation.test.ts)
+[Responsibility boundary](#architecture) · [knowledge-entry.ts](../../../../domain/resource-information-knowledge-entry.model.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/context-activation.test.ts)
 
 [Use case verification (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/resource/tests/application/information/information.test.ts) checks evidence read counts and results for managers and ordinary readers across four states.

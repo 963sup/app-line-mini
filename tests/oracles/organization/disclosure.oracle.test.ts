@@ -48,7 +48,7 @@ import {
   changeDisclosure,
   disclosedRoster,
   retainedPublicMembers,
-} from '../../../src/contexts/governance/organization/domain/membership/disclosure.ts'
+} from '../../../src/contexts/governance/domain/organization-membership-disclosure.policy.ts'
 
 const id = 'ORG-DISCLOSE-01'
 const account = 'organization:a'
@@ -297,9 +297,9 @@ oracleProperty<(typeof histories)[number], unknown>({
     limits: 'Pure membership snapshots. Persistence and session checks run separately.',
   },
   owns: [
-    'src/contexts/governance/organization/domain/membership/disclosure.ts#retainedPublicMembers',
-    'src/contexts/governance/organization/domain/membership/disclosure.ts#changeDisclosure',
-    'src/contexts/governance/organization/domain/membership/disclosure.ts#disclosedRoster',
+    'src/contexts/governance/domain/organization-membership-disclosure.policy.ts#retainedPublicMembers',
+    'src/contexts/governance/domain/organization-membership-disclosure.policy.ts#changeDisclosure',
+    'src/contexts/governance/domain/organization-membership-disclosure.policy.ts#disclosedRoster',
   ],
   histories,
   label: (h) => h.name,

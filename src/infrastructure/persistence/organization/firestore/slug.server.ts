@@ -1,9 +1,9 @@
 import type { TransactionScope } from '../../../../core/transaction/scope.ts'
-import { initialAddress } from '../../../../contexts/governance/organization/contracts/persistence.ts'
+import { initialAddress } from '../../../../contexts/governance/contracts/organization-persistence.api.ts'
 import type {
   ChildScope,
   SlugStore,
-} from '../../../../contexts/governance/organization/contracts/persistence.ts'
+} from '../../../../contexts/governance/contracts/organization-persistence.api.ts'
 import { parseSlug } from '../../../../core/resource/namespace.ts'
 import { firestoreTransaction } from '../../../integrations/firebase-admin/firestore/transaction-scope.server.ts'
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'

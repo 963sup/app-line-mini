@@ -1,6 +1,6 @@
 import type { Principal } from '../../../../core/identity/principal.ts'
-import { operateAccountSlug } from '../../../../contexts/governance/organization/contracts/application.ts'
-import type { SlugInput } from '../../../../contexts/governance/organization/contracts/operations/slugs/slugs.input.ts'
+import { operateAccountSlug } from '../../../../contexts/governance/contracts/organization-application.api.ts'
+import type { SlugInput } from '../../../../contexts/governance/contracts/organization-slugs-input.schema.ts'
 import { adminFirestore } from '../../../../infrastructure/integrations/firebase-admin/firestore/firestore.server.ts'
 import {
   firestoreUnitOfWork,

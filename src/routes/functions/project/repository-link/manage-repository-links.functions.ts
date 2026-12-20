@@ -4,7 +4,7 @@ import { getRequest } from '@tanstack/react-start/server'
 import { operationResponse } from '../../../../infrastructure/http/middleware/server-function-middleware.ts'
 import { withPrincipal } from '../../../../bootstrap/index.server.ts'
 import { manageRepositoryLinksForActor } from '../../../../bootstrap/operations/project/index.server.ts'
-import { manageRepositoryLinksContract } from '../../../../contexts/collaboration/project/contracts/operations/repository-link/manage-repository-links.contract.ts'
+import { manageRepositoryLinksContract } from '../../../../contexts/collaboration/contracts/project-repository-link-manage-repository-links.contract.ts'
 
 export const run = createServerFn({ method: 'POST' })
   .middleware([operationResponse])

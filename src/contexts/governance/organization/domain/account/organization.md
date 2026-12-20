@@ -14,7 +14,7 @@
 
 ### Trace callers
 
-Direct references: [manage-teams.ts](../../application/ports/out/team/manage-teams.ts), [ownership.ts](../../application/services/ownership/ownership.ts).
+Direct references: [manage-teams.ts](../../../application/organization-manage-teams.out-port.ts), [ownership.ts](../../../application/organization-ownership.service.ts).
 
 <a id="spec"></a>
 
@@ -34,7 +34,7 @@ Direct references: [manage-teams.ts](../../application/ports/out/team/manage-tea
 
 Affiliated with E1 → Affiliated with E1: direct change to affiliation with E2 is conflict even when both endpoints are eligible; Affiliated with E1 → Independent: detach successfully and clear enterprise Team links; Independent → Affiliated with E2: apply with new version, establish only after permission checks at both endpoints.
 
-[Responsibility boundary](#architecture) · [affiliation.ts](../structure/affiliation.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/team-membership.test.ts)
+[Responsibility boundary](#architecture) · [affiliation.ts](../../../domain/organization-structure-affiliation.model.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/team-membership.test.ts)
 
 <a id="施工順序"></a>
 

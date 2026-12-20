@@ -9,7 +9,10 @@ import {
   UsersRound,
 } from 'lucide-react'
 import type { ReactNode } from 'react'
-import type { GlobalResource, SearchHit } from '../../../contexts/governance/iam/contracts/client'
+import type {
+  GlobalResource,
+  SearchHit,
+} from '../../../contexts/governance/contracts/iam-client.api'
 import { Badge } from '@/shadcn/components/ui/badge'
 import {
   Item,

@@ -22,7 +22,7 @@ The management list includes bindings matching current ownership and resource ge
 
 Match ownership and generation against `ownerId` and `incarnation` respectively. Event handling still checks [capability effective time](#spec-對照案例) and source authorization.
 
-[Management and lists](../../application/commands/group-binding/manage-line-group.ts) · [Binding read/write Port](../../application/ports/out/group-binding/group-binding-settings.ts) · [Presence query](../../application/queries/group-binding/find-present-group-binding.ts)
+[Management and lists](../../../application/channel-manage-line-group.command.ts) · [Binding read/write Port](../../../application/channel-group-binding-settings.out-port.ts) · [Presence query](../../../application/channel-find-present-group-binding.query.ts)
 
 <a id="spec"></a>
 
@@ -44,12 +44,12 @@ Match ownership and generation against `ownerId` and `incarnation` respectively.
 
 Binding becomes effective before capability activation → Are current binding and capability still valid?; Are current binding and capability still valid? (No, including old events after unbinding) → Reject; Are current binding and capability still valid? (Yes) → Is the event earlier than either binding or capability activation?; Is the event earlier than either binding or capability activation? (Yes, including late events after reactivation) → Reject; Is the event earlier than either binding or capability activation? (No, including exactly the later of both times) → Pass time check, still verify source scope and eligibility.
 
-[Charter: scope and delivery stage](../../../../governance/iam/CONTEXT.md) · [Responsibility boundary](#architecture) · [active-line-capability.ts](active-line-capability.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/line-group-interaction.test.ts)
+[Charter: scope and delivery stage](../../../../governance/iam/CONTEXT.md) · [Responsibility boundary](#architecture) · [active-line-capability.ts](../../../domain/channel-group-binding-active-line-capability.model.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/line-group-interaction.test.ts)
 
 <a id="設定與重綁"></a>
 
 ### Configuration and rebinding
 
-The [configuration use case](../../application/commands/group-binding/manage-line-group.ts) `manageGroupSettings` first verifies management eligibility and resource generation in the current transaction, then obtains attendance and delivery eligibility from Workforce and Repository. Both entry points share one decision time. Do not adopt proof with missing valid check time, abnormal redemption state, or corrupted departure evidence. [Authorization and time tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/iam/tests/domain/ownership/group-time.test.ts)
+The [configuration use case](../../../application/channel-manage-line-group.command.ts) `manageGroupSettings` first verifies management eligibility and resource generation in the current transaction, then obtains attendance and delivery eligibility from Workforce and Repository. Both entry points share one decision time. Do not adopt proof with missing valid check time, abnormal redemption state, or corrupted departure evidence. [Authorization and time tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/iam/tests/domain/ownership/group-time.test.ts)
 
 After unbinding, the original proof cannot be redeemed again. Rechecking and rebinding use a new revision and capability window; previous events remain invalid even if delayed. [Binding transaction tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/line-group-interaction.test.ts) cover rollback, competition, simultaneous departure, unbinding and rebinding, and old events.

@@ -13,7 +13,7 @@ import {
 import type {
   ProjectItem,
   ProjectViewSummary,
-} from '../../../../contexts/collaboration/project/contracts/client.ts'
+} from '../../../../contexts/collaboration/contracts/project-client.api.ts'
 import { selectProjectItems } from './select-project-items'
 import type { MatrixSectionData } from './work-matrix'
 import { workMatrix } from './work-matrix'

@@ -10,7 +10,7 @@ import { failureText } from '@/app/feedback/failure-text'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { useMutation } from '@tanstack/react-query'
-import type { MiniAppAccount } from '../../../../contexts/governance/iam/contracts/client'
+import type { MiniAppAccount } from '../../../../contexts/governance/contracts/iam-client.api'
 
 /** Keeps profile editing on the shared Base Nova form controls without local visual overrides. */
 export function PersonalProfile({

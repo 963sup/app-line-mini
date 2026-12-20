@@ -1,5 +1,5 @@
 import * as v from 'valibot'
-import { expenseClaimContract } from '../../../../contexts/operations/resource/contracts/operations/expense-claim/expense-claim.contract'
+import { expenseClaimContract } from '../../../../contexts/operations/contracts/resource-expense-claim-expense-claim.contract'
 
 export type ExpenseClaimInput = v.InferOutput<typeof expenseClaimContract.input>
 

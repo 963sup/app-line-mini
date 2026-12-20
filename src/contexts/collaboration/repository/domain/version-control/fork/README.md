@@ -14,7 +14,7 @@
 
 ### Trace callers
 
-Direct references: [manage-version-control.ts](../../../application/commands/version-control/manage-version-control.ts).
+Direct references: [manage-version-control.ts](../../../../application/repository-manage-version-control.command.ts).
 
 <a id="spec"></a>
 
@@ -34,7 +34,7 @@ Direct references: [manage-version-control.ts](../../../application/commands/ver
 
 Source R1 points to C1 (verify source and initial branch) → New identity R2 initially points to C1; New identity R2 initially points to C1 (update R2 independently) → R2 points to C2, R1 still points to C1; New identity R2 initially points to C1 (read or copy) → Caller separately verifies permission; lineage indicates source only.
 
-[Responsibility boundary](#architecture) · [fork.ts](fork.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/repository/tests/integration/version-control/version-control.test.ts)
+[Responsibility boundary](#architecture) · [fork.ts](../../../../domain/repository-version-control-fork.model.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/repository/tests/integration/version-control/version-control.test.ts)
 
 <a id="施工順序"></a>
 

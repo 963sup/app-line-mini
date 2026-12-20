@@ -4,7 +4,7 @@ import type {
   VersionScope,
   VersionView,
   VersionWeek,
-} from '../../../../contexts/collaboration/repository/contracts/client.ts'
+} from '../../../../contexts/collaboration/contracts/repository-client.api.ts'
 import * as m from '@/app/i18n/generated/messages.js'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
@@ -15,7 +15,7 @@ import { formatDate, formatNumber } from '@/app/i18n/formatting'
 import {
   summarizeVersionHistory,
   versionWindow,
-} from '../../../../contexts/collaboration/repository/contracts/client.ts'
+} from '../../../../contexts/collaboration/contracts/repository-client.api.ts'
 import { useVersions } from './version-queries'
 import { Lineage } from './commit-lineage'
 import { VersionNetwork } from './version-network'

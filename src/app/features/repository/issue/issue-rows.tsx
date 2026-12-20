@@ -9,7 +9,7 @@ import { failureText } from '@/app/feedback/failure-text'
 import type {
   CloseReason,
   Issue,
-} from '../../../../contexts/collaboration/repository/contracts/client'
+} from '../../../../contexts/collaboration/contracts/repository-client.api'
 
 export const issueCloseLabels = {
   completed: msg.issue_completed,

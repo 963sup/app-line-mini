@@ -45,8 +45,8 @@ IAM-AUTH-01 依據 [來源契約](../../../src/contexts/governance/iam/model.md)
 */
 import { differs, oracleProperty, pass } from '@tanstack/oracles'
 import * as fc from 'fast-check'
-import { evaluateResourceOwnerAccess as access } from '../../../src/contexts/governance/organization/domain/ownership/access-owner.ts'
-import { effectiveMembership } from '../../../src/contexts/governance/organization/domain/membership/membership.ts'
+import { evaluateResourceOwnerAccess as access } from '../../../src/contexts/governance/domain/organization-ownership-access-owner.policy.ts'
+import { effectiveMembership } from '../../../src/contexts/governance/domain/organization-membership.model.ts'
 
 const org = 'organization:o'
 const enterprise = 'enterprise:e'
@@ -77,7 +77,7 @@ oracleProperty<typeof histories extends fc.Arbitrary<infer H> ? H : never, unkno
     limits: '直接名冊寫入、團隊管理與庫內角色另驗。',
   },
   owns: [
-    'src/contexts/governance/organization/domain/ownership/access-owner.ts#evaluateResourceOwnerAccess',
+    'src/contexts/governance/domain/organization-ownership-access-owner.policy.ts#evaluateResourceOwnerAccess',
   ],
   histories: {
     arbitrary: histories,

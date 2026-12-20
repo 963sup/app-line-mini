@@ -42,7 +42,7 @@ flowchart TD
 
 [Group interaction transaction](interaction.md) · [Source policy](message-policy.md) · [Conversation transaction](../conversation/architecture.md) · [Repository notifications](../../../../src/contexts/collaboration/repository/CONTEXT.md). Group notifications and conversational direct-message summaries retain separate contracts.
 
-**Wired to-do handover.** When a policy reviewer [confirms a to-do candidate](../../../../src/contexts/communication/channel/application/commands/conversation-services/conversation/prepare-conversation-operation.ts), Conversation checks version and evidence and calls a named Project operation via [Bootstrap](../../../../src/bootstrap/operations/line-messaging/conversation-tools.server.ts). Project decides task adoption in the same transaction as conversation confirmation. New types require approval of both contracts.
+**Wired to-do handover.** When a policy reviewer [confirms a to-do candidate](../../../../src/contexts/communication/application/channel-prepare-conversation-operation.command.ts), Conversation checks version and evidence and calls a named Project operation via [Bootstrap](../../../../src/bootstrap/operations/line-messaging/conversation-tools.server.ts). Project decides task adoption in the same transaction as conversation confirmation. New types require approval of both contracts.
 
 <a id="八項公理的適用方式"></a>
 
@@ -69,7 +69,7 @@ Follow the [Oracles exploration method](../../../development/workflow/codex.md#t
 
 ### B — Binding lifecycle (P0)
 
-Based on [binding model](../../../../src/contexts/communication/channel/domain/group-binding/resource-group.ts) and [time cases (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/iam/tests/domain/ownership/group-time.test.ts).
+Based on [binding model](../../../../src/contexts/communication/domain/channel-group-binding-resource-group.model.ts) and [time cases (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/iam/tests/domain/ownership/group-time.test.ts).
 
 - B01 After disablement or departure, delayed events cannot add operations using the original binding.
 - B02 Transfer to another Owner invalidates the old pairing.
@@ -82,7 +82,7 @@ Based on [binding model](../../../../src/contexts/communication/channel/domain/g
 
 ### I — Channel capabilities and interaction (P0)
 
-Based on [capability window](../../../../src/contexts/communication/channel/domain/group-binding/active-line-capability.ts) and [group acceptance (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/line-group-interaction.test.ts).
+Based on [capability window](../../../../src/contexts/communication/domain/channel-group-binding-active-line-capability.model.ts) and [group acceptance (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/line-group-interaction.test.ts).
 
 - I01 Reject if required capability is missing.
 - I02 Event time must reach both binding and capability effectiveness. Test both chronological orders: one millisecond before the later time is rejected; equality passes time check.
@@ -109,7 +109,7 @@ Based on [source and redelivery acceptance (archived)](https://github.com/963sup
 
 ### D — Candidate decisions (P0)
 
-Based on [review function](../../../../src/contexts/communication/channel/domain/conversation/review-candidates.ts). Fix one candidate and vary policy, revision and evidence independently.
+Based on [review function](../../../../src/contexts/communication/domain/channel-conversation-review-candidates.policy.ts). Fix one candidate and vary policy, revision and evidence independently.
 
 - D01 If policy, version, evidence and permission remain valid, redelivery of the same terminal decision succeeds without a second write.
 - D02 If the same qualified reviewer concurrently confirms and rejects the same to-do candidate version, at most one terminal state succeeds and the other conflicts. Reread candidate and Project task; redelivery after confirmation retains only one task, whereas rejection first creates no task. Non-designated policy reviewers cannot alter the decision.
@@ -123,7 +123,7 @@ Based on [review function](../../../../src/contexts/communication/channel/domain
 
 ### G — Digests and delivery (P1)
 
-Based on [digest selection](../../../../src/contexts/communication/notification/domain/daily-digest/digest-items.ts) and [policy and delivery contract](../conversation/architecture.md).
+Based on [digest selection](../../../../src/contexts/communication/domain/notification-daily-digest-digest-items.model.ts) and [policy and delivery contract](../conversation/architecture.md).
 
 - G01 Identify scheduled work by policy ID and UTC slot, advancing the cursor atomically. Subscription version separately checks eligibility; a version change must not recreate work for the same slot.
 - G02 Cancellation, revocation or lease loss visible at pre-delivery checks blocks unsent work.
@@ -143,7 +143,7 @@ Based on [digest selection](../../../../src/contexts/communication/notification/
 | Platform integration and authorization  | Do not add connection management, generic dispatch or platform modules without a concrete use case. Candidate handovers do not register as current direct dependencies.             |
 | Existing result and current eligibility | Committed effects remain unique; rereads and new effects follow current eligibility. D01 cannot override D05 or D06; I04 cannot override B01.                                       |
 
-[Group binding](../../../../src/contexts/communication/channel/contracts/operations/ownership/manage-group-binding.contract.ts) and [digest subscription](../../../../src/contexts/collaboration/repository/contracts/operations/digest-subscription/digest-subscription.contract.ts) retain eight existing operation IDs. Historical prefixes identify published contracts. Resolve new operations through the deciding source. HTTP paths, Webhook, collection and document keys, policy generation, binding revision and event identities retain original contracts; no data migration or dual writes.
+[Group binding](../../../../src/contexts/communication/contracts/channel-ownership-manage-group-binding.contract.ts) and [digest subscription](../../../../src/contexts/collaboration/contracts/repository-digest-subscription-digest-subscription.contract.ts) retain eight existing operation IDs. Historical prefixes identify published contracts. Resolve new operations through the deciding source. HTTP paths, Webhook, collection and document keys, policy generation, binding revision and event identities retain original contracts; no data migration or dual writes.
 
 On change, verify consumer and source responsibilities against the [current architecture](../../../development/architecture.md) and check rules with independent models and fault injection. Use Emulator for transactions, concurrency, redelivery and reread after rejection; verify actual platform delivery separately.
 

@@ -21,7 +21,7 @@ Delivery transaction first checks checkout evidence, session identity, and start
 
 Deduplicate by enterprise ID and session ID. Enterprise affiliation and Repository ownership generations must both match; Repository unarchived; actor still on roster with full Repository read access. If a rate is configured for the Repository budget, fix rate and estimate upon creation. Do not backfill when eligibility or budget mismatches; retry transient storage failures. Pending review neither reserves allowance nor awards points. [Checkout review](../governance.md#簽退審核) · [Approval and execution](#spec-對照案例)
 
-[Disbursement operations](../../../application/commands/financial/operate-disbursement.ts) · [Checkout event handling](../../../application/event-handlers/financial/receive-checkout.ts) · [Transaction dependencies](../../../application/ports/out/financial/disbursement-dependencies.ts)
+[Disbursement operations](../../../../application/resource-operate-disbursement.command.ts) · [Checkout event handling](../../../../application/resource-receive-checkout.handler.ts) · [Transaction dependencies](../../../../application/resource-disbursement-dependencies.out-port.ts)
 
 <a id="spec"></a>
 
@@ -43,7 +43,7 @@ Verify payment requests, checkout review, and points transactions.
 
 Financial intent approval (payment request) → Use fixed original amount; Financial intent approval (pending checkout) → Eligible reviewer specifies valid points; Use fixed original amount & eligible reviewer specifies valid points → Atomically consume budget and write Points transaction upon execution; Atomically consume budget and write Points transaction upon execution (replay after success) → No duplicate posting; external payment requires separate evidence, outside this operation.
 
-[Responsibility boundary](#architecture) · [disbursement.ts](../disbursement.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/finance-disbursement.test.ts)
+[Responsibility boundary](#architecture) · [disbursement.ts](../../../../domain/resource-financial-disbursement.model.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/finance-disbursement.test.ts)
 
 Synthetic rate recommends 7 points per completed 15 minutes. Horizontal axis shows sampled time points.
 

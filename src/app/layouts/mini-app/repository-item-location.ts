@@ -1,4 +1,4 @@
-import type { RepositoryItemLocation } from '../../../contexts/collaboration/repository/contracts/client'
+import type { RepositoryItemLocation } from '../../../contexts/collaboration/contracts/repository-client.api'
 
 export type ItemSection = 'issues' | 'discussions' | 'pulls'
 

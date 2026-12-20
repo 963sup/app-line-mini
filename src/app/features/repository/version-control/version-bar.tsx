@@ -1,7 +1,7 @@
 import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
 import type { ReactNode } from 'react'
-import { reachableVersionHistory } from '../../../../contexts/collaboration/repository/contracts/client.ts'
-import type { VersionScope } from '../../../../contexts/collaboration/repository/contracts/client.ts'
+import { reachableVersionHistory } from '../../../../contexts/collaboration/contracts/repository-client.api.ts'
+import type { VersionScope } from '../../../../contexts/collaboration/contracts/repository-client.api.ts'
 import { useVersions } from './version-queries'
 
 export function RepositoryVersionBar({

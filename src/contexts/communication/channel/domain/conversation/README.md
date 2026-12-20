@@ -14,9 +14,9 @@
 
 ### Trace callers
 
-[Operation use cases](../../application/commands/conversation-services/conversation/operate-conversation.ts) select a snapshot or write transaction and recheck source after the model returns. Private messaging verifies recipient using a second identity query; do not deliver content after rebinding or revocation.
+[Operation use cases](../../../application/channel-operate-conversation.command.ts) select a snapshot or write transaction and recheck source after the model returns. Private messaging verifies recipient using a second identity query; do not deliver content after rebinding or revocation.
 
-Direct references: [archive-attachment.ts](../../application/commands/conversation-services/conversation/archive-attachment.ts), [deliver-conversation-response.ts](../../application/commands/conversation-services/conversation/deliver-conversation-response.ts), [operate-confirmed-tool.ts](../../application/commands/conversation-services/conversation/operate-confirmed-tool.ts).
+Direct references: [archive-attachment.ts](../../../application/channel-archive-attachment.command.ts), [deliver-conversation-response.ts](../../../application/channel-deliver-conversation-response.command.ts), [operate-confirmed-tool.ts](../../../application/channel-operate-confirmed-tool.command.ts).
 
 <a id="spec"></a>
 
@@ -36,10 +36,10 @@ Direct references: [archive-attachment.ts](../../application/commands/conversati
 
 Candidate revisions from the same source snapshot → Targets all exist and are unique within batch?; Targets all exist and are unique within batch? (No: missing target or duplicate revision) → Reject whole batch; Targets all exist and are unique within batch? (Yes) → Apply candidate revisions, still pending human confirmation; Apply candidate revisions, still pending human confirmation → Recheck policy and source before using evidence.
 
-[Responsibility boundary](#architecture) · [review-candidates.ts](review-candidates.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/repository/tests/domain/conversation/candidate.test.ts)
+[Responsibility boundary](#architecture) · [review-candidates.ts](../../../domain/channel-conversation-review-candidates.policy.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/repository/tests/domain/conversation/candidate.test.ts)
 
 <a id="來源與可見範圍"></a>
 
 ### Source and visibility scope
 
-[Background processing and personal queries](../../application/queries/conversation-services/conversation/permits-conversation-policy.ts) match policy generation and actor respectively; both recheck expiry and current binding. Check attachments before downloading and before publishing. [Attachment cases (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/repository/tests/application/conversation/digest-recipient.test.ts) and [summary cases (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/repository/tests/application/conversation/scheduled-digest.test.ts) cover withdrawal, version changes, and invalid recipients.
+[Background processing and personal queries](../../../application/channel-permits-conversation-policy.query.ts) match policy generation and actor respectively; both recheck expiry and current binding. Check attachments before downloading and before publishing. [Attachment cases (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/repository/tests/application/conversation/digest-recipient.test.ts) and [summary cases (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/repository/tests/application/conversation/scheduled-digest.test.ts) cover withdrawal, version changes, and invalid recipients.

@@ -17,7 +17,7 @@ Use [L1–L5 governance](../../../src/contexts/AGENTS.md) and the [strategy regi
 | Migrating | Approved transfer record, old writer fence, checkpoint, rollback owner | Exactly one source per fact and generation |
 | Verified | Compared contracts, reconciled facts and replay, denial, transaction and mutation evidence at a named revision | Accepted successor |
 
-Only the tooling supports both physical depths. Existing roots stay flat. A move replaces one root with its registered L2/L3 path in one change. Remove the flat resolver when the last flat root retires. Stable public operation IDs, transport aliases, fixed revision references, history and receipts survive a move. Do not rename Firestore roots implicitly.
+Physical placement follows the [flat layer layout](../../../src/contexts/ARCHITECTURE.md#現行目錄). Source files use the registered owner as their prefix. Context charters remain under L2/L3. An owner change requires a separate authority review. Stable public operation IDs, transport aliases, fixed revision references, history and receipts survive a move. Do not rename Firestore roots implicitly.
 
 ## Alternatives
 

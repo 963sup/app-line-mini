@@ -17,7 +17,7 @@
   - Pulse → Pulse: Filter check-ins/checkouts by original Owner affiliation and current membership before naming participants
   - Pulse → Reader: Summary within authorized scope
 
-[Source query](../../application/queries/pulse/read-pulse.ts) · [Corresponding verification (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/repository/tests/integration/pulse/read-pulse.test.ts)
+[Source query](../../../application/repository-read-pulse.query.ts) · [Corresponding verification (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/repository/tests/integration/pulse/read-pulse.test.ts)
 
 <a id="architecture"></a>
 
@@ -29,7 +29,7 @@
 
 ### Trace callers
 
-[Domain](pulse.ts) defines UTC statistics intervals. [Application Query](../../application/queries/pulse/read-pulse.ts) checks read access first, filters all source events with same interval, then derives participants, Issue counts, and closure details. Persistence queries only events in specified range.
+[Domain](../../../domain/repository-insights-pulse.model.ts) defines UTC statistics intervals. [Application Query](../../../application/repository-read-pulse.query.ts) checks read access first, filters all source events with same interval, then derives participants, Issue counts, and closure details. Persistence queries only events in specified range.
 
 <a id="spec"></a>
 
@@ -51,6 +51,6 @@
 
 Four closure events for same Issue, window includes from and excludes until (one millisecond before from, until) → Exclude; Four closure events for same Issue, window includes from and excludes until (from, one millisecond before until) → Count two events, one Issue after deduplication.
 
-[Charter: scope and delivery stage](../../CONTEXT.md) · [Responsibility boundary](#architecture) · [pulse.ts](pulse.ts)
+[Charter: scope and delivery stage](../../CONTEXT.md) · [Responsibility boundary](#architecture) · [pulse.ts](../../../domain/repository-insights-pulse.model.ts)
 
 [Time window and revocation counterexamples (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/repository/tests/application/repository/pulse.test.ts) cover source returning one extra event on each side.

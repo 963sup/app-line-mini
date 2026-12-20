@@ -43,7 +43,7 @@ journey
 
 ### Current baseline
 
-- The [creation use case](../../../src/contexts/governance/organization/application/services/ownership/ownership.ts) checks governance eligibility, creation conditions and organization version on Enterprise creation for a specified organization. [Existing Operation inventory](../../development/operations.md) includes `account.enterprise.create` and `account.sponsorPage.publish`; this proposal changes neither.
+- The [creation use case](../../../src/contexts/governance/application/organization-ownership.service.ts) checks governance eligibility, creation conditions and organization version on Enterprise creation for a specified organization. [Existing Operation inventory](../../development/operations.md) includes `account.enterprise.create` and `account.sponsorPage.publish`; this proposal changes neither.
 - [Finance review](../../../src/contexts/operations/resource/domain/financial/ports.md) has its own receipt, eligibility and transaction rules. Its [approval page](../../../src/app/pages/resource/financial/finance-approvals-route.tsx) is a navigation reference. Neither supplies platform review permissions.
 - [Global resource views](../collaboration/global-resource-views.md) includes reviews in Notifications. Reuse existing MINI App and notification entry; first version adds no separate admin site, generic case collection or workflow engine.
 
@@ -146,7 +146,7 @@ The following manual costs assume TWD 600/hour and estimate actual handling minu
 
 ### Minimum verification and subsequent scope
 
-**P0 verifiable portion**: [Account pure transitions](../../../src/contexts/governance/organization/domain/account/verification.ts) and [synthetic cases (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/iam/tests/domain/enterprise/verification.test.ts). Owner submits → pending → independent reviewer approves or rejects with reason; active Owner may withdraw. On reread, only approved with matching enterprise, generation and reviewed revision applies. Correct other terminal outcomes by submitting new case. One submission per case; terminal state cannot be overwritten.
+**P0 verifiable portion**: [Account pure transitions](../../../src/contexts/governance/domain/organization-account-verification.model.ts) and [synthetic cases (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/iam/tests/domain/enterprise/verification.test.ts). Owner submits → pending → independent reviewer approves or rejects with reason; active Owner may withdraw. On reread, only approved with matching enterprise, generation and reviewed revision applies. Correct other terminal outcomes by submitting new case. One submission per case; terminal state cannot be overwritten.
 
 Tests inject eligibility and version; no actual delegation, registration lookup or persistence. Existing Enterprise governance version cannot double as reviewed revision. Before wiring, Account establishes reliable enterprise generation and reviewed revision source; IAM supplies current eligibility. Clients cannot declare these themselves. P1 first completes authorization and revocation. P2 checks latest case, stores decision and receipt in same source transaction, rereads via official operation, then adds UI. Do not create delivery work before an independent notification consumer exists.
 

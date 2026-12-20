@@ -8,10 +8,10 @@ import { run as extract } from '../../../../routes/functions/resource/informatio
 import type {
   ContentBlock,
   VersionScope,
-} from '../../../../contexts/collaboration/repository/contracts/client.ts'
+} from '../../../../contexts/collaboration/contracts/repository-client.api.ts'
 
-import { maxExtractionSources } from '../../../../contexts/operations/resource/contracts/client.ts'
-import type { ExtractionSource } from '../../../../contexts/operations/resource/contracts/client.ts'
+import { maxExtractionSources } from '../../../../contexts/operations/contracts/resource-client.api.ts'
+import type { ExtractionSource } from '../../../../contexts/operations/contracts/resource-client.api.ts'
 
 const errors = {
   invalid: m.extraction_pdf,

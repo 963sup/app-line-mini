@@ -6,19 +6,19 @@ import {
   manageVersionControlForActor,
   readVersionResourceForActor,
 } from '../../../../../bootstrap/operations/repository/index.server.ts'
-import { manageVersionControlContract } from '../../../../../contexts/collaboration/repository/contracts/operations/version-control/manage-version-control.contract.ts'
-import { listBranchesContract } from '../../../../../contexts/collaboration/repository/contracts/operations/version-control/list-branches.contract.ts'
-import { readBranchContract } from '../../../../../contexts/collaboration/repository/contracts/operations/version-control/read-branch.contract.ts'
-import { listTagsContract } from '../../../../../contexts/collaboration/repository/contracts/operations/version-control/list-tags.contract.ts'
-import { listCommitsContract } from '../../../../../contexts/collaboration/repository/contracts/operations/version-control/list-commits.contract.ts'
-import { readCommitContract } from '../../../../../contexts/collaboration/repository/contracts/operations/version-control/read-commit.contract.ts'
-import { compareCommitsContract } from '../../../../../contexts/collaboration/repository/contracts/operations/version-control/compare-commits.contract.ts'
-import { listForksContract } from '../../../../../contexts/collaboration/repository/contracts/operations/version-control/list-forks.contract.ts'
-import { listPullsContract } from '../../../../../contexts/collaboration/repository/contracts/operations/version-control/list-pulls.contract.ts'
-import { readPullContract } from '../../../../../contexts/collaboration/repository/contracts/operations/version-control/read-pull.contract.ts'
-import { readContentContract } from '../../../../../contexts/collaboration/repository/contracts/operations/version-control/read-content.contract.ts'
-import { readTopicsContract } from '../../../../../contexts/collaboration/repository/contracts/operations/version-control/read-topics.contract.ts'
-import { readPropertiesContract } from '../../../../../contexts/collaboration/repository/contracts/operations/version-control/read-properties.contract.ts'
+import { manageVersionControlContract } from '../../../../../contexts/collaboration/contracts/repository-version-control-manage-version-control.contract.ts'
+import { listBranchesContract } from '../../../../../contexts/collaboration/contracts/repository-version-control-list-branches.contract.ts'
+import { readBranchContract } from '../../../../../contexts/collaboration/contracts/repository-version-control-read-branch.contract.ts'
+import { listTagsContract } from '../../../../../contexts/collaboration/contracts/repository-version-control-list-tags.contract.ts'
+import { listCommitsContract } from '../../../../../contexts/collaboration/contracts/repository-version-control-list-commits.contract.ts'
+import { readCommitContract } from '../../../../../contexts/collaboration/contracts/repository-version-control-read-commit.contract.ts'
+import { compareCommitsContract } from '../../../../../contexts/collaboration/contracts/repository-version-control-compare-commits.contract.ts'
+import { listForksContract } from '../../../../../contexts/collaboration/contracts/repository-version-control-list-forks.contract.ts'
+import { listPullsContract } from '../../../../../contexts/collaboration/contracts/repository-version-control-list-pulls.contract.ts'
+import { readPullContract } from '../../../../../contexts/collaboration/contracts/repository-version-control-read-pull.contract.ts'
+import { readContentContract } from '../../../../../contexts/collaboration/contracts/repository-version-control-read-content.contract.ts'
+import { readTopicsContract } from '../../../../../contexts/collaboration/contracts/repository-version-control-read-topics.contract.ts'
+import { readPropertiesContract } from '../../../../../contexts/collaboration/contracts/repository-version-control-read-properties.contract.ts'
 
 type Resource = { ownerId: string; repositoryId: string }
 export function writeVersion({ request, params }: { request: Request; params: Resource }) {

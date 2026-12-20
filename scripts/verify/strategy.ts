@@ -1,21 +1,16 @@
 import { createHash } from 'node:crypto'
 import { compareTrace, traceDecisions } from './decisions.ts'
 import { obligations } from './obligations.ts'
-import { traceInvariants } from './invariants.ts'
+import { sourceFeature, traceInvariants } from './invariants.ts'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { globSync, readFileSync } from 'node:fs'
-import { activeRoots, contractKey } from '../operation/context-path.ts'
+import { activeRoots, contractKey, ownerOf } from '../operation/context-path.ts'
 import { operationRows, readOperationContracts, syntax } from '../operation/operation-contracts.ts'
 import { inventory } from './oracle-catalog.ts'
 
 const read = (file: string) => readFileSync(file, 'utf8')
 const roots = activeRoots()
-const ownerOf = (path: string) =>
-  roots
-    .find((root) => path.startsWith(root + '/'))
-    ?.split('/')
-    .at(-1)
 const graph: {
   modules: Array<{ source: string; dependencies: Array<{ resolved: string }> }>
   summary: { error: number }
@@ -137,10 +132,12 @@ const laws = Object.fromEntries(
   }),
 )
 const currentOwner = new Map(contracts.map((entry) => [entry.id, entry.file.split('/')[2]]))
-const domainFiles = roots.flatMap((root) => globSync(root + '/domain/*/**/*.ts')).sort()
-const modules = domainFiles.map(
-  (file) => ownerOf(file) + '/' + file.split('/domain/')[1].split('/')[0],
-)
+const domainFiles = globSync('src/contexts/*/domain/*.ts').sort()
+const modules = domainFiles.map((file) => {
+  const feature = sourceFeature(file)
+  assert(feature, 'Unregistered domain feature ' + file)
+  return feature
+})
 // Record syntax and proof independently. Only model review can assign a tactical role.
 const declarations = domainFiles.flatMap((file, index) =>
   syntax(file)
@@ -243,7 +240,7 @@ const disclosure = catalog.find((entry) => entry.id === 'visibility.private-disc
 assert(
   disclosure?.authority === 'repository/repository' &&
     disclosure.sources.includes(
-      'src/contexts/collaboration/repository/domain/repository/access.ts#canReadPublicRepositorySummary',
+      'src/contexts/collaboration/domain/repository-access.policy.ts#canReadPublicRepositorySummary',
     ) &&
     disclosure.checks.includes(
       'tests/properties/gov-visibility.test.ts#internal suppresses a public flag and transfer clears the visibility scope',

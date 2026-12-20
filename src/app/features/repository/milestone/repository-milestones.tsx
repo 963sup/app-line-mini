@@ -15,7 +15,7 @@ import { run as write } from '../../../../routes/functions/repository/milestone/
 import type {
   Milestone,
   MilestoneWrite,
-} from '../../../../contexts/collaboration/repository/contracts/client.ts'
+} from '../../../../contexts/collaboration/contracts/repository-client.api.ts'
 
 type Scope = { subject: string; repositoryId: string }
 const milestoneKey = ({ subject, repositoryId }: Scope) =>

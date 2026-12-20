@@ -2,7 +2,7 @@ import * as v from 'valibot'
 import { createServerFn } from '@tanstack/react-start'
 import { getRequest } from '@tanstack/react-start/server'
 import { operationResponse } from '../../../../infrastructure/http/middleware/server-function-middleware.ts'
-import { suggestStepsContract } from '../../../../contexts/collaboration/repository/contracts/operations/version-control/suggest-steps.contract.ts'
+import { suggestStepsContract } from '../../../../contexts/collaboration/contracts/repository-version-control-suggest-steps.contract.ts'
 import { suggestStepsForActor } from '../../../../bootstrap/operations/repository/index.server.ts'
 import { withPrincipal } from '../../../../bootstrap/index.server.ts'
 

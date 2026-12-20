@@ -21,7 +21,7 @@
 
 Participant and resource subscription stages of `*.created` pass through an empty page, avoiding counting later activity in creation events. Deduplicate recipients per page, exclude actor and explicit exclusions, reauthorize each reader, and write only changed notification threads. New Issue mentions have a separate entry point.
 
-[Personal flags](../../application/commands/inbox/set-notice-state.ts) · [Collaboration event pagination](../../../../collaboration/repository/application/event-handlers/inbox/receive-collaboration.ts) · [New Issue mentions](../../../../collaboration/repository/application/event-handlers/inbox/receive-issue-mention.ts)
+[Personal flags](../../../application/notification-set-notice-state.command.ts) · [Collaboration event pagination](../../../../collaboration/application/repository-receive-collaboration.handler.ts) · [New Issue mentions](../../../../collaboration/application/repository-receive-issue-mention.handler.ts)
 
 <a id="spec"></a>
 
@@ -43,7 +43,7 @@ Verify read state of different recipients' notification threads for the same eve
 
 Same source event creates separate notifications for A and B (only A marks read) → A read, B unread; A read, B unread (same-version replay) → Do not repeat effects; both states unchanged; Same source event creates separate notifications for A and B (update event) → Verify each recipient's subscription status separately.
 
-[Responsibility boundary](#architecture) · [thread.ts](thread.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/notification-inbox.test.ts)
+[Responsibility boundary](#architecture) · [thread.ts](../../../domain/notification-inbox-thread.model.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/notification-inbox.test.ts)
 
 <a id="施工順序"></a>
 

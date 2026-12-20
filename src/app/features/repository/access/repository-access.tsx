@@ -6,8 +6,8 @@ import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-
 import {
   isRepositoryRole,
   repositoryRoles,
-} from '../../../../contexts/governance/iam/contracts/client'
-import type { RepositoryRole } from '../../../../contexts/governance/iam/contracts/client'
+} from '../../../../contexts/governance/contracts/iam-client.api'
+import type { RepositoryRole } from '../../../../contexts/governance/contracts/iam-client.api'
 import { failureText } from '@/app/feedback/failure-text'
 import { useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'

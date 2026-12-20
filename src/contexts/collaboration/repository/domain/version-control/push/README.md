@@ -14,7 +14,7 @@
 
 ### Trace callers
 
-Direct references: [manage-version-control.ts](../../../application/commands/version-control/manage-version-control.ts).
+Direct references: [manage-version-control.ts](../../../../application/repository-manage-version-control.command.ts).
 
 <a id="spec"></a>
 
@@ -39,7 +39,7 @@ Direct references: [manage-version-control.ts](../../../application/commands/ver
 - Branch HEAD → Request B: Recheck fails, HEAD remains C2
 - Note (request A, request B): Reversing the order still accepts only the first valid push
 
-[Responsibility boundary](#architecture) · [push.ts](push.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/repository/tests/integration/version-control/version-control.test.ts)
+[Responsibility boundary](#architecture) · [push.ts](../../../../domain/repository-version-control-push.model.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/repository/tests/integration/version-control/version-control.test.ts)
 
 <a id="施工順序"></a>
 

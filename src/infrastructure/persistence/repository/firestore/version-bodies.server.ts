@@ -1,7 +1,7 @@
 import type { DocumentReference, Transaction } from 'firebase-admin/firestore'
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
-import { inlineVersionUnits } from '../../../../contexts/collaboration/repository/contracts/persistence.ts'
-import type { VersionState } from '../../../../contexts/collaboration/repository/contracts/persistence.ts'
+import { inlineVersionUnits } from '../../../../contexts/collaboration/contracts/repository-persistence.api.ts'
+import type { VersionState } from '../../../../contexts/collaboration/contracts/repository-persistence.api.ts'
 
 const partSize = 512 * 1024
 type Body = { hash: string; parts: number }

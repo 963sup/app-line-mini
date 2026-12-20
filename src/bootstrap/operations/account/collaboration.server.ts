@@ -1,5 +1,5 @@
 /** @publicServerContract */
-import { evaluateIssueAchievement } from '../../../contexts/engagement/recognition/contracts/application.ts'
+import { evaluateIssueAchievement } from '../../../contexts/engagement/contracts/recognition-application.api.ts'
 import {
   joinInvitedMembership,
   mentionedTeamMembers,
@@ -7,10 +7,10 @@ import {
   readOwnershipFactsById,
   slugTarget,
   teamMentionKeys,
-} from '../../../contexts/governance/organization/contracts/application.ts'
-import type { AccountOwnershipFacts } from '../../../contexts/governance/organization/contracts/index.ts'
-import type { PublicProfileSummary } from '../../../contexts/engagement/social/contracts/index.ts'
-import type { RepositoryRole } from '../../../contexts/governance/iam/contracts/index.ts'
+} from '../../../contexts/governance/contracts/organization-application.api.ts'
+import type { AccountOwnershipFacts } from '../../../contexts/governance/contracts/organization-public.api.ts'
+import type { PublicProfileSummary } from '../../../contexts/engagement/contracts/social-public.api.ts'
+import type { RepositoryRole } from '../../../contexts/governance/contracts/iam-public.api.ts'
 import {
   accountUserExists,
   firestoreOwnership,
@@ -19,7 +19,7 @@ import {
 } from '../../../infrastructure/persistence/organization/firestore/ownership.server.ts'
 import { searchPublicProfiles } from '../../../infrastructure/persistence/social/firestore/follow.server.ts'
 import { awardIssueBadgeOnce } from '../../../infrastructure/persistence/recognition/firestore/achievement.server.ts'
-import type { IssueClosed } from '../../../contexts/collaboration/repository/contracts/index.ts'
+import type { IssueClosed } from '../../../contexts/collaboration/contracts/repository-public.api.ts'
 import { adminFirestore } from '../../../infrastructure/integrations/firebase-admin/firestore/firestore.server.ts'
 import { resourceRefKey } from '../../../core/resource/ref.ts'
 import { namespaceEntry } from '../../../core/resource/namespace.ts'

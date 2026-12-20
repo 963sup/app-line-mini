@@ -1,11 +1,11 @@
 import { useEffect, useEffectEvent, useState } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { isOwnerAccountId } from '../../../../contexts/governance/organization/contracts/client'
+import { isOwnerAccountId } from '../../../../contexts/governance/contracts/organization-client.api'
 
 import type {
   AccountDirectoryEntry,
   TeamSummary,
-} from '../../../../contexts/governance/organization/contracts/client'
+} from '../../../../contexts/governance/contracts/organization-client.api'
 
 import { accountDirectoryScope } from '../query-keys'
 

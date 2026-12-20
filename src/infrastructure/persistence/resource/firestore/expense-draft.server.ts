@@ -2,11 +2,11 @@ import { readToolValue } from '../../firestore/repository-record.server.ts'
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
 import type { TransactionScope } from '../../../../core/transaction/scope.ts'
 import { firestoreTransaction } from '../../../integrations/firebase-admin/firestore/transaction-scope.server.ts'
-import type { ConfirmedToolLocation } from '../../../../contexts/communication/channel/contracts/persistence.ts'
+import type { ConfirmedToolLocation } from '../../../../contexts/communication/contracts/channel-persistence.api.ts'
 import type {
   ExpenseDraft,
   ExpenseDraftStore,
-} from '../../../../contexts/operations/resource/contracts/persistence.ts'
+} from '../../../../contexts/operations/contracts/resource-persistence.api.ts'
 
 export function expenseDraftStore(
   attempt: TransactionScope,

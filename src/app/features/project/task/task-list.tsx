@@ -10,7 +10,7 @@ import { run } from '../../../../routes/functions/project/task/task.functions'
 import type {
   TaskRequest,
   TaskRow,
-} from '../../../../contexts/collaboration/project/contracts/operations/task/task.contract'
+} from '../../../../contexts/collaboration/contracts/project-task-task.contract'
 
 import { projectKeys } from '../query-keys'
 import { taskListOptions } from './task-query'

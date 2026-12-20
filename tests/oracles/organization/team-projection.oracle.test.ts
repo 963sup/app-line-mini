@@ -51,8 +51,8 @@ import { differs, oracleProperty, pass } from '@tanstack/oracles'
 import {
   disclosedTeams,
   validTeamRoster,
-} from '../../../src/contexts/governance/organization/domain/account/team.ts'
-import type { Team } from '../../../src/contexts/governance/organization/domain/account/team.ts'
+} from '../../../src/contexts/governance/domain/organization-account-team.model.ts'
+import type { Team } from '../../../src/contexts/governance/domain/organization-account-team.model.ts'
 
 const disclosure = 'ORG-TEAM-03'
 const rosterLaw = 'ORG-TEAM-04'
@@ -107,7 +107,7 @@ oracleProperty<(typeof views)[number], unknown>({
     authority: 'src/contexts/governance/organization/model.md',
     limits: 'Team list, not repository grants.',
   },
-  owns: ['src/contexts/governance/organization/domain/account/team.ts#disclosedTeams'],
+  owns: ['src/contexts/governance/domain/organization-account-team.model.ts#disclosedTeams'],
   histories: views,
   label: ([name]) => name,
   model: ([, account, expected]) => [expected, account],
@@ -167,7 +167,7 @@ oracleProperty<(typeof projections)[number], unknown>({
     authority: 'src/contexts/governance/organization/model.md',
     limits: 'Read projection. No versioned mutation.',
   },
-  owns: ['src/contexts/governance/organization/domain/account/team.ts#validTeamRoster'],
+  owns: ['src/contexts/governance/domain/organization-account-team.model.ts#validTeamRoster'],
   histories: projections,
   label: ([name]) => name,
   model: ([, teams, expected]) => [expected, teams],

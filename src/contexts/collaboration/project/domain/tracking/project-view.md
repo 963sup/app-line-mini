@@ -14,7 +14,7 @@
 
 ### Trace callers
 
-Direct references: [list-my-projects.ts](../../application/ports/out/project/list-my-projects.ts), [manage-views.ts](../../application/ports/out/project-view/manage-views.ts).
+Direct references: [list-my-projects.ts](../../../application/project-list-my-projects.out-port.ts), [manage-views.ts](../../../application/project-manage-views.out-port.ts).
 
 <a id="spec"></a>
 

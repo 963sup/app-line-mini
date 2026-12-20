@@ -12,7 +12,7 @@ import { refreshFamilies } from '../../../query/refresh'
 import type {
   AssistantCheck,
   AssistantSettings,
-} from '../../../../contexts/communication/channel/contracts/client'
+} from '../../../../contexts/communication/contracts/channel-client.api'
 
 type Props = { subject: string; groupId: string; repositoryId: string; pending: boolean }
 type Change =

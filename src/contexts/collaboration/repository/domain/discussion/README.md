@@ -14,7 +14,7 @@
 
 ### Trace callers
 
-Direct references: [manage-discussions.ts](../../application/ports/out/discussion/manage-discussions.ts), [ports/out/insights/read-insights.ts](../../application/ports/out/insights/read-insights.ts), [queries/insights/read-insights.ts](../../application/queries/insights/read-insights.ts).
+Direct references: [manage-discussions.ts](../../../application/repository-manage-discussions.out-port.ts), [ports/out/insights/read-insights.ts](../../../application/repository-read-insights.out-port.ts), [queries/insights/read-insights.ts](../../../application/repository-read-insights.query.ts).
 
 <a id="spec"></a>
 

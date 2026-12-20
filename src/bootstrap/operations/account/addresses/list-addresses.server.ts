@@ -1,6 +1,6 @@
 import type { Principal } from '../../../../core/identity/principal.ts'
-import { listAddresses } from '../../../../contexts/governance/organization/contracts/application.ts'
-import type { AddressTarget } from '../../../../contexts/governance/organization/contracts/application.ts'
+import { listAddresses } from '../../../../contexts/governance/contracts/organization-application.api.ts'
+import type { AddressTarget } from '../../../../contexts/governance/contracts/organization-application.api.ts'
 import { adminFirestore } from '../../../../infrastructure/integrations/firebase-admin/firestore/firestore.server.ts'
 import { readFirestoreSnapshot } from '../../../../infrastructure/integrations/firebase-admin/firestore/unit-of-work.server.ts'
 import { firestoreAddresses } from '../../../../infrastructure/persistence/organization/firestore/addresses.server.ts'

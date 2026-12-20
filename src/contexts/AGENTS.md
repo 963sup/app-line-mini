@@ -201,3 +201,9 @@ Trace each decision through five conceptual levels. The bounded context defines 
 - **MUST** Check writers and projections separately from custody. Identify the input version, revocation window and joint commit participants before changing ownership.
 - **MUST NOT** Assign authority from a reviewer, route, provider, physical collection or Law location. A technical check remains at its boundary. Keep unsupported links open.
 - **SHOULD** Reuse a rule across questions when its scope is unchanged. Narrow the affected intents where observations differ. Prefer existing values and behaviors over one model per question.
+
+## Flat source layout
+
+- Use `<subdomain>/<layer>/<module>-<concept>.<role>.ts`. Review the module charter, AGENTS and domain examples under `<subdomain>/<module>/` even when code lives beside another module.
+- Register the owner and domain feature before adding code. Use [placement rules](ARCHITECTURE.md#現行目錄). Run `pnpm check:dependencies` and `pnpm check:contracts` for placement, consumers, authority and published IDs.
+- Keep only audience-specific public exports with named consumers. Do not use ports to forward domain types. Framework routes and generated artifacts retain their required names.

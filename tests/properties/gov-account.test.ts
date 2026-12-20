@@ -1,13 +1,13 @@
 import { expect, it, vi } from 'vitest'
 import { transactionScopeBrand } from '../../src/core/transaction/scope.ts'
-import { changeUsername } from '../../src/contexts/governance/organization/application/commands/username/change-username.ts'
-import { accessAccountSlug } from '../../src/contexts/governance/organization/application/commands/username/slug.ts'
-import { listAddresses } from '../../src/contexts/governance/organization/application/queries/username/list-addresses.ts'
+import { changeUsername } from '../../src/contexts/governance/application/organization-change-username.command.ts'
+import { accessAccountSlug } from '../../src/contexts/governance/application/organization-slug.command.ts'
+import { listAddresses } from '../../src/contexts/governance/application/organization-list-addresses.query.ts'
 import {
   boundUsername,
   readUsername,
   resolveUsername,
-} from '../../src/contexts/governance/organization/application/queries/username/read-username.ts'
+} from '../../src/contexts/governance/application/organization-read-username.query.ts'
 
 const id = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa'
 const owner = 'organization:' + id

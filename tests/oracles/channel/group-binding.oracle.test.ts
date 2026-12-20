@@ -48,11 +48,11 @@ import {
   activateGroupBinding,
   changeBinding,
   matchesBindingScope,
-} from '../../../src/contexts/communication/channel/domain/group-binding/resource-group.ts'
+} from '../../../src/contexts/communication/domain/channel-group-binding-resource-group.model.ts'
 import type {
   BindingChange,
   GroupBinding,
-} from '../../../src/contexts/communication/channel/domain/group-binding/resource-group.ts'
+} from '../../../src/contexts/communication/domain/channel-group-binding-resource-group.model.ts'
 
 const id = 'BIND-01'
 const base: GroupBinding = {
@@ -115,9 +115,9 @@ oracleProperty<(typeof histories)[number], unknown>({
     limits: 'Pure transitions only.',
   },
   owns: [
-    'src/contexts/communication/channel/domain/group-binding/resource-group.ts#matchesBindingScope',
-    'src/contexts/communication/channel/domain/group-binding/resource-group.ts#activateGroupBinding',
-    'src/contexts/communication/channel/domain/group-binding/resource-group.ts#changeBinding',
+    'src/contexts/communication/domain/channel-group-binding-resource-group.model.ts#matchesBindingScope',
+    'src/contexts/communication/domain/channel-group-binding-resource-group.model.ts#activateGroupBinding',
+    'src/contexts/communication/domain/channel-group-binding-resource-group.model.ts#changeBinding',
   ],
   histories,
   label: (h) => h.name,

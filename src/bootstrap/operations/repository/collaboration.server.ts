@@ -3,7 +3,7 @@ import {
   readCollaborationParticipantPage as participantPage,
   prepareRepositoryAccountRemoval as prepareRemoval,
   readVisibleCollaborationSource as visibleSource,
-} from '../../../contexts/collaboration/repository/contracts/application.ts'
+} from '../../../contexts/collaboration/contracts/repository-application.api.ts'
 import { firestoreRepositoryContentPage } from '../../dependencies/repository/firestore/resource-page.server.ts'
 import { issueCollaboration } from '../../../infrastructure/persistence/repository/firestore/issue.server.ts'
 import {
@@ -24,7 +24,7 @@ import type {
   RepositoryAccessTarget,
   RepositoryEventBus,
   RepositoryEventSubscription,
-} from '../../../contexts/collaboration/repository/contracts/index.ts'
+} from '../../../contexts/collaboration/contracts/repository-public.api.ts'
 import { adminFirestore } from '../../../infrastructure/integrations/firebase-admin/firestore/firestore.server.ts'
 import type { TransactionScope } from '../../../core/transaction/scope.ts'
 

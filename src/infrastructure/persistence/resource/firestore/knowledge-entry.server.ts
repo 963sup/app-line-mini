@@ -5,7 +5,7 @@ import { firestoreTransaction } from '../../../integrations/firebase-admin/fires
 import type {
   KnowledgeEntry,
   KnowledgeEntryStore,
-} from '../../../../contexts/operations/resource/contracts/persistence.ts'
+} from '../../../../contexts/operations/contracts/resource-persistence.api.ts'
 
 export function knowledgeEntryStore(
   scope: TransactionScope,

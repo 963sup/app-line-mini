@@ -13,7 +13,7 @@ Place persistence implementations according to data owners. Each Context's Ports
 | [Resource](resource/)                                                                  | Workforce matching, finance and points, physical resources, files, and knowledge entries |
 | [Repository](repository/README.md)                                                     | Repositories, announcements, conversation snapshots, and confirmation dates              |
 
-Locate the source `firestore-collections.json` and `contracts/persistence.ts` (when present) from the [Context Index](../../contexts/README.md), then consult the Bootstrap dependency providers for transactions and consumers. Data read/write implementations belong in this directory; Bootstrap providers only inject named source capabilities, use cases, and transaction scopes. All Firestore collection and document reads/writes follow source inventories and architecture checks.
+Locate the source `firestore-collections.json` and `contracts/<module>-persistence.api.ts` (when present) from the [Context Index](../../contexts/README.md), then consult the Bootstrap dependency providers for transactions and consumers. Data read/write implementations belong in this directory; Bootstrap providers only inject named source capabilities, use cases, and transaction scopes. All Firestore collection and document reads/writes follow source inventories and architecture checks.
 
 Account and Relationship are merged into IAM, and Content into Repository. This transfer changes only source inventories and Adapter paths; existing collections, document keys, and ownership generations remain unchanged. Relationship remains a pure model.
 

@@ -1,5 +1,5 @@
 import { RepositoryItemShare } from '../repository-item-navigation'
-import { parseResourceNumber } from '../../../../contexts/collaboration/repository/contracts/client'
+import { parseResourceNumber } from '../../../../contexts/collaboration/contracts/repository-client.api'
 import { issueLinks } from './issue-navigation'
 import { createFileRoute, notFound } from '@tanstack/react-router'
 import { IssueDetailPage } from './issue-details-page'

@@ -2,7 +2,7 @@ import { participationUrl } from '../../mini-app/url.ts'
 import type {
   GroupCheckInIntent,
   GroupCheckInResult,
-} from '../../../../../contexts/operations/workforce/contracts/index.ts'
+} from '../../../../../contexts/operations/contracts/workforce-public.api.ts'
 
 const replies: Readonly<Record<string, string>> = {
   unauthenticated: '請先登入 MINI App 並完成 LINE 身分連結。',

@@ -1,5 +1,5 @@
 import { firestoreUnitOfWork } from '../../../../infrastructure/integrations/firebase-admin/firestore/unit-of-work.server.ts'
-import { stageAccountRemoval } from '../../../../contexts/governance/organization/contracts/application.ts'
+import { stageAccountRemoval } from '../../../../contexts/governance/contracts/organization-application.api.ts'
 import {
   accountRemovalStore,
   firestoreOwnership,

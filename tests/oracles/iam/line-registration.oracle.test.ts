@@ -46,13 +46,13 @@
 */
 import { differs, oracleProperty, pass } from '@tanstack/oracles'
 import * as fc from 'fast-check'
-import { registerLineChat } from '../../../src/contexts/governance/iam/application/commands/identity/register-line-chat.ts'
-import type { RegistrationInput } from '../../../src/contexts/governance/iam/application/ports/in/identity/register-line-chat.ts'
+import { registerLineChat } from '../../../src/contexts/governance/application/iam-register-line-chat.command.ts'
+import type { RegistrationInput } from '../../../src/contexts/governance/application/iam-register-line-chat.in-port.ts'
 import { transactionScopeBrand } from '../../../src/core/transaction/scope.ts'
 import type {
   RegistrationStep,
   RegistrationStore,
-} from '../../../src/contexts/governance/iam/application/ports/out/identity/register-line.ts'
+} from '../../../src/contexts/governance/application/iam-register-line.out-port.ts'
 import type { UnitOfWork } from '../../../src/core/transaction/unit-of-work.ts'
 
 type Identity = Awaited<ReturnType<RegistrationStore['identity']>>
@@ -493,9 +493,7 @@ oracleProperty<History, Array<Observation>>({
     limits:
       'Synthetic Account transaction ports; no network, real Firestore contention or provider delivery.',
   },
-  owns: [
-    'src/contexts/governance/iam/application/commands/identity/register-line-chat.ts#registerLineChat',
-  ],
+  owns: ['src/contexts/governance/application/iam-register-line-chat.command.ts#registerLineChat'],
   histories: {
     arbitrary: fc.oneof(
       fc.constantFrom(...fixed.map(({ history }) => history)),

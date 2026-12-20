@@ -6,7 +6,7 @@ import type { TransactionScope } from '../../../../core/transaction/scope.ts'
 import type {
   Disbursement,
   DisbursementStore,
-} from '../../../../contexts/operations/resource/contracts/persistence.ts'
+} from '../../../../contexts/operations/contracts/resource-persistence.api.ts'
 import { firestoreTransaction } from '../../../integrations/firebase-admin/firestore/transaction-scope.server.ts'
 
 /** Finance retains only intent, decision and source receipt references. */

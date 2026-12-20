@@ -49,8 +49,8 @@ import {
   removeProfileWithIdentity,
   retryIdentityDeletionJobs,
   stageProfileRemoval,
-} from '../../../src/contexts/governance/iam/application/commands/identity/delete-firebase-identity.ts'
-import type { IdentityDeletionDelivery } from '../../../src/contexts/governance/iam/application/ports/out/identity/delete-firebase-identity.ts'
+} from '../../../src/contexts/governance/application/iam-delete-firebase-identity.command.ts'
+import type { IdentityDeletionDelivery } from '../../../src/contexts/governance/application/iam-delete-firebase-identity.out-port.ts'
 
 const id = 'IAM-DELETE-01'
 const histories = [
@@ -80,11 +80,11 @@ oracleProperty<string, unknown>({
     limits: 'Synthetic scope and queue.',
   },
   owns: [
-    'src/contexts/governance/iam/application/commands/identity/delete-firebase-identity.ts#stageProfileRemoval',
-    'src/contexts/governance/iam/application/commands/identity/delete-firebase-identity.ts#removeProfileWithIdentity',
-    'src/contexts/governance/iam/application/commands/identity/delete-firebase-identity.ts#deliverIdentityDeletion',
-    'src/contexts/governance/iam/application/commands/identity/delete-firebase-identity.ts#processDeletion',
-    'src/contexts/governance/iam/application/commands/identity/delete-firebase-identity.ts#retryIdentityDeletionJobs',
+    'src/contexts/governance/application/iam-delete-firebase-identity.command.ts#stageProfileRemoval',
+    'src/contexts/governance/application/iam-delete-firebase-identity.command.ts#removeProfileWithIdentity',
+    'src/contexts/governance/application/iam-delete-firebase-identity.command.ts#deliverIdentityDeletion',
+    'src/contexts/governance/application/iam-delete-firebase-identity.command.ts#processDeletion',
+    'src/contexts/governance/application/iam-delete-firebase-identity.command.ts#retryIdentityDeletionJobs',
   ],
   histories,
   label: (h) => h,

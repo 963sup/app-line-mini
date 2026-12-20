@@ -1,4 +1,4 @@
-import { parseResourceNumber } from '../../../contexts/collaboration/project/contracts/client'
+import { parseResourceNumber } from '../../../contexts/collaboration/contracts/project-client.api'
 import * as m from '@/app/i18n/generated/messages.js'
 import { Link, Outlet, createFileRoute, notFound } from '@tanstack/react-router'
 import { ProjectLayout } from './project-layout'

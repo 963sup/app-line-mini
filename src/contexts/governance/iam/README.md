@@ -37,15 +37,15 @@ flowchart LR
 - Check direct assignments and affiliations in [Relationship](domain/authorization/README.md) against the same [Account](../organization/domain/account/README.md) snapshot.
 - Check group presence, resource generation and capability activation in [Group Binding](../../communication/channel/domain/group-binding/README.md).
 - Profiles, follows, Gist, sponsorship, achievements, and reminders are managed by `profile`, `follow`, `gist`, `sponsors`, `achievement`, and `reminder`, respectively.
-- To determine whether a resource is currently readable or manageable, resolve [current roles](model.md) and apply [Repository action rules](../../collaboration/repository/domain/repository/access.ts) to the same snapshot.
-- For member or Owner eligibility changes, inspect constraints in [Relationship Membership](../organization/domain/membership/membership.ts), then return to the roster owner to confirm writes.
-- For invitations, inspect expiration in [Relationship Invitation](domain/invitation/invitation.ts) and recheck conditions through IAM redemption use cases. Actual access after acceptance is still determined by current eligibility.
+- To determine whether a resource is currently readable or manageable, resolve [current roles](model.md) and apply [Repository action rules](../../collaboration/domain/repository-access.policy.ts) to the same snapshot.
+- For member or Owner eligibility changes, inspect constraints in [Relationship Membership](../domain/organization-membership.model.ts), then return to the roster owner to confirm writes.
+- For invitations, inspect expiration in [Relationship Invitation](../domain/iam-invitation.model.ts) and recheck conditions through IAM redemption use cases. Actual access after acceptance is still determined by current eligibility.
 
 <a id="公開入口"></a>
 
 ## Public Entry Points
 
-[Public contracts](contracts) · [Operations and verification](ports.md) · [Invitation Redemption, Expiration, and Revocation (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/access-invitations.test.ts).
+[Public contracts](../contracts/iam-application.api.ts) · [Operations and verification](ports.md) · [Invitation Redemption, Expiration, and Revocation (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/access-invitations.test.ts).
 
 [Account Deletion and Identity Cleanup Retries (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/resource-lifecycle.test.ts)
 
@@ -54,7 +54,7 @@ flowchart LR
 ## Public URLs
 
 - Repository uses `/{username}/{slug}`; Organization Team uses `/{username}/teams/{slug}`. An owner first sets a Username, then sets the Slug in resource settings. Display names do not reserve names; existing ID-based paths remain usable.
-- [Account](../organization/application/commands/username/slug.ts) checks source permissions, generation, version, current and requested keys, and actor receipts in the same transaction. Archived Repositories are read-only; Team settings require organization management permission and Team entry eligibility.
+- [Account](../application/organization-slug.command.ts) checks source permissions, generation, version, current and requested keys, and actor receipts in the same transaction. Archived Repositories are read-only; Team settings require organization management permission and Team entry eligibility.
 - `accountSlugs` separately stores immutable name bindings, current names per generation, and success receipts. Transfers or recreation do not inherit the previous generation's name. Resolution requires real-time read eligibility for the Username and source, and returns no target when not found or unauthorized. See [Core Contracts](../../../core/README.md) and [Emulator Cases (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/account-slug.test.ts).
 
 <a id="依驗收目標選模組"></a>
@@ -108,7 +108,7 @@ Source IDs, versions, Team generations, and current eligibility must be verified
 
 ### Repository Permission Decisions
 
-Implementation follows [resolveRepositoryRole](domain/authorization/permission.ts), [effectiveRepositoryPermission](../../collaboration/repository/contracts/repository-permission.ts), [Owner namespace](../organization/domain/ownership/access-owner.ts), and [Membership](../organization/domain/membership/membership.ts). The branches below describe pure model decision semantics, not new I/O or transaction ordering. Personal Owner management eligibility is independent; organization-derived authorization must use an organization snapshot matching the target ID. Team authorization checks effective membership and incarnation; valid ancestors only grant repository roles, not ancestor membership.
+Implementation follows [resolveRepositoryRole](../domain/iam-authorization-permission.policy.ts), [effectiveRepositoryPermission](../../collaboration/contracts/repository-permission.schema.ts), [Owner namespace](../domain/organization-ownership-access-owner.policy.ts), and [Membership](../domain/organization-membership.model.ts). The branches below describe pure model decision semantics, not new I/O or transaction ordering. Personal Owner management eligibility is independent; organization-derived authorization must use an organization snapshot matching the target ID. Team authorization checks effective membership and incarnation; valid ancestors only grant repository roles, not ancestor membership.
 
 <a id="architecture-case-scoped-permission"></a>
 
@@ -128,7 +128,7 @@ Owner namespace access and individual resource permissions must be evaluated ind
 
 ### Owner Namespace and Cross-source Snapshots
 
-These are pure decisions of [evaluateResourceOwnerAccess](../organization/domain/ownership/access-owner.ts), not Repository role authorization: even if a namespace cannot be entered, independent direct roles of a source repository may remain effective; determine them separately under [Permission Decisions](#architecture-case-scoped-permission).
+These are pure decisions of [evaluateResourceOwnerAccess](../domain/organization-ownership-access-owner.policy.ts), not Repository role authorization: even if a namespace cannot be entered, independent direct roles of a source repository may remain effective; determine them separately under [Permission Decisions](#architecture-case-scoped-permission).
 
 - Self: `canManage: true`, `ownerVersion: null`.
 - Non-self: Only effective members of the matching organization snapshot can enter; only direct Owner can manage, with the source version attached. Otherwise reject (`undefined`).
@@ -160,11 +160,11 @@ Current roster and generation → Determine effective roles; Resources and direc
 
 Remove A's direct membership → Recompute using current roster; Recompute using current roster (valid enterprise-team links remain) → Check organization membership; Recompute using current roster (also inspect direct assignment) → Check direct Owner; Check organization membership -. Must not infer .-> Check direct Owner.
 
-[Charter](CONTEXT.md) · [Owner Decision](../organization/domain/ownership/ownership.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/team-membership.test.ts)
+[Charter](CONTEXT.md) · [Owner Decision](../domain/organization-ownership.model.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/team-membership.test.ts)
 
 Same actor, direct read access only to R1 → Can read private R1; Same actor, direct read access only to R1 → Reject private R2; Can read private R1 (remove only authorization source) → Recompute R1 eligibility, without retaining the prior allowance.
 
-[Charter](CONTEXT.md) · [permission.ts](domain/authorization/permission.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/repository-named-access.test.ts)
+[Charter](CONTEXT.md) · [permission.ts](../domain/iam-authorization-permission.policy.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/repository-named-access.test.ts)
 
 <a id="施工順序"></a>
 

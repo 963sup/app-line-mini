@@ -1,4 +1,4 @@
-import type { TeamSummary } from '../../../../contexts/governance/organization/contracts/client.ts'
+import type { TeamSummary } from '../../../../contexts/governance/contracts/organization-client.api.ts'
 
 export function teamOptionLabels(teams: Array<TeamSummary>) {
   const byId = new Map(teams.map((team) => [team.id, team]))

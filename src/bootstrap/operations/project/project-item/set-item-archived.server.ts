@@ -5,8 +5,8 @@ import { firestoreProjects } from '../../../dependencies/project/firestore/proje
 import {
   applyProjectEdit,
   setItemArchived,
-} from '../../../../contexts/collaboration/project/contracts/application.ts'
-import type { ItemArchiveIntent } from '../../../../contexts/collaboration/project/contracts/application.ts'
+} from '../../../../contexts/collaboration/contracts/project-application.api.ts'
+import type { ItemArchiveIntent } from '../../../../contexts/collaboration/contracts/project-application.api.ts'
 
 export function setItemArchivedForActor(
   { subject }: Principal,

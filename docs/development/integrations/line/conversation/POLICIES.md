@@ -32,4 +32,4 @@ node --test src/contexts/collaboration/repository/tests/domain/conversation/conv
 
 Emulator tests verify replies using a substitute provider and LINE client. Verify actual LINE private messages, AI credentials, and physical deletion by Firestore TTL after deployment.
 
-[Input contract](../../../../../src/contexts/resource/contracts/operations/conversation.input.ts) · [Summary use case](../../../../../src/contexts/resource/application/commands/intangible/conversation/summarize-conversation.ts) · [Data governance](../../../../design/line/group/message-policy.md)
+[Input contract](../../../../../src/contexts/communication/contracts/channel-conversation-input.schema.ts) · [Summary use case](../../../../../src/contexts/communication/application/channel-summarize-conversation.command.ts) · [Data governance](../../../../design/line/group/message-policy.md)

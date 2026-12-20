@@ -35,7 +35,7 @@ import {
   readConversationReviewInbox,
   readConversationTools,
   setRecording,
-} from '../../../contexts/communication/channel/contracts/application.ts'
+} from '../../../contexts/communication/contracts/channel-application.api.ts'
 import {
   conversationToolOperations,
   readConversationToolRows,
@@ -46,10 +46,10 @@ import type {
   Conversation,
   ConversationEvent,
   ConversationInput,
-} from '../../../contexts/communication/channel/contracts/application.ts'
+} from '../../../contexts/communication/contracts/channel-application.api.ts'
 import { downloadConversationContent } from '../../../infrastructure/integrations/line/messaging/group/conversation-content.server.ts'
 import { vectorModel } from '../../../infrastructure/persistence/channel/firestore/vector-state.ts'
-import type { SummaryProvider } from '../../../contexts/communication/channel/contracts/index.ts'
+import type { SummaryProvider } from '../../../contexts/communication/contracts/channel-public.api.ts'
 import type { ResourceScope } from '../../../core/resource/scope.ts'
 import type { TransactionScope } from '../../../core/transaction/scope.ts'
 import { adminFirestore } from '../../../infrastructure/integrations/firebase-admin/firestore/firestore.server.ts'

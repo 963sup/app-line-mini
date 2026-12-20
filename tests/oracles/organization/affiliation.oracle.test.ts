@@ -45,8 +45,8 @@
 */
 import { differs, oracleProperty, pass } from '@tanstack/oracles'
 import * as fc from 'fast-check'
-import { changeEnterpriseAffiliation } from '../../../src/contexts/governance/organization/domain/structure/affiliation.ts'
-import { affiliationChange } from '../../../src/contexts/governance/organization/contracts/persistence.ts'
+import { changeEnterpriseAffiliation } from '../../../src/contexts/governance/domain/organization-structure-affiliation.model.ts'
+import { affiliationChange } from '../../../src/contexts/governance/contracts/organization-persistence.api.ts'
 
 const e = 'enterprise:e',
   x = 'enterprise:x',
@@ -107,8 +107,8 @@ oracleProperty<Array<string>, unknown>({
     limits: '純判定與世代。',
   },
   owns: [
-    'src/contexts/governance/organization/domain/structure/affiliation.ts#affiliationChange',
-    'src/contexts/governance/organization/domain/structure/affiliation.ts#changeEnterpriseAffiliation',
+    'src/contexts/governance/domain/organization-structure-affiliation.model.ts#affiliationChange',
+    'src/contexts/governance/domain/organization-structure-affiliation.model.ts#changeEnterpriseAffiliation',
   ],
   histories: {
     arbitrary: fc.array(fc.constantFrom(...cases), { minLength: 1, maxLength: 16 }),

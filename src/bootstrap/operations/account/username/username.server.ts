@@ -4,11 +4,11 @@ import {
   claimUsername,
   lookupManagedUsername,
   resolveUsername,
-} from '../../../../contexts/governance/organization/contracts/application.ts'
+} from '../../../../contexts/governance/contracts/organization-application.api.ts'
 import type {
   UsernameChange,
   UsernameTarget,
-} from '../../../../contexts/governance/organization/contracts/application.ts'
+} from '../../../../contexts/governance/contracts/organization-application.api.ts'
 import { adminFirestore } from '../../../../infrastructure/integrations/firebase-admin/firestore/firestore.server.ts'
 import {
   firestoreUnitOfWork,

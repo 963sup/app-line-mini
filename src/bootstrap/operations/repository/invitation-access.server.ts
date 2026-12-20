@@ -1,11 +1,11 @@
 /** @publicServerContract */
-import type { RepositoryRole } from '../../../contexts/collaboration/repository/contracts/index.ts'
-import { applyInvitationGrant } from '../../../contexts/collaboration/repository/contracts/application.ts'
+import type { RepositoryRole } from '../../../contexts/collaboration/contracts/repository-public.api.ts'
+import { applyInvitationGrant } from '../../../contexts/collaboration/contracts/repository-application.api.ts'
 import type { TransactionScope } from '../../../core/transaction/scope.ts'
 import { repositoryInvitationAccess } from '../../../infrastructure/persistence/repository/firestore/repository.server.ts'
 import { firestoreRepositories } from '../../dependencies/repository/firestore/repository.server.ts'
 
-export { permitsDirectRole } from '../../../contexts/collaboration/repository/contracts/application.ts'
+export { permitsDirectRole } from '../../../contexts/collaboration/contracts/repository-application.api.ts'
 export { repositoryDirectCollaborators } from '../../../infrastructure/persistence/repository/firestore/repository.server.ts'
 
 export function inspectInvitationRepository(

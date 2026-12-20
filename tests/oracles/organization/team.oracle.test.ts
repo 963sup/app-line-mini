@@ -48,12 +48,12 @@ Authorization, revision checks and the external link guard lie outside these pur
 These cases do not prescribe a repair of historical team records.
 */
 import { differs, oracleProperty, pass } from '@tanstack/oracles'
-import { changeTeams } from '../../../src/contexts/governance/organization/domain/account/team.ts'
-import type { Team } from '../../../src/contexts/governance/organization/domain/account/team.ts'
+import { changeTeams } from '../../../src/contexts/governance/domain/organization-account-team.model.ts'
+import type { Team } from '../../../src/contexts/governance/domain/organization-account-team.model.ts'
 import {
   permitsTeamParent,
   reparentTeam,
-} from '../../../src/contexts/governance/organization/domain/structure/hierarchy.ts'
+} from '../../../src/contexts/governance/domain/organization-structure-hierarchy.model.ts'
 
 const lifecycle = 'ORG-TEAM-01'
 const lineage = 'ORG-TEAM-02'
@@ -247,7 +247,7 @@ oracleProperty<(typeof edits)[number], unknown>({
     authority: 'src/contexts/governance/organization/model.md',
     limits: 'One authorized snapshot.',
   },
-  owns: ['src/contexts/governance/organization/domain/account/team.ts#changeTeams'],
+  owns: ['src/contexts/governance/domain/organization-account-team.model.ts#changeTeams'],
   histories: edits,
   label: ([name]) => name,
   model: ([, teams, command, expected]) => [expected, teams, command],
@@ -336,8 +336,8 @@ oracleProperty<(typeof moves)[number], unknown>({
     limits: 'Proposed edges on one roster.',
   },
   owns: [
-    'src/contexts/governance/organization/domain/structure/hierarchy.ts#permitsTeamParent',
-    'src/contexts/governance/organization/domain/structure/hierarchy.ts#reparentTeam',
+    'src/contexts/governance/domain/organization-structure-hierarchy.model.ts#permitsTeamParent',
+    'src/contexts/governance/domain/organization-structure-hierarchy.model.ts#reparentTeam',
   ],
   histories: moves,
   label: ([name]) => name,

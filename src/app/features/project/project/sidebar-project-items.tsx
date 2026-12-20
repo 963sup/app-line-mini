@@ -5,7 +5,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { changeProjectItem } from '../project-item/change-project-item'
 import { projectListOptions } from './project-queries'
 import { projectKeys } from '../query-keys'
-import type { ProjectListEntry } from '../../../../contexts/collaboration/project/contracts/client.ts'
+import type { ProjectListEntry } from '../../../../contexts/collaboration/contracts/project-client.api.ts'
 import { failureText } from '@/app/feedback/failure-text'
 
 type Props = { project: ProjectListEntry; subject: string; ownerId: string; canCreate: boolean }

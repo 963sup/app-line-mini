@@ -5,7 +5,7 @@ import { Checkbox } from '@/shadcn/components/ui/checkbox'
 import type {
   ContentBlock,
   VersionScope,
-} from '../../../../contexts/collaboration/repository/contracts/client.ts'
+} from '../../../../contexts/collaboration/contracts/repository-client.api.ts'
 import { useRepository } from '../use-repository'
 import type { BlockSlots } from './block-editor'
 

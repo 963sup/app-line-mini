@@ -1,4 +1,4 @@
-import { activeRoots, resolveOwner } from './scripts/operation/context-path.ts'
+import { activeRoots, layerRoot, ownerOf } from './scripts/operation/context-path.ts'
 import { existsSync, globSync } from 'node:fs'
 
 // Check unreferenced files too. The resolved dependency graph alone cannot reject an empty barrel.
@@ -53,12 +53,13 @@ const layouts = app + 'layouts/'
 const workflows = app + 'workflows/'
 const composition = app + '(?:widgets|workflows)/'
 const contexts = area('contexts')
-const owners = activeRoots().map((root) => root.slice('src/contexts/'.length))
+const owners = activeRoots().map((root) => root.split('/').at(-1))
 const ownerPattern = '(?:' + owners.join('|') + ')'
 for (const file of globSync('src/contexts/**/*.{ts,tsx,mts,cts}')) {
-  if (!owners.some((key) => file.startsWith('src/contexts/' + key + '/')))
-    throw new Error('Unregistered Context path ' + file)
+  if (!ownerOf(file)) throw new Error('Invalid context module, nesting or role: ' + file)
 }
+const layerPath = contexts + '[a-z-]+/'
+const entry = (owner) => layerRoot(owner) + '/contracts/' + owner + '-public.api.ts'
 const openai = area('infrastructure/integrations/openai')
 const infra = area('infrastructure')
 const providers = infra + 'integrations/'
@@ -79,12 +80,12 @@ const existingEdges = (name, from, target, entries) => [
     ),
   ),
 ]
-const preferenceEntry = resolveOwner('preference') + '/contracts/index.ts'
-const channelEntry = resolveOwner('channel') + '/contracts/index.ts'
+const preferenceEntry = entry('preference')
+const channelEntry = entry('channel')
 const lineMessages = 'src/infrastructure/integrations/line/messaging/'
 const storage = 'src/infrastructure/persistence/messaging/'
 const protocol = lineMessages + 'delivery/protocol.ts'
-const contracts = contexts + ownerPattern + '/contracts/'
+const contracts = layerPath + 'contracts/' + ownerPattern + '-'
 const publicFeature = [features + '[^/]+/index\\.tsx?$', features + '[^/]+/[^/]+/index\\.ts$']
 const publicLayout = [
   layouts + '[a-z-]+/[a-z-]+-(?:layout|context|entry)\\.tsx?$',
@@ -92,10 +93,13 @@ const publicLayout = [
     '(?:mini-app/resource-navigation\\.tsx|repository/(?:insight-labels|insight-sections|issue-labels|issue-views)\\.ts)$',
 ]
 const publicComposition = composition + '[a-z-]+/index\\.ts$'
-const publicContext = contracts + '(?:index|client|application|persistence)\\.ts$'
-// A Port or data contract must not expose the use case that consumes it.
-const useCases = contexts + ownerPattern + '/(?:application/(?!ports/)|contracts/application\\.ts$)'
-const operation = contracts + 'operations/[\\w./-]+\\.ts$'
+const publicContext = contracts + '(?:public|client|application|persistence)\\.api\\.ts$'
+const useCases =
+  layerPath +
+  '(?:application/(?!.*\\.(?:in|out)-port\\.ts$)|contracts/' +
+  ownerPattern +
+  '-application\\.api\\.ts$)'
+const operation = contracts + '[a-z0-9-]+\\.(?:contract|schema)\\.ts$'
 const rpc = '^src/routes/functions/.+\\.functions\\.ts$'
 const tree = '^src/routeTree\\.gen\\.ts$'
 const augmentation = '^src/(?:router\\.tsx|start\\.ts)$'
@@ -127,7 +131,7 @@ export default {
     deny('adapter-in-no-out', area('adapters/in'), area('adapters/out')),
     deny('adapter-out-no-in', area('adapters/out'), area('adapters/in')),
     deny('adapter-no-use-case', area('adapters'), useCases),
-    deny('adapter-in-no-storage', area('adapters/in'), contracts + 'persistence\\.ts$'),
+    deny('adapter-in-no-storage', area('adapters/in'), contracts + 'persistence\\.api\\.ts$'),
     ...Object.entries(layers).map(([layer, allowed]) =>
       restrict('layer-direction-' + layer, path(layer), modules, allowed.map(path)),
     ),
@@ -193,11 +197,9 @@ export default {
     ...existingEdges('integration-no-contexts', providers + '(?!openai/)', contexts, {
       [lineMessages + 'group/conversation-content.server.ts']: [channelEntry],
       [lineMessages + 'group/conversation-delivery.server.ts']: [preferenceEntry, channelEntry],
-      [lineMessages + 'group/group-reply.ts']: [resolveOwner('workforce') + '/contracts/index.ts'],
+      [lineMessages + 'group/group-reply.ts']: [entry('workforce')],
       [lineMessages + 'messages/locale.ts']: [preferenceEntry],
-      [lineMessages + 'messages/review-trial.server.ts']: [
-        resolveOwner('organization') + '/contracts/index.ts',
-      ],
+      [lineMessages + 'messages/review-trial.server.ts']: [entry('organization')],
     }),
     deny('persistence-no-delivery', infra + 'persistence/', infra + 'messaging/'),
     ...existingEdges(
@@ -319,39 +321,49 @@ export default {
       { pathNot: [contexts, transport, browser, area('bootstrap'), area('adapters/in')] },
       operation,
     ),
-    restrict('context-cross-owner-public-entry', contexts + '(' + ownerPattern + ')/', contexts, [
-      contexts + '$1/',
-      contracts + 'index\\.ts$',
-    ]),
-    deny('app-transport-no-domain-barrel', '^src/(app|routes)/', contracts + 'index\\.ts$'),
-    deny('browser-client-contract-only', browser, contracts + '(application|persistence)\\.ts$'),
+    restrict(
+      'context-cross-owner-public-entry',
+      layerPath + '[^/]+/(' + ownerPattern + ')-',
+      contexts,
+      [layerPath + '[^/]+/$1-', contracts + 'public\\.api\\.ts$'],
+    ),
+    deny('app-transport-no-domain-barrel', '^src/(app|routes)/', contracts + 'public\\.api\\.ts$'),
+    deny(
+      'browser-client-contract-only',
+      browser,
+      contracts + '(application|persistence)\\.api\\.ts$',
+    ),
     deny('transport-no-openai-adapter', transport, '^src/infrastructure/integrations/openai/'),
     deny(
       'transport-context-contract-only',
       transport,
-      contracts + '(application|persistence)\\.ts$',
+      contracts + '(application|persistence)\\.api\\.ts$',
     ),
     deny(
       'context-contract-no-use-case',
       {
         path: contracts,
-        pathNot: contracts + 'application\\.ts$',
+        pathNot: contracts + 'application\\.api\\.ts$',
       },
       useCases,
     ),
-    deny('context-port-no-use-case', contexts + ownerPattern + '/application/ports/', useCases),
-    deny('adapter-no-application-entry', area('infrastructure'), contracts + 'application\\.ts$'),
+    deny('context-port-no-use-case', layerPath + 'application/.+\\.(in|out)-port\\.ts$', useCases),
+    deny(
+      'adapter-no-application-entry',
+      area('infrastructure'),
+      contracts + 'application\\.api\\.ts$',
+    ),
     restrict(
       'context-domain-inner-only',
-      contexts + '(' + ownerPattern + ')/domain/',
+      layerPath + 'domain/(' + ownerPattern + ')-',
       contexts,
-      contexts + '$1/domain/',
+      layerPath + 'domain/$1-',
     ),
     restrict(
       'context-application-inner-only',
-      contexts + '(' + ownerPattern + ')/application/',
-      contexts + '$1/',
-      [contexts + '$1/(application|domain)/', contexts + '$1/contracts/index\\.ts$'],
+      layerPath + 'application/(' + ownerPattern + ')-',
+      layerPath + '[^/]+/$1-',
+      [layerPath + '(application|domain)/$1-', layerPath + 'contracts/$1-public\\.api\\.ts$'],
     ),
     // Only TanStack's generated type augmentations may complete a module cycle.
     deny('no-circular', { path: modules, pathNot: [tree, augmentation] }, cycle),

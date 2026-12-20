@@ -14,7 +14,7 @@
 
 ### Trace callers
 
-Direct references: [manage-watch.ts](../../application/commands/subscription/manage-watch.ts).
+Direct references: [manage-watch.ts](../../../application/notification-manage-watch.command.ts).
 
 <a id="spec"></a>
 
@@ -36,7 +36,7 @@ Verify event windows for unwatching and watching again.
 
 Watch policy and notification thread read state are independent → Watch again at t2 after unwatching; Watch again at t2 after unwatching (event before t2) → No backfill delivery; Watch again at t2 after unwatching (event exactly t2) → Determine by event type and current eligibility; Watch again at t2 after unwatching (replay same policy) → Preserve since = t2.
 
-[Responsibility boundary](#architecture) · [repository-watch.ts](repository-watch.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/subscription.test.ts)
+[Responsibility boundary](#architecture) · [repository-watch.ts](../../../domain/notification-subscription-repository-watch.model.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/subscription.test.ts)
 
 <a id="施工順序"></a>
 

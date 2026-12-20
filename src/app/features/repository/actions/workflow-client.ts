@@ -1,7 +1,7 @@
 import { workflowRoot } from './workflow-root'
 import { run as configureTriggers } from '../../../../routes/functions/repository/actions/configure-workflow-triggers.functions'
-import { snapshotWorkflow } from '../../../../contexts/collaboration/repository/contracts/client'
-import type { WorkflowCommand } from '../../../../contexts/collaboration/repository/contracts/client'
+import { snapshotWorkflow } from '../../../../contexts/collaboration/contracts/repository-client.api'
+import type { WorkflowCommand } from '../../../../contexts/collaboration/contracts/repository-client.api'
 
 type Result =
   | { status: 'ok'; runId?: string }

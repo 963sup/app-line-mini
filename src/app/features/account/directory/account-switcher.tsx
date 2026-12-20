@@ -19,7 +19,7 @@ import {
   SheetTrigger,
 } from '../../../../shadcn/components/ui/sheet'
 
-import type { TeamSummary } from '../../../../contexts/governance/organization/contracts/client'
+import type { TeamSummary } from '../../../../contexts/governance/contracts/organization-client.api'
 
 const CreateOwnerAccount = lazy(async () => ({
   default: (await import('../ownership/create-owner-account')).CreateOwnerAccount,

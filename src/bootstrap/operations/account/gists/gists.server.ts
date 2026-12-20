@@ -1,7 +1,7 @@
 import type { Principal } from '../../../../core/identity/principal.ts'
 import { randomUUID } from 'node:crypto'
-import { manageGists } from '../../../../contexts/collaboration/gist/contracts/application.ts'
-import type { GistCommand } from '../../../../contexts/collaboration/gist/contracts/operations/gists/gists.input.ts'
+import { manageGists } from '../../../../contexts/collaboration/contracts/gist-application.api.ts'
+import type { GistCommand } from '../../../../contexts/collaboration/contracts/gist-gists-input.schema.ts'
 import { adminFirestore } from '../../../../infrastructure/integrations/firebase-admin/firestore/firestore.server.ts'
 import { firestoreGistLibrary } from '../../../../infrastructure/persistence/gist/firestore/gists.server.ts'
 

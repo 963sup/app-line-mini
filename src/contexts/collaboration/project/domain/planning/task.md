@@ -14,7 +14,7 @@
 
 ### Trace callers
 
-Direct references: [manage-project-task.ts](../../application/commands/task/manage-project-task.ts), [task-store.ts](../../application/ports/out/task/task-store.ts).
+Direct references: [manage-project-task.ts](../../../application/project-manage-project-task.command.ts), [task-store.ts](../../../application/project-task-store.out-port.ts).
 
 <a id="spec"></a>
 
@@ -36,7 +36,7 @@ Verify personal task completion, reopening, and handoff restrictions.
 
 Own Task: incomplete → Own Task: completed : Complete, set completedAt; Own Task: completed → Own Task: incomplete : Reopen, clear completedAt; Own Task: completed → Own Task: completed : Reject handoff to Project draft; note right of Own Task: completed : Task completion is independent of whether the source Issue is closed.
 
-[Responsibility boundary](#architecture) · [task.ts](task.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/context-activation.test.ts)
+[Responsibility boundary](#architecture) · [task.ts](../../../domain/project-planning-task.model.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/context-activation.test.ts)
 
 <a id="施工順序"></a>
 

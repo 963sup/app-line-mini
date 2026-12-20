@@ -49,12 +49,12 @@ import {
   applyPointsDelta,
   initialPointsAccount,
   matchesHolder,
-} from '../../../src/contexts/operations/resource/domain/financial/points/account/points-account.ts'
-import type { PointsAccount } from '../../../src/contexts/operations/resource/domain/financial/points/account/points-account.ts'
-import { pointsReceiptIdentity } from '../../../src/contexts/operations/resource/domain/financial/points/transaction/points-transaction.ts'
-import type { PointsTransaction } from '../../../src/contexts/operations/resource/domain/financial/points/transaction/points-transaction.ts'
-import { changePoints } from '../../../src/contexts/operations/resource/application/commands/financial/manage-points.ts'
-import type { PointsStore } from '../../../src/contexts/operations/resource/application/ports/out/financial/points-store.ts'
+} from '../../../src/contexts/operations/domain/resource-financial-points-account.model.ts'
+import type { PointsAccount } from '../../../src/contexts/operations/domain/resource-financial-points-account.model.ts'
+import { pointsReceiptIdentity } from '../../../src/contexts/operations/domain/resource-financial-points-transaction.model.ts'
+import type { PointsTransaction } from '../../../src/contexts/operations/domain/resource-financial-points-transaction.model.ts'
+import { changePoints } from '../../../src/contexts/operations/application/resource-manage-points.command.ts'
+import type { PointsStore } from '../../../src/contexts/operations/application/resource-points-store.out-port.ts'
 
 const issuer = 'enterprise:e'
 const max = Number.MAX_SAFE_INTEGER
@@ -90,9 +90,9 @@ oracleProperty<typeof histories extends fc.Arbitrary<infer H> ? H : never, unkno
     limits: '使用合成交易 Store，不驗證並行提交、委派與外部持久化。',
   },
   owns: [
-    'src/contexts/operations/resource/domain/financial/points/account/points-account.ts#initialPointsAccount',
-    'src/contexts/operations/resource/domain/financial/points/account/points-account.ts#matchesHolder',
-    'src/contexts/operations/resource/domain/financial/points/account/points-account.ts#applyPointsDelta',
+    'src/contexts/operations/domain/resource-financial-points-account.model.ts#initialPointsAccount',
+    'src/contexts/operations/domain/resource-financial-points-account.model.ts#matchesHolder',
+    'src/contexts/operations/domain/resource-financial-points-account.model.ts#applyPointsDelta',
   ],
   histories: {
     arbitrary: histories,

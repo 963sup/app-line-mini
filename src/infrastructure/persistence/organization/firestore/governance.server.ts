@@ -1,6 +1,6 @@
 import type { TransactionScope } from '../../../../core/transaction/scope.ts'
 import { firestoreTransaction } from '../../../integrations/firebase-admin/firestore/transaction-scope.server.ts'
-import { governedAccountKind } from '../../../../contexts/governance/organization/contracts/persistence.ts'
+import { governedAccountKind } from '../../../../contexts/governance/contracts/organization-persistence.api.ts'
 
 export async function affiliatedOrganizations(scope: TransactionScope, accountId: string) {
   const { db, transaction: tx } = firestoreTransaction(scope)

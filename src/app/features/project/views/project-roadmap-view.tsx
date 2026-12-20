@@ -1,4 +1,4 @@
-import { projectDateTimestamp } from '../../../../contexts/collaboration/project/contracts/client.ts'
+import { projectDateTimestamp } from '../../../../contexts/collaboration/contracts/project-client.api.ts'
 import { selectProjectItems } from './select-project-items'
 import * as m from '@/app/i18n/generated/messages.js'
 import type { ReactNode } from 'react'
@@ -6,7 +6,7 @@ import type {
   ProjectField,
   ProjectItem,
   ProjectViewSummary,
-} from '../../../../contexts/collaboration/project/contracts/client.ts'
+} from '../../../../contexts/collaboration/contracts/project-client.api.ts'
 import { ProjectFieldCell } from './project-field-controls'
 import type { ProjectScope } from '../query-keys'
 

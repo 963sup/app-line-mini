@@ -1,5 +1,5 @@
 import type { TransactionScope } from '../../../../core/transaction/scope.ts'
-import type { TrialCase } from '../../../../contexts/governance/organization/contracts/index.ts'
+import type { TrialCase } from '../../../../contexts/governance/contracts/organization-public.api.ts'
 import { firestoreTransaction } from '../../../integrations/firebase-admin/firestore/transaction-scope.server.ts'
 
 /** Single development pair per trial. Keep accepted transitions and their receipts together. */

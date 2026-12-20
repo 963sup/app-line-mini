@@ -1,6 +1,6 @@
 /** @publicServerContract */
 import { accountOwnershipStore } from './ownership/ownership-store.server.ts'
-import { ownershipServices } from '../../../contexts/governance/organization/contracts/application.ts'
+import { ownershipServices } from '../../../contexts/governance/contracts/organization-application.api.ts'
 import { adminFirestore } from '../../../infrastructure/integrations/firebase-admin/firestore/firestore.server.ts'
 import { personalAccount } from '../../../infrastructure/persistence/organization/firestore/personal-account.server.ts'
 

@@ -4,7 +4,7 @@ import type { Firestore } from 'firebase-admin/firestore'
 import type {
   Gist,
   GistLibrary,
-} from '../../../../contexts/collaboration/gist/contracts/persistence.ts'
+} from '../../../../contexts/collaboration/contracts/gist-persistence.api.ts'
 
 /** 既有帳戶與 Gist 文件共用快照；交易重試時重新判定用例的決策。 */
 export function firestoreGistLibrary(db: Firestore): GistLibrary {

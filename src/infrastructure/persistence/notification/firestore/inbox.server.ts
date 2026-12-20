@@ -1,24 +1,24 @@
 import { readFirestoreSnapshot } from '../../../integrations/firebase-admin/firestore/unit-of-work.server.ts'
 import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/native-transaction.server.ts'
 import type { TransactionScope } from '../../../../core/transaction/scope.ts'
-import type { ReadVisibleIssueSources } from '../../../../contexts/collaboration/repository/contracts/index.ts'
+import type { ReadVisibleIssueSources } from '../../../../contexts/collaboration/contracts/repository-public.api.ts'
 import type {
   AssignmentNotice,
   InboxCursor,
   NotificationRepository,
-} from '../../../../contexts/communication/notification/contracts/index.ts'
+} from '../../../../contexts/communication/contracts/notification-public.api.ts'
 
-import { inboxCursorScope } from '../../../../contexts/communication/notification/contracts/index.ts'
+import { inboxCursorScope } from '../../../../contexts/communication/contracts/notification-public.api.ts'
 
 import { readCompleteView } from '../../repository/firestore/read-complete-view.server.ts'
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
-import { changeThreadFlags } from '../../../../contexts/communication/notification/contracts/persistence.ts'
+import { changeThreadFlags } from '../../../../contexts/communication/contracts/notification-persistence.api.ts'
 import { FieldPath, Timestamp } from 'firebase-admin/firestore'
 import type { DocumentSnapshot, Firestore } from 'firebase-admin/firestore'
 import type {
   ReadInbox,
   SetNoticeState,
-} from '../../../../contexts/communication/notification/contracts/persistence.ts'
+} from '../../../../contexts/communication/contracts/notification-persistence.api.ts'
 
 type RepositorySummaryReader = (
   scope: TransactionScope,

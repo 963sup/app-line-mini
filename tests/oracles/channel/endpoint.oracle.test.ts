@@ -44,7 +44,7 @@ Caller authentication and storage transactions are checked separately.
 None within this decision.
 */
 import { differs, oracleProperty, pass } from '@tanstack/oracles'
-import { acceptsObservation } from '../../../src/contexts/communication/channel/domain/endpoint/chat-link.ts'
+import { acceptsObservation } from '../../../src/contexts/communication/domain/channel-endpoint-chat-link.model.ts'
 
 const id = 'CH-END-01'
 const histories: Array<{
@@ -82,7 +82,9 @@ oracleProperty<(typeof histories)[number], unknown>({
     authority: 'channel charter',
     limits: 'Pure decision only.',
   },
-  owns: ['src/contexts/communication/channel/domain/endpoint/chat-link.ts#acceptsObservation'],
+  owns: [
+    'src/contexts/communication/domain/channel-endpoint-chat-link.model.ts#acceptsObservation',
+  ],
   histories,
   label: (h) => h.name,
   model: (h) => [h.expected, h.args],

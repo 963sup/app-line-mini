@@ -44,7 +44,7 @@ Repository 的目錄揭露規則及組織地圖契約。
 暫不提供跨組織位置聚合。
 */
 import { differs, oracleProperty, pass } from '@tanstack/oracles'
-import { organizationMapRow } from '../../../src/contexts/collaboration/repository/domain/location/organization-map.ts'
+import { organizationMapRow } from '../../../src/contexts/collaboration/domain/repository-location-organization-map.model.ts'
 
 const id = 'ORG-MAP-01'
 const site = { address: 'East', addressCenter: '24,120' }
@@ -66,7 +66,7 @@ oracleProperty<(typeof histories)[number], unknown>({
     limits: 'Current snapshot',
   },
   owns: [
-    'src/contexts/collaboration/repository/domain/location/organization-map.ts#organizationMapRow',
+    'src/contexts/collaboration/domain/repository-location-organization-map.model.ts#organizationMapRow',
   ],
   histories,
   label: (s) => JSON.stringify(s),

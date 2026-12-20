@@ -44,7 +44,7 @@ Human 參與日曆的快取與版本契約。
 六小時為初始快取設定。
 */
 import { differs, oracleProperty, pass } from '@tanstack/oracles'
-import { calendarLookup } from '../../../src/contexts/operations/workforce/domain/scheduling/calendar-cache.ts'
+import { calendarLookup } from '../../../src/contexts/operations/domain/workforce-scheduling-calendar-cache.model.ts'
 
 const current = { version: 'a'.repeat(64), refreshedAt: 1, revision: 7 }
 const pin = 'b'.repeat(64)
@@ -80,7 +80,9 @@ oracleProperty<(typeof histories)[number], unknown>({
     authority: 'Resource Human',
     limits: 'Validated head.',
   },
-  owns: ['src/contexts/operations/workforce/domain/scheduling/calendar-cache.ts#calendarLookup'],
+  owns: [
+    'src/contexts/operations/domain/workforce-scheduling-calendar-cache.model.ts#calendarLookup',
+  ],
   histories,
   label: (s) => [s.head?.revision, String(s.now), String(s.version)].join('/'),
   model: (s) => s.expected,

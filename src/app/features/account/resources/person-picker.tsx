@@ -5,7 +5,7 @@ import { useState } from 'react'
 import { useDebouncedValue } from '@tanstack/react-pacer/debouncer'
 import { useQuery } from '@tanstack/react-query'
 import { failureText } from '@/app/feedback/failure-text'
-import { searchTermLimit } from '../../../../contexts/governance/iam/contracts/client'
+import { searchTermLimit } from '../../../../contexts/governance/contracts/iam-client.api'
 import { searchOptions } from './search-options'
 
 /** Only an explicit directory choice can become the target of a grant. */

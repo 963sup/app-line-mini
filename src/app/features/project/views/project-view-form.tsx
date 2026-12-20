@@ -12,9 +12,9 @@ import type {
   ProjectField,
   ProjectViewSummary,
   ViewAction,
-} from '../../../../contexts/collaboration/project/contracts/client.ts'
+} from '../../../../contexts/collaboration/contracts/project-client.api.ts'
 import { run } from '../../../../routes/functions/project/project-view/manage-views.functions'
-import { viewFields } from '../../../../contexts/collaboration/project/contracts/operations/project-view/manage-views.contract'
+import { viewFields } from '../../../../contexts/collaboration/contracts/project-view-manage-views.contract'
 import { projectKeys } from '../query-keys'
 import type { ProjectScope } from '../query-keys'
 

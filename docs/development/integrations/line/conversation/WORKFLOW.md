@@ -63,7 +63,7 @@ Inbox and tool queries use the verified identity to locate readable sources. The
 
 ## Confirming group items in the notification inbox
 
-Once collection is enabled, an author covered by the policy sends “待確認：核對日期” (pending confirmation — check the date) as plain text in the bound group without mentioning the bot. The policy administrator signs in to the MINI App, opens Notifications → Inbox → Group items awaiting confirmation, and clicks “Confirm.” The item leaves the pending list. Redelivery of the same event preserves the original decision. Once the source is unsent, its previous version can no longer be confirmed. The inbox reads pending items and source evidence from [Conversation](../../../../../src/contexts/resource/application/queries/intangible/conversation/read-conversation-projections.ts) and rechecks read eligibility against the current policy and [IAM.Account group binding](../../../../../src/contexts/governance/iam/CONTEXT.md#渠道綁定與交互). It stores no separate copy of the notification body.
+Once collection is enabled, an author covered by the policy sends “待確認：核對日期” (pending confirmation — check the date) as plain text in the bound group without mentioning the bot. The policy administrator signs in to the MINI App, opens Notifications → Inbox → Group items awaiting confirmation, and clicks “Confirm.” The item leaves the pending list. Redelivery of the same event preserves the original decision. Once the source is unsent, its previous version can no longer be confirmed. The inbox reads pending items and source evidence from [Conversation](../../../../../src/contexts/communication/application/channel-read-conversation-projections.query.ts) and rechecks read eligibility against the current policy and [IAM.Account group binding](../../../../../src/contexts/governance/iam/CONTEXT.md#渠道綁定與交互). It stores no separate copy of the notification body.
 
 <a id="群組文字與已確認事項"></a>
 
@@ -185,7 +185,7 @@ stateDiagram-v2
 
 ### Attachment and candidate retries
 
-Under a given policy, each attachment authorized for parsing changes state according to the [source model](../../../../../src/contexts/resource/domain/intangible/conversation/conversation.ts). Old results cannot restore a source after it is unsent or the policy becomes invalid.
+Under a given policy, each attachment authorized for parsing changes state according to the [source model](../../../../../src/contexts/communication/domain/channel-conversation.model.ts). Old results cannot restore a source after it is unsent or the policy becomes invalid.
 
 <a id="diagram-05"></a>
 
@@ -223,7 +223,7 @@ flowchart TD
     G -->|No| H["Finish processing this group’s sources"]
 ```
 
-Each [processing run](../../../../../src/contexts/resource/application/commands/intangible/conversation/process-conversation-sources.ts) allows up to two candidate inference attempts. Discard results on a version mismatch. Later sources continue through their own events. Both platform redelivery and administrator retries recheck current authorization. For `media`, the `blocked` state includes a safe HTTP status or a missing-credential marker. Retain unknown HTTP 400 errors for investigation. After correcting the configuration, the policy administrator can [retry](#恢復待處理來源及查問附件).
+Each [processing run](../../../../../src/contexts/communication/application/channel-process-conversation-sources.command.ts) allows up to two candidate inference attempts. Discard results on a version mismatch. Later sources continue through their own events. Both platform redelivery and administrator retries recheck current authorization. For `media`, the `blocked` state includes a safe HTTP status or a missing-credential marker. Retain unknown HTTP 400 errors for investigation. After correcting the configuration, the policy administrator can [retry](#恢復待處理來源及查問附件).
 
 <a id="停用與回執"></a>
 

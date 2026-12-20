@@ -14,7 +14,7 @@
 
 ### Trace callers
 
-Direct references: [register-line.ts](../../application/ports/out/identity/register-line.ts), [registered-line-identity.ts](../../application/services/identity/registered-line-identity.ts).
+Direct references: [register-line.ts](../../../application/iam-register-line.out-port.ts), [registered-line-identity.ts](../../../application/iam-registered-line-identity.service.ts).
 
 <a id="spec"></a>
 
@@ -38,7 +38,7 @@ Check repeated binding of the same external identity.
 
 LINE login has primary binding A? (No, evidence only) → Cannot obtain account; LINE login has primary binding A? (Yes) → Which account does the evidence identify?; Which account does the evidence identify? (A) → registered, obtain A's UID; Which account does the evidence identify? (Cannot obtain the account) → conflict.
 
-[Responsibility boundary](#architecture) · [line-binding.ts](line-binding.ts) · [LINE cross-entry cases (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/firebase/line-identity.spec.ts)
+[Responsibility boundary](#architecture) · [line-binding.ts](../../../domain/iam-identity-line-binding.model.ts) · [LINE cross-entry cases (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/firebase/line-identity.spec.ts)
 
 <a id="施工順序"></a>
 

@@ -1,9 +1,9 @@
 import { expect, test, vi } from 'vitest'
 import { parse, safeParse } from 'valibot'
-import { manageTeams } from '../../src/contexts/governance/organization/contracts/application.ts'
-import type { TeamManagement } from '../../src/contexts/governance/organization/contracts/application.ts'
-import type { Team } from '../../src/contexts/governance/organization/contracts/persistence.ts'
-import { manageTeamsContract } from '../../src/contexts/governance/organization/contracts/operations/team/manage-teams.contract.ts'
+import { manageTeams } from '../../src/contexts/governance/contracts/organization-application.api.ts'
+import type { TeamManagement } from '../../src/contexts/governance/contracts/organization-application.api.ts'
+import type { Team } from '../../src/contexts/governance/contracts/organization-persistence.api.ts'
+import { manageTeamsContract } from '../../src/contexts/governance/contracts/organization-team-manage-teams.contract.ts'
 
 const accountId = 'organization:aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa'
 const root = {

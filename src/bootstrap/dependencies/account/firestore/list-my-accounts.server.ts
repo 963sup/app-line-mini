@@ -1,5 +1,5 @@
-import { visibleTeams } from '../../../../contexts/governance/organization/contracts/application.ts'
-import type { AccountDirectory } from '../../../../contexts/governance/organization/contracts/application.ts'
+import { visibleTeams } from '../../../../contexts/governance/contracts/organization-application.api.ts'
+import type { AccountDirectory } from '../../../../contexts/governance/contracts/organization-application.api.ts'
 import { adminFirestore } from '../../../../infrastructure/integrations/firebase-admin/firestore/firestore.server.ts'
 import { readFirestoreSnapshot } from '../../../../infrastructure/integrations/firebase-admin/firestore/unit-of-work.server.ts'
 import {

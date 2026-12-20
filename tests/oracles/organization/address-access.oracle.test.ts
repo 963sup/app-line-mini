@@ -47,7 +47,7 @@ import { differs, oracleProperty, pass } from '@tanstack/oracles'
 import {
   canResolveUsername,
   teamAddressGeneration,
-} from '../../../src/contexts/governance/organization/domain/username/address-access.ts'
+} from '../../../src/contexts/governance/domain/organization-username-address-access.policy.ts'
 
 const id = 'ORG-ADDR-01'
 const org = 'organization:a'
@@ -268,8 +268,8 @@ oracleProperty<History, unknown>({
     limits: '資格與世代，未含入口與持久化。',
   },
   owns: [
-    'src/contexts/governance/organization/domain/username/address-access.ts#canResolveUsername',
-    'src/contexts/governance/organization/domain/username/address-access.ts#teamAddressGeneration',
+    'src/contexts/governance/domain/organization-username-address-access.policy.ts#canResolveUsername',
+    'src/contexts/governance/domain/organization-username-address-access.policy.ts#teamAddressGeneration',
   ],
   histories,
   label: (h) => h.name,

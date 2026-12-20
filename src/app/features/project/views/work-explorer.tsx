@@ -8,7 +8,7 @@ import { useProjectList } from '../project/project-queries'
 import { selectProjectItems } from './select-project-items'
 import { traceWork } from './trace-work'
 import type { Direction } from './trace-work'
-import type { IssueProjectItem } from '../../../../contexts/collaboration/project/contracts/client.ts'
+import type { IssueProjectItem } from '../../../../contexts/collaboration/contracts/project-client.api.ts'
 import { askWork, evidenceGroups } from './work-question'
 
 export type GraphScope = { subject: string; ownerId: string; projectNumber: number }

@@ -1,4 +1,4 @@
-import { repositoryPath } from '../../../contexts/collaboration/repository/contracts/client'
+import { repositoryPath } from '../../../contexts/collaboration/contracts/repository-client.api'
 import { insightSections } from './insight-sections'
 
 /** Stable route templates for repository tabs. Documents are the repository root. */

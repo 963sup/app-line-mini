@@ -50,11 +50,11 @@ Resource 僅裁定推論額度。以下依賴說明以 [Channel](../../communica
 
 撤銷政策時，以政策 ID 唯一記錄操作者、提交時間及結果；來源快照同時刪除。來源的解析失敗依可恢復性個別處理，詳見[操作與驗收](../../../../docs/development/integrations/line/conversation/WORKFLOW.md#診斷與重送)。
 
-每日摘要訂閱僅由收集政策管理者讀取、啟用及取消。變更綁定政策識別與訂閱版本；緊接一次相同變更的重送可成功，其他過時請求保留原狀。[用例](../../communication/channel/application/commands/conversation-services/conversation/prepare-conversation-operation.ts) · [決策驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/repository/tests/domain/conversation/digest-subscription.test.ts)
+每日摘要訂閱僅由收集政策管理者讀取、啟用及取消。變更綁定政策識別與訂閱版本；緊接一次相同變更的重送可成功，其他過時請求保留原狀。[用例](../../communication/application/channel-prepare-conversation-operation.command.ts) · [決策驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/repository/tests/domain/conversation/digest-subscription.test.ts)
 
 對話模組的確認成立對話判斷。Repository 的 Issue、Finance 的核銷及知識條目的發布，各由目的端按自己的身分與不變量提交。Notifications 提供審核畫面，技術派送結果由 LINE 交付記錄保存。[Domain Map](../../domain-map.md) · [移交映射](../../responsibility-transfer.md)
 
-可以開始或繼續收集的範圍為具管理資格、在席已綁定且未封存的組織 Repository。外部附件呼叫沿用原政策及實際來源版本。[收集範圍](../../communication/channel/application/queries/conversation-services/conversation/permits-conversation-policy.ts)
+可以開始或繼續收集的範圍為具管理資格、在席已綁定且未封存的組織 Repository。外部附件呼叫沿用原政策及實際來源版本。[收集範圍](../../communication/application/channel-permits-conversation-policy.query.ts)
 
 ### 對話日期與提醒
 

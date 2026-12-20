@@ -1,7 +1,7 @@
 import {
   coordinates,
   distanceInKm,
-} from '../../../../contexts/collaboration/repository/contracts/client'
+} from '../../../../contexts/collaboration/contracts/repository-client.api'
 import type { RepositoryDirectoryEntry } from '../repository/repository-directory'
 
 export type Point = {

@@ -7,7 +7,7 @@ import {
   performAnnouncementInbox,
   performAnnouncementList,
 } from '../../../../../bootstrap/operations/content/index.server.ts'
-import { announcementContract } from '../../../../../contexts/collaboration/repository/contracts/operations/announcement/announcement.contract.ts'
+import { announcementContract } from '../../../../../contexts/collaboration/contracts/repository-announcement-announcement.contract.ts'
 import { contractJsonEndpoint } from '../../../../../infrastructure/http/response/json-endpoint.server.ts'
 import {
   matchesExpectedSubject,

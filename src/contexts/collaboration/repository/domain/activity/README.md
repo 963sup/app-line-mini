@@ -8,7 +8,7 @@
 
 ## Activity Facts and Pairing · README
 
-Start with [checkInOutDecision](../../../../operations/workforce/domain/attendance/participation.ts) and [Eligibility Decision](../../../../operations/workforce/domain/attendance/check-in-access.ts).
+Start with [checkInOutDecision](../../../../operations/domain/workforce-attendance-participation.model.ts) and [Eligibility Decision](../../../../operations/domain/workforce-attendance-check-in-access.policy.ts).
 
 From top to bottom, inspect eligibility, geofencing, session pairing, receipts, and group commands. This order describes the files. Workforce owns eligibility, geofencing and pairing. The named source use case coordinates execution.
 
@@ -36,7 +36,7 @@ Follow [Operations and verification](../../ports.md) to the source use cases, th
 
 ### Trace callers
 
-Direct references: [group-check-in.ts](../../../../operations/workforce/application/commands/participation/group-check-in.ts).
+Direct references: [group-check-in.ts](../../../../operations/application/workforce-group-check-in.command.ts).
 
 <a id="活動事實與配對--architecture"></a>
 
@@ -48,7 +48,7 @@ Logical entity diagram; fields are domain projections, not SQL table definitions
 - SESSION 1 to 0..1 ACTIVE_CHECK_IN : referenced_by; SESSION 1 to 0..1 LOCATION_EVIDENCE : checkInLocation; SESSION 1 to 0..1 LOCATION_EVIDENCE : checkOutLocation.
 - SESSION：string id、string subject、number checkedInAt、number checkedOutAt、number ownerGeneration；ACTIVE_CHECK_IN：string userId PK、string ownerId、string repositoryId、string sessionId、number ownerGeneration；LOCATION_EVIDENCE：number latitude、number longitude、number accuracy、number capturedAt。
 
-[Transaction](../../../../../infrastructure/persistence/repository/firestore/activity.server.ts) simultaneously creates or updates the session, sets or deletes the pointer, and creates receipts, events, and required pending deliveries. Coordinates must not be included in [Public Events](../../../../operations/workforce/contracts/activity.ts).
+[Transaction](../../../../../infrastructure/persistence/repository/firestore/activity.server.ts) simultaneously creates or updates the session, sets or deletes the pointer, and creates receipts, events, and required pending deliveries. Coordinates must not be included in [Public Events](../../../../operations/contracts/workforce-activity.schema.ts).
 
 <a id="spec"></a>
 
@@ -80,7 +80,7 @@ After successful check-out, retry with the same `requestId`. The transaction fir
 
 The fingerprint covers action, specified session, group request time, and location. Compare historical receipts lacking a generation as 0, without fabricating fingerprints. If a new request is used for check-out when no valid session remains, pairing returns `conflict` and cannot close the original session again.
 
-[Delivery stages](../../CONTEXT.md) · [Responsibility boundary](#architecture) · [check-in-receipt.ts](../../../../operations/workforce/domain/attendance/check-in-receipt.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/activity.test.ts)
+[Delivery stages](../../CONTEXT.md) · [Responsibility boundary](#architecture) · [check-in-receipt.ts](../../../../operations/domain/workforce-attendance-check-in-receipt.model.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/activity.test.ts)
 
 <a id="spec-活動事實與配對--spec"></a>
 
@@ -88,7 +88,7 @@ The fingerprint covers action, specified session, group request time, and locati
 
 ### Activity Facts and Pairing · SPEC
 
-In [`checkInOutDecision`](../../../../operations/workforce/domain/attendance/participation.ts) input, `null` means no valid source and `undefined` means a corrupted pointer.
+In [`checkInOutDecision`](../../../../operations/domain/workforce-attendance-participation.model.ts) input, `null` means no valid source and `undefined` means a corrupted pointer.
 
 - Valid session resolved in transaction (corrupted pointer) → conflict; Valid session resolved in transaction (none) → New operation; New operation (check-in) → Allow check-in.
 - New operation (check-out) → conflict; Valid session resolved in transaction (other repository) → conflict; Valid session resolved in transaction (this repository) → New operation.

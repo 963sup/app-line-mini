@@ -1,6 +1,6 @@
 # 治理行為規格與驗收案例
 
-現況表描述[存取用例](src/contexts/collaboration/repository/application/commands/access/access-policy.ts)的可觀察結果。其餘案例標明驗收層級。共同驗收義務見[領域地圖](src/contexts/domain-map.md#共同驗收義務)。
+現況表描述[存取用例](src/contexts/collaboration/application/repository-access-policy.command.ts)的可觀察結果。其餘案例標明驗收層級。共同驗收義務見[領域地圖](src/contexts/domain-map.md#共同驗收義務)。
 
 ## P1｜現有應用用例
 

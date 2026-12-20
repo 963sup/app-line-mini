@@ -46,7 +46,7 @@ The following example previews an existing case only. It grants no authorization
 
 ```sh
 pnpm i18n:compile
-pnpm refactor:rename src/contexts/communication/notification/domain/daily-digest/digest-items.ts dueDigestItems selectDigestItems
+pnpm refactor:rename src/contexts/communication/domain/notification-daily-digest-digest-items.model.ts dueDigestItems selectDigestItems
 ```
 
 <a id="diagram-02"></a>

@@ -15,8 +15,8 @@ import type {
   InboxGroup,
   InboxSort,
   InboxView,
-} from '../../../../contexts/collaboration/repository/contracts/client'
-import type { NoticeState } from '../../../../contexts/communication/notification/contracts/client'
+} from '../../../../contexts/collaboration/contracts/repository-client.api'
+import type { NoticeState } from '../../../../contexts/communication/contracts/notification-client.api'
 import { run as changeState } from '../../../../routes/functions/repository/inbox/set-notice-state.functions'
 import { inboxOptions } from './inbox-query'
 

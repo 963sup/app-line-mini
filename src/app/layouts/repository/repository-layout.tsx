@@ -1,6 +1,6 @@
-import type { TrafficSection } from '../../../contexts/collaboration/repository/contracts/client.ts'
+import type { TrafficSection } from '../../../contexts/collaboration/contracts/repository-client.api.ts'
 import { CheckoutUpdates } from '../../features/finance/disbursement'
-import { isOrganizationId } from '../../../contexts/governance/organization/contracts/client'
+import { isOrganizationId } from '../../../contexts/governance/contracts/organization-client.api'
 
 import { settingsPanels } from './repository-settings-panels'
 import { GitBranch, History } from 'lucide-react'

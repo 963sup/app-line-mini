@@ -4,7 +4,7 @@ import {
   matchesRepositoryCreation,
   matchesRepositoryMove,
   transferRepositoryOwnership,
-} from '../../src/contexts/collaboration/repository/domain/repository/governance.ts'
+} from '../../src/contexts/collaboration/domain/repository-governance.model.ts'
 
 const root = {
   ownerId: 'u',

@@ -1,6 +1,6 @@
 import type { TransactionScope } from '../../../core/transaction/scope.ts'
 import type { ResourceScope } from '../../../core/resource/scope.ts'
-import { matchesBindingScope } from '../../../contexts/communication/channel/contracts/index.ts'
+import { matchesBindingScope } from '../../../contexts/communication/contracts/channel-public.api.ts'
 import { readProjectBindingScope } from '../project/collaboration.server.ts'
 import {
   readRepositorySummary,
@@ -9,13 +9,13 @@ import {
 import {
   manageGroupSettings,
   permitsWork,
-} from '../../../contexts/communication/channel/contracts/application.ts'
+} from '../../../contexts/communication/contracts/channel-application.api.ts'
 import type {
   GroupSettingsCommand,
   GroupWorkCommand,
-} from '../../../contexts/communication/channel/contracts/application.ts'
-import { canEnableGroupCheckIn } from '../../../contexts/operations/workforce/contracts/application.ts'
-import { eligibleForGroupDelivery } from '../../../contexts/collaboration/repository/contracts/application.ts'
+} from '../../../contexts/communication/contracts/channel-application.api.ts'
+import { canEnableGroupCheckIn } from '../../../contexts/operations/contracts/workforce-application.api.ts'
+import { eligibleForGroupDelivery } from '../../../contexts/collaboration/contracts/repository-application.api.ts'
 import { resolveLineResource } from './line-resource-scope.server.ts'
 import { lineGroupBindingAccess } from '../account/line-group-bindings.server.ts'
 import { firestoreUnitOfWork } from '../../../infrastructure/integrations/firebase-admin/firestore/unit-of-work.server.ts'

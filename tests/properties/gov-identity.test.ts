@@ -3,7 +3,7 @@ import {
   firebaseSessionPrincipal,
   manageFirebaseSession,
 } from '../../src/bootstrap/operations/account/identity/firebase-session.server.ts'
-import { registeredLineIdentity } from '../../src/contexts/governance/iam/application/services/identity/registered-line-identity.ts'
+import { registeredLineIdentity } from '../../src/contexts/governance/application/iam-registered-line-identity.service.ts'
 
 const auth = vi.hoisted(() => ({
   verifyFirebaseSessionCookie: vi.fn(),

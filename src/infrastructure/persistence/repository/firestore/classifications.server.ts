@@ -1,5 +1,5 @@
 import { canAdvanceVersion } from '../../../../core/resource/version.ts'
-import type { ReadableIssueSource } from '../../../../contexts/collaboration/repository/contracts/index.ts'
+import type { ReadableIssueSource } from '../../../../contexts/collaboration/contracts/repository-public.api.ts'
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
 import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/native-transaction.server.ts'
 import { firestoreTransaction } from '../../../integrations/firebase-admin/firestore/transaction-scope.server.ts'
@@ -14,7 +14,7 @@ import type {
   ReadMilestones,
   SaveLabel,
   SaveMilestone,
-} from '../../../../contexts/collaboration/repository/contracts/persistence.ts'
+} from '../../../../contexts/collaboration/contracts/repository-persistence.api.ts'
 
 type LabelRecord = Omit<Label, 'id' | 'assigned'> & { repositoryId: string; deleted: boolean }
 type MilestoneRecord = {

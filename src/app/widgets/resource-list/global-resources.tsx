@@ -6,7 +6,7 @@ import type { ReactNode } from 'react'
 import type {
   GlobalResource,
   ResourceView,
-} from '../../../contexts/governance/iam/contracts/client'
+} from '../../../contexts/governance/contracts/iam-client.api'
 import { useGlobalResourcePage } from '../../features/account/resources'
 import { ResourceRow } from '../resource-row'
 import { Empty, EmptyHeader, EmptyTitle } from '@/shadcn/components/ui/empty'

@@ -3,7 +3,7 @@ import { PublicAddress } from '../account/public-address-navigation'
 import * as m from '@/app/i18n/generated/messages.js'
 import { renderTeamLink } from './team-navigation'
 import { Link, createFileRoute, notFound } from '@tanstack/react-router'
-import { isTeamId } from '../../../../contexts/governance/organization/contracts/client'
+import { isTeamId } from '../../../../contexts/governance/contracts/organization-client.api'
 
 import { teamPages } from './team-sections'
 import { TeamPage } from './team-page'

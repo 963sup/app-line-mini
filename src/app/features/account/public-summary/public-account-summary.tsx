@@ -3,7 +3,7 @@ import { run } from '../../../../routes/functions/iam/directory/read-public-summ
 import {
   isEnterpriseId,
   isOrganizationId,
-} from '../../../../contexts/governance/organization/contracts/client'
+} from '../../../../contexts/governance/contracts/organization-client.api'
 
 export async function loadPublicTitle(
   kind: 'Enterprise' | 'Organization',

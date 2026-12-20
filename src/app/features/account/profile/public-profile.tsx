@@ -11,7 +11,7 @@ import { Button } from '../../../../shadcn/components/ui/button'
 import type {
   FollowList,
   PublicProfileSummary,
-} from '../../../../contexts/engagement/social/contracts/client'
+} from '../../../../contexts/engagement/contracts/social-client.api'
 import { run as readProfile } from '../../../../routes/functions/iam/profile/read-public-profile.functions'
 import { run as setFollow } from '../../../../routes/functions/iam/follow/set-follow.functions'
 

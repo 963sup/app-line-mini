@@ -14,7 +14,7 @@
 
 ### Trace callers
 
-Direct references: [read-wiki.ts](../../application/ports/out/wiki/read-wiki.ts).
+Direct references: [read-wiki.ts](../../../application/repository-read-wiki.out-port.ts).
 
 <a id="spec"></a>
 
@@ -34,7 +34,7 @@ Direct references: [read-wiki.ts](../../application/ports/out/wiki/read-wiki.ts)
 
 Same path updated from v1 to v2 (specify v1) → Retrieve v1 subject to read access; Same path updated from v1 to v2 (no revision specified) → Retrieve current v2 subject to read access; Same path updated from v1 to v2 (after archival) → History remains readable subject to access; reject new writes.
 
-[Responsibility boundary](#architecture) · [read-wiki.ts](../../application/queries/wiki/read-wiki.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/repository/tests/integration/wiki/revise-wiki.test.ts)
+[Responsibility boundary](#architecture) · [read-wiki.ts](../../../application/repository-read-wiki.query.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/repository/tests/integration/wiki/revise-wiki.test.ts)
 
 <a id="施工順序"></a>
 

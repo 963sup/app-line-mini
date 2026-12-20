@@ -1,5 +1,5 @@
 import type { AccountExists, ReadableMentions } from './readable-mentions.server.ts'
-import { issueGraphLimits } from '../../../../contexts/collaboration/repository/contracts/index.ts'
+import { issueGraphLimits } from '../../../../contexts/collaboration/contracts/repository-public.api.ts'
 import { readWorkPositions } from './classifications.server.ts'
 import { versionReader } from './version-control.server.ts'
 import { readCommentParticipantPage } from './comment-participants.server.ts'
@@ -28,7 +28,7 @@ import {
   releaseIssueAssignments,
   resolveIssueCreationBlock,
   retainCommentHistory,
-} from '../../../../contexts/collaboration/repository/contracts/persistence.ts'
+} from '../../../../contexts/collaboration/contracts/repository-persistence.api.ts'
 import type {
   CommentRevision,
   ContentBlock,
@@ -37,7 +37,7 @@ import type {
   IssueEditFacts,
   IssueEditTarget,
   ManageIssue,
-} from '../../../../contexts/collaboration/repository/contracts/persistence.ts'
+} from '../../../../contexts/collaboration/contracts/repository-persistence.api.ts'
 import { firestoreTransaction } from '../../../integrations/firebase-admin/firestore/transaction-scope.server.ts'
 import type {
   Issue,
@@ -50,7 +50,7 @@ import type {
   ReadableIssueSource,
   RepositoryEvent,
   RepositoryEventBus,
-} from '../../../../contexts/collaboration/repository/contracts/index.ts'
+} from '../../../../contexts/collaboration/contracts/repository-public.api.ts'
 import type { TransactionScope } from '../../../../core/transaction/scope.ts'
 import type { Firestore, Transaction } from 'firebase-admin/firestore'
 import { readCommentReactions, writeCommentReaction } from './comment-reactions.server.ts'

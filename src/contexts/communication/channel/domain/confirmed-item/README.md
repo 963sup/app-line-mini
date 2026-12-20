@@ -22,7 +22,7 @@ Follow-up operations on confirmed items first verify policy manager, policy ID, 
 
 Return `conflict` if operation and item type do not match. Destination use case determines permissions and transition in the same transaction. Rescheduling passes expected date, checked separately from [source version](../../../../collaboration/repository/model.md#交談證據與後續效果).
 
-[Events and reminders](../../application/commands/conversation-services/conversation/manage-calendar-entry.ts) · [Destination operation conversion](../../application/commands/conversation-services/conversation/operate-confirmed-tool.ts) · [Source and intent checks](../../application/commands/conversation-services/conversation/prepare-conversation-operation.ts)
+[Events and reminders](../../../application/channel-manage-calendar-entry.command.ts) · [Destination operation conversion](../../../application/channel-operate-confirmed-tool.command.ts) · [Source and intent checks](../../../application/channel-prepare-conversation-operation.command.ts)
 
 <a id="spec"></a>
 
@@ -46,7 +46,7 @@ Verify correspondence between confirmation date and original evidence.
 
 Adopt an event whose date is null (specify valid calendar date) → Save selected date without expanding it into a UTC start/end interval; Save selected date without UTC interval (same-date replay) → Preserve selected date without UTC interval; Save selected date without UTC interval (reschedule with stale expectedDate) → Reject, retain original date.
 
-[Responsibility boundary](#architecture) · [calendar-entry.ts](calendar-entry.ts) · [Calendar use case](../../application/commands/conversation-services/conversation/manage-calendar-entry.ts)
+[Responsibility boundary](#architecture) · [calendar-entry.ts](../../../domain/channel-confirmed-item-calendar-entry.model.ts) · [Calendar use case](../../../application/channel-manage-calendar-entry.command.ts)
 
 <a id="施工順序"></a>
 

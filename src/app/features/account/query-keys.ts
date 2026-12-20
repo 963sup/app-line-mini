@@ -1,4 +1,4 @@
-import type { ResourceView } from '../../../contexts/governance/iam/contracts/client'
+import type { ResourceView } from '../../../contexts/governance/contracts/iam-client.api'
 
 export const accountDirectoryScope = (subject: string) =>
   ['account.list-my-accounts', subject] as const

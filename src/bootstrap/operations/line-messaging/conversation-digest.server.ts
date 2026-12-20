@@ -2,14 +2,14 @@ import { budgetedProviders } from './conversation-providers.server.ts'
 import {
   publishDigestContent,
   scheduleDueConversations,
-} from '../../../contexts/communication/channel/contracts/application.ts'
+} from '../../../contexts/communication/contracts/channel-application.api.ts'
 import { readConversationToolRows } from './conversation-tools.server.ts'
 import { conversationDigestPush } from '../../../infrastructure/integrations/line/messaging/group/conversation-delivery.server.ts'
 import type {
   conversationTransactions,
   digestSchedule,
 } from '../../dependencies/repository/firestore/conversation.server.ts'
-import type { SummaryProvider } from '../../../contexts/communication/channel/contracts/index.ts'
+import type { SummaryProvider } from '../../../contexts/communication/contracts/channel-public.api.ts'
 import type {
   Delivery,
   DigestLocation,

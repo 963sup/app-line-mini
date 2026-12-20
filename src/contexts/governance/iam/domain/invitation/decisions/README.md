@@ -23,7 +23,7 @@ Both preview and redemption require an invitation from a share link specifying a
 
 At expiry, invitations still `pending` are expired. Recheck initiator's current permissions, Repository ownership generation, and non-archived state. Redemption also requires a recipient account and a UID distinct from both initiator and `ownerId`. Existing success reports only redemption outcome; it cannot imply current read access.
 
-[Redemption use case](../../../application/commands/grant/access-invitation.ts) · [Invitation command](../../../application/ports/in/grant/invitations.ts) · [Transaction Port](../../../application/ports/out/grant/invitation-transaction.ts)
+[Redemption use case](../../../../application/iam-access-invitation.command.ts) · [Invitation command](../../../../application/iam-invitations.in-port.ts) · [Transaction Port](../../../../application/iam-invitation-transaction.out-port.ts)
 
 <a id="spec"></a>
 
@@ -43,7 +43,7 @@ At expiry, invitations still `pending` are expired. Recheck initiator's current 
 
 Invitation redemption scenario (another person redeems an invitation specifying UID) → Reject; Invitation redemption scenario (specified recipient accepts) → Grant specified scope; Grant specified scope (replay old invitation after revocation) → Removed eligibility is not restored; Invitation redemption scenario (signed-in holder actively accepts a single-use share link) → Obtain only Repository summary read permission.
 
-[Responsibility boundary](#architecture) · [invitation.ts](../invitation.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/access-invitations.test.ts)
+[Responsibility boundary](#architecture) · [invitation.ts](../../../../domain/iam-invitation.model.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/access-invitations.test.ts)
 
 <a id="施工順序"></a>
 

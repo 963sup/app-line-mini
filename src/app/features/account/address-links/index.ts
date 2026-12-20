@@ -4,7 +4,7 @@ import type { QueryClient } from '@tanstack/react-query'
 import type {
   AddressTarget,
   PublicAddress,
-} from '../../../../contexts/governance/organization/contracts/client'
+} from '../../../../contexts/governance/contracts/organization-client.api'
 
 import { run } from '../../../../routes/functions/iam/addresses/list-addresses.functions'
 import { addressBatch } from './address-batch'

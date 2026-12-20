@@ -53,15 +53,15 @@ import * as fc from 'fast-check'
 import {
   nextLinkVersions,
   repositoryLink,
-} from '../../../src/contexts/governance/organization/domain/structure/repository-links.ts'
-import { effectiveMembership } from '../../../src/contexts/governance/organization/domain/membership/membership.ts'
-import { disclosedTeams } from '../../../src/contexts/governance/organization/domain/account/team.ts'
-import { effectiveRepositoryPermission } from '../../../src/contexts/collaboration/repository/contracts/repository-permission.ts'
-import { repositoryTeamIncarnations } from '../../../src/contexts/governance/organization/domain/structure/team-eligibility.ts'
+} from '../../../src/contexts/governance/domain/organization-structure-repository-links.model.ts'
+import { effectiveMembership } from '../../../src/contexts/governance/domain/organization-membership.model.ts'
+import { disclosedTeams } from '../../../src/contexts/governance/domain/organization-account-team.model.ts'
+import { effectiveRepositoryPermission } from '../../../src/contexts/collaboration/contracts/repository-permission.schema.ts'
+import { repositoryTeamIncarnations } from '../../../src/contexts/governance/domain/organization-structure-team-eligibility.policy.ts'
 import {
   repositoryTeamChange,
   repositoryTeamDirectory,
-} from '../../../src/contexts/collaboration/repository/domain/repository/grants.ts'
+} from '../../../src/contexts/collaboration/domain/repository-grants.policy.ts'
 
 const ownerId = 'organization:o'
 const enterpriseId = 'enterprise:e'
@@ -188,7 +188,7 @@ oracleProperty<History, unknown>({
     limits: '領域快照，不含交易。',
   },
   owns: [
-    'src/contexts/governance/organization/domain/structure/repository-links.ts#repositoryLink',
+    'src/contexts/governance/domain/organization-structure-repository-links.model.ts#repositoryLink',
   ],
   histories: {
     arbitrary: histories,
@@ -253,7 +253,7 @@ oracleProperty<History, unknown>({
     limits: '領域快照，不含交易。',
   },
   owns: [
-    'src/contexts/governance/organization/domain/structure/repository-links.ts#nextLinkVersions',
+    'src/contexts/governance/domain/organization-structure-repository-links.model.ts#nextLinkVersions',
   ],
   histories: {
     arbitrary: histories,

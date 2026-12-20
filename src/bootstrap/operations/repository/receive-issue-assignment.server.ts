@@ -1,7 +1,7 @@
 /** @publicServerContract */
 import type { TransactionScope } from '../../../core/transaction/scope.ts'
-import type { IssueAssigned } from '../../../contexts/collaboration/repository/contracts/index.ts'
-import { receiveIssueAssignment as receive } from '../../../contexts/collaboration/repository/contracts/application.ts'
+import type { IssueAssigned } from '../../../contexts/collaboration/contracts/repository-public.api.ts'
+import { receiveIssueAssignment as receive } from '../../../contexts/collaboration/contracts/repository-application.api.ts'
 import {
   readIssueThread,
   saveIssueThread,

@@ -4,7 +4,7 @@ import { withPrincipal } from '../../../../bootstrap/index.server.ts'
 import { repositorySubscriptionForActor } from '../../../../bootstrap/operations/repository/index.server.ts'
 import { createServerFn } from '@tanstack/react-start'
 import { operationResponse } from '../../../../infrastructure/http/middleware/server-function-middleware.ts'
-import { setSubscriptionContract } from '../../../../contexts/communication/notification/contracts/operations/subscription/set-subscription.contract.ts'
+import { setSubscriptionContract } from '../../../../contexts/communication/contracts/notification-subscription-set-subscription.contract.ts'
 
 export const run = createServerFn({ method: 'POST' })
   .middleware([operationResponse])

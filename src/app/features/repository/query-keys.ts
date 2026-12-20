@@ -1,8 +1,8 @@
 import { activeParticipationKey } from '../../query/active-participation'
 import type { QueryFilters } from '@tanstack/react-query'
-import type { InboxFilter } from '../../../contexts/collaboration/repository/contracts/client'
-import type { NoticeState } from '../../../contexts/communication/notification/contracts/client'
-import type { readSourceInsightsContract } from '../../../contexts/collaboration/repository/contracts/operations/insights/read-source-insights.contract'
+import type { InboxFilter } from '../../../contexts/collaboration/contracts/repository-client.api'
+import type { NoticeState } from '../../../contexts/communication/contracts/notification-client.api'
+import type { readSourceInsightsContract } from '../../../contexts/collaboration/contracts/repository-insights-read-source-insights.contract'
 
 /** Only source projections have cache keys. Navigation-only tabs are excluded. */
 export type SourceInsightSection = keyof typeof readSourceInsightsContract.actions

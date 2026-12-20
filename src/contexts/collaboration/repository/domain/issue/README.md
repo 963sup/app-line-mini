@@ -12,12 +12,12 @@
 - Triage on command endpoint, read access on the other endpoint → Unique pair per direction; One direct parent, at most 100 direct children per parent, at most 8 levels → Reject self-links and cycles; Unique pair per direction → Reject self-links and cycles.
 - Reject self-links and cycles → Determine visibility of each endpoint independently; One direct parent, at most 100 direct children per parent, at most 8 levels → During concurrent reparenting, parent uniqueness and acyclicity checks must succeed together with the write.
 
-[Creation and Comment Receipts](publication.ts) first verify the original intent. When a creation request is retried after issue revisions, restore mentions only from the first-version event of the same Issue in the same repository. Comment retries must match the original text receipt and the comment must not have been deleted; do not recompute mentions, advance collaboration revisions, or emit events again.
+[Creation and Comment Receipts](../../../domain/repository-issue-publication.model.ts) first verify the original intent. When a creation request is retried after issue revisions, restore mentions only from the first-version event of the same Issue in the same repository. Comment retries must match the original text receipt and the comment must not have been deleted; do not recompute mentions, advance collaboration revisions, or emit events again.
 
 Evidence references are restricted to the same repository.
 
 - Support independent Issue creation or referencing file revisions in the same repository. Document blocks can reference issues through ResourceRef; the reference does not change work state.
-- [Cross-repository Follow-up Work](../../model.md#跨庫後續工作) explicitly creates an Issue in another repository of the same Owner from a closed source Issue, preserving the original Issue without creating parent-child or blocking relationships. Identify retries with [Success Receipts](follow-up.ts).
+- [Cross-repository Follow-up Work](../../model.md#跨庫後續工作) explicitly creates an Issue in another repository of the same Owner from a closed source Issue, preserving the original Issue without creating parent-child or blocking relationships. Identify retries with [Success Receipts](../../../domain/repository-issue-follow-up.model.ts).
 - Preserve both endpoint Issues when removing decomposition or dependency relationships. Closing a parent changes only that parent. Issue closure must distinguish Done, Not planned, and Duplicate. Project field synchronization remains a target; if a same-Owner Project later enables Issue status synchronization and the options comply with the [Project Item Contract](../../../project/domain/planning/project-item.md), update the Issue through the source use case. All of these operations retain existing fulfillment acceptance.
 
 <a id="移轉目標模型"></a>
@@ -28,7 +28,7 @@ Evidence references are restricted to the same repository.
 - Private source transferred to a public repository? (Yes) → Reject; Private source transferred to a public repository? (No) → Handle repository-local relationships invalidated by the transfer before committing; Handle repository-local relationships invalidated by the transfer before committing → Retain stable ID and assign a number in the destination repository.
 - Retain stable ID and assign a number in the destination repository → Reauthorize the source; historical acceptance retains its original evidence.
 
-[Issue Read Model](read-model.ts) retains independent revisions for source work, comments, and timeline. [Views](select-issue-view.ts) filter only authorized data; [Participants](participants.ts) aggregate known authors, current assignees, and comment authors without granting read eligibility.
+[Issue Read Model](../../../domain/repository-issue-read-model.model.ts) retains independent revisions for source work, comments, and timeline. [Views](../../../domain/repository-issue-select-issue-view.model.ts) filter only authorized data; [Participants](../../../domain/repository-issue-participants.model.ts) aggregate known authors, current assignees, and comment authors without granting read eligibility.
 
 <a id="驗收"></a>
 
@@ -48,7 +48,7 @@ Evidence references are restricted to the same repository.
 
 ### Trace callers
 
-Direct references: [edit-issue.ts](../../application/commands/issue/edit-issue.ts), [run-follow-up.ts](../../application/commands/issue/run-follow-up.ts), [manage-issue.ts](../../application/ports/in/issue/manage-issue.ts).
+Direct references: [edit-issue.ts](../../../application/repository-edit-issue.command.ts), [run-follow-up.ts](../../../application/repository-run-follow-up.command.ts), [manage-issue.ts](../../../application/repository-manage-issue.in-port.ts).
 
 <a id="spec"></a>
 
@@ -72,7 +72,7 @@ Acceptance covers source isolation for same-numbered Issues and valid state tran
 
 R1 and R2 each have Issue 7 (close only R1 and reread by repository and number) → R1 closed, R2 unchanged; R1 and R2 each have Issue 7 (no new state transition) → Do not append a second closure history entry; R1 and R2 each have Issue 7 (reopen and close only the R1 Issue again) → Append a closure event; R2 unchanged.
 
-[Delivery stages](../../CONTEXT.md) · [Responsibility boundary](#architecture) · [issue.ts](issue.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/repository-lifecycle.test.ts)
+[Delivery stages](../../CONTEXT.md) · [Responsibility boundary](#architecture) · [issue.ts](../../../domain/repository-issue.model.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/repository-lifecycle.test.ts)
 
 <a id="spec-圖解"></a>
 

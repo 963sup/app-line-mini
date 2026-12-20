@@ -44,9 +44,9 @@
 本次沿用來源提供的留言作者範圍。
 */
 import { differs, oracleProperty, pass } from '@tanstack/oracles'
-import { selectIssueView } from '../../../src/contexts/collaboration/repository/contracts/client.ts'
-import { listIssueParticipants } from '../../../src/contexts/collaboration/repository/contracts/persistence.ts'
-import type { Issue } from '../../../src/contexts/collaboration/repository/contracts/client.ts'
+import { selectIssueView } from '../../../src/contexts/collaboration/contracts/repository-client.api.ts'
+import { listIssueParticipants } from '../../../src/contexts/collaboration/contracts/repository-persistence.api.ts'
+import type { Issue } from '../../../src/contexts/collaboration/contracts/repository-client.api.ts'
 
 const id = 'REPO-ISSUE-ACTORS-01'
 const base: Issue = {
@@ -120,8 +120,8 @@ oracleProperty<Example, unknown>({
     limits: 'Authorized Issue snapshots',
   },
   owns: [
-    'src/contexts/collaboration/repository/domain/issue/participants.ts#isAssignedTo',
-    'src/contexts/collaboration/repository/domain/issue/participants.ts#listIssueParticipants',
+    'src/contexts/collaboration/domain/repository-issue-participants.model.ts#isAssignedTo',
+    'src/contexts/collaboration/domain/repository-issue-participants.model.ts#listIssueParticipants',
   ],
   histories,
   label: (s) => s.name,

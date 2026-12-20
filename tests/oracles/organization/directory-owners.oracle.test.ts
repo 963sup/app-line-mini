@@ -44,9 +44,9 @@
 此範圍無待決政策。
 */
 import { differs, oracleProperty, pass } from '@tanstack/oracles'
-import { listDirectoryPage } from '../../../src/contexts/governance/iam/application/queries/directory/list-directory-page.ts'
-import { searchResourceDirectory } from '../../../src/contexts/governance/organization/application/queries/directory/search-directory.ts'
-import { directoryOwners } from '../../../src/contexts/governance/organization/domain/account/directory-owners.ts'
+import { listDirectoryPage } from '../../../src/contexts/governance/application/iam-list-directory-page.query.ts'
+import { searchResourceDirectory } from '../../../src/contexts/governance/application/organization-search-directory.query.ts'
+import { directoryOwners } from '../../../src/contexts/governance/domain/organization-account-directory-owners.model.ts'
 
 const id = 'ORG-DIR-02'
 const org = 'organization:alpha'
@@ -82,7 +82,9 @@ oracleProperty<(typeof histories)[number], unknown>({
     authority: 'Organization Account',
     limits: '資源存取仍由各來源決定。',
   },
-  owns: ['src/contexts/governance/organization/domain/account/directory-owners.ts#directoryOwners'],
+  owns: [
+    'src/contexts/governance/domain/organization-account-directory-owners.model.ts#directoryOwners',
+  ],
   histories,
   label: (h) => h.name,
   model: (h) => [h.accounts, h.owners, h.owners, h.owners],

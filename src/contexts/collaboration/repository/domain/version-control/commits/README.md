@@ -14,7 +14,7 @@
 
 ### Trace callers
 
-Direct references: [manage-version-control.ts](../../../application/commands/version-control/manage-version-control.ts), [manage-issue.ts](../../../application/ports/in/issue/manage-issue.ts), [store.ts](../../../application/ports/out/version-control/store.ts).
+Direct references: [manage-version-control.ts](../../../../application/repository-manage-version-control.command.ts), [manage-issue.ts](../../../../application/repository-manage-issue.in-port.ts), [store.ts](../../../../application/repository-store.out-port.ts).
 
 <a id="spec"></a>
 
@@ -34,7 +34,7 @@ Direct references: [manage-version-control.ts](../../../application/commands/ver
 
 Same lineage: root C1 has an empty parent set → Child commit C2 has C1 as first parent ID; C2 has C1 as first parent ID (read C1) → Traceable to root; C2 has C1 as first parent ID (referenced parent cannot be read) → Broken chain; do not treat as root; C2 has C1 as first parent ID (specify itself or another lineage as parent on commit) → Creation fails.
 
-[Responsibility boundary](#architecture) · [commit.ts](commit.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/repository/tests/integration/version-control/version-control.test.ts)
+[Responsibility boundary](#architecture) · [commit.ts](../../../../domain/repository-version-control-commit.model.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/repository/tests/integration/version-control/version-control.test.ts)
 
 <a id="施工順序"></a>
 

@@ -5,15 +5,15 @@
 ## 模組化單體的設計順序
 
 1. 從業務結果找決策者。依身分延續辨識 Entity，依值相等辨識 Value Object。由 Aggregate Root 守住同時必須成立的條件。純判定放 Policy，跨模型且無自然持有者的領域運算才放 Domain Service。
-2. 寫入由 Command 協調授權、冪等與交易。Query 按讀者資格投影，不透過讀取改變業務狀態。兩者可共用儲存。跨用例重用且需來源 Port 的協調才放 application/services，例如 [IAM 邀請](governance/iam/application/services/grant/invitation-authority.ts)。
+2. 寫入由 Command 協調授權、冪等與交易。Query 按讀者資格投影，不透過讀取改變業務狀態。兩者可共用儲存。跨用例重用且需來源 Port 的協調才放 application/services，例如 [IAM 邀請](governance/application/iam-invitation-authority.service.ts)。
 3. 入站 Adapter 解析外部意圖。出站 Port 由消費者定義需求，Infrastructure 實現持久化和外部 I/O。組裝層注入實作。Domain 不接觸外部連線。
 4. 已成立的事實才發布領域事件。跨域通知經明確契約轉譯，必要待投遞工作與來源共同提交。獨立消費者將效果與確認同提交，重送不能重複生效。
 
 | 公開入口範例                                           | 使用者與限制                                             |
 | ------------------------------------------------------ | -------------------------------------------------------- |
-| [client](governance/iam/contracts/client.ts)           | 瀏覽器可用的契約與值，禁止傳遞引入持久化實作或伺服器憑證 |
-| [application](governance/iam/contracts/application.ts) | 伺服器用例與組裝，依操作重新確認資格                     |
-| [persistence](governance/iam/contracts/persistence.ts) | 儲存 Adapter 所需的來源型別與轉換，不能作為 UI 入口      |
+| [client](governance/contracts/iam-client.api.ts)           | 瀏覽器可用的契約與值，禁止傳遞引入持久化實作或伺服器憑證 |
+| [application](governance/contracts/iam-application.api.ts) | 伺服器用例與組裝，依操作重新確認資格                     |
+| [persistence](governance/contracts/iam-persistence.api.ts) | 儲存 Adapter 所需的來源型別與轉換，不能作為 UI 入口      |
 
 **驗證**　雙向比對[靜態引用](context-mapping.json)，另查動態注入。以拒絕、重送、過期來源與中途失敗檢查交易界線。集合登記代表資料責任，實體路徑可因相容性保留舊名。
 
@@ -21,25 +21,13 @@
 
 ## 現行目錄
 
-每個有效 Context 使用 src/contexts/<subdomain>/<context>。策略登記見 [strategy.json](strategy.json)，生效狀態見 [Domain Map](domain-map.md)。[移交記錄](responsibility-transfer.md#phase-5-12--5-14) 定義跨域提交及回復。Payroll 與 Sponsorship 尚未啟用。
+TypeScript 使用 `src/contexts/{subdomain}/{layer}/{module}-{concept}.{role}.ts`。模組前綴對應 [strategy.json](strategy.json) 的有效決策者。章程、領域案例與集合歸屬留在各模組的文件目錄。檔案共用目錄不改變跨模組授權。
 
-## 單一 Context 的內部結構
-
-```text
-<context>/
-├── domain/
-│   └── <業務模組>/       依語意放置實體、值、政策與狀態轉移
-├── application/
-│   ├── commands/         具名寫入與交易協調
-│   ├── queries/          依當前資格讀取及投影
-│   ├── services/         多個用例共用的應用協作
-│   ├── event-handlers/   可延後、可重送的消費
-│   └── ports/
-│       ├── in/           具名意圖
-│       └── out/          消費端需要的儲存及外部能力
-└── contracts/
-    └── operations/       對外操作的輸入與結果
-```
+| 層 | 範例 | 責任 |
+| --- | --- | --- |
+| Domain | `organization-structure-parent-review.policy.ts` | 以業務事實判斷父團隊資格 |
+| Application | `iam-register-line-chat.command.ts` | 協調註冊交易 |
+| Contracts | `iam-client.api.ts` | 公開瀏覽器可用的契約 |
 
 只建立有消費者的目錄。下方按一致性需求列出責任。查實作清冊可執行 `git ls-files "src/contexts/*/domain/*.ts"`。共用同一識別、版本與轉移條件的規則放在一起。只有新增獨立生命週期或需要集中維護的規則時才拆分。
 
@@ -49,7 +37,7 @@ Domain 只引用本域 Domain 與獲准的 Core 協定。Application 在執行�
 
 ## 歸屬範例
 
-查詢儲存庫列表時，來源用例決定可見集合與計數。查詢 Issue 時，Repository 提供已授權的事實，[用戶端契約](collaboration/repository/contracts/client.ts) 接入 IAM 的指派判定。[檢視規則](collaboration/repository/domain/issue/select-issue-view.ts) 只在可見集合中計數與篩選。被指派、參加討論或出現在索引中都不會授予讀權。
+查詢儲存庫列表時，來源用例決定可見集合與計數。查詢 Issue 時，Repository 提供已授權的事實，[用戶端契約](collaboration/contracts/repository-client.api.ts) 接入 IAM 的指派判定。[檢視規則](collaboration/domain/repository-issue-select-issue-view.model.ts) 只在可見集合中計數與篩選。被指派、參加討論或出現在索引中都不會授予讀權。
 
 ## IAM、Organization 與 Gist
 
@@ -104,11 +92,11 @@ Domain 只引用本域 Domain 與獲准的 Core 協定。Application 在執行�
 
 ## Repository 多地點
 
-[地點設定](collaboration/repository/domain/location/address.ts) 沿用 set-address。additionalSites 省略時保持原值，空陣列表示清除附加地點。替換必須攜帶 expectedVersion，主地址不可獨自清除。每筆附加地點需要地址與合法中心，正整數半徑可省略。沒有啟用半徑的地點不參與 [圍欄判定](operations/workforce/domain/attendance/check-geofence.ts)。
+[地點設定](collaboration/domain/repository-location-address.model.ts) 沿用 set-address。additionalSites 省略時保持原值，空陣列表示清除附加地點。替換必須攜帶 expectedVersion，主地址不可獨自清除。每筆附加地點需要地址與合法中心，正整數半徑可省略。沒有啟用半徑的地點不參與 [圍欄判定](operations/domain/workforce-attendance-check-geofence.model.ts)。
 
 ## 組織地圖
 
-組織地圖是 repository.repository.list 的具名 RPC 查詢模式。登入主體須與預期身分相符，且具備組織成員資格。交易內重新檢查成員與來源授權。[投影規則](collaboration/repository/domain/location/organization-map.ts) 排除外部組織、已封存、僅摘要和無讀權資料。附加地點只提供給具維護權的讀者。未提供座標的地址不在瀏覽器自動送往外部服務。
+組織地圖是 repository.repository.list 的具名 RPC 查詢模式。登入主體須與預期身分相符，且具備組織成員資格。交易內重新檢查成員與來源授權。[投影規則](collaboration/domain/repository-location-organization-map.model.ts) 排除外部組織、已封存、僅摘要和無讀權資料。附加地點只提供給具維護權的讀者。未提供座標的地址不在瀏覽器自動送往外部服務。
 
 ## 構件放置與職責
 
@@ -116,21 +104,20 @@ Domain 只引用本域 Domain 與獲准的 Core 協定。Application 在執行�
 | --------------------------------- | ---------------------------------------------------------------------------- |
 | Aggregate / Entity / Value Object | domain/ business module; classify by lifecycle, identity, and invariants     |
 | Domain Policy / Service           | domain/; expresses business rules, no I/O                                    |
-| Domain Event                      | events/ under owning domain/ module; internal source semantics               |
+| Domain Event                      | domain/*.event.ts; internal source semantics               |
 | Command / Query / Event Handler   | application/; named use cases, queries, event consumption                    |
-| Inbound / Outbound Port           | application/ports/{in,out}/; defined by the Context requiring the capability |
-| Integration Event                 | Published by source Context via contracts/index.ts                           |
-| Transport Contract                | contracts/operations/; Valibot schema, stable Operation ID                   |
+| Inbound / Outbound Port           | application/*.{in,out}-port.ts; defined by the Context requiring the capability |
+| Integration Event                 | Published by source Context via contracts/<module>-public.api.ts                           |
+| Transport Contract                | contracts/*.contract.ts; Valibot schema, stable Operation ID                   |
 | Tests / Charter / Language        | tests/, CONTEXT.md, language.md; verify and define business boundaries       |
 
-- **MUST** name domain files using the Context's ubiquitous language. Place internal events under `domain/<domain-module>/events/`. When publishing to other Contexts, define integration events in `contracts/events/` and export from `contracts/index.ts`.
-- **MAY** select subdirectories in the diagram as needed for protocol and implementation. Create directories when adding the first implementation.
+Keep events beside the owning model as `*.event.ts`. Publish integration events through the owning module's public contract. Keep one definition per fact and only expose named exports with consumers.
 
 Do not divide Aggregates by database table or technical SDK, or create empty directories, generic Aggregate Base Classes, or global Buses for formal completeness.
 
-## Physical transition
+## Module boundaries
 
-[ADR-0003](../../docs/architecture/adr/0003-strategic-boundaries.md) governs the target partition. Current code uses `src/contexts/<owner>`. A migrated root uses `src/contexts/<subdomain>/<owner>`. L1 is product scope. L4 groups cohesive rules below domain. L5 is a semantic model and need not occupy a directory. Keep graph keys relative to contexts and values as stable owner names.
+[ADR-0003](../../docs/architecture/adr/0003-strategic-boundaries.md) preserves semantic ownership. The module prefix identifies the owner for dependency checks and the context map. A shared directory conveys no authority.
 
 ## Platform
 

@@ -14,7 +14,7 @@
 
 ### Trace callers
 
-Direct references: [list-my-accounts.ts](../../application/ports/out/directory/list-my-accounts.ts).
+Direct references: [list-my-accounts.ts](../../../application/organization-list-my-accounts.out-port.ts).
 
 <a id="spec"></a>
 
@@ -34,7 +34,7 @@ Direct references: [list-my-accounts.ts](../../application/ports/out/directory/l
 
 Personal account identity (two people have the same display name) → Identify by respective UIDs; Personal account identity (display name changes) → Original User ID unchanged; Personal account identity (platform-wide unique name) → Managed by Username.
 
-[Responsibility boundary](#architecture) · [user.ts](user.ts) · [Account projection](../../application/queries/directory/list-my-accounts.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/iam/tests/application/directory/list-my-accounts.test.ts)
+[Responsibility boundary](#architecture) · [user.ts](../../../domain/organization-account-user.model.ts) · [Account projection](../../../application/organization-list-my-accounts.query.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/iam/tests/application/directory/list-my-accounts.test.ts)
 
 <a id="spec-圖解"></a>
 

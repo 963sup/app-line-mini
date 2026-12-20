@@ -23,13 +23,13 @@ Resource.Information fixed receipt revisions → Finance personal expense drafts
 ## Code placement
 
 - For claims and review, consult `expense-claim`. Verify original currency amount and receipt revision fixed at submission.
-- For budget adjustment, allocation, consumption, and deduction reversal, see [Budget](budget.ts). [Checkout events](../../application/event-handlers/financial/receive-checkout.ts) create pending review intents only. For approval, see [Disbursement](../../application/commands/financial/operate-disbursement.ts); trace Points transaction receipts when balances are involved.
+- For budget adjustment, allocation, consumption, and deduction reversal, see [Budget](../../../domain/resource-financial-budget.model.ts). [Checkout events](../../../application/resource-receive-checkout.handler.ts) create pending review intents only. For approval, see [Disbursement](../../../application/resource-operate-disbursement.command.ts); trace Points transaction receipts when balances are involved.
 
 <a id="公開入口"></a>
 
 ## Public entry points
 
-[Financial vocabulary](language.md) · [Points](points/README.md) · [Public contracts](../../contracts) · [Operations and verification](ports.md) · [Expense drafts, fixed receipts, and manual review (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/context-activation.test.ts).
+[Financial vocabulary](language.md) · [Points](points/README.md) · [Public contracts](../../../contracts/resource-application.api.ts) · [Operations and verification](ports.md) · [Expense drafts, fixed receipts, and manual review (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/context-activation.test.ts).
 
 <a id="依驗收目標選模組"></a>
 
@@ -85,7 +85,7 @@ Inspect expense case → Confirm approval from decision record; Inspect expense 
 
 Reviewer (claimant) → Prohibit self-approval; Reviewer (another eligible direct Owner in the same organization) → Independent review; Independent review → Reread original currency, amount, and receipt revision unchanged; Independent review (approved) → Does not prove actual payment; payment evidence and settlement responsibility remain undecided.
 
-[Charter](governance.md) · [expense-claim.ts](expense-claim.ts)
+[Charter](governance.md) · [expense-claim.ts](../../../domain/resource-financial-expense-claim.model.ts)
 
 <a id="施工順序"></a>
 

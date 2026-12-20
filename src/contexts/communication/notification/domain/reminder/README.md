@@ -14,7 +14,7 @@
 
 ### Trace callers
 
-Direct references: [manage-source-reminder.ts](../../application/commands/reminder/manage-source-reminder.ts).
+Direct references: [manage-source-reminder.ts](../../../application/notification-manage-source-reminder.command.ts).
 
 <a id="spec"></a>
 
@@ -34,7 +34,7 @@ Direct references: [manage-source-reminder.ts](../../application/commands/remind
 
 Recheck source for UTC deadline reminder (rerun original date after deadline moves to next day) → Do not create old-date receipt; Recheck source for UTC deadline reminder (source closed or access revoked) → Stop delivery; Recheck source for UTC deadline reminder (same-day replay) → Preserve read state.
 
-[Responsibility boundary](#architecture) · [source-reminder.ts](source-reminder.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/source-reminder.test.ts)
+[Responsibility boundary](#architecture) · [source-reminder.ts](../../../domain/notification-reminder-source-reminder.model.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/source-reminder.test.ts)
 
 <a id="施工順序"></a>
 

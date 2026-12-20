@@ -2,7 +2,7 @@ import type { Firestore, Transaction } from 'firebase-admin/firestore'
 import type {
   ActiveCheckIn,
   Movement,
-} from '../../../../contexts/operations/workforce/contracts/persistence.ts'
+} from '../../../../contexts/operations/contracts/workforce-persistence.api.ts'
 
 /** Bind the global Human pairing pointer to the caller's original transaction and subject. */
 export function activeParticipationPointer(db: Firestore, tx: Transaction, subject: string) {

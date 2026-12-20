@@ -1,7 +1,7 @@
 import type { Principal } from '../../../../core/identity/principal.ts'
 import { platformTeams } from '../../account/teams.server.ts'
-import { setMembershipVisibility } from '../../../../contexts/governance/organization/contracts/application.ts'
-import type { EligibilityCommand } from '../../../../contexts/governance/organization/contracts/application.ts'
+import { setMembershipVisibility } from '../../../../contexts/governance/contracts/organization-application.api.ts'
+import type { EligibilityCommand } from '../../../../contexts/governance/contracts/organization-application.api.ts'
 import { platformOwnership } from '../../account/ownership.server.ts'
 
 export async function changeOwnerEligibilityForActor(

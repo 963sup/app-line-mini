@@ -15,7 +15,7 @@ Points 交易 （points.transaction.grant）→ 企業 Owner 或受委派組織 
 
 計畫、帳戶、委派與交易回執皆受[帳本身分](model.md)約束。來源錯配沿用 conflict，無效委派不授予資格。
 
-[PointsDependencies](../../../application/ports/out/financial/points-dependencies.ts) 是消費方所需的技術中立能力；[operatePoints](../../../application/commands/financial/operate-points.ts) 在 [UnitOfWork](../../../../../../core/transaction/unit-of-work.ts) 回呼內完成來源資格及帳本操作。所有 Port 必須加入同一作用域，append 不得獨立提交；重試沿用相同意圖及時間，每次嘗試重新取得來源事實。另有[非 Firestore Application 案例 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/resource/tests/application/financial/operate-points.test.ts) 驗證可替換 Port；隔離整合案例驗證原子回滾、重送、作用域失效及單／多帳戶並行，不代表正式負載上限。
+[PointsDependencies](../../../../application/resource-points-dependencies.out-port.ts) 是消費方所需的技術中立能力；[operatePoints](../../../../application/resource-operate-points.command.ts) 在 [UnitOfWork](../../../../../../core/transaction/unit-of-work.ts) 回呼內完成來源資格及帳本操作。所有 Port 必須加入同一作用域，append 不得獨立提交；重試沿用相同意圖及時間，每次嘗試重新取得來源事實。另有[非 Firestore Application 案例 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/resource/tests/application/financial/operate-points.test.ts) 驗證可替換 Port；隔離整合案例驗證原子回滾、重送、作用域失效及單／多帳戶並行，不代表正式負載上限。
 
 Finance 具名共同交易由 executeFinancialPoints 在既有作用域內驗證 Points 資格及提交；同次發放嘗試只查核一次根預算，交易重試重新查核。來源根預算查詢及 readFinancialPointsReceipt 只披露必要事實。
 

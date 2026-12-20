@@ -4,9 +4,9 @@ import { resolveRepositoryOperationScope } from '../access.server.ts'
 import {
   manageLabels,
   withRepositoryAccess,
-} from '../../../../contexts/collaboration/repository/contracts/application.ts'
+} from '../../../../contexts/collaboration/contracts/repository-application.api.ts'
 import { firestoreClassifications } from '../../../dependencies/repository/firestore/classifications.server.ts'
-import type { LabelWrite } from '../../../../contexts/collaboration/repository/contracts/application.ts'
+import type { LabelWrite } from '../../../../contexts/collaboration/contracts/repository-application.api.ts'
 
 export function manageLabelsForActor(
   actor: Principal,

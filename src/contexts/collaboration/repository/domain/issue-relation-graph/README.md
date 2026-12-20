@@ -14,9 +14,9 @@
 
 ### Trace callers
 
-Repository owns the [graph rule](issue-relations.ts). IAM supplies actor eligibility. The [command](../../application/commands/issue-relation-graph/manage-issue-relations.ts) resolves both endpoints and any replacement parent. The [writer](../../../../../infrastructure/persistence/repository/firestore/relations.server.ts) rechecks access, resolves stable Issue IDs and checks the same-kind graph in one transaction. For reparenting, exclude only the replaced edge from the candidate snapshot. Commit its removal, the new edge and the graph version together.
+Repository owns the [graph rule](../../../domain/repository-issue-relation-graph-issue-relations.model.ts). IAM supplies actor eligibility. The [command](../../../application/repository-manage-issue-relations.command.ts) resolves both endpoints and any replacement parent. The [writer](../../../../../infrastructure/persistence/repository/firestore/relations.server.ts) rechecks access, resolves stable Issue IDs and checks the same-kind graph in one transaction. For reparenting, exclude only the replaced edge from the candidate snapshot. Commit its removal, the new edge and the graph version together.
 
-[Persistence contract](../../contracts/persistence.ts) · [Write port](../../application/ports/out/issue-relation-graph/manage-issue-relations.ts). Read references: [ports/out/insights/read-insights.ts](../../application/ports/out/insights/read-insights.ts), [queries/insights/read-insights.ts](../../application/queries/insights/read-insights.ts).
+[Persistence contract](../../../contracts/repository-persistence.api.ts) · [Write port](../../../application/repository-manage-issue-relations.out-port.ts). Read references: [ports/out/insights/read-insights.ts](../../../application/repository-read-insights.out-port.ts), [queries/insights/read-insights.ts](../../../application/repository-read-insights.query.ts).
 
 <a id="spec"></a>
 
@@ -53,4 +53,4 @@ Resolve endpoint permissions, check the versioned snapshot, then commit the acce
 - [x] [Graph Oracle](../../../../../../tests/oracles/repository/issue-relations.oracle.test.ts) checks ordered and reversed snapshots, self-links, cycles, parent count, width and depth.
 - [ ] Verify the public operations with real actor eligibility, including concurrent revocation. The pure Oracle covers only the graph decision.
 
-[Dependency endpoints](dependency-insights.ts) compare authorized Repositories with actual Issue ownership; unknown legacy state is not counted as closed. [Verification (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/repository/tests/domain/source-insights.test.ts)
+[Dependency endpoints](../../../domain/repository-issue-relation-graph-dependency-insights.model.ts) compare authorized Repositories with actual Issue ownership; unknown legacy state is not counted as closed. [Verification (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/repository/tests/domain/source-insights.test.ts)

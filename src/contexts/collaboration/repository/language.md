@@ -19,7 +19,7 @@
 Discussion Reply 是同一 Discussion 內指向一則頂層留言的回覆。父留言 ID 與被採納答案 ID 各自表達不同關係。Comment Reaction 是同一留言、Actor 與固定反應類型的唯一關係，不是新留言或內容修訂。Comment Revision 是單筆留言目前本文的並行控制版次，不是 Issue 或 Discussion 的狀態版本；刪除標記保留識別、移除者與回覆關係，但不保留可讀本文或舊文。Comment History 為活躍留言最近 20 個已實際保存的被替換版本，不將缺失歷史當作已保存。
 
 - Repository 是資源的來源容器及授權範圍。
-- Issue 是 Repository 內可指派、可追蹤的工作。[結案原因](domain/issue/issue.ts)使用 `completed`（完成）、`not_planned`（不計畫處理）或 `duplicate`（重複）。三者都表示已關閉，只有完成符合首次完成成就。工作版本、內容版次及單筆留言版本各自檢查。
+- Issue 是 Repository 內可指派、可追蹤的工作。[結案原因](../domain/repository-issue.model.ts)使用 `completed`（完成）、`not_planned`（不計畫處理）或 `duplicate`（重複）。三者都表示已關閉，只有完成符合首次完成成就。工作版本、內容版次及單筆留言版本各自檢查。
 - Issue Template 是供個人保存的工序標題清單。使用者可在「模板」管理清單。 [模板入口](../../../app/features/repository/issue-template/issue-templates.tsx)
 - Project Item 以穩定 Issue ID 參照來源工作。
 
@@ -35,7 +35,7 @@ Discussion Reply 是同一 Discussion 內指向一則頂層留言的回覆。父
 
 - Question 是可採納答案的 Discussion 分類格式。Answer 是該討論選定的留言引用；採納答案與關閉討論是獨立操作。
 
-庫內工作與活動的實作語意及來源規則見[業務模組](domain/issue/mentions.ts)與[章程](CONTEXT.md)。
+庫內工作與活動的實作語意及來源規則見[業務模組](../domain/repository-issue-mentions.model.ts)與[章程](CONTEXT.md)。
 
 Repository Participants 是本平台的活動投影。Collaborator 取自目前有效授權，Outside Collaborator 另要求組織外身分與直接協作授權。撤權不刪除活動或 Issue 成果。
 
@@ -79,7 +79,7 @@ Mention 是來源內容新增的有效提及原因，收件匣獨立決定接收
 
 ## 操作意圖與活動事實
 
-Action 是請求，Activity 是已接受並提交的事實。下表使用領域名稱，傳輸字串以 [契約](../../operations/workforce/contracts/activity.ts) 為準。
+Action 是請求，Activity 是已接受並提交的事實。下表使用領域名稱，傳輸字串以 [契約](../../operations/contracts/workforce-activity.schema.ts) 為準。
 
 | 意圖          | 成立事實        | 語意     | 狀態                                 |
 | ------------- | --------------- | -------- | ------------------------------------ |

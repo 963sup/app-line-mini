@@ -1,9 +1,9 @@
 import type { TransactionScope } from '../../../core/transaction/scope.ts'
-import type { IssueEdited } from '../../../contexts/collaboration/repository/contracts/index.ts'
+import type { IssueEdited } from '../../../contexts/collaboration/contracts/repository-public.api.ts'
 import {
   canReceiveIssueMention,
   receiveIssueMention,
-} from '../../../contexts/collaboration/repository/contracts/application.ts'
+} from '../../../contexts/collaboration/contracts/repository-application.api.ts'
 import {
   readIssueThread,
   saveIssueThread,

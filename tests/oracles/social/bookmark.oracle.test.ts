@@ -44,7 +44,7 @@ Caller authentication and storage transactions are checked separately.
 None within this decision.
 */
 import { differs, oracleProperty, pass } from '@tanstack/oracles'
-import { changeSavedSponsors } from '../../../src/contexts/engagement/social/domain/sponsors/sponsor-page.ts'
+import { changeSavedSponsors } from '../../../src/contexts/engagement/domain/social-sponsors-sponsor-page.model.ts'
 
 const id = 'SPN-01'
 const histories: Array<{
@@ -86,7 +86,9 @@ oracleProperty<(typeof histories)[number], unknown>({
     authority: 'social charter',
     limits: 'Pure decision only.',
   },
-  owns: ['src/contexts/engagement/social/domain/sponsors/sponsor-page.ts#changeSavedSponsors'],
+  owns: [
+    'src/contexts/engagement/domain/social-sponsors-sponsor-page.model.ts#changeSavedSponsors',
+  ],
   histories,
   label: (h) => h.name,
   model: (h) => [h.expected, h.args],

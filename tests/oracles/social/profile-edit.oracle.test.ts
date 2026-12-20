@@ -44,7 +44,7 @@
 名稱與治理資料的長期分欄責任需另行審查。
 */
 import { differs, oracleProperty, pass } from '@tanstack/oracles'
-import { changeUserProfile } from '../../../src/contexts/engagement/social/application/commands/profile/change-user-profile.ts'
+import { changeUserProfile } from '../../../src/contexts/engagement/application/social-change-user-profile.command.ts'
 
 const id = 'SOCIAL-PROFILE-01'
 const rename = { action: 'rename', name: 'Ada', bio: 'Author', details: { company: 'A' } } as const
@@ -119,7 +119,7 @@ oracleProperty<(typeof histories)[number], unknown>({
     limits: '不驗證持久化與上游請求驗證。',
   },
   owns: [
-    'src/contexts/engagement/social/application/commands/profile/change-user-profile.ts#changeUserProfile',
+    'src/contexts/engagement/application/social-change-user-profile.command.ts#changeUserProfile',
   ],
   histories,
   label: (h) => h.name,

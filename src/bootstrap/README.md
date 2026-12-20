@@ -81,7 +81,7 @@ First trace production entry points, source use cases, actual consumers, and dat
 
 Before adding public operations, check the [Operation Inventory](../../docs/development/operations.md) and [Operation Contracts](../core/operation/README.md). Retain published Operation IDs, RPC IDs, HTTP paths, identity, and result formats. Do not expand the root barrel for import convenience.
 
-[Management Wiring](operations/repository/repository/manage-repository.server.ts) injects IAM Owner resolution and source storage capabilities. [Source Use Cases](../contexts/collaboration/repository/application/commands/repository/manage-repository.ts) distinguish lifecycle and descriptive field changes. Recheck source eligibility and version within the same transaction before commit. Project, Content, and Finance determine their own read/write eligibility and record validity; Routes owns RPC composition formats. [Named Operations](operations/README.md)
+[Management Wiring](operations/repository/repository/manage-repository.server.ts) injects IAM Owner resolution and source storage capabilities. [Source Use Cases](../contexts/collaboration/application/repository-manage-repository.command.ts) distinguish lifecycle and descriptive field changes. Recheck source eligibility and version within the same transaction before commit. Project, Content, and Finance determine their own read/write eligibility and record validity; Routes owns RPC composition formats. [Named Operations](operations/README.md)
 
 <a id="命名規範"></a>
 
@@ -156,7 +156,7 @@ Repository use cases determine deduplication, result records, and reply work for
 
 ## Shared Transaction Execution Entry Point
 
-Under current transaction governance, new transaction entry points compose [Core UnitOfWork](../core/transaction/unit-of-work.ts) and source Ports. A [Named Provider](dependencies/resource/financial.server.ts) selects the Points Adapter, source [Application](../contexts/operations/resource/application/commands/financial/operate-points.ts) determines transaction scope and points policies, and [Firestore UnitOfWork](../infrastructure/integrations/firebase-admin/firestore/unit-of-work.server.ts) executes native transactions. Read-only entry points use `readFirestoreSnapshot` from the same executor. Rebind all dependencies on transaction retry. Bootstrap must not open SDK transactions directly or create Scopes itself.
+Under current transaction governance, new transaction entry points compose [Core UnitOfWork](../core/transaction/unit-of-work.ts) and source Ports. A [Named Provider](dependencies/resource/financial.server.ts) selects the Points Adapter, source [Application](../contexts/operations/application/resource-operate-points.command.ts) determines transaction scope and points policies, and [Firestore UnitOfWork](../infrastructure/integrations/firebase-admin/firestore/unit-of-work.server.ts) executes native transactions. Read-only entry points use `readFirestoreSnapshot` from the same executor. Rebind all dependencies on transaction retry. Bootstrap must not open SDK transactions directly or create Scopes itself.
 
 <a id="architecture"></a>
 

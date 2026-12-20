@@ -9,7 +9,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { accountDirectoryScope } from '../query-keys'
 import { ownershipOptions, postAccountManagement } from '../ownership/account-management-queries'
 import { failureText } from '@/app/feedback/failure-text'
-import type { TeamSummary } from '../../../../contexts/governance/organization/contracts/client'
+import type { TeamSummary } from '../../../../contexts/governance/contracts/organization-client.api'
 
 export function TeamSettings({
   subject,

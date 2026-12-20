@@ -1,5 +1,5 @@
 import { hashKey } from '@tanstack/react-query'
-import type { Issue } from '../../../../contexts/collaboration/repository/contracts/client.ts'
+import type { Issue } from '../../../../contexts/collaboration/contracts/repository-client.api.ts'
 
 /** Only recorded facts. Source namespaces are distinct; missing timestamps sort last.
  * Conflicting duplicates cannot be silently interpreted as another event. */

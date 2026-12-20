@@ -61,8 +61,8 @@ Managed users and enterprise policy are out of scope.
 */
 import { differs, oracleProperty, pass } from '@tanstack/oracles'
 import * as fc from 'fast-check'
-import { effectiveRepositoryPermission } from '../../../src/contexts/collaboration/repository/contracts/repository-permission.ts'
-import { transferRepositoryOwnership } from '../../../src/contexts/collaboration/repository/domain/repository/governance.ts'
+import { effectiveRepositoryPermission } from '../../../src/contexts/collaboration/contracts/repository-permission.schema.ts'
+import { transferRepositoryOwnership } from '../../../src/contexts/collaboration/domain/repository-governance.model.ts'
 
 const ownerId = 'organization:a'
 const enterpriseId = 'enterprise:e'
@@ -160,7 +160,9 @@ oracleProperty<number, unknown>({
       'https://docs.github.com/en/enterprise-cloud@latest/repositories/creating-and-managing-repositories/about-repositories',
     limits: 'Domain snapshots',
   },
-  owns: ['src/contexts/governance/iam/domain/authorization/permission.ts#resolveRepositoryRole'],
+  owns: [
+    'src/contexts/governance/domain/iam-authorization-permission.policy.ts#resolveRepositoryRole',
+  ],
   histories: histories(renewed, 'current nonzero generation'),
   model,
   driver,
@@ -190,7 +192,9 @@ oracleProperty<number, unknown>({
       'https://docs.github.com/en/enterprise-cloud@latest/repositories/creating-and-managing-repositories/about-repositories',
     limits: 'Domain snapshots',
   },
-  owns: ['src/contexts/governance/iam/domain/authorization/permission.ts#resolveRepositoryRole'],
+  owns: [
+    'src/contexts/governance/domain/iam-authorization-permission.policy.ts#resolveRepositoryRole',
+  ],
   histories: histories(member, 'member with no base grant'),
   model,
   driver,
@@ -220,7 +224,9 @@ oracleProperty<number, unknown>({
       'https://docs.github.com/en/enterprise-cloud@latest/repositories/creating-and-managing-repositories/about-repositories',
     limits: 'Domain snapshots',
   },
-  owns: ['src/contexts/governance/iam/domain/authorization/permission.ts#resolveRepositoryRole'],
+  owns: [
+    'src/contexts/governance/domain/iam-authorization-permission.policy.ts#resolveRepositoryRole',
+  ],
   histories: histories(
     lostQualification,
     'same subject lost enterprise with direct grant',
@@ -260,7 +266,9 @@ oracleProperty<number, unknown>({
       'https://docs.github.com/en/enterprise-cloud@latest/repositories/creating-and-managing-repositories/about-repositories',
     limits: 'Domain snapshots',
   },
-  owns: ['src/contexts/governance/iam/domain/authorization/permission.ts#resolveRepositoryRole'],
+  owns: [
+    'src/contexts/governance/domain/iam-authorization-permission.policy.ts#resolveRepositoryRole',
+  ],
   histories: histories(otherEnterprise, 'other owner enterprise'),
   model,
   driver,
@@ -291,8 +299,8 @@ oracleProperty<number, unknown>({
     limits: 'Domain snapshots',
   },
   owns: [
-    'src/contexts/collaboration/repository/domain/repository/access.ts#canReadPublicRepositorySummary',
-    'src/contexts/governance/iam/domain/authorization/permission.ts#resolveRepositoryRole',
+    'src/contexts/collaboration/domain/repository-access.policy.ts#canReadPublicRepositorySummary',
+    'src/contexts/governance/domain/iam-authorization-permission.policy.ts#resolveRepositoryRole',
   ],
   histories: histories(legacyPublicFlag, 'legacy visible flag'),
   model,

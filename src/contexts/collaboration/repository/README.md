@@ -10,7 +10,7 @@ Issue decisions, collaboration and announcement adoption. Start with the [mandat
 
 ## Directory responsibility overview
 
-[Management and Removal](application/commands/repository/manage-repository.ts) · [Issue Coordination](application/commands/issue/manage-issue.ts) · [Scheduling](application/commands/actions/appointment.ts) · [Collaboration Events](application/event-handlers/inbox/receive-collaboration.ts) · [Private-message Revalidation](application/event-handlers/delivery/private-activity.ts)
+[Management and Removal](../application/repository-manage-repository.command.ts) · [Issue Coordination](../application/repository-manage-issue.command.ts) · [Scheduling](../application/repository-appointment.command.ts) · [Collaboration Events](../application/repository-receive-collaboration.handler.ts) · [Private-message Revalidation](../application/repository-private-activity.handler.ts)
 
 Repository retains repository and collaboration facts, role assignments, and source results; Workforce decides workforce pairing, and Issue relationships are decided by Repository. Content owns announcements. [Channel](../../communication/channel/ports.md) owns conversations and confirmed items. Notification decides digest eligibility; Resource.Information maintains files and knowledge entries.
 
@@ -49,7 +49,7 @@ Repository ownership → Repository work, collaboration, and activity; Repositor
 
 ## Public Entry Points
 
-[Public contracts](contracts) · [Operations and verification](ports.md) · [Issue and Comment Management (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/e2e/repository-issues.spec.ts).
+[Public contracts](../contracts/repository-application.api.ts) · [Operations and verification](ports.md) · [Issue and Comment Management (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/e2e/repository-issues.spec.ts).
 
 [Announcement Receipt, Read State, and Revocation (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/context-activation.test.ts)
 
@@ -59,7 +59,7 @@ Repository ownership → Repository work, collaboration, and activity; Repositor
 
 See [Account](../../governance/iam/CONTEXT.md#渠道綁定與交互) for group matching and presence checks.
 
-Within Channel, `conversation` maintains policies, sources, and human decisions; `confirmed-item` derives usable items from valid evidence and maintains confirmed conversation dates and reminders. Notification’s `daily-digest` manages subscriptions and digest windows. Repository supplies current repository eligibility. Channel checks evidence, Notification checks subscription windows, and Resource.Intangible enforces inference budgets. For collection and review start with [Conversation Use Cases](../../communication/channel/application/commands/conversation-services/conversation); for reads and disclosures consult [Queries](../../communication/channel/application/queries/conversation-services/conversation). See [Conversation Architecture](../../../../docs/design/line/conversation/architecture.md) for cross-module transactions.
+Within Channel, `conversation` maintains policies, sources, and human decisions; `confirmed-item` derives usable items from valid evidence and maintains confirmed conversation dates and reminders. Notification’s `daily-digest` manages subscriptions and digest windows. Repository supplies current repository eligibility. Channel checks evidence, Notification checks subscription windows, and Resource.Intangible enforces inference budgets. For collection and review start with [Conversation Use Cases](../../communication/application/channel-operate-conversation.command.ts); for reads and disclosures consult [Queries](../../communication/application/channel-read-conversation-projections.query.ts). See [Conversation Architecture](../../../../docs/design/line/conversation/architecture.md) for cross-module transactions.
 
 <a id="個人公告收件匣讀取"></a>
 
@@ -200,11 +200,11 @@ Source stops disclosing → Revalidate required evidence; Revalidate required ev
 
 Readable published content → Revoke sole source read permission; Revoke sole source read permission → Requery list; Revoke sole source read permission → Requery reference by original identifier; Requery list → Must not disclose protected content; Requery reference by original identifier → Must not disclose protected content.
 
-[Charter](CONTEXT.md) · [knowledge-entry.ts](../../operations/resource/domain/information/knowledge-entry.ts)
+[Charter](CONTEXT.md) · [knowledge-entry.ts](../../operations/domain/resource-information-knowledge-entry.model.ts)
 
 Private repository transfers from A to B → Retain repository ID and revalidate read rights by current ownership; Private repository transfers from A to B → Retry initial repository creation request; Private repository transfers from A to B (subsequently transfers back to A) → Retry initial repository creation request; Retry initial repository creation request → Must not create another repository using old receipt.
 
-[Charter](CONTEXT.md) · [repository.ts](domain/repository/repository.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/repository-lifecycle.test.ts)
+[Charter](CONTEXT.md) · [repository.ts](../domain/repository-definition.model.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/repository-lifecycle.test.ts)
 
 <a id="跨層驗收"></a>
 

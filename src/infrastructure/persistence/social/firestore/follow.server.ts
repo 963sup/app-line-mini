@@ -8,12 +8,12 @@ import {
   activeProfileStatus,
   canFollowProfile,
   visibleProfileStatus,
-} from '../../../../contexts/engagement/social/contracts/persistence.ts'
+} from '../../../../contexts/engagement/contracts/social-persistence.api.ts'
 import type {
   ProfileRead,
   ProfileStatus,
   SetFollow,
-} from '../../../../contexts/engagement/social/contracts/persistence.ts'
+} from '../../../../contexts/engagement/contracts/social-persistence.api.ts'
 import type { Firestore, QueryDocumentSnapshot } from 'firebase-admin/firestore'
 
 function publicDetails(doc: { get: (field: string) => unknown }) {

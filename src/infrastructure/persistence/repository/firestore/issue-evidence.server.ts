@@ -4,7 +4,7 @@ import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
 import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/native-transaction.server.ts'
 import type { RepositoryProvider, RepositoryScope } from './repository.server.ts'
 
-import type { WriteEvidenceReference } from '../../../../contexts/collaboration/repository/contracts/persistence.ts'
+import type { WriteEvidenceReference } from '../../../../contexts/collaboration/contracts/repository-persistence.api.ts'
 
 export function issueEvidenceWriter(
   firestoreRepositories: RepositoryProvider,

@@ -5,13 +5,13 @@ import { useQueryClient } from '@tanstack/react-query'
 import { Button } from '@/shadcn/components/ui/button'
 import { Input } from '@/shadcn/components/ui/input'
 import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
-import type { AccountDirectoryEntry } from '../../../contexts/governance/organization/contracts/client'
+import type { AccountDirectoryEntry } from '../../../contexts/governance/contracts/organization-client.api'
 
 import {
   DisbursementOperations,
   PersonalFinancialHistory,
 } from '../../features/finance/disbursement'
-import type { BudgetScope } from '../../../contexts/operations/resource/contracts/client'
+import type { BudgetScope } from '../../../contexts/operations/contracts/resource-client.api'
 import { budgetQueryScope } from '../../features/finance/query-keys'
 import { pointsScope } from '../../features/points/query-keys'
 

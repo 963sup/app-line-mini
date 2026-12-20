@@ -4,7 +4,7 @@ import {
   registeredBindingState,
   tokenForBoundUid,
 } from '../account/line-identity.server.ts'
-import { exchangeLineLogin } from '../../../contexts/governance/iam/contracts/application.ts'
+import { exchangeLineLogin } from '../../../contexts/governance/contracts/iam-application.api.ts'
 import { lineEntries } from '../../../environments/line.ts'
 import { loginChannelId } from '../../../infrastructure/integrations/line/login/config.server.ts'
 import { verifyLineEntry } from '../../../infrastructure/integrations/line/authentication/verify-id-token.server.ts'

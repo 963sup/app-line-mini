@@ -9,7 +9,7 @@ import {
   contributionDays,
   contributionInterval,
   contributionPeriod,
-} from '../../../../contexts/collaboration/repository/contracts/persistence.ts'
+} from '../../../../contexts/collaboration/contracts/repository-persistence.api.ts'
 
 export function readContributions(
   firestoreRepositories: RepositoryProvider,

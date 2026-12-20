@@ -1,0 +1,177 @@
+import { nextUtcHourOfDay } from '../../../core/time/calendar-day.ts'
+import { attemptTiming, isAttemptTime } from './repository-actions-attempt-timing.model.ts'
+import { snapshotWorkflow } from './repository-actions-automations.model.ts'
+import type { snapshotTriggers } from './repository-actions-automations.model.ts'
+import { reachableCommits } from './repository-version-control-commit.model.ts'
+import type { Commit } from './repository-version-control-commit.model.ts'
+
+export { snapshotWorkflow }
+export type Inventory = Readonly<{ commitId: string; documents: number; characters: number }>
+type WorkflowAttempt = Readonly<{
+  number: number
+  actorId: string
+  queuedAt: number
+  status: 'queued' | 'completed'
+  conclusion?: 'success' | 'failure' | 'cancelled'
+  startedAt?: number
+  completedAt?: number
+  log?: string
+  artifact?: Inventory
+}>
+/** A repository Owner's explicit grant for the fixed snapshot workflow. */
+export type WorkflowTriggerConfiguration = Readonly<{
+  version: number
+  actorId: string
+  ownerId: string
+  ownerGeneration: number
+  configuredAt: number
+  daily: boolean
+  issueClosed: boolean
+  nextAt: number | null
+}>
+
+/** Match the existing daily UTC 03:00 host cadence; do not promise sub-day precision. */
+export function nextWorkflowDay(after: number): number {
+  return nextUtcHourOfDay(after, 3)
+}
+
+export type AutomaticWorkflowTrigger =
+  | { type: 'schedule'; occurredAt: number; configurationVersion: number }
+  | {
+      type: 'issue.closed'
+      occurredAt: number
+      configurationVersion: number
+      sourceEventId: string
+      sourceActorId: string
+    }
+
+export type ManualRun = Readonly<{
+  workflow: typeof snapshotWorkflow
+  workflowVersion: 1
+  trigger: Readonly<{
+    type: (typeof snapshotTriggers)[number]
+    configurationVersion?: number
+    sourceEventId?: string
+    sourceActorId?: string
+    id: string
+    repositoryId: string
+    actorId: string
+    occurredAt: number
+    ref: string
+    commitId: string
+  }>
+  ownerId: string
+  ownerGeneration: number
+  attempts: ReadonlyArray<WorkflowAttempt>
+  conclusion: 'success' | 'failure' | 'cancelled' | null
+}>
+export function queueRun(input: {
+  id: string
+  repositoryId: string
+  actorId: string
+  at: number
+  ref: string
+  commitId: string
+  ownerId: string
+  ownerGeneration: number
+  automatic?: AutomaticWorkflowTrigger
+}): ManualRun | undefined {
+  if (!isAttemptTime(input.at)) return
+  return {
+    workflow: snapshotWorkflow,
+    workflowVersion: 1,
+    trigger: {
+      type: 'workflow_dispatch',
+      id: input.id,
+      repositoryId: input.repositoryId,
+      actorId: input.actorId,
+      occurredAt: input.at,
+      ref: input.ref,
+      commitId: input.commitId,
+      ...input.automatic,
+    },
+    ownerId: input.ownerId,
+    ownerGeneration: input.ownerGeneration,
+    attempts: [{ number: 1, actorId: input.actorId, queuedAt: input.at, status: 'queued' }],
+    conclusion: null,
+  }
+}
+export function retryRun(run: ManualRun, actorId: string, at: number): ManualRun | undefined {
+  const previous = run.attempts.at(-1)
+  if (
+    !previous ||
+    previous.status !== 'completed' ||
+    run.attempts.length >= 10 ||
+    !isAttemptTime(at) ||
+    !isAttemptTime(previous.completedAt ?? previous.queuedAt) ||
+    at < (previous.completedAt ?? previous.queuedAt)
+  )
+    return
+  return {
+    ...run,
+    attempts: [
+      ...run.attempts,
+      { number: previous.number + 1, actorId, queuedAt: at, status: 'queued' },
+    ],
+    conclusion: null,
+  }
+}
+export function finishRun(
+  run: ManualRun,
+  expectedAttempt: number,
+  at: number,
+  outcome:
+    | { conclusion: 'success'; startedAt: number; artifact: Inventory }
+    | { conclusion: 'failure' | 'cancelled'; startedAt?: number; log: string },
+): ManualRun | undefined {
+  const previous = run.attempts.at(-1)
+  if (
+    !previous ||
+    previous.status !== 'queued' ||
+    previous.number !== expectedAttempt ||
+    !isAttemptTime(previous.queuedAt) ||
+    !isAttemptTime(at) ||
+    at < previous.queuedAt
+  )
+    return
+  if (
+    outcome.startedAt !== undefined &&
+    attemptTiming(previous.queuedAt, outcome.startedAt, at)?.processingMs === undefined
+  )
+    return
+  const attempt: WorkflowAttempt = {
+    ...previous,
+    status: 'completed',
+    conclusion: outcome.conclusion,
+    completedAt: at,
+    ...(outcome.startedAt === undefined ? {} : { startedAt: outcome.startedAt }),
+    ...(outcome.conclusion === 'success'
+      ? { artifact: outcome.artifact, log: 'Snapshot inventory completed' }
+      : { log: outcome.log }),
+  }
+  return {
+    ...run,
+    attempts: [...run.attempts.slice(0, -1), attempt],
+    conclusion: outcome.conclusion,
+  }
+}
+/** The only public workflow reads a pinned immutable snapshot and produces real inventory data. */
+export function inventorySnapshot(
+  commits: ReadonlyArray<Commit>,
+  id: string,
+): Inventory | undefined {
+  const map = new Map(commits.map((c) => [c.id, c]))
+  const commit = map.get(id)
+  if (
+    !commit ||
+    map.size !== commits.length ||
+    !reachableCommits(map, commit.rootRepositoryId, id) ||
+    commit.snapshot.some((e) => e.kind !== 'data')
+  )
+    return
+  return {
+    commitId: id,
+    documents: commit.snapshot.length,
+    characters: commit.snapshot.reduce((n, e) => n + (e.kind === 'data' ? e.content.length : 0), 0),
+  }
+}

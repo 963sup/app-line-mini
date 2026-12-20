@@ -12,7 +12,7 @@ import type { TransactionScope } from '../../../../core/transaction/scope.ts'
 import type {
   CollaborationEvent,
   RepositoryEventBus,
-} from '../../../../contexts/collaboration/repository/contracts/index.ts'
+} from '../../../../contexts/collaboration/contracts/repository-public.api.ts'
 import { firestoreTransaction } from '../../../integrations/firebase-admin/firestore/transaction-scope.server.ts'
 import {
   answerPublication,
@@ -32,14 +32,14 @@ import {
   sameDiscussionCategory,
   sameDiscussionComment,
   sameDiscussionOpening,
-} from '../../../../contexts/collaboration/repository/contracts/persistence.ts'
+} from '../../../../contexts/collaboration/contracts/repository-persistence.api.ts'
 import type {
   CommentRevision,
   DiscussionCategory,
   DiscussionReader,
   DiscussionSummary,
   SubmitDiscussion,
-} from '../../../../contexts/collaboration/repository/contracts/persistence.ts'
+} from '../../../../contexts/collaboration/contracts/repository-persistence.api.ts'
 import { readCommentReactions, writeCommentReaction } from './comment-reactions.server.ts'
 import { createHash } from 'node:crypto'
 

@@ -8,7 +8,7 @@ import { Button } from '../../../../shadcn/components/ui/button'
 import type {
   Issue,
   IssueEvidence,
-} from '../../../../contexts/collaboration/repository/contracts/client'
+} from '../../../../contexts/collaboration/contracts/repository-client.api'
 import { run } from '../../../../routes/functions/repository/issue/manage-issue-evidence.functions'
 
 export function IssueEvidenceReferences({

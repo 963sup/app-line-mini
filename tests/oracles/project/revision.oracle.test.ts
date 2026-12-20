@@ -49,7 +49,7 @@ import {
   changeProjectLifecycle as lifecycle,
   projectTitle,
   changeProjectVisibility as visibility,
-} from '../../../src/contexts/collaboration/project/domain/planning/project.ts'
+} from '../../../src/contexts/collaboration/domain/project-planning-project.model.ts'
 import {
   canAdvanceVersion,
   isImmediateVersionSuccessor,
@@ -72,9 +72,9 @@ oracleProperty<typeof histories extends fc.Arbitrary<infer H> ? H : never, unkno
     limits: '不涵蓋持久化鎖、Owner 授權或跨專案版本比較。',
   },
   owns: [
-    'src/contexts/collaboration/project/domain/planning/project.ts#projectTitle',
-    'src/contexts/collaboration/project/domain/planning/project.ts#changeProjectLifecycle',
-    'src/contexts/collaboration/project/domain/planning/project.ts#changeProjectVisibility',
+    'src/contexts/collaboration/domain/project-planning-project.model.ts#projectTitle',
+    'src/contexts/collaboration/domain/project-planning-project.model.ts#changeProjectLifecycle',
+    'src/contexts/collaboration/domain/project-planning-project.model.ts#changeProjectVisibility',
     'src/core/resource/version.ts#canAdvanceVersion',
     'src/core/resource/version.ts#isImmediateVersionSuccessor',
   ],

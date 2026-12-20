@@ -14,7 +14,7 @@
 
 ### Trace callers
 
-Direct references: [manage-points.ts](../../../../application/commands/financial/manage-points.ts), [operate-points.ts](../../../../application/commands/financial/operate-points.ts), [points-store.ts](../../../../application/ports/out/financial/points-store.ts).
+Direct references: [manage-points.ts](../../../../../application/resource-manage-points.command.ts), [operate-points.ts](../../../../../application/resource-operate-points.command.ts), [points-store.ts](../../../../../application/resource-points-store.out-port.ts).
 
 <a id="spec"></a>
 
@@ -38,7 +38,7 @@ Verify operation eligibility across programs.
 
 Organization leaves and rejoins original enterprise (reuse old delegation) → Different affiliation generation invalidates delegation; Organization leaves and rejoins original enterprise (delegate again) → Actor is effective Owner of this organization?; Actor is effective Owner of this organization? (No) → Cannot grant under this delegation; Actor is effective Owner of this organization? (Yes) → Grant only to current roster members of organization; cannot deduct or reverse.
 
-[Responsibility boundary](#architecture) · [points-authorization.ts](points-authorization.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/points-ledger.test.ts)
+[Responsibility boundary](#architecture) · [points-authorization.ts](../../../../../domain/resource-financial-points-authorization.policy.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/points-ledger.test.ts)
 
 <a id="施工順序"></a>
 

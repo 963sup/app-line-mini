@@ -1,5 +1,5 @@
 import { createFileRoute, notFound } from '@tanstack/react-router'
-import { parseSlug, parseUsername } from '../../../../contexts/governance/iam/contracts/client'
+import { parseSlug, parseUsername } from '../../../../contexts/governance/contracts/iam-client.api'
 import { TeamAddress } from './team-address-navigation'
 
 export const Route = createFileRoute('/_mini-app/$username/teams/$slug')({

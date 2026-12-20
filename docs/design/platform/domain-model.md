@@ -143,7 +143,7 @@ A member is a person with membership in a specific organization. Direct and inhe
 **Current** Accepting a governed-account invitation joins that account's roster. Workplace invitations grant access to a single workplace only and do not alter company membership. Two outcomes depend on invitation content.
 
 - Named invitations without a role and one-time share links grant summary read access only.
-- Named invitations with a role grant the individual direct role in the invitation. Repository applies the [same role policy](../../../src/contexts/collaboration/repository/domain/repository/grants.ts) at invitation and grant. Personal workplaces support Write. Company workplaces support current roles in Section 8.3.
+- Named invitations with a role grant the individual direct role in the invitation. Repository applies the [same role policy](../../../src/contexts/collaboration/domain/repository-grants.policy.ts) at invitation and grant. Personal workplaces support Write. Company workplaces support current roles in Section 8.3.
 
 <a id="43-成員異動"></a>
 
@@ -890,7 +890,7 @@ Sections 18–21 summarize relationships, questions and rules above. Relationshi
 
 - Account (Sections 1–4) · [Direct roster and department links](../../../src/contexts/governance/iam/model.md)
 - IAM (Sections 2–4, 7–10, 15) · [Eligibility calculation](../../../src/contexts/governance/iam/model.md#資格計算), [Invitations and redemption](../../../src/contexts/governance/iam/model.md#邀請與核銷), [Invitation and outside collaborator classification acceptance (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/access-invitations.test.ts)
-- Repository (Sections 5–6, 11–13, 16) · [Assignment and closure](../../../src/contexts/collaboration/repository/domain/issue/issue.ts), [Repository relationship graph](../../../src/contexts/collaboration/repository/domain/issue-relation-graph/README.md) · [Issue graph policy](../../../src/contexts/collaboration/repository/domain/issue-relation-graph/issue-relations.ts)
+- Repository (Sections 5–6, 11–13, 16) · [Assignment and closure](../../../src/contexts/collaboration/domain/repository-issue.model.ts), [Repository relationship graph](../../../src/contexts/collaboration/repository/domain/issue-relation-graph/README.md) · [Issue graph policy](../../../src/contexts/collaboration/domain/repository-issue-relation-graph-issue-relations.model.ts)
 - Project (Sections 14–15) · [Inclusion and draft conversion](../../../src/contexts/collaboration/project/domain/planning/project-item.md)
 - Resource inputs · [File revisions, participation and confirmed evidence](../../../src/contexts/operations/resource/model.md) retain their own identities when linked to a workplace.
 - Repository inbox (Section 17) · [Subscription and delivery](../../../src/contexts/collaboration/repository/CONTEXT.md#訂閱與派送), [Notification thread status and acceptance](../collaboration/notification-threads.md)

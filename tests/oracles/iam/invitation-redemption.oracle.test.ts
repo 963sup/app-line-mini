@@ -84,11 +84,11 @@ An archive never observed during redemption is outside the available snapshot.
 
 No additional rule for exceptional provider failures or for invalid external command payloads.
 */
-import { permitsDirectRole } from '../../../src/contexts/collaboration/repository/domain/repository/grants.ts'
+import { permitsDirectRole } from '../../../src/contexts/collaboration/domain/repository-grants.policy.ts'
 import { differs, oracleProperty, pass } from '@tanstack/oracles'
-import { changeAccessInvitation } from '../../../src/contexts/governance/iam/application/commands/grant/access-invitation.ts'
-import type { AccessInvitation } from '../../../src/contexts/governance/iam/domain/invitation/invitation.ts'
-import type { InvitationCommand } from '../../../src/contexts/governance/iam/application/ports/in/grant/invitations.ts'
+import { changeAccessInvitation } from '../../../src/contexts/governance/application/iam-access-invitation.command.ts'
+import type { AccessInvitation } from '../../../src/contexts/governance/domain/iam-invitation.model.ts'
+import type { InvitationCommand } from '../../../src/contexts/governance/application/iam-invitations.in-port.ts'
 
 type Kind = 'named' | 'link' | 'account'
 type Condition = 'ok' | 'lost' | 'archive' | 'transfer' | 'missing' | 'deny' | 'unnamed'
@@ -383,7 +383,7 @@ oracleProperty<History, Expected>({
     limits,
   },
   owns: [
-    'src/contexts/governance/iam/application/commands/grant/access-invitation.ts#changeAccessInvitation',
+    'src/contexts/governance/application/iam-access-invitation.command.ts#changeAccessInvitation',
   ],
   histories: cases(named, 'named account bob eve old current'),
   reached,
@@ -409,7 +409,7 @@ oracleProperty<History, Expected>({
     limits,
   },
   owns: [
-    'src/contexts/governance/iam/application/commands/grant/access-invitation.ts#changeAccessInvitation',
+    'src/contexts/governance/application/iam-access-invitation.command.ts#changeAccessInvitation',
   ],
   histories: cases(
     eligibility,
@@ -438,7 +438,7 @@ oracleProperty<History, Expected>({
     limits,
   },
   owns: [
-    'src/contexts/governance/iam/application/commands/grant/access-invitation.ts#changeAccessInvitation',
+    'src/contexts/governance/application/iam-access-invitation.command.ts#changeAccessInvitation',
   ],
   histories: cases(recovery, 'lost ok transfer archive missing deny bob eve alice deadline'),
   reached,
@@ -464,7 +464,7 @@ oracleProperty<History, Expected>({
     limits,
   },
   owns: [
-    'src/contexts/governance/iam/application/commands/grant/access-invitation.ts#changeAccessInvitation',
+    'src/contexts/governance/application/iam-access-invitation.command.ts#changeAccessInvitation',
   ],
   histories: cases(replay, 'named account link lost bob eve expired old deadline'),
   reached,
@@ -489,7 +489,7 @@ oracleProperty<History, Expected>({
     limits,
   },
   owns: [
-    'src/contexts/governance/iam/application/commands/grant/access-invitation.ts#changeAccessInvitation',
+    'src/contexts/governance/application/iam-access-invitation.command.ts#changeAccessInvitation',
   ],
   histories: cases(denial, 'named account link deny ok'),
   reached,
@@ -515,7 +515,7 @@ oracleProperty<History, Expected>({
     limits,
   },
   owns: [
-    'src/contexts/governance/iam/application/commands/grant/access-invitation.ts#changeAccessInvitation',
+    'src/contexts/governance/application/iam-access-invitation.command.ts#changeAccessInvitation',
   ],
   histories: cases(preview, 'preview ok lost transfer archive unnamed deadline'),
   reached,
@@ -541,7 +541,7 @@ oracleProperty<History, Expected>({
     limits,
   },
   owns: [
-    'src/contexts/governance/iam/application/commands/grant/access-invitation.ts#changeAccessInvitation',
+    'src/contexts/governance/application/iam-access-invitation.command.ts#changeAccessInvitation',
   ],
   histories: cases(total, 'named account link preview redeem expired old current'),
   reached,

@@ -3,9 +3,9 @@ import { matchesRequiredSubject } from '../../../../core/authorization/expected-
 import { firestoreUnitOfWork } from '../../../../infrastructure/integrations/firebase-admin/firestore/unit-of-work.server.ts'
 import { discussionAnnouncementReceipt } from '../../../../infrastructure/persistence/repository/firestore/announcement-read.server.ts'
 import { readPublishedDiscussionAnnouncement } from '../../../dependencies/repository/firestore/discussions.server.ts'
-import { discussionAnnouncementRead } from '../../../../contexts/communication/notification/contracts/application.ts'
+import { discussionAnnouncementRead } from '../../../../contexts/communication/contracts/notification-application.api.ts'
 
-import type { DiscussionAnnouncementReadInput } from '../../../../contexts/communication/notification/contracts/operations/read-receipt/discussion-announcement-read.contract.ts'
+import type { DiscussionAnnouncementReadInput } from '../../../../contexts/communication/contracts/notification-read-receipt-discussion-announcement-read.contract.ts'
 
 /** A recipient may mark only the exact currently authorized publication and ownership generation. */
 export function discussionAnnouncementReadForActor(

@@ -3,14 +3,14 @@ import { expect, test, vi } from 'vitest'
 import {
   changeAccessInvitation,
   readInvitations,
-} from '../../src/contexts/governance/iam/contracts/application.ts'
+} from '../../src/contexts/governance/contracts/iam-application.api.ts'
 import type {
   InvitationCommand,
   InvitationQuery,
-} from '../../src/contexts/governance/iam/contracts/application.ts'
-import type { AccessInvitation } from '../../src/contexts/governance/iam/contracts/index.ts'
-import { manageInvitationContract } from '../../src/contexts/governance/iam/contracts/operations/invitation/manage-invitation.contract.ts'
-import { readInvitationsContract } from '../../src/contexts/governance/iam/contracts/operations/invitation/read-invitations.contract.ts'
+} from '../../src/contexts/governance/contracts/iam-application.api.ts'
+import type { AccessInvitation } from '../../src/contexts/governance/contracts/iam-public.api.ts'
+import { manageInvitationContract } from '../../src/contexts/governance/contracts/iam-invitation-manage-invitation.contract.ts'
+import { readInvitationsContract } from '../../src/contexts/governance/contracts/iam-invitation-read-invitations.contract.ts'
 
 const ownerId = 'organization:aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa'
 const target = { ownerId, repositoryId: 'project' }

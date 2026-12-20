@@ -1,15 +1,15 @@
-import { isInterfaceLocale } from '../../../../contexts/platform/preference/contracts/index.ts'
-import type { InterfaceLocale } from '../../../../contexts/platform/preference/contracts/index.ts'
+import { isInterfaceLocale } from '../../../../contexts/platform/contracts/preference-public.api.ts'
+import type { InterfaceLocale } from '../../../../contexts/platform/contracts/preference-public.api.ts'
 import { gistLibraryRef } from '../../gist/firestore/gists.server.ts'
 import { prepareChatRemoval } from '../../channel/firestore/chat-link.server.ts'
 import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/native-transaction.server.ts'
 import type { TransactionScope } from '../../../../core/transaction/scope.ts'
 import { FieldValue } from 'firebase-admin/firestore'
-import { decideProfileStatus } from '../../../../contexts/engagement/social/contracts/persistence.ts'
+import { decideProfileStatus } from '../../../../contexts/engagement/contracts/social-persistence.api.ts'
 import type {
   ProfileStatus,
   ProfileStatusCommand,
-} from '../../../../contexts/engagement/social/contracts/persistence.ts'
+} from '../../../../contexts/engagement/contracts/social-persistence.api.ts'
 import { ownershipInScope } from '../../organization/firestore/ownership.server.ts'
 import { deleteLineIdentity } from './line-identity.server.ts'
 import { adminFirestore } from '../../../integrations/firebase-admin/firestore/firestore.server.ts'

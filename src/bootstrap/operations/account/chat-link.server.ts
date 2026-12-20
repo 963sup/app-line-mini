@@ -3,9 +3,9 @@ import { createHash, randomBytes } from 'node:crypto'
 import {
   changeChatLink,
   resolveChatSubject,
-} from '../../../contexts/communication/channel/contracts/application.ts'
+} from '../../../contexts/communication/contracts/channel-application.api.ts'
 
-import type { LinkIntent } from '../../../contexts/communication/channel/contracts/application.ts'
+import type { LinkIntent } from '../../../contexts/communication/contracts/channel-application.api.ts'
 
 import { serverEnv } from '../../../environments/server.server.ts'
 import { adminFirestore } from '../../../infrastructure/integrations/firebase-admin/firestore/firestore.server.ts'

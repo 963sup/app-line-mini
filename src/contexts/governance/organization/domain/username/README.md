@@ -14,7 +14,7 @@
 
 ### Trace callers
 
-Direct references: [register-line-chat.ts](../../../iam/application/commands/identity/register-line-chat.ts), [change-username.ts](../../application/commands/username/change-username.ts), [slug.ts](../../application/commands/username/slug.ts).
+Direct references: [register-line-chat.ts](../../../application/iam-register-line-chat.command.ts), [change-username.ts](../../../application/organization-change-username.command.ts), [slug.ts](../../../application/organization-slug.command.ts).
 
 <a id="spec"></a>
 
@@ -34,7 +34,7 @@ Direct references: [register-line-chat.ts](../../../iam/application/commands/ide
 
 A changes name; old name reserved for A (resolve via new or old name) → Recheck target read access under current eligibility; A changes name; old name reserved for A (claim reserved name) → Reject; A changes name; old name reserved for A (reclaim old name) → Determine according to current eligibility; A changes name; old name reserved for A (delete account) → Reserved name remains unreleased.
 
-[Responsibility boundary](#architecture) · [username.ts](username.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/account-username.test.ts)
+[Responsibility boundary](#architecture) · [username.ts](../../../domain/organization-username.model.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/account-username.test.ts)
 
 <a id="spec-網址與可見性"></a>
 

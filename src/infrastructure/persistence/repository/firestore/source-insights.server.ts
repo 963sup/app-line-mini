@@ -8,7 +8,7 @@ import {
   dependencyEndpoint,
   internalClosureWorkflow,
   repositorySubscriptions,
-} from '../../../../contexts/collaboration/repository/contracts/persistence.ts'
+} from '../../../../contexts/collaboration/contracts/repository-persistence.api.ts'
 import type {
   DependencyEdge,
   DiscussionContribution,
@@ -17,7 +17,7 @@ import type {
   MeasuredDeliveryAttempt,
   RunMetric,
   TrafficDay,
-} from '../../../../contexts/collaboration/repository/contracts/persistence.ts'
+} from '../../../../contexts/collaboration/contracts/repository-persistence.api.ts'
 import type { RepositoryProvider } from './repository.server.ts'
 
 function issueFacts(snapshot: DocumentSnapshot) {

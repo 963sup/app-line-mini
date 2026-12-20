@@ -10,7 +10,7 @@ import {
   lineRetryKeyLifetimeMs,
   lineRetryWindowMs,
 } from '../../integrations/line/messaging/delivery/retry-protocol.server.ts'
-import type { InterfaceLocale } from '../../../contexts/platform/preference/contracts/index.ts'
+import type { InterfaceLocale } from '../../../contexts/platform/contracts/preference-public.api.ts'
 import type { Firestore, Transaction } from 'firebase-admin/firestore'
 
 export type { Delivery }

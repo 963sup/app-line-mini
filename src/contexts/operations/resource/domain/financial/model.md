@@ -35,15 +35,15 @@ Repository 保存作業意圖及來源結果的引用。預算額度、財務核
 
 | 語意                                               | 權威純模型                             | 來源交易                       |
 | -------------------------------------------------- | -------------------------------------- | ------------------------------ |
-| 容量與摘要                                         | [capacity.ts](capacity.ts)             | Finance 預算查詢               |
-| 預算識別、世代、撥配、耗用、費率                   | [budget.ts](budget.ts)                 | Finance 預算及支用交易         |
-| 財務意圖、裁決／撤回／沖銷規劃、核定金額、簽退試算 | [disbursement.ts](disbursement.ts)     | Finance 審核與 Points 共同提交 |
-| 原幣金額與精度                                     | [expense-amount.ts](expense-amount.ts) | Finance 原幣核銷               |
-| 費用提交、重送、獨立審核及原幣彙總                 | [expense-claim.ts](expense-claim.ts)   | Finance 費用來源               |
-| 待補證據草稿及轉正                                 | [expense-draft.ts](expense-draft.ts)   | Finance 草稿與核銷來源         |
-| 確認交易與沖銷對帳                                 | [receipt.ts](receipt.ts)               | Points 授權查帳，Finance 對帳  |
+| 容量與摘要                                         | [capacity.ts](../../../domain/resource-financial-capacity.model.ts)             | Finance 預算查詢               |
+| 預算識別、世代、撥配、耗用、費率                   | [budget.ts](../../../domain/resource-financial-budget.model.ts)                 | Finance 預算及支用交易         |
+| 財務意圖、裁決／撤回／沖銷規劃、核定金額、簽退試算 | [disbursement.ts](../../../domain/resource-financial-disbursement.model.ts)     | Finance 審核與 Points 共同提交 |
+| 原幣金額與精度                                     | [expense-amount.ts](../../../domain/resource-financial-expense-amount.model.ts) | Finance 原幣核銷               |
+| 費用提交、重送、獨立審核及原幣彙總                 | [expense-claim.ts](../../../domain/resource-financial-expense-claim.model.ts)   | Finance 費用來源               |
+| 待補證據草稿及轉正                                 | [expense-draft.ts](../../../domain/resource-financial-expense-draft.model.ts)   | Finance 草稿與核銷來源         |
+| 確認交易與沖銷對帳                                 | [receipt.ts](../../../domain/resource-financial-receipt.model.ts)               | Points 授權查帳，Finance 對帳  |
 
-[預算用例](../../application/commands/financial/operate-budget.ts)先查來源資格、世代及重送收據，再由 [planBudgetChange](budget.ts) 判定各命令的預期版次、父子容量與費率轉移。首次撥配的子預算從第一版開始，父子與收據共同提交。父子預算的撥配與消耗不可重複扣減；原始世代及版次須一致，費率試算不能授權發放。原幣與 Points 不隱式換算。來源用例維持 [Finance 規則與交易](ports.md) 及 [Points 帳本](points/ports.md)，不建立 Resource 平行帳本。
+[預算用例](../../../application/resource-operate-budget.command.ts)先查來源資格、世代及重送收據，再由 [planBudgetChange](../../../domain/resource-financial-budget.model.ts) 判定各命令的預期版次、父子容量與費率轉移。首次撥配的子預算從第一版開始，父子與收據共同提交。父子預算的撥配與消耗不可重複扣減；原始世代及版次須一致，費率試算不能授權發放。原幣與 Points 不隱式換算。來源用例維持 [Finance 規則與交易](ports.md) 及 [Points 帳本](points/ports.md)，不建立 Resource 平行帳本。
 
 [預算純驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/resource/tests/domain/budget.test.ts) · [費用純驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/resource/tests/domain/expense-claim.test.ts) · [容量及對帳 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/resource/tests/domain/financial.test.ts)。
 
@@ -54,33 +54,33 @@ Repository 保存作業意圖及來源結果的引用。預算額度、財務核
 
 表單與草稿最多九位整數 （TWD 或 USD）→ 小數最多兩位；表單與草稿最多九位整數 （JPY）→ 只接受整數；直接申報 API → 沿用最小單位整數契約；顯示金額 → 保留全部有效位數。
 
-[原幣與正的安全整數最小單位](expense-amount.ts)
+[原幣與正的安全整數最小單位](../../../domain/resource-financial-expense-amount.model.ts)
 
 可讀清單的 canReview 僅限待核銷、另一位有權 Owner、庫未封存且版次可安全遞增。核准或拒絕即結案，固定原額與收據。提交、讀取、核准均重查收據，失效仍可由有權審核人拒絕。封存庫禁止變更。
 
 Content 持有群聊確認與來源資料。Finance 持有待補證據草稿與正式申報，Resource.Information 持有固定收據版次。結算、換匯、總帳、保存協議及更正流程待另案。
 
-[實作](expense-claim.ts) · [集合清冊](../../firestore-collections.json) · [Port](ports.md)
+[實作](../../../domain/resource-financial-expense-claim.model.ts) · [集合清冊](../../firestore-collections.json) · [Port](ports.md)
 
 Resource.Financial 從當前來源快照判斷組織資格，並固定申請的 Repository 歸屬世代。相同來源收據可被不同命令引用，各命令只在自己的核銷範圍建立事實。
 
 ## 待補證據草稿
 
-群聊報帳保留原始金額字串、幣別與描述。採納和正式申報共用非空、最多 512 個 UTF-16 單位的描述限制。超限保留待確認來源，不截斷或建立草稿。人工確認只建立待補證據草稿，正式申報須提交固定收據版本並通過現有 Finance 規則。確認主體僅供查閱限制，未推定為原申請人。[程式入口](../../application/commands/financial/manage-conversation-expense.ts)
+群聊報帳保留原始金額字串、幣別與描述。採納和正式申報共用非空、最多 512 個 UTF-16 單位的描述限制。超限保留待確認來源，不截斷或建立草稿。人工確認只建立待補證據草稿，正式申報須提交固定收據版本並通過現有 Finance 規則。確認主體僅供查閱限制，未推定為原申請人。[程式入口](../../../application/resource-manage-conversation-expense.command.ts)
 
 申報人從同庫選擇 File ID 與 Revision ID。Resource.Financial 在原 Finance 交易重驗來源與歸屬、查核收據、移除草稿並建立待核銷案件。案件保留來源版本、原幣與原始金額字串，並按既有契約保存確切整數最小單位。收據仍有效時，同版重送沿用案件。另一版收據回傳衝突。獨立核銷沿用 Finance 公開操作。來源撤回或固定收據失效時，群聊 Tools 停止披露該列，正式申報保留在原組織。
 
-[個人草稿](../../application/commands/financial/manage-personal-expense.ts)編輯與附收據先核對提交者、ID 與版次。送出後保留原草稿版次，重送須同提交者、同 ID、同承擔組織且同草稿版次。缺少原始版次的既有申報只供查閱與審核，重送回傳衝突。
+[個人草稿](../../../application/resource-manage-personal-expense.command.ts)編輯與附收據先核對提交者、ID 與版次。送出後保留原草稿版次，重送須同提交者、同 ID、同承擔組織且同草稿版次。缺少原始版次的既有申報只供查閱與審核，重送回傳衝突。
 
 直接申報使用者可在送出前調整表單，選定同庫固定收據後採用既有申報操作。正式案件沿用固定原幣、原額與收據規則，群聊採納之正式案件也進入同一核銷清單。
 
 ## 核准費用彙總
 
-[核准費用彙總](../../application/queries/financial/summarize-approved-claims.ts) `summarize` 接受至多 30 筆明確申報引用，逐筆沿用單筆讀取的組織成員、來源完全讀權、申報人或核銷者資格及固定收據查核。只統計仍可讀的核准申報，依原幣回傳件數與十進位最小貨幣單位字串。彙總涵蓋提供的引用。
+[核准費用彙總](../../../application/resource-summarize-approved-claims.query.ts) `summarize` 接受至多 30 筆明確申報引用，逐筆沿用單筆讀取的組織成員、來源完全讀權、申報人或核銷者資格及固定收據查核。只統計仍可讀的核准申報，依原幣回傳件數與十進位最小貨幣單位字串。彙總涵蓋提供的引用。
 
 ## budget
 
-[BudgetScope](budget.ts) = enterpriseId + 選填 organizationId + 選填 repositoryId。BudgetIdentity 加上歸附及庫所有權世代，唯一定位預算。
+[BudgetScope](../../../domain/resource-financial-budget.model.ts) = enterpriseId + 選填 organizationId + 選填 repositoryId。BudgetIdentity 加上歸附及庫所有權世代，唯一定位預算。
 
 - capacity、allocated（未收回的直接子層額度，含已花費）、consumed（本層直接消耗）均為非負安全整數。`available = capacity - allocated - consumed ≥ 0`。
 - 撥配、收回、歷史回收同時更新父 allocated 與子 capacity，按企業及 requestId 存不可變回執。歷史額度依原父層 Owner 資格讀取及回收，已消耗或仍分配部分不可回收。新世代另建。
@@ -99,7 +99,7 @@ executed 必有 Points 交易 ID。reversed 保留原 ID、沖銷 ID、原因及
 
 普通撥配與回收須核對原預算歸附／所有權世代及父子版本。本人歷史僅投影既有意圖，不複製帳本。原申請人失去來源資格後仍可撤回未執行意圖。
 
-Checkout Review 沿用 Disbursement，以企業與全域唯一的場次雜湊識別，和客戶端 UUID 分離。固定受益人、來源世代及觀測區間。pending → rejected 保留未核定狀態，pending → executed 固定核定數量與交易，executed → reversed 保留原始核定值。重送須匹配決策者、數量與原版本，已結案不能重開。區間只提供觀測時間。[試算](disbursement.ts)以整數計算完整段數乘每段點數，無設定時省略 estimate，未滿一段為 0，超出安全整數為 null。三者都不自動核准。
+Checkout Review 沿用 Disbursement，以企業與全域唯一的場次雜湊識別，和客戶端 UUID 分離。固定受益人、來源世代及觀測區間。pending → rejected 保留未核定狀態，pending → executed 固定核定數量與交易，executed → reversed 保留原始核定值。重送須匹配決策者、數量與原版本，已結案不能重開。區間只提供觀測時間。[試算](../../../domain/resource-financial-disbursement.model.ts)以整數計算完整段數乘每段點數，無設定時省略 estimate，未滿一段為 0，超出安全整數為 null。三者都不自動核准。
 
 費率異動沿用 BudgetReceipt，記錄操作者、版本、時間、來源世代與費率，null 表示停用。重送不新增異動。簽退統計依相同庫預算世代跨頁統計 pending、executed、rejected、reversed，淨發點只加總 executed。
 

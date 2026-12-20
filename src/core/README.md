@@ -113,7 +113,7 @@ New or extracted Core components MUST have locatable actual cross-domain consume
 | [transaction/scope.ts](transaction/scope.ts)                           | transactionScopeBrand, TransactionScope                                                                                         | Transaction scope protocol without Firestore implementation                                                                                                                             |
 | [transaction/unit-of-work.ts](transaction/unit-of-work.ts)             | UnitOfWork                                                                                                                      | Technology-neutral joint commit, rerun, and failure propagation contract                                                                                                                |
 
-Use public capabilities through existing named files; do not add root barrels exposing all components. Check consumers and compatibility before adding exports. Named business operation schema, ID, and HTTP metadata belong to source Context contracts/operations/; see [Operation Contract](operation/README.md) for detailed operation rules.
+Use public capabilities through existing named files; do not add root barrels exposing all components. Check consumers and compatibility before adding exports. Named business operation schema, ID, and HTTP metadata belong to source Context contracts/*.contract.ts; see [Operation Contract](operation/README.md) for detailed operation rules.
 
 <a id="命名規範"></a>
 
@@ -178,8 +178,8 @@ The following names describe responsibilities. Prove new shared shapes individua
 | ------------------------------------------------ | ------------------------------------------------ |
 | Shared representation of verified principal      | core/identity/principal.ts                       |
 | Shared HTTP/RPC contract shape                   | core/operation/contract.ts                       |
-| Issue creation input/output schema               | contexts/repository/contracts/operations/        |
-| Issue creation business command                  | contexts/repository/application/                 |
+| Issue creation input/output schema               | contexts/collaboration/contracts/*.contract.ts        |
+| Issue creation business command                  | contexts/collaboration/application/                 |
 | IssueClosed domain and integration events        | Source Repository Domain/public event contract   |
 | Role policy or resource authorization            | IAM and source Context                           |
 | LINE Token verification                          | infrastructure/integrations/line/authentication/ |

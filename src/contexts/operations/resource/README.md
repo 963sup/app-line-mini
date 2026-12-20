@@ -61,10 +61,10 @@ Each resource type determines availability and commitment according to its own [
 
 | Change Purpose                                    | Source and Responsibility                                                                                                                                                                                                                                                                                    |
 | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Preserve existing client compatibility            | [Repository Activity](../../collaboration/repository/contracts/operations/activity/repository-activity.contract.ts) retains operation IDs, using [Resource Schema](../workforce/contracts/participation-schemas.ts)                                                                                                                        |
+| Preserve existing client compatibility            | [Repository Activity](../../collaboration/contracts/repository-activity-repository-activity.contract.ts) retains operation IDs, using [Resource Schema](../contracts/workforce-participation-schemas.schema.ts)                                                                                                                        |
 | Integrate trusted identity and source permissions | Bootstrap assembles [MINI App](../../../bootstrap/operations/repository/activity.server.ts) and [LINE](../../../bootstrap/operations/line-messaging/line-group-interaction.server.ts). Account provides identities and group bindings; Repository provides current repository permissions, ownership, and settings |
 | Decision rules                                    | [Workforce](../workforce/model.md) handles participation eligibility, valid sessions, geofencing, and intent matching. Decisions are independent of Firestore                                                                                                                                                     |
-| Coordinate commands and queries                   | [Human Participation Operations](../workforce/application/commands/participation/operate-participation.ts) distinguish snapshots and writes, revalidating authorization through [Read/Write Interfaces](../workforce/application/ports/out/participation/participation.ts) on each attempt. New events are dispatched only after commit                |
+| Coordinate commands and queries                   | [Human Participation Operations](../application/workforce-operate-participation.command.ts) distinguish snapshots and writes, revalidating authorization through [Read/Write Interfaces](../application/workforce-participation.out-port.ts) on each attempt. New events are dispatched only after commit                |
 | Persist and publish                               | [Activity Adapter](../../../infrastructure/persistence/repository/firestore/activity.server.ts) maps existing collections, committing activity events through Repository Event Bus. [Group Receipts](../../../infrastructure/persistence/workforce/firestore/group-check-in.server.ts) store interaction results  |
 
 <a id="交易與事件"></a>
@@ -85,13 +85,13 @@ Each resource type determines availability and commitment according to its own [
 - Original transaction → Source and storage interfaces: Atomic commit
 - Original transaction → MINI App or group entry point: Committed result
 
-Transaction exceptions roll back the complete write. Independent consumers handle processing after commit; delivery failures retry through existing event mechanisms. Finance uses eligible check-out observations, with financial decisions retained by the [Consumer](application/event-handlers/financial/receive-checkout.ts).
+Transaction exceptions roll back the complete write. Independent consumers handle processing after commit; delivery failures retry through existing event mechanisms. Finance uses eligible check-out observations, with financial decisions retained by the [Consumer](../application/resource-receive-checkout.handler.ts).
 
 <a id="資料權威"></a>
 
 ### Data Authority
 
-[Workforce Collection Inventory](../workforce/firestore-collections.json) registers humanParticipation for movement, breaks, attendance correction, and leave. New operations share [Source Authorization](../../../bootstrap/operations/repository/actions/human-action.server.ts) with [Repository.Action](../workforce/application/queries/participation/eligible-participation.ts) and Activity, rechecking eligibility in the same transaction. [Human Use Cases](../workforce/application/commands/participation/manage-human.ts) coordinate reads and writes; leave and attendance correction share [Review and Withdrawal Rules](../workforce/domain/review/request-review.ts). Workforce determines participation transitions and owns the global activeCheckIns pointer; existing Activity observations and events retain the [Repository Inventory](../../collaboration/repository/firestore-collections.json) and original transaction. This division does not authorize other Contexts to read or write collections directly. See [Data Design](DESIGN.md#現行參與資料) for identities, generations, and historical retention.
+[Workforce Collection Inventory](../workforce/firestore-collections.json) registers humanParticipation for movement, breaks, attendance correction, and leave. New operations share [Source Authorization](../../../bootstrap/operations/repository/actions/human-action.server.ts) with [Repository.Action](../application/workforce-eligible-participation.query.ts) and Activity, rechecking eligibility in the same transaction. [Human Use Cases](../application/workforce-manage-human.command.ts) coordinate reads and writes; leave and attendance correction share [Review and Withdrawal Rules](../domain/workforce-review-request-review.policy.ts). Workforce determines participation transitions and owns the global activeCheckIns pointer; existing Activity observations and events retain the [Repository Inventory](../../collaboration/repository/firestore-collections.json) and original transaction. This division does not authorize other Contexts to read or write collections directly. See [Data Design](DESIGN.md#現行參與資料) for identities, generations, and historical retention.
 
 <a id="spec"></a>
 
@@ -105,7 +105,7 @@ Transaction exceptions roll back the complete write. Independent consumers handl
 
 ### Current Operations
 
-The following use `repository.activity.` as a common prefix. Field types and formats follow [Public Operations](../../collaboration/repository/contracts/operations/activity/repository-activity.contract.ts) and [Input and Output Validation](../workforce/contracts/participation-schemas.ts). Self is obtained from trusted identity, and operation scope includes `ownerId` and `repositoryId`.
+The following use `repository.activity.` as a common prefix. Field types and formats follow [Public Operations](../../collaboration/contracts/repository-activity-repository-activity.contract.ts) and [Input and Output Validation](../contracts/workforce-participation-schemas.schema.ts). Self is obtained from trusted identity, and operation scope includes `ownerId` and `repositoryId`.
 
 | Operation       | Key Inputs                                                     | Observable Result after Success                                                                                                 |
 | --------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
@@ -114,7 +114,7 @@ The following use `repository.activity.` as a common prefix. Field types and for
 | `list`          | Optional person, start/end times, session identifier           | Returns archive state, generation, management eligibility, personal current session, cross-repository hint, and visible details |
 | `participation` | Optional person and start/end times                            | Returns deduplicated, sorted personnel list and daily check-in counts                                                           |
 
-[LINE Group Commands](../workforce/application/commands/participation/group-check-in.ts) additionally resolve using binding and event time; group check-out uses `requestedAt`. Unbound, disabled, unauthorized, or multiple eligible targets return `unbound`, `disabled`, `forbidden`, and `ambiguous`, respectively. Unidentified self returns `unauthenticated`.
+[LINE Group Commands](../application/workforce-group-check-in.command.ts) additionally resolve using binding and event time; group check-out uses `requestedAt`. Unbound, disabled, unauthorized, or multiple eligible targets return `unbound`, `disabled`, `forbidden`, and `ambiguous`, respectively. Unidentified self returns `unauthenticated`.
 
 <a id="寫入驗收"></a>
 
@@ -141,7 +141,7 @@ Business rejection writes no success sessions, success receipts, or activity eve
 
 #### Location Boundary
 
-Skip geofencing when no radius is configured. When enabled, let `r` be radius, `d` distance, and `a` accuracy, all measured in meters; apply [Geofence Rules](../workforce/domain/attendance/check-geofence.ts) in order.
+Skip geofencing when no radius is configured. When enabled, let `r` be radius, `d` distance, and `a` accuracy, all measured in meters; apply [Geofence Rules](../domain/workforce-attendance-check-geofence.model.ts) in order.
 
 | Condition            | Result                    |
 | -------------------- | ------------------------- |

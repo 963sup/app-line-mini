@@ -1,4 +1,4 @@
-import type { CloseReason } from '../../../../contexts/collaboration/repository/contracts/client.ts'
+import type { CloseReason } from '../../../../contexts/collaboration/contracts/repository-client.api.ts'
 import { readPulse } from '../../../../routes/functions/repository/pulse/read-pulse.functions'
 import { useRepository } from '../use-repository'
 import * as m from '@/app/i18n/generated/messages.js'

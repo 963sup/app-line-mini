@@ -13,13 +13,13 @@ import {
 import {
   assistantScope,
   conversationInput,
-} from '../../../../../contexts/communication/channel/contracts/operations/conversation.input.ts'
-import { manageGroupBindingContract } from '../../../../../contexts/communication/channel/contracts/operations/ownership/manage-group-binding.contract.ts'
+} from '../../../../../contexts/communication/contracts/channel-conversation-input.schema.ts'
+import { manageGroupBindingContract } from '../../../../../contexts/communication/contracts/channel-ownership-manage-group-binding.contract.ts'
 import { manageGroupBindingForActor } from '../../../../../bootstrap/operations/account/index.server.ts'
 import {
   groupId,
   groupWorkInput,
-} from '../../../../../contexts/communication/channel/contracts/operations/group-binding.input.ts'
+} from '../../../../../contexts/communication/contracts/channel-group-binding-input.schema.ts'
 import { expectedActor } from '../../../../../core/resource/input.ts'
 import { jsonEndpoint } from '../../../../../infrastructure/http/response/json-endpoint.server.ts'
 

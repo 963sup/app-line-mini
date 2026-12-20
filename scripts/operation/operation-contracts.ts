@@ -462,7 +462,7 @@ export function readOperationContracts(): Array<ContractMetadata> {
     const { name: exportName, object } = declarations[0]
     assert.equal(
       exportName,
-      contractExportName(basename(file, '.contract.ts')),
+      contractExportName(basename(contractKey(file), '.contract.ts')),
       file + ' invalid contract export',
     )
     const authentication = property(object, 'authentication')?.value

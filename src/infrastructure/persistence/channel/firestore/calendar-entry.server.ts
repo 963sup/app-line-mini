@@ -6,7 +6,7 @@ import type {
   CalendarEntry,
   CalendarEntryStore,
   ConfirmedToolLocation,
-} from '../../../../contexts/communication/channel/contracts/persistence.ts'
+} from '../../../../contexts/communication/contracts/channel-persistence.api.ts'
 
 /** Keep the historical key for LINE records. Standalone rows must stay inaccessible. */
 export function calendarEntryStore(

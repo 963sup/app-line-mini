@@ -14,7 +14,7 @@
 
 ### Trace callers
 
-Direct references: [commands/membership/change-team-membership.ts](../../application/commands/membership/change-team-membership.ts), [ports/out/membership/change-team-membership.ts](../../application/ports/out/membership/change-team-membership.ts).
+Direct references: [commands/membership/change-team-membership.ts](../../../application/organization-change-team-membership.command.ts), [ports/out/membership/change-team-membership.ts](../../../application/organization-change-team-membership.out-port.ts).
 
 <a id="spec"></a>
 
@@ -38,7 +38,7 @@ Distinguish delegated operations from roster writes.
 
 grant: Member and Team belong to the same account roster? (No: member absent or Team belongs to another account) → No update; grant: Member and Team belong to the same account roster? (Yes) → Transaction version still valid?; Transaction version still valid? (No, stale version race) → No update; Transaction version still valid? (Yes, repeated grant) → Retain only one member record.
 
-[Responsibility boundary](#architecture) · [membership.ts](membership.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/team-membership.test.ts)
+[Responsibility boundary](#architecture) · [membership.ts](../../../domain/organization-membership.model.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/team-membership.test.ts)
 
 <a id="施工順序"></a>
 

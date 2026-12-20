@@ -3,7 +3,7 @@ import * as m from '@/app/i18n/generated/messages.js'
 import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
 import { PointsLedger, usePointsWallets } from '../../../../features/points'
 import { failureText } from '@/app/feedback/failure-text'
-import type { AccountDirectoryEntry } from '../../../../../contexts/governance/organization/contracts/client'
+import type { AccountDirectoryEntry } from '../../../../../contexts/governance/contracts/organization-client.api'
 
 /** Workspace defines the operating scope; the user's wallet selector is not a second authority. */
 export function PointsPage({

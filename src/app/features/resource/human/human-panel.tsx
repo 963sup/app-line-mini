@@ -9,8 +9,8 @@ import { formatDateTime } from '@/app/i18n/formatting'
 import { Button } from '@/shadcn/components/ui/button'
 import { Input } from '@/shadcn/components/ui/input'
 import { humanParticipation } from '../../../../routes/functions/resource/human/human.functions'
-import { humanContract } from '../../../../contexts/operations/workforce/contracts/operations/human/human.contract'
-import type { HumanInput } from '../../../../contexts/operations/workforce/contracts/operations/human/human.contract'
+import { humanContract } from '../../../../contexts/operations/contracts/workforce-human-human.contract'
+import type { HumanInput } from '../../../../contexts/operations/contracts/workforce-human-human.contract'
 
 type Props = {
   subject: string

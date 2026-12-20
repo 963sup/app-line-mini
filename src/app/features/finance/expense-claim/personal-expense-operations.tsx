@@ -6,7 +6,7 @@ import { operateExpenseClaim } from './operate-expense-claim'
 import * as m from '@/app/i18n/generated/messages.js'
 import { useState } from 'react'
 import { Button } from '@/shadcn/components/ui/button'
-import { expenseClaimContract } from '../../../../contexts/operations/resource/contracts/operations/expense-claim/expense-claim.contract'
+import { expenseClaimContract } from '../../../../contexts/operations/contracts/resource-expense-claim-expense-claim.contract'
 
 const actions = ['approvePersonal', 'rejectPersonal'] as const
 

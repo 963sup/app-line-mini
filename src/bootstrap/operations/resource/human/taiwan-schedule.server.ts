@@ -1,5 +1,5 @@
-import type { Schedule } from '../../../../contexts/operations/workforce/contracts/index.ts'
-import { readSchedule } from '../../../../contexts/operations/workforce/contracts/application.ts'
+import type { Schedule } from '../../../../contexts/operations/contracts/workforce-public.api.ts'
+import { readSchedule } from '../../../../contexts/operations/contracts/workforce-application.api.ts'
 import { adminFirestore } from '../../../../infrastructure/integrations/firebase-admin/firestore/firestore.server.ts'
 import { firestoreTaiwanCalendar } from '../../../../infrastructure/persistence/workforce/firestore/calendar-cache.server.ts'
 

@@ -4,8 +4,8 @@ import { formatDateTime, formatNumber } from '@/app/i18n/formatting'
 import {
   commitParents,
   versionGraph,
-} from '../../../../contexts/collaboration/repository/contracts/client.ts'
-import type { VersionView } from '../../../../contexts/collaboration/repository/contracts/client.ts'
+} from '../../../../contexts/collaboration/contracts/repository-client.api.ts'
+import type { VersionView } from '../../../../contexts/collaboration/contracts/repository-client.api.ts'
 
 /** Small, bounded SVG graph with real edges and an accessible textual representation. */
 export function VersionNetwork({ view }: { view: VersionView }) {

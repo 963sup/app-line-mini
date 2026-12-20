@@ -32,7 +32,7 @@ pnpm install --frozen-lockfile
 
 See the [environment configuration template](.env.example) for real-device development and deployment variable names.
 
-Start the required services separately following the [local LINE development steps](docs/development/integrations/line/README.md#本機開發), then open the Local URL displayed by Vite and sign in with a local test account. The first observable account use case is `POST /api/account/read-account`. [Implementation](src/contexts/governance/organization/application/queries/directory/read-account.ts)
+Start the required services separately following the [local LINE development steps](docs/development/integrations/line/README.md#本機開發), then open the Local URL displayed by Vite and sign in with a local test account. The first observable account use case is `POST /api/account/read-account`. [Implementation](src/contexts/governance/application/organization-read-account.query.ts)
 
 <a id="專案結構與文件導覽"></a>
 

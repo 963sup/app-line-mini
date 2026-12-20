@@ -9,10 +9,10 @@ import {
 import {
   operateAppointment,
   runDueAppointments,
-} from '../../../../contexts/collaboration/repository/contracts/application.ts'
-import type { AppointmentInput } from '../../../../contexts/collaboration/repository/contracts/operations/actions/appointment.contract.ts'
-import { projectTaskAccess } from '../../../../contexts/collaboration/project/contracts/application.ts'
-import { taskContract } from '../../../../contexts/collaboration/project/contracts/operations/task/task.contract.ts'
+} from '../../../../contexts/collaboration/contracts/repository-application.api.ts'
+import type { AppointmentInput } from '../../../../contexts/collaboration/contracts/repository-actions-appointment.contract.ts'
+import { projectTaskAccess } from '../../../../contexts/collaboration/contracts/project-application.api.ts'
+import { taskContract } from '../../../../contexts/collaboration/contracts/project-task-task.contract.ts'
 import { performTaskInScope } from '../../project/task/task.server.ts'
 import { readRepositorySummary } from '../collaboration.server.ts'
 import { isFirebaseUserEnabled } from '../../../../infrastructure/integrations/firebase-admin/auth/identity.server.ts'

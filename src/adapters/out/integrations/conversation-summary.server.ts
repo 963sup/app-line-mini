@@ -1,6 +1,6 @@
 import type { StructuredResponse } from './conversation-output.server.ts'
 import * as v from 'valibot'
-import type { SummaryProvider } from '../../../contexts/communication/channel/contracts/index.ts'
+import type { SummaryProvider } from '../../../contexts/communication/contracts/channel-public.api.ts'
 import { InvalidConversationOutput } from './conversation-output.server.ts'
 
 const topic = { title: v.string(), detail: v.string() }

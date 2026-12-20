@@ -51,8 +51,8 @@ import { differs, oracleProperty, pass } from '@tanstack/oracles'
 import {
   canManageAccount,
   publicAccountTitle,
-} from '../../../src/contexts/governance/organization/domain/account/governance-access.ts'
-import type { GovernedAccount } from '../../../src/contexts/governance/organization/domain/account/governed-account.ts'
+} from '../../../src/contexts/governance/domain/organization-account-governance-access.policy.ts'
+import type { GovernedAccount } from '../../../src/contexts/governance/domain/organization-account-governed-account.model.ts'
 
 const manage = 'ORG-ACCOUNT-01'
 const summary = 'ORG-ACCOUNT-02'
@@ -92,7 +92,7 @@ oracleProperty<Access, unknown>({
     limits: '只判定管理資格。',
   },
   owns: [
-    'src/contexts/governance/organization/domain/account/governance-access.ts#canManageAccount',
+    'src/contexts/governance/domain/organization-account-governance-access.policy.ts#canManageAccount',
   ],
   histories: management,
   label: (h) => h[0],
@@ -143,7 +143,7 @@ oracleProperty<Title, unknown>({
     limits: '不包括儲存庫或網址反查。',
   },
   owns: [
-    'src/contexts/governance/organization/domain/account/governance-access.ts#publicAccountTitle',
+    'src/contexts/governance/domain/organization-account-governance-access.policy.ts#publicAccountTitle',
   ],
   histories: titles,
   label: (h) => h[0],

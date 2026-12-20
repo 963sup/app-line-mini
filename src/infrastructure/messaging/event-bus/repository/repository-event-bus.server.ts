@@ -6,7 +6,7 @@ import type { Firestore } from 'firebase-admin/firestore'
 import type {
   RepositoryEvent,
   RepositoryEventSubscription,
-} from '../../../../contexts/collaboration/repository/contracts/index.ts'
+} from '../../../../contexts/collaboration/contracts/repository-public.api.ts'
 import { firestoreTransaction } from '../../../integrations/firebase-admin/firestore/transaction-scope.server.ts'
 import type { TransactionScope } from '../../../../core/transaction/scope.ts'
 

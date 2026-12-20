@@ -6,7 +6,7 @@ import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Button } from '@/shadcn/components/ui/button'
 import { failureText } from '../../../feedback/failure-text'
-import type { DisbursementInput } from '../../../../contexts/operations/resource/contracts/operations/disbursement/disbursement.contract'
+import type { DisbursementInput } from '../../../../contexts/operations/contracts/resource-disbursement-disbursement.contract'
 import { run } from '../../../../routes/functions/resource/financial/disbursement/disbursement.functions'
 import { disbursementQueryScope } from '../query-keys'
 

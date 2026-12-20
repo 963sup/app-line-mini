@@ -8,14 +8,14 @@ import { Input } from '@/shadcn/components/ui/input'
 import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
 import { Popover, PopoverContent, PopoverTrigger } from '@/shadcn/components/ui/popover'
 import { failureText } from '@/app/feedback/failure-text'
-import { generateIterationOptions } from '../../../../contexts/collaboration/project/contracts/client.ts'
+import { generateIterationOptions } from '../../../../contexts/collaboration/contracts/project-client.api.ts'
 import type {
   FieldAction,
   ProjectField,
   ProjectFieldKind,
   ProjectFieldValue,
   ProjectItem,
-} from '../../../../contexts/collaboration/project/contracts/client.ts'
+} from '../../../../contexts/collaboration/contracts/project-client.api.ts'
 import { run } from '../../../../routes/functions/project/project-field/manage-fields.functions'
 import { projectKeys } from '../query-keys'
 import type { ProjectScope } from '../query-keys'

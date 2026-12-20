@@ -7,8 +7,8 @@ import type {
   SetVisibility,
   Transfer,
   VersionState,
-} from '../../../../contexts/collaboration/repository/contracts/persistence.ts'
-import type { RepositoryAccessTarget } from '../../../../contexts/collaboration/repository/contracts/index.ts'
+} from '../../../../contexts/collaboration/contracts/repository-persistence.api.ts'
+import type { RepositoryAccessTarget } from '../../../../contexts/collaboration/contracts/repository-public.api.ts'
 import {
   queryDocuments,
   readSnapshots,
@@ -16,15 +16,15 @@ import {
 import { storeHistory } from './version-bodies.server.ts'
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
 import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/native-transaction.server.ts'
-import type { AccountOwnershipFacts } from '../../../../contexts/governance/organization/contracts/index.ts'
-import type { RepositoryRole } from '../../../../contexts/governance/iam/contracts/index.ts'
+import type { AccountOwnershipFacts } from '../../../../contexts/governance/contracts/organization-public.api.ts'
+import type { RepositoryRole } from '../../../../contexts/governance/contracts/iam-public.api.ts'
 import {
   disclosedTeams,
   evaluateResourceOwnerAccess,
   isAccountMember,
   repositoryTeamIncarnations,
-} from '../../../../contexts/governance/organization/contracts/persistence.ts'
-import { repositoryRoles } from '../../../../contexts/governance/iam/contracts/index.ts'
+} from '../../../../contexts/governance/contracts/organization-persistence.api.ts'
+import { repositoryRoles } from '../../../../contexts/governance/contracts/iam-public.api.ts'
 import {
   acceptsRepositoryScope,
   canListRepository,
@@ -46,7 +46,7 @@ import {
   repositoryTeamDirectory,
   transferRepositoryOwnership,
   validRepositoryCreation,
-} from '../../../../contexts/collaboration/repository/contracts/persistence.ts'
+} from '../../../../contexts/collaboration/contracts/repository-persistence.api.ts'
 import { FieldPath, FieldValue } from 'firebase-admin/firestore'
 import type { Firestore, Query, Transaction } from 'firebase-admin/firestore'
 import {

@@ -1,8 +1,8 @@
 import { activeParticipationPointer } from './active-participation.server.ts'
 import type { TransactionScope } from '../../../../core/transaction/scope.ts'
 import { firestoreTransaction } from '../../../integrations/firebase-admin/firestore/transaction-scope.server.ts'
-import type { HumanRecords } from '../../../../contexts/operations/workforce/contracts/persistence.ts'
-import type { HumanRecord } from '../../../../contexts/operations/workforce/contracts/index.ts'
+import type { HumanRecords } from '../../../../contexts/operations/contracts/workforce-persistence.api.ts'
+import type { HumanRecord } from '../../../../contexts/operations/contracts/workforce-public.api.ts'
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
 
 /** Human intervals and receipts join the activity authorization and session read attempt. */

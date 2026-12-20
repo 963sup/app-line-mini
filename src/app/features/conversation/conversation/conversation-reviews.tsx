@@ -7,7 +7,7 @@ import { useState } from 'react'
 import type {
   Candidate,
   CandidateFields,
-} from '../../../../contexts/communication/channel/contracts/client'
+} from '../../../../contexts/communication/contracts/channel-client.api'
 import { Input } from '@/shadcn/components/ui/input'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Button } from '@/shadcn/components/ui/button'

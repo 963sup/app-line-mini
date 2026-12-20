@@ -47,62 +47,62 @@
     "tests/oracles/social/profile-edit.oracle.test.ts": 10
   },
   "sources": {
-    "src/contexts/platform/preference/domain/localization/interface-locale.ts": {
+    "src/contexts/platform/domain/preference-localization-interface-locale.model.ts": {
       "minKilled": 8,
       "maxGaps": 0,
       "maxUnowned": 0
     },
-    "src/contexts/communication/channel/domain/group-binding/resource-group.ts": {
+    "src/contexts/communication/domain/channel-group-binding-resource-group.model.ts": {
       "minKilled": 26,
       "maxGaps": 0,
       "maxUnowned": 0
     },
-    "src/contexts/governance/organization/domain/structure/affiliation.ts": {
+    "src/contexts/governance/domain/organization-structure-affiliation.model.ts": {
       "minKilled": 67,
       "maxGaps": 0,
       "maxUnowned": 0
     },
-    "src/contexts/governance/iam/application/commands/grant/access-invitation.ts": {
+    "src/contexts/governance/application/iam-access-invitation.command.ts": {
       "minKilled": 254,
       "maxGaps": 0,
       "maxUnowned": 0
     },
-    "src/contexts/governance/organization/domain/ownership/ownership.ts": {
+    "src/contexts/governance/domain/organization-ownership.model.ts": {
       "minKilled": 83,
       "maxGaps": 0,
       "maxUnowned": 0
     },
-    "src/contexts/governance/organization/domain/account/governance-state.ts": {
+    "src/contexts/governance/domain/organization-account-governance-state.model.ts": {
       "minKilled": 7,
       "maxGaps": 0,
       "maxUnowned": 0
     },
-    "src/contexts/governance/organization/domain/membership/access-directory.ts": {
+    "src/contexts/governance/domain/organization-membership-access-directory.policy.ts": {
       "minKilled": 21,
       "maxGaps": 0,
       "maxUnowned": 0
     },
-    "src/contexts/governance/organization/application/queries/directory/read-account.ts": {
+    "src/contexts/governance/application/organization-read-account.query.ts": {
       "minKilled": 27,
       "maxGaps": 0,
       "maxUnowned": 0
     },
-    "src/contexts/governance/organization/domain/account/effective-membership.ts": {
+    "src/contexts/governance/domain/organization-account-effective-membership.model.ts": {
       "minKilled": 18,
       "maxGaps": 0,
       "maxUnowned": 0
     },
-    "src/contexts/governance/organization/domain/structure/repository-links.ts": {
+    "src/contexts/governance/domain/organization-structure-repository-links.model.ts": {
       "minKilled": 30,
       "maxGaps": 0,
       "maxUnowned": 0
     },
-    "src/contexts/governance/iam/domain/invitation/invitation.ts": {
+    "src/contexts/governance/domain/iam-invitation.model.ts": {
       "minKilled": 19,
       "maxGaps": 0,
       "maxUnowned": 0
     },
-    "src/contexts/collaboration/repository/domain/repository/grants.ts": {
+    "src/contexts/collaboration/domain/repository-grants.policy.ts": {
       "minKilled": 201,
       "maxGaps": 0,
       "maxUnowned": 0
@@ -117,47 +117,47 @@
       "maxGaps": 0,
       "maxUnowned": 0
     },
-    "src/contexts/governance/iam/application/commands/identity/register-line-chat.ts": {
+    "src/contexts/governance/application/iam-register-line-chat.command.ts": {
       "minKilled": 175,
       "maxGaps": 0,
       "maxUnowned": 0
     },
-    "src/contexts/governance/organization/application/commands/membership/change-team-membership.ts": {
+    "src/contexts/governance/application/organization-change-team-membership.command.ts": {
       "minKilled": 39,
       "maxGaps": 0,
       "maxUnowned": 0
     },
-    "src/contexts/governance/organization/domain/ownership/access-owner.ts": {
+    "src/contexts/governance/domain/organization-ownership-access-owner.policy.ts": {
       "minKilled": 23,
       "maxGaps": 0,
       "maxUnowned": 0
     },
-    "src/contexts/collaboration/project/domain/planning/project.ts": {
+    "src/contexts/collaboration/domain/project-planning-project.model.ts": {
       "minKilled": 43,
       "maxGaps": 0,
       "maxUnowned": 0
     },
-    "src/contexts/collaboration/project/domain/repository-link/repository-link.ts": {
+    "src/contexts/collaboration/domain/project-repository-link.model.ts": {
       "minKilled": 8,
       "maxGaps": 0,
       "maxUnowned": 0
     },
-    "src/contexts/collaboration/repository/domain/delivery/group-delivery.ts": {
+    "src/contexts/collaboration/domain/repository-delivery-group-delivery.model.ts": {
       "minKilled": 3,
       "maxGaps": 0,
       "maxUnowned": 0
     },
-    "src/contexts/operations/resource/application/services/financial/expense-claim-access.ts": {
+    "src/contexts/operations/application/resource-expense-claim-access.service.ts": {
       "minKilled": 32,
       "maxGaps": 0,
       "maxUnowned": 0
     },
-    "src/contexts/operations/resource/domain/financial/capacity.ts": {
+    "src/contexts/operations/domain/resource-financial-capacity.model.ts": {
       "minKilled": 26,
       "maxGaps": 0,
       "maxUnowned": 0
     },
-    "src/contexts/operations/resource/domain/financial/points/account/points-account.ts": {
+    "src/contexts/operations/domain/resource-financial-points-account.model.ts": {
       "minKilled": 32,
       "maxGaps": 0,
       "maxUnowned": 0
@@ -202,67 +202,67 @@
       "maxGaps": 0,
       "maxUnowned": 0
     },
-    "src/contexts/governance/iam/domain/authorization/permission.ts": {
+    "src/contexts/governance/domain/iam-authorization-permission.policy.ts": {
       "minKilled": 80,
       "maxGaps": 0,
       "maxUnowned": 0
     },
-    "src/contexts/collaboration/repository/domain/repository/access.ts": {
+    "src/contexts/collaboration/domain/repository-access.policy.ts": {
       "minKilled": 41,
       "maxGaps": 0,
       "maxUnowned": 0
     },
-    "src/contexts/collaboration/repository/contracts/repository-permission.ts": {
+    "src/contexts/collaboration/contracts/repository-permission.schema.ts": {
       "minKilled": 4,
       "maxGaps": 0,
       "maxUnowned": 0
     },
-    "src/contexts/collaboration/repository/domain/issue/participants.ts": {
+    "src/contexts/collaboration/domain/repository-issue-participants.model.ts": {
       "minKilled": 10,
       "maxGaps": 0,
       "maxUnowned": 0
     },
-    "src/contexts/collaboration/gist/domain/publication/gist.ts": {
+    "src/contexts/collaboration/domain/gist-publication-gist.model.ts": {
       "minKilled": 58,
       "maxGaps": 0,
       "maxUnowned": 0
     },
-    "src/contexts/governance/organization/domain/structure/team-eligibility.ts": {
+    "src/contexts/governance/domain/organization-structure-team-eligibility.policy.ts": {
       "minKilled": 53,
       "maxGaps": 0,
       "maxUnowned": 0
     },
-    "src/contexts/engagement/social/domain/follow/follow.ts": {
+    "src/contexts/engagement/domain/social-follow.model.ts": {
       "minKilled": 2,
       "maxGaps": 0,
       "maxUnowned": 0
     },
-    "src/contexts/engagement/recognition/domain/achievement/issue-achievement.ts": {
+    "src/contexts/engagement/domain/recognition-achievement-issue-achievement.model.ts": {
       "minKilled": 7,
       "maxGaps": 0,
       "maxUnowned": 0
     },
-    "src/contexts/engagement/social/domain/sponsors/sponsor-page.ts": {
+    "src/contexts/engagement/domain/social-sponsors-sponsor-page.model.ts": {
       "minKilled": 19,
       "maxGaps": 0,
       "maxUnowned": 0
     },
-    "src/contexts/communication/notification/domain/inbox/notice-state.ts": {
+    "src/contexts/communication/domain/notification-inbox-notice-state.model.ts": {
       "minKilled": 8,
       "maxGaps": 0,
       "maxUnowned": 0
     },
-    "src/contexts/operations/workforce/domain/leave/leave.ts": {
+    "src/contexts/operations/domain/workforce-leave.model.ts": {
       "minKilled": 24,
       "maxGaps": 0,
       "maxUnowned": 0
     },
-    "src/contexts/operations/resource/domain/intangible/conversation/daily-budget.ts": {
+    "src/contexts/operations/domain/resource-intangible-daily-budget.model.ts": {
       "minKilled": 13,
       "maxGaps": 0,
       "maxUnowned": 0
     },
-    "src/contexts/communication/channel/domain/endpoint/chat-link.ts": {
+    "src/contexts/communication/domain/channel-endpoint-chat-link.model.ts": {
       "minKilled": 10,
       "maxGaps": 0,
       "maxUnowned": 0
@@ -272,47 +272,47 @@
       "maxGaps": 0,
       "maxUnowned": 0
     },
-    "src/contexts/engagement/social/application/commands/profile/change-user-profile.ts": {
+    "src/contexts/engagement/application/social-change-user-profile.command.ts": {
       "minKilled": 26,
       "maxGaps": 0,
       "maxUnowned": 0
     },
-    "src/contexts/governance/iam/application/commands/identity/delete-firebase-identity.ts": {
+    "src/contexts/governance/application/iam-delete-firebase-identity.command.ts": {
       "minKilled": 64,
       "maxGaps": 0,
       "maxUnowned": 0
     },
-    "src/contexts/governance/iam/application/commands/identity/exchange-line-credential.ts": {
+    "src/contexts/governance/application/iam-exchange-line-credential.command.ts": {
       "minKilled": 35,
       "maxGaps": 0,
       "maxUnowned": 0
     },
-    "src/contexts/governance/iam/application/services/identity/session-identity.ts": {
+    "src/contexts/governance/application/iam-session-identity.service.ts": {
       "minKilled": 23,
       "maxGaps": 0,
       "maxUnowned": 0
     },
-    "src/contexts/governance/organization/application/services/username/username.ts": {
+    "src/contexts/governance/application/organization-username.service.ts": {
       "minKilled": 25,
       "maxGaps": 0,
       "maxUnowned": 0
     },
-    "src/contexts/governance/organization/domain/account/directory-owners.ts": {
+    "src/contexts/governance/domain/organization-account-directory-owners.model.ts": {
       "minKilled": 12,
       "maxGaps": 0,
       "maxUnowned": 0
     },
-    "src/contexts/governance/organization/domain/account/governance-access.ts": {
+    "src/contexts/governance/domain/organization-account-governance-access.policy.ts": {
       "minKilled": 21,
       "maxGaps": 0,
       "maxUnowned": 0
     },
-    "src/contexts/governance/organization/domain/account/team.ts": {
+    "src/contexts/governance/domain/organization-account-team.model.ts": {
       "minKilled": 155,
       "maxGaps": 0,
       "maxUnowned": 0
     },
-    "src/contexts/governance/organization/domain/structure/hierarchy.ts": {
+    "src/contexts/governance/domain/organization-structure-hierarchy.model.ts": {
       "minKilled": 50,
       "maxGaps": 0,
       "maxUnowned": 0

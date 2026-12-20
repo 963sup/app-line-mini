@@ -12,7 +12,7 @@ import {
   useRepositoryNavigate,
 } from '../../../layouts/repository/repository-navigation-entry'
 import * as m from '@/app/i18n/generated/messages.js'
-import { parseResourceNumber } from '../../../../contexts/collaboration/repository/contracts/client'
+import { parseResourceNumber } from '../../../../contexts/collaboration/contracts/repository-client.api'
 import { createFileRoute } from '@tanstack/react-router'
 
 import { VersionsPage } from '../version-control/versions-page'

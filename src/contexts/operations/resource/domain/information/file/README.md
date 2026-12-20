@@ -19,9 +19,9 @@ Same revision may be referenced by multiple documents and Issues → Fixed fileI
 
 Verify full Repository read access and data in same snapshot (readable empty Repository) → Empty list; Verify full Repository read access and data in same snapshot (revoked or Repository absent) → not-found.
 
-- Only effective source Owner may upload files to an active Repository to create files or append immutable revisions. Append carries expected revision; replay returns the same revision. Inputs and boundaries follow [write contract](../../../application/commands/information/write-file.ts) and [query contract](../../../application/queries/information/read-files.ts).
+- Only effective source Owner may upload files to an active Repository to create files or append immutable revisions. Append carries expected revision; replay returns the same revision. Inputs and boundaries follow [write contract](../../../../application/resource-write-file.command.ts) and [query contract](../../../../application/resource-read-files.query.ts).
 
-Issue details evidence selection, fixed revisions, and removal follow [reference contract](../../../../../collaboration/repository/application/commands/issue/manage-issue-evidence.ts).
+Issue details evidence selection, fixed revisions, and removal follow [reference contract](../../../../../collaboration/application/repository-manage-issue-evidence.command.ts).
 
 [Corresponding verification (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/resource/tests/integration/information/write-file.test.ts) · [Corresponding verification (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/repository/tests/integration/issue/manage-issue-evidence.test.ts)
 
@@ -35,7 +35,7 @@ Issue details evidence selection, fixed revisions, and removal follow [reference
 
 ### Trace callers
 
-Direct references: [commands/file/write-file.ts](../../../application/commands/information/write-file.ts), [read-files.ts](../../../application/ports/out/information/read-files.ts), [ports/out/file/write-file.ts](../../../application/ports/out/information/write-file.ts).
+Direct references: [commands/file/write-file.ts](../../../../application/resource-write-file.command.ts), [read-files.ts](../../../../application/resource-read-files.out-port.ts), [ports/out/file/write-file.ts](../../../../application/resource-write-file.out-port.ts).
 
 <a id="spec"></a>
 
@@ -57,6 +57,6 @@ Direct references: [commands/file/write-file.ts](../../../application/commands/i
 
 One File has zero or more Revisions → Logical key of fixed revision: fileId + revisionId; Logical key of fixed revision: fileId + revisionId (specify v1 then add v2) → Read only v1, original reference unchanged; Logical key of fixed revision: fileId + revisionId (reselect same file and revision) → Reject.
 
-[Charter: scope and delivery stage](../../../CONTEXT.md) · [Responsibility boundary](#architecture) · [extraction-sources.ts](../extraction-sources.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/resource/tests/integration/information/read-files.test.ts)
+[Charter: scope and delivery stage](../../../CONTEXT.md) · [Responsibility boundary](#architecture) · [extraction-sources.ts](../../../../domain/resource-information-extraction-sources.model.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/resource/tests/integration/information/read-files.test.ts)
 
 [Fixed reference verification (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/resource/tests/domain/reference.test.ts) checks that existing references still point to the selected revision after source update.

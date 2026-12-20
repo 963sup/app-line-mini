@@ -5,7 +5,7 @@ import { firestoreStars } from '../../../dependencies/repository/firestore/stars
 import {
   setStar,
   updateStarList,
-} from '../../../../contexts/collaboration/repository/contracts/application.ts'
+} from '../../../../contexts/collaboration/contracts/repository-application.api.ts'
 
 export async function setStarForActor(
   actor: Principal,

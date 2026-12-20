@@ -4,8 +4,8 @@ import {
   findWorkflow,
   repositoryWorkflows,
   snapshotWorkflow,
-} from '../../../contexts/collaboration/repository/contracts/client'
-import type { WorkflowId } from '../../../contexts/collaboration/repository/contracts/client'
+} from '../../../contexts/collaboration/contracts/repository-client.api'
+import type { WorkflowId } from '../../../contexts/collaboration/contracts/repository-client.api'
 import { Outlet, createFileRoute, useMatchRoute } from '@tanstack/react-router'
 import { RepositorySectionLayout } from './repository-section-layout'
 

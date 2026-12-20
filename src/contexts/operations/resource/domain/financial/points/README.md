@@ -79,7 +79,7 @@ The module entry points and their distinct verification goals are listed under S
 
 Same UID has balances in E1 and E2 → Transaction source; Transaction source (Finance) → Return to original entry point; Transaction source (reversible direct E1 grant) → Full reversal; Full reversal (same actor and intent replay) → E1 offset only once; Full reversal → E2 unchanged.
 
-[Charter](CONTEXT.md) · [points-transaction.ts](transaction/points-transaction.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/points-ledger.test.ts)
+[Charter](CONTEXT.md) · [points-transaction.ts](../../../../domain/resource-financial-points-transaction.model.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/points-ledger.test.ts)
 
 <a id="施工順序"></a>
 

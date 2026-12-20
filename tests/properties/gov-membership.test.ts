@@ -3,8 +3,8 @@ import {
   changeTeamMembership,
   readMembers,
   setMembershipVisibility,
-} from '../../src/contexts/governance/organization/contracts/application.ts'
-import { retainedTeams } from '../../src/contexts/governance/organization/contracts/persistence.ts'
+} from '../../src/contexts/governance/contracts/organization-application.api.ts'
+import { retainedTeams } from '../../src/contexts/governance/contracts/organization-persistence.api.ts'
 
 const accountId = 'organization:a'
 const teamId = accountId + '/one'

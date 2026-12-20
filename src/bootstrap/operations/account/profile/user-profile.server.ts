@@ -1,8 +1,8 @@
-import { setInterfaceLocale } from '../../../../contexts/platform/preference/contracts/application.ts'
-import type { InterfaceLocaleCommand } from '../../../../contexts/platform/preference/contracts/index.ts'
+import { setInterfaceLocale } from '../../../../contexts/platform/contracts/preference-application.api.ts'
+import type { InterfaceLocaleCommand } from '../../../../contexts/platform/contracts/preference-public.api.ts'
 import type { Principal } from '../principal.server.ts'
-import { changeUserProfile as changeProfile } from '../../../../contexts/engagement/social/contracts/application.ts'
-import type { ProfileChange } from '../../../../contexts/engagement/social/contracts/application.ts'
+import { changeUserProfile as changeProfile } from '../../../../contexts/engagement/contracts/social-application.api.ts'
+import type { ProfileChange } from '../../../../contexts/engagement/contracts/social-application.api.ts'
 import {
   renameFirestoreProfile,
   writeFirestoreInterfaceLocale,

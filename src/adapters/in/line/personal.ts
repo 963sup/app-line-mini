@@ -1,6 +1,6 @@
 import { groupLookupCommand } from './command-help.ts'
 import { isInputRecord } from '../../../core/operation/record.ts'
-import type { PersonalCommand } from '../../../contexts/communication/channel/contracts/index.ts'
+import type { PersonalCommand } from '../../../contexts/communication/contracts/channel-public.api.ts'
 
 function parse(text: string): PersonalCommand | undefined {
   const simple = new Map<string, PersonalCommand['action']>([

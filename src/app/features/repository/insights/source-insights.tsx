@@ -6,7 +6,7 @@ import { useRepository } from '../use-repository'
 import type {
   TrafficSection,
   VersionScope,
-} from '../../../../contexts/collaboration/repository/contracts/client.ts'
+} from '../../../../contexts/collaboration/contracts/repository-client.api.ts'
 import * as m from '@/app/i18n/generated/messages.js'
 import { InsightChart } from './insight-chart'
 import type { InsightUnit } from './insight-chart'
@@ -14,7 +14,7 @@ import { formatNumber } from '@/app/i18n/formatting'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { Button } from '@/shadcn/components/ui/button'
-import { reviewDependencies } from '../../../../contexts/collaboration/repository/contracts/client.ts'
+import { reviewDependencies } from '../../../../contexts/collaboration/contracts/repository-client.api.ts'
 
 type Row = { day: string; value: number | null }
 function Series({

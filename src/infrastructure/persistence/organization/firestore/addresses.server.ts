@@ -1,12 +1,12 @@
 import type { TransactionScope } from '../../../../core/transaction/scope.ts'
 import { namespaceEntry, parseSlug, parseUsername } from '../../../../core/resource/namespace.ts'
 import { resourceRefKey, sameResourceRef } from '../../../../core/resource/ref.ts'
-import { usernameTarget } from '../../../../contexts/governance/organization/contracts/index.ts'
-import { slugTarget } from '../../../../contexts/governance/organization/contracts/persistence.ts'
+import { usernameTarget } from '../../../../contexts/governance/contracts/organization-public.api.ts'
+import { slugTarget } from '../../../../contexts/governance/contracts/organization-persistence.api.ts'
 import type {
   ChildScope,
   UsernameTarget,
-} from '../../../../contexts/governance/organization/contracts/persistence.ts'
+} from '../../../../contexts/governance/contracts/organization-persistence.api.ts'
 import { firestoreTransaction } from '../../../integrations/firebase-admin/firestore/transaction-scope.server.ts'
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
 

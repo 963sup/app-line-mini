@@ -1,6 +1,6 @@
-import { manageWatch } from '../../../../contexts/communication/notification/contracts/application.ts'
+import { manageWatch } from '../../../../contexts/communication/contracts/notification-application.api.ts'
 
-import type { WatchChange } from '../../../../contexts/communication/notification/contracts/application.ts'
+import type { WatchChange } from '../../../../contexts/communication/contracts/notification-application.api.ts'
 import {
   readWatch,
   saveWatch,

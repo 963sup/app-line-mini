@@ -1,6 +1,6 @@
 import { matchesRequiredSubject } from '../../../../core/authorization/expected-subject.ts'
 import type { Principal } from '../../../../core/identity/principal.ts'
-import { browseResources } from '../../../../contexts/collaboration/repository/contracts/application.ts'
+import { browseResources } from '../../../../contexts/collaboration/contracts/repository-application.api.ts'
 import { readPublicRepositorySummaryPage } from '../collaboration.server.ts'
 
 export function browseResourcesForActor(

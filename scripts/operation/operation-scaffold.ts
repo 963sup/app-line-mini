@@ -1,4 +1,4 @@
-import { resolveOwner } from './context-path.ts'
+import { layerRoot, operationFile, ownerOf } from './context-path.ts'
 import {
   closeSync,
   existsSync,
@@ -46,7 +46,7 @@ const name = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/
 if (positionals.length !== 2 || !name.test(context) || !name.test(operation))
   throw new Error('Specify a context and operation in kebab-case')
 const root = realpathSync('src')
-const contextDir = resolve(resolveOwner(context))
+const contextDir = resolve(layerRoot(context))
 if (realpathSync(contextDir) !== contextDir) throw new Error('Expected local context')
 const mode = values.transport
 if (!mode || !['rpc', 'http', 'both'].includes(mode)) throw new Error('Invalid transport')
@@ -79,12 +79,9 @@ if (!name.test(businessModule)) throw new Error('Specify a business module in ke
 if (['common', 'utils', 'helpers', 'misc', 'shared'].includes(businessModule))
   throw new Error('Specify a module with a specific business responsibility')
 const exportName = contractExportName(operation)
-const contract = resolve(
-  contextDir,
-  'contracts/operations',
-  businessModule,
-  operation + '.contract.ts',
-)
+const contract = resolve(contextDir, 'contracts', operationFile(context, businessModule, operation))
+if (ownerOf(relative(process.cwd(), contract)) !== context)
+  throw new Error('Invalid operation name or capability')
 const transport = adapterDirectory(context, businessModule)
 const rpc = resolve(
   root,
@@ -100,7 +97,7 @@ const handler = resolve(
   businessModule,
   operation + '.http.server.ts',
 )
-const test = resolve(contextDir, 'tests/contracts', businessModule, operation + '.test.ts')
+const test = resolve('tests/contracts', context, businessModule, operation + '.test.ts')
 function importPath(from: string, to: string) {
   const targetPath = relative(dirname(from), to)
   return targetPath.startsWith('.') ? targetPath : './' + targetPath

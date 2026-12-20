@@ -6,20 +6,20 @@ import { runFirestoreTransaction } from '../../../integrations/firebase-admin/fi
 import { storedRepository } from './repository.server.ts'
 import type { RepositoryProvider } from './repository.server.ts'
 import type { TransactionScope } from '../../../../core/transaction/scope.ts'
-import type { AccountOwnershipFacts } from '../../../../contexts/governance/organization/contracts/index.ts'
+import type { AccountOwnershipFacts } from '../../../../contexts/governance/contracts/organization-public.api.ts'
 import {
   disclosedTeams,
   mayManageOwners,
   repositoryTeamIncarnations,
-} from '../../../../contexts/governance/organization/contracts/persistence.ts'
+} from '../../../../contexts/governance/contracts/organization-persistence.api.ts'
 import type { Firestore } from 'firebase-admin/firestore'
 import {
   compareRepositoryNames,
   effectiveRepositoryPermission,
   repositoryTeamChange,
   repositoryTeamDirectory,
-} from '../../../../contexts/collaboration/repository/contracts/persistence.ts'
-import type { ManageRepositoryAccess } from '../../../../contexts/collaboration/repository/contracts/persistence.ts'
+} from '../../../../contexts/collaboration/contracts/repository-persistence.api.ts'
+import type { ManageRepositoryAccess } from '../../../../contexts/collaboration/contracts/repository-persistence.api.ts'
 
 type AccountReader = (
   id: string,

@@ -1,7 +1,7 @@
 import {
   applyDraftConversion,
   resolveProjectItems,
-} from '../../../../contexts/collaboration/project/contracts/application.ts'
+} from '../../../../contexts/collaboration/contracts/project-application.api.ts'
 import { firestoreProjects as sourceProjects } from '../../../../infrastructure/persistence/project/firestore/project.server.ts'
 import {
   createRepositoryIssue,

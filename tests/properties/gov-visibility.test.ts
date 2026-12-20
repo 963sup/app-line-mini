@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
-import { effectiveRepositoryPermission } from '../../src/contexts/collaboration/repository/contracts/repository-permission.ts'
-import { transferRepositoryOwnership } from '../../src/contexts/collaboration/repository/domain/repository/governance.ts'
+import { effectiveRepositoryPermission } from '../../src/contexts/collaboration/contracts/repository-permission.schema.ts'
+import { transferRepositoryOwnership } from '../../src/contexts/collaboration/domain/repository-governance.model.ts'
 
 const ownerId = 'organization:source'
 const enterpriseId = 'enterprise:one'

@@ -6,7 +6,7 @@
 
 Name (singular Action) → Operation intent; Name (plural Actions) → Automation workflows; Operation intent (current writes) → Check-in and check-out; Operation intent (queries) → list and participation.
 
-Start with [ActivityInput](../../../../operations/workforce/contracts/activity.ts) and [Receipt](../../../../operations/workforce/domain/attendance/check-in-receipt.ts). Then read [Boundaries](#architecture), [Acceptance](#spec), [Implementation](#plan), and [To-do](#todo).
+Start with [ActivityInput](../../../../operations/contracts/workforce-activity.schema.ts) and [Receipt](../../../../operations/domain/workforce-attendance-check-in-receipt.model.ts). Then read [Boundaries](#architecture), [Acceptance](#spec), [Implementation](#plan), and [To-do](#todo).
 
 <a id="architecture"></a>
 
@@ -20,7 +20,7 @@ Start with [ActivityInput](../../../../operations/workforce/contracts/activity.t
 
 Group commands → Named operations; MINI App → Named operations; Trusted boundary provides identity → Named operations; Named operations → Activity controls commits; Named operations → Singular Action does not reference Actions Run.
 
-[Group Commands](../../../../operations/workforce/application/commands/participation/group-check-in.ts) · [Actions](../actions/README.md)
+[Group Commands](../../../../operations/application/workforce-group-check-in.command.ts) · [Actions](../actions/README.md)
 
 <a id="spec"></a>
 

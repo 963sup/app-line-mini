@@ -2,7 +2,7 @@ import type { Principal } from '../../../../core/identity/principal.ts'
 import { adminFirestore } from '../../../../infrastructure/integrations/firebase-admin/firestore/firestore.server.ts'
 import { firestoreRepositories } from '../../../dependencies/repository/firestore/repository.server.ts'
 import { firestoreIssues } from '../../../dependencies/repository/firestore/issue.server.ts'
-import { readIssueSelection } from '../../../../contexts/collaboration/repository/contracts/application.ts'
+import { readIssueSelection } from '../../../../contexts/collaboration/contracts/repository-application.api.ts'
 
 export async function listIssuesForActor(
   { subject }: Principal,

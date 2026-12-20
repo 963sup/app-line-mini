@@ -7,8 +7,8 @@ import { scaleLinear } from '@tanstack/charts/scales/linear'
 import {
   summarizeVersionHistory,
   summarizeVersionPulse,
-} from '../../../../contexts/collaboration/repository/contracts/client.ts'
-import type { VersionScope } from '../../../../contexts/collaboration/repository/contracts/client.ts'
+} from '../../../../contexts/collaboration/contracts/repository-client.api.ts'
+import type { VersionScope } from '../../../../contexts/collaboration/contracts/repository-client.api.ts'
 import { useVersions } from './version-queries'
 import { InsightChart } from '../insights/insight-chart'
 import { formatDateTime, formatNumber } from '@/app/i18n/formatting'

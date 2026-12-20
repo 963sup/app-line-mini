@@ -1,9 +1,9 @@
 import { issueOperation } from '../../../../../bootstrap/operations/issue/index.server.ts'
 import { contractJsonEndpoint } from '../../../../../infrastructure/http/response/json-endpoint.server.ts'
 import { withPrincipal } from '../../../../../bootstrap/index.server.ts'
-import { createIssueContract } from '../../../../../contexts/collaboration/repository/contracts/operations/issue/create-issue.contract.ts'
-import { commentIssueContract } from '../../../../../contexts/collaboration/repository/contracts/operations/issue/comment-issue.contract.ts'
-import { updateIssueContract } from '../../../../../contexts/collaboration/repository/contracts/operations/issue/update-issue.contract.ts'
+import { createIssueContract } from '../../../../../contexts/collaboration/contracts/repository-issue-create-issue.contract.ts'
+import { commentIssueContract } from '../../../../../contexts/collaboration/contracts/repository-issue-comment-issue.contract.ts'
+import { updateIssueContract } from '../../../../../contexts/collaboration/contracts/repository-issue-update-issue.contract.ts'
 
 type IssueRequest = {
   request: Request & { waitUntil?: (work: Promise<unknown>) => void }

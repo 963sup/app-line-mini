@@ -1,4 +1,4 @@
-import { resolveOwner } from '../operation/context-path.ts'
+import { ownerOf } from '../operation/context-path.ts'
 import assert from 'node:assert/strict'
 import { syntax } from '../operation/operation-contracts.ts'
 
@@ -50,7 +50,7 @@ export function traceInvariants(
       )
     }
     assert(lawIds.length, 'Orphan invariant ' + id)
-    const [context, module] = authority.split('/')
+
     const sources = new Set<string>()
     for (const key of lawIds) {
       assert(Object.hasOwn(laws, key), 'Missing law ' + key)
@@ -85,16 +85,7 @@ export function traceInvariants(
       assert(
         law.owns.some((source) => {
           if (technical) return source.startsWith('src/' + authority + '/')
-          const root = resolveOwner(context) + '/'
-          if (!source.startsWith(root)) return false
-          const parts = source.slice(root.length).split('/')
-          return (
-            (parts[0] === 'domain' && parts[1] === module) ||
-            (parts[0] === 'application' &&
-              (parts[2] === module ||
-                (authority === 'channel/conversation' && parts[3] === 'conversation') ||
-                (authority === 'iam/invitation' && parts[2] === 'grant')))
-          )
+          return sourceFeature(source.split('#')[0]) === authority
         }),
         'Owner mismatch ' + id,
       )
@@ -124,4 +115,63 @@ export function traceInvariants(
   })
   for (const key of Object.keys(laws)) assert(registered.has(key), 'Orphan law ' + key)
   return { catalog, mapped }
+}
+
+// Match the most specific business feature first, e.g. issue-relation-graph before issue.
+const features: Record<string, Array<string>> = {
+  gist: ['publication'],
+  project: ['repository-link', 'planning', 'tracking'],
+  repository: [
+    'issue-relation-graph',
+    'version-control',
+    'discussion',
+    'repository',
+    'milestone',
+    'delivery',
+    'insights',
+    'location',
+    'actions',
+    'content',
+    'review',
+    'issue',
+    'label',
+    'wiki',
+  ],
+  channel: ['confirmed-item', 'group-binding', 'conversation', 'endpoint'],
+  notification: ['daily-digest', 'subscription', 'reminder', 'inbox'],
+  recognition: ['achievement'],
+  social: ['sponsors', 'profile', 'follow'],
+  iam: ['authorization', 'invitation', 'identity'],
+  organization: ['membership', 'ownership', 'structure', 'username', 'account'],
+  resource: ['information', 'intangible', 'financial', 'physical'],
+  workforce: ['working-time', 'attendance', 'scheduling', 'movement', 'review', 'leave'],
+  preference: ['localization'],
+}
+const applicationFeatures: Record<string, string> = {
+  'channel-set-recording.command.ts': 'conversation',
+  'social-change-user-profile.command.ts': 'profile',
+  'iam-access-invitation.command.ts': 'invitation',
+  'iam-delete-firebase-identity.command.ts': 'identity',
+  'iam-exchange-line-credential.command.ts': 'identity',
+  'iam-register-line-chat.command.ts': 'identity',
+  'iam-session-identity.service.ts': 'identity',
+  'organization-change-team-membership.command.ts': 'membership',
+  'organization-read-account.query.ts': 'directory',
+  'organization-username.service.ts': 'username',
+  'resource-expense-claim-access.service.ts': 'financial',
+  'resource-manage-expense-claim.command.ts': 'financial',
+  'resource-manage-points.command.ts': 'financial',
+}
+export function sourceFeature(file: string) {
+  const owner = ownerOf(file)
+  if (!owner) return
+  const name = file.split('/').at(-1)!
+  const concept = name.slice(owner.length + 1).split('.')[0]
+  const feature = file.includes('/domain/')
+    ? (features[owner]?.find((key) => concept === key || concept.startsWith(key + '-')) ??
+      features[owner]?.find((key) => key === owner))
+    : file.includes('/application/')
+      ? applicationFeatures[name]
+      : undefined
+  return feature && owner + '/' + feature
 }

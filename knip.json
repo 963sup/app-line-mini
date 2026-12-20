@@ -13,7 +13,7 @@
     "src/bootstrap/index.server.ts!",
     "src/bootstrap/operations/line-messaging/line-worker-entry.server.ts!",
     "src/bootstrap/operations/repository/collaboration.server.ts!",
-    "src/contexts/*/*/contracts/{index,application,persistence,client}.ts!",
+    "src/contexts/*/contracts/*.api.ts!",
     "src/infrastructure/integrations/line/**/*protocol.ts",
     "src/infrastructure/integrations/line/messaging/messages/flex/{bubble,carousel,message}.ts",
     "src/routes/__root.tsx!",

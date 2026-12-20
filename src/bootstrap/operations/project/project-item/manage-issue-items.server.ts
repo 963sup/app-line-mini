@@ -2,8 +2,8 @@ import type { Principal } from '../../../../core/identity/principal.ts'
 import { adminFirestore } from '../../../../infrastructure/integrations/firebase-admin/firestore/firestore.server.ts'
 import { readResourceOwnerAccess } from '../../iam/resource-owner-access.server.ts'
 import { firestoreProjects } from '../../../dependencies/project/firestore/project.server.ts'
-import { manageIssueItemsForActor as apply } from '../../../../contexts/collaboration/project/contracts/application.ts'
-import type { ManageIssueItemsCommand } from '../../../../contexts/collaboration/project/contracts/application.ts'
+import { manageIssueItemsForActor as apply } from '../../../../contexts/collaboration/contracts/project-application.api.ts'
+import type { ManageIssueItemsCommand } from '../../../../contexts/collaboration/contracts/project-application.api.ts'
 
 export function manageIssueItemsForActor(
   { subject }: Principal,

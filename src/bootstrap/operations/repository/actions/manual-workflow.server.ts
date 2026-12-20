@@ -1,10 +1,10 @@
 import { createHash } from 'node:crypto'
 import type { Principal } from '../../../../core/identity/principal.ts'
-import { submitManualWorkflow } from '../../../../contexts/collaboration/repository/contracts/application.ts'
+import { submitManualWorkflow } from '../../../../contexts/collaboration/contracts/repository-application.api.ts'
 import type {
   VersionScope,
   WorkflowCommand,
-} from '../../../../contexts/collaboration/repository/contracts/application.ts'
+} from '../../../../contexts/collaboration/contracts/repository-application.api.ts'
 import { adminFirestore } from '../../../../infrastructure/integrations/firebase-admin/firestore/firestore.server.ts'
 import {
   firestoreManualWorkflow,

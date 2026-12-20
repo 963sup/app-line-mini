@@ -1,7 +1,7 @@
 import { readCompleteView } from './read-complete-view.server.ts'
 import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/native-transaction.server.ts'
 import type { Firestore } from 'firebase-admin/firestore'
-import type { RepositoryEvent } from '../../../../contexts/collaboration/repository/contracts/index.ts'
+import type { RepositoryEvent } from '../../../../contexts/collaboration/contracts/repository-public.api.ts'
 import type { RepositoryProvider } from './repository.server.ts'
 
 /** Provide a single read snapshot for the caller's authorized pulse query. */

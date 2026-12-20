@@ -48,9 +48,9 @@ Repository 地點設定與 Resource Human 定位規則。
 不對跨圓聯集推斷精度範圍。
 */
 import { differs, oracleProperty, pass } from '@tanstack/oracles'
-import { validObservation } from '../../../src/contexts/operations/workforce/domain/attendance/location.ts'
-import { checkGeofences } from '../../../src/contexts/operations/workforce/domain/attendance/check-geofence.ts'
-import type { FenceObservation } from '../../../src/contexts/operations/workforce/domain/attendance/check-geofence.ts'
+import { validObservation } from '../../../src/contexts/operations/domain/workforce-attendance-location.model.ts'
+import { checkGeofences } from '../../../src/contexts/operations/domain/workforce-attendance-check-geofence.model.ts'
+import type { FenceObservation } from '../../../src/contexts/operations/domain/workforce-attendance-check-geofence.model.ts'
 
 type Sample = { fences: Array<FenceObservation>; accuracy: number }
 const distances = [undefined, 0, 1, 9, 10, 11, 19, 20, 21, 30, 31, -1, Infinity, NaN]
@@ -74,8 +74,8 @@ oracleProperty<Sample, unknown>({
     limits: 'Distances in metres.',
   },
   owns: [
-    'src/contexts/operations/workforce/domain/attendance/check-geofence.ts#checkGeofences',
-    'src/contexts/operations/workforce/domain/attendance/check-geofence.ts#checkGeofence',
+    'src/contexts/operations/domain/workforce-attendance-check-geofence.model.ts#checkGeofences',
+    'src/contexts/operations/domain/workforce-attendance-check-geofence.model.ts#checkGeofence',
   ],
   histories,
   label: ({ fences, accuracy }) =>
@@ -138,7 +138,7 @@ oracleProperty<(typeof observations)[number], unknown>({
     authority: 'Resource Human',
     limits: 'Client coordinates are not hardware attestation.',
   },
-  owns: ['src/contexts/operations/workforce/domain/attendance/location.ts#validObservation'],
+  owns: ['src/contexts/operations/domain/workforce-attendance-location.model.ts#validObservation'],
   histories: observations,
   label: (s) => String(observations.indexOf(s)) + JSON.stringify(s),
   model: (s) => s.valid,

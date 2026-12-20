@@ -1,4 +1,4 @@
-import { prepareRepositoryRemoval } from '../../../../contexts/collaboration/repository/contracts/application.ts'
+import { prepareRepositoryRemoval } from '../../../../contexts/collaboration/contracts/repository-application.api.ts'
 import type { Firestore } from 'firebase-admin/firestore'
 import { createFirestoreRepositories } from '../../../../infrastructure/persistence/repository/firestore/repository.server.ts'
 import { hasRepositoryAnnouncements } from '../../../../infrastructure/persistence/repository/firestore/announcement-retention.server.ts'

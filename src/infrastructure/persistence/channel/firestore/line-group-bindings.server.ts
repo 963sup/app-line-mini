@@ -8,13 +8,13 @@ import {
   advancesGroupEvidence,
   canConsumeGroupLookup,
   presentSinceLookup,
-} from '../../../../contexts/communication/channel/contracts/persistence.ts'
+} from '../../../../contexts/communication/contracts/channel-persistence.api.ts'
 import { createHash, randomUUID } from 'node:crypto'
 import type { Firestore, Transaction } from 'firebase-admin/firestore'
 import type {
   GroupBinding,
   GroupBindingSettings,
-} from '../../../../contexts/communication/channel/contracts/persistence.ts'
+} from '../../../../contexts/communication/contracts/channel-persistence.api.ts'
 import type { ResourceScope } from '../../../../core/resource/scope.ts'
 
 const hash = (value: string) => createHash('sha256').update(value).digest('hex')

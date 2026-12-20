@@ -4,7 +4,7 @@ import { withPrincipal } from '../../../../bootstrap/index.server.ts'
 import { operationResponse } from '../../../../infrastructure/http/middleware/server-function-middleware'
 import { resourceFields } from '../../../../core/resource/input'
 import * as v from 'valibot'
-import { createProjectContract } from '../../../../contexts/collaboration/project/contracts/operations/project/create-project.contract.ts'
+import { createProjectContract } from '../../../../contexts/collaboration/contracts/project-create-project.contract.ts'
 import { createProjectForActor } from '../../../../bootstrap/operations/project/index.server.ts'
 
 // Older HTTP clients submit only the business fields. The UI also pins its original session.

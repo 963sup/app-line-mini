@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import * as v from 'valibot'
 import type { Firestore } from 'firebase-admin/firestore'
-import type { CalendarCache } from '../../../../contexts/operations/workforce/contracts/persistence.ts'
+import type { CalendarCache } from '../../../../contexts/operations/contracts/workforce-persistence.api.ts'
 import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/native-transaction.server.ts'
 
 const versionId = v.pipe(v.string(), v.regex(/^[a-f0-9]{64}$/))

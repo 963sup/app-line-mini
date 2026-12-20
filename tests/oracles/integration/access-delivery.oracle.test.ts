@@ -71,7 +71,7 @@ import { selectEvents } from '../../../src/infrastructure/integrations/line/mess
 import { HTTPFetchError } from '@line/bot-sdk'
 import { differs, oracleProperty, pass } from '@tanstack/oracles'
 import fc from 'fast-check'
-import { changeDirectGrant } from '../../../src/contexts/collaboration/repository/domain/repository/grants.ts'
+import { changeDirectGrant } from '../../../src/contexts/collaboration/domain/repository-grants.policy.ts'
 import {
   deliveryRetryKey,
   linePushFailure,
@@ -88,7 +88,7 @@ oracleProperty({
     authority: 'Repository direct grant policy and versioned access contract',
     limits: 'One non-owner reader, no roles or inherited grants.',
   },
-  owns: ['src/contexts/collaboration/repository/domain/repository/grants.ts#changeDirectGrant'],
+  owns: ['src/contexts/collaboration/domain/repository-grants.policy.ts#changeDirectGrant'],
   histories: {
     arbitrary: fc.array(
       fc.record({
@@ -271,7 +271,7 @@ oracleProperty({
     authority: 'Personal repository role contract and optimistic version checks',
     limits: 'Personal scope, owner and one target, no inherited team rights.',
   },
-  owns: ['src/contexts/collaboration/repository/domain/repository/grants.ts#changeDirectGrant'],
+  owns: ['src/contexts/collaboration/domain/repository-grants.policy.ts#changeDirectGrant'],
   histories: {
     arbitrary: fc.array(fc.constantFrom('grant', 'remove', 'replay', 'wrong', 'owner', 'missing'), {
       minLength: 1,
@@ -370,7 +370,7 @@ oracleProperty({
     authority: 'DirectGrantIntent, changeDirectGrant and core resource version contract',
     limits: 'Empty, active personal repository at the initial or final safe revision.',
   },
-  owns: ['src/contexts/collaboration/repository/domain/repository/grants.ts#changeDirectGrant'],
+  owns: ['src/contexts/collaboration/domain/repository-grants.policy.ts#changeDirectGrant'],
   histories: {
     arbitrary: fc.shuffledSubarray(cases, { minLength: 1 }),
     runs: 40,

@@ -1,12 +1,12 @@
 import type { TransactionScope } from '../../../core/transaction/scope.ts'
 import { contentFileRevisionExists } from '../content/file/read-file-reference.server.ts'
 import type { Principal } from '../../../core/identity/principal.ts'
-import { repositoryExpenses } from '../../../contexts/operations/resource/contracts/application.ts'
+import { repositoryExpenses } from '../../../contexts/operations/contracts/resource-application.api.ts'
 import type {
   ExpenseClaimCommand,
   ExpenseClaimReference,
   MajorSubmission,
-} from '../../../contexts/operations/resource/contracts/application.ts'
+} from '../../../contexts/operations/contracts/resource-application.api.ts'
 import { adminFirestore } from '../../../infrastructure/integrations/firebase-admin/firestore/firestore.server.ts'
 import {
   firestoreUnitOfWork,

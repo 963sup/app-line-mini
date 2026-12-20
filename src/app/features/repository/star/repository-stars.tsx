@@ -17,7 +17,7 @@ import { run as read } from '../../../../routes/functions/repository/star/read-s
 import { readLists } from '../../../../routes/functions/repository/star/read-star-lists.functions'
 import { run as set } from '../../../../routes/functions/repository/star/set-star.functions'
 import { updateList } from '../../../../routes/functions/repository/star/update-star-list.functions'
-import type { StarredRepository } from '../../../../contexts/collaboration/repository/contracts/client.ts'
+import type { StarredRepository } from '../../../../contexts/collaboration/contracts/repository-client.api.ts'
 
 function starOptions(subject: string, repositoryId?: string, profileId = subject) {
   return queryOptions({

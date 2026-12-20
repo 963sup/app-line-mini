@@ -6,14 +6,14 @@ import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-
 import {
   isRepositoryRole,
   repositoryRoles,
-} from '../../../../contexts/governance/iam/contracts/client'
-import type { RepositoryRole } from '../../../../contexts/governance/iam/contracts/client'
+} from '../../../../contexts/governance/contracts/iam-client.api'
+import type { RepositoryRole } from '../../../../contexts/governance/contracts/iam-client.api'
 import { RepositoryAccessSettings } from './repository-access'
 import { useState } from 'react'
 import type { ComponentType, ReactNode } from 'react'
 import { RepositoryPeopleList, repositoryRoleLabels } from './repository-people'
 import { useQueryClient } from '@tanstack/react-query'
-import type { NamedAccessCommand } from '../../../../contexts/collaboration/repository/contracts/client.ts'
+import type { NamedAccessCommand } from '../../../../contexts/collaboration/contracts/repository-client.api.ts'
 import { failureText } from '@/app/feedback/failure-text'
 import { repositoryAccessOptions, submitAccess } from './named-access-query'
 

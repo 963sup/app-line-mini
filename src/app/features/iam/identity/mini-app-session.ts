@@ -1,7 +1,7 @@
 import { getLocale } from '@/app/i18n/generated/runtime.js'
 import { applyAccountLocale, applyLineLocale } from '@/app/i18n/locale'
 import * as m from '@/app/i18n/generated/messages.js'
-import type { MiniAppAccount } from '../../../../contexts/governance/iam/contracts/client'
+import type { MiniAppAccount } from '../../../../contexts/governance/contracts/iam-client.api'
 import { signedOut, takeLineLaunch } from '../launch'
 import {
   miniAppSdk,

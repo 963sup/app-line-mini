@@ -30,7 +30,7 @@ import type {
   NotificationFilters,
   NotificationPanel,
   NotificationRepository,
-} from '../../../../contexts/collaboration/repository/contracts/client'
+} from '../../../../contexts/collaboration/contracts/repository-client.api'
 import { run as setSubscription } from '../../../../routes/functions/repository/subscription/set-subscription.functions'
 import { watchViews } from '../query-keys'
 import { useWatchedRepositories } from './inbox-query'

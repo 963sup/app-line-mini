@@ -14,7 +14,7 @@
 
 ### Trace callers
 
-Direct references: [manage-points.ts](../../../../application/commands/financial/manage-points.ts), [points-store.ts](../../../../application/ports/out/financial/points-store.ts), [read-points.ts](../../../../application/queries/financial/read-points.ts).
+Direct references: [manage-points.ts](../../../../../application/resource-manage-points.command.ts), [points-store.ts](../../../../../application/resource-points-store.out-port.ts), [read-points.ts](../../../../../application/resource-read-points.query.ts).
 
 <a id="spec"></a>
 
@@ -34,7 +34,7 @@ Direct references: [manage-points.ts](../../../../application/commands/financial
 
 One new issuance program per enterprise (same enterprise and UID) → Shared balance; One new issuance program per enterprise (same person belongs to two enterprises) → Separate accounts
 
-[Responsibility boundary](#architecture) · [points-program.ts](points-program.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/points-ledger.test.ts)
+[Responsibility boundary](#architecture) · [points-program.ts](../../../../../domain/resource-financial-points-program.model.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/points-ledger.test.ts)
 
 <a id="spec-圖解"></a>
 

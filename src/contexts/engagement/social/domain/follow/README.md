@@ -26,7 +26,7 @@ Following lists use Account public summaries, limited to platform User ID, displ
 
 ### Trace callers
 
-Direct references: [set-follow.ts](../../application/commands/follow/set-follow.ts).
+Direct references: [set-follow.ts](../../../application/social-set-follow.command.ts).
 
 <a id="spec"></a>
 
@@ -49,7 +49,7 @@ Direct references: [set-follow.ts](../../application/commands/follow/set-follow.
 - A follows target B → Target is the actor?; Target is the actor? (Yes) → invalid, do not call the write Port; Target is the actor? (No) → Read access to target?
 - Read access to target? (No) → forbidden, do not call the write Port; Read access to target? (Yes, including same-direction replay) → Keep only one A → B relationship; keep one A → B relationship (A unfollows B) → B → A relationship remains unchanged.
 
-[Charter: scope and delivery stage](../../../../governance/iam/CONTEXT.md) · [Responsibility boundary](#architecture) · [set-follow.ts](../../application/commands/follow/set-follow.ts)
+[Charter: scope and delivery stage](../../../../governance/iam/CONTEXT.md) · [Responsibility boundary](#architecture) · [set-follow.ts](../../../application/social-set-follow.command.ts)
 
 <a id="施工順序"></a>
 

@@ -16,12 +16,12 @@ import {
 import {
   isRepositoryRole,
   repositoryRoles,
-} from '../../../../contexts/governance/iam/contracts/client'
+} from '../../../../contexts/governance/contracts/iam-client.api'
 import type {
   InvitationCommand,
   InvitationQuery,
   RepositoryRole,
-} from '../../../../contexts/governance/iam/contracts/client'
+} from '../../../../contexts/governance/contracts/iam-client.api'
 import { failureText } from '@/app/feedback/failure-text'
 import { invitationScope, summaryInvitationScope } from '../query-keys'
 

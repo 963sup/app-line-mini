@@ -7,8 +7,8 @@ import {
 } from '../../../infrastructure/integrations/firebase-admin/firestore/unit-of-work.server.ts'
 import { firestoreRepositories } from '../../dependencies/repository/firestore/repository.server.ts'
 import { firestoreIssues } from '../../dependencies/repository/firestore/issue.server.ts'
-import { operateIssue } from '../../../contexts/collaboration/repository/contracts/application.ts'
-import type { RepositoryEventBus } from '../../../contexts/collaboration/repository/contracts/index.ts'
+import { operateIssue } from '../../../contexts/collaboration/contracts/repository-application.api.ts'
+import type { RepositoryEventBus } from '../../../contexts/collaboration/contracts/repository-public.api.ts'
 import { findRepositoryIssueId } from './collaboration.server.ts'
 import type { TransactionScope } from '../../../core/transaction/scope.ts'
 

@@ -48,7 +48,7 @@ import * as fc from 'fast-check'
 import {
   canLinkRepository,
   sharesProjectOwner,
-} from '../../../src/contexts/collaboration/project/domain/repository-link/repository-link.ts'
+} from '../../../src/contexts/collaboration/domain/project-repository-link.model.ts'
 
 const sources = [
   undefined,
@@ -68,8 +68,8 @@ oracleProperty<Array<number>, unknown>({
     limits: '未涵蓋專案編輯者授權與持久化。',
   },
   owns: [
-    'src/contexts/collaboration/project/domain/repository-link/repository-link.ts#sharesProjectOwner',
-    'src/contexts/collaboration/project/domain/repository-link/repository-link.ts#canLinkRepository',
+    'src/contexts/collaboration/domain/project-repository-link.model.ts#sharesProjectOwner',
+    'src/contexts/collaboration/domain/project-repository-link.model.ts#canLinkRepository',
   ],
   histories: {
     arbitrary: histories,

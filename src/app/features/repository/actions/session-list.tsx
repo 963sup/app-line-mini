@@ -9,7 +9,7 @@ import {
   TableRow,
 } from '@/shadcn/components/ui/table'
 import type { repositoryActivity } from '../../../../routes/functions/repository/activity/repository-activity.functions'
-import type { ActivityLocation } from '../../../../contexts/collaboration/repository/contracts/client.ts'
+import type { ActivityLocation } from '../../../../contexts/collaboration/contracts/repository-client.api.ts'
 
 const time = (value: number) =>
   formatDateTime(value, {

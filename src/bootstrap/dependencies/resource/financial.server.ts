@@ -4,16 +4,16 @@ import {
   budgetGovernanceEnabled,
   executeFinancialPoints,
   readFinancialPointsReceipt,
-} from '../../../contexts/operations/resource/contracts/application.ts'
+} from '../../../contexts/operations/contracts/resource-application.api.ts'
 import type {
   BudgetDependencies,
   DisbursementDependencies,
   PointsDependencies,
-} from '../../../contexts/operations/resource/contracts/application.ts'
+} from '../../../contexts/operations/contracts/resource-application.api.ts'
 import {
   isAccountMember,
   mayManageOwners,
-} from '../../../contexts/governance/organization/contracts/application.ts'
+} from '../../../contexts/governance/contracts/organization-application.api.ts'
 import { firestoreBudget } from '../../../infrastructure/persistence/resource/firestore/budget.server.ts'
 import { firestoreDisbursements } from '../../../infrastructure/persistence/resource/firestore/disbursement.server.ts'
 import {

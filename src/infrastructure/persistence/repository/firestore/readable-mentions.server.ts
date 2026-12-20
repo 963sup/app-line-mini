@@ -1,6 +1,6 @@
 import type { RepositoryProvider } from './repository.server.ts'
 import type { TransactionScope } from '../../../../core/transaction/scope.ts'
-import { mentionedAccounts } from '../../../../contexts/collaboration/repository/contracts/persistence.ts'
+import { mentionedAccounts } from '../../../../contexts/collaboration/contracts/repository-persistence.api.ts'
 import { firestoreTransaction } from '../../../integrations/firebase-admin/firestore/transaction-scope.server.ts'
 
 /** Check the account in the transaction that owns the mention. */

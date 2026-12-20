@@ -14,7 +14,7 @@
 
 ### Trace callers
 
-Direct references: [manage-labels.ts](../../application/ports/out/label/manage-labels.ts), [read-labels.ts](../../application/ports/out/label/read-labels.ts).
+Direct references: [manage-labels.ts](../../../application/repository-manage-labels.out-port.ts), [read-labels.ts](../../../application/repository-read-labels.out-port.ts).
 
 <a id="spec"></a>
 

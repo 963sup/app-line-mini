@@ -22,7 +22,7 @@ import {
   identifyLinkedGroup,
   maySendConversationAnswer,
   memberAnswer,
-} from '../../../contexts/communication/channel/contracts/application.ts'
+} from '../../../contexts/communication/contracts/channel-application.api.ts'
 import { deliveryOutbox } from '../../../infrastructure/persistence/messaging/line-outbox.server.ts'
 import {
   conversationAlreadyAccepted,

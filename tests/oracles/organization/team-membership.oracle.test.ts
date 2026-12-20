@@ -45,8 +45,8 @@ IAM-MEM-01 依據 [來源契約](../../../src/contexts/governance/iam/model.md)�
 */
 import { differs, oracleProperty, pass } from '@tanstack/oracles'
 import * as fc from 'fast-check'
-import { changeTeamMembership } from '../../../src/contexts/governance/organization/application/commands/membership/change-team-membership.ts'
-import type { TeamMembershipStore } from '../../../src/contexts/governance/organization/application/ports/out/membership/change-team-membership.ts'
+import { changeTeamMembership } from '../../../src/contexts/governance/application/organization-change-team-membership.command.ts'
+import type { TeamMembershipStore } from '../../../src/contexts/governance/application/organization-change-team-membership.out-port.ts'
 
 const scenarios = [
   'owner',
@@ -83,8 +83,8 @@ oracleProperty<typeof histories extends fc.Arbitrary<infer H> ? H : never, unkno
     limits: '合成 Store 模擬版本競爭，不代表 Firestore 實際同時提交。',
   },
   owns: [
-    'src/contexts/governance/organization/domain/membership/access-directory.ts#rosterAuthority',
-    'src/contexts/governance/organization/application/commands/membership/change-team-membership.ts#changeTeamMembership',
+    'src/contexts/governance/domain/organization-membership-access-directory.policy.ts#rosterAuthority',
+    'src/contexts/governance/application/organization-change-team-membership.command.ts#changeTeamMembership',
   ],
   histories: {
     arbitrary: histories,

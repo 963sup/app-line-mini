@@ -4,7 +4,7 @@ import * as v from 'valibot'
 import { operationResponse } from '../../../../infrastructure/http/middleware/server-function-middleware.ts'
 import { withPrincipal } from '../../../../bootstrap/index.server.ts'
 import { readLocationForActor } from '../../../../bootstrap/operations/repository/index.server.ts'
-import { readLocationContract } from '../../../../contexts/collaboration/repository/contracts/operations/location/read-location.contract.ts'
+import { readLocationContract } from '../../../../contexts/collaboration/contracts/repository-location-read-location.contract.ts'
 
 export const readRepositoryLocation = createServerFn({ method: 'POST' })
   .middleware([operationResponse])

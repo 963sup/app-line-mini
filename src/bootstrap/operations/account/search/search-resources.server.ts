@@ -6,10 +6,10 @@ import {
   readDirectRepositoryList,
   readRepositoryList,
 } from '../../repository/collaboration.server.ts'
-import { searchResourceDirectory } from '../../../../contexts/governance/organization/contracts/application.ts'
-import type { SearchScope } from '../../../../contexts/governance/organization/contracts/application.ts'
-import { searchRepositories } from '../../../../contexts/collaboration/repository/contracts/application.ts'
-import { searchProjects } from '../../../../contexts/collaboration/project/contracts/application.ts'
+import { searchResourceDirectory } from '../../../../contexts/governance/contracts/organization-application.api.ts'
+import type { SearchScope } from '../../../../contexts/governance/contracts/organization-application.api.ts'
+import { searchRepositories } from '../../../../contexts/collaboration/contracts/repository-application.api.ts'
+import { searchProjects } from '../../../../contexts/collaboration/contracts/project-application.api.ts'
 
 export async function searchResourcesForActor(actor: Principal, query: SearchScope) {
   if (!matchesRequiredSubject(actor.subject, query.subject)) return { status: 'forbidden' } as const

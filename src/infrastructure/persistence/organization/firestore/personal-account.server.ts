@@ -1,4 +1,4 @@
-import type { User } from '../../../../contexts/governance/organization/contracts/persistence.ts'
+import type { User } from '../../../../contexts/governance/contracts/organization-persistence.api.ts'
 import { adminFirestore } from '../../../integrations/firebase-admin/firestore/firestore.server.ts'
 
 /** Read the User account, not the governance document of another account kind. */

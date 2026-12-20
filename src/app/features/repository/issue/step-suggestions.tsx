@@ -1,4 +1,4 @@
-import { historySteps } from '../../../../contexts/collaboration/repository/contracts/client.ts'
+import { historySteps } from '../../../../contexts/collaboration/contracts/repository-client.api.ts'
 import { issueListOptions } from '../sources/issue-requests'
 import { labelOptions } from '../label/repository-labels'
 import { useVersions } from '../version-control/version-queries'
@@ -9,7 +9,7 @@ import { Button } from '@/shadcn/components/ui/button'
 import type {
   Issue,
   VersionScope,
-} from '../../../../contexts/collaboration/repository/contracts/client.ts'
+} from '../../../../contexts/collaboration/contracts/repository-client.api.ts'
 import { run } from '../../../../routes/functions/repository/version-control/suggest-steps.functions'
 import { useRepository } from '../use-repository'
 

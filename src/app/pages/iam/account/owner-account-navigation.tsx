@@ -1,6 +1,6 @@
 import { useMiniAppContext } from '../../../layouts/mini-app/mini-app-context'
 import { usePublicAddress } from '../../../features/account/address-links'
-import { isOrganizationId } from '../../../../contexts/governance/organization/contracts/client'
+import { isOrganizationId } from '../../../../contexts/governance/contracts/organization-client.api'
 
 import { RepositoryTargetLink } from '../../../layouts/repository/repository-navigation-entry'
 import { RepositoryLink } from '../../../layouts/mini-app/resource-navigation'

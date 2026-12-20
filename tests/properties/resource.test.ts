@@ -2,8 +2,8 @@ import { expect, test } from 'vitest'
 import {
   confirmedReference,
   pinReference,
-} from '../../src/contexts/operations/resource/domain/information/reference.ts'
-import { proposeReservation } from '../../src/contexts/operations/resource/domain/physical/reservation.ts'
+} from '../../src/contexts/operations/domain/resource-information-reference.model.ts'
+import { proposeReservation } from '../../src/contexts/operations/domain/resource-physical-reservation.model.ts'
 
 const scope = { kind: 'Repository', id: 'r' } as const
 const source = { source: 'Content', scope, assetId: 'a', revision: '1' } as const

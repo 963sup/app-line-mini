@@ -20,13 +20,13 @@ Repository 持有單庫角色指派。Access 以來源授權和 Account 名冊�
 
 成員與角色的有效性由 IAM 根據來源事實判斷。[企業有效組織資格](model.md#企業有效組織資格)由 IAM 彙整，與企業帳戶切換、直接 Owner 和單庫角色分開判定。私人帳號摘要限 Session 本人。已登入者可讀取其他使用者的公開 Profile 摘要。匿名容器讀取另由來源用例驗證所有者已公開的投影。
 
-參見[通用語言](language.md)與[帳號讀取契約](../organization/application/queries/directory/read-account.ts)。
+參見[通用語言](language.md)與[帳號讀取契約](../application/organization-read-account.query.ts)。
 
-[資格異動用例](../organization/application/commands/membership/change-owner-eligibility.ts)將具名意圖與預期版本交給 Account。Account 在同一帳戶維持最後一位有效 Owner。
+[資格異動用例](../application/organization-change-owner-eligibility.command.ts)將具名意圖與預期版本交給 Account。Account 在同一帳戶維持最後一位有效 Owner。
 
-成員清單由 IAM 套用管理權並投影成員與團隊摘要。IAM 組裝接入 Account 提供的已版本化資料，查詢與異動共用同一資料來源。[成員查詢](../organization/application/queries/membership/read-members.ts) · [成員資格驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/team-membership.test.ts)
+成員清單由 IAM 套用管理權並投影成員與團隊摘要。IAM 組裝接入 Account 提供的已版本化資料，查詢與異動共用同一資料來源。[成員查詢](../application/organization-read-members.query.ts) · [成員資格驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/team-membership.test.ts)
 
-具名摘要讀權只涵蓋單庫摘要，不授予 Read 角色或成員資格。企業 Administrators 首版只列同時在企業直接名冊且具直接 Owner 指派者。[角色推導](domain/authorization/permission.ts)與[讀權決策](../../collaboration/repository/domain/repository/access.ts) · [具名讀權驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/repository-named-access.test.ts)
+具名摘要讀權只涵蓋單庫摘要，不授予 Read 角色或成員資格。企業 Administrators 首版只列同時在企業直接名冊且具直接 Owner 指派者。[角色推導](../domain/iam-authorization-permission.policy.ts)與[讀權決策](../../collaboration/domain/repository-access.policy.ts) · [具名讀權驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/repository-named-access.test.ts)
 
 IAM 持有 accessInvitations 與歷次重發紀錄。已驗證 Principal 可查本人收件匣或可治理範圍。邀請七日內可接受，接受、撤銷、重送均比對 attempt，重發保留前次紀錄。
 
@@ -36,11 +36,11 @@ IAM 持有 accessInvitations 與歷次重發紀錄。已驗證 Principal 可查�
 
 單次連結只存憑證摘要，預覽不寫入。接受時同交易重驗受邀者、發起人現行資格、資源歸屬、移轉代次及期限，再經資料所有者契約寫入授權。連結核銷與新增直接讀者共同提交。
 
-Outside Collaborator 至少在該組織一庫有有效個人直接角色，且無有效組織成員資格（含連結企業團隊）。僅摘要讀權不列入。[伺服器入口](../../../routes/functions/access/access-invitations.functions.ts) · [邀請用例](application/commands/grant/access-invitation.ts) · [交易與分類驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/access-invitations.test.ts) · [瀏覽器驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/e2e/named-access.spec.ts)
+Outside Collaborator 至少在該組織一庫有有效個人直接角色，且無有效組織成員資格（含連結企業團隊）。僅摘要讀權不列入。[伺服器入口](../../../routes/functions/access/access-invitations.functions.ts) · [邀請用例](../application/iam-access-invitation.command.ts) · [交易與分類驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/access-invitations.test.ts) · [瀏覽器驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/e2e/named-access.spec.ts)
 
 ## 成員資格、直接授權與有效權限
 
-撤銷 Owner 或移除成員均移除直接 Owner 身分。具名邀請的到期狀態、Repository 可讀性及成員資格由各自模型判定。[Account 名冊規則](../organization/domain/ownership/ownership.ts) · [交易與驗收](ports.md)
+撤銷 Owner 或移除成員均移除直接 Owner 身分。具名邀請的到期狀態、Repository 可讀性及成員資格由各自模型判定。[Account 名冊規則](../domain/organization-ownership.model.ts) · [交易與驗收](ports.md)
 
 單庫具名邀請可指定協作角色。個人庫接受 write，組織庫接受本平台目前的 Read、Triage、Write、Maintain、Admin。GitHub 的 Moderate 另有內容管理權限，採納時須先列出適用操作及其授權規則。[GitHub 組織庫角色](https://docs.github.com/en/organizations/managing-user-access-to-your-organizations-repositories/managing-repository-roles/repository-roles-for-an-organization)
 
@@ -104,29 +104,29 @@ Account → LINE 身分與平台 UID 的對應；Account → 組織成員、直�
 
 使用者以平台 Session 讀取帳號摘要；Account 先取得 IAM 決策，再讀既有使用者紀錄。
 
-[資源目錄](application/queries/directory/list-directory-page.ts)依本人、組織成員資格與來源回傳的直接授權決定候選 Owner，維護跨 Owner 的續頁位置及讀取預算。指定 Owner 時只查該範圍。目錄不授予資源讀權，Repository 與 Project 每次查詢都自行驗權。公開儲存庫瀏覽直接由 Repository 提供。
+[資源目錄](../application/iam-list-directory-page.query.ts)依本人、組織成員資格與來源回傳的直接授權決定候選 Owner，維護跨 Owner 的續頁位置及讀取預算。指定 Owner 時只查該範圍。目錄不授予資源讀權，Repository 與 Project 每次查詢都自行驗權。公開儲存庫瀏覽直接由 Repository 提供。
 
-[搜尋](../organization/application/queries/directory/search-directory.ts)回傳公開個人檔案、組織命中與候選 Owner。Bootstrap 在同一請求組合各來源命中，App 負責呈現排序。詳見[全域資源規格](../../../../docs/design/collaboration/global-resource-views.md)。
+[搜尋](../application/organization-search-directory.query.ts)回傳公開個人檔案、組織命中與候選 Owner。Bootstrap 在同一請求組合各來源命中，App 負責呈現排序。詳見[全域資源規格](../../../../docs/design/collaboration/global-resource-views.md)。
 
-參見[通用語言](language.md)與[帳號讀取契約](../organization/application/queries/directory/read-account.ts)。
+參見[通用語言](language.md)與[帳號讀取契約](../application/organization-read-account.query.ts)。
 
-[Relationship Owner 領域規則](../organization/domain/ownership/ownership.ts) 定義同帳戶的成員資格與直接指派如何共同維持最後一位 Owner。
+[Relationship Owner 領域規則](../domain/organization-ownership.model.ts) 定義同帳戶的成員資格與直接指派如何共同維持最後一位 Owner。
 
 Enterprise 與 Organization 更新時保留穩定帳戶 ID。刪除由有效 Owner 以當前版本執行，仍有專案、儲存庫或旗下組織時回報衝突。團隊更名維持原歸屬，仍有子團隊或組織連結時拒絕刪除。[操作與驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/resource-lifecycle.test.ts)
 
-[Username](../organization/domain/username/username.ts) 的唯一權威是 Account。個人只能管理本人名稱，組織由仍在名冊內的直接 Owner 管理。兩者競爭同一個平台名稱。每次占名、改名與重送在同一交易重查資格。LINE 私聊新註冊時一併占名。既有與推薦帳戶可從個人檔案補填或改名，組織 Owner 可從一般設定管理。未設定名稱不影響登入及既有資源識別。公開網址依登入者與目標的即時查閱資格解析，與改名授權分開。
+[Username](../domain/organization-username.model.ts) 的唯一權威是 Account。個人只能管理本人名稱，組織由仍在名冊內的直接 Owner 管理。兩者競爭同一個平台名稱。每次占名、改名與重送在同一交易重查資格。LINE 私聊新註冊時一併占名。既有與推薦帳戶可從個人檔案補填或改名，組織 Owner 可從一般設定管理。未設定名稱不影響登入及既有資源識別。公開網址依登入者與目標的即時查閱資格解析，與改名授權分開。
 
-[公開 Profile](../../engagement/social/application/queries/profile/read-public-profile.ts) 向已登入的使用者提供可定位的 User ID、顯示名稱，以及本人填寫的 Bio、公司、地點與公開頭像網址。Follow 在 Account 中形成有方向的關係，寫入僅限 Session 本人；私人帳戶與來源資源沿用各自授權。
+[公開 Profile](../../engagement/application/social-read-public-profile.query.ts) 向已登入的使用者提供可定位的 User ID、顯示名稱，以及本人填寫的 Bio、公司、地點與公開頭像網址。Follow 在 Account 中形成有方向的關係，寫入僅限 Session 本人；私人帳戶與來源資源沿用各自授權。
 
-[本人 Profile HTTP 入口](../../../routes/api/handlers/iam/profile/user-profile.http.server.ts) 驗證更名與刪除輸入並解析 Session。[Account 用例](../../engagement/social/application/commands/profile/change-user-profile.ts)依已驗證的 UID 更新或移除個人檔案，刪除需明確確認。[更名與重新載入驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/browser/profile.spec.ts)
+[本人 Profile HTTP 入口](../../../routes/api/handlers/iam/profile/user-profile.http.server.ts) 驗證更名與刪除輸入並解析 Session。[Account 用例](../../engagement/application/social-change-user-profile.command.ts)依已驗證的 UID 更新或移除個人檔案，刪除需明確確認。[更名與重新載入驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/browser/profile.spec.ts)
 
 企業治理目錄依管理者對企業的當前資格列出實際所屬組織，並區分能否進入及管理個別組織。個人切換器仍以本人 memberships 為來源。企業 Team 的組織指派和解除重用雙方治理資格及版本檢查。團隊網址以組織 ID 和組織內的團隊 UUID 定位可見 Members、Repositories、Child teams、Settings。[治理查詢](../../../bootstrap/dependencies/account/firestore/governance.server.ts) · [帳戶頁](../../../app/pages/iam/account/owner-account-page.tsx) · [Team 導覽與操作驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/browser/team-switcher.spec.ts)
 
-組織 Owner 可將團隊移至同組織的另一個父團隊或解除父團隊。命令檢查祖先鏈，拒絕自我、後代及不存在的父團隊，並以組織版本保護並行變更。Child teams 由同一份 parentTeamId 推導。組織 People 的 Organization permissions 與 Enterprise permissions 入口沿用各名冊的授權。[團隊命令](../organization/application/commands/team/manage-teams.ts) · [規則案例 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/iam/tests/application/team/manage-teams.test.ts)
+組織 Owner 可將團隊移至同組織的另一個父團隊或解除父團隊。命令檢查祖先鏈，拒絕自我、後代及不存在的父團隊，並以組織版本保護並行變更。Child teams 由同一份 parentTeamId 推導。組織 People 的 Organization permissions 與 Enterprise permissions 入口沿用各名冊的授權。[團隊命令](../application/organization-manage-teams.command.ts) · [規則案例 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/iam/tests/application/team/manage-teams.test.ts)
 
 ### 所有權、團隊與追蹤
 
-團隊父子關係限同組織、雙方 Visible 且無環，解除父團隊後保留團隊自身與成員；追蹤雙方須為不同使用者。[領域實作](../organization/domain/structure/hierarchy.ts) · [相關構件](../../engagement/social/domain/follow/follow.ts) · [交易與驗收](ports.md)
+團隊父子關係限同組織、雙方 Visible 且無環，解除父團隊後保留團隊自身與成員；追蹤雙方須為不同使用者。[領域實作](../domain/organization-structure-hierarchy.model.ts) · [相關構件](../../engagement/domain/social-follow.model.ts) · [交易與驗收](ports.md)
 
 所有權管理入口的 `inspect` 讀取帳戶版本、成員與直接 Owner，沿用有效 Owner 檢查。讀取與異動共用 HTTP 路徑，異動命令只承接寫入。[請求分派](../../../bootstrap/operations/account/ownership/manage-owners.server.ts) · [入口驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/resource-lifecycle.spec.ts)
 
@@ -134,7 +134,7 @@ Enterprise 與 Organization 更新時保留穩定帳戶 ID。刪除由有效 Own
 
 Account 保存組織成員、直接 Owner、團隊成員及團隊世代。IAM 在 Repository 授權交易中讀取同一份 Account 快照。撤銷成員會終止其組織基礎及團隊來源，仍有效的單庫直接授權可獨立成立。
 
-Profile 狀態由本人設定或清除，可含表情、80 字元訊息及 Busy 標記。[狀態政策](../../engagement/social/domain/profile/status.ts)只允許沿用仍有效的期限，到期後停止呈現。可見範圍預設為已登入的個人檔案查閱者。若限定組織，除了本人之外，只有與設定者仍同屬該組織的查閱者可查看。Busy 標記呈現在個人檔案。[狀態入口](../../../routes/api/handlers/iam/profile/user-profile.http.server.ts) · [瀏覽器驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/browser/profile.spec.ts)
+Profile 狀態由本人設定或清除，可含表情、80 字元訊息及 Busy 標記。[狀態政策](../../engagement/domain/social-profile-status.model.ts)只允許沿用仍有效的期限，到期後停止呈現。可見範圍預設為已登入的個人檔案查閱者。若限定組織，除了本人之外，只有與設定者仍同屬該組織的查閱者可查看。Busy 標記呈現在個人檔案。[狀態入口](../../../routes/api/handlers/iam/profile/user-profile.http.server.ts) · [瀏覽器驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/browser/profile.spec.ts)
 
 Sponsors 管理本人與有效 Owner 所屬 Organization 的外部贊助連結。可刊登、下架及收藏連結，下架後從目錄及可見收藏移除。付款由外部網站處理。[入口](../../../routes/functions/iam/sponsors/sponsors.functions.ts) · [權限與生命週期驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/account-gists-sponsors.test.ts)
 
@@ -174,7 +174,7 @@ Account 的帳戶種類為 User、Enterprise、Organization，分別由 `user`�
 
 **LINE 人工審核試用。** [合成旅程](../../../../docs/design/platform/review.md#先試-line-人工審核)沿用企業核對轉移。YES 僅核對該版，NO 明示企業名稱不符，重送使用新案。尚未授予正式審核權或啟用真實開通。
 
-**開發頻道試點。** [申請與核對](../organization/application/commands/enterprise/review-trial.ts)僅適用於明確配置的一對測試帳號和固定合成企業。YES 即通過，NO 表示名稱不符。雙方可重讀當前結果。此配置不建立正式 Owner 或 IAM 委派。真實收件仍待上列核定。
+**開發頻道試點。** [申請與核對](../application/organization-review-trial.command.ts)僅適用於明確配置的一對測試帳號和固定合成企業。YES 即通過，NO 表示名稱不符。雙方可重讀當前結果。此配置不建立正式 Owner 或 IAM 委派。真實收件仍待上列核定。
 
 ### 渠道綁定與交互
 
@@ -184,7 +184,7 @@ Account 管理外部介面與穩定資源識別之間的綁定。現行 LINE 群
 
 [設定 HTTP 入口](../../../routes/api/line/group-notifications/route.ts) 解析資源並以已驗證的操作者執行群組綁定設定。[LINE Webhook](../../../routes/api/line/webhook/route.ts) 驗簽後辨識命令，依群組、能力、事件時間及來源授權解析唯一目標，再與 MINI App 共用 Repository 活動寫入。
 
-Repository 通知設定的既有 POST 格式與具名資源設定共用群組綁定交易。前者只管理組織 Repository 的在席、有效且已啟用 Issue 關閉通知的綁定。[設定用例](../../communication/channel/application/commands/group-binding/manage-line-group.ts)
+Repository 通知設定的既有 POST 格式與具名資源設定共用群組綁定交易。前者只管理組織 Repository 的在席、有效且已啟用 Issue 關閉通知的綁定。[設定用例](../../communication/application/channel-manage-line-group.command.ts)
 
 LINE 1:1 Chat 的帳戶連結仍由 Account 流程處理。Rich Menu、Quick Reply 及 Flex 是訊息介面，URI 動作可進入 MINI App，postback 由已驗簽的 Webhook 接收。各介面新增業務入口時應沿用來源 Operation，並以來源操作的契約定義意圖。
 

@@ -1,6 +1,6 @@
 import { Navigate, createFileRoute, notFound } from '@tanstack/react-router'
-import { parseUsername } from '../../../contexts/governance/iam/contracts/client'
-import { parseResourceNumber } from '../../../contexts/collaboration/project/contracts/client'
+import { parseUsername } from '../../../contexts/governance/contracts/iam-client.api'
+import { parseResourceNumber } from '../../../contexts/collaboration/contracts/project-client.api'
 import { useMiniAppContext } from '../../layouts/mini-app/mini-app-context'
 import { useUsernameAddress } from '../../features/account/username'
 import { NotFoundPage } from '../not-found-page'

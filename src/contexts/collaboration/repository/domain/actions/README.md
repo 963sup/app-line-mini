@@ -24,10 +24,10 @@ The current [Schedule Entry Point](../../../../../bootstrap/operations/repositor
 
 ## Automation Catalog
 
-The [Catalog](automations.ts) stores stable identifiers and event mappings. When adding subscriptions, verify [Wiring](../../../../../bootstrap/events/repository-event-bus.server.ts) and [Contract Tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/repository/tests/contracts/actions/automations.test.ts) together. Pending deliveries use existing subscription names; plan migration before renaming.
+The [Catalog](../../../domain/repository-actions-automations.model.ts) stores stable identifiers and event mappings. When adding subscriptions, verify [Wiring](../../../../../bootstrap/events/repository-event-bus.server.ts) and [Contract Tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/repository/tests/contracts/actions/automations.test.ts) together. Pending deliveries use existing subscription names; plan migration before renaming.
 
-- [Timing Rules](attempt-timing.ts) are shared by queuing, completion, reruns, execution details, public statistics, and internal receipts. Written times must be representable as ISO timestamps and correctly ordered. Historical details omit invalid timestamps. Public statistics may include queue time separately; internal averages include only receipts with both intervals complete. Missing values do not change counts or conclusions.
-- Public Workflows can be filtered, measured, and inspected through execution records. Manual, daily, and closure triggers share the same snapshot inventory. Persistence reads and [Public contracts](../../contracts/operations/actions/read-action-runs.contract.ts) share the [Trigger Catalog](automations.ts); event names alone cannot identify rerunnable Runs. Actual configuration and operation permissions are returned by repository queries.
+- [Timing Rules](../../../domain/repository-actions-attempt-timing.model.ts) are shared by queuing, completion, reruns, execution details, public statistics, and internal receipts. Written times must be representable as ISO timestamps and correctly ordered. Historical details omit invalid timestamps. Public statistics may include queue time separately; internal averages include only receipts with both intervals complete. Missing values do not change counts or conclusions.
+- Public Workflows can be filtered, measured, and inspected through execution records. Manual, daily, and closure triggers share the same snapshot inventory. Persistence reads and [Public contracts](../../../contracts/repository-actions-read-action-runs.contract.ts) share the [Trigger Catalog](../../../domain/repository-actions-automations.model.ts); event names alone cannot identify rerunnable Runs. Actual configuration and operation permissions are returned by repository queries.
 - Related business automations describe only supported rules. Repository determines collaboration, assignment, mentions, and LINE group notifications, and provides milestone dates and read eligibility. Account determines achievements and evaluates [Personal Deadline Reminders](../../../../governance/iam/CONTEXT.md#個人提醒與公告已讀) through shared scheduling, saving delivery receipts. Finance determines check-out submission eligibility. Subscriber identities, financial results, and delivery records are not disclosed here.
 - Internal closure receipts are for source observability only and excluded from public lists, details, and output contracts. [Repository Scheduling](../../../../../bootstrap/operations/repository/actions/scheduled-actions.server.ts) handles pending event deliveries, pending Runs, and due snapshots. Account deletion, cross-source reminders, and message delivery retain their respective handlers.
 
@@ -73,7 +73,7 @@ Retain existing public Workflow catalog policies. The source observer records De
 
 ## Minimal Executable Slice
 
-[manual-workflow.ts](manual-workflow.ts) defines fixed snapshots, Runs, and bounded Attempts; [Application Flow](../../application/commands/actions/manual-workflow.ts) handles authorization, queuing, completion, cancellation, and reruns. Run/Attempt is the sole result source; Job/Step/Log/Artifact present actual results rather than maintaining separate work states. Each Run has at most 10 Attempts; reruns use the original Commit rather than the latest HEAD. The public catalog includes only snapshot-inventory; internal source subscriptions remain unavailable for external execution. See [API Inventory](../../../../../routes/api/README.md) and [Operation Inventory](../../../../../../docs/development/operations.md) for entry points and operation IDs.
+[manual-workflow.ts](../../../domain/repository-actions-manual-workflow.model.ts) defines fixed snapshots, Runs, and bounded Attempts; [Application Flow](../../../application/repository-manual-workflow.command.ts) handles authorization, queuing, completion, cancellation, and reruns. Run/Attempt is the sole result source; Job/Step/Log/Artifact present actual results rather than maintaining separate work states. Each Run has at most 10 Attempts; reruns use the original Commit rather than the latest HEAD. The public catalog includes only snapshot-inventory; internal source subscriptions remain unavailable for external execution. See [API Inventory](../../../../../routes/api/README.md) and [Operation Inventory](../../../../../../docs/development/operations.md) for entry points and operation IDs.
 
 <a id="自動觸發"></a>
 
@@ -85,7 +85,7 @@ Retain existing public Workflow catalog policies. The source observer records De
 
 ## Workflow and Attendance Separation · README
 
-Start with [Workflows](workflows.ts) and [Activity Contract](../../../../operations/workforce/contracts/activity.ts).
+Start with [Workflows](../../../domain/repository-actions-workflows.model.ts) and [Activity Contract](../../../../operations/contracts/workforce-activity.schema.ts).
 
 <a id="architecture"></a>
 
@@ -97,7 +97,7 @@ Start with [Workflows](workflows.ts) and [Activity Contract](../../../../operati
 
 ### Trace callers
 
-Direct references: [commands/actions/manual-workflow.ts](../../application/commands/actions/manual-workflow.ts), [ports/out/actions/manual-workflow.ts](../../application/ports/out/actions/manual-workflow.ts), [read-action-runs.ts](../../application/ports/out/actions/read-action-runs.ts).
+Direct references: [commands/actions/manual-workflow.ts](../../../application/repository-manual-workflow.command.ts), [ports/out/actions/manual-workflow.ts](../../../application/repository-manual-workflow.out-port.ts), [read-action-runs.ts](../../../application/repository-read-action-runs.out-port.ts).
 
 <a id="工作流程與打卡分流--architecture"></a>
 
@@ -127,7 +127,7 @@ Check workflow definitions separately from individual execution results. A retry
 
 Pure decision cases, without enabling any new workflow (completed failure, fewer than ten attempts, retry not before completion) → Retain Run and workflow snapshot, append queued Attempt, and clear conclusion; Pure decision cases, without enabling any new workflow (not completed or already ten attempts) → Reject.
 
-[Delivery stages](../../CONTEXT.md) · [Responsibility boundary](#architecture) · [manual-workflow.ts](manual-workflow.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/repository/tests/integration/actions/manual-workflow.test.ts)
+[Delivery stages](../../CONTEXT.md) · [Responsibility boundary](#architecture) · [manual-workflow.ts](../../../domain/repository-actions-manual-workflow.model.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/repository/tests/integration/actions/manual-workflow.test.ts)
 
 <a id="spec-工作流程與打卡分流--spec"></a>
 

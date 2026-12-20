@@ -1,7 +1,7 @@
 import type {
   ProjectItem,
   ProjectViewSummary,
-} from '../../../../contexts/collaboration/project/contracts/client.ts'
+} from '../../../../contexts/collaboration/contracts/project-client.api.ts'
 
 /** Filters only the already-authorized projection; source order and title tie-breaks are stable across layouts. */
 export function selectProjectItems(

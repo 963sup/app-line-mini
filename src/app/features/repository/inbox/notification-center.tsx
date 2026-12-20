@@ -10,7 +10,7 @@ import type {
   InboxView,
   NotificationFilters,
   NotificationRepository,
-} from '../../../../contexts/collaboration/repository/contracts/client'
+} from '../../../../contexts/collaboration/contracts/repository-client.api'
 import { NotificationInbox } from './notification-inbox'
 import { inboxOptions } from './inbox-query'
 import {

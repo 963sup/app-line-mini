@@ -3,13 +3,13 @@ import type { TransactionScope } from '../../../../core/transaction/scope.ts'
 import {
   changeAccessInvitation,
   readInvitations,
-} from '../../../../contexts/governance/iam/contracts/application.ts'
+} from '../../../../contexts/governance/contracts/iam-application.api.ts'
 import type {
   InvitationCommand,
   InvitationQuery,
   InvitationRepositories,
   InvitationSources,
-} from '../../../../contexts/governance/iam/contracts/application.ts'
+} from '../../../../contexts/governance/contracts/iam-application.api.ts'
 import {
   invitationRows,
   invitationSnapshot,

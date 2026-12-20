@@ -1,4 +1,4 @@
-import type { GroupBinding } from '../../../contexts/communication/channel/contracts/persistence.ts'
+import type { GroupBinding } from '../../../contexts/communication/contracts/channel-persistence.api.ts'
 
 /** Never expose the managing subject or other capabilities to a group consumer. */
 function evidence(row: GroupBinding) {

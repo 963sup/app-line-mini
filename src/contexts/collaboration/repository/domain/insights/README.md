@@ -14,7 +14,7 @@
 
 ### Trace callers
 
-Direct references: [observe-visit.ts](../../application/commands/traffic/observe-visit.ts), [ports/out/insights/read-insights.ts](../../application/ports/out/insights/read-insights.ts), [queries/insights/read-insights.ts](../../application/queries/insights/read-insights.ts).
+Direct references: [observe-visit.ts](../../../application/repository-observe-visit.command.ts), [ports/out/insights/read-insights.ts](../../../application/repository-read-insights.out-port.ts), [queries/insights/read-insights.ts](../../../application/repository-read-insights.query.ts).
 
 <a id="spec"></a>
 
@@ -34,6 +34,6 @@ Direct references: [observe-visit.ts](../../application/commands/traffic/observe
 
 Same UTC day, same visitor (visit IDs A and B) → Two visits, one visitor; no deduplication across days; Same UTC day, same visitor (replay identical ID and content) → Do not increment count; Same UTC day, same visitor (reuse ID with different visitor) → conflict.
 
-[Responsibility boundary](#architecture) · [traffic.ts](traffic.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/repository/tests/integration/insights/source-insights.test.ts)
+[Responsibility boundary](#architecture) · [traffic.ts](../../../domain/repository-insights-traffic.model.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/repository/tests/integration/insights/source-insights.test.ts)
 
-Domain deduplicates by observation ID, limits daily volume, and defines retention window. [Query projection](../../application/queries/insights/traffic.ts) combines Community and Traffic over the same day sequence. Only Traffic queries passing management eligibility calculate source and segment details. [Count and missing-day verification (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/repository/tests/application/repository/traffic.test.ts)
+Domain deduplicates by observation ID, limits daily volume, and defines retention window. [Query projection](../../../application/repository-traffic.query.ts) combines Community and Traffic over the same day sequence. Only Traffic queries passing management eligibility calculate source and segment details. [Count and missing-day verification (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/repository/tests/application/repository/traffic.test.ts)

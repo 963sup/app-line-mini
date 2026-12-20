@@ -9,7 +9,7 @@ import type {
   Issue,
   IssueEvidence,
   IssueRelation,
-} from '../../../../contexts/collaboration/repository/contracts/client.ts'
+} from '../../../../contexts/collaboration/contracts/repository-client.api.ts'
 import { relationAnswer } from './relation-answers'
 import type { Question } from './relation-answers'
 

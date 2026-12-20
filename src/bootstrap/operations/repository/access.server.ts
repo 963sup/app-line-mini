@@ -1,5 +1,5 @@
 /** @publicServerContract */
-import { readRepositoryOperationScope } from '../../../contexts/collaboration/repository/contracts/application.ts'
+import { readRepositoryOperationScope } from '../../../contexts/collaboration/contracts/repository-application.api.ts'
 import type { Principal } from '../../../core/identity/principal.ts'
 import { adminFirestore } from '../../../infrastructure/integrations/firebase-admin/firestore/firestore.server.ts'
 import { firestoreRepositories } from '../../dependencies/repository/firestore/repository.server.ts'

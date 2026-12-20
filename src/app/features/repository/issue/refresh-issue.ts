@@ -3,7 +3,7 @@ import type { QueryClient, QueryKey } from '@tanstack/react-query'
 import type {
   IssueRelation,
   ManageIssueCommand,
-} from '../../../../contexts/collaboration/repository/contracts/client.ts'
+} from '../../../../contexts/collaboration/contracts/repository-client.api.ts'
 import { issueViewFilter, repositoryKeys } from '../query-keys.ts'
 
 /** Recheck affected reads after settlement, including writes whose response was lost.

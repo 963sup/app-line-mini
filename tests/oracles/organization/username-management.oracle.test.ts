@@ -44,8 +44,8 @@
 本範圍無待決政策。
 */
 import { differs, oracleProperty, pass } from '@tanstack/oracles'
-import { managedUsername } from '../../../src/contexts/governance/organization/application/services/username/username.ts'
-import type { UsernameStore } from '../../../src/contexts/governance/organization/application/ports/out/username/username-store.ts'
+import { managedUsername } from '../../../src/contexts/governance/application/organization-username.service.ts'
+import type { UsernameStore } from '../../../src/contexts/governance/application/organization-username-store.out-port.ts'
 
 const id = 'ORG-NAME-01'
 const actor = 'mei'
@@ -94,9 +94,7 @@ oracleProperty<History, unknown>({
     authority: 'src/contexts/governance/organization/model.md',
     limits: '管理快照，未驗證持久化。',
   },
-  owns: [
-    'src/contexts/governance/organization/application/services/username/username.ts#managedUsername',
-  ],
+  owns: ['src/contexts/governance/application/organization-username.service.ts#managedUsername'],
   histories,
   label: (h) => h.name,
   model: (h) => [h.expected, false],

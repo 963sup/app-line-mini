@@ -17,7 +17,7 @@
 | 公開事件                 | `activity.checked-in`、`activity.checked-out` 含事件、場次、作業、本人及發生時間                                           | 有企業歸附的簽退附帶歸附版本、Owner 世代及起訖時間。定位僅留在場次                                       |
 | 參與日曆                 | 依授權可見場次的簽到日期彙整                                                                                               | 查詢時計算。人員去重，次數按場次計算                                                                     |
 
-[資料型別](../workforce/contracts/activity.ts) · [收據編碼與歷史相容](../workforce/domain/attendance/check-in-receipt.ts) · [寫入用例](../workforce/application/commands/participation/record-participation.ts)
+[資料型別](../contracts/workforce-activity.schema.ts) · [收據編碼與歷史相容](../domain/workforce-attendance-check-in-receipt.model.ts) · [寫入用例](../application/workforce-record-participation.command.ts)
 
 ## 有效配對
 
@@ -27,7 +27,7 @@
 - 來源授權與世代有效 （否）→ 無有效配對；來源授權與世代有效 （是）→ 其他庫且已封存；其他庫且已封存 （是）→ 無有效配對。
 - 其他庫且已封存 （否）→ 場次存在且本人、識別、世代相符且未結束；場次存在且本人、識別、世代相符且未結束 （否）→ 衝突；場次存在且本人、識別、世代相符且未結束 （是）→ 依作用域區分本庫或其他庫。
 
-[來源解析](../workforce/application/queries/participation/active-participation.ts)保留「無有效配對」與「資料損壞」兩種結果，避免誤把損壞資料當作空位。本庫封存時可讀原配對，新增異動仍受封存限制。
+[來源解析](../application/workforce-active-participation.query.ts)保留「無有效配對」與「資料損壞」兩種結果，避免誤把損壞資料當作空位。本庫封存時可讀原配對，新增異動仍受封存限制。
 
 ## 快捷參與查詢與交易
 

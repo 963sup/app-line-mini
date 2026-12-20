@@ -24,7 +24,7 @@ import {
   retainedTeams,
   teamAccessChanges,
   validTeamRoster,
-} from '../../../../contexts/governance/organization/contracts/persistence.ts'
+} from '../../../../contexts/governance/contracts/organization-persistence.api.ts'
 import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/native-transaction.server.ts'
 import { markAccountAccessChange } from './mark-account-access-change.server.ts'
 import type { Firestore, Transaction } from 'firebase-admin/firestore'
@@ -34,7 +34,7 @@ import type {
   Organization,
   OwnershipFacts,
   Team,
-} from '../../../../contexts/governance/organization/contracts/persistence.ts'
+} from '../../../../contexts/governance/contracts/organization-persistence.api.ts'
 
 /** Physical document shape; the namespace determines the source model. */
 type AccountDocument = GovernanceState &

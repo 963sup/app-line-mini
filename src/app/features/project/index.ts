@@ -2,7 +2,7 @@ import { lazy } from 'react'
 
 export { AddIssueToProject } from './project-item/add-issue-to-project'
 export { useProjectList } from './project/project-queries'
-export type { ProjectListEntry as Project } from '../../../contexts/collaboration/project/contracts/client.ts'
+export type { ProjectListEntry as Project } from '../../../contexts/collaboration/contracts/project-client.api.ts'
 export { ProjectItems } from './project-item/project-items'
 export { ProjectSettings } from './project/project-settings'
 export {

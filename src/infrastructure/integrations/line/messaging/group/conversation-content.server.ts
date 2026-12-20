@@ -1,4 +1,4 @@
-import { conversationMediaByteLimit } from '../../../../../contexts/communication/channel/contracts/index.ts'
+import { conversationMediaByteLimit } from '../../../../../contexts/communication/contracts/channel-public.api.ts'
 import { serverEnv } from '../../../../../environments/server.server.ts'
 import { readBoundedBody } from '../../../../http/request/bounded-body.server.ts'
 import { discardUpstreamBody, upstreamResponse } from '../../../../http/request/upstream.server.ts'

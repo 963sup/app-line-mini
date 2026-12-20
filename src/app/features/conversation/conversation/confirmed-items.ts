@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import type {
   CandidateFields,
   ConversationItem,
-} from '../../../../contexts/communication/channel/contracts/client'
+} from '../../../../contexts/communication/contracts/channel-client.api'
 import { conversationToolsKey } from '../query-keys'
 
 export type Row = {

@@ -1,6 +1,6 @@
 import * as msg from '@/app/i18n/generated/messages.js'
 import { renderResourceLink } from '../../layouts/mini-app/resource-navigation'
-import type { ResourceView } from '../../../contexts/governance/iam/contracts/client'
+import type { ResourceView } from '../../../contexts/governance/contracts/iam-client.api'
 import { Link, createFileRoute, notFound } from '@tanstack/react-router'
 import { lazy } from 'react'
 import { useMiniAppContext } from '../../layouts/mini-app/mini-app-context'

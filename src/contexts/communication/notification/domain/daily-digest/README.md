@@ -14,7 +14,7 @@
 
 ### Trace callers
 
-Direct references: [prepare-conversation-operation.ts](../../../channel/application/commands/conversation-services/conversation/prepare-conversation-operation.ts), [scheduled-digest.ts](../../../channel/application/commands/conversation-services/conversation/scheduled-digest.ts).
+Direct references: [prepare-conversation-operation.ts](../../../application/channel-prepare-conversation-operation.command.ts), [scheduled-digest.ts](../../../application/channel-scheduled-digest.command.ts).
 
 <a id="spec"></a>
 
@@ -41,7 +41,7 @@ Direct references: [prepare-conversation-operation.ts](../../../channel/applicat
 - Scheduler → Digest policy: Recheck before due time
 - Digest policy → Scheduler: Stop delivery without guaranteeing retrieval of sent digests
 
-[Responsibility boundary](#architecture) · [digest-subscription.ts](digest-subscription.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/repository/tests/domain/conversation/digest-subscription.test.ts)
+[Responsibility boundary](#architecture) · [digest-subscription.ts](../../../domain/notification-daily-digest-digest-subscription.model.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/repository/tests/domain/conversation/digest-subscription.test.ts)
 
 <a id="施工順序"></a>
 

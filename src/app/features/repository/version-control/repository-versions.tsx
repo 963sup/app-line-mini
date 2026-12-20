@@ -12,7 +12,7 @@ import type {
   VersionCommand,
   VersionScope,
   VersionView,
-} from '../../../../contexts/collaboration/repository/contracts/client.ts'
+} from '../../../../contexts/collaboration/contracts/repository-client.api.ts'
 import * as m from '@/app/i18n/generated/messages.js'
 import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
 import { useQueryClient } from '@tanstack/react-query'
@@ -38,7 +38,7 @@ import {
   hasBranchHead,
   reachableVersionHistory,
   validDataSource,
-} from '../../../../contexts/collaboration/repository/contracts/client.ts'
+} from '../../../../contexts/collaboration/contracts/repository-client.api.ts'
 import {
   Backlinks,
   BlockEditor,

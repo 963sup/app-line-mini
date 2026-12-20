@@ -4,7 +4,7 @@ import { getRequest } from '@tanstack/react-start/server'
 import { withPrincipal } from '../../../../bootstrap/index.server.ts'
 import { operationResponse } from '../../../../infrastructure/http/middleware/server-function-middleware.ts'
 import { resourceFieldSchema } from '../../../../core/resource/input.ts'
-import { listRepositoriesContract } from '../../../../contexts/collaboration/repository/contracts/operations/repository/list-repositories.contract.ts'
+import { listRepositoriesContract } from '../../../../contexts/collaboration/contracts/repository-list-repositories.contract.ts'
 import { listRepositoriesForActor } from '../../../../bootstrap/operations/repository/index.server.ts'
 
 const input = v.intersect([

@@ -1,9 +1,9 @@
 import { expect, it, vi } from 'vitest'
-import { evaluateIssueAchievement } from '../../src/contexts/engagement/recognition/application/commands/achievement/evaluate-issue-achievement.ts'
-import { discussionAnnouncementRead } from '../../src/contexts/communication/notification/application/commands/read-receipt/mark-announcement-read.ts'
-import { advanceSourceReminder } from '../../src/contexts/communication/notification/domain/reminder/source-reminder.ts'
-import { decideDigestSubscription } from '../../src/contexts/communication/notification/domain/daily-digest/digest-subscription.ts'
-import { decideRequest } from '../../src/contexts/operations/workforce/domain/review/request-review.ts'
+import { evaluateIssueAchievement } from '../../src/contexts/engagement/application/recognition-evaluate-issue-achievement.command.ts'
+import { discussionAnnouncementRead } from '../../src/contexts/communication/application/notification-mark-announcement-read.command.ts'
+import { advanceSourceReminder } from '../../src/contexts/communication/domain/notification-reminder-source-reminder.model.ts'
+import { decideDigestSubscription } from '../../src/contexts/communication/domain/notification-daily-digest-digest-subscription.model.ts'
+import { decideRequest } from '../../src/contexts/operations/domain/workforce-review-request-review.policy.ts'
 
 it('rechecks profile existence after a failed award and delegates replay to the same key', async () => {
   const event = { actorId: 'a', reason: 'completed', occurredAt: 15 }

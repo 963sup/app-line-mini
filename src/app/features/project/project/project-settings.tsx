@@ -21,7 +21,7 @@ import type { ReactNode } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Button } from '../../../../shadcn/components/ui/button'
 import { Input } from '../../../../shadcn/components/ui/input'
-import type { ProjectListEntry } from '../../../../contexts/collaboration/project/contracts/client.ts'
+import type { ProjectListEntry } from '../../../../contexts/collaboration/contracts/project-client.api.ts'
 import { submitProjectChange } from '../../../../routes/functions/project/project/manage-project.functions'
 import { projectKeys } from '../query-keys'
 

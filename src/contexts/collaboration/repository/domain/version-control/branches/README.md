@@ -14,7 +14,7 @@
 
 ### Trace callers
 
-Direct references: [manage-version-control.ts](../../../application/commands/version-control/manage-version-control.ts), [store.ts](../../../application/ports/out/version-control/store.ts).
+Direct references: [manage-version-control.ts](../../../../application/repository-manage-version-control.command.ts), [store.ts](../../../../application/repository-store.out-port.ts).
 
 <a id="spec"></a>
 
@@ -34,7 +34,7 @@ Direct references: [manage-version-control.ts](../../../application/commands/ver
 
 main and review both point to C1 (fast-forward main to descendant C2) → main points to C2; review still points to C1; main points to C2; review still points to C1 (use C1 again as expected HEAD of main) → Reject; no new branch value, snapshot unchanged.
 
-[Responsibility boundary](#architecture) · [push.ts](../push/push.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/repository/tests/integration/version-control/version-control.test.ts)
+[Responsibility boundary](#architecture) · [push.ts](../../../../domain/repository-version-control-push.model.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/repository/tests/integration/version-control/version-control.test.ts)
 
 <a id="施工順序"></a>
 

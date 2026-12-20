@@ -3,7 +3,7 @@ import type { DocumentReference, Transaction } from 'firebase-admin/firestore'
 import type {
   IssueLocalTimelineChange,
   IssueTimelineEvent,
-} from '../../../../contexts/collaboration/repository/contracts/index.ts'
+} from '../../../../contexts/collaboration/contracts/repository-public.api.ts'
 
 type LocalFact = IssueLocalTimelineChange & {
   repositoryId: string

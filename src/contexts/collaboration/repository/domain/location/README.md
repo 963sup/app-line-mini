@@ -8,7 +8,7 @@
 
 ## Location resolution · README
 
-Start with sitePoint and distanceInKm in [location.ts](location.ts).
+Start with sitePoint and distanceInKm in [location.ts](../../../domain/repository-location.model.ts).
 
 <a id="architecture"></a>
 
@@ -20,7 +20,7 @@ Start with sitePoint and distanceInKm in [location.ts](location.ts).
 
 ### Trace callers
 
-Direct references: [read-location.ts](../../application/queries/location/read-location.ts).
+Direct references: [read-location.ts](../../../application/repository-read-location.query.ts).
 
 <a id="位置解析--architecture"></a>
 
@@ -28,7 +28,7 @@ Direct references: [read-location.ts](../../application/queries/location/read-lo
 
 Transaction reads Repository settings → Resolve using sitePoint according to address rules; Resolve using sitePoint according to address rules → Calculate distance in kilometers; Calculate distance in kilometers (multiply by 1000 only once) → Send meters to Geofence.
 
-[Address rules](address.ts) · [Location functions](location.ts)
+[Address rules](../../../domain/repository-location-address.model.ts) · [Location functions](../../../domain/repository-location.model.ts)
 
 <a id="spec"></a>
 
@@ -50,7 +50,7 @@ Transaction reads Repository settings → Resolve using sitePoint according to a
 - Valid source coordinates? (No) → Coordinates and distance missing, do not substitute zero; Valid source coordinates? (Yes) → Obtain latitude and longitude; Obtain latitude and longitude (valid observed point) → Calculate distance; same point is zero kilometers.
 - Obtain latitude and longitude (missing valid observed point) → Distance missing.
 
-[Responsibility boundary](#architecture) · [location.ts](location.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/repository/tests/integration/location/location.test.ts)
+[Responsibility boundary](#architecture) · [location.ts](../../../domain/repository-location.model.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/repository/tests/integration/location/location.test.ts)
 
 <a id="plan"></a>
 

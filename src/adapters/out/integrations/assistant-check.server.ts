@@ -2,7 +2,7 @@ import * as v from 'valibot'
 import type {
   AssistantCheck,
   CheckAssistant,
-} from '../../../contexts/communication/channel/contracts/index.ts'
+} from '../../../contexts/communication/contracts/channel-public.api.ts'
 
 type Probe = (
   reserve: Parameters<CheckAssistant>[0],

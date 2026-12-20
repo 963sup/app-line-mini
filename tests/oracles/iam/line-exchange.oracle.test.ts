@@ -44,7 +44,7 @@ No provider I/O or persistence. Credential validation and authorization of the b
 No additional path into account creation is assumed.
 */
 import { differs, oracleProperty, pass } from '@tanstack/oracles'
-import { exchangeLineLogin } from '../../../src/contexts/governance/iam/application/commands/identity/exchange-line-credential.ts'
+import { exchangeLineLogin } from '../../../src/contexts/governance/application/iam-exchange-line-credential.command.ts'
 
 const id = 'IAM-EXCHANGE-01'
 const live = { state: 'registered', uid: 'account' } as const
@@ -115,8 +115,8 @@ oracleProperty<(typeof histories)[number], unknown>({
     limits: 'Synthetic provider evidence and binding snapshots.',
   },
   owns: [
-    'src/contexts/governance/iam/application/commands/identity/exchange-line-credential.ts#exchangeLineCredential',
-    'src/contexts/governance/iam/application/commands/identity/exchange-line-credential.ts#exchangeLineLogin',
+    'src/contexts/governance/application/iam-exchange-line-credential.command.ts#exchangeLineCredential',
+    'src/contexts/governance/application/iam-exchange-line-credential.command.ts#exchangeLineLogin',
   ],
   histories,
   label: (h) => h.name,

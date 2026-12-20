@@ -5,20 +5,20 @@ import { firestoreTransaction } from '../../../integrations/firebase-admin/fires
 import { firestoreUsernames } from '../../organization/firestore/username.server.ts'
 
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
-import { isInterfaceLocale } from '../../../../contexts/platform/preference/contracts/index.ts'
+import { isInterfaceLocale } from '../../../../contexts/platform/contracts/preference-public.api.ts'
 import {
   privatePreferenceChange,
   selectedActivityDestination,
-} from '../../../../contexts/communication/notification/contracts/persistence.ts'
-import type { PrivateDestination } from '../../../../contexts/communication/notification/contracts/persistence.ts'
+} from '../../../../contexts/communication/contracts/notification-persistence.api.ts'
+import type { PrivateDestination } from '../../../../contexts/communication/contracts/notification-persistence.api.ts'
 import {
   ownsLineBinding,
   resolveLineBinding,
-} from '../../../../contexts/governance/iam/contracts/persistence.ts'
+} from '../../../../contexts/governance/contracts/iam-persistence.api.ts'
 import type {
   RegistrationStep,
   RegistrationStore,
-} from '../../../../contexts/governance/iam/contracts/persistence.ts'
+} from '../../../../contexts/governance/contracts/iam-persistence.api.ts'
 import { lineEntries } from '../../../../environments/line.ts'
 import type { DocumentReference, Firestore, Transaction } from 'firebase-admin/firestore'
 import { adminFirestore } from '../../../integrations/firebase-admin/firestore/firestore.server.ts'

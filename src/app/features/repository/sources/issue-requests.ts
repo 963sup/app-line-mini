@@ -1,6 +1,6 @@
 import { timelineRows } from '../views/issue-timeline'
 import { queryOptions } from '@tanstack/react-query'
-import type { Issue } from '../../../../contexts/collaboration/repository/contracts/client'
+import type { Issue } from '../../../../contexts/collaboration/contracts/repository-client.api'
 import { repositoryKeys } from '../query-keys'
 
 export async function issueRequest<T>(path: string, init: RequestInit): Promise<T> {

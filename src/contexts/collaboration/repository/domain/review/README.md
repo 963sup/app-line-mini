@@ -14,7 +14,7 @@
 
 ### Trace callers
 
-Direct references: [manage-version-control.ts](../../application/commands/version-control/manage-version-control.ts), [store.ts](../../application/ports/out/version-control/store.ts).
+Direct references: [manage-version-control.ts](../../../application/repository-manage-version-control.command.ts), [store.ts](../../../application/repository-store.out-port.ts).
 
 <a id="spec"></a>
 
@@ -34,7 +34,7 @@ Direct references: [manage-version-control.ts](../../application/commands/versio
 
 Create Pull Request: Both HEADs equal? (Yes) → Reject creation; Create Pull Request: Both HEADs equal? (No) → Record source and target HEADs; Record source and target HEADs → Both endpoints still match snapshot at merge time?; Both endpoints still match snapshot at merge time? (Yes) → Continue merge checks; Both endpoints still match snapshot at merge time? (No, even if only target advances) → Reject advancing target with stale snapshot.
 
-[Responsibility boundary](#architecture) · [pull-request.ts](pull-request.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/repository/tests/integration/version-control/version-control.test.ts)
+[Responsibility boundary](#architecture) · [pull-request.ts](../../../domain/repository-review-pull-request.model.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/repository/tests/integration/version-control/version-control.test.ts)
 
 <a id="施工順序"></a>
 

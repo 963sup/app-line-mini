@@ -14,7 +14,7 @@ import {
   readBlockDocument,
   referenceKey,
   validReference,
-} from '../../../../contexts/collaboration/repository/contracts/client.ts'
+} from '../../../../contexts/collaboration/contracts/repository-client.api.ts'
 import type {
   BlockReference,
   ContentBlock,
@@ -22,7 +22,7 @@ import type {
   Label,
   VersionScope,
   VersionView,
-} from '../../../../contexts/collaboration/repository/contracts/client.ts'
+} from '../../../../contexts/collaboration/contracts/repository-client.api.ts'
 
 /** Routing and selection stay with the page. Block content never embeds resolved records. */
 export type BlockSlots = {

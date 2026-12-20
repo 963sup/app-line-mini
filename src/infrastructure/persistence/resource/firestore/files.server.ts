@@ -2,7 +2,7 @@ import {
   filePublication,
   fileRevisionVersion,
   nextFileTitle,
-} from '../../../../contexts/operations/resource/contracts/persistence.ts'
+} from '../../../../contexts/operations/contracts/resource-persistence.api.ts'
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
 import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/native-transaction.server.ts'
 import type { Firestore, Transaction } from 'firebase-admin/firestore'
@@ -12,12 +12,12 @@ import type {
   FileSummary,
   ReadFiles,
   WriteFile,
-} from '../../../../contexts/operations/resource/contracts/persistence.ts'
+} from '../../../../contexts/operations/contracts/resource-persistence.api.ts'
 
 import { pinnedRevision } from './file-references.server.ts'
 import type { Revision } from './file-references.server.ts'
 
-import type { RepositoryAccessTarget as RepositoryScope } from '../../../../contexts/collaboration/repository/contracts/index.ts'
+import type { RepositoryAccessTarget as RepositoryScope } from '../../../../contexts/collaboration/contracts/repository-public.api.ts'
 
 /** Source authorization is injected; Resource.Information owns the file and revision documents. */
 type ContentRepositoryAccess = (db: Firestore) => {

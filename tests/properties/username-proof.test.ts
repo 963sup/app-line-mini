@@ -1,20 +1,20 @@
 import { expect, test } from 'vitest'
 import { transactionScopeBrand } from '../../src/core/transaction/scope.ts'
 import type { UnitOfWork } from '../../src/core/transaction/unit-of-work.ts'
-import { claimUsername } from '../../src/contexts/governance/organization/application/commands/username/change-username.ts'
-import { operateAccountSlug } from '../../src/contexts/governance/organization/application/commands/username/slug.ts'
-import { listAddresses } from '../../src/contexts/governance/organization/application/queries/username/list-addresses.ts'
+import { claimUsername } from '../../src/contexts/governance/application/organization-change-username.command.ts'
+import { operateAccountSlug } from '../../src/contexts/governance/application/organization-slug.command.ts'
+import { listAddresses } from '../../src/contexts/governance/application/organization-list-addresses.query.ts'
 import {
   lookupManagedUsername,
   resolveUsername,
-} from '../../src/contexts/governance/organization/application/queries/username/read-username.ts'
-import type { UsernameStore } from '../../src/contexts/governance/organization/application/ports/out/username/username-store.ts'
-import type { SlugStore } from '../../src/contexts/governance/organization/application/ports/out/username/slug-store.ts'
+} from '../../src/contexts/governance/application/organization-read-username.query.ts'
+import type { UsernameStore } from '../../src/contexts/governance/application/organization-username-store.out-port.ts'
+import type { SlugStore } from '../../src/contexts/governance/application/organization-slug-store.out-port.ts'
 import type {
   UsernameReceipt,
   UsernameState,
   UsernameTarget,
-} from '../../src/contexts/governance/organization/domain/username/username.ts'
+} from '../../src/contexts/governance/domain/organization-username.model.ts'
 
 const subject = 'owner'
 const id = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa'

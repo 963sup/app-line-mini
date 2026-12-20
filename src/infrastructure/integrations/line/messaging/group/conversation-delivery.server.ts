@@ -1,4 +1,4 @@
-import type { InterfaceLocale } from '../../../../../contexts/platform/preference/contracts/index.ts'
+import type { InterfaceLocale } from '../../../../../contexts/platform/contracts/preference-public.api.ts'
 import { lineMessage } from '../messages/locale.ts'
 import type { RuntimeMessagingClient } from '../runtime-client.server.ts'
 import {
@@ -6,7 +6,7 @@ import {
   deliveryRetryKey,
   lineRetryWindowMs,
 } from '../delivery/retry-protocol.server.ts'
-import type { ConversationSummary } from '../../../../../contexts/communication/channel/contracts/index.ts'
+import type { ConversationSummary } from '../../../../../contexts/communication/contracts/channel-public.api.ts'
 import type { Delivery } from '../delivery/protocol.ts'
 
 function summaryKey(destination: string, eventId: string) {

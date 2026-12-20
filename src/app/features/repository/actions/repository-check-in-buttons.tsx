@@ -5,13 +5,13 @@ import * as m from '@/app/i18n/generated/messages.js'
 import { useQueryClient } from '@tanstack/react-query'
 import { formatDateTime } from '@/app/i18n/formatting'
 import { LogIn, LogOut } from 'lucide-react'
-import { repositoryActivityContract } from '../../../../contexts/collaboration/repository/contracts/operations/activity/repository-activity.contract'
+import { repositoryActivityContract } from '../../../../contexts/collaboration/contracts/repository-activity-repository-activity.contract'
 import { useId, useState } from 'react'
 import type { ReactNode } from 'react'
 import type {
   ActivityInput,
   ActivityLocation,
-} from '../../../../contexts/collaboration/repository/contracts/client'
+} from '../../../../contexts/collaboration/contracts/repository-client.api'
 import { repositoryActivity } from '../../../../routes/functions/repository/activity/repository-activity.functions'
 import { Button } from '../../../../shadcn/components/ui/button'
 import { failureText } from '@/app/feedback/failure-text'

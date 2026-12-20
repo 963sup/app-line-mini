@@ -1,10 +1,10 @@
-import type { AccountDirectoryEntry } from '../../src/contexts/governance/organization/contracts/index.ts'
+import type { AccountDirectoryEntry } from '../../src/contexts/governance/contracts/organization-public.api.ts'
 import type {
   GovernedAccount,
   Team,
-} from '../../src/contexts/governance/organization/contracts/persistence.ts'
-import type { ProjectListEntry } from '../../src/contexts/collaboration/project/contracts/client.ts'
-import { repositoryReference } from '../../src/contexts/collaboration/repository/domain/repository/repository.ts'
+} from '../../src/contexts/governance/contracts/organization-persistence.api.ts'
+import type { ProjectListEntry } from '../../src/contexts/collaboration/contracts/project-client.api.ts'
+import { repositoryReference } from '../../src/contexts/collaboration/domain/repository-definition.model.ts'
 
 export function createBusinessWorkspaceFixture() {
   const owner = 'fixture-owner'

@@ -47,7 +47,7 @@ import { differs, oracleProperty, pass } from '@tanstack/oracles'
 import {
   intervalDuration,
   partitionIntervals,
-} from '../../../src/contexts/operations/workforce/domain/working-time/time-interval.ts'
+} from '../../../src/contexts/operations/domain/workforce-working-time-time-interval.model.ts'
 
 type Span = { from: number; until?: number }
 type Sample = { a: Array<Span>; b: Array<Span>; cuts: Array<number> }
@@ -86,9 +86,9 @@ oracleProperty<Sample, unknown>({
     limits: 'Short synthetic spans.',
   },
   owns: [
-    'src/contexts/operations/workforce/domain/working-time/time-interval.ts#isParticipationTime',
-    'src/contexts/operations/workforce/domain/working-time/time-interval.ts#intervalDuration',
-    'src/contexts/operations/workforce/domain/working-time/time-interval.ts#partitionIntervals',
+    'src/contexts/operations/domain/workforce-working-time-time-interval.model.ts#isParticipationTime',
+    'src/contexts/operations/domain/workforce-working-time-time-interval.model.ts#intervalDuration',
+    'src/contexts/operations/domain/workforce-working-time-time-interval.model.ts#partitionIntervals',
   ],
   histories,
   label: (sample) => JSON.stringify(sample),

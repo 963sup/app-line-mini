@@ -44,8 +44,8 @@ GROUP-RECORD-01 依據管理員整群開關需求及 docs/design/line/group/mess
 此範圍無待決項目。
 */
 import { differs, oracleProperty, pass } from '@tanstack/oracles'
-import { setRecording } from '../../../src/contexts/communication/channel/application/commands/conversation-services/conversation/set-recording.ts'
-import type { Conversation } from '../../../src/contexts/communication/channel/domain/conversation/conversation.ts'
+import { setRecording } from '../../../src/contexts/communication/application/channel-set-recording.command.ts'
+import type { Conversation } from '../../../src/contexts/communication/domain/channel-conversation.model.ts'
 
 const law = 'GROUP-RECORD-01'
 const start = { actor: 'admin', eventId: 'start', enabled: true, at: 10 }
@@ -103,9 +103,7 @@ oracleProperty<Case, unknown>({
     authority: 'docs/design/line/group/message-policy.md',
     limits: '不驗證外部交付',
   },
-  owns: [
-    'src/contexts/communication/channel/application/commands/conversation-services/conversation/set-recording.ts#setRecording',
-  ],
+  owns: ['src/contexts/communication/application/channel-set-recording.command.ts#setRecording'],
   histories: cases,
   label: (s) => JSON.stringify(s),
   model: ({ status, input }) => ({

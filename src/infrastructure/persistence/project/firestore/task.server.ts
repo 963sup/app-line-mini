@@ -1,4 +1,4 @@
-import { activeTask } from '../../../../contexts/collaboration/project/contracts/persistence.ts'
+import { activeTask } from '../../../../contexts/collaboration/contracts/project-persistence.api.ts'
 import type { ToolLocation } from '../../firestore/repository-record.server.ts'
 import { matchesNativeKey, readToolValue } from '../../firestore/repository-record.server.ts'
 import type { TransactionScope } from '../../../../core/transaction/scope.ts'
@@ -10,7 +10,7 @@ import type { Firestore, Transaction } from 'firebase-admin/firestore'
 import type {
   ProjectTask,
   ProjectTaskStore,
-} from '../../../../contexts/collaboration/project/contracts/persistence.ts'
+} from '../../../../contexts/collaboration/contracts/project-persistence.api.ts'
 
 function projectTaskStore(
   db: Firestore,

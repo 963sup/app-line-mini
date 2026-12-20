@@ -1,4 +1,4 @@
-import type { CheckInOutEvent } from '../../../../contexts/collaboration/repository/contracts/index.ts'
+import type { CheckInOutEvent } from '../../../../contexts/collaboration/contracts/repository-public.api.ts'
 
 const prefix = 'private-activity:'
 

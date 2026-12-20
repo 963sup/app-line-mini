@@ -4,7 +4,7 @@ import { projectKeys } from '../query-keys'
 import { run } from '../../../../routes/functions/project/repository-link/manage-repository-links.functions'
 
 import type { InferOutput } from 'valibot'
-import type { manageRepositoryLinksContract } from '../../../../contexts/collaboration/project/contracts/operations/repository-link/manage-repository-links.contract'
+import type { manageRepositoryLinksContract } from '../../../../contexts/collaboration/contracts/project-repository-link-manage-repository-links.contract'
 
 type LinkChange = Omit<InferOutput<typeof manageRepositoryLinksContract.input>, 'subject'>
 

@@ -1,6 +1,6 @@
 import { expect, it, vi } from 'vitest'
-import { resolveUsername } from '../../src/contexts/governance/organization/application/queries/username/read-username.ts'
-import { setFollow } from '../../src/contexts/engagement/social/application/commands/follow/set-follow.ts'
+import { resolveUsername } from '../../src/contexts/governance/application/organization-read-username.query.ts'
+import { setFollow } from '../../src/contexts/engagement/application/social-set-follow.command.ts'
 
 it('organization alias filters may deny a member but cannot admit an outsider', async () => {
   const store = {

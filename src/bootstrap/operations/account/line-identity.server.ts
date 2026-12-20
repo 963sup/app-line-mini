@@ -5,13 +5,13 @@ import {
   readRegisteredLineBinding,
 } from '../../../infrastructure/persistence/iam/firestore/line-identity.server.ts'
 import { firebaseSessionPrincipal } from './identity/firebase-session.server.ts'
-import type { LineIdentity } from '../../../contexts/governance/iam/contracts/index.ts'
+import type { LineIdentity } from '../../../contexts/governance/contracts/iam-public.api.ts'
 
 import { firestoreUnitOfWork } from '../../../infrastructure/integrations/firebase-admin/firestore/unit-of-work.server.ts'
 import {
   registerVerifiedLineIdentity as enroll,
   registeredLineIdentity,
-} from '../../../contexts/governance/iam/contracts/application.ts'
+} from '../../../contexts/governance/contracts/iam-application.api.ts'
 import {
   createFirebaseCustomToken,
   ensureFirebaseUser,

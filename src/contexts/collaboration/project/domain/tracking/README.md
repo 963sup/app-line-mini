@@ -14,7 +14,7 @@
 
 ### Trace callers
 
-Direct references: [list-my-projects.ts](../../application/ports/out/project/list-my-projects.ts), [manage-fields.ts](../../application/ports/out/project-field/manage-fields.ts).
+Direct references: [list-my-projects.ts](../../../application/project-list-my-projects.out-port.ts), [manage-fields.ts](../../../application/project-manage-fields.out-port.ts).
 
 <a id="spec"></a>
 
@@ -36,10 +36,10 @@ Direct references: [list-my-projects.ts](../../application/ports/out/project/lis
 - Verify Project ownership of field and value (string 3) → Reject write; Numeric field (projection) → Field definition exists?; Field definition exists? (No) → Omit value.
 - Field definition exists? (Definition exists but value invalid) → Project as null.
 
-[Responsibility boundary](#architecture) · [project-field.ts](project-field.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/project/tests/integration/project-field/manage-fields.test.ts)
+[Responsibility boundary](#architecture) · [project-field.ts](../../../domain/project-tracking-project-field.model.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/project/tests/integration/project-field/manage-fields.test.ts)
 
 <a id="欄位識別與撤權"></a>
 
 ### Field identity and revocation
 
-[Field and Item decisions](../planning/project-item.ts) verify identity, type, and version against definitions in the destination Project. When document key and definition ID differ, reject writes and creation replay, and omit the definition on reads. Items referencing an Issue still recheck source read permission on same-value replay and archival. [Domain counterexamples (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/project/tests/domain/project-field.test.ts) · [Transactions and rereads (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/project/tests/integration/project-field/manage-fields.test.ts)
+[Field and Item decisions](../../../domain/project-planning-project-item.model.ts) verify identity, type, and version against definitions in the destination Project. When document key and definition ID differ, reject writes and creation replay, and omit the definition on reads. Items referencing an Issue still recheck source read permission on same-value replay and archival. [Domain counterexamples (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/project/tests/domain/project-field.test.ts) · [Transactions and rereads (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/project/tests/integration/project-field/manage-fields.test.ts)

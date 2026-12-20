@@ -3,12 +3,12 @@ import type { TransactionScope } from '../../../../core/transaction/scope.ts'
 import {
   watchKinds,
   watchesActivity,
-} from '../../../../contexts/communication/notification/contracts/persistence.ts'
+} from '../../../../contexts/communication/contracts/notification-persistence.api.ts'
 import type {
   ActiveWatch,
   CandidatePage,
   CollaborationFact,
-} from '../../../../contexts/communication/notification/contracts/persistence.ts'
+} from '../../../../contexts/communication/contracts/notification-persistence.api.ts'
 import { firestoreTransaction } from '../../../integrations/firebase-admin/firestore/transaction-scope.server.ts'
 
 function subscriptionTransactionRef(

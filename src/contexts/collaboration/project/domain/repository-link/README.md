@@ -36,7 +36,7 @@ Repository links (business ownership) → project charter; Repository links (cro
 
 Recheck after linking or transfer → Repository exists and is not archived?; Repository exists and is not archived? (Yes) → Same Owner as Project?; Same Owner as Project? (Yes) → Pass; renaming alone has no effect; Repository exists and is not archived? & Same Owner as Project? (No) → Link criteria not met; existing links are not automatically deleted on failure.
 
-[Responsibility boundary](#architecture) · [repository-link.ts](repository-link.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/project/tests/integration/repository-link/manage-repository-links.test.ts)
+[Responsibility boundary](#architecture) · [repository-link.ts](../../../domain/project-repository-link.model.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/project/tests/integration/repository-link/manage-repository-links.test.ts)
 
 <a id="施工順序"></a>
 

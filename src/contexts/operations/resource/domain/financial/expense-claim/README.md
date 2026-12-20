@@ -14,7 +14,7 @@
 
 ### Trace callers
 
-Direct references: [manage-conversation-expense.ts](../../../application/commands/financial/manage-conversation-expense.ts), [manage-expense-claim.ts](../../../application/commands/financial/manage-expense-claim.ts), [manage-personal-expense.ts](../../../application/commands/financial/manage-personal-expense.ts).
+Direct references: [manage-conversation-expense.ts](../../../../application/resource-manage-conversation-expense.command.ts), [manage-expense-claim.ts](../../../../application/resource-manage-expense-claim.command.ts), [manage-personal-expense.ts](../../../../application/resource-manage-personal-expense.command.ts).
 
 <a id="spec"></a>
 
@@ -34,7 +34,7 @@ Direct references: [manage-conversation-expense.ts](../../../application/command
 
 Draft retains original input → Valid currency, amount, and other claim data complete?; Valid currency, amount, and other claim data complete? (No) → Keep draft, do not create formal claim; Valid currency, amount, and other claim data complete? (Yes) → Verify liable organization, fixed receipt, and source eligibility; Verify liable organization, fixed receipt, and source eligibility → Send to another effective Owner for review.
 
-[Responsibility boundary](#architecture) · [expense-draft.ts](../expense-draft.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/context-activation.test.ts)
+[Responsibility boundary](#architecture) · [expense-draft.ts](../../../../domain/resource-financial-expense-draft.model.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/context-activation.test.ts)
 
 <a id="spec-圖解"></a>
 

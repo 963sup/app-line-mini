@@ -1,6 +1,6 @@
 import type { Firestore } from 'firebase-admin/firestore'
 import { readFirestoreSnapshot } from '../../../../infrastructure/integrations/firebase-admin/firestore/unit-of-work.server.ts'
-import { readAccountGovernance as readGovernance } from '../../../../contexts/governance/organization/contracts/application.ts'
+import { readAccountGovernance as readGovernance } from '../../../../contexts/governance/contracts/organization-application.api.ts'
 import { ownershipInScope } from '../../../../infrastructure/persistence/organization/firestore/ownership.server.ts'
 import { affiliatedOrganizations } from '../../../../infrastructure/persistence/organization/firestore/governance.server.ts'
 

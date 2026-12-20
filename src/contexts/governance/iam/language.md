@@ -22,7 +22,7 @@
 
 Principal：以已驗證的 Firebase UID 識別的操作者。私人帳號讀取權要求主體與目標相同。公開 Profile 摘要要求有效的登入主體。治理帳戶的有效 Owner 須同時在該帳戶的直接成員名冊與直接 Owner 指派名單內。
 
-成員資格、直接授權與有效權限的實作語意及來源規則見[Account 名冊](language.md)與[有效 Owner 判定](../organization/domain/ownership/ownership.ts)與[章程](CONTEXT.md)。
+成員資格、直接授權與有效權限的實作語意及來源規則見[Account 名冊](language.md)與[有效 Owner 判定](../domain/organization-ownership.model.ts)與[章程](CONTEXT.md)。
 
 Repository Role 的有效值為 read、triage、write、maintain、admin。授權決策回傳有效來源及最高角色。具名摘要讀權（Summary Access）只允許查看指定儲存庫的摘要，與個人直接角色分開授予及撤回。Invitee 指指定 UID 有仍待接受且未到期的邀請。
 
@@ -44,9 +44,9 @@ LINE subject （連同已驗證 Provider 與 Channel 語境解析）→ 平台 U
 
 帳戶選擇：Mini App 導覽選定的 User、Enterprise 或 Organization 帳戶。Team 選擇須符合該帳戶的可進入範圍。資源的 Owner 由 Repository 或 Project 的來源事實決定。
 
-所有權、團隊與追蹤的實作語意及來源規則見[業務模組](../organization/domain/structure/hierarchy.ts)與[章程](CONTEXT.md)。
+所有權、團隊與追蹤的實作語意及來源規則見[業務模組](../domain/organization-structure-hierarchy.model.ts)與[章程](CONTEXT.md)。
 
-直接 Owner 是同一帳戶的直接 Owner 指派。有效 Owner 同時具備該帳戶成員資格。移轉將操作者的直接指派交給既有成員，其他 Owner 的指派保留。[狀態轉換](../organization/domain/ownership/ownership.ts) · [領域驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/iam/tests/domain/ownership/direct-owners.test.ts)
+直接 Owner 是同一帳戶的直接 Owner 指派。有效 Owner 同時具備該帳戶成員資格。移轉將操作者的直接指派交給既有成員，其他 Owner 的指派保留。[狀態轉換](../domain/organization-ownership.model.ts) · [領域驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/iam/tests/domain/ownership/direct-owners.test.ts)
 
 Repository Owner 是 ownerId 指向的使用者或組織。組織 Owner 是對該帳戶具有有效 Owner 身分的人。兩者透過 Account 所有權事實對應。
 

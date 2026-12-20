@@ -1,6 +1,6 @@
 import { expect, test, vi } from 'vitest'
-import { setInterfaceLocale } from '../../src/contexts/platform/preference/contracts/application.ts'
-import { interfaceLocales } from '../../src/contexts/platform/preference/contracts/index.ts'
+import { setInterfaceLocale } from '../../src/contexts/platform/contracts/preference-application.api.ts'
+import { interfaceLocales } from '../../src/contexts/platform/contracts/preference-public.api.ts'
 
 test('private language selection', async () => {
   const write = vi.fn(() => Promise.resolve({ status: 'ok' } as const))

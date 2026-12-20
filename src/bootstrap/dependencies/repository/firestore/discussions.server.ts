@@ -4,7 +4,7 @@ import {
 } from '../../../../infrastructure/persistence/repository/firestore/discussions.server.ts'
 import { firestoreRepositories } from './repository.server.ts'
 import { readableMentions } from './readable-mentions.server.ts'
-import { collaborationRoutes } from '../../../../contexts/collaboration/repository/contracts/index.ts'
+import { collaborationRoutes } from '../../../../contexts/collaboration/contracts/repository-public.api.ts'
 import { firestoreEventPublisher } from '../../../../infrastructure/messaging/event-bus/repository/repository-event-bus.server.ts'
 import { firestoreIssues } from './issue.server.ts'
 

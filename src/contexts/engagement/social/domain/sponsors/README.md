@@ -14,7 +14,7 @@
 
 ### Trace callers
 
-Direct references: [manage-sponsors.ts](../../application/commands/sponsors/manage-sponsors.ts), [sponsor-pages.ts](../../application/ports/out/sponsors/sponsor-pages.ts).
+Direct references: [manage-sponsors.ts](../../../application/social-manage-sponsors.command.ts), [sponsor-pages.ts](../../../application/social-sponsor-pages.out-port.ts).
 
 <a id="spec"></a>
 
@@ -34,7 +34,7 @@ Direct references: [manage-sponsors.ts](../../application/commands/sponsors/mana
 
 A bookmarks B organization's published page (check edit eligibility) → Bookmark grants no editing rights; A bookmarks B organization's published page (reread after delisting) → Directory and visible bookmarks omit the page; Directory and visible bookmarks omit the page (A removes bookmark) → Invalid bookmark can still be removed.
 
-[Responsibility boundary](#architecture) · [sponsor-page.ts](sponsor-page.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/account-gists-sponsors.test.ts)
+[Responsibility boundary](#architecture) · [sponsor-page.ts](../../../domain/social-sponsors-sponsor-page.model.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/account-gists-sponsors.test.ts)
 
 <a id="施工順序"></a>
 
