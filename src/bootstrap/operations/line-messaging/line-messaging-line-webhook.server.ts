@@ -51,14 +51,15 @@ import {
   lineReply,
   processReply,
 } from '../../../infrastructure/integrations/line/messaging/delivery/line-reply.server.ts'
-import {
-  handleRegistration,
-  setLineNotification,
-} from '../line-identity/line-identity-line-account-registration.server.ts'
+import { handleRegistration } from '../line-identity/line-identity-line-account-registration.server.ts'
 import { receive } from './line-messaging-receive.server.ts'
 import { messagingChannelSecret } from '../../../infrastructure/integrations/line/messaging/line-config.server.ts'
 import { openInbox } from '../../../infrastructure/persistence/messaging/messaging-line-inbox.server.ts'
-import { handleLineGroupInteraction } from './line-messaging-line-group-interaction.server.ts'
+import {
+  groupAccess,
+  handleLineGroupInteraction,
+  mayReplyToGroup,
+} from './line-messaging-line-group-interaction.server.ts'
 
 export async function handleLineWebhook(request: Request) {
   const { entries, unavailable } = lineEntries()
@@ -93,7 +94,7 @@ export async function handleLineWebhook(request: Request) {
             historyUrl: participationUrl('history'),
             recording: setGroupRecording,
             verify: verifyRuntimeBotDestination,
-            preference: setLineNotification,
+            access: groupAccess,
             identify: (user, group, time) =>
               identifyLinkedGroup(user, group, time, principalForLineAccount, identifyLineGroup),
             leave: leaveLineGroup,
@@ -104,6 +105,8 @@ export async function handleLineWebhook(request: Request) {
                 openInbox(),
                 (token, response) => lineReply(connection())(token, response),
                 id,
+                Date.now,
+                mayReplyToGroup,
               ),
             alreadyAccepted: (message) =>
               conversationAlreadyAccepted(deliveryOutbox(), message.destination, message.eventId),
@@ -184,7 +187,7 @@ export async function handleLineWebhook(request: Request) {
       verify: verifyRuntimeBotDestination,
       registered: async (id) => !!(await principalForLineAccount(id)),
       trial: isTrialMessage,
-      prompt: (token, group) => reply(token, registrationPrompt(group), 'registration-guide'),
+      prompt: (token) => reply(token, registrationPrompt(), 'registration-guide'),
     }),
   )
 }

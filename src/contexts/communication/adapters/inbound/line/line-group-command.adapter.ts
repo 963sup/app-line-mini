@@ -2,7 +2,7 @@ import { naturalQuestion } from './line-natural-question.adapter.ts'
 import { isResourceField } from '../../../../../core/resource/resource-input.core.ts'
 import type { GroupCheckInIntent } from '../../../../operations/contracts/workforce-public.api.ts'
 
-function resolveLineCommand(text: string): GroupCheckInIntent | undefined {
+export function resolveLineCommand(text: string): GroupCheckInIntent | undefined {
   const [command, target, extra] = text.trim().split(/\s+/, 3)
   if (extra || (target && !isResourceField(target))) return
   switch (command) {
@@ -26,10 +26,7 @@ export function conversationCommand(text: string, addressed = false) {
   if (text !== '群組摘要' && !question) return
   return {
     question,
-    acknowledgement(accepted: boolean) {
-      if (question) return accepted ? '回答已私訊。' : '無可提供的回答。'
-      return accepted ? '摘要已私訊。' : '目前無法提供群組摘要。'
-    },
+    acknowledgement: question ? '回答已私訊。' : '摘要已私訊。',
   }
 }
 

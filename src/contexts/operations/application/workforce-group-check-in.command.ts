@@ -70,7 +70,7 @@ export async function commitGroupCheckIn<TAccess, TEvent>(
   ports: GroupSources<TAccess, TEvent> & {
     exists: () => Promise<boolean>
     record: (entry: GroupCheckInRecord) => void
-    stageReply: (result: GroupCheckInResult) => string
+    stageReply: (result: GroupCheckInResult) => string | undefined
   },
 ) {
   if (await ports.exists()) return
@@ -95,7 +95,10 @@ export async function runGroupCheckIn(
   userId: string | undefined,
   ports: {
     identity: (userId: string) => Promise<{ subject: string } | undefined>
-    commit: (subject: string | null, receivedAt: number) => Promise<{ replyId: string } | undefined>
+    commit: (
+      subject: string | null,
+      receivedAt: number,
+    ) => Promise<{ replyId: string | undefined } | undefined>
     now: () => number
   },
 ) {

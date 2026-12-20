@@ -9,7 +9,7 @@ const guest = 'U' + 'a'.repeat(32)
 const member = 'U' + 'b'.repeat(32)
 const groupId = 'C' + 'c'.repeat(32)
 
-it('routes each signed guest text once before menu, recording, group ID and personal handlers', async () => {
+it('only prompts private guests and leaves group authorization to the group handler', async () => {
   const cases = [
     ['hello', guest, false],
     ['指令', guest, false],
@@ -47,7 +47,7 @@ it('routes each signed guest text once before menu, recording, group ID and pers
     body,
     headers: { 'x-line-signature': createHmac('sha256', 'test').update(body).digest('base64') },
   })
-  const prompt = vi.fn(async (_token: string, _group: boolean) => {})
+  const prompt = vi.fn(async (_token: string) => {})
   const verify = vi.fn(async () => {})
   const accepted = vi.fn()
   const signed: Array<unknown> = []
@@ -74,28 +74,20 @@ it('routes each signed guest text once before menu, recording, group ID and pers
   )
   expect(result.status).toBe(200)
   expect(verify).toHaveBeenCalledExactlyOnceWith('bot')
-  expect(prompt.mock.calls).toEqual([
-    ['r0', false],
-    ['r1', false],
-    ['r2', true],
-    ['r3', true],
-    ['r4', true],
-    ['r5', true],
-    ['r11', true],
-    ['r12', true],
-  ])
-  expect(signed).toEqual(['r7', 'r8', 'r9', 'r10'])
-  expect(collected).toEqual(['r6', ...signed])
+  expect(prompt.mock.calls).toEqual([['r0'], ['r1']])
+  expect(signed).toEqual(['r4', 'r2', 'r3', 'r5', 'r7', 'r8', 'r9', 'r10', 'r11', 'r12'])
+  expect(collected).toEqual(
+    events
+      .slice(2)
+      .map((e) => e.replyToken)
+      .filter((token) => token !== 'r4'),
+  )
   expect(accepted.mock.calls[0]?.[0].jobs).toHaveLength(1)
 })
 
-it('offers a private start button and only generic directions in groups', () => {
-  expect(registrationPrompt(false).quickReply?.items?.[0]).toMatchObject({
+it('offers a private start button', () => {
+  expect(registrationPrompt().quickReply?.items?.[0]).toMatchObject({
     action: { type: 'message', text: '註冊' },
-  })
-  expect(registrationPrompt(true)).toEqual({
-    type: 'text',
-    text: expect.stringContaining('1 對 1'),
   })
 })
 
@@ -119,5 +111,5 @@ it('guides private stickers and fails closed on a different bot destination', as
   }
   expect(await guide('bot', event)).toBe(true)
   await expect(guide('other', event)).rejects.toThrow('wrong bot')
-  expect(prompt).toHaveBeenCalledExactlyOnceWith('r', false)
+  expect(prompt).toHaveBeenCalledExactlyOnceWith('r')
 })

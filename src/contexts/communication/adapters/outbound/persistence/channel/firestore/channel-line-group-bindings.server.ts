@@ -70,14 +70,23 @@ export function lineGroupBindings(db: Firestore) {
       const ref = lookup(subject, groupId)
       await runFirestoreTransaction(db, async (tx) => {
         const previous = (await tx.get(ref)).get('timestamp')
-        if (advancesGroupEvidence(previous, timestamp)) tx.set(ref, { timestamp })
+        if (advancesGroupEvidence(previous, timestamp))
+          tx.set(ref, { timestamp, purpose: 'bind', used: false })
       })
     },
     async bind(tx: Transaction, input: Parameters<GroupBindingSettings['bind']>[0], now: number) {
       const ref = lookup(input.subject, input.groupId)
       const verification = await tx.get(ref)
       const capturedAt = verification.get('timestamp')
-      if (!canConsumeGroupLookup(verification.get('used'), capturedAt, now)) return false
+      if (
+        !canConsumeGroupLookup(
+          verification.get('used'),
+          capturedAt,
+          now,
+          verification.get('purpose'),
+        )
+      )
+        return false
       const binding = activateGroupBinding(input, capturedAt, now, randomUUID())
       if (!(await isPresent(binding, tx))) return false
       tx.set(bindingRef(input.resource, input.groupId), {

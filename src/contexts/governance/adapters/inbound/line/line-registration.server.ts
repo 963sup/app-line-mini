@@ -221,12 +221,12 @@ export async function receiveRegistration(
   }
 }
 
-// Only called after signature verification and real Bot mention filtering.
+// Registration prompts are restricted to verified private messages.
 export function registrationGuide(ports: {
   verify: (destination: string) => Promise<void>
   registered: (id: string) => Promise<boolean>
   trial: (destination: string, event: Record<string, unknown>) => boolean
-  prompt: (token: string, group: boolean) => Promise<void>
+  prompt: (token: string) => Promise<void>
 }) {
   let verified: string | undefined
   return async (destination: string, event: Record<string, unknown>) => {
@@ -248,28 +248,18 @@ export function registrationGuide(ports: {
       !Number.isSafeInteger(timestamp)
     )
       return false
-    const group = source.type === 'group'
-    if (
-      group
-        ? event.addressedToBot !== true ||
-          typeof source.groupId !== 'string' ||
-          !/^C[0-9a-f]{32}$/i.test(source.groupId)
-        : source.type !== 'user'
-    )
-      return false
+    if (source.type !== 'user') return false
     const text =
       message.type === 'text' && typeof message.text === 'string' ? message.text.trim() : ''
-    if (!group && (text === '註冊' || text === '取消' || ports.trial(destination, event)))
-      return false
+    if (text === '註冊' || text === '取消' || ports.trial(destination, event)) return false
     if (verified !== destination) {
       await ports.verify(destination)
       verified = destination
     }
     const id = source.userId
-    if (typeof id !== 'string' || !/^U[0-9a-f]{32}$/i.test(id)) {
-      if (!group) return false
-    } else if (!(group && text === '註冊') && (await ports.registered(id))) return false
-    await ports.prompt(replyToken, group)
+    if (typeof id !== 'string' || !/^U[0-9a-f]{32}$/i.test(id) || (await ports.registered(id)))
+      return false
+    await ports.prompt(replyToken)
     return true
   }
 }

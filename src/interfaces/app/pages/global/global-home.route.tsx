@@ -36,10 +36,7 @@ export const Route = createFileRoute('/_mini-app/home')({
   validateSearch: (raw): { line?: ManagementAction; groupId?: string } => {
     const line = actions.find((action) => action === raw.line)
     const groupId =
-      (workActions.some((v) => v === line) ||
-        line === 'bind' ||
-        line === 'bind-project' ||
-        line === 'new-repository') &&
+      (workActions.some((v) => v === line) || line === 'bind') &&
       typeof raw.groupId === 'string' &&
       /^C[0-9a-f]{32}$/i.test(raw.groupId)
         ? raw.groupId

@@ -32,7 +32,7 @@
 - [conversation](integration/conversation.md) · [Oracle](../../tests/oracles/integration/integration-conversation.oracle.test.ts) · CONV-CHECK-01, CONV-SUMMARY-01, CONV-CANDIDATE-01, CONV-MEDIA-01
 - [dispatch](integration/dispatch.md) · [Oracle](../../tests/oracles/integration/integration-dispatch.oracle.test.ts) · MSG-DISPATCH-01
 - [google-calendar](integration/google-calendar.md) · [Oracle](../../tests/oracles/integration/integration-google-calendar.oracle.test.ts) · GOOGLE-CALENDAR-01
-- [line-command-help](integration/line-command-help.md) · [Oracle](../../tests/oracles/integration/integration-line-command-help.oracle.test.ts) · LINE-HELP-01
+- [line-command-help](integration/line-command-help.md) · [Oracle](../../tests/oracles/integration/integration-line-command-help.oracle.test.ts) · LINE-HELP-01, LINE-GROUP-01, LINE-GROUP-02, LINE-GROUP-03, LINE-GROUP-04
 - [line-events](integration/line-events.md) · [Oracle](../../tests/oracles/integration/integration-line-events.oracle.test.ts) · LINE-EVENT-01
 - [line-operations](integration/line-operations.md) · [Oracle](../../tests/oracles/integration/integration-line-operations.oracle.test.ts) · LINE-ACTOR-01
 - [transaction-scope](integration/transaction-scope.md) · [Oracle](../../tests/oracles/integration/integration-transaction-scope.oracle.test.ts) · TX-SCOPE-01

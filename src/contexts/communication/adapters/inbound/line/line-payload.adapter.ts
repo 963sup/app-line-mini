@@ -64,9 +64,16 @@ export function addressedEvent(event: Record<string, unknown>) {
     if (range.start > end) command += text.slice(end, range.start)
     end = Math.max(end, range.end)
   }
+  const remaining = (command + text.slice(end)).trim()
+  // Removing mentions must never assemble a binding request from separate fragments.
+  if (
+    remaining === '綁定' &&
+    (message.mention.mentionees.length !== 1 || text.slice(0, ranges[0].start).trim())
+  )
+    return undefined
   return {
     ...event,
     addressedToBot: true,
-    message: { ...message, text: (command + text.slice(end)).trim() },
+    message: { ...message, text: remaining },
   }
 }

@@ -99,12 +99,7 @@ export function registrationReply(
   }
 }
 
-export function registrationPrompt(group: boolean): messagingApi.TextMessage {
-  if (group)
-    return {
-      type: 'text',
-      text: '請開啟本官方帳號的 1 對 1 聊天，傳送「註冊」並確認。請勿在群組提供個人資料。',
-    }
+export function registrationPrompt(): messagingApi.TextMessage {
   return {
     type: 'text',
     text: '請先註冊。點選「開始註冊」即可帶入 LINE 名稱並自動產生公開 ID，確認後才會建立帳戶。',

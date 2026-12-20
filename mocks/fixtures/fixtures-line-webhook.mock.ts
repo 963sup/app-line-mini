@@ -1,8 +1,8 @@
 import { createHmac, randomUUID } from 'node:crypto'
 import { mockChannelSecret, mockSubject } from '../config/config-mock-values.mock.ts'
 
-export function groupLookupWebhook(groupId: string) {
-  return groupMessageWebhook(groupId, '查詢群組 ID')
+export function groupBindingWebhook(groupId: string) {
+  return groupMessageWebhook(groupId, '綁定')
 }
 
 export function groupMessageWebhook(groupId: string, text: string, userId = mockSubject) {

@@ -7,9 +7,11 @@ export function canConsumeGroupLookup(
   used: unknown,
   capturedAt: unknown,
   now: number,
+  purpose: unknown,
 ): capturedAt is number {
   return (
-    (used === undefined || used === false) &&
+    purpose === 'bind' &&
+    used === false &&
     typeof capturedAt === 'number' &&
     capturedAt <= now &&
     capturedAt > now - 10 * 60_000

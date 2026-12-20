@@ -1026,7 +1026,7 @@
   "sponsor_page_accounts": "可設定贊助頁的帳戶",
   "icon": "圖示",
   "team": "團隊",
-  "line_group_id_instructions": "在 LINE 群組 @標註機器人並輸入「查詢群組 ID」，十分鐘內貼上回覆的 ID。",
+  "line_group_id_instructions": "在 LINE 群組標註機器人並輸入「綁定」，由本人在十分鐘內開啟連結確認。",
   "address_field": "地址",
   "external_sponsor_url": "外部贊助網址",
   "schedule_date": "安排日期",

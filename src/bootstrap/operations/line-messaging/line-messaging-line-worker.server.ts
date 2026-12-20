@@ -1,3 +1,4 @@
+import { mayReplyToGroup } from './line-messaging-line-group-interaction.server.ts'
 import type { LineJob } from '../../../infrastructure/execution/execution-poll.server.ts'
 import { adminFirestore } from '../../../infrastructure/integrations/firebase-admin/firestore/firebase-admin-firestore.server.ts'
 import { runtimeMessagingClient } from '../../../infrastructure/integrations/line/messaging/line-runtime-client.server.ts'
@@ -22,7 +23,13 @@ export function lineJobProcessor(job: LineJob) {
     command: () => processCommand(inbox, entries),
     outbox: () => sendLineDelivery(db, connection),
     reply: () =>
-      processReply(inbox, async (token, message) => lineReply(await connection())(token, message)),
+      processReply(
+        inbox,
+        async (token, message) => lineReply(await connection())(token, message),
+        undefined,
+        Date.now,
+        mayReplyToGroup,
+      ),
   }
   return process[job]
 }

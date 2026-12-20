@@ -4,7 +4,10 @@ import { firestoreTransaction } from '../../integrations/firebase-admin/firestor
 import { runFirestoreTransaction } from '../../integrations/firebase-admin/firestore/firebase-admin-native-transaction.server.ts'
 import { createHash, randomUUID } from 'node:crypto'
 import type { Firestore, Transaction } from 'firebase-admin/firestore'
-import type { LineMessage } from '../../integrations/line/messaging/delivery/line-protocol.protocol.ts'
+import type {
+  GroupReplyScope,
+  LineMessage,
+} from '../../integrations/line/messaging/delivery/line-protocol.protocol.ts'
 import { deliveryOutbox } from './messaging-line-outbox.server.ts'
 import type {
   Batch,
@@ -12,6 +15,7 @@ import type {
 } from '../../integrations/line/messaging/events/line-events.protocol.ts'
 
 type Job = {
+  group?: GroupReplyScope | null
   state:
     | 'command'
     | 'pending'
@@ -43,6 +47,7 @@ function pendingReply(
 ): Job {
   return {
     state: 'pending',
+    group: null,
     token,
     payload,
     received,
@@ -106,7 +111,10 @@ export function openInbox(db: Firestore = adminFirestore()) {
       for (const record of candidates) {
         const job = record.data() as Job | undefined
         if (!job || job.state !== state || job.available > now) continue
-        if (state === 'pending' && (job.received <= now - replyLifetime || !job.token)) {
+        if (
+          state === 'pending' &&
+          (job.group === undefined || job.received <= now - replyLifetime || !job.token)
+        ) {
           transaction.update(record.ref, {
             state:
               job.replyAttempted || (job.replyAttempted === undefined && job.attempts > 0)
@@ -114,6 +122,7 @@ export function openInbox(db: Firestore = adminFirestore()) {
                 : 'expired',
             token: null,
             payload: null,
+            group: null,
           })
           continue
         }
@@ -188,6 +197,7 @@ export function openInbox(db: Firestore = adminFirestore()) {
             return { state: 'expired', token: null, payload: null }
           return {
             state: 'pending',
+            group: null,
             available: at,
             replyAttempted: false,
             payload: { type: 'text', text },
@@ -255,28 +265,36 @@ export function openInbox(db: Firestore = adminFirestore()) {
       token: string,
       message: LineMessage,
       now: number,
+      group: GroupReplyScope,
     ) {
       const ref = eventRef(destination, eventId)
-      tx.create(ref, pendingReply(token, message, now, 0))
+      tx.create(ref, { ...pendingReply(token, message, now, 0), group })
       return ref.id
     },
     async claim(time: number | (() => number) = Date.now, id?: string) {
       const job = await lease('pending', time, id)
       if (job === null) return null
       return (
-        (job?.token && {
-          id: job.id,
-          token: job.token,
-          available: job.available,
-          sendBefore: Math.min(job.available, job.received + replyLifetime),
-          message: job.payload as LineMessage,
-          previouslyAttempted: job.replyAttempted ?? job.attempts > 1,
-        }) ||
+        (job?.token &&
+          job.group !== undefined && {
+            group: job.group,
+            id: job.id,
+            token: job.token,
+            available: job.available,
+            sendBefore: Math.min(job.available, job.received + replyLifetime),
+            message: job.payload as LineMessage,
+            previouslyAttempted: job.replyAttempted ?? job.attempts > 1,
+          }) ||
         undefined
       )
     },
     finish(job: Lease, state: 'sent' | 'rejected' | 'unconfirmed' | 'expired', clock = Date.now) {
-      return withLease(job, 'pending', () => ({ state, token: null, payload: null }), clock)
+      return withLease(
+        job,
+        'pending',
+        () => ({ state, token: null, payload: null, group: null }),
+        clock,
+      )
     },
   }
 }
@@ -289,7 +307,8 @@ export function stageGroupReply(
   token: string,
   message: LineMessage,
   now: number,
+  group: GroupReplyScope,
 ) {
   const { db, transaction } = firestoreTransaction(scope)
-  return openInbox(db).stageReply(transaction, destination, eventId, token, message, now)
+  return openInbox(db).stageReply(transaction, destination, eventId, token, message, now, group)
 }

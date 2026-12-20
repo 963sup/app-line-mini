@@ -54,9 +54,7 @@ export async function personal(
     return finish(session.choices.map((g, i) => i + 1 + ' ' + g.name).join('\n') || '沒有可用群組')
   }
   if (input.action === 'group-id' && (session.until <= ports.now || session.selected < 0))
-    return finish(
-      '請先輸入「我的群組」，再依清單輸入「選擇群組 1」。也可在群組標註機器人並輸入「查詢群組 ID」。',
-    )
+    return finish('請先輸入「我的群組」，再依清單輸入「選擇群組 1」。')
   if (session.until <= ports.now) return finish('請先輸入「我的群組」')
   const indices =
     input.action !== 'group-id' && input.indices.length ? input.indices : [session.selected]

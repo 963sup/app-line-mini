@@ -1,6 +1,6 @@
 import { isInputRecord } from '../../../core/operation/operation-record.core.ts'
 import {
-  isGroupLookup,
+  isBindingRequest,
   isRecordingCommand,
 } from '../../../contexts/communication/adapters/inbound/line/line-group-events.adapter.ts'
 import {
@@ -54,7 +54,13 @@ export function createLineReceiver<
         controls.set(index, event)
       } else payload.events.push(event)
     }
-    const batch = selectEvents(payload, entries)
+    const privateEvents = (batch: WebhookBatch) => ({
+      ...batch,
+      events: batch.events.filter(
+        (event) => isInputRecord(event.source) && event.source.type === 'user',
+      ),
+    })
+    const batch = selectEvents(privateEvents(payload), entries)
     if (!batch) return new Response(null, { status: 400 })
     if (batch.jobs.length) await accept(batch)
     const immediate = payload.events.filter(
@@ -63,7 +69,7 @@ export function createLineReceiver<
         isInputRecord(event.source) &&
         event.source.type === 'group' &&
         isInputRecord(event.message) &&
-        isGroupLookup(event.message.text),
+        isBindingRequest(event.message.text),
     )
     const remaining = payload.events.filter(
       (event) => event.type !== 'leave' && !immediate.includes(event),
@@ -83,7 +89,7 @@ export function createLineReceiver<
       start = index + 1
     }
     await collect(raw.events.slice(start))
-    // 來源交易已提交，群組識別可以在耗時推論之前回覆。
+    // 來源交易已提交，綁定引導可以在耗時推論之前回覆。
     if (immediate.length) await onSignedEvents?.({ ...payload, events: immediate })
     for (const process of pending) await process()
     if (remaining.length) await onSignedEvents?.({ ...payload, events: remaining })
@@ -116,7 +122,7 @@ export function reservedMenuReplies(
   }
 }
 
-/** All three consumers receive the same verified, addressed batch in protocol order. */
+/** Personal consumers only receive user events. Group handling retains lifecycle events. */
 export async function receiveSignedEvents(
   batch: WebhookBatch,
   handlers: {
@@ -125,7 +131,15 @@ export async function receiveSignedEvents(
     group: (batch: WebhookBatch) => Promise<void>
   },
 ) {
-  await handlers.registration(batch)
-  await handlers.trial(batch)
+  const personal = {
+    ...batch,
+    events: batch.events.filter(
+      (event) => isInputRecord(event.source) && event.source.type === 'user',
+    ),
+  }
+  if (personal.events.length) {
+    await handlers.registration(personal)
+    await handlers.trial(personal)
+  }
   await handlers.group(batch)
 }

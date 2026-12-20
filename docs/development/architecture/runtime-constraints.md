@@ -65,7 +65,7 @@ flowchart TD
     A[Limit request size] --> B{Verify signature before parsing}
     B -->|Either step fails| X[Reject dispatch]
     B -->|Passed| C[Commit group departures] --> D[Select events] --> E[Persist jobs awaiting scheduling]
-    E --> F[Collect conversation sources] --> G[Handle group ID lookups first] --> H[Process attachments, other follow-up work, and remaining events]
+    E --> F[Collect conversation sources] --> G[Handle binding requests first] --> H[Process attachments, other follow-up work, and remaining events]
 ```
 
 A batch may commit multiple times. Stop and report any required step failure. Never acknowledge success before persisting required work. Webhook integration cases

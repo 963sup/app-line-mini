@@ -1,8 +1,10 @@
+import type { GroupReplyScope } from './line-protocol.protocol.ts'
 import { HTTPFetchError } from '@line/bot-sdk'
 import type { messagingApi } from '@line/bot-sdk'
 import type { RuntimeMessagingClient } from '../line-runtime-client.server.ts'
 
 type ReplyLease = {
+  group: GroupReplyScope | null
   id: string
   available: number
   token: string
@@ -30,10 +32,17 @@ export async function processReply(
   reply: (token: string, message: messagingApi.Message) => Promise<void>,
   id?: string,
   clock = Date.now,
+  permitted?: (group: GroupReplyScope) => Promise<boolean>,
 ) {
   const job = await inbox.claim(clock, id)
   if (job === undefined) return false
   if (job === null) return true
+  if (job.group !== null && clock() < job.sendBefore) {
+    if (!permitted || !(await permitted(job.group))) {
+      await inbox.finish(job, job.previouslyAttempted ? 'unconfirmed' : 'rejected', clock)
+      return true
+    }
+  }
   if (clock() >= job.sendBefore) {
     // If only the token expired, release it now. Expired workers cannot settle another claim.
     await inbox.finish(job, job.previouslyAttempted ? 'unconfirmed' : 'expired', clock)

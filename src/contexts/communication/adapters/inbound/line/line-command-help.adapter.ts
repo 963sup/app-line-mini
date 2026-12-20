@@ -1,5 +1,8 @@
+import type { GroupAction } from '../../../application/channel-resolve-group-actions.query.ts'
+
+export type { GroupAction } from '../../../application/channel-resolve-group-actions.query.ts'
 export const groupLookupCommand = '查詢群組 ID'
-export const workCommands = new Map([
+export const workCommands = new Map<string, GroupAction>([
   ['查詢綁定', 'bindings'],
   ['解除綁定', 'unbind'],
   ['查詢進度', 'progress'],
@@ -7,7 +10,7 @@ export const workCommands = new Map([
   ['交付', 'deliver'],
   ['質檢', 'check'],
   ['驗收', 'accept'],
-])
+] as const)
 const keyword = '指令'
 
 export function privateCommandHelp() {
@@ -29,19 +32,25 @@ export function privateCommandHelp() {
   } as const
 }
 
-export function groupCommandHelp(text: string, addressed = false) {
-  if (!addressed || text !== keyword) return
+export function groupCommandHelp(
+  text: string,
+  addressed: boolean | undefined,
+  grants: ReadonlySet<GroupAction>,
+) {
+  if (!addressed || text !== keyword || !grants.size) return
+  const work = [...workCommands].filter(([, action]) => grants.has(action)).map(([label]) => label)
   return [
-    '群組指令｜請先在 LINE 標註機器人，再輸入以下文字',
-    '群組記錄（管理員）\n開始記錄｜停止記錄\n僅收集有效政策授權的成員訊息，暫停期間不回補。',
-    '本人打卡通知\n開啟本人通知｜關閉本人通知',
-    '出勤\n簽到、簽退須在 MINI App 定位。移動請選擇目的地，定位簽退後出發，到達再定位簽到。輸入「取消移動」可在 MINI App 確認取消，原簽退保留。休息再次輸入即結束。\n有多個儲存庫時，請在指令後加上空格和儲存庫 ID。',
-    '出勤紀錄\n輸入「出勤」在 MINI App 查看本人出勤紀錄。',
-    '請假\n輸入「請假」取得 MINI App 申請連結，請在表單內填寫原因。',
-    '摘要與問答\n群組摘要\n問答：上次會議的決議是什麼？\n也可以直接提問。摘要與回答會以私訊提供。',
-    [...workCommands.keys()].join('｜'),
-    '群組與資源\n' + groupLookupCommand + '｜綁定專案｜綁定儲存庫｜建立儲存庫',
-  ].join('\n\n')
+    '群組指令｜請先在 LINE 標註機器人',
+    '綁定',
+    work.join('｜'),
+    grants.has('attendance') &&
+      '簽到｜簽退｜休息｜移動｜取消移動｜出勤｜請假\n本人出勤紀錄與定位操作請開啟 MINI App。多個儲存庫請在打卡指令後加空格及儲存庫 ID。',
+    grants.has('recording') && '開始記錄｜停止記錄',
+    grants.has('summary') && '群組摘要（私訊）',
+    grants.has('question') && '問答：上次會議的決議是什麼？（私訊）',
+  ]
+    .filter(Boolean)
+    .join('\n\n')
 }
 
 const management = {

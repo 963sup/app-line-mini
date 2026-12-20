@@ -21,14 +21,15 @@ test('signed group create opens a separate binding confirmation that survives re
     message: {
       id: String(Date.now()),
       type: 'text',
-      text: '@bot 建立儲存庫',
+      text: '@bot 綁定',
       mention: { mentionees: [{ type: 'user', isSelf: true, index: 0, length: 4 }] },
     },
   }
   expect((await post(request, envelope(event))).status()).toBe(200)
   const personal = page.getByRole('button', { name: /^(Personal account|個人帳戶) ·/ })
-  await page.goto('/home?line=new-repository&groupId=' + groupId)
+  await page.goto('/home?line=bind&groupId=' + groupId)
   await personal.click()
+  await page.getByRole('button', { name: /^(Create repository|建立程式庫)$/ }).click()
   const dialog = page.getByRole('dialog')
   await dialog.getByRole('textbox').fill(name)
   await dialog.getByRole('button', { name: /^(Create repository|建立程式庫)$/ }).click()
@@ -119,13 +120,14 @@ test('project binding needs a fresh group mention and cannot reuse consumed proo
     message: {
       id: String(Date.now()),
       type: 'text',
-      text: '@bot 綁定專案',
+      text: '@bot 綁定',
       mention: { mentionees: [{ type: 'user', isSelf: true, index: 0, length: 4 }] },
     },
   }
   expect((await post(request, envelope(event))).status()).toBe(200)
-  await page.goto('/home?line=bind-project&groupId=' + groupId)
+  await page.goto('/home?line=bind&groupId=' + groupId)
   await page.getByRole('button', { name: /^(Personal account|個人帳戶) ·/ }).click()
+  await page.getByRole('button', { name: /^(Project|專案)$/ }).click()
   await page.getByRole('button', { name: new RegExp(title) }).click()
   await expect(page.locator('input[readonly]')).toHaveValue(groupId)
   await page.getByRole('button', { name: /^(Bind group|綁定群組)$/ }).click()

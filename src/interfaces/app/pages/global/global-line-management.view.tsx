@@ -34,6 +34,10 @@ export default function LineManagement({
 }) {
   const session = useMiniAppContext()
   const navigate = useNavigate()
+  const [choice, setChoice] = useState<'repositories' | 'bind-project' | 'new-repository'>(
+    'repositories',
+  )
+  const mode = action === 'bind' ? choice : action
   const [owner, setOwner] = useState<string>()
   const directory = session?.directory
   if (!session || !directory) return <p>{m.sign_in_required()}</p>
@@ -73,14 +77,28 @@ export default function LineManagement({
           <Button variant="outline" onClick={() => setOwner(undefined)}>
             {m.switch_account()} · {selected.name}
           </Button>
-          {action === 'bind-project' ? (
+          {action === 'bind' && (
+            <div className="flex flex-wrap gap-2">
+              {(['repositories', 'bind-project', 'new-repository'] as const).map((value) => (
+                <Button
+                  key={value}
+                  variant="outline"
+                  aria-pressed={choice === value}
+                  onClick={() => setChoice(value)}
+                >
+                  {titles[value]()}
+                </Button>
+              ))}
+            </div>
+          )}
+          {mode === 'bind-project' ? (
             <Projects key={selected.id} subject={subject} ownerId={selected.id} groupId={groupId} />
           ) : (
             <Repositories
-              key={selected.id}
+              key={selected.id + ':' + mode}
               subject={subject}
               owner={selected}
-              create={action === 'new-repository'}
+              create={mode === 'new-repository'}
               groupId={groupId}
             />
           )}

@@ -70,7 +70,7 @@ On the resource Page, use `LineGroupNotifications` from the Interaction Feature 
 
    The UI encodes special characters in links.
 
-3. **Bind the group**. Select the bot using LINE’s native mention feature and send “查詢群組 ID” (look up group ID). Within ten minutes, paste the returned ID into “LINE group ID” under the same account and click “Bind group.” Each resource pairing requires a fresh check. Expired or reused checks, mismatched accounts, and missing management permissions prevent binding.
+3. **Bind the group**. Select the bot using LINE’s native mention feature and send “綁定”. Open the returned MINI App link under the same account, select or create the resource and confirm within ten minutes. Each resource pairing requires a fresh check. Expired or reused checks, mismatched accounts, and missing management permissions prevent binding.
 4. **Enable capabilities**. Set the toggles according to [capabilities and eligibility](../../../design/line/group/interaction.md#六種資源的綁定契約).
 5. **Run and verify**. Mention the bot in the group using LINE’s native mention feature and enter “簽到” (check in) or “簽退” (check out). For multiple repositories, use “簽到 <Repository ID>” or “簽退 <Repository ID>”. For one eligible target, verify that the reply opens the MINI App and that the message alone creates no attendance record. Confirm location and submit in the app. Verify the accepted result under Automation → Attendance records (`/actions/activity`). Repeat with access revoked before submission. The app must refuse the write even if the earlier link is still available.
 6. **Disable or unbind**. Disable a capability, toggle “Enable group,” or click “Unbind.” When the bot leaves, the panel displays “Bot has left the group.” Repeat verification after the bot rejoins.
@@ -149,6 +149,6 @@ On each of the six settings pages, bind the same synthetic group, reread the bin
 
 **Pending LINE device checks**
 
-- In the LINE mobile client, add the bot to a test group, mention it, retrieve the group ID, sign in through LIFF, and complete the binding.
+- In the LINE mobile client, add the bot to a test group, mention it with “綁定”, open the link, sign in through LIFF, and complete the binding.
 - Verify how check-in, check-out, and Issue closure notifications appear on the device, which group receives them, and when.
 - Remove the bot and add it again. Confirm that LINE delivers the leave event, invalidates the previous check, and requires a new check.

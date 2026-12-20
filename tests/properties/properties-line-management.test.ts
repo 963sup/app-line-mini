@@ -1,3 +1,5 @@
+import { resolveGroupActions } from '../../src/contexts/communication/application/channel-resolve-group-actions.query.ts'
+import type { GroupBinding } from '../../src/contexts/communication/domain/channel-group-binding-resource-group.aggregate.ts'
 import { personalEvent } from '../../src/contexts/communication/adapters/inbound/line/line-personal.adapter.ts'
 import { expect, it, vi } from 'vitest'
 import { managementEntries } from '../../src/contexts/communication/adapters/inbound/line/line-command-help.adapter.ts'
@@ -74,41 +76,45 @@ function group(text: string, self = true, registered = true) {
     leave: vi.fn(),
     recording: vi.fn(),
     verify: vi.fn(),
-    preference: vi.fn(),
+    access: () =>
+      Promise.resolve(
+        new Set([
+          'attendance',
+          'bindings',
+          'unbind',
+          'progress',
+          'report',
+          'deliver',
+          'check',
+          'accept',
+          'question',
+        ]),
+      ),
     alreadyAccepted: vi.fn(),
     interaction: (message) => receiveCheckIn(message.text, handle),
     processReply: vi.fn(),
   })
   return { done, identify, reply, conversation, handle }
 }
-it.each(['綁定專案', '查詢群組 ID', '建立儲存庫', '綁定儲存庫'])(
-  'requires a real self mention for %s',
-  async (text) => {
-    const ignored = group(text, false)
-    await ignored.done
-    expect(ignored.reply).not.toHaveBeenCalled()
-    expect(ignored.identify).not.toHaveBeenCalled()
-    const result = group(text)
-    await result.done
-    expect(result.identify).toHaveBeenCalledExactlyOnceWith(userId, groupId, 42)
-    const expected = text.startsWith('查詢')
-      ? '群組 ID：' + groupId
-      : base +
-        '/home?line=' +
-        (text === '綁定專案' ? 'bind-project' : text === '建立儲存庫' ? 'new-repository' : 'bind') +
-        '&groupId=' +
-        groupId
-    expect(result.reply).toHaveBeenCalledExactlyOnceWith(
-      'token',
-      expect.stringContaining(expected),
-      expect.any(String),
-    )
-    expect(result.conversation).not.toHaveBeenCalled()
-    const denied = group(text, true, false)
-    await denied.done
-    expect(JSON.stringify(denied.reply.mock.calls)).not.toContain(groupId)
-  },
-)
+it.each(['綁定'])('requires a real self mention for %s', async (text) => {
+  const ignored = group(text, false)
+  await ignored.done
+  expect(ignored.reply).not.toHaveBeenCalled()
+  expect(ignored.identify).not.toHaveBeenCalled()
+  const result = group(text)
+  await result.done
+  expect(result.identify).toHaveBeenCalledExactlyOnceWith(userId, groupId, 42)
+  const expected = base + '/home?line=bind&groupId=' + groupId
+  expect(result.reply).toHaveBeenCalledExactlyOnceWith(
+    'token',
+    expect.stringContaining(expected),
+    expect.any(String),
+  )
+  expect(result.conversation).not.toHaveBeenCalled()
+  const denied = group(text, true, false)
+  await denied.done
+  expect(JSON.stringify(denied.reply.mock.calls)).not.toContain(groupId)
+})
 it.each([
   ['簽到', 'check-in'],
   ['簽退', 'check-out'],
@@ -134,7 +140,7 @@ it('keeps leave details out of replies and Q&A', async () => {
   )
   expect(JSON.stringify(result.reply.mock.calls)).not.toContain('personal')
 })
-it('uses the same group ID spelling in private and mentioned group commands', async () => {
+it('keeps group ID lookup private', async () => {
   const privateText = (text: string) =>
     personalEvent({
       mode: 'active',
@@ -172,4 +178,59 @@ it.each([
     expect.stringContaining(base + '/home?line=' + action + '&groupId=' + groupId),
     'group-work-' + action,
   )
+})
+
+const pairing: GroupBinding = {
+  resource: { kind: 'Repository', id: 'one' },
+  groupId,
+  ownerId: 'organization:one',
+  incarnation: '1',
+  subject: 'owner',
+  revision: 'v1',
+  state: 'active',
+  capturedAt: 20,
+  activatedAt: 30,
+  capabilities: { 'check-in-out': 40 },
+}
+const access = {
+  canRead: true,
+  canWrite: true,
+  canMaintain: false,
+  canManageAccess: false,
+  archived: false,
+  ownerId: pairing.ownerId,
+  ownerGeneration: 1,
+}
+function resolve(rows: Array<GroupBinding>, timestamp = 42, target?: string, present = true) {
+  return resolveGroupActions({ groupId, timestamp, target }, rows, {
+    present: () => Promise.resolve(present),
+    managed: () => Promise.resolve(undefined),
+    work: (id) => Promise.resolve(id === 'one' ? access : undefined),
+    attendance: (row) => Promise.resolve(row.resource.id === 'one'),
+    conversation: () => Promise.resolve(undefined),
+  })
+}
+it('requires the same active generation and the event-time capability on the selected repository', async () => {
+  const other: GroupBinding = { ...pairing, resource: { kind: 'Repository', id: 'two' } }
+  expect(await resolve([pairing, other], 42, 'two')).toEqual(
+    new Set(['progress', 'report', 'deliver']),
+  )
+  expect(await resolve([{ ...pairing, capabilities: {} }, other])).toEqual(
+    new Set(['progress', 'report', 'deliver']),
+  )
+  expect(await resolve([pairing], 39)).toEqual(new Set(['progress', 'report', 'deliver']))
+  expect(await resolve([pairing], 40)).toEqual(
+    new Set(['progress', 'report', 'deliver', 'attendance']),
+  )
+  expect(await resolve([pairing], 29)).toEqual(new Set())
+  expect(await resolve([pairing], 42, undefined, false)).toEqual(new Set())
+  for (const rows of [
+    [],
+    [{ ...pairing, state: 'disabled' as const }],
+    [{ ...pairing, revision: '' }],
+    [{ ...pairing, groupId: 'other' }],
+    [{ ...pairing, activatedAt: 43 }],
+    [{ ...pairing, incarnation: '2', capabilities: {} }],
+  ])
+    expect(await resolve(rows)).toEqual(new Set())
 })

@@ -1026,7 +1026,7 @@
   "sponsor_page_accounts": "Accounts eligible to configure sponsor pages",
   "icon": "Icon",
   "team": "Team",
-  "line_group_id_instructions": "Mention the bot in the LINE group and enter the group ID lookup command, then paste the returned ID within ten minutes.",
+  "line_group_id_instructions": "Mention the bot in the LINE group and enter 「綁定」. Open the link yourself and confirm within ten minutes.",
   "address_field": "Address",
   "external_sponsor_url": "External sponsorship URL",
   "schedule_date": "Schedule date",
