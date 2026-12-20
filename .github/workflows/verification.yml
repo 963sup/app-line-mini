@@ -38,6 +38,7 @@ jobs:
         run: |
           if ! git cat-file -e "${BASE}^{commit}" 2>/dev/null; then BASE=$(git rev-parse --verify --quiet HEAD^ || git hash-object -w -t tree /dev/null); fi
           VERIFY_FORMAT_BASE="$BASE" pnpm format:check
+      - run: pnpm check:disk
       - run: pnpm typecheck
       - run: pnpm lint
       - run: pnpm check:contracts
