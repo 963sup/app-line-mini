@@ -2,13 +2,13 @@ import type { Access, ActivityWrite, CheckInOutEvent } from '../contracts/workfo
 import type { ParticipationCommand } from './workforce-participation.out-port.ts'
 import { prepareMovement } from './workforce-movement.command.ts'
 import { activeParticipation } from './workforce-active-participation.query.ts'
-import { checkInOutDecision } from '../domain/workforce-attendance-participation.model.ts'
-import { validObservation } from '../domain/workforce-attendance-location.model.ts'
-import { checkGeofences } from '../domain/workforce-attendance-check-geofence.model.ts'
+import { checkInOutDecision } from '../domain/workforce-attendance-participation.aggregate.ts'
+import { validObservation } from '../domain/workforce-attendance-location.vo.ts'
+import { checkGeofences } from '../domain/workforce-attendance-check-geofence.specification.ts'
 import {
   checkInReceiptIntent,
   checkInReceiptStatus,
-} from '../domain/workforce-attendance-check-in-receipt.model.ts'
+} from '../domain/workforce-attendance-check-in-receipt.vo.ts'
 
 export async function recordParticipation(
   source: ParticipationCommand,

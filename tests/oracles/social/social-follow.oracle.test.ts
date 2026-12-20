@@ -44,7 +44,7 @@ Caller authentication and storage transactions are checked separately.
 None within this decision.
 */
 import { differs, oracleProperty, pass } from '@tanstack/oracles'
-import { canFollowProfile } from '../../../src/contexts/engagement/domain/social-follow.model.ts'
+import { canFollowProfile } from '../../../src/contexts/engagement/domain/social-follow.entity.ts'
 
 const id = 'SOC-01'
 const histories: Array<{
@@ -62,7 +62,7 @@ oracleProperty<(typeof histories)[number], unknown>({
     authority: 'social charter',
     limits: 'Pure decision only.',
   },
-  owns: ['src/contexts/engagement/domain/social-follow.model.ts#canFollowProfile'],
+  owns: ['src/contexts/engagement/domain/social-follow.entity.ts#canFollowProfile'],
   histories,
   label: (h) => h.name,
   model: (h) => [h.expected, h.args],

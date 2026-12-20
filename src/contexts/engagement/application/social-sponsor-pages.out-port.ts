@@ -3,7 +3,7 @@ import type {
   SponsorAccount,
   SponsorProfile,
   changeSavedSponsors,
-} from '../domain/social-sponsors-sponsor-page.model.ts'
+} from '../domain/social-sponsors-sponsor-page.aggregate.ts'
 
 type Missing = { status: 'not-found' }
 type CanPublishOrganization = (facts: OwnershipFacts) => boolean

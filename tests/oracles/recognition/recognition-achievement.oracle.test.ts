@@ -44,7 +44,7 @@ Caller authentication and storage transactions are checked separately.
 None within this decision.
 */
 import { differs, oracleProperty, pass } from '@tanstack/oracles'
-import { issueAchievement } from '../../../src/contexts/engagement/domain/recognition-achievement-issue-achievement.model.ts'
+import { issueAchievement } from '../../../src/contexts/engagement/domain/recognition-achievement-issue-achievement.entity.ts'
 
 const id = 'REC-01'
 const histories: Array<{
@@ -76,7 +76,7 @@ oracleProperty<(typeof histories)[number], unknown>({
     limits: 'Pure decision only.',
   },
   owns: [
-    'src/contexts/engagement/domain/recognition-achievement-issue-achievement.model.ts#issueAchievement',
+    'src/contexts/engagement/domain/recognition-achievement-issue-achievement.entity.ts#issueAchievement',
   ],
   histories,
   label: (h) => h.name,

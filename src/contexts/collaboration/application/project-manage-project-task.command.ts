@@ -1,22 +1,22 @@
 import { matchesRequiredSubject } from '../../../core/authorization/authorization-expected-subject.core.ts'
 import type { TransactionScope } from '../../../core/transaction/transaction-scope.core.ts'
 import type { UnitOfWork } from '../../../core/transaction/transaction-unit-of-work.core.ts'
-import type { ProjectFieldDefinition } from '../domain/project-tracking-project-field.model.ts'
+import type { ProjectFieldDefinition } from '../domain/project-tracking-project-field.entity.ts'
 import {
   isRetainedProjectItem,
   taskDraftFields,
-} from '../domain/project-planning-project-item.model.ts'
-import type { StoredProjectItem } from '../domain/project-planning-project-item.model.ts'
+} from '../domain/project-planning-project-item.entity.ts'
+import type { StoredProjectItem } from '../domain/project-planning-project-item.entity.ts'
 import {
   changeProjectTask,
   isRetainedTask,
   matchesTaskMove,
-} from '../domain/project-planning-task.model.ts'
+} from '../domain/project-planning-task.aggregate.ts'
 import type {
   ProjectTask,
   ProjectTaskCommand,
   TaskMoveIntent,
-} from '../domain/project-planning-task.model.ts'
+} from '../domain/project-planning-task.aggregate.ts'
 import type { PreparePersonalTaskDraft, ProjectTaskStore } from './project-task-store.out-port.ts'
 
 type RepositoryAccess = { canManage: boolean; archived: boolean }

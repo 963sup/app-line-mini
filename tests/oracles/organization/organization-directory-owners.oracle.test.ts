@@ -46,7 +46,7 @@
 import { differs, oracleProperty, pass } from '@tanstack/oracles'
 import { listDirectoryPage } from '../../../src/contexts/governance/application/iam-list-directory-page.query.ts'
 import { searchResourceDirectory } from '../../../src/contexts/governance/application/organization-search-directory.query.ts'
-import { directoryOwners } from '../../../src/contexts/governance/domain/organization-account-directory-owners.model.ts'
+import { directoryOwners } from '../../../src/contexts/governance/domain/organization-account-directory-owners.policy.ts'
 
 const id = 'ORG-DIR-02'
 const org = 'organization:alpha'
@@ -83,7 +83,7 @@ oracleProperty<(typeof histories)[number], unknown>({
     limits: '資源存取仍由各來源決定。',
   },
   owns: [
-    'src/contexts/governance/domain/organization-account-directory-owners.model.ts#directoryOwners',
+    'src/contexts/governance/domain/organization-account-directory-owners.policy.ts#directoryOwners',
   ],
   histories,
   label: (h) => h.name,

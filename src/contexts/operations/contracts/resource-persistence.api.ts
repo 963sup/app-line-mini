@@ -2,8 +2,8 @@ export type {
   InventoryStore,
   InventoryReceipt,
 } from '../application/resource-inventory.out-port.ts'
-export { isValidItem as validItem } from '../domain/resource-physical-item.model.ts'
-export { isInventoryChange } from '../domain/resource-physical-record.model.ts'
+export { isValidItem as validItem } from '../domain/resource-physical-item.aggregate.ts'
+export { isInventoryChange } from '../domain/resource-physical-record.entity.ts'
 export type { ReadFiles } from '../application/resource-read-files.out-port.ts'
 export type { WriteFile } from '../application/resource-write-file.out-port.ts'
 export type {
@@ -23,7 +23,7 @@ export {
   type Budget,
   type BudgetIdentity,
 } from './resource-public.api.ts'
-export type { KnowledgeEntryStore } from '../application/resource-knowledge-entry-store.out-port.ts'
+export type { KnowledgeEntryStore } from '../domain/resource-information-knowledge-entry.repository.ts'
 
 export type { ExpenseClaimStore } from '../application/resource-expense-claim-store.out-port.ts'
 
@@ -37,9 +37,9 @@ export type {
 export type { DisbursementStore } from '../application/resource-disbursement-dependencies.out-port.ts'
 
 /** Only Points persistence adapters consume these storage contracts. */
-export type { PointsStore } from '../application/resource-points-store.out-port.ts'
-export type { PointsProgram } from '../domain/resource-financial-points-program.model.ts'
-export type { PointsAccount } from '../domain/resource-financial-points-account.model.ts'
-export type { PointsTransaction } from '../domain/resource-financial-points-transaction.model.ts'
+export type { PointsStore } from '../domain/resource-financial-points.repository.ts'
+export type { PointsProgram } from '../domain/resource-financial-points-program.aggregate.ts'
+export type { PointsAccount } from '../domain/resource-financial-points-account.aggregate.ts'
+export type { PointsTransaction } from '../domain/resource-financial-points-transaction.entity.ts'
 export type { PointsAuthorization } from '../domain/resource-financial-points-authorization.policy.ts'
-export { pointsReceiptIdentity } from '../domain/resource-financial-points-transaction.model.ts'
+export { pointsReceiptIdentity } from '../domain/resource-financial-points-transaction.entity.ts'

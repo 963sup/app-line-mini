@@ -1,6 +1,6 @@
-import type { Issue } from '../domain/repository-issue-read-model.model.ts'
-import { matchesFollowUp } from '../domain/repository-issue-follow-up.model.ts'
-import type { FollowUpCommand } from '../domain/repository-issue-follow-up.model.ts'
+import type { Issue } from '../domain/repository-issue-detail.entity.ts'
+import { matchesFollowUp } from '../domain/repository-issue-follow-up.service.ts'
+import type { FollowUpCommand } from '../domain/repository-issue-follow-up.service.ts'
 import type { FollowUpStore } from './repository-follow-up-store.out-port.ts'
 
 /**

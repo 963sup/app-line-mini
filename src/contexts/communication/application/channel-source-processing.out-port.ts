@@ -2,7 +2,7 @@ import type {
   Conversation,
   ConversationAttachment,
   ConversationMediaResolution,
-} from '../domain/channel-conversation.model.ts'
+} from '../domain/channel-conversation.aggregate.ts'
 
 /** Reads and writes the same policy generation after rechecking its current binding and authorization. */
 export interface ConversationSourceStore {

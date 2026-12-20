@@ -1,4 +1,4 @@
-import type { NoticeState } from '../domain/notification-inbox-notice-state.model.ts'
+import type { NoticeState } from '../domain/notification-inbox-notice-state.vo.ts'
 import type { SetNoticeState } from './notification-set-notice-state.out-port.ts'
 
 export async function setNoticeState(intent: NoticeState, save: SetNoticeState) {

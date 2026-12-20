@@ -2,8 +2,8 @@ import type { TransactionScope } from '../../../core/transaction/transaction-sco
 import type {
   CollaborationCandidate,
   CollaborationFact,
-} from '../domain/notification-inbox-collaboration.model.ts'
-import type { ThreadState } from '../domain/notification-inbox-thread.model.ts'
+} from '../domain/notification-inbox-collaboration.service.ts'
+import type { ThreadState } from '../domain/notification-inbox-thread.aggregate.ts'
 
 export type CandidatePage = { candidates: Array<CollaborationCandidate>; next?: string }
 

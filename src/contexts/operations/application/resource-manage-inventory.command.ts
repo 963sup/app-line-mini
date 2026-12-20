@@ -3,8 +3,8 @@ import {
   inventoryRecord,
   receiptItemCount,
   receiveItems,
-} from '../domain/resource-physical-record.model.ts'
-import type { Item } from '../domain/resource-physical-item.model.ts'
+} from '../domain/resource-physical-record.entity.ts'
+import type { Item } from '../domain/resource-physical-item.aggregate.ts'
 import type { InventoryIntent, InventoryStore } from './resource-inventory.out-port.ts'
 
 const conflict = { status: 'conflict' } as const

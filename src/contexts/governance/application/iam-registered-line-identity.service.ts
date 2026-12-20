@@ -1,5 +1,5 @@
 import { sessionIdentity } from './iam-session-identity.service.ts'
-import type { resolveLineBinding } from '../domain/iam-identity-line-binding.model.ts'
+import type { resolveLineBinding } from '../domain/iam-identity-line-binding.entity.ts'
 
 /** 登入與群組指令共用有效帳戶判定。只有仍具個人檔案且啟用的綁定可交換登入憑證。 */
 export function registeredLineIdentity(ports: {

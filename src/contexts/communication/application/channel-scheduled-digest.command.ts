@@ -2,8 +2,8 @@ import type { UnitOfWork } from '../../../core/transaction/transaction-unit-of-w
 import type { TransactionScope } from '../../../core/transaction/transaction-scope.core.ts'
 import { enqueueDueDigests } from './channel-enqueue-due-digests.command.ts'
 import { digestDay, dueDigestItems } from '../contracts/notification-public.api.ts'
-import type { Tool } from '../domain/channel-confirmed-item-confirmed-tools.model.ts'
-import type { Conversation, ConversationSummary } from '../domain/channel-conversation.model.ts'
+import type { Tool } from '../domain/channel-confirmed-item-confirmed-tools.service.ts'
+import type { Conversation, ConversationSummary } from '../domain/channel-conversation.aggregate.ts'
 import type { SummaryProvider } from './channel-summary-provider.out-port.ts'
 import { summarizeConversation } from './channel-summarize-conversation.command.ts'
 

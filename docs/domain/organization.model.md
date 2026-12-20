@@ -22,7 +22,7 @@ Account, Membership, Ownership, Structure and Username. Membership records parti
 
 ## 模型與生命週期
 
-[Account scope](../../src/contexts/governance/domain/organization-account-directory-owners.model.ts) selects the requested owner or the subject and current Organizations. The IAM page and the search query merge their applicable grants. Each resource still authorizes its own results. A directory entry gives no mutation authority.
+[Account scope](../../src/contexts/governance/domain/organization-account-directory-owners.policy.ts) selects the requested owner or the subject and current Organizations. The IAM page and the search query merge their applicable grants. Each resource still authorizes its own results. A directory entry gives no mutation authority.
 
 [Management and public titles](../../src/contexts/governance/domain/organization-account-governance-access.policy.ts) require the requested account ID and the matching account kind. Direct ownership authorizes management. Visibility governs the public title. A current address or matching revision cannot substitute for either check.
 
@@ -40,12 +40,12 @@ Account 是 User、Enterprise、Organization 三種來源模型的聯合，不�
 
 | Domain Module | Domain Model | 專屬責任與 Aggregate Boundary |
 | --- | --- | --- |
-| [username](../../src/contexts/governance/domain/organization-username.model.ts) | UsernameState、UsernameReceipt | 同一交易保護現名、不可移轉的名稱綁定與請求收據 |
-| [account](../../src/contexts/governance/domain/organization-account-user.model.ts) | User | 平台 UID 識別自然人；本人帳戶及註冊／移除的身分生命週期。Profile、LineBinding、Gist 等仍按原有不變量各自維護，不納入一個巨型聚合。 |
-| [account](../../src/contexts/governance/domain/organization-account-enterprise.model.ts) | Enterprise | 每個企業 ID／version 是獨立治理根，含企業名冊、Owner、Team；企業必須由獨立 Organization 建立，不隸屬其他企業。旗下組織由其歸附事實推導，不保存第二份組織名單。 |
-| [account](../../src/contexts/governance/domain/organization-account-organization.model.ts) | Organization、EnterpriseAffiliation | 每個組織 ID／version 是獨立治理根，含自己的名冊、Owner、Team、可選企業歸附及獨立歸附世代。庫的基礎權限設定也是組織來源事實，由 IAM 評估。 |
-| [account](../../src/contexts/governance/domain/organization-account-governed-account.model.ts) | GovernedAccount、[GovernanceState](../../src/contexts/governance/domain/organization-account-governance-state.model.ts) | Enterprise／Organization 共用治理規則及初始有效 Owner；不為 User 建立成員名冊。建立及寫入檢查種類，不能將組織專屬欄位寫入 Enterprise。 |
-| [account](../../src/contexts/governance/domain/organization-account-team.model.ts) | Team、Team Link、Parent Team | Team 歸屬其 Enterprise 或 Organization；父子關係僅適用組織。企業團隊連結引用來源 Team，不複製名冊。 |
+| [username](../../src/contexts/governance/domain/organization-username.aggregate.ts) | UsernameState、UsernameReceipt | 同一交易保護現名、不可移轉的名稱綁定與請求收據 |
+| [account](../../src/contexts/governance/domain/organization-account-user.entity.ts) | User | 平台 UID 識別自然人；本人帳戶及註冊／移除的身分生命週期。Profile、LineBinding、Gist 等仍按原有不變量各自維護，不納入一個巨型聚合。 |
+| [account](../../src/contexts/governance/domain/organization-account-enterprise.entity.ts) | Enterprise | 每個企業 ID／version 是獨立治理根，含企業名冊、Owner、Team；企業必須由獨立 Organization 建立，不隸屬其他企業。旗下組織由其歸附事實推導，不保存第二份組織名單。 |
+| [account](../../src/contexts/governance/domain/organization-account-organization.entity.ts) | Organization、EnterpriseAffiliation | 每個組織 ID／version 是獨立治理根，含自己的名冊、Owner、Team、可選企業歸附及獨立歸附世代。庫的基礎權限設定也是組織來源事實，由 IAM 評估。 |
+| [account](../../src/contexts/governance/domain/organization-account-governed-account.entity.ts) | GovernedAccount、[GovernanceState](../../src/contexts/governance/domain/organization-account-governance-state.aggregate.ts) | Enterprise／Organization 共用治理規則及初始有效 Owner；不為 User 建立成員名冊。建立及寫入檢查種類，不能將組織專屬欄位寫入 Enterprise。 |
+| [account](../../src/contexts/governance/domain/organization-account-team.aggregate.ts) | Team、Team Link、Parent Team | Team 歸屬其 Enterprise 或 Organization；父子關係僅適用組織。企業團隊連結引用來源 Team，不複製名冊。 |
 
 企業團隊一律以可見模式建立，不設父子或維護者。既有隱藏資料需明確發布。組織直接成員預設可建立團隊並成為維護者，Owner 可關閉。巢狀團隊限同組織可見團隊，變更父團隊需 Owner 或同時維護兩隊。子團隊繼承祖先資源權限，衍生成員不寫入直接名冊。Owner 刪除父團隊會一併移除子樹。
 
@@ -55,15 +55,15 @@ Enterprise 建立與起始 Organization 的歸附共同提交；歸附與解除�
 
 Firestore 保留 `users/{uid}`、`accounts/{accountId}` 及既有識別和世代。組織變更連結時在同一交易更新每個有效連結必備的 teamLinkVersions，僅記錄當前連結的建立版本。讀取 Adapter 以現有帳戶名稱空間映射治理模型；不寫入額外 discriminator、不新增根集合、不回填。公開 Operation ID 維持不變。本人目錄以選填的 `viaEnterpriseTeam` 標示僅經企業團隊加入的組織。
 
-[OwnershipSnapshot](../../src/contexts/governance/domain/organization-ownership.model.ts) 將成員與直接 Owner 指派綁定到同一個帳戶 ID 和版本，供跨資源授權及邀請判定唯讀使用。[MembershipRoster](../../src/contexts/governance/domain/organization-membership.model.ts) 另含可公開成員及團隊名冊，供名冊查詢和異動使用。兩者都不獨立持久化。
+[OwnershipSnapshot](../../src/contexts/governance/domain/organization-ownership.policy.ts) 將成員與直接 Owner 指派綁定到同一個帳戶 ID 和版本，供跨資源授權及邀請判定唯讀使用。[MembershipRoster](../../src/contexts/governance/domain/organization-membership.aggregate.ts) 另含可公開成員及團隊名冊，供名冊查詢和異動使用。兩者都不獨立持久化。
 
-[帳戶名稱空間](../../src/contexts/governance/domain/organization-account-governance-namespace.model.ts)區分既有組織與企業識別，拒絕團隊路徑。外部輸入仍須通過完整 UUID 檢查。Team ID 依歸屬定位，parentTeamId 限同組織。設置或更換父團隊時，從指定父團隊沿同一帳戶快照上溯，拒絕歸屬不符、斷鏈或循環。解除僅驗子團隊歸屬。團隊目錄、更名、刪除與新增企業團隊連結都以來源團隊的 ownerAccountId 核對歸屬。移除成員同時處理 Owner 資格。Account 要求至少一名有效 Owner，IAM 評估操作者資格及異動，雙方共用版本化儲存介面提交。[所有權](../../src/contexts/governance/domain/organization-ownership.model.ts) · [治理服務與條件寫入](../../src/contexts/governance/application/organization-ownership.service.ts) · [父團隊](../../src/contexts/governance/domain/organization-structure-hierarchy.model.ts) · [治理交易](../../src/infrastructure/persistence/organization/firestore/organization-ownership.server.ts)
+[帳戶名稱空間](../../src/contexts/governance/domain/organization-account-governance-namespace.vo.ts)區分既有組織與企業識別，拒絕團隊路徑。外部輸入仍須通過完整 UUID 檢查。Team ID 依歸屬定位，parentTeamId 限同組織。設置或更換父團隊時，從指定父團隊沿同一帳戶快照上溯，拒絕歸屬不符、斷鏈或循環。解除僅驗子團隊歸屬。團隊目錄、更名、刪除與新增企業團隊連結都以來源團隊的 ownerAccountId 核對歸屬。移除成員同時處理 Owner 資格。Account 要求至少一名有效 Owner，IAM 評估操作者資格及異動，雙方共用版本化儲存介面提交。[所有權](../../src/contexts/governance/domain/organization-ownership.policy.ts) · [治理服務與條件寫入](../../src/contexts/governance/application/organization-ownership.service.ts) · [父團隊](../../src/contexts/governance/domain/organization-structure-hierarchy.policy.ts) · [治理交易](../../src/infrastructure/persistence/organization/firestore/organization-ownership.server.ts)
 
-LINE 身分解析以主綁定決定是否已註冊，替代識別與主 UID 不一致時停止。個人檔案刪除與 Auth 清理工作一併登記，外部身分移除失敗可接續。Core 提供 Principal 形狀，驗證 Token、簽發及刪除 Auth 使用者由技術 Adapter 執行。[身分政策](../../src/contexts/governance/domain/iam-identity-line-binding.model.ts) · [清理用例](../../src/contexts/governance/application/iam-delete-firebase-identity.command.ts)
+LINE 身分解析以主綁定決定是否已註冊，替代識別與主 UID 不一致時停止。個人檔案刪除與 Auth 清理工作一併登記，外部身分移除失敗可接續。Core 提供 Principal 形狀，驗證 Token、簽發及刪除 Auth 使用者由技術 Adapter 執行。[身分政策](../../src/contexts/governance/domain/iam-identity-line-binding.entity.ts) · [清理用例](../../src/contexts/governance/application/iam-delete-firebase-identity.command.ts)
 
 #### Username 一致性邊界
 
-[Username 目標](../../src/contexts/governance/domain/organization-username.model.ts)只接受個人 UID 或組織識別。Profile 顯示名稱與 LINE 綁定不參與目標識別。沿用 [Core 命名規格](../../src/core/README.md#公開名稱與轉址規格)。`users` 或 `accounts` 的 `username` 欄位持有現名與獨立版本，缺欄位代表尚未設定、版本 0。實際改名才加一，與組織治理版本分開。每個正規化名稱只占用一個 `accountUsernames/{name}` 文件，值為固定 kind 和 ID。新增綁定只可建立，不能覆寫。讀取歷史名稱時核對目標存續、權限和現名反向綁定。刪除帳戶後保留名稱，停止解析，穩定 ID 不得重用。
+[Username 目標](../../src/contexts/governance/domain/organization-username.aggregate.ts)只接受個人 UID 或組織識別。Profile 顯示名稱與 LINE 綁定不參與目標識別。沿用 [Core 命名規格](../../src/core/README.md#公開名稱與轉址規格)。`users` 或 `accounts` 的 `username` 欄位持有現名與獨立版本，缺欄位代表尚未設定、版本 0。實際改名才加一，與組織治理版本分開。每個正規化名稱只占用一個 `accountUsernames/{name}` 文件，值為固定 kind 和 ID。新增綁定只可建立，不能覆寫。讀取歷史名稱時核對目標存續、權限和現名反向綁定。刪除帳戶後保留名稱，停止解析，穩定 ID 不得重用。
 
 `accountUsernameReceipts` 以登入者與 requestId 的穩定 tuple 雜湊為鍵，保存目標、正規化名稱、預期版本與結果版本。成功及同名確認都寫收據，同名不更新現名。完全相同的重送回傳當時結果，不回寫舊版本。後續狀態須重讀。相同請求鍵換意圖、競爭失敗或版本過期回傳 conflict。必要綁定缺失回傳 inconsistent。這些拒絕均無寫入。結果未確認時使用原鍵重送。收據及歷史綁定不設自動過期，尚無獨立事件消費者。
 
@@ -91,7 +91,7 @@ The creation and membership guards cap enterprise teams at 2,500 per enterprise 
 
 [User](#domain-account-user) retains a UID across profile edits. [Organization](#domain-account-organization) and [Enterprise](#domain-account-enterprise) each own an independent versioned roster. [Team](#domain-account-team) changes within its parent account. A cross-account link changes the organization without transferring ownership of the enterprise team.
 
-[Governance state](../../src/contexts/governance/domain/organization-account-governance-state.model.ts) starts each Enterprise or Organization at version 1 with the creator as its only direct member and direct Owner. A missing name stays absent. Each account owns its own roster and version. [Relationship](../../src/contexts/governance/domain/organization-ownership.model.ts) checks current direct assignments against the roster and protects the last effective Owner. See the [initial state Oracle](../oracles/organization/governance-state.md).
+[Governance state](../../src/contexts/governance/domain/organization-account-governance-state.aggregate.ts) starts each Enterprise or Organization at version 1 with the creator as its only direct member and direct Owner. A missing name stays absent. Each account owns its own roster and version. [Relationship](../../src/contexts/governance/domain/organization-ownership.policy.ts) checks current direct assignments against the roster and protects the last effective Owner. See the [initial state Oracle](../oracles/organization/governance-state.md).
 
 Trace [creation and ownership](../../src/contexts/governance/application/organization-ownership.service.ts) and [team changes](../../src/contexts/governance/application/organization-manage-teams.command.ts).
 
@@ -115,7 +115,7 @@ Public allows guests to read the name from the overview URL; show the identifier
 
 Direct references: [commands/enterprise/review-trial.ts](../../src/contexts/governance/application/organization-review-trial.command.ts), [ports/in/enterprise/review-trial.ts](../../src/contexts/governance/application/organization-review-trial.in-port.ts).
 
-[Effective membership](../../src/contexts/governance/domain/organization-account-effective-membership.model.ts) groups current organization evidence for [the signed-in directory](../../src/contexts/governance/application/organization-list-my-accounts.query.ts). [IAM-ENT-01](../../tests/oracles/organization/organization-enterprise-membership.oracle.test.ts) covers direct and linked membership, loss of the final source and changes of affiliation.
+[Effective membership](../../src/contexts/governance/domain/organization-account-effective-membership.policy.ts) groups current organization evidence for [the signed-in directory](../../src/contexts/governance/application/organization-list-my-accounts.query.ts). [IAM-ENT-01](../../tests/oracles/organization/organization-enterprise-membership.oracle.test.ts) covers direct and linked membership, loss of the final source and changes of affiliation.
 
 A is affiliated with E; B remains independent (detach A from E) → Check affiliation generation and update only A's affiliation and links; after that update (recheck A) → A retains governance rights, not transferred to E; after that update (recheck B) → B is unaffected and remains independent.
 

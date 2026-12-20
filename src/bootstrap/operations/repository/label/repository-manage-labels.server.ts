@@ -14,8 +14,8 @@ export function manageLabelsForActor(
 ) {
   return withRepositoryAccess(resolveRepositoryOperationScope(actor, intent), (access) =>
     manageLabels(
-      access.canManage,
       intent,
+      access.canManage,
       firestoreClassifications(adminFirestore(), access.scope).saveLabel,
     ),
   )

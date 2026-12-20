@@ -2,13 +2,13 @@ import type { FixedFileReference } from '../../operations/contracts/resource-pub
 import type {
   CalendarCommand,
   CalendarEntry,
-} from '../domain/channel-confirmed-item-calendar-entry.model.ts'
-import type { Conversation } from '../domain/channel-conversation.model.ts'
+} from '../domain/channel-confirmed-item-calendar-entry.entity.ts'
+import type { Conversation } from '../domain/channel-conversation.aggregate.ts'
 import type {
   ConfirmedToolLocation,
   ConfirmedToolSource,
   Tool,
-} from '../domain/channel-confirmed-item-confirmed-tools.model.ts'
+} from '../domain/channel-confirmed-item-confirmed-tools.service.ts'
 
 type ToolCommand =
   | { action: 'read' | 'adopt' | 'complete' | 'cancel' | 'withdraw' }

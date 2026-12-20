@@ -1,27 +1,27 @@
-import type { CollaborationReason } from '../domain/notification-inbox-thread.model.ts'
+import type { CollaborationReason } from '../domain/notification-inbox-thread.aggregate.ts'
 import type { RepositoryItemLocation } from '../../../core/resource/resource-location.core.ts'
 import type { CursorContinuation, CursorInput } from '../../../core/query/query-cursor.core.ts'
 import type { InboxCursor, InboxFilter, InboxSort } from './notification-inbox-cursor.schema.ts'
 
-export { decideDigestSubscription } from '../domain/notification-daily-digest-digest-subscription.model.ts'
-export { dueDigestItems } from '../domain/notification-daily-digest-digest-items.model.ts'
-export { digestDay } from '../domain/notification-daily-digest-digest-window.model.ts'
+export { decideDigestSubscription } from '../domain/notification-daily-digest-digest-subscription.entity.ts'
+export { dueDigestItems } from '../domain/notification-daily-digest-digest-items.service.ts'
+export { digestDay } from '../domain/notification-daily-digest-digest-window.vo.ts'
 export {
   watchKinds,
   changeWatch,
-} from '../domain/notification-subscription-repository-watch.model.ts'
+} from '../domain/notification-subscription-repository-watch.aggregate.ts'
 
 export type ReadInbox = (filter?: InboxFilter) => Promise<InboxPage>
 
-export { applyCollaboration } from '../domain/notification-inbox-collaboration.model.ts'
+export { applyCollaboration } from '../domain/notification-inbox-collaboration.service.ts'
 export type {
   CollaborationCandidate,
   CollaborationFact,
-} from '../domain/notification-inbox-collaboration.model.ts'
+} from '../domain/notification-inbox-collaboration.service.ts'
 
 export type { CollaborationDependencies } from '../application/notification-collaboration.out-port.ts'
-export { applyAssignment, applyMention } from '../domain/notification-inbox-thread.model.ts'
-export type { ThreadAssignment } from '../domain/notification-inbox-thread.model.ts'
+export { applyAssignment, applyMention } from '../domain/notification-inbox-thread.aggregate.ts'
+export type { ThreadAssignment } from '../domain/notification-inbox-thread.aggregate.ts'
 export type { IssueAssignmentDependencies } from '../application/notification-issue-assignment.out-port.ts'
 
 export type {
@@ -32,7 +32,7 @@ export type {
 export type {
   ActiveWatch,
   WatchChange,
-} from '../domain/notification-subscription-repository-watch.model.ts'
+} from '../domain/notification-subscription-repository-watch.aggregate.ts'
 
 export { inboxCursorScope, isInboxCursor } from './notification-inbox-cursor.schema.ts'
 

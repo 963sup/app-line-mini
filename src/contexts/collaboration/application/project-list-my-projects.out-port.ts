@@ -1,10 +1,10 @@
-import type { StoredProjectItem } from '../domain/project-planning-project-item.model.ts'
+import type { StoredProjectItem } from '../domain/project-planning-project-item.entity.ts'
 import type { ReadableIssueSource } from '../contracts/repository-public.api.ts'
-import type { ProjectViewSummary } from '../domain/project-tracking-project-view.model.ts'
+import type { ProjectViewSummary } from '../domain/project-tracking-project-view.entity.ts'
 import type {
   ProjectField,
   ProjectFieldValue,
-} from '../domain/project-tracking-project-field.model.ts'
+} from '../domain/project-tracking-project-field.entity.ts'
 
 // A graph belongs to a single project. A directory can request summaries or full entries.
 export type ProjectListSelection =

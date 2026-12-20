@@ -698,8 +698,10 @@ export function firestoreIssues(
               detailId ? targetQuery.where('targetId', '==', detailId) : targetQuery,
             ),
           ])
+          // This private projection is assembled from multiple query batches before publication.
+          type IssueProjection = { -readonly [K in keyof Issue]: Issue[K] }
           const results = new Map(
-            snapshots.docs.map((doc): [string, Issue] => [
+            snapshots.docs.map((doc): [string, IssueProjection] => [
               doc.id,
               { id: doc.id, ...(doc.data() as IssueDocument) },
             ]),

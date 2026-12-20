@@ -1,5 +1,5 @@
-import type { InvitationTarget } from '../domain/iam-invitation.model.ts'
-import type { RepositoryRole } from '../domain/iam-authorization-role.model.ts'
+import type { InvitationTarget } from '../domain/iam-invitation.aggregate.ts'
+import type { RepositoryRole } from '../domain/iam-authorization-role.vo.ts'
 
 /** A link names exactly one repository. Named invitations may also grant account membership. */
 export type InvitationCommand =

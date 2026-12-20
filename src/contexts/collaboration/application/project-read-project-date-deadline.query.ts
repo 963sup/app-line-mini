@@ -1,7 +1,7 @@
-import { isValidProjectFieldValue } from '../domain/project-tracking-project-field.model.ts'
-import type { ProjectFieldDefinition } from '../domain/project-tracking-project-field.model.ts'
-import { isRetainedProjectItem, itemDone } from '../domain/project-planning-project-item.model.ts'
-import type { StoredProjectItem } from '../domain/project-planning-project-item.model.ts'
+import { isValidProjectFieldValue } from '../domain/project-tracking-project-field.entity.ts'
+import type { ProjectFieldDefinition } from '../domain/project-tracking-project-field.entity.ts'
+import { isRetainedProjectItem, itemDone } from '../domain/project-planning-project-item.entity.ts'
+import type { StoredProjectItem } from '../domain/project-planning-project-item.entity.ts'
 
 type DeadlineSource = {
   facts: (

@@ -8,7 +8,7 @@ import {
   isOrganizationId,
   organizationScope,
 } from '../../governance/contracts/organization-public.api.ts'
-import { addressSettings } from '../domain/repository-location-address.model.ts'
+import { addressSettings } from '../domain/repository-location-address.vo.ts'
 
 const target = {
   id: resourceFieldSchema,

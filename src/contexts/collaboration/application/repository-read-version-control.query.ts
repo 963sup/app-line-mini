@@ -1,12 +1,8 @@
-import { emptyMetadata } from '../domain/repository-metadata.model.ts'
-import { compareCommits } from '../domain/repository-version-control-commit.model.ts'
-import { previewMerge } from '../domain/repository-version-control-merge.model.ts'
-import {
-  branchOf,
-  combineHistory,
-  permitsProtectedPull,
-  pullSource,
-} from './repository-manage-version-control.command.ts'
+import { branchOf, combineHistory } from '../domain/repository-version-control-history.service.ts'
+import { emptyMetadata } from '../domain/repository-metadata.vo.ts'
+import { compareCommits } from '../domain/repository-version-control-commit.entity.ts'
+import { previewMerge } from '../domain/repository-version-control-merge.service.ts'
+import { permitsProtectedPull, pullSource } from './repository-manage-version-control.command.ts'
 import type {
   PullView,
   VersionFailure,

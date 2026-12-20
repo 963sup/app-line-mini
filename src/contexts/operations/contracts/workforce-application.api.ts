@@ -13,7 +13,7 @@ export {
   runGroupCheckIn,
 } from '../application/workforce-group-check-in.command.ts'
 export { authorizeBoundCheckIn } from '../application/workforce-authorize-bound-check-in.query.ts'
-export { canEnableGroupCheckIn } from '../domain/workforce-attendance-group-check-in.model.ts'
+export { canEnableGroupCheckIn } from '../domain/workforce-attendance-group-check-in.policy.ts'
 
 export const participationHandlers = { readParticipation, recordParticipation }
 

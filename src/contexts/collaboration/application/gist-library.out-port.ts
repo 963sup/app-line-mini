@@ -1,4 +1,4 @@
-import type { Gist, GistDecision } from '../domain/gist-publication-gist.model.ts'
+import type { Gist, GistDecision } from '../domain/gist-publication-gist.aggregate.ts'
 
 /** change 在同一交易重讀快照與套用決策，帳戶不存在時回傳 not-found。 */
 export interface GistLibrary {

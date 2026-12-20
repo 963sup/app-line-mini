@@ -1,17 +1,19 @@
+import {
+  canWriteAnnouncement,
+  isPublishedAnnouncement,
+} from '../domain/repository-content-announcement.aggregate.ts'
 import { matchesRequiredSubject } from '../../../core/authorization/authorization-expected-subject.core.ts'
 import type { UnitOfWork } from '../../../core/transaction/transaction-unit-of-work.core.ts'
 import type { TransactionScope } from '../../../core/transaction/transaction-scope.core.ts'
 import type { AnnouncementPorts } from './repository-manage-announcement.command.ts'
 import {
   announcementSource,
-  canWriteAnnouncement,
-  isPublishedAnnouncement,
   operateAnnouncement,
 } from './repository-manage-announcement.command.ts'
 import type {
   Announcement,
   AnnouncementReference,
-} from '../domain/repository-content-announcement.model.ts'
+} from '../domain/repository-content-announcement.aggregate.ts'
 
 /** Collect currently published announcements in the order requested by the viewer. */
 export async function readAnnouncementFeed(

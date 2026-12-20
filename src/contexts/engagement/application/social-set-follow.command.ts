@@ -1,5 +1,5 @@
 import { canReadPublicProfile } from '../../governance/contracts/organization-public.api.ts'
-import { canFollowProfile } from '../domain/social-follow.model.ts'
+import { canFollowProfile } from '../domain/social-follow.entity.ts'
 import type { SetFollow } from './social-set-follow.out-port.ts'
 
 export async function setFollow(

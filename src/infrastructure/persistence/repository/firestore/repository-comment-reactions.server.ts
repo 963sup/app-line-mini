@@ -1,7 +1,10 @@
 import { readCompleteView } from './repository-read-complete-view.server.ts'
 import { stableTupleKey } from '../../firestore/firestore-stable-tuple-key.server.ts'
 import type { DocumentReference, Transaction } from 'firebase-admin/firestore'
-import { commentReactionKinds } from '../../../../contexts/collaboration/contracts/repository-persistence.api.ts'
+import {
+  commentReactionKinds,
+  summarizeReactions,
+} from '../../../../contexts/collaboration/contracts/repository-persistence.api.ts'
 import type {
   CommentReaction,
   CommentReactionChange,
@@ -32,14 +35,8 @@ export async function readCommentReactions(
   subject: string,
 ): Promise<Array<CommentReaction>> {
   const rows = await readCompleteView(tx, comment.collection('commentReactions'))
-  const summary = new Map<CommentReactionChange['reaction'], CommentReaction>()
-  for (const row of rows.docs) {
-    const kind = row.get('kind') as CommentReactionChange['reaction']
-    if (!commentReactionKinds.includes(kind)) continue
-    const item = summary.get(kind) ?? { kind, count: 0, viewerHasReacted: false }
-    item.count++
-    item.viewerHasReacted ||= row.get('actorId') === subject
-    summary.set(kind, item)
-  }
-  return commentReactionKinds.flatMap((kind) => (summary.has(kind) ? [summary.get(kind)!] : []))
+  return summarizeReactions(
+    rows.docs.map((row) => ({ kind: row.get('kind'), actorId: row.get('actorId') })),
+    subject,
+  )
 }

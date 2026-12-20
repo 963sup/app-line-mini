@@ -1,4 +1,4 @@
-import type { ProjectTask, TaskMoveIntent } from '../domain/project-planning-task.model.ts'
+import type { ProjectTask, TaskMoveIntent } from '../domain/project-planning-task.aggregate.ts'
 
 export interface ProjectTaskStore {
   /** Null means the stored identity, ownership generation or source does not match. Only undefined is absent. */

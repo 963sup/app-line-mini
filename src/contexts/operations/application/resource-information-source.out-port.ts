@@ -1,5 +1,5 @@
-import type { FileSummary } from '../domain/resource-information-file.model.ts'
-import type { SourceVersion } from '../domain/resource-information-reference.model.ts'
+import type { FileSummary } from '../domain/resource-information-file.aggregate.ts'
+import type { SourceVersion } from '../domain/resource-information-reference.vo.ts'
 
 /** Bound to the current viewer and repository. Undefined means inaccessible. */
 export type FileInventory = {

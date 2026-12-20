@@ -1,4 +1,4 @@
-import type { Conversation, ConversationEvent } from '../domain/channel-conversation.model.ts'
+import type { Conversation, ConversationEvent } from '../domain/channel-conversation.aggregate.ts'
 
 import type { AttachmentArchive, AttachmentTarget } from './channel-attachment-archive.out-port.ts'
 

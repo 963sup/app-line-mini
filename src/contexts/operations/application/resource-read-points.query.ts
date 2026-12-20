@@ -1,10 +1,11 @@
 import { mayChangePoints } from '../domain/resource-financial-points-authorization.policy.ts'
-import type { PointsAccess, PointsStore } from './resource-points-store.out-port.ts'
+import type { PointsAccess } from './resource-points-dependencies.out-port.ts'
+import type { PointsStore } from '../domain/resource-financial-points.repository.ts'
 import {
   initialPointsAccount,
   matchesHolder,
-} from '../domain/resource-financial-points-account.model.ts'
-import { matchesIssuer } from '../domain/resource-financial-points-program.model.ts'
+} from '../domain/resource-financial-points-account.aggregate.ts'
+import { matchesIssuer } from '../domain/resource-financial-points-program.aggregate.ts'
 
 /** Holders see their own account; enterprise managers see eligible or historical holders; delegates see no other holder's balance. */
 export async function readPoints(

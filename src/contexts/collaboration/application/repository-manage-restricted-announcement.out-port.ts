@@ -1,4 +1,4 @@
-import type { RestrictedAnnouncement } from '../domain/repository-content-restricted-announcement.model.ts'
+import type { RestrictedAnnouncement } from '../domain/repository-content-restricted-announcement.policy.ts'
 
 /** Read and save the announcement under the same source authorization snapshot. */
 export type RestrictedAnnouncementStore = {

@@ -1,4 +1,4 @@
-import { issueCloseReasons } from '../domain/repository-issue.model.ts'
+import { issueCloseReasons } from '../domain/repository-issue.aggregate.ts'
 import * as v from 'valibot'
 
 const repositoryId = v.pipe(

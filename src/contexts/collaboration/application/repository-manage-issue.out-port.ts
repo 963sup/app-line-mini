@@ -1,6 +1,6 @@
-import type { CommentReactionChange } from '../domain/repository-comment-reactions.model.ts'
-import type { Issue } from '../domain/repository-issue-read-model.model.ts'
-import type { IssueChange, IssueCommentChange } from '../domain/repository-issue.model.ts'
+import type { CommentReactionChange } from '../domain/repository-comment-reactions.vo.ts'
+import type { Issue } from '../domain/repository-issue-detail.entity.ts'
+import type { IssueChange, IssueCommentChange } from '../domain/repository-issue.aggregate.ts'
 
 /** 工作來源的寫入 Port；留言修訂由同一來源交易保護。 */
 export type ManageIssue = {

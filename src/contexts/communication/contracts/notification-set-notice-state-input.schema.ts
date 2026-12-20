@@ -1,4 +1,4 @@
-import { isNoticeField } from '../domain/notification-inbox-notice-state.model.ts'
+import { isNoticeField } from '../domain/notification-inbox-notice-state.vo.ts'
 import { resourceFields } from '../../../core/resource/resource-input.core.ts'
 
 export function parseSetNoticeStateInput(input: unknown) {

@@ -1,5 +1,5 @@
-import type { CommentRevision } from '../domain/repository-comment-history.model.ts'
-import type { CommentReaction } from '../domain/repository-comment-reactions.model.ts'
+import type { CommentRevision } from '../domain/repository-comment-history.entity.ts'
+import type { CommentReaction } from '../domain/repository-comment-reactions.vo.ts'
 
 export type DiscussionCategory = {
   id: string

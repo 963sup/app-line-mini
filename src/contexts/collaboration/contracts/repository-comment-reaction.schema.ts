@@ -1,5 +1,5 @@
 import * as v from 'valibot'
-import { commentReactionKinds } from '../domain/repository-comment-reactions.model.ts'
+import { commentReactionKinds } from '../domain/repository-comment-reactions.vo.ts'
 
 /** Input and output use the same finite reaction vocabulary. */
 export const commentReactionKind = v.picklist(commentReactionKinds)

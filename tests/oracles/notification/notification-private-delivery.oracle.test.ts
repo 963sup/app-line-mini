@@ -47,7 +47,7 @@ import { differs, oracleProperty, pass } from '@tanstack/oracles'
 import {
   privatePreferenceChange,
   selectedActivityDestination,
-} from '../../../src/contexts/communication/domain/notification-subscription-private-delivery.model.ts'
+} from '../../../src/contexts/communication/domain/notification-subscription-private-delivery.policy.ts'
 
 const id = 'NOTIFY-CONSENT-01'
 const direct = { to: 'person', destination: 'source', observedAt: 5, enabled: true }
@@ -142,9 +142,9 @@ oracleProperty<History, unknown>({
     limits: 'Verified binding and channel snapshots',
   },
   owns: [
-    'src/contexts/communication/domain/notification-subscription-private-delivery.model.ts#privatePreferenceChange',
-    'src/contexts/communication/domain/notification-subscription-private-delivery.model.ts#selectedActivityDestination',
-    'src/contexts/communication/domain/notification-subscription-private-delivery.model.ts#validTime',
+    'src/contexts/communication/domain/notification-subscription-private-delivery.policy.ts#privatePreferenceChange',
+    'src/contexts/communication/domain/notification-subscription-private-delivery.policy.ts#selectedActivityDestination',
+    'src/contexts/communication/domain/notification-subscription-private-delivery.policy.ts#validTime',
   ],
   histories,
   label: (h) => h.name,

@@ -1,7 +1,7 @@
 import type { TransactionScope } from '../../../core/transaction/transaction-scope.core.ts'
 import type { UnitOfWork } from '../../../core/transaction/transaction-unit-of-work.core.ts'
-import type { Issue } from '../domain/repository-issue-read-model.model.ts'
-import type { IssueContentRevision } from '../domain/repository-issue.model.ts'
+import type { Issue } from '../domain/repository-issue-detail.entity.ts'
+import type { IssueContentRevision } from '../domain/repository-issue.aggregate.ts'
 import type { RepositoryEventBus } from '../contracts/repository-public.api.ts'
 
 export type IssueEditTarget = {

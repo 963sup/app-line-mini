@@ -8,22 +8,22 @@ export { manageIssueEvidence } from '../application/repository-manage-issue-evid
 export { changeIssueRelation } from '../application/repository-manage-issue-relations.command.ts'
 
 export { operateIssue } from '../application/repository-manage-issue.command.ts'
-export { manageLabels } from '../application/repository-manage-labels.command.ts'
-export { manageMilestones } from '../application/repository-manage-milestones.command.ts'
-export { changeRepositoryVisibility } from '../application/repository-set-visibility.command.ts'
+export { manageLabels } from '../application/repository-manage-metadata.command.ts'
+export { manageMilestones } from '../application/repository-manage-metadata.command.ts'
+export { setOwnedVisibility as changeRepositoryVisibility } from '../../../core/authorization/authorization-visibility.core.ts'
 export { authorizeRepositoryTransfer } from '../application/repository-transfer-repository.command.ts'
 
 export { setStar, updateStarList } from '../application/repository-set-star.command.ts'
 export { renameWiki } from '../application/repository-rename-wiki.command.ts'
 export { reviseWiki } from '../application/repository-revise-wiki.command.ts'
 export type { NamedAccessCommand } from '../application/repository-named-access.out-port.ts'
-export type { DiscussionCommand } from '../domain/repository-discussion.model.ts'
+export type { DiscussionCommand } from '../domain/repository-discussion.aggregate.ts'
 
 export type { EvidenceReference } from '../application/repository-manage-issue-evidence.out-port.ts'
 export type { RelationIntent } from '../application/repository-manage-issue-relations.out-port.ts'
-export type { LabelWrite } from '../application/repository-manage-labels.out-port.ts'
-export type { MilestoneWrite } from '../application/repository-manage-milestones.out-port.ts'
-export type { VisibilityChange } from '../application/repository-set-visibility.out-port.ts'
+export type { LabelWrite } from '../application/repository-metadata.out-port.ts'
+export type { MilestoneWrite } from '../application/repository-metadata.out-port.ts'
+export type { VisibilityChange } from '../../../core/resource/resource-input.core.ts'
 export type { TransferIntent } from '../application/repository-transfer-repository.out-port.ts'
 export type { PathChange } from '../application/repository-rename-wiki.out-port.ts'
 export type { WikiEdit } from '../application/repository-revise-wiki.out-port.ts'
@@ -39,7 +39,7 @@ export type { Locator } from '../application/repository-read-public-container.qu
 export { readPublicRepositorySummary } from '../application/repository-read-public-container.query.ts'
 export { readStars } from '../application/repository-read-stars.query.ts'
 export { readWiki } from '../application/repository-read-wiki.query.ts'
-export type { LabelTarget } from '../domain/repository-label.model.ts'
+export type { LabelTarget } from '../domain/repository-label.entity.ts'
 
 export {
   createRepositoryForActor,
@@ -72,7 +72,7 @@ export {
 } from '../application/repository-appointment.command.ts'
 
 export { runScopedFollowUp } from '../application/repository-run-follow-up.command.ts'
-export type { FollowUpCommand } from '../domain/repository-issue-follow-up.model.ts'
+export type { FollowUpCommand } from '../domain/repository-issue-follow-up.service.ts'
 export { readLocation } from '../application/repository-read-location.query.ts'
 export { browseResources } from '../application/repository-browse-resources.query.ts'
 export { searchRepositories } from '../application/repository-search-repositories.query.ts'
@@ -87,7 +87,7 @@ export {
   mayDeliverLineGroupNotification,
   notifyLineGroupOfIssueClosure,
 } from '../application/repository-line-group-issue-closed.handler.ts'
-export { isRepositoryEligibleForGroupDelivery as eligibleForGroupDelivery } from '../domain/repository-delivery-group-delivery.model.ts'
+export { isRepositoryEligibleForGroupDelivery as eligibleForGroupDelivery } from '../domain/repository-delivery-group-delivery.policy.ts'
 export { receiveIssueAssignment } from '../application/repository-receive-issue-assignment.handler.ts'
 export {
   canReceiveIssueMention,
@@ -103,7 +103,7 @@ export {
 export type {
   AnnouncementCommand,
   AnnouncementReference,
-} from '../domain/repository-content-announcement.model.ts'
+} from '../domain/repository-content-announcement.aggregate.ts'
 export { manageRestrictedAnnouncement } from '../application/repository-manage-restricted-announcement.command.ts'
 
 export {

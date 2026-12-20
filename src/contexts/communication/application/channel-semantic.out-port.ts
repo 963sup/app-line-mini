@@ -1,4 +1,4 @@
-import type { Conversation } from '../domain/channel-conversation.model.ts'
+import type { Conversation } from '../domain/channel-conversation.aggregate.ts'
 
 export interface EmbeddingProvider {
   embed: (texts: Array<string>, prepared: Conversation) => Promise<Array<Array<number>>>

@@ -4,7 +4,7 @@ import type {
   GroupCheckInIntent,
   GroupCheckInRecord,
   GroupCheckInResult,
-} from '../domain/workforce-attendance-group-check-in.model.ts'
+} from '../domain/workforce-attendance-group-check-in.policy.ts'
 
 function supportsGroupCheckIn(capability: unknown) {
   return capability === 'check-in-out'

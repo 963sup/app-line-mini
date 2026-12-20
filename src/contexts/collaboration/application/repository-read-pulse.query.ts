@@ -1,8 +1,8 @@
 import { canViewOrganizationParticipation } from '../../operations/contracts/workforce-public.api.ts'
-import type { IssueClosed } from '../domain/repository-issue.model.ts'
+import type { IssueClosed } from '../domain/repository-issue.aggregate.ts'
 import type { RepositoryEvent } from '../contracts/repository-public.api.ts'
 import { utcDayKey, utcDayMs } from '../../../core/time/time-calendar-day.core.ts'
-import { pulseWindow } from '../domain/repository-insights-pulse.model.ts'
+import { pulseWindow } from '../domain/repository-insights-pulse.service.ts'
 import { listRepositoryParticipants } from './repository-list-participants.query.ts'
 
 /** Use current repository access before loading events, and limit check-in/out disclosure to its owner scope. */

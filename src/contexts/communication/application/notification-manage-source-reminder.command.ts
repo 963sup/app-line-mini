@@ -5,14 +5,14 @@ import {
   advanceSourceReminder,
   currentDelivery,
   isReminderDue,
-} from '../domain/notification-reminder-source-reminder.model.ts'
+} from '../domain/notification-reminder-source-reminder.entity.ts'
 import type {
   ReminderSource,
   SourceReminder,
   SourceReminderInput,
   SourceReminderTarget,
   SourceReminderView,
-} from '../domain/notification-reminder-source-reminder.model.ts'
+} from '../domain/notification-reminder-source-reminder.entity.ts'
 
 export type SourceReminderPort = {
   read: (subject: string, target: SourceReminderTarget) => Promise<SourceReminder | undefined>

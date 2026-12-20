@@ -1390,7 +1390,7 @@
   {
     "file": "tests/properties/properties-team-proof.test.ts",
     "title": "maintainer edits keep identity and cannot publish a failed or stale write",
-    "digest": "9ad4dc9397ada4375c02896b2f6c816fdab99706b11e74f72049da5ff95b3b00",
+    "digest": "a73bb87ef816f71239213ab87ebdf84f260c33c6f93f7ade8e972f853204a13d",
     "observations": {
       "account/team/manage-teams/rename": "維護者更名保留名冊、說明及世代，提交失敗或撤權不得變更。",
       "account/team/manage-teams/visibility": "舊版本失敗，維護者可隱藏無父子的團隊，撤權後拒絕。"

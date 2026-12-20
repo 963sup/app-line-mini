@@ -1,4 +1,4 @@
-import type { ChatLink } from '../domain/channel-endpoint-chat-link.model.ts'
+import type { ChatLink } from '../domain/channel-endpoint-chat-link.aggregate.ts'
 
 export type ChatLinkStore = {
   account: (subject: string) => Promise<ChatLink | undefined>

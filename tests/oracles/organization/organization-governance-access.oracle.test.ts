@@ -52,7 +52,7 @@ import {
   canManageAccount,
   publicAccountTitle,
 } from '../../../src/contexts/governance/domain/organization-account-governance-access.policy.ts'
-import type { GovernedAccount } from '../../../src/contexts/governance/domain/organization-account-governed-account.model.ts'
+import type { GovernedAccount } from '../../../src/contexts/governance/domain/organization-account-governed-account.entity.ts'
 
 const manage = 'ORG-ACCOUNT-01'
 const summary = 'ORG-ACCOUNT-02'

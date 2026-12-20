@@ -9,8 +9,8 @@ import {
 import type { TeamManagement } from '../../src/contexts/governance/contracts/organization-application.api.ts'
 import { manageTeamsContract } from '../../src/contexts/governance/contracts/organization-team-manage-teams.contract.ts'
 import { effectiveRepositoryPermission } from '../../src/contexts/collaboration/contracts/repository-permission.schema.ts'
-import { updateTeamMembership } from '../../src/contexts/governance/domain/organization-membership.model.ts'
-import { changeTeams } from '../../src/contexts/governance/domain/organization-account-team.model.ts'
+import { updateTeamMembership } from '../../src/contexts/governance/domain/organization-membership.aggregate.ts'
+import { changeTeams } from '../../src/contexts/governance/domain/organization-account-team.aggregate.ts'
 
 const org = 'organization:aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa'
 const ent = 'enterprise:bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb'

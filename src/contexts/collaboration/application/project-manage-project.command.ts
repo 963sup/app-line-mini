@@ -1,4 +1,4 @@
-import { projectTitle } from '../domain/project-planning-project.model.ts'
+import { projectTitle } from '../domain/project-planning-project.aggregate.ts'
 
 export type ProjectChange = { id: string; organizationId?: string; subject?: string } & (
   | { action: 'close' | 'reopen'; expectedVersion: number }

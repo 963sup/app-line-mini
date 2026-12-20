@@ -1,14 +1,18 @@
-import type { PointsAccess, PointsStore } from './resource-points-store.out-port.ts'
-import type { PointsChange } from '../domain/resource-financial-points-transaction.model.ts'
+import type { PointsAccess } from './resource-points-dependencies.out-port.ts'
+import type { PointsStore } from '../domain/resource-financial-points.repository.ts'
+import type { PointsChange } from '../domain/resource-financial-points-transaction.entity.ts'
 import {
   matchesPointsIntent,
   recordPointsTransaction,
-} from '../domain/resource-financial-points-transaction.model.ts'
+} from '../domain/resource-financial-points-transaction.entity.ts'
 import {
   initialPointsAccount,
   matchesHolder,
-} from '../domain/resource-financial-points-account.model.ts'
-import { issuerIdentity, matchesIssuer } from '../domain/resource-financial-points-program.model.ts'
+} from '../domain/resource-financial-points-account.aggregate.ts'
+import {
+  issuerIdentity,
+  matchesIssuer,
+} from '../domain/resource-financial-points-program.aggregate.ts'
 import {
   mayChangePoints,
   setPointsAuthorization,

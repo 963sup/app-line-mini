@@ -11,9 +11,9 @@ import type {
   CheckInOutEvent,
 } from './workforce-activity.schema.ts'
 
-export type { GroupCheckInRecord } from '../domain/workforce-attendance-group-check-in.model.ts'
+export type { GroupCheckInRecord } from '../domain/workforce-attendance-group-check-in.policy.ts'
 export type { Access, ActivityScope, ActivityWrite } from './workforce-activity.schema.ts'
-export type { Movement } from '../domain/workforce-movement.model.ts'
+export type { Movement } from '../domain/workforce-movement.entity.ts'
 export type {
   ParticipationCommand,
   ParticipationQuery,
@@ -40,5 +40,5 @@ export type ParticipationHandlers = {
 }
 
 export type { HumanRecords } from '../application/workforce-human-records.out-port.ts'
-export type { ActiveCheckIn } from '../domain/workforce-attendance-participation.model.ts'
+export type { ActiveCheckIn } from '../domain/workforce-attendance-participation.aggregate.ts'
 export type { CalendarCache } from '../application/workforce-calendar-cache.out-port.ts'

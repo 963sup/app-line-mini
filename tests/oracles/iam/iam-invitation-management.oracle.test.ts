@@ -38,7 +38,7 @@ No claim about future retry policies.
 import { permitsDirectRole } from '../../../src/contexts/collaboration/domain/repository-grants.policy.ts'
 import { differs, oracleProperty, pass } from '@tanstack/oracles'
 import { changeAccessInvitation } from '../../../src/contexts/governance/application/iam-access-invitation.command.ts'
-import type { AccessInvitation } from '../../../src/contexts/governance/domain/iam-invitation.model.ts'
+import type { AccessInvitation } from '../../../src/contexts/governance/domain/iam-invitation.aggregate.ts'
 import type { InvitationCommand } from '../../../src/contexts/governance/application/iam-invitations.in-port.ts'
 
 const ownerId = 'organization:org'

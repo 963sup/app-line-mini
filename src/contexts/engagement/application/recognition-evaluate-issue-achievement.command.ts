@@ -1,4 +1,4 @@
-import { issueAchievement } from '../domain/recognition-achievement-issue-achievement.model.ts'
+import { issueAchievement } from '../domain/recognition-achievement-issue-achievement.entity.ts'
 /** Recheck that the recipient still has a profile in the award transaction. */
 export async function evaluateIssueAchievement(
   event: Parameters<typeof issueAchievement>[0],

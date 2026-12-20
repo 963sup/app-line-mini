@@ -1,42 +1,8 @@
-import {
-  canDiscloseKnowledge,
-  changeKnowledgeEntry,
-} from '../domain/resource-information-knowledge-entry.model.ts'
-import type {
-  KnowledgeEntry,
-  KnowledgeEntryCommand,
-} from '../domain/resource-information-knowledge-entry.model.ts'
-import type {
-  KnowledgeEntryDependencies,
-  KnowledgeEntryStore,
-} from './resource-knowledge-entry-store.out-port.ts'
+import { decideKnowledge } from '../domain/resource-information-knowledge-access.policy.ts'
+import type { KnowledgeEntryCommand } from '../domain/resource-information-knowledge-entry.aggregate.ts'
+import type { KnowledgeEntryDependencies } from './resource-knowledge-entry-store.out-port.ts'
 
-/** Authorization facts and the versioned record must come from the same transaction. */
-async function manageKnowledgeEntry(
-  command: KnowledgeEntryCommand,
-  { canManage, archived, subject }: { canManage: boolean; archived: boolean; subject: string },
-  store: KnowledgeEntryStore,
-  evidenceExists: (reference: KnowledgeEntry['evidence']) => Promise<boolean>,
-) {
-  const current = await store.read()
-  if (current === null) return { status: 'not-found' } as const
-  if (command.action === 'read') {
-    if (!current || current.id !== command.id) return { status: 'not-found' } as const
-    if (!canDiscloseKnowledge(current, canManage)) return { status: 'not-found' } as const
-    if (!(await evidenceExists(current.evidence))) return { status: 'not-found' } as const
-    return { status: 'ok', record: current } as const
-  }
-  if (archived || !canManage) return { status: 'forbidden' } as const
-  const next = changeKnowledgeEntry(current, command, subject)
-  if (!next) return { status: 'conflict' } as const
-  if (command.action !== 'withdraw' && !(await evidenceExists(next.evidence)))
-    return { status: 'invalid' } as const
-  if (next !== current) store.save(next)
-  if (!canDiscloseKnowledge(next, canManage)) return { status: 'ok' } as const
-  return { status: 'ok', record: next } as const
-}
-
-/** Application selects the joint consistency boundary; every attempt re-reads source facts. */
+/** All facts and evidence belong to this transaction attempt. */
 export function operateKnowledgeEntry(
   subject: string,
   command: KnowledgeEntryCommand,
@@ -46,15 +12,23 @@ export function operateKnowledgeEntry(
     const repository = await dependencies.repository(scope, command.repositoryId, subject)
     if (!repository || repository.ownerId !== command.ownerId)
       return { status: 'not-found' } as const
-    return manageKnowledgeEntry(
+    const store = dependencies.store(scope, command, repository.ownerGeneration)
+    const result = decideKnowledge(
+      await store.read(),
       command,
-      {
-        canManage: repository.ownerAccess?.canManage === true,
-        archived: repository.archived,
-        subject,
-      },
-      dependencies.store(scope, command, repository.ownerGeneration),
-      (ref) => dependencies.evidenceExists(scope, command.repositoryId, ref),
+      subject,
+      repository.archived,
+      repository.ownerAccess?.canManage === true,
     )
+    if (result.status !== 'ok') return result
+    if (
+      result.record &&
+      !(await dependencies.evidenceExists(scope, command.repositoryId, result.record.evidence))
+    )
+      return { status: result.missing } as const
+    if (result.write) store.save(result.write)
+    return result.record
+      ? ({ status: 'ok', record: result.record } as const)
+      : ({ status: 'ok' } as const)
   })
 }

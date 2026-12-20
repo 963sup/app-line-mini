@@ -3,8 +3,8 @@ import { resourceFieldSchema } from '../../../core/resource/resource-input.core.
 import {
   snapshotTriggers,
   snapshotWorkflow,
-} from '../domain/repository-actions-automations.model.ts'
-import { findWorkflow } from '../domain/repository-actions-workflows.model.ts'
+} from '../domain/repository-actions-automations.service.ts'
+import { findWorkflow } from '../domain/repository-actions-workflows.aggregate.ts'
 
 const resource = v.object({
   ownerId: resourceFieldSchema,

@@ -5,7 +5,7 @@ import {
   resourceFieldSchema,
   resourceFields,
 } from '../../../core/resource/resource-input.core.ts'
-import { wikiSlug, wikiVersion } from '../domain/repository-wiki.model.ts'
+import { wikiSlug, wikiVersion } from '../domain/repository-wiki.aggregate.ts'
 
 function parseReviseWikiInput(input: unknown) {
   const { subject, repositoryId, slug } = resourceFields(input, ['subject', 'repositoryId', 'slug'])

@@ -8,7 +8,7 @@ export {
 } from '../application/channel-process-conversation-sources.command.ts'
 export type { AttachmentTarget } from '../application/channel-attachment-archive.out-port.ts'
 
-export type { Conversation, ConversationEvent } from '../domain/channel-conversation.model.ts'
+export type { Conversation, ConversationEvent } from '../domain/channel-conversation.aggregate.ts'
 
 export {
   deliverConversationResponse,
@@ -64,4 +64,4 @@ export {
   type LinkIntent,
   resolveChatSubject,
 } from '../application/channel-chat-link.command.ts'
-export { permitsWork } from '../domain/channel-group-binding-group-work.model.ts'
+export { permitsWork } from '../domain/channel-group-binding-group-work.policy.ts'

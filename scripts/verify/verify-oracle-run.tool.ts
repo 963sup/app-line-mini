@@ -78,7 +78,7 @@ if (!check) {
         out,
         ...args,
       ],
-      { stdio: 'inherit' },
+      { stdio: 'inherit', env: { ...process.env, TMPDIR: dir, TMP: dir, TEMP: dir } },
     )
     if (run.error) throw run.error
     if (run.status !== 0) process.exitCode = run.status ?? 1

@@ -1,4 +1,4 @@
-import type { LabelTarget } from '../domain/repository-label.model.ts'
+import type { LabelTarget } from '../domain/repository-label.entity.ts'
 
 export type Label = {
   id: string

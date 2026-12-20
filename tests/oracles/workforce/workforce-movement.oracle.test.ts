@@ -44,7 +44,7 @@ Resource Human
 無。
 */
 import { differs, oracleProperty, pass } from '@tanstack/oracles'
-import { matchesMovement } from '../../../src/contexts/operations/domain/workforce-movement.model.ts'
+import { matchesMovement } from '../../../src/contexts/operations/domain/workforce-movement.entity.ts'
 
 const origin = { ownerId: 'org-a', repositoryId: 'a', ownerGeneration: 1 }
 const destination = { ownerId: 'org-b', repositoryId: 'b', ownerGeneration: 2 }
@@ -79,7 +79,7 @@ oracleProperty<(typeof histories)[number], unknown>({
     authority: 'Resource Human',
     limits: 'The caller authenticates the subject.',
   },
-  owns: ['src/contexts/operations/domain/workforce-movement.model.ts#matchesMovement'],
+  owns: ['src/contexts/operations/domain/workforce-movement.entity.ts#matchesMovement'],
   histories,
   label: (s) => s.name,
   model: (s) => s.name === 'match',

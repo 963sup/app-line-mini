@@ -1,7 +1,7 @@
 export {
   mentionedTeamMembers,
   teamMentionKeys,
-} from '../domain/organization-membership-team-mentions.model.ts'
+} from '../domain/organization-membership-team-mentions.service.ts'
 export type { EligibilityCommand } from './organization-change-owner-eligibility-input.schema.ts'
 export { setMembershipVisibility } from '../application/organization-change-owner-eligibility.command.ts'
 export type { MembershipCommand } from '../application/organization-change-team-membership.in-port.ts'
@@ -9,14 +9,14 @@ export { changeTeamMembership } from '../application/organization-change-team-me
 export type { MembersQuery } from '../application/organization-read-members.query.ts'
 export { readMembers } from '../application/organization-read-members.query.ts'
 
-export { isAccountMember } from '../domain/organization-membership.model.ts'
-export { mayManageOwners } from '../domain/organization-ownership.model.ts'
+export { isAccountMember } from '../domain/organization-membership.aggregate.ts'
+export { mayManageOwners } from '../domain/organization-ownership.policy.ts'
 
 export type { AccountDirectory } from '../application/organization-list-my-accounts.out-port.ts'
 export { visibleTeams } from '../application/organization-visible-teams.query.ts'
 export type { OwnershipRequest } from '../application/organization-manage-owners.in-port.ts'
 export { manageOwners } from '../application/organization-manage-owners.command.ts'
-export type { TeamCommand } from '../application/organization-manage-teams.in-port.ts'
+export type { TeamCommand } from '../domain/organization-structure-team-change.policy.ts'
 export { manageTeams } from '../application/organization-manage-teams.command.ts'
 export type { TeamManagement } from '../application/organization-manage-teams.out-port.ts'
 export { listMyAccounts } from '../application/organization-list-my-accounts.query.ts'
@@ -28,10 +28,10 @@ export { joinInvitedMembership } from '../application/organization-ownership.ser
 export { reviewTrial } from '../application/organization-review-trial.command.ts'
 export { type UsernameChange } from '../application/organization-change-username.command.ts'
 export { resolveUsername } from '../application/organization-read-username.query.ts'
-export type { UsernameTarget } from '../domain/organization-username.model.ts'
+export type { UsernameTarget } from '../domain/organization-username.aggregate.ts'
 export { listAddresses } from '../application/organization-list-addresses.query.ts'
 
-export { slugTarget, type AddressTarget } from '../domain/organization-username-address.model.ts'
+export { slugTarget, type AddressTarget } from '../domain/organization-username-address.vo.ts'
 
 export { type SearchScope } from '../application/organization-search-directory.query.ts'
 export { readAddressSummary } from '../application/organization-read-public-summary.query.ts'

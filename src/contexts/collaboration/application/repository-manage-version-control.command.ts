@@ -1,17 +1,18 @@
-import { canAdvanceVersion } from '../../../core/resource/resource-version.core.ts'
-import type { RepositoryMetadata } from '../domain/repository-metadata.model.ts'
-import { inlineVersionUnits } from '../domain/repository-version-control-data-document.model.ts'
-import { collaborationEvent } from '../domain/repository-collaboration-event.model.ts'
-import type { CollaborationEventType } from '../domain/repository-collaboration-event.model.ts'
-import { changeBranchDirectory } from '../domain/repository-version-control-lifecycle.model.ts'
-import { createTag } from '../domain/repository-version-control-tag.model.ts'
-import { createBranch } from '../domain/repository-version-control-branch.model.ts'
+import { withinVersionLimits } from '../domain/repository-version-control-limits.specification.ts'
 import {
-  compareCommits,
-  createCommit,
-  reachableCommits,
-} from '../domain/repository-version-control-commit.model.ts'
-import type { Commit } from '../domain/repository-version-control-commit.model.ts'
+  branchOf,
+  combineHistory,
+  hasOnlyDataEntries,
+  historyOf,
+} from '../domain/repository-version-control-history.service.ts'
+import { canAdvanceVersion } from '../../../core/resource/resource-version.core.ts'
+import type { RepositoryMetadata } from '../domain/repository-metadata.vo.ts'
+import { collaborationEvent } from '../domain/repository-collaboration-event.event.ts'
+import type { CollaborationEventType } from '../domain/repository-collaboration-event.event.ts'
+import { changeBranchDirectory } from '../domain/repository-version-control-lifecycle.policy.ts'
+import { createTag } from '../domain/repository-version-control-tag.entity.ts'
+import { createBranch } from '../domain/repository-version-control-branch.entity.ts'
+import { compareCommits, createCommit } from '../domain/repository-version-control-commit.entity.ts'
 import {
   applyReviewIntent,
   currentDecisions,
@@ -20,16 +21,15 @@ import {
 import {
   createMergeCommit,
   previewMerge,
-  sameCommit,
-} from '../domain/repository-version-control-merge.model.ts'
-import { createFork } from '../domain/repository-version-control-fork.model.ts'
+} from '../domain/repository-version-control-merge.service.ts'
+import { createFork } from '../domain/repository-version-control-fork.service.ts'
 import {
   closePullRequest,
   createPullRequest,
   mergePullRequest,
-} from '../domain/repository-review-pull-request.model.ts'
-import { push } from '../domain/repository-version-control-push.model.ts'
-import type { StoredPull, VersionState } from '../domain/repository-version-state.model.ts'
+} from '../domain/repository-review-pull-request.aggregate.ts'
+import { push } from '../domain/repository-version-control-push.service.ts'
+import type { StoredPull, VersionState } from '../domain/repository-version-state.aggregate.ts'
 import type {
   VersionAccess,
   VersionCommand,
@@ -38,86 +38,17 @@ import type {
   VersionStore,
   VersionSuccess,
 } from './repository-store.out-port.ts'
-import { changeMetadata, emptyMetadata } from '../domain/repository-metadata.model.ts'
+import { changeMetadata, emptyMetadata } from '../domain/repository-metadata.vo.ts'
 import {
   repositoryCreation,
   repositoryName,
   repositoryReference,
-} from '../domain/repository-definition.model.ts'
-import type { RepositoryCreation } from '../domain/repository-definition.model.ts'
-import { commitToBranch, isUnbornVersionHistory } from '../domain/repository-version-state.model.ts'
-
-/** Preserve the metadata budget while counting distinct long sources once for storage.
- * Bound expanded reads separately because all snapshots are returned to the client. */
-function fitsHistory(state: VersionState) {
-  const encoder = new TextEncoder()
-  const sizes = new Map<string, number>()
-  let distinct = 0,
-    expanded = 0
-  const metadata = JSON.stringify(state, (key, value: unknown) => {
-    if (key !== 'content' || typeof value !== 'string' || value.length <= inlineVersionUnits)
-      return value
-    let bytes = sizes.get(value)
-    if (bytes === undefined) {
-      bytes = encoder.encode(JSON.stringify(value)).length
-      distinct += bytes
-      sizes.set(value, bytes)
-    }
-    expanded += bytes
-    return null
-  })
-  return (
-    distinct <= 4 * 1024 * 1024 &&
-    expanded <= 16 * 1024 * 1024 &&
-    encoder.encode(metadata).length <= 350_000
-  )
-}
-
-/** No silent pruning, including on fork and merge. */
-function withinVersionLimits(state: VersionState): boolean {
-  return (
-    state.branches.length <= 12 &&
-    state.commits.length <= 64 &&
-    state.pulls.length <= 32 &&
-    (state.tags?.length ?? 0) <= 64 &&
-    (state.retiredBranches?.length ?? 0) <= 64 &&
-    state.commits.every((commit) => commit.snapshot.length <= 12) &&
-    fitsHistory(state)
-  )
-}
-
-/** Stable, local branch lookup; the selected head must belong to the captured history. */
-export function branchOf(state: VersionState, name: string) {
-  return state.branches.find((branch) => branch.name === name)
-}
-
-/** Resolve a complete ancestry chain from the repository-local retained history. */
-function historyOf(state: VersionState, headId: string): Array<Commit> | undefined {
-  const map = new Map(state.commits.map((commit) => [commit.id, commit]))
-  const head = map.get(headId)
-  return head && map.size === state.commits.length
-    ? reachableCommits(map, head.rootRepositoryId, headId)
-    : undefined
-}
-
-/** Existing copied commits must be identical; otherwise the identity is invalid. */
-export function combineHistory(
-  base: Array<Commit>,
-  incoming: Array<Commit>,
-): Array<Commit> | undefined {
-  const map = new Map(base.map((commit) => [commit.id, commit]))
-  for (const commit of incoming) {
-    const existing = map.get(commit.id)
-    if (existing && !sameCommit(existing, commit)) return
-    map.set(commit.id, existing ?? commit)
-  }
-  return [...map.values()]
-}
-
-/** Only a retained, explicitly versioned data document can enter this first deployed slice. */
-function hasOnlyDataEntries(commits: ReadonlyArray<Commit>): boolean {
-  return commits.every((commit) => commit.snapshot.every((entry) => entry.kind === 'data'))
-}
+} from '../domain/repository-definition.factory.ts'
+import type { RepositoryCreation } from '../domain/repository-definition.factory.ts'
+import {
+  commitToBranch,
+  isUnbornVersionHistory,
+} from '../domain/repository-version-state.aggregate.ts'
 
 /** A source owner must still authorize an independent copy when the target accepts a cross-repository pull. */
 export async function pullSource(

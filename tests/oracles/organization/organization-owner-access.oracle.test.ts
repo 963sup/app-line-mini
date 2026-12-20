@@ -46,7 +46,7 @@ IAM-AUTH-01 依據 [來源契約](../../../docs/domain/organization.model.md#mod
 import { differs, oracleProperty, pass } from '@tanstack/oracles'
 import * as fc from 'fast-check'
 import { evaluateResourceOwnerAccess as access } from '../../../src/contexts/governance/domain/organization-ownership-access-owner.policy.ts'
-import { effectiveMembership } from '../../../src/contexts/governance/domain/organization-membership.model.ts'
+import { effectiveMembership } from '../../../src/contexts/governance/domain/organization-membership.aggregate.ts'
 
 const org = 'organization:o'
 const enterprise = 'enterprise:e'

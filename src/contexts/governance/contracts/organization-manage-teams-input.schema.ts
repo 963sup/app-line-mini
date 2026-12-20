@@ -3,7 +3,7 @@ import {
   teamId,
   versionedAccountTarget,
 } from './organization-ownership-input.schema.ts'
-import type { TeamCommand } from '../application/organization-manage-teams.in-port.ts'
+import type { TeamCommand } from '../domain/organization-structure-team-change.policy.ts'
 
 export function parseManageTeamsInput(value: unknown): TeamCommand {
   const { accountId, expectedVersion, data } = versionedAccountTarget(value)

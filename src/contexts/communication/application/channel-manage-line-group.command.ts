@@ -1,14 +1,14 @@
-import { advanceWork } from '../domain/channel-group-binding-group-work.model.ts'
-import type { WorkChange } from '../domain/channel-group-binding-group-work.model.ts'
+import { advanceWork } from '../domain/channel-group-binding-group-work.policy.ts'
+import type { WorkChange } from '../domain/channel-group-binding-group-work.policy.ts'
 import type { ResourceScope } from '../../../core/resource/resource-scope.core.ts'
 import { bindingSettingsTarget } from './channel-resolve-line-resource.query.ts'
 import type { resolveLineResource } from './channel-resolve-line-resource.query.ts'
 import {
   changeBinding,
   matchesBindingScope,
-} from '../domain/channel-group-binding-resource-group.model.ts'
+} from '../domain/channel-group-binding-resource-group.aggregate.ts'
 import type { LineBindingInput } from './channel-group-settings.in-port.ts'
-import type { LineCapability } from '../domain/channel-group-binding-capabilities.model.ts'
+import type { LineCapability } from '../domain/channel-group-binding-capabilities.vo.ts'
 import type {
   GroupBindingSettings,
   ManagedLineResource,

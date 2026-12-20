@@ -1,4 +1,4 @@
-import { isIssueCloseReason, issueText } from '../domain/repository-issue.model.ts'
+import { isIssueCloseReason, issueText } from '../domain/repository-issue.aggregate.ts'
 import { expectedActor, resourceFields } from '../../../core/resource/resource-input.core.ts'
 import type { ManageIssueCommand } from '../application/repository-manage-issue.in-port.ts'
 

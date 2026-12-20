@@ -1,11 +1,11 @@
-import type { Movement } from '../domain/workforce-movement.model.ts'
+import type { Movement } from '../domain/workforce-movement.entity.ts'
 import type { HumanRecords } from './workforce-human-records.out-port.ts'
-import type { FenceObservation } from '../domain/workforce-attendance-check-geofence.model.ts'
+import type { FenceObservation } from '../domain/workforce-attendance-check-geofence.specification.ts'
 import type { Access, ActivityScope, CheckInOutEvent } from '../contracts/workforce-public.api.ts'
 import type {
   ActiveCheckIn,
   CheckInSession,
-} from '../domain/workforce-attendance-participation.model.ts'
+} from '../domain/workforce-attendance-participation.aggregate.ts'
 
 /** Bound to one authenticated actor, target and transaction, including reauthorization. */
 type Endpoint = ActivityScope & { ownerGeneration: number }

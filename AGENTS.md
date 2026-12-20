@@ -144,3 +144,5 @@ Leverage TypeScript native semantic tooling and TanStack Oracles throughout deve
 - Run `pnpm check:dependencies` before delivery. [Source naming](scripts/check/check-naming.tool.ts) checks tracked and new source paths, including scripts, mocks and tests. Update the scaffold and [regression tests](tests/properties/properties-naming.test.ts) when introducing a role.
 
 - Resolve decision ownership using [domain knowledge](docs/domain/README.md) and [collections](src/contexts/collections.json). Run pnpm check:docs for documentation, authority and path changes.
+
+For changes to business behavior follow [tactical roles](src/contexts/AGENTS.md#tactical-roles-and-transaction-ownership). Check the source transition, application transaction and public contract together. Run pnpm check:domain and the relevant behavioral tests. For long validation runs check free space using pnpm check:disk and follow [artifact retention](scripts/README.md#local-artifact-retention).

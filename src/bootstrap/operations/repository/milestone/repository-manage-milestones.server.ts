@@ -14,8 +14,8 @@ export function manageMilestonesForActor(
 ) {
   return withRepositoryAccess(resolveRepositoryOperationScope(actor, intent), (access) =>
     manageMilestones(
-      access.canManage,
       intent,
+      access.canManage,
       firestoreClassifications(adminFirestore(), access.scope).saveMilestone,
     ),
   )

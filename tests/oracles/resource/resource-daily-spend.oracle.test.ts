@@ -44,7 +44,7 @@ Caller authentication and storage transactions are checked separately.
 None within this decision.
 */
 import { differs, oracleProperty, pass } from '@tanstack/oracles'
-import { reserveDailySpend } from '../../../src/contexts/operations/domain/resource-intangible-daily-budget.model.ts'
+import { reserveDailySpend } from '../../../src/contexts/operations/domain/resource-intangible-daily-budget.vo.ts'
 
 const id = 'RES-CAP-01'
 const histories: Array<{
@@ -71,9 +71,7 @@ oracleProperty<(typeof histories)[number], unknown>({
     authority: 'resource charter',
     limits: 'Pure decision only.',
   },
-  owns: [
-    'src/contexts/operations/domain/resource-intangible-daily-budget.model.ts#reserveDailySpend',
-  ],
+  owns: ['src/contexts/operations/domain/resource-intangible-daily-budget.vo.ts#reserveDailySpend'],
   histories,
   label: (h) => h.name,
   model: (h) => [h.expected, h.args],

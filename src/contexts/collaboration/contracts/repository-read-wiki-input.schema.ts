@@ -1,5 +1,5 @@
 import { resourceFields } from '../../../core/resource/resource-input.core.ts'
-import { wikiSlug, wikiVersion } from '../domain/repository-wiki.model.ts'
+import { wikiSlug, wikiVersion } from '../domain/repository-wiki.aggregate.ts'
 
 export function parseReadWikiInput(input: unknown) {
   const { subject, repositoryId } = resourceFields(input, ['subject', 'repositoryId'])

@@ -1,6 +1,6 @@
 import type { TransactionScope } from '../../../core/transaction/transaction-scope.core.ts'
-import { confirmedReference } from '../domain/resource-information-reference.model.ts'
-import type { WorkReference } from '../domain/resource-information-reference.model.ts'
+import { confirmedReference } from '../domain/resource-information-reference.vo.ts'
+import type { WorkReference } from '../domain/resource-information-reference.vo.ts'
 import type { ReadRevision } from './resource-information-source.out-port.ts'
 
 /** An authorized source lookup is required even for an existing reference. */

@@ -1,6 +1,6 @@
-import { calendarLookup } from '../domain/workforce-scheduling-calendar-cache.model.ts'
-import { resolveSchedule } from '../domain/workforce-scheduling-schedule.model.ts'
-import type { Schedule } from '../domain/workforce-scheduling-schedule.model.ts'
+import { calendarLookup } from '../domain/workforce-scheduling-calendar-cache.service.ts'
+import { resolveSchedule } from '../domain/workforce-scheduling-schedule.aggregate.ts'
+import type { Schedule } from '../domain/workforce-scheduling-schedule.aggregate.ts'
 import type { CalendarCache } from './workforce-calendar-cache.out-port.ts'
 
 /** Read only the requested edition. The caller supplies the person's verified schedule facts. */

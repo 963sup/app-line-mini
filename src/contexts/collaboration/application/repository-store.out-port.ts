@@ -1,13 +1,13 @@
-import type { DataFormat } from '../domain/repository-version-control-data-document.model.ts'
-import type { VersionState } from '../domain/repository-version-state.model.ts'
-import type { RepositoryCreation } from '../domain/repository-definition.model.ts'
-import type { Branch } from '../domain/repository-version-control-branch.model.ts'
-import type { Commit, SnapshotChange } from '../domain/repository-version-control-commit.model.ts'
-import type { Tag } from '../domain/repository-version-control-tag.model.ts'
-import type { MetadataIntent, RepositoryMetadata } from '../domain/repository-metadata.model.ts'
+import type { DataFormat } from '../domain/repository-version-control-data-document.entity.ts'
+import type { VersionState } from '../domain/repository-version-state.aggregate.ts'
+import type { RepositoryCreation } from '../domain/repository-definition.factory.ts'
+import type { Branch } from '../domain/repository-version-control-branch.entity.ts'
+import type { Commit, SnapshotChange } from '../domain/repository-version-control-commit.entity.ts'
+import type { Tag } from '../domain/repository-version-control-tag.entity.ts'
+import type { MetadataIntent, RepositoryMetadata } from '../domain/repository-metadata.vo.ts'
 import type { ReviewIntent } from '../domain/repository-review.policy.ts'
-import type { CollaborationEvent } from '../domain/repository-collaboration-event.model.ts'
-import type { PullRequest } from '../domain/repository-review-pull-request.model.ts'
+import type { CollaborationEvent } from '../domain/repository-collaboration-event.event.ts'
+import type { PullRequest } from '../domain/repository-review-pull-request.aggregate.ts'
 
 /** Repository ownership and IAM decisions from the same current transaction. */
 export type VersionAccess = {

@@ -1,4 +1,4 @@
-import type { ConversationEvidence } from '../domain/channel-conversation-evidence.model.ts'
+import type { ConversationEvidence } from '../domain/channel-conversation-evidence.service.ts'
 
 /** All methods share the authorized conversation's group and transaction. */
 export interface ConversationEvidenceStore {

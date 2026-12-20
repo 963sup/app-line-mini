@@ -3,20 +3,20 @@ import {
   isResourceField as isAccountId,
   resourceFieldSchema,
 } from '../../../core/resource/resource-input.core.ts'
-import { usernameTarget } from '../domain/organization-username.model.ts'
+import { usernameTarget } from '../domain/organization-username.aggregate.ts'
 
 import {
   isOrganizationId,
   isOwnerAccountId,
   isTeamId,
-} from '../domain/organization-account-governed-account.model.ts'
+} from '../domain/organization-account-governed-account.entity.ts'
 
 export {
   isOrganizationId,
   isOwnerAccountId,
   isTeamId,
   isEnterpriseId,
-} from '../domain/organization-account-governed-account.model.ts'
+} from '../domain/organization-account-governed-account.entity.ts'
 
 export { isAccountId, usernameTarget }
 export const usernameScope = {

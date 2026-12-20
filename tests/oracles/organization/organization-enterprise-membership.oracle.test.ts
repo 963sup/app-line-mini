@@ -45,10 +45,10 @@ Managed Users、Guest Collaborator 及特殊管理角色另案決定。
 */
 import { differs, oracleProperty, pass } from '@tanstack/oracles'
 import * as fc from 'fast-check'
-import { enterpriseMembershipSources } from '../../../src/contexts/governance/domain/organization-account-effective-membership.model.ts'
-import { membershipDirectory } from '../../../src/contexts/governance/domain/organization-account-governed-account.model.ts'
-import type { GovernedAccount } from '../../../src/contexts/governance/domain/organization-account-governed-account.model.ts'
-import type { Organization } from '../../../src/contexts/governance/domain/organization-account-organization.model.ts'
+import { enterpriseMembershipSources } from '../../../src/contexts/governance/domain/organization-account-effective-membership.policy.ts'
+import { membershipDirectory } from '../../../src/contexts/governance/domain/organization-account-governed-account.entity.ts'
+import type { GovernedAccount } from '../../../src/contexts/governance/domain/organization-account-governed-account.entity.ts'
+import type { Organization } from '../../../src/contexts/governance/domain/organization-account-organization.entity.ts'
 import { canEnterAccount } from '../../../src/contexts/governance/domain/organization-membership-access-directory.policy.ts'
 import { effectiveRepositoryPermission } from '../../../src/contexts/collaboration/contracts/repository-permission.schema.ts'
 import { listMyAccounts } from '../../../src/contexts/governance/application/organization-list-my-accounts.query.ts'
@@ -136,7 +136,7 @@ oracleProperty<Array<number>, unknown>({
     limits: '一般使用者的資格，非 Internal 讀權。',
   },
   owns: [
-    'src/contexts/governance/domain/organization-account-effective-membership.model.ts#enterpriseMembershipSources',
+    'src/contexts/governance/domain/organization-account-effective-membership.policy.ts#enterpriseMembershipSources',
   ],
   histories: {
     arbitrary: fc.array(fc.integer({ min: 0, max: 63 }), { minLength: 1, maxLength: 8 }),

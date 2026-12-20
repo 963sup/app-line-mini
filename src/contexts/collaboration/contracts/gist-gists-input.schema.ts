@@ -37,4 +37,4 @@ export const inputs = {
 }
 export const schema = v.variant('action', [inputs.list, inputs.create, inputs.edit, inputs.delete])
 export type GistCommand = v.InferOutput<typeof schema>
-export type { Gist } from '../domain/gist-publication-gist.model.ts'
+export type { Gist } from '../domain/gist-publication-gist.aggregate.ts'

@@ -49,8 +49,8 @@ import {
   joinInvitedMembership,
   ownershipServices,
 } from '../../../src/contexts/governance/application/organization-ownership.service.ts'
-import { changeOwnership } from '../../../src/contexts/governance/domain/organization-ownership.model.ts'
-import type { OwnershipAction } from '../../../src/contexts/governance/domain/organization-ownership.model.ts'
+import { changeOwnership } from '../../../src/contexts/governance/domain/organization-ownership.policy.ts'
+import type { OwnershipAction } from '../../../src/contexts/governance/domain/organization-ownership.policy.ts'
 
 const law = 'IAM-ROSTER-01'
 const id = 'organization:x'
@@ -148,13 +148,13 @@ oracleProperty<Array<string>, unknown>({
     limits: '替代儲存埠觀察寫入。',
   },
   owns: [
-    'src/contexts/governance/domain/organization-ownership.model.ts#admitDirectMember',
-    'src/contexts/governance/domain/organization-ownership.model.ts#decideRosterChange',
-    'src/contexts/governance/domain/organization-ownership.model.ts#effectiveDirectOwners',
-    'src/contexts/governance/domain/organization-ownership.model.ts#permitsOwnerAction',
-    'src/contexts/governance/domain/organization-ownership.model.ts#changeOwnership',
-    'src/contexts/governance/domain/organization-ownership.model.ts#preservesOwner',
-    'src/contexts/governance/domain/organization-ownership.model.ts#mayManageOwners',
+    'src/contexts/governance/domain/organization-ownership.policy.ts#admitDirectMember',
+    'src/contexts/governance/domain/organization-ownership.policy.ts#decideRosterChange',
+    'src/contexts/governance/domain/organization-ownership.policy.ts#effectiveDirectOwners',
+    'src/contexts/governance/domain/organization-ownership.policy.ts#permitsOwnerAction',
+    'src/contexts/governance/domain/organization-ownership.policy.ts#changeOwnership',
+    'src/contexts/governance/domain/organization-ownership.policy.ts#preservesOwner',
+    'src/contexts/governance/domain/organization-ownership.policy.ts#mayManageOwners',
   ],
   histories: {
     arbitrary: fc.array(fc.constantFrom(...names), { minLength: 1, maxLength: 32 }),

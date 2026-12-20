@@ -1,6 +1,6 @@
 import { resourceFields } from '../../../core/resource/resource-input.core.ts'
-import { milestoneTitleAndDate } from '../domain/repository-milestone.model.ts'
-import type { MilestoneWrite } from '../application/repository-manage-milestones.out-port.ts'
+import { milestoneTitleAndDate } from '../domain/repository-milestone.entity.ts'
+import type { MilestoneWrite } from '../application/repository-metadata.out-port.ts'
 
 export function parseManageMilestonesInput(
   input: unknown,

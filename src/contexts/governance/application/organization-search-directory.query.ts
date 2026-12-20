@@ -1,5 +1,5 @@
-import type { User } from '../domain/organization-account-user.model.ts'
-import { directoryOwners } from '../domain/organization-account-directory-owners.model.ts'
+import type { User } from '../domain/organization-account-user.entity.ts'
+import { directoryOwners } from '../domain/organization-account-directory-owners.policy.ts'
 import { matching } from '../../../core/query/query-title.core.ts'
 
 export type SearchScope = {

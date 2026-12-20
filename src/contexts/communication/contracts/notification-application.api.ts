@@ -5,11 +5,11 @@ export {
 } from '../application/notification-manage-source-reminder.command.ts'
 
 export { setNoticeState } from '../application/notification-set-notice-state.command.ts'
-export type { NoticeState } from '../domain/notification-inbox-notice-state.model.ts'
+export type { NoticeState } from '../domain/notification-inbox-notice-state.vo.ts'
 
 export { prepareInboxRemoval } from '../application/notification-prepare-inbox-removal.command.ts'
 
-export type { WatchChange } from '../domain/notification-subscription-repository-watch.model.ts'
+export type { WatchChange } from '../domain/notification-subscription-repository-watch.aggregate.ts'
 export {
   markVisibleAnnouncementRead,
   discussionAnnouncementRead,

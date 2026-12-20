@@ -8,7 +8,7 @@
 
 ## 責任與邊界
 
-An account holder chooses a private language that follows the account across sessions. [Localization](../../src/contexts/platform/domain/preference-localization-interface-locale.model.ts) owns the supported values and subject match. Organization owns account existence and deletion. IAM authenticates. Social public profile and Notification subscriptions have separate purposes.
+An account holder chooses a private language that follows the account across sessions. [Localization](../../src/contexts/platform/domain/preference-localization-interface-locale.vo.ts) owns the supported values and subject match. Organization owns account existence and deletion. IAM authenticates. Social public profile and Notification subscriptions have separate purposes.
 
 ## 業務用語
 

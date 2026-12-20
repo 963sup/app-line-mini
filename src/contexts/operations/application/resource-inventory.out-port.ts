@@ -1,9 +1,9 @@
-import type { Item } from '../domain/resource-physical-item.model.ts'
+import type { Item } from '../domain/resource-physical-item.aggregate.ts'
 import type {
   Change,
   InventoryRecord,
   ReceiptInput,
-} from '../domain/resource-physical-record.model.ts'
+} from '../domain/resource-physical-record.entity.ts'
 
 export type InventoryIntent = { requestId: string; referenceId?: string } & (
   | { change: ReceiptInput; itemId?: never; expectedVersion?: never }

@@ -3,8 +3,8 @@ import type {
   UsernameReceipt,
   UsernameState,
   UsernameTarget,
-} from '../domain/organization-username.model.ts'
-import type { OwnershipFacts } from '../domain/organization-ownership.model.ts'
+} from '../domain/organization-username.aggregate.ts'
+import type { OwnershipFacts } from '../domain/organization-ownership.policy.ts'
 
 /** All reads and staged writes share one transaction attempt. Missing bindings mean confirmed vacancy. */
 export interface UsernameStore {

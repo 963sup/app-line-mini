@@ -1,6 +1,6 @@
-import { searchableSource } from '../domain/channel-conversation-media-evidence.model.ts'
-import type { Conversation, ConversationSummary } from '../domain/channel-conversation.model.ts'
-import { validCitation } from '../domain/channel-conversation-citation.model.ts'
+import { searchableSource } from '../domain/channel-conversation-media-evidence.vo.ts'
+import type { Conversation, ConversationSummary } from '../domain/channel-conversation.aggregate.ts'
+import { validCitation } from '../domain/channel-conversation-citation.vo.ts'
 import type { ConversationEvidenceStore } from './channel-evidence-store.out-port.ts'
 import { searchEvidence } from './channel-search-evidence.query.ts'
 

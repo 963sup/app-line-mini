@@ -53,9 +53,9 @@ import * as fc from 'fast-check'
 import {
   nextLinkVersions,
   repositoryLink,
-} from '../../../src/contexts/governance/domain/organization-structure-repository-links.model.ts'
-import { effectiveMembership } from '../../../src/contexts/governance/domain/organization-membership.model.ts'
-import { disclosedTeams } from '../../../src/contexts/governance/domain/organization-account-team.model.ts'
+} from '../../../src/contexts/governance/domain/organization-structure-repository-links.policy.ts'
+import { effectiveMembership } from '../../../src/contexts/governance/domain/organization-membership.aggregate.ts'
+import { disclosedTeams } from '../../../src/contexts/governance/domain/organization-account-team-disclosure.policy.ts'
 import { effectiveRepositoryPermission } from '../../../src/contexts/collaboration/contracts/repository-permission.schema.ts'
 import { repositoryTeamIncarnations } from '../../../src/contexts/governance/domain/organization-structure-team-eligibility.policy.ts'
 import {
@@ -188,7 +188,7 @@ oracleProperty<History, unknown>({
     limits: '領域快照，不含交易。',
   },
   owns: [
-    'src/contexts/governance/domain/organization-structure-repository-links.model.ts#repositoryLink',
+    'src/contexts/governance/domain/organization-structure-repository-links.policy.ts#repositoryLink',
   ],
   histories: {
     arbitrary: histories,
@@ -253,7 +253,7 @@ oracleProperty<History, unknown>({
     limits: '領域快照，不含交易。',
   },
   owns: [
-    'src/contexts/governance/domain/organization-structure-repository-links.model.ts#nextLinkVersions',
+    'src/contexts/governance/domain/organization-structure-repository-links.policy.ts#nextLinkVersions',
   ],
   histories: {
     arbitrary: histories,

@@ -1,4 +1,4 @@
 export type {
   InterfaceLocale,
   InterfaceLocaleCommand,
-} from '../domain/preference-localization-interface-locale.model.ts'
+} from '../domain/preference-localization-interface-locale.vo.ts'

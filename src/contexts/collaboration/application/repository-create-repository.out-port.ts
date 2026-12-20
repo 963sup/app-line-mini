@@ -1,4 +1,7 @@
-import type { RepositoryCreation, RepositoryOwner } from '../domain/repository-definition.model.ts'
+import type {
+  RepositoryCreation,
+  RepositoryOwner,
+} from '../domain/repository-definition.factory.ts'
 
 /** Source authorization and atomic creation; the writer rechecks the observed owner version. */
 export type RepositoryCreationPort = {

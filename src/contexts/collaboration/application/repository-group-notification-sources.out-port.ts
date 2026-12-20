@@ -1,6 +1,6 @@
 import type { ResourceScope } from '../../../core/resource/resource-scope.core.ts'
 
-import type { GroupNotificationRepository } from '../domain/repository-delivery-group-delivery.model.ts'
+import type { GroupNotificationRepository } from '../domain/repository-delivery-group-delivery.policy.ts'
 
 /** Repository rechecks current delivery eligibility using binding and presence facts from IAM. */
 type GroupNotificationBinding = {

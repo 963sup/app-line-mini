@@ -9,12 +9,12 @@ import {
   resolveUsername,
 } from '../../src/contexts/governance/application/organization-read-username.query.ts'
 import type { UsernameStore } from '../../src/contexts/governance/application/organization-username-store.out-port.ts'
-import type { SlugStore } from '../../src/contexts/governance/application/organization-slug-store.out-port.ts'
+import type { SlugStore } from '../../src/contexts/governance/domain/organization-username-slug.repository.ts'
 import type {
   UsernameReceipt,
   UsernameState,
   UsernameTarget,
-} from '../../src/contexts/governance/domain/organization-username.model.ts'
+} from '../../src/contexts/governance/domain/organization-username.aggregate.ts'
 
 const subject = 'owner'
 const id = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa'

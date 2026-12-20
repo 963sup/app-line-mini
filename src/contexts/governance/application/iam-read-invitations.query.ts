@@ -1,6 +1,6 @@
 import { governedAccountKind } from '../contracts/organization-public.api.ts'
-import { hasInvitationAuthority, invitationState } from '../domain/iam-invitation.model.ts'
-import type { AccessInvitation } from '../domain/iam-invitation.model.ts'
+import { hasInvitationAuthority, invitationState } from '../domain/iam-invitation.aggregate.ts'
+import type { AccessInvitation } from '../domain/iam-invitation.aggregate.ts'
 import type { InvitationQuery } from './iam-invitations.in-port.ts'
 import type { InvitationDirectory } from './iam-invitation-transaction.out-port.ts'
 import { invitationAuthority, invitationRoster } from './iam-invitation-authority.service.ts'

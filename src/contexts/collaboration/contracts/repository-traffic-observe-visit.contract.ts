@@ -1,6 +1,6 @@
 import * as v from 'valibot'
 import { resourceFieldSchema } from '../../../core/resource/resource-input.core.ts'
-import { trafficSections, trafficSources } from '../domain/repository-insights-traffic.model.ts'
+import { trafficSections, trafficSources } from '../domain/repository-insights-traffic.service.ts'
 
 export const observeVisitContract = {
   operationId: 'repository.traffic.observe',

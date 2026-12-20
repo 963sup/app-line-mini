@@ -1,4 +1,4 @@
-import type { FollowUpRun } from '../domain/repository-issue-follow-up.model.ts'
+import type { FollowUpRun } from '../domain/repository-issue-follow-up.service.ts'
 
 /** These operations must share the transaction with source validation and destination Issue creation. */
 export interface FollowUpStore {

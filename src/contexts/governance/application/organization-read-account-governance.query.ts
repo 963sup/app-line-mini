@@ -1,8 +1,8 @@
 import { canManageAccount } from '../domain/organization-account-governance-access.policy.ts'
-import { effectiveMembership } from '../domain/organization-membership.model.ts'
-import { effectiveDirectOwners, mayManageOwners } from '../domain/organization-ownership.model.ts'
-import type { GovernedAccount } from '../domain/organization-account-governed-account.model.ts'
-import type { OwnershipFacts } from '../domain/organization-ownership.model.ts'
+import { effectiveMembership } from '../domain/organization-membership.aggregate.ts'
+import { effectiveDirectOwners, mayManageOwners } from '../domain/organization-ownership.policy.ts'
+import type { GovernedAccount } from '../domain/organization-account-governed-account.entity.ts'
+import type { OwnershipFacts } from '../domain/organization-ownership.policy.ts'
 
 type AffiliatedOrganization = OwnershipFacts & {
   id: string

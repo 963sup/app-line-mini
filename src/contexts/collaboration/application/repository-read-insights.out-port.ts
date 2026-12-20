@@ -1,14 +1,14 @@
 import type { VersionReader, VersionScope } from './repository-store.out-port.ts'
-import type { DiscussionContribution } from '../domain/repository-discussion-contribution-insights.model.ts'
+import type { DiscussionContribution } from '../domain/repository-discussion-contribution-insights.service.ts'
 import type {
   TrafficDay,
   TrafficSection,
   TrafficSource,
   trafficBucket,
-} from '../domain/repository-insights-traffic.model.ts'
-import type { DependencyEdge } from '../domain/repository-issue-relation-graph-dependency-insights.model.ts'
-import type { MeasuredDeliveryAttempt } from '../domain/repository-actions-delivery-attempt.model.ts'
-import type { ActionWindow, RunMetric } from '../domain/repository-actions-run-metrics.model.ts'
+} from '../domain/repository-insights-traffic.service.ts'
+import type { DependencyEdge } from '../domain/repository-issue-relation-graph-dependency-insights.service.ts'
+import type { MeasuredDeliveryAttempt } from '../domain/repository-actions-delivery-attempt.entity.ts'
+import type { ActionWindow, RunMetric } from '../domain/repository-actions-run-metrics.service.ts'
 
 export type ObserveVisit = VersionScope & {
   requestId: string

@@ -1,7 +1,7 @@
 import type { TransactionScope } from '../../../core/transaction/transaction-scope.core.ts'
 import { isResourceField } from '../../../core/resource/resource-input.core.ts'
-import { repositoryName } from '../domain/repository-definition.model.ts'
-import type { addressSettings } from '../domain/repository-location-address.model.ts'
+import { repositoryName } from '../domain/repository-definition.factory.ts'
+import type { addressSettings } from '../domain/repository-location-address.vo.ts'
 import type {
   RepositoryManagement,
   ResolveWriteOwner,

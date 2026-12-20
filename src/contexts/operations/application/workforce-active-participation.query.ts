@@ -4,7 +4,7 @@ import {
   activeCheckInSession,
   activeReference,
   canRetainCheckInSource,
-} from '../domain/workforce-attendance-participation.model.ts'
+} from '../domain/workforce-attendance-participation.aggregate.ts'
 
 /** Resolve one actor-bound pointer, preserving source rejection and corrupt-state distinctions. */
 async function resolveActive(

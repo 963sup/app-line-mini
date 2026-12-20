@@ -1,9 +1,9 @@
 import { canAdvanceVersion } from '../../../core/resource/resource-version.core.ts'
-import { governedAccountKind } from './organization-account-governance-namespace.model.ts'
-import type { GovernedAccount } from './organization-account-governed-account.model.ts'
+import { governedAccountKind } from './organization-account-governance-namespace.vo.ts'
+import type { GovernedAccount } from './organization-account-governed-account.entity.ts'
 import { rosterAuthority } from './organization-membership-access-directory.policy.ts'
-import { effectiveMaintainers, isAccountMember } from './organization-membership.model.ts'
-import type { MembershipRoster } from './organization-membership.model.ts'
+import { effectiveMaintainers, isAccountMember } from './organization-membership.aggregate.ts'
+import type { MembershipRoster } from './organization-membership.aggregate.ts'
 
 /** Remove disclosure alongside direct membership in the same versioned roster write. */
 export function retainedPublicMembers(account: GovernedAccount, members: ReadonlyArray<string>) {

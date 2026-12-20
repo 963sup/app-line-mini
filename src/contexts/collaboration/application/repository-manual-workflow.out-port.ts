@@ -1,8 +1,8 @@
 import type {
   ManualRun,
   WorkflowTriggerConfiguration,
-} from '../domain/repository-actions-manual-workflow.model.ts'
-import type { VersionState } from '../domain/repository-version-state.model.ts'
+} from '../domain/repository-actions-manual-workflow.policy.ts'
+import type { VersionState } from '../domain/repository-version-state.aggregate.ts'
 import type { VersionAccess, VersionScope } from './repository-store.out-port.ts'
 
 export type WorkflowCommand = VersionScope & { requestId: string } & (

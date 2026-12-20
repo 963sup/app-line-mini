@@ -1,7 +1,7 @@
 import type { TransactionScope } from '../../../core/transaction/transaction-scope.core.ts'
 import type { UnitOfWork } from '../../../core/transaction/transaction-unit-of-work.core.ts'
-import type { PointsAccount } from '../domain/resource-financial-points-account.model.ts'
-import type { PointsStore } from './resource-points-store.out-port.ts'
+import type { PointsAccount } from '../domain/resource-financial-points-account.aggregate.ts'
+import type { PointsStore } from '../domain/resource-financial-points.repository.ts'
 
 /** Only the Account facts required by the Points policy, in the current transaction. */
 type PointsOwnership = {
@@ -26,4 +26,15 @@ export interface PointsDependencies {
   organizations: (scope: TransactionScope, enterpriseId: string) => Promise<Array<string>>
   isMember: (userId: string, facts?: PointsOwnership) => boolean
   mayManage: (userId: string, facts: PointsOwnership) => boolean
+}
+
+/** Points-specific decisions derived from current Account/IAM facts within the same unit of work. */
+export interface PointsAccess {
+  actorId: string
+  issuerId: string
+  sourceOrganizationId?: string
+  affiliationVersion?: number
+  canManage: boolean
+  canGrant: boolean
+  targetMember: boolean
 }

@@ -1,6 +1,6 @@
-import { permitsOwnerAction } from '../domain/organization-ownership.model.ts'
-import type { OwnershipFacts } from '../domain/organization-ownership.model.ts'
-import type { UsernameTarget } from '../domain/organization-username.model.ts'
+import { permitsOwnerAction } from '../domain/organization-ownership.policy.ts'
+import type { OwnershipFacts } from '../domain/organization-ownership.policy.ts'
+import type { UsernameTarget } from '../domain/organization-username.aggregate.ts'
 import type { UsernameStore } from './organization-username-store.out-port.ts'
 
 /** Recheck actor existence and effective ownership even on receipt replay and historical reads. */

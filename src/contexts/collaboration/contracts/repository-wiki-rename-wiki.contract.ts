@@ -5,7 +5,7 @@ import {
   resourceFieldSchema,
   resourceFields,
 } from '../../../core/resource/resource-input.core.ts'
-import { wikiSlug, wikiVersion } from '../domain/repository-wiki.model.ts'
+import { wikiSlug, wikiVersion } from '../domain/repository-wiki.aggregate.ts'
 
 function parseRenameWikiInput(input: unknown) {
   const { subject, repositoryId, slug, newSlug } = resourceFields(input, [

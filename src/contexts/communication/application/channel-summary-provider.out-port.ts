@@ -1,4 +1,4 @@
-import type { ConversationMessage, SummaryTopic } from '../domain/channel-conversation.model.ts'
+import type { ConversationMessage, SummaryTopic } from '../domain/channel-conversation.aggregate.ts'
 
 /** 提供者只接收已通過政策的本文及引用，不取得外部平台成員識別。 */
 export type SummaryProvider = (input: {

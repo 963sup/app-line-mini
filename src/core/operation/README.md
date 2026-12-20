@@ -96,3 +96,9 @@ Valibot wiring for resource fields is limited to the existing admission scope of
 The repository-wide operation inventory (including Project) must correspond to named source contracts or explicitly registered compatibility protocols. Published platform protocols and compatibility adapters are checked individually by `check:contracts`. Each retained protocol must explain its transport responsibilities and source; new business intents must register named source contracts.
 
 [Input Shape Check](operation-record.core.ts) only excludes non-objects, arrays, and null. Field checks, platform validation, and business authorization remain the responsibility of their respective entry points and sources.
+
+## Conditional writes
+
+[Conditional writes](operation-authorized-write.core.ts) share one observable contract across field, view, label and milestone edits. A denied operation never invokes the writer. A permitted operation invokes it once and maps a failed version check to conflict. The caller supplies the permission decision and controls the transaction.
+
+Project and Repository use the same [visibility command shape](../resource/resource-input.core.ts) and [subject binding](../authorization/authorization-visibility.core.ts). Callers resolve the personal or organizational owner and supply the version-checked writer. Each context retains its own operation ID. If their preconditions or outcomes diverge, separate the implementations at that boundary.

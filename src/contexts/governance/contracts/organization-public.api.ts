@@ -1,8 +1,8 @@
-import type { RepositoryLink } from '../domain/organization-structure-repository-links.model.ts'
-import type { Account } from '../domain/organization-account-governed-account.model.ts'
-import type { GovernanceState } from '../domain/organization-account-governance-state.model.ts'
-import type { Team } from '../domain/organization-account-team.model.ts'
-import type { Organization } from '../domain/organization-account-organization.model.ts'
+import type { RepositoryLink } from '../domain/organization-structure-repository-links.policy.ts'
+import type { Account } from '../domain/organization-account-governed-account.entity.ts'
+import type { GovernanceState } from '../domain/organization-account-governance-state.aggregate.ts'
+import type { Team } from '../domain/organization-account-team.entity.ts'
+import type { Organization } from '../domain/organization-account-organization.entity.ts'
 
 export type AccountDirectoryEntry = {
   id: string
@@ -75,26 +75,26 @@ export type CanReadAccount = (principalId: string, accountId: string) => boolean
 
 export { canReadPublicProfile } from '../domain/organization-account-access-account.policy.ts'
 
-export { isAccountMember } from '../domain/organization-membership.model.ts'
+export { isAccountMember } from '../domain/organization-membership.aggregate.ts'
 
-export { mayManageOwners, type OwnershipFacts } from '../domain/organization-ownership.model.ts'
+export { mayManageOwners, type OwnershipFacts } from '../domain/organization-ownership.policy.ts'
 
-export { directoryOwners } from '../domain/organization-account-directory-owners.model.ts'
-export { governedAccountKind } from '../domain/organization-account-governance-namespace.model.ts'
-export { trialRecipient } from '../domain/organization-account-verification.model.ts'
-export { isTrialParticipant } from '../domain/organization-account-verification.model.ts'
+export { directoryOwners } from '../domain/organization-account-directory-owners.policy.ts'
+export { governedAccountKind } from '../domain/organization-account-governance-namespace.vo.ts'
+export { trialRecipient } from '../domain/organization-account-verification.entity.ts'
+export { isTrialParticipant } from '../domain/organization-account-verification.entity.ts'
 
 export {
   repositoryTeamIncarnations,
   type RepositoryAccessFacts,
 } from '../domain/organization-structure-team-eligibility.policy.ts'
 
-export { decideUsername } from '../domain/organization-username.model.ts'
+export { decideUsername } from '../domain/organization-username.aggregate.ts'
 
 export { usernameBindings } from '../application/organization-username-store.out-port.ts'
 
-export { permitsOwnerAction } from '../domain/organization-ownership.model.ts'
+export { permitsOwnerAction } from '../domain/organization-ownership.policy.ts'
 
-export type { OwnershipSnapshot } from '../domain/organization-ownership.model.ts'
+export type { OwnershipSnapshot } from '../domain/organization-ownership.policy.ts'
 
 export type { UsernameStore } from '../application/organization-username-store.out-port.ts'

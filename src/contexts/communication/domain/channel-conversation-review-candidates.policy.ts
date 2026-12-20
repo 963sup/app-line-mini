@@ -2,13 +2,13 @@ import {
   candidateSourceText,
   hasPendingEvidence,
   resolveReviewEvidence,
-} from './channel-conversation.model.ts'
-import type { Conversation } from './channel-conversation.model.ts'
+} from './channel-conversation.aggregate.ts'
+import type { Conversation } from './channel-conversation.aggregate.ts'
 import type {
   Candidate,
   CandidateChange,
   CandidateFields,
-} from './channel-conversation-candidate.model.ts'
+} from './channel-conversation-candidate.entity.ts'
 
 // 比對模型重述時統一全半形與空白，保留有業務意義的符號及原始顯示文字。
 function comparableTitle(title: string) {

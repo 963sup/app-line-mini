@@ -1,6 +1,6 @@
-import type { BindingChange } from '../domain/channel-group-binding-resource-group.model.ts'
+import type { BindingChange } from '../domain/channel-group-binding-resource-group.aggregate.ts'
 import type { ResourceScope } from '../../../core/resource/resource-scope.core.ts'
-import type { LineCapability } from '../domain/channel-group-binding-capabilities.model.ts'
+import type { LineCapability } from '../domain/channel-group-binding-capabilities.vo.ts'
 
 export type LineBindingInput = { resource: ResourceScope } & (
   | { action: 'inspect' }

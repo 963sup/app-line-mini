@@ -68,7 +68,7 @@
 
 團隊成員與邀請流程只接受來源帳戶 ID 與請求相同的名冊。同版異帳戶不可用於列名冊、判定邀請權、分類外部協作者或核銷入會。
 
-團隊成員命令向 `TeamMembershipStore` 讀取同版名冊與團隊後呼叫[純資格轉移](../../src/contexts/governance/domain/organization-membership.model.ts)。Port 的版本條件決定是否可提交，授權政策依同一份來源資料判定。
+團隊成員命令向 `TeamMembershipStore` 讀取同版名冊與團隊後呼叫[純資格轉移](../../src/contexts/governance/domain/organization-membership.aggregate.ts)。Port 的版本條件決定是否可提交，授權政策依同一份來源資料判定。
 
 <a id="ports-3"></a>
 
@@ -91,7 +91,7 @@
 
 **贊助頁交易驗收。** `sponsorsForActor` 呼叫 [Account 用例](../../src/contexts/engagement/application/social-manage-sponsors.command.ts)，由 [Port](../../src/contexts/engagement/application/social-sponsor-pages.out-port.ts) 的 Adapter 在同一交易提供最新名冊、刊登與收藏狀態。既有整合案例覆蓋組織所有權和下架；另驗證已有 99 筆收藏時並行收藏兩個不同目標，最多一筆新增。[入口](../../src/bootstrap/operations/account/sponsors/account-sponsors.server.ts)
 
-**模組接線。** 治理讀取 Port 提供具名 Enterprise／Organization 模型，個人讀取提供 User；公開目錄及 IAM 只消費所需事實。既有 Firestore 識別和文件形狀不變。[治理模型](../../src/contexts/governance/domain/organization-account-governed-account.model.ts) · [來源 Adapter](../../src/infrastructure/persistence/organization/firestore/organization-ownership.server.ts)。管理歸附時，由[組織與團隊命令](../../src/contexts/governance/application/organization-manage-teams.command.ts)查兩側帳戶、各自管理資格與版本。[條件寫入 Port](../../src/contexts/governance/application/organization-manage-teams.out-port.ts)交付來源作用域及版本；[領域規則](../../src/contexts/governance/domain/organization-structure-affiliation.model.ts)產生組織 Patch。解除歸附與清除 Team Link 共用交易。
+**模組接線。** 治理讀取 Port 提供具名 Enterprise／Organization 模型，個人讀取提供 User；公開目錄及 IAM 只消費所需事實。既有 Firestore 識別和文件形狀不變。[治理模型](../../src/contexts/governance/domain/organization-account-governed-account.entity.ts) · [來源 Adapter](../../src/infrastructure/persistence/organization/firestore/organization-ownership.server.ts)。管理歸附時，由[組織與團隊命令](../../src/contexts/governance/application/organization-manage-teams.command.ts)查兩側帳戶、各自管理資格與版本。[條件寫入 Port](../../src/contexts/governance/application/organization-manage-teams.out-port.ts)交付來源作用域及版本；[領域規則](../../src/contexts/governance/domain/organization-structure-affiliation.policy.ts)產生組織 Patch。解除歸附與清除 Team Link 共用交易。
 
 來源查詢與授權由 Bootstrap 在綁定交易中組裝。 [群組綁定契約](../design/line/group/interaction.md)
 

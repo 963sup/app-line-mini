@@ -1,7 +1,7 @@
 import { rosterAuthority } from '../domain/organization-membership-access-directory.policy.ts'
 import { canAdvanceVersion } from '../../../core/resource/resource-version.core.ts'
 import type { MembershipCommand } from './organization-change-team-membership.in-port.ts'
-import { updateTeamMembership } from '../domain/organization-membership.model.ts'
+import { updateTeamMembership } from '../domain/organization-membership.aggregate.ts'
 import type { TeamMembershipStore } from './organization-change-team-membership.out-port.ts'
 
 export async function changeTeamMembership(

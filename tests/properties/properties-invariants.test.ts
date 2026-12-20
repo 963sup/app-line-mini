@@ -10,7 +10,7 @@ function fixture(): Inputs {
         invariant: 'distinct parties',
         calibrations: 1,
         calibrationFactory: null,
-        owns: ['src/contexts/engagement/domain/social-follow.model.ts#canFollowProfile'],
+        owns: ['src/contexts/engagement/domain/social-follow.entity.ts#canFollowProfile'],
       },
     },
     ['social/follow', 'social/profile'],

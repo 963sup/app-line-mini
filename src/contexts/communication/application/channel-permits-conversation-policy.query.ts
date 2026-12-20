@@ -1,5 +1,5 @@
 import type { CurrentConversationRevision } from './channel-current-revision.out-port.ts'
-import type { Conversation, ConversationPolicy } from '../domain/channel-conversation.model.ts'
+import type { Conversation, ConversationPolicy } from '../domain/channel-conversation.aggregate.ts'
 
 /** Conversation collection is available to managed, active organization repositories. */
 export function permitsConversationScope(scope: {

@@ -1,5 +1,5 @@
-import { issueCloseReasons } from '../domain/repository-issue.model.ts'
-import type { Issue } from '../domain/repository-issue-read-model.model.ts'
+import { issueCloseReasons } from '../domain/repository-issue.aggregate.ts'
+import type { Issue } from '../domain/repository-issue-detail.entity.ts'
 import * as v from 'valibot'
 import { commentHistory } from './repository-comment-history.schema.ts'
 import { commentReactions } from './repository-comment-reaction.schema.ts'

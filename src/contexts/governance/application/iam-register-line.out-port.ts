@@ -1,5 +1,5 @@
 import type { UsernameStore } from '../contracts/organization-public.api.ts'
-import type { resolveLineBinding } from '../domain/iam-identity-line-binding.model.ts'
+import type { resolveLineBinding } from '../domain/iam-identity-line-binding.entity.ts'
 
 /** One signed conversation advances its registration and name reservation atomically. */
 export type RegistrationStep = {

@@ -1,7 +1,7 @@
-import { governedAccountKind } from './organization-account-governance-namespace.model.ts'
-import { mayManageOwners } from './organization-ownership.model.ts'
-import { maintainsTeam } from './organization-membership.model.ts'
-import type { MembershipRoster } from './organization-membership.model.ts'
+import { governedAccountKind } from './organization-account-governance-namespace.vo.ts'
+import { mayManageOwners } from './organization-ownership.policy.ts'
+import { maintainsTeam } from './organization-membership.aggregate.ts'
+import type { MembershipRoster } from './organization-membership.aggregate.ts'
 
 /** Team maintainers manage membership. Only direct owners may assign roles. */
 export function rosterAuthority(subject: string, state: MembershipRoster, teamId?: string) {
@@ -16,9 +16,9 @@ export function canEnterAccount(subject: string, memberId: string) {
 
 export function canEnterTeam(
   subject: string,
-  selectedAccountMembers: Array<string>,
-  ownerMembers: Array<string>,
-  teamMembers: Array<string>,
+  selectedAccountMembers: ReadonlyArray<string>,
+  ownerMembers: ReadonlyArray<string>,
+  teamMembers: ReadonlyArray<string>,
 ) {
   return (
     selectedAccountMembers.includes(subject) &&

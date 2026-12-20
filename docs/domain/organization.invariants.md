@@ -28,7 +28,7 @@ Disclose directory entries according to current eligibility. A directory entry g
 
 [治理查詢](../../src/contexts/governance/application/organization-read-account-governance.query.ts)先確認直接 Owner，才在同一唯讀快照查關聯組織。[資源搜尋](../../src/contexts/governance/application/organization-search-directory.query.ts)依查詢範圍選擇來源，個人選擇器只查 Profile。
 
-[目錄用例](../../src/contexts/governance/application/organization-list-my-accounts.query.ts)透過[目錄 Port](../../src/contexts/governance/application/organization-list-my-accounts.out-port.ts)取得本人與成員事實，依 Organization 的名冊判定，只在企業可見時顯示組織所屬企業。本人目錄僅在原本可見的 Enterprise 列回傳布林值 `hasOrganizationMembership`，表示是否存在[有效組織來源](iam.model.md#model-3)。不回傳來源清單、不新增企業列，也不改變帳戶選取檢查。團隊目錄依[目前可進入的團隊](../../src/contexts/governance/application/organization-visible-teams.query.ts)隱去不可見父團隊。[LINE 註冊](../../src/contexts/governance/application/iam-register-line.command.ts)在同一交易建立身分與推薦歸屬，提交後才確認 Auth。私訊同意依 [Notification 訂閱政策](../../src/contexts/communication/domain/notification-subscription-private-delivery.model.ts)接受較新觀測或完全相同的重送。登入與群組指令共同使用[有效帳戶解析](../../src/contexts/governance/application/iam-registered-line-identity.service.ts)，只有已綁定、Profile 存在且啟用才可取得登入憑證。
+[目錄用例](../../src/contexts/governance/application/organization-list-my-accounts.query.ts)透過[目錄 Port](../../src/contexts/governance/application/organization-list-my-accounts.out-port.ts)取得本人與成員事實，依 Organization 的名冊判定，只在企業可見時顯示組織所屬企業。本人目錄僅在原本可見的 Enterprise 列回傳布林值 `hasOrganizationMembership`，表示是否存在[有效組織來源](iam.model.md#model-3)。不回傳來源清單、不新增企業列，也不改變帳戶選取檢查。團隊目錄依[目前可進入的團隊](../../src/contexts/governance/application/organization-visible-teams.query.ts)隱去不可見父團隊。[LINE 註冊](../../src/contexts/governance/application/iam-register-line.command.ts)在同一交易建立身分與推薦歸屬，提交後才確認 Auth。私訊同意依 [Notification 訂閱政策](../../src/contexts/communication/domain/notification-subscription-private-delivery.policy.ts)接受較新觀測或完全相同的重送。登入與群組指令共同使用[有效帳戶解析](../../src/contexts/governance/application/iam-registered-line-identity.service.ts)，只有已綁定、Profile 存在且啟用才可取得登入憑證。
 
 #### Username 設定
 
@@ -71,7 +71,7 @@ Disclose directory entries according to current eligibility. A directory entry g
 
 [名冊授權](../../src/contexts/governance/domain/organization-membership-access-directory.policy.ts)供查詢和異動共用。資源管理入口另依 [IAM-AUTH-01](../oracles/organization/owner-access.md) 核對本人或組織名冊，團隊路徑即使附有同名快照也不成立。
 
-[服務](../../src/contexts/governance/application/organization-ownership.service.ts)核對來源 ID、操作者及版本，取得使用者存在證據。[領域判定](../../src/contexts/governance/domain/organization-ownership.model.ts)回傳無效、最後 Owner、無變更或替換。舊版本回 conflict，即使異動意圖相同也不略過版本檢查。直接新增遇到殘留指派回 invalid，邀請加入埠回 false。
+[服務](../../src/contexts/governance/application/organization-ownership.service.ts)核對來源 ID、操作者及版本，取得使用者存在證據。[領域判定](../../src/contexts/governance/domain/organization-ownership.policy.ts)回傳無效、最後 Owner、無變更或替換。舊版本回 conflict，即使異動意圖相同也不略過版本檢查。直接新增遇到殘留指派回 invalid，邀請加入埠回 false。
 
 [提交端](../../src/infrastructure/persistence/organization/firestore/organization-ownership.server.ts)重讀帳戶版本並重驗新增使用者，原子提交名冊、團隊清理、受影響的連結組織版本及存取變更標記。任一必要版本無法推進時整筆拒絕。上述 Oracle 觀察服務與領域結果，交易需另以模擬器驗證。
 
@@ -100,7 +100,7 @@ Disclose directory entries according to current eligibility. A directory entry g
 
 - **MUST** Distinguish stable User identity from mutable names and provider bindings.
 - **MUST** Keep Enterprise and Organization versions independent. Check management authority at both endpoints before changing affiliation.
-- **MUST** Distinguish direct Owners from derived roles. Use the [Team model](../../src/contexts/governance/domain/organization-account-team.model.ts) for structural changes within its owning account.
+- **MUST** Distinguish direct Owners from derived roles. Use the [Team model](../../src/contexts/governance/domain/organization-account-team.aggregate.ts) for structural changes within its owning account.
 - **MUST** Verify rejection of a different account at the same version, generation changes on recreation and loss of inherited access on unlink.
 
 <a id="domain-membership-rules"></a>

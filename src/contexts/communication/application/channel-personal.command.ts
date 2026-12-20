@@ -2,10 +2,10 @@ import type {
   Choice,
   PersonalCommand,
   Session,
-} from '../domain/channel-conversation-personal.model.ts'
-import { freshPrivateEvent } from '../domain/channel-conversation-note-state.model.ts'
+} from '../domain/channel-conversation-personal.service.ts'
+import { advanceSession, noteChange } from '../domain/channel-conversation-personal.service.ts'
 import { privateAccess } from '../domain/channel-conversation-private-access.policy.ts'
-import type { Conversation } from '../domain/channel-conversation.model.ts'
+import type { Conversation } from '../domain/channel-conversation.aggregate.ts'
 import { privateSearch } from './channel-private-search.query.ts'
 import type { ConversationEvidenceStore } from './channel-evidence-store.out-port.ts'
 
@@ -14,9 +14,6 @@ type Opened = {
   permitted: boolean
   evidence: ConversationEvidenceStore
   save: (record: Conversation) => void
-}
-export function noteChange(record: Conversation, text: string) {
-  return { ...record, privateNote: text, noteRevision: (record.noteRevision ?? 0) + 1 }
 }
 export async function personal(
   input: PersonalCommand,
@@ -30,33 +27,10 @@ export async function personal(
   },
 ) {
   const { subject, at, id, destination } = event
-  const old = ports.session
-  const session: Session = {
-    owner: subject,
-    choices: [],
-    until: 0,
-    selected: -1,
-    deleting: null,
-    last: 0,
-    ids: [],
-    ...old,
-  }
-  if (
-    !freshPrivateEvent(
-      old?.owner ?? subject,
-      subject,
-      at,
-      session.last,
-      session.ids.includes(id),
-      ports.now,
-    )
-  )
-    return
-  session.ids = at === session.last ? [...session.ids, id] : [id]
-  if (session.ids.length > 50) return
-  session.last = at
+  const session = advanceSession(ports.session, subject, at, id, ports.now)
+  if (!session) return
   const used: Array<Choice & { revision?: number; noteRevision?: number }> = []
-  function finish(text: string) {
+  const finish = (text: string) => {
     ports.save(session)
     return { text, used }
   }

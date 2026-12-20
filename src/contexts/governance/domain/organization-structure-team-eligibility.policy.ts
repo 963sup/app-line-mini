@@ -1,8 +1,8 @@
-import type { OwnershipFacts } from './organization-ownership.model.ts'
-import type { RepositoryLink } from './organization-structure-repository-links.model.ts'
-import type { Team } from './organization-account-team.model.ts'
-import { isAccountMember } from './organization-membership.model.ts'
-import type { Organization } from './organization-account-organization.model.ts'
+import type { OwnershipFacts } from './organization-ownership.policy.ts'
+import type { RepositoryLink } from './organization-structure-repository-links.policy.ts'
+import type { Team } from './organization-account-team.entity.ts'
+import { isAccountMember } from './organization-membership.aggregate.ts'
+import type { Organization } from './organization-account-organization.entity.ts'
 
 /** Current account facts must identify the source account, not just its version or roster. */
 export type RepositoryAccessFacts = OwnershipFacts & {

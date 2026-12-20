@@ -1,4 +1,4 @@
-import type { OwnershipAction, OwnershipFacts } from '../domain/organization-ownership.model.ts'
+import type { OwnershipAction, OwnershipFacts } from '../domain/organization-ownership.policy.ts'
 
 export type OwnershipRecord = OwnershipFacts & { version: number }
 type ChangeResult =

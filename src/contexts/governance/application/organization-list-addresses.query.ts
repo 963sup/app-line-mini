@@ -2,19 +2,19 @@ import type { UnitOfWork } from '../../../core/transaction/transaction-unit-of-w
 import type { TransactionScope } from '../../../core/transaction/transaction-scope.core.ts'
 import { resourceRefKey } from '../../../core/resource/resource-ref.core.ts'
 import type { AccountOwnershipFacts } from '../contracts/organization-public.api.ts'
-import { usernameTarget } from '../domain/organization-username.model.ts'
-import { isOrganizationId } from '../domain/organization-account-governed-account.model.ts'
+import { usernameTarget } from '../domain/organization-username.aggregate.ts'
+import { isOrganizationId } from '../domain/organization-account-governed-account.entity.ts'
 import {
   canResolveUsername,
   teamAddressGeneration,
 } from '../domain/organization-username-address-access.policy.ts'
-import { addressBatchLimit, slugTarget } from '../domain/organization-username-address.model.ts'
+import { addressBatchLimit, slugTarget } from '../domain/organization-username-address.vo.ts'
 import type {
   AddressTarget,
   ChildScope,
   PublicAddress,
-} from '../domain/organization-username-address.model.ts'
-import type { UsernameTarget } from '../domain/organization-username.model.ts'
+} from '../domain/organization-username-address.vo.ts'
+import type { UsernameTarget } from '../domain/organization-username.aggregate.ts'
 
 type Child = { scope: ChildScope; id: string; generation: string }
 

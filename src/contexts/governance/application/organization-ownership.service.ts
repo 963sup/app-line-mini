@@ -1,17 +1,17 @@
 import { canManageAccount } from '../domain/organization-account-governance-access.policy.ts'
-import type { OwnershipFacts, OwnershipSnapshot } from '../domain/organization-ownership.model.ts'
-import { governedAccountKind } from '../domain/organization-account-governance-namespace.model.ts'
+import type { OwnershipFacts, OwnershipSnapshot } from '../domain/organization-ownership.policy.ts'
+import { governedAccountKind } from '../domain/organization-account-governance-namespace.vo.ts'
 import { evaluateResourceOwnerAccess } from '../domain/organization-ownership-access-owner.policy.ts'
 import type { AccountOwnershipFacts } from '../contracts/organization-public.api.ts'
 import { canAdvanceVersion } from '../../../core/resource/resource-version.core.ts'
-import { governanceCreationKind } from '../domain/organization-account-governed-account.model.ts'
-import type { GovernedAccount } from '../domain/organization-account-governed-account.model.ts'
-import { canEstablishEnterprise } from '../domain/organization-account-organization.model.ts'
+import { governanceCreationKind } from '../domain/organization-account-governed-account.entity.ts'
+import type { GovernedAccount } from '../domain/organization-account-governed-account.entity.ts'
+import { canEstablishEnterprise } from '../domain/organization-account-organization.entity.ts'
 import {
   admitDirectMember,
   decideRosterChange,
   permitsOwnerAction,
-} from '../domain/organization-ownership.model.ts'
+} from '../domain/organization-ownership.policy.ts'
 import type { OwnershipRecord, OwnershipServices } from './organization-manage-owners.out-port.ts'
 
 type OwnershipStore = {

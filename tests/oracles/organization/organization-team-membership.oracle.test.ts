@@ -140,7 +140,11 @@ oracleProperty<typeof histories extends fc.Arbitrary<infer H> ? H : never, unkno
           save: (key, v, patch) => {
             writes.push([key, v, structuredClone(patch)])
             if (s === 'race') return Promise.resolve(false)
-            state.teams = patch.teams.map((t) => ({ ...t, maintainers: t.maintainers ?? [] }))
+            state.teams = patch.teams.map((t) => ({
+              ...t,
+              members: [...t.members],
+              maintainers: [...(t.maintainers ?? [])],
+            }))
             state.version++
             return Promise.resolve(true)
           },

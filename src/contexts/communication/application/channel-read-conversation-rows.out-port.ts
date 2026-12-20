@@ -1,5 +1,5 @@
-import type { Tool } from '../domain/channel-confirmed-item-confirmed-tools.model.ts'
-import type { Conversation } from '../domain/channel-conversation.model.ts'
+import type { Tool } from '../domain/channel-confirmed-item-confirmed-tools.service.ts'
+import type { Conversation } from '../domain/channel-conversation.aggregate.ts'
 
 type ConversationLocation = { destination: string; groupId: string }
 

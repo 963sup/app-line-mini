@@ -45,7 +45,7 @@ GROUP-RECORD-01 依據管理員整群開關需求及 docs/design/line/group/mess
 */
 import { differs, oracleProperty, pass } from '@tanstack/oracles'
 import { setRecording } from '../../../src/contexts/communication/application/channel-set-recording.command.ts'
-import type { Conversation } from '../../../src/contexts/communication/domain/channel-conversation.model.ts'
+import type { Conversation } from '../../../src/contexts/communication/domain/channel-conversation.aggregate.ts'
 
 const law = 'GROUP-RECORD-01'
 const start = { actor: 'admin', eventId: 'start', enabled: true, at: 10 }

@@ -68,7 +68,7 @@ import {
   hasInvitationAuthority,
   invitationState,
   newInvitation,
-} from '../../../src/contexts/governance/domain/iam-invitation.model.ts'
+} from '../../../src/contexts/governance/domain/iam-invitation.aggregate.ts'
 
 // Exceptions are observable failures, including when a mutant reads a missing source.
 function record(
@@ -95,8 +95,8 @@ oracleProperty<number, unknown>({
     limits: 'Integer millisecond timestamps, no transaction or persistence.',
   },
   owns: [
-    'src/contexts/governance/domain/iam-invitation.model.ts#newInvitation',
-    'src/contexts/governance/domain/iam-invitation.model.ts#invitationState',
+    'src/contexts/governance/domain/iam-invitation.aggregate.ts#newInvitation',
+    'src/contexts/governance/domain/iam-invitation.aggregate.ts#invitationState',
   ],
   histories: {
     arbitrary: fc.integer({ min: 0, max: Date.UTC(2100, 0, 1) }),
@@ -155,7 +155,7 @@ oracleProperty<number, Array<boolean>>({
     authority: 'docs/domain/iam.invariants.md#ports and approved IAM-INV-02',
     limits: 'Source qualification alone does not authorize redemption.',
   },
-  owns: ['src/contexts/governance/domain/iam-invitation.model.ts#hasInvitationAuthority'],
+  owns: ['src/contexts/governance/domain/iam-invitation.aggregate.ts#hasInvitationAuthority'],
   histories: {
     arbitrary: fc.integer({ min: 1, max: 2147483646 }),
     fixedSeeds: [732],
@@ -218,7 +218,7 @@ oracleProperty<Creation, unknown>({
     authority: 'Maintainer approval IAM-INV-03 and IAM access-invitation command',
     limits: 'Initial record only. No persistence, redelivery or eligibility claims.',
   },
-  owns: ['src/contexts/governance/domain/iam-invitation.model.ts#newInvitation'],
+  owns: ['src/contexts/governance/domain/iam-invitation.aggregate.ts#newInvitation'],
   histories: {
     arbitrary: inputs,
     fixedSeeds: [733],

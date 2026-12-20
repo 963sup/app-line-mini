@@ -45,7 +45,7 @@ REPO-GROUP-01 依據 [來源契約](../../../docs/domain/repository.model.md#sco
 */
 import { differs, oracleProperty, pass } from '@tanstack/oracles'
 import * as fc from 'fast-check'
-import { isRepositoryEligibleForGroupDelivery as eligible } from '../../../src/contexts/collaboration/domain/repository-delivery-group-delivery.model.ts'
+import { isRepositoryEligibleForGroupDelivery as eligible } from '../../../src/contexts/collaboration/domain/repository-delivery-group-delivery.policy.ts'
 
 const law = 'REPO-GROUP-01'
 const histories = fc.array(fc.integer({ min: 0, max: 3 }), { minLength: 1, maxLength: 16 })
@@ -58,7 +58,7 @@ oracleProperty<Array<number>, unknown>({
     limits: '綁定、在席、能力與 LINE 實際送達另驗。',
   },
   owns: [
-    'src/contexts/collaboration/domain/repository-delivery-group-delivery.model.ts#isRepositoryEligibleForGroupDelivery',
+    'src/contexts/collaboration/domain/repository-delivery-group-delivery.policy.ts#isRepositoryEligibleForGroupDelivery',
   ],
   histories: {
     arbitrary: histories,

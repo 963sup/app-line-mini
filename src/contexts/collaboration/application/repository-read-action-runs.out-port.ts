@@ -1,5 +1,5 @@
-import type { ActionWindow } from '../domain/repository-actions-run-metrics.model.ts'
-import type { WorkflowRun } from '../domain/repository-actions-workflows.model.ts'
+import type { ActionWindow } from '../domain/repository-actions-run-metrics.service.ts'
+import type { WorkflowRun } from '../domain/repository-actions-workflows.aggregate.ts'
 
 export type LoadActionRuns = (
   subject: string,

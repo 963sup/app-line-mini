@@ -63,7 +63,6 @@ export function layerRoot(owner: string) {
 }
 const roles: Record<string, Array<string>> = {
   domain: [
-    'model',
     'policy',
     'aggregate',
     'entity',

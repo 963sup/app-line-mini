@@ -12,5 +12,5 @@ export {
   addressBatchLimit,
   type AddressTarget,
   type PublicAddress,
-} from '../domain/organization-username-address.model.ts'
+} from '../domain/organization-username-address.vo.ts'
 export { isEnterpriseId } from './organization-account-selection.schema.ts'

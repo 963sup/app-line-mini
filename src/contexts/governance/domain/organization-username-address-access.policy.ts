@@ -1,10 +1,10 @@
-import type { GovernedAccount } from './organization-account-governed-account.model.ts'
-import { governedAccountKind } from './organization-account-governance-namespace.model.ts'
+import type { GovernedAccount } from './organization-account-governed-account.entity.ts'
+import { governedAccountKind } from './organization-account-governance-namespace.vo.ts'
 import { canEnterTeam } from './organization-membership-access-directory.policy.ts'
-import { mayManageOwners } from './organization-ownership.model.ts'
-import { isAccountMember, maintainsTeam } from './organization-membership.model.ts'
+import { mayManageOwners } from './organization-ownership.policy.ts'
+import { isAccountMember, maintainsTeam } from './organization-membership.aggregate.ts'
 import { canReadPublicProfile } from './organization-account-access-account.policy.ts'
-import type { UsernameTarget } from './organization-username.model.ts'
+import type { UsernameTarget } from './organization-username.aggregate.ts'
 
 /** Viewing an address does not grant management rights. Consumers may still narrow access. */
 export function canResolveUsername(

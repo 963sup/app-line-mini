@@ -3,8 +3,8 @@ import {
   hasInvitationAuthority,
   invitationState,
   newInvitation,
-} from '../domain/iam-invitation.model.ts'
-import type { AccessInvitation } from '../domain/iam-invitation.model.ts'
+} from '../domain/iam-invitation.aggregate.ts'
+import type { AccessInvitation } from '../domain/iam-invitation.aggregate.ts'
 import type { InvitationCommand } from './iam-invitations.in-port.ts'
 import { invitationAuthority } from './iam-invitation-authority.service.ts'
 import type { InvitationTransaction } from './iam-invitation-transaction.out-port.ts'
@@ -118,11 +118,10 @@ export async function changeAccessInvitation(
     )
       return { status: 'conflict' } as const
     if (await ports.usedAttempt(attempt)) return { status: 'conflict' } as const
-    const invite = newInvitation(target, uid, subject, attempt, now, auth.generation)
-    if (command.role) invite.role = command.role
+    let invite = newInvitation(target, uid, subject, attempt, now, auth.generation)
+    if (command.role) invite = { ...invite, role: command.role }
     if (!(await ports.userExists(uid))) {
-      invite.state = 'failed'
-      invite.reason = 'recipient-unregistered'
+      invite = { ...invite, state: 'failed', reason: 'recipient-unregistered' }
     }
     record(invite, current)
     return { status: 'ok' } as const

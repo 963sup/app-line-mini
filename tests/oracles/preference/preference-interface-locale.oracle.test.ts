@@ -44,7 +44,7 @@ Caller authentication and storage transactions are checked separately.
 None within this decision.
 */
 import { differs, oracleProperty, pass } from '@tanstack/oracles'
-import { canSetInterfaceLocale } from '../../../src/contexts/platform/domain/preference-localization-interface-locale.model.ts'
+import { canSetInterfaceLocale } from '../../../src/contexts/platform/domain/preference-localization-interface-locale.vo.ts'
 
 const id = 'PREF-LOCALE-01'
 const histories: Array<{
@@ -67,8 +67,8 @@ oracleProperty<(typeof histories)[number], unknown>({
     limits: 'Pure decision only.',
   },
   owns: [
-    'src/contexts/platform/domain/preference-localization-interface-locale.model.ts#canSetInterfaceLocale',
-    'src/contexts/platform/domain/preference-localization-interface-locale.model.ts#isInterfaceLocale',
+    'src/contexts/platform/domain/preference-localization-interface-locale.vo.ts#canSetInterfaceLocale',
+    'src/contexts/platform/domain/preference-localization-interface-locale.vo.ts#isInterfaceLocale',
   ],
   histories,
   label: (h) => h.name,

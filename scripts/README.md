@@ -137,3 +137,13 @@ jq '.trace.decisions[] | select(.mode=="review" or (.intents|length==0))' "$SNAP
 ```
 
 Use a fresh ignored snapshot path. Structural violations and baseline losses return nonzero. Review candidates are visible even on success. For a mutation baseline pass the complete same-revision report. Preserve the previous snapshot rather than regenerating it from the proposed tree.
+
+## Local artifact retention
+
+Run pnpm check:disk before a long campaign. It reports available space and exits unsuccessfully below 1 GiB. Each mutation run places its temporary database in the isolated execution directory and removes that directory on exit. Reports stay in .data/oracle-reports. Place a KEEP file inside any report directory that must survive cleanup. Run pnpm clean:artifacts to keep the newest three completed unpinned runs and remove older reports containing only known output files. Incomplete runs, unknown files and pinned results need separate review.
+
+## Domain measurements
+
+Run pnpm check:domain to inspect the three registered context layers. Compare nonblank lines including comments, file count, output port count, and counts of if statements, conditional expressions and switch cases. The duplicate check compares function declaration bodies of at least 60 characters after whitespace normalization. Treat those counts as maintenance indicators. They do not establish engineering hours or rule equivalence. For a failed check inspect the owning behavior and consumers before changing an abstraction.
+
+The domain check also rejects direct field assignments and nested array mutations through named input parameters. It cannot infer identity through arbitrary aliases, reflection or external callbacks. Keep runtime tests for authorization, snapshot isolation, replay and refusal.

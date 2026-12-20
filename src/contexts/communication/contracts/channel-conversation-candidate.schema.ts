@@ -2,7 +2,7 @@ import * as v from 'valibot'
 import type {
   CandidateChange,
   CandidateFields,
-} from '../domain/channel-conversation-candidate.model.ts'
+} from '../domain/channel-conversation-candidate.entity.ts'
 import { isCalendarDay } from '../../../core/time/time-calendar-day.core.ts'
 
 const date = v.pipe(v.string(), v.regex(/^\d{4}-\d{2}-\d{2}$/), v.check<string>(isCalendarDay))

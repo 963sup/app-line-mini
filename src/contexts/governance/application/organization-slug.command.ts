@@ -2,20 +2,20 @@ import type { UnitOfWork } from '../../../core/transaction/transaction-unit-of-w
 import type { TransactionScope } from '../../../core/transaction/transaction-scope.core.ts'
 import { matchesRequiredSubject } from '../../../core/authorization/authorization-expected-subject.core.ts'
 import type { AccountOwnershipFacts } from '../contracts/organization-public.api.ts'
-import { decideName, usernameTarget } from '../domain/organization-username.model.ts'
+import { decideName, usernameTarget } from '../domain/organization-username.aggregate.ts'
 import {
   isEnterpriseId,
   isOrganizationId,
-} from '../domain/organization-account-governed-account.model.ts'
-import { isAccountMember } from '../domain/organization-membership.model.ts'
-import { mayManageOwners } from '../domain/organization-ownership.model.ts'
+} from '../domain/organization-account-governed-account.entity.ts'
+import { isAccountMember } from '../domain/organization-membership.aggregate.ts'
+import { mayManageOwners } from '../domain/organization-ownership.policy.ts'
 import type { UsernameStore } from './organization-username-store.out-port.ts'
 import { readUsername, resolveUsername } from './organization-read-username.query.ts'
 import { teamAddressGeneration } from '../domain/organization-username-address-access.policy.ts'
-import { slugTarget } from '../domain/organization-username-address.model.ts'
+import { slugTarget } from '../domain/organization-username-address.vo.ts'
 import { namespaceEntry, resolveName } from '../../../core/resource/resource-namespace.core.ts'
 import type { Namespace } from '../../../core/resource/resource-namespace.core.ts'
-import type { Binding, SlugStore } from './organization-slug-store.out-port.ts'
+import type { Binding, SlugStore } from '../domain/organization-username-slug.repository.ts'
 
 type SlugInput =
   | { action: 'read'; id: string }

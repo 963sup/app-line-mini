@@ -2,7 +2,7 @@ import {
   canEnterTeam,
   rosterAuthority,
 } from '../domain/organization-membership-access-directory.policy.ts'
-import { maintainsTeam } from '../domain/organization-membership.model.ts'
+import { maintainsTeam } from '../domain/organization-membership.aggregate.ts'
 import type { TeamManagement } from './organization-manage-teams.out-port.ts'
 import type { TeamSummary } from '../contracts/organization-public.api.ts'
 

@@ -4,7 +4,7 @@ import type {
   Team,
 } from '../../src/contexts/governance/contracts/organization-persistence.api.ts'
 import type { ProjectListEntry } from '../../src/contexts/collaboration/contracts/project-client.api.ts'
-import { repositoryReference } from '../../src/contexts/collaboration/domain/repository-definition.model.ts'
+import { repositoryReference } from '../../src/contexts/collaboration/domain/repository-definition.factory.ts'
 
 export function createBusinessWorkspaceFixture() {
   const owner = 'fixture-owner'

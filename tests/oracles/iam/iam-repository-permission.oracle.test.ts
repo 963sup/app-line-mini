@@ -55,7 +55,7 @@ import {
 } from '../../../src/contexts/collaboration/contracts/repository-permission.schema.ts'
 import { repositoryTeamIncarnations } from '../../../src/contexts/governance/domain/organization-structure-team-eligibility.policy.ts'
 import type { RepositoryAccessFacts } from '../../../src/contexts/governance/domain/organization-structure-team-eligibility.policy.ts'
-import type { RepositoryRole } from '../../../src/contexts/governance/domain/iam-authorization-role.model.ts'
+import type { RepositoryRole } from '../../../src/contexts/governance/domain/iam-authorization-role.vo.ts'
 
 const org = 'organization:alpha'
 const other = 'organization:beta'

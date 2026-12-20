@@ -1,12 +1,7 @@
-import type { EnterpriseAffiliation } from '../domain/organization-structure-affiliation.model.ts'
-import type { Team } from '../domain/organization-account-team.model.ts'
-import type { GovernedAccount } from '../domain/organization-account-governed-account.model.ts'
+import type { TeamStructure } from '../domain/organization-structure-team-change.policy.ts'
+import type { Team } from '../domain/organization-account-team.entity.ts'
+import type { GovernedAccount } from '../domain/organization-account-governed-account.entity.ts'
 
-export type TeamStructure = Pick<EnterpriseAffiliation, 'enterpriseId' | 'linkedTeams'> & {
-  membersCanCreateTeams?: boolean
-  publicMembers?: Array<string>
-  teams?: Array<Team>
-}
 export interface TeamManagement {
   read: (id: string) => Promise<GovernedAccount | undefined>
   /** Optional additional restriction on the direct Owner path. */

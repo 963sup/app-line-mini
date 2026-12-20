@@ -1,5 +1,5 @@
 import { governedAccountKind, mayManageOwners } from '../contracts/organization-public.api.ts'
-import type { InvitationTarget } from '../domain/iam-invitation.model.ts'
+import type { InvitationTarget } from '../domain/iam-invitation.aggregate.ts'
 import type { InvitationSources } from './iam-invitation-transaction.out-port.ts'
 
 /** Enterprise oversight can reveal collaborators without granting local management. */

@@ -1,4 +1,4 @@
-import type { RepositoryRole } from '../domain/iam-authorization-role.model.ts'
+import type { RepositoryRole } from '../domain/iam-authorization-role.vo.ts'
 
 export type InvitationRepositories<TScope> = {
   permitsDirectRole: (organization: boolean, role: RepositoryRole) => boolean

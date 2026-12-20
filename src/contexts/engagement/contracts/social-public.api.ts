@@ -1,4 +1,4 @@
-import type { ProfileStatus } from '../domain/social-profile-status.model.ts'
+import type { ProfileStatus } from '../domain/social-profile-status.vo.ts'
 
 export type PublicProfileSummary = {
   organizations?: Array<string>
@@ -14,6 +14,6 @@ export type PublicProfileSummary = {
 export {
   isProfileStatusExpiration,
   profileStatusLimit,
-} from '../domain/social-profile-status.model.ts'
+} from '../domain/social-profile-status.vo.ts'
 
-export type { ProfileStatusCommand } from '../domain/social-profile-status.model.ts'
+export type { ProfileStatusCommand } from '../domain/social-profile-status.vo.ts'

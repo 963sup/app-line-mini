@@ -3,7 +3,7 @@ import type {
   TrafficSection,
   TrafficSource,
   Visit,
-} from '../domain/repository-insights-traffic.model.ts'
+} from '../domain/repository-insights-traffic.service.ts'
 
 /** Missing days before the first observation are unknown; coverage gaps and caps remain explicit. */
 export function dailyTraffic(days: ReadonlyArray<TrafficDay>, dates: ReadonlyArray<string>) {

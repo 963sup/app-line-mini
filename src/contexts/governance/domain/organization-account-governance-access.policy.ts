@@ -1,7 +1,7 @@
-import { permitsOwnerAction } from './organization-ownership.model.ts'
-import type { OwnershipFacts } from './organization-ownership.model.ts'
-import type { GovernedAccount } from './organization-account-governed-account.model.ts'
-import { governedAccountKind } from './organization-account-governance-namespace.model.ts'
+import { permitsOwnerAction } from './organization-ownership.policy.ts'
+import type { OwnershipFacts } from './organization-ownership.policy.ts'
+import type { GovernedAccount } from './organization-account-governed-account.entity.ts'
+import { governedAccountKind } from './organization-account-governance-namespace.vo.ts'
 
 /** The account namespace and the roster must identify the same governance root. */
 function matchesAccount(id: string, current?: GovernedAccount): current is GovernedAccount {

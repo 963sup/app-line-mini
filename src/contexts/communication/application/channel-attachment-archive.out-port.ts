@@ -1,4 +1,4 @@
-import type { ConversationAttachment } from '../domain/channel-conversation.model.ts'
+import type { ConversationAttachment } from '../domain/channel-conversation.aggregate.ts'
 
 export type AttachmentTarget = {
   repositoryId: string

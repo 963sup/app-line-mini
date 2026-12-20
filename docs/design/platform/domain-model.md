@@ -890,7 +890,7 @@ Sections 18–21 summarize relationships, questions and rules above. Relationshi
 
 - Account (Sections 1–4) · [Direct roster and department links](../../domain/iam.model.md#model)
 - IAM (Sections 2–4, 7–10, 15) · [Eligibility calculation](../../domain/iam.model.md#model-2), [Invitations and redemption](../../domain/iam.model.md#model-5), Invitation and outside collaborator classification acceptance
-- Repository (Sections 5–6, 11–13, 16) · [Assignment and closure](../../../src/contexts/collaboration/domain/repository-issue.model.ts), [Repository relationship graph](../../domain/repository.model.md#domain-issue-relation-graph-cases) · [Issue graph policy](../../../src/contexts/collaboration/domain/repository-issue-relation-graph-issue-relations.model.ts)
+- Repository (Sections 5–6, 11–13, 16) · [Assignment and closure](../../../src/contexts/collaboration/domain/repository-issue.aggregate.ts), [Repository relationship graph](../../domain/repository.model.md#domain-issue-relation-graph-cases) · [Issue graph policy](../../../src/contexts/collaboration/domain/repository-issue-relation-graph-issue-relations.service.ts)
 - Project (Sections 14–15) · [Inclusion and draft conversion](../../domain/project.model.md#domain-planning-project-item)
 - Resource inputs · [File revisions, participation and confirmed evidence](../../domain/resource.model.md#model) retain their own identities when linked to a workplace.
 - Repository inbox (Section 17) · [Subscription and delivery](../../domain/repository.model.md#scope-33), [Notification thread status and acceptance](../collaboration/notification-threads.md)

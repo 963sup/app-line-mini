@@ -44,7 +44,7 @@
 本範圍無待決事項。
 */
 import { differs, oracleProperty, pass } from '@tanstack/oracles'
-import { permitsIssueRelation } from '../../../src/contexts/collaboration/domain/repository-issue-relation-graph-issue-relations.model.ts'
+import { permitsIssueRelation } from '../../../src/contexts/collaboration/domain/repository-issue-relation-graph-issue-relations.service.ts'
 
 const id = 'REPO-GRAPH-01'
 const edge = (sourceId: string, targetId: string) => ({ sourceId, targetId })
@@ -124,7 +124,7 @@ oracleProperty<(typeof histories)[number], unknown>({
     limits: 'Valid same-kind snapshot without the replaced edge.',
   },
   owns: [
-    'src/contexts/collaboration/domain/repository-issue-relation-graph-issue-relations.model.ts#permitsIssueRelation',
+    'src/contexts/collaboration/domain/repository-issue-relation-graph-issue-relations.service.ts#permitsIssueRelation',
   ],
   histories,
   label: (s) =>

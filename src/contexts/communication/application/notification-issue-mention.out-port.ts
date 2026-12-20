@@ -1,5 +1,5 @@
 import type { TransactionScope } from '../../../core/transaction/transaction-scope.core.ts'
-import type { ThreadState } from '../domain/notification-inbox-thread.model.ts'
+import type { ThreadState } from '../domain/notification-inbox-thread.aggregate.ts'
 
 export type IssueMentionFact = {
   repositoryId: string

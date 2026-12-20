@@ -1,4 +1,4 @@
-import type { Movement } from '../domain/workforce-movement.model.ts'
+import type { Movement } from '../domain/workforce-movement.entity.ts'
 import type { CheckInSession, HumanRecord } from '../contracts/workforce-public.api.ts'
 
 /** All methods share the caller's transaction and current repository ownership generation. */

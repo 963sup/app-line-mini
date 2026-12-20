@@ -2,12 +2,13 @@ import type { TransactionScope } from '../../../core/transaction/transaction-sco
 import type { UnitOfWork } from '../../../core/transaction/transaction-unit-of-work.core.ts'
 import {
   appointmentDecision,
-  isValidAppointmentTime,
-  sameAppointmentIntent,
-} from '../domain/repository-actions-appointment.model.ts'
-import type { Appointment } from '../domain/repository-actions-appointment.model.ts'
+  cancelAppointment,
+  finishAppointment,
+  scheduleAppointment,
+} from '../domain/repository-actions-appointment.aggregate.ts'
+import type { Appointment } from '../domain/repository-actions-appointment.aggregate.ts'
 
-import type { AppointmentStore } from './repository-appointment-store.out-port.ts'
+import type { AppointmentStore } from '../domain/repository-actions-appointment.repository.ts'
 
 type Scope = Pick<Appointment, 'subject' | 'ownerId' | 'repositoryId'>
 type Intent = Scope &
@@ -39,11 +40,6 @@ export async function manageAppointment(
     repositoryId: input.repositoryId,
     ownerGeneration: access.ownerGeneration,
   }
-  const matches = (record: Appointment) =>
-    record.subject === subject &&
-    record.ownerId === scope.ownerId &&
-    record.repositoryId === scope.repositoryId &&
-    record.ownerGeneration === scope.ownerGeneration
   if (input.action === 'list')
     return {
       status: 'ok' as const,
@@ -72,21 +68,14 @@ export async function manageAppointment(
       status: 'pending',
     }
     const prior = await store.read(id)
-    if (prior)
-      return sameAppointmentIntent(prior, record)
-        ? { status: 'ok' as const, row: prior }
-        : { status: 'conflict' as const }
-    if (!isValidAppointmentTime(record.scheduledAt, now)) return { status: 'invalid' } as const
-    store.create(record)
-    return { status: 'ok' as const, row: record }
+    const outcome = scheduleAppointment(prior, record)
+    if (outcome.status === 'ok' && !prior) store.create(outcome.row)
+    return outcome
   }
   const record = await store.read(input.id)
-  if (!record || !matches(record)) return { status: 'not-found' } as const
-  if (record.status === 'cancelled') return { status: 'ok' as const, row: record }
-  if (record.status !== 'pending') return { status: 'conflict' } as const
-  const row: Appointment = { ...record, status: 'cancelled', finishedAt: now }
-  store.save(row)
-  return { status: 'ok' as const, row }
+  const outcome = cancelAppointment(record, scope, now)
+  if (outcome.status === 'ok' && outcome.row !== record) store.save(outcome.row)
+  return outcome
 }
 
 /** Source outcome and terminal appointment are written in the same transaction. A thrown
@@ -101,12 +90,7 @@ export async function executeAppointment(
   const decision = appointmentDecision(record, now, allowed)
   if (decision === 'unchanged' || decision === 'waiting') return
   const result = decision === 'execute' ? await execute() : 'forbidden'
-  store.save({
-    ...record,
-    status: result === 'ok' ? 'succeeded' : 'rejected',
-    finishedAt: now,
-    result,
-  })
+  store.save(finishAppointment(record, now, result))
 }
 
 type AppointmentSources = {

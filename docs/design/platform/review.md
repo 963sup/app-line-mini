@@ -146,7 +146,7 @@ The following manual costs assume TWD 600/hour and estimate actual handling minu
 
 ### Minimum verification and subsequent scope
 
-**P0 verifiable portion**: [Account pure transitions](../../../src/contexts/governance/domain/organization-account-verification.model.ts) and synthetic cases. Owner submits → pending → independent reviewer approves or rejects with reason; active Owner may withdraw. On reread, only approved with matching enterprise, generation and reviewed revision applies. Correct other terminal outcomes by submitting new case. One submission per case; terminal state cannot be overwritten.
+**P0 verifiable portion**: [Account pure transitions](../../../src/contexts/governance/domain/organization-account-verification.entity.ts) and synthetic cases. Owner submits → pending → independent reviewer approves or rejects with reason; active Owner may withdraw. On reread, only approved with matching enterprise, generation and reviewed revision applies. Correct other terminal outcomes by submitting new case. One submission per case; terminal state cannot be overwritten.
 
 Tests inject eligibility and version; no actual delegation, registration lookup or persistence. Existing Enterprise governance version cannot double as reviewed revision. Before wiring, Account establishes reliable enterprise generation and reviewed revision source; IAM supplies current eligibility. Clients cannot declare these themselves. P1 first completes authorization and revocation. P2 checks latest case, stores decision and receipt in same source transaction, rereads via official operation, then adds UI. Do not create delivery work before an independent notification consumer exists.
 

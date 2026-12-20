@@ -1,7 +1,7 @@
-import { maintainsTeam } from './organization-membership.model.ts'
-import { reparentTeam } from './organization-structure-hierarchy.model.ts'
-import type { GovernedAccount } from './organization-account-governed-account.model.ts'
-import type { Team } from './organization-account-team.model.ts'
+import { maintainsTeam } from './organization-membership.aggregate.ts'
+import { reparentTeam } from './organization-structure-hierarchy.policy.ts'
+import type { GovernedAccount } from './organization-account-governed-account.entity.ts'
+import type { Team } from './organization-account-team.entity.ts'
 
 /** A request lives for exactly the resulting account revision. Any intervening change invalidates it. */
 export function reviewParent(

@@ -1,5 +1,5 @@
 import { resourceFields } from '../../../core/resource/resource-input.core.ts'
-import type { LabelTarget } from '../domain/repository-label.model.ts'
+import type { LabelTarget } from '../domain/repository-label.entity.ts'
 
 export function labelTarget(data: unknown): LabelTarget {
   const { kind, id } = resourceFields(data, ['kind', 'id'])

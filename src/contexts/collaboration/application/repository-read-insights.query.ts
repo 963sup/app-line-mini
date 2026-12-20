@@ -1,18 +1,18 @@
 import type { VersionScope } from './repository-store.out-port.ts'
 import type { InsightStore } from './repository-read-insights.out-port.ts'
-import { trafficWindow } from '../domain/repository-insights-traffic.model.ts'
+import { trafficWindow } from '../domain/repository-insights-traffic.service.ts'
 import { dailyTraffic, summarizeTraffic } from './repository-traffic.query.ts'
 import { pullSource } from './repository-manage-version-control.command.ts'
 import {
   communityActivity,
   summarizeDiscussionContributions,
-} from '../domain/repository-discussion-contribution-insights.model.ts'
-import { summarizeDependencies } from '../domain/repository-issue-relation-graph-dependency-insights.model.ts'
-import { summarizeDeliveryAttempts } from '../domain/repository-actions-delivery-attempt.model.ts'
+} from '../domain/repository-discussion-contribution-insights.service.ts'
+import { summarizeDependencies } from '../domain/repository-issue-relation-graph-dependency-insights.service.ts'
+import { summarizeDeliveryAttempts } from '../domain/repository-actions-delivery-attempt.entity.ts'
 import {
   actionWindow,
   summarizeRunMetrics,
-} from '../domain/repository-actions-run-metrics.model.ts'
+} from '../domain/repository-actions-run-metrics.service.ts'
 
 /** Each named query resolves the same current repository and only loads its own facts. */
 export async function readSourceInsights(

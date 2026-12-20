@@ -1,8 +1,8 @@
-import { canSetInterfaceLocale } from '../domain/preference-localization-interface-locale.model.ts'
+import { canSetInterfaceLocale } from '../domain/preference-localization-interface-locale.vo.ts'
 import type {
   InterfaceLocale,
   InterfaceLocaleCommand,
-} from '../domain/preference-localization-interface-locale.model.ts'
+} from '../domain/preference-localization-interface-locale.vo.ts'
 
 export async function setInterfaceLocale(
   subject: string,

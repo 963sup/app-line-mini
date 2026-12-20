@@ -1,5 +1,9 @@
 /** A published fact uses the producer's identifier and occurrence clock. */
-export type EventFact<TKind extends string> = { type: TKind; id: string; occurredAt: number }
+export type EventFact<TKind extends string> = Readonly<{
+  type: TKind
+  id: string
+  occurredAt: number
+}>
 
 /** Version ordering applies only within the same source stream. */
 export type VersionedOccurrence = Pick<EventFact<string>, 'occurredAt'> & { version: number }

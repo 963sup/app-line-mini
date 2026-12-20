@@ -1,9 +1,9 @@
-import { collectEvidence } from '../../src/contexts/communication/domain/channel-conversation-evidence.model.ts'
-import type { Conversation } from '../../src/contexts/communication/domain/channel-conversation.model.ts'
+import { collectEvidence } from '../../src/contexts/communication/domain/channel-conversation-evidence.service.ts'
+import type { Conversation } from '../../src/contexts/communication/domain/channel-conversation.aggregate.ts'
 import {
   checkInReceiptIntent,
   checkInReceiptStatus,
-} from '../../src/contexts/operations/domain/workforce-attendance-check-in-receipt.model.ts'
+} from '../../src/contexts/operations/domain/workforce-attendance-check-in-receipt.vo.ts'
 import { expect, it, vi } from 'vitest'
 import { safeParse } from 'valibot'
 import { schema } from '../../src/contexts/engagement/contracts/social-sponsors-input.schema.ts'
@@ -14,7 +14,7 @@ import { resolveFileRevision } from '../../src/contexts/operations/application/r
 import {
   sameDiscussionComment,
   sameDiscussionOpening,
-} from '../../src/contexts/collaboration/domain/repository-discussion.model.ts'
+} from '../../src/contexts/collaboration/domain/repository-discussion.aggregate.ts'
 
 const id = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa'
 it('requires explicit sponsor and personal expense actions', () => {

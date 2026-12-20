@@ -1,7 +1,7 @@
 import * as v from 'valibot'
 import { commentReactionKind } from './repository-comment-reaction.schema.ts'
 import { resourceFields } from '../../../core/resource/resource-input.core.ts'
-import type { DiscussionCommand } from '../domain/repository-discussion.model.ts'
+import type { DiscussionCommand } from '../domain/repository-discussion.aggregate.ts'
 
 /** 驗證具名討論意圖及單筆留言的預期版本。 */
 export function parseManageDiscussionsInput(

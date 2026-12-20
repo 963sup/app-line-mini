@@ -1,4 +1,4 @@
-import type { AdditionalSite } from '../domain/repository-location-address.model.ts'
+import type { AdditionalSite } from '../domain/repository-location-address.vo.ts'
 
 export type ResolveWriteOwner = (
   subject: string,

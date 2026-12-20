@@ -1,5 +1,9 @@
 import { canAdvanceVersion } from '../../../core/resource/resource-version.core.ts'
-import type { PullComment, PullRequest, Review } from './repository-review-pull-request.model.ts'
+import type {
+  PullComment,
+  PullRequest,
+  Review,
+} from './repository-review-pull-request.aggregate.ts'
 
 export type ReviewIntent =
   | { action: 'request-review' | 'remove-review-request'; reviewerId: string }

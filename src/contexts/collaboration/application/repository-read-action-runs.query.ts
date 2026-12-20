@@ -1,8 +1,8 @@
-import { actionWindow } from '../domain/repository-actions-run-metrics.model.ts'
+import { actionWindow } from '../domain/repository-actions-run-metrics.service.ts'
 import {
   repositoryWorkflows,
   visibleWorkflowIds,
-} from '../domain/repository-actions-workflows.model.ts'
+} from '../domain/repository-actions-workflows.aggregate.ts'
 import type { CountActionRuns, LoadActionRuns } from './repository-read-action-runs.out-port.ts'
 
 export async function readActionRuns(

@@ -1,15 +1,15 @@
-import { matchesMovement } from '../domain/workforce-movement.model.ts'
+import { matchesMovement } from '../domain/workforce-movement.entity.ts'
 import {
   decideRequest,
   requiresReviewer,
 } from '../domain/workforce-review-request-review.policy.ts'
 import type { Access, HumanInput, HumanRecord } from '../contracts/workforce-public.api.ts'
 import type { HumanRecords } from './workforce-human-records.out-port.ts'
-import { requestLeave } from '../domain/workforce-leave.model.ts'
+import { requestLeave } from '../domain/workforce-leave.aggregate.ts'
 import {
   changeParticipationInterval,
   correctParticipation,
-} from '../domain/workforce-attendance-participation.model.ts'
+} from '../domain/workforce-attendance-participation.aggregate.ts'
 
 const forbidden = { status: 'forbidden' } as const
 const conflict = { status: 'conflict' } as const

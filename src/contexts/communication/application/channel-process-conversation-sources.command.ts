@@ -1,5 +1,5 @@
 import type { ConversationEvidenceStore } from './channel-evidence-store.out-port.ts'
-import { collectEvidence } from '../domain/channel-conversation-evidence.model.ts'
+import { collectEvidence } from '../domain/channel-conversation-evidence.service.ts'
 import type { TransactionScope } from '../../../core/transaction/transaction-scope.core.ts'
 import type { UnitOfWork } from '../../../core/transaction/transaction-unit-of-work.core.ts'
 import { authorizedConversation } from './channel-permits-conversation-policy.query.ts'
@@ -8,12 +8,12 @@ import {
   hasPendingEvidence,
   pendingConversationMedia,
   resolveConversationMedia,
-} from '../domain/channel-conversation.model.ts'
+} from '../domain/channel-conversation.aggregate.ts'
 import type {
   Conversation,
   ConversationEvent,
   ConversationMediaResolution,
-} from '../domain/channel-conversation.model.ts'
+} from '../domain/channel-conversation.aggregate.ts'
 import { applyCandidateChanges } from '../domain/channel-conversation-review-candidates.policy.ts'
 import type { CandidateProvider } from './channel-candidate-provider.out-port.ts'
 import type {

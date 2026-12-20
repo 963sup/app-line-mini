@@ -1,5 +1,5 @@
 import { canAdvanceVersion } from '../../../core/resource/resource-version.core.ts'
-import type { PointsChange } from './resource-financial-points-transaction.model.ts'
+import type { PointsChange } from './resource-financial-points-transaction.entity.ts'
 
 /** Current issuer authority admits any movement. Delegation admits grants only.
  * The caller separately verifies holder eligibility and budget restrictions.

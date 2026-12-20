@@ -232,7 +232,7 @@ stateDiagram-v2
 
 #### Attachment and candidate retries
 
-Under a given policy, each attachment authorized for parsing changes state according to the [source model](../../../../src/contexts/communication/domain/channel-conversation.model.ts). Old results cannot restore a source after it is unsent or the policy becomes invalid.
+Under a given policy, each attachment authorized for parsing changes state according to the [source model](../../../../src/contexts/communication/domain/channel-conversation.aggregate.ts). Old results cannot restore a source after it is unsent or the policy becomes invalid.
 
 <a id="diagram-05"></a>
 

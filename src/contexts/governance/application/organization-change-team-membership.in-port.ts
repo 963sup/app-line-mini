@@ -1,4 +1,4 @@
-import type { TeamMemberRole } from '../domain/organization-membership.model.ts'
+import type { TeamMemberRole } from '../domain/organization-membership.aggregate.ts'
 /** Team membership changes use the account roster version, including for revocation. */
 export type MembershipCommand = {
   action: 'grant' | 'revoke'

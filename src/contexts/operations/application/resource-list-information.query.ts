@@ -1,4 +1,4 @@
-import type { FileSummary } from '../domain/resource-information-file.model.ts'
+import type { FileSummary } from '../domain/resource-information-file.aggregate.ts'
 import type { FileInventory } from './resource-information-source.out-port.ts'
 
 export async function listInformation(

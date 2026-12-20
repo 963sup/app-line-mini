@@ -1,4 +1,4 @@
-import type { changeVerification } from '../domain/organization-account-verification.model.ts'
+import type { changeVerification } from '../domain/organization-account-verification.entity.ts'
 
 /** The trial has a single synthetic enterprise. Approval never grants authority. */
 export type TrialCase = NonNullable<ReturnType<typeof changeVerification>>

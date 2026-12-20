@@ -44,7 +44,7 @@ Caller authentication and storage transactions are checked separately.
 None within this decision.
 */
 import { differs, oracleProperty, pass } from '@tanstack/oracles'
-import { requestLeave } from '../../../src/contexts/operations/domain/workforce-leave.model.ts'
+import { requestLeave } from '../../../src/contexts/operations/domain/workforce-leave.aggregate.ts'
 
 const id = 'WFL-01'
 const histories: Array<{ name: string; args: Parameters<typeof requestLeave>; expected: unknown }> =
@@ -91,7 +91,7 @@ oracleProperty<(typeof histories)[number], unknown>({
     authority: 'workforce charter',
     limits: 'Pure decision only.',
   },
-  owns: ['src/contexts/operations/domain/workforce-leave.model.ts#requestLeave'],
+  owns: ['src/contexts/operations/domain/workforce-leave.aggregate.ts#requestLeave'],
   histories,
   label: (h) => h.name,
   model: (h) => [h.expected, h.args],

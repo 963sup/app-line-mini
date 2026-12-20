@@ -55,8 +55,8 @@ export {
   isRepositoryRole,
   repositoryRoles,
   type RepositoryRole,
-} from '../domain/iam-authorization-role.model.ts'
-export { newInvitation, type AccessInvitation } from '../domain/iam-invitation.model.ts'
+} from '../domain/iam-authorization-role.vo.ts'
+export { newInvitation, type AccessInvitation } from '../domain/iam-invitation.aggregate.ts'
 export type {
   RegistrationInput,
   RegistrationResult,

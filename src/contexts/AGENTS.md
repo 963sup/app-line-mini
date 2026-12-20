@@ -207,3 +207,23 @@ Trace each decision through five conceptual levels. The bounded context defines 
 - Use `<subdomain>/<layer>/<module>-<concept>.<role>.ts`. Read the [module model and invariants](../../docs/domain/README.md) and applicable area rules.
 - Register the owner and domain feature before adding code. Use [placement rules](ARCHITECTURE.md#現行目錄). Run `pnpm check:dependencies` and `pnpm check:contracts` for placement, consumers, authority and published IDs.
 - Keep only audience-specific public exports with named consumers. Do not use ports to forward domain types. Framework routes and generated artifacts retain their required names.
+
+## Tactical roles and transaction ownership
+
+Use a registered role for each Domain file. A type alone does not establish an aggregate. Name the business identity, allowed transitions, invariants and atomic writes before choosing a boundary.
+
+| Role | Decision and constraint |
+| --- | --- |
+| aggregate | Decide a transition on a snapshot. Return the next state or refusal. Preserve identity on an idempotent replay. |
+| entity | Track an identity through its lifecycle. Its owning root controls updates. |
+| vo | Validate at creation and compare by value. Expose immutable fields and no independent identity. |
+| factory | Validate construction or reconstitution before exposing an instance. |
+| policy | Decide eligibility or a rule from explicit facts. |
+| specification | Evaluate a reusable predicate without effects. |
+| service | Compute a domain result that spans multiple objects. |
+| event | Describe an immutable fact that has occurred. Keep dispatch outside the transaction decision. |
+| repository | Declare persistence of domain snapshots, using domain types and identifiers only. Implement in Infrastructure. |
+
+Use readonly state and replacement updates. Protect nested collections and mutable children separately. TypeScript Readonly alone is shallow. Check each aggregate for state changes that bypass the deciding function. Keep time, entropy, persistence, remote calls, transaction execution and retry orchestration outside Domain. Application supplies current facts and commits effects using the same transaction. Keep external providers, cross-context queries and transaction capabilities in application ports.
+
+Run pnpm check:domain and pnpm check:dependencies. Review all repeated decisions, including ones with different syntax. Distinct published contracts may intentionally use the same local validation, as with Project titles and Repository names. Keep independent tests for each contract. Record before and after impact on decision branches, repeated functions and touched files.

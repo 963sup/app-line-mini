@@ -1,4 +1,4 @@
-import type { ConversationSummary } from '../domain/channel-conversation.model.ts'
+import type { ConversationSummary } from '../domain/channel-conversation.aggregate.ts'
 
 export interface ConversationResponsePorts {
   subjectFor: (userId: string) => Promise<string | undefined>

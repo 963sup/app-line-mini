@@ -1,5 +1,5 @@
-import { repositoryRoles } from './iam-authorization-role.model.ts'
-import type { RepositoryBasePermission, RepositoryRole } from './iam-authorization-role.model.ts'
+import { repositoryRoles } from './iam-authorization-role.vo.ts'
+import type { RepositoryBasePermission, RepositoryRole } from './iam-authorization-role.vo.ts'
 
 export type RepositoryGrants = {
   ownerId: string

@@ -5,12 +5,12 @@ import {
   nextWorkflowDay,
   queueRun,
   retryRun,
-} from '../domain/repository-actions-manual-workflow.model.ts'
+} from '../domain/repository-actions-manual-workflow.policy.ts'
 import type {
   AutomaticWorkflowTrigger,
   ManualRun,
   WorkflowTriggerConfiguration,
-} from '../domain/repository-actions-manual-workflow.model.ts'
+} from '../domain/repository-actions-manual-workflow.policy.ts'
 import type {
   WorkflowCommand,
   WorkflowResult,

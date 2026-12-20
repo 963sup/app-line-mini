@@ -28,11 +28,11 @@ Subscription、Reminder、Inbox、Daily Digest、Read Receipt
 
 來源期限訂閱由收件者與具名來源識別定位，固定來源歸屬世代／建立識別。Reminder delivery 是應用內收件的日期與已讀憑據，不是來源期限副本；重新安排日期即隱藏舊憑據。取消及來源失效使後續派送停止；重送不重設已讀。
 
-[期限判定](../../src/contexts/communication/domain/notification-reminder-source-reminder.model.ts)以未結 Milestone 或活躍 Project Item 的 Date Field 為準。UTC 零時起到期，逾期仍符合，無效日期不觸發。有效訂閱下次檢查為嚴格晚於本次評估的下一個 UTC 零時。
+[期限判定](../../src/contexts/communication/domain/notification-reminder-source-reminder.entity.ts)以未結 Milestone 或活躍 Project Item 的 Date Field 為準。UTC 零時起到期，逾期仍符合，無效日期不觸發。有效訂閱下次檢查為嚴格晚於本次評估的下一個 UTC 零時。
 
 ### 私訊目的地
 
-[訂閱決策](../../src/contexts/communication/domain/notification-subscription-private-delivery.model.ts)依帳戶的觀測時間排序。較新的選擇取代舊值，同時刻只容許完全相同的重送。使用連結端點的選擇必須晚於該次連結，由 Channel 的有效連結供應世代。停用、失聯或換代後不可沿用。IAM 仍核對主綁定、替代入口及本人，並保管原有 lineIdentities 文件。共同交易只在接受新值時更新 privatePush。派送前還須由來源重驗內容資格。
+[訂閱決策](../../src/contexts/communication/domain/notification-subscription-private-delivery.policy.ts)依帳戶的觀測時間排序。較新的選擇取代舊值，同時刻只容許完全相同的重送。使用連結端點的選擇必須晚於該次連結，由 Channel 的有效連結供應世代。停用、失聯或換代後不可沿用。IAM 仍核對主綁定、替代入口及本人，並保管原有 lineIdentities 文件。共同交易只在接受新值時更新 privatePush。派送前還須由來源重驗內容資格。
 
 <a id="domain-daily-digest-cases"></a>
 

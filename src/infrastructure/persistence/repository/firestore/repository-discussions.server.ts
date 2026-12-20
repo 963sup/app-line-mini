@@ -22,9 +22,9 @@ import {
   changeDiscussionAnnouncement,
   changeDiscussionComment,
   collaborationEvent,
-  compareCategories,
   compareDiscussionComments,
   compareDiscussions,
+  compareRepositoryNames,
   discussionAccess,
   discussionOpening,
   initialDiscussionState,
@@ -98,7 +98,7 @@ export function firestoreDiscussions(
               const { name, format } = doc.data() as Category
               return { id: doc.id, name, format }
             })
-            .sort(compareCategories)
+            .sort(compareRepositoryNames)
         },
         { readOnly: true },
       ),

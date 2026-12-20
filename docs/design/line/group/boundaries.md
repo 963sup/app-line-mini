@@ -69,7 +69,7 @@ Follow the [Oracles exploration method](../../../development/workflow/codex.md#t
 
 ### B — Binding lifecycle (P0)
 
-Based on [binding model](../../../../src/contexts/communication/domain/channel-group-binding-resource-group.model.ts) and time cases.
+Based on [binding model](../../../../src/contexts/communication/domain/channel-group-binding-resource-group.aggregate.ts) and time cases.
 
 - B01 After disablement or departure, delayed events cannot add operations using the original binding.
 - B02 Transfer to another Owner invalidates the old pairing.
@@ -82,7 +82,7 @@ Based on [binding model](../../../../src/contexts/communication/domain/channel-g
 
 ### I — Channel capabilities and interaction (P0)
 
-Based on [capability window](../../../../src/contexts/communication/domain/channel-group-binding-active-line-capability.model.ts) and group acceptance.
+Based on [capability window](../../../../src/contexts/communication/domain/channel-group-binding-active-line-capability.policy.ts) and group acceptance.
 
 - I01 Reject if required capability is missing.
 - I02 Event time must reach both binding and capability effectiveness. Test both chronological orders: one millisecond before the later time is rejected; equality passes time check.
@@ -123,7 +123,7 @@ Based on [review function](../../../../src/contexts/communication/domain/channel
 
 ### G — Digests and delivery (P1)
 
-Based on [digest selection](../../../../src/contexts/communication/domain/notification-daily-digest-digest-items.model.ts) and [policy and delivery contract](../conversation/architecture.md).
+Based on [digest selection](../../../../src/contexts/communication/domain/notification-daily-digest-digest-items.service.ts) and [policy and delivery contract](../conversation/architecture.md).
 
 - G01 Identify scheduled work by policy ID and UTC slot, advancing the cursor atomically. Subscription version separately checks eligibility; a version change must not recreate work for the same slot.
 - G02 Cancellation, revocation or lease loss visible at pre-delivery checks blocks unsent work.

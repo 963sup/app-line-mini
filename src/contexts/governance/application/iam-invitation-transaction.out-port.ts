@@ -1,5 +1,5 @@
 import type { OwnershipSnapshot } from '../contracts/organization-public.api.ts'
-import type { AccessInvitation } from '../domain/iam-invitation.model.ts'
+import type { AccessInvitation } from '../domain/iam-invitation.aggregate.ts'
 import type { InvitationRepositories } from './iam-invitation-repositories.out-port.ts'
 import type { TransactionScope } from '../../../core/transaction/transaction-scope.core.ts'
 

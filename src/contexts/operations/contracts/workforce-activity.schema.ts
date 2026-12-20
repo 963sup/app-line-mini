@@ -1,13 +1,13 @@
 import type {
   ActivityLocation,
   CheckInSession,
-} from '../domain/workforce-attendance-participation.model.ts'
+} from '../domain/workforce-attendance-participation.aggregate.ts'
 import type { EventFact } from '../../../core/event/event-fact.core.ts'
 
 export type {
   ActivityLocation,
   CheckInSession,
-} from '../domain/workforce-attendance-participation.model.ts'
+} from '../domain/workforce-attendance-participation.aggregate.ts'
 
 export type CheckInOutEvent = EventFact<'activity.checked-in' | 'activity.checked-out'> & {
   repositoryId: string

@@ -15,3 +15,5 @@
 
 - **MUST** Keep the shared Unit of Work execution contract and opaque [TransactionScope](transaction/transaction-scope.core.ts) in Core’s transaction module for demonstrated shared needs. Express joint commit, read consistency, callback replay and failure propagation without exposing DB Clients, native Transactions or provider options. Treat each scope as a single-attempt capability, never as data or authorization credentials retained across callbacks.
 - **MUST NOT** Wrap provider types in framework-neutral names or implement transaction execution, persistence, retries or business Repository bases in Core.
+
+For conditional writes, Core may coordinate caller-supplied callbacks only under the [shared operation protocol](operation/README.md#conditional-writes). Keep resource-specific eligibility, persistence and retry decisions in the owning context. A shared response shape alone cannot justify another callback protocol.

@@ -37,7 +37,7 @@ Domain 只引用本域 Domain 與獲准的 Core 協定。Application 在執行�
 
 ## 歸屬範例
 
-查詢儲存庫列表時，來源用例決定可見集合與計數。查詢 Issue 時，Repository 提供已授權的事實，[用戶端契約](collaboration/contracts/repository-client.api.ts) 接入 IAM 的指派判定。[檢視規則](collaboration/domain/repository-issue-select-issue-view.model.ts) 只在可見集合中計數與篩選。被指派、參加討論或出現在索引中都不會授予讀權。
+查詢儲存庫列表時，來源用例決定可見集合與計數。查詢 Issue 時，Repository 提供已授權的事實，[用戶端契約](collaboration/contracts/repository-client.api.ts) 接入 IAM 的指派判定。[檢視規則](collaboration/domain/repository-issue-select-issue-view.service.ts) 只在可見集合中計數與篩選。被指派、參加討論或出現在索引中都不會授予讀權。
 
 ## IAM、Organization 與 Gist
 
@@ -92,11 +92,11 @@ Domain 只引用本域 Domain 與獲准的 Core 協定。Application 在執行�
 
 ## Repository 多地點
 
-[地點設定](collaboration/domain/repository-location-address.model.ts) 沿用 set-address。additionalSites 省略時保持原值，空陣列表示清除附加地點。替換必須攜帶 expectedVersion，主地址不可獨自清除。每筆附加地點需要地址與合法中心，正整數半徑可省略。沒有啟用半徑的地點不參與 [圍欄判定](operations/domain/workforce-attendance-check-geofence.model.ts)。
+[地點設定](collaboration/domain/repository-location-address.vo.ts) 沿用 set-address。additionalSites 省略時保持原值，空陣列表示清除附加地點。替換必須攜帶 expectedVersion，主地址不可獨自清除。每筆附加地點需要地址與合法中心，正整數半徑可省略。沒有啟用半徑的地點不參與 [圍欄判定](operations/domain/workforce-attendance-check-geofence.specification.ts)。
 
 ## 組織地圖
 
-組織地圖是 repository.repository.list 的具名 RPC 查詢模式。登入主體須與預期身分相符，且具備組織成員資格。交易內重新檢查成員與來源授權。[投影規則](collaboration/domain/repository-location-organization-map.model.ts) 排除外部組織、已封存、僅摘要和無讀權資料。附加地點只提供給具維護權的讀者。未提供座標的地址不在瀏覽器自動送往外部服務。
+組織地圖是 repository.repository.list 的具名 RPC 查詢模式。登入主體須與預期身分相符，且具備組織成員資格。交易內重新檢查成員與來源授權。[投影規則](collaboration/domain/repository-location-organization-map.service.ts) 排除外部組織、已封存、僅摘要和無讀權資料。附加地點只提供給具維護權的讀者。未提供座標的地址不在瀏覽器自動送往外部服務。
 
 ## 構件放置與職責
 

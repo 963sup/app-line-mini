@@ -34,7 +34,7 @@ The summary model processes data outside transactions; the use case revalidates 
 
 ## Lifecycle
 
-The following shows how [current text collection](../../../../src/contexts/communication/domain/channel-conversation.model.ts) handles one message ID under the same valid policy. Only events passing time checks are shown. If original text already exists, an edit must be later than the stored version. Unsend can arrive before the original message.
+The following shows how [current text collection](../../../../src/contexts/communication/domain/channel-conversation.aggregate.ts) handles one message ID under the same valid policy. Only events passing time checks are shown. If original text already exists, an edit must be later than the stored version. Unsend can arrive before the original message.
 
 <a id="diagram-01"></a>
 

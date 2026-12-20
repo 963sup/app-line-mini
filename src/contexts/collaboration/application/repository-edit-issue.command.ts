@@ -1,7 +1,7 @@
 import { canAdvanceVersion } from '../../../core/resource/resource-version.core.ts'
-import { editIssueContent } from '../domain/repository-issue.model.ts'
-import type { IssueContentEdit, IssueEdited } from '../domain/repository-issue.model.ts'
-import { mentionedAccounts } from '../domain/repository-issue-mentions.model.ts'
+import { editIssueContent } from '../domain/repository-issue.aggregate.ts'
+import type { IssueContentEdit, IssueEdited } from '../domain/repository-issue.aggregate.ts'
+import { mentionedAccounts } from '../domain/repository-issue-mentions.service.ts'
 import type { EditIssueDependencies, IssueEditTarget } from './repository-edit-issue.out-port.ts'
 
 /** Commit one content revision, its prior snapshot and source fact; dispatch only after success. */

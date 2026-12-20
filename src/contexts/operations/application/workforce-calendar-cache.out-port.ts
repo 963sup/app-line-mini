@@ -1,5 +1,5 @@
-import type { CalendarHead } from '../domain/workforce-scheduling-calendar-cache.model.ts'
-import type { CalendarEdition } from '../domain/workforce-scheduling-calendar.model.ts'
+import type { CalendarHead } from '../domain/workforce-scheduling-calendar-cache.service.ts'
+import type { CalendarEdition } from '../domain/workforce-scheduling-calendar.service.ts'
 
 export type CalendarCache = {
   current: () => Promise<CalendarHead | undefined>

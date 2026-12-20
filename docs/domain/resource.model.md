@@ -231,7 +231,7 @@ Business rejection writes no success sessions, success receipts, or activity eve
 
 ##### Location Boundary
 
-Skip geofencing when no radius is configured. When enabled, let `r` be radius, `d` distance, and `a` accuracy, all measured in meters; apply [Geofence Rules](../../src/contexts/operations/domain/workforce-attendance-check-geofence.model.ts) in order.
+Skip geofencing when no radius is configured. When enabled, let `r` be radius, `d` distance, and `a` accuracy, all measured in meters; apply [Geofence Rules](../../src/contexts/operations/domain/workforce-attendance-check-geofence.specification.ts) in order.
 
 | Condition | Result |
 | --- | --- |
@@ -474,15 +474,15 @@ Repository 保存作業意圖及來源結果的引用。預算額度、財務核
 
 | 語意 | 權威純模型 | 來源交易 |
 | --- | --- | --- |
-| 容量與摘要 | [capacity.ts](../../src/contexts/operations/domain/resource-financial-capacity.model.ts) | Finance 預算查詢 |
-| 預算識別、世代、撥配、耗用、費率 | [budget.ts](../../src/contexts/operations/domain/resource-financial-budget.model.ts) | Finance 預算及支用交易 |
-| 財務意圖、裁決／撤回／沖銷規劃、核定金額、簽退試算 | [disbursement.ts](../../src/contexts/operations/domain/resource-financial-disbursement.model.ts) | Finance 審核與 Points 共同提交 |
-| 原幣金額與精度 | [expense-amount.ts](../../src/contexts/operations/domain/resource-financial-expense-amount.model.ts) | Finance 原幣核銷 |
-| 費用提交、重送、獨立審核及原幣彙總 | [expense-claim.ts](../../src/contexts/operations/domain/resource-financial-expense-claim.model.ts) | Finance 費用來源 |
-| 待補證據草稿及轉正 | [expense-draft.ts](../../src/contexts/operations/domain/resource-financial-expense-draft.model.ts) | Finance 草稿與核銷來源 |
-| 確認交易與沖銷對帳 | [receipt.ts](../../src/contexts/operations/domain/resource-financial-receipt.model.ts) | Points 授權查帳，Finance 對帳 |
+| 容量與摘要 | [capacity.ts](../../src/contexts/operations/domain/resource-financial-capacity.vo.ts) | Finance 預算查詢 |
+| 預算識別、世代、撥配、耗用、費率 | [budget.ts](../../src/contexts/operations/domain/resource-financial-budget.aggregate.ts) | Finance 預算及支用交易 |
+| 財務意圖、裁決／撤回／沖銷規劃、核定金額、簽退試算 | [disbursement.ts](../../src/contexts/operations/domain/resource-financial-disbursement.entity.ts) | Finance 審核與 Points 共同提交 |
+| 原幣金額與精度 | [expense-amount.ts](../../src/contexts/operations/domain/resource-financial-expense-amount.vo.ts) | Finance 原幣核銷 |
+| 費用提交、重送、獨立審核及原幣彙總 | [expense-claim.ts](../../src/contexts/operations/domain/resource-financial-expense-claim.aggregate.ts) | Finance 費用來源 |
+| 待補證據草稿及轉正 | [expense-draft.ts](../../src/contexts/operations/domain/resource-financial-expense-draft.entity.ts) | Finance 草稿與核銷來源 |
+| 確認交易與沖銷對帳 | [receipt.ts](../../src/contexts/operations/domain/resource-financial-receipt.vo.ts) | Points 授權查帳，Finance 對帳 |
 
-[預算用例](../../src/contexts/operations/application/resource-operate-budget.command.ts)先查來源資格、世代及重送收據，再由 [planBudgetChange](../../src/contexts/operations/domain/resource-financial-budget.model.ts) 判定各命令的預期版次、父子容量與費率轉移。首次撥配的子預算從第一版開始，父子與收據共同提交。父子預算的撥配與消耗不可重複扣減；原始世代及版次須一致，費率試算不能授權發放。原幣與 Points 不隱式換算。來源用例維持 [Finance 規則與交易](resource.invariants.md#domain-financial-ports) 及 [Points 帳本](resource.invariants.md#domain-financial-points-ports)，不建立 Resource 平行帳本。
+[預算用例](../../src/contexts/operations/application/resource-operate-budget.command.ts)先查來源資格、世代及重送收據，再由 [planBudgetChange](../../src/contexts/operations/domain/resource-financial-budget.aggregate.ts) 判定各命令的預期版次、父子容量與費率轉移。首次撥配的子預算從第一版開始，父子與收據共同提交。父子預算的撥配與消耗不可重複扣減；原始世代及版次須一致，費率試算不能授權發放。原幣與 Points 不隱式換算。來源用例維持 [Finance 規則與交易](resource.invariants.md#domain-financial-ports) 及 [Points 帳本](resource.invariants.md#domain-financial-points-ports)，不建立 Resource 平行帳本。
 
 ### expense-claim
 
@@ -517,7 +517,7 @@ Resource.Financial 從當前來源快照判斷組織資格，並固定申請的 
 
 ### budget
 
-[BudgetScope](../../src/contexts/operations/domain/resource-financial-budget.model.ts) = enterpriseId + 選填 organizationId + 選填 repositoryId。BudgetIdentity 加上歸附及庫所有權世代，唯一定位預算。
+[BudgetScope](../../src/contexts/operations/domain/resource-financial-budget.aggregate.ts) = enterpriseId + 選填 organizationId + 選填 repositoryId。BudgetIdentity 加上歸附及庫所有權世代，唯一定位預算。
 
 - capacity、allocated（未收回的直接子層額度，含已花費）、consumed（本層直接消耗）均為非負安全整數。`available = capacity - allocated - consumed ≥ 0`。
 - 撥配、收回、歷史回收同時更新父 allocated 與子 capacity，按企業及 requestId 存不可變回執。歷史額度依原父層 Owner 資格讀取及回收，已消耗或仍分配部分不可回收。新世代另建。
@@ -538,7 +538,7 @@ executed 必有 Points 交易 ID。reversed 保留原 ID、沖銷 ID、原因及
 
 普通撥配與回收須核對原預算歸附／所有權世代及父子版本。本人歷史僅投影既有意圖，不複製帳本。原申請人失去來源資格後仍可撤回未執行意圖。
 
-Checkout Review 沿用 Disbursement，以企業與全域唯一的場次雜湊識別，和客戶端 UUID 分離。固定受益人、來源世代及觀測區間。pending → rejected 保留未核定狀態，pending → executed 固定核定數量與交易，executed → reversed 保留原始核定值。重送須匹配決策者、數量與原版本，已結案不能重開。區間只提供觀測時間。[試算](../../src/contexts/operations/domain/resource-financial-disbursement.model.ts)以整數計算完整段數乘每段點數，無設定時省略 estimate，未滿一段為 0，超出安全整數為 null。三者都不自動核准。
+Checkout Review 沿用 Disbursement，以企業與全域唯一的場次雜湊識別，和客戶端 UUID 分離。固定受益人、來源世代及觀測區間。pending → rejected 保留未核定狀態，pending → executed 固定核定數量與交易，executed → reversed 保留原始核定值。重送須匹配決策者、數量與原版本，已結案不能重開。區間只提供觀測時間。[試算](../../src/contexts/operations/domain/resource-financial-disbursement.entity.ts)以整數計算完整段數乘每段點數，無設定時省略 estimate，未滿一段為 0，超出安全整數為 null。三者都不自動核准。
 
 費率異動沿用 BudgetReceipt，記錄操作者、版本、時間、來源世代與費率，null 表示停用。重送不新增異動。簽退統計依相同庫預算世代跨頁統計 pending、executed、rejected、reversed，淨發點只加總 executed。
 
@@ -649,7 +649,7 @@ Example: Grant 10 points each to A and B; reverse only A's 10, B retains origina
 
 ## points / authorization · Points authorization
 
-Direct references: [manage-points.ts](../../src/contexts/operations/application/resource-manage-points.command.ts), [operate-points.ts](../../src/contexts/operations/application/resource-operate-points.command.ts), [points-store.ts](../../src/contexts/operations/application/resource-points-store.out-port.ts).
+Direct references: [manage-points.ts](../../src/contexts/operations/application/resource-manage-points.command.ts), [operate-points.ts](../../src/contexts/operations/application/resource-operate-points.command.ts), [points-store.ts](../../src/contexts/operations/domain/resource-financial-points.repository.ts).
 
 Verify operation eligibility across programs.
 
@@ -681,7 +681,7 @@ Organization leaves and rejoins original enterprise (reuse old delegation) → D
 - PointsProgram：新計畫唯一鍵 enterpriseId；建立後不改名或刪除。
 - 同一委派、隸屬版次與授權狀態的原樣重送沿用當前版本。改變狀態或更新隸屬版次須能安全遞增授權版本。
 - PointsAuthorization：enterpriseId + organizationId，保存 enabled、affiliationVersion、version、changedBy/At。授權必須匹配 Account 現行歸附世代；撤銷與重新加入不復用舊授權。
-- PointsAccount：enterpriseId + userId，查詢與首次異動共用[虛擬初值](../../src/contexts/operations/domain/resource-financial-points-account.model.ts)，餘額及序號皆為零，查詢不建立帳戶。
+- PointsAccount：enterpriseId + userId，查詢與首次異動共用[虛擬初值](../../src/contexts/operations/domain/resource-financial-points-account.aggregate.ts)，餘額及序號皆為零，查詢不建立帳戶。
 
 交易前核對計畫發行者、帳戶持有人與委派雙方 → 帳戶、分頁交易和回執符合發行者及持有人？；帳戶、分頁交易和回執符合發行者及持有人？ （否）→ 停止披露或寫入，儲存鍵不足以取代事實；帳戶、分頁交易和回執符合發行者及持有人？ （單筆回執）→ 交易 ID 也相符？；交易 ID 也相符？ （否）→ 停止披露或寫入，儲存鍵不足以取代事實；交易 ID 也相符？ （是）→ 通過來源核對。
 
@@ -706,7 +706,7 @@ Organization leaves and rejoins original enterprise (reuse old delegation) → D
 
 ## points / program · Points programs
 
-Direct references: [manage-points.ts](../../src/contexts/operations/application/resource-manage-points.command.ts), [points-store.ts](../../src/contexts/operations/application/resource-points-store.out-port.ts), [read-points.ts](../../src/contexts/operations/application/resource-read-points.query.ts).
+Direct references: [manage-points.ts](../../src/contexts/operations/application/resource-manage-points.command.ts), [points-store.ts](../../src/contexts/operations/domain/resource-financial-points.repository.ts), [read-points.ts](../../src/contexts/operations/application/resource-read-points.query.ts).
 
 One new issuance program per enterprise (same enterprise and UID) → Shared balance; One new issuance program per enterprise (same person belongs to two enterprises) → Separate accounts
 
@@ -718,7 +718,7 @@ ENTERPRISE 1 to 0..1 PROGRAM : issues; PROGRAM 1 to 0..n ACCOUNT : scopes; USER 
 
 ## points / transaction · Points transactions
 
-After checking current operation eligibility, target member, and issuance program, `changePoints` distinguishes replay from new changes by transaction ID. The [transaction model](../../src/contexts/operations/domain/resource-financial-points-transaction.model.ts)'s pointsReceiptIdentity determines deduplication within an account; persistence Adapters only encode account and that identity into the existing document key.
+After checking current operation eligibility, target member, and issuance program, `changePoints` distinguishes replay from new changes by transaction ID. The [transaction model](../../src/contexts/operations/domain/resource-financial-points-transaction.entity.ts)'s pointsReceiptIdentity determines deduplication within an account; persistence Adapters only encode account and that identity into the existing document key.
 
 - Existing transaction? (Yes) → ID, issuer, holder, and intent match?; ID, issuer, holder, and intent match? (No) → conflict; ID, issuer, holder, and intent match? (Yes) → Reuse original transaction.
 - Existing transaction? (No) → Required financial intent ID missing?; Required financial intent ID missing? (Yes) → forbidden; Required financial intent ID missing? (No) → Account and transaction decisions pass?
@@ -768,7 +768,7 @@ One File has zero or more Revisions → Logical key of fixed revision: fileId + 
 
 ## 知識條目與證據
 
-[條目模型](../../src/contexts/operations/domain/resource-information-knowledge-entry.model.ts) 以原所有者、儲存庫及條目 ID 界定身分。草稿從版本 1 開始，只有同為草稿且標題、主張、檔案與修訂完全一致才可重送。
+[條目模型](../../src/contexts/operations/domain/resource-information-knowledge-entry.aggregate.ts) 以原所有者、儲存庫及條目 ID 界定身分。草稿從版本 1 開始，只有同為草稿且標題、主張、檔案與修訂完全一致才可重送。
 
 驗證、發布、撤回依序各前進一版。版本過期、無法遞增、跳步或識別不符皆拒絕。驗證與發布各留操作者。讀取須有當前儲存庫讀權及有效固定證據。管理者可另讀草稿與已驗證項目，撤回後一律不揭露。
 
@@ -798,7 +798,7 @@ Draft (skip verification and publish directly) → Reject; Draft (valid fixed ev
 
 ### 固定引用判定
 
-[pinReference](../../src/contexts/operations/domain/resource-information-reference.model.ts) 只擷取來源 Context、治理作用域、資產識別、版次、作業識別與用途。內容與權限留在來源。呼叫端另驗作業端資格，Repository 保存引用。
+[pinReference](../../src/contexts/operations/domain/resource-information-reference.vo.ts) 只擷取來源 Context、治理作用域、資產識別、版次、作業識別與用途。內容與權限留在來源。呼叫端另驗作業端資格，Repository 保存引用。
 
 每次使用時，呼叫端向來源查詢指定版次及目前使用者的讀權，再以 canUseReference 比對。缺少版次、跨來源或作用域、資產不符及撤權均拒絕。來源發布新版後，舊引用仍指向原版。驗證識別與讀權。[來源介面](resource.invariants.md#ports-5)已接入庫內檔案與 Issue 證據，歸屬世代由交易中的 Repository 授權快照核對。版次識別採 revisionId，顯示版號 version 不作引用鍵。
 
@@ -814,10 +814,10 @@ Draft (skip verification and publish directly) → Reject; Draft (valid fixed ev
 
 | 語意 | 權威純模型 | 來源責任 |
 | --- | --- | --- |
-| 檔案、固定版次、寫入正規化、重送及摘要 | [file.ts](../../src/contexts/operations/domain/resource-information-file.model.ts) | Resource.Information 保存原檔與修訂、發布交易 |
-| 固定引用識別 | [asset.ts](../../src/contexts/operations/domain/resource-information-asset.model.ts)、[reference.ts](../../src/contexts/operations/domain/resource-information-reference.model.ts) | Resource.Information 提供當前檔案來源事實，Repository 保留工作證據關聯 |
-| 擷取來源選取及固定檔案／版次雙欄位去重 | [extraction-sources.ts](../../src/contexts/operations/domain/resource-information-extraction-sources.model.ts) | Resource.Information 具名擷取用例核對來源資格 |
-| 知識草稿、驗證、發布、撤回 | [knowledge-entry.ts](../../src/contexts/operations/domain/resource-information-knowledge-entry.model.ts) | Resource.Information 檢查當前治理資格、證據及歸屬世代，提交變更 |
+| 檔案、固定版次、寫入正規化、重送及摘要 | [file.ts](../../src/contexts/operations/domain/resource-information-file.aggregate.ts) | Resource.Information 保存原檔與修訂、發布交易 |
+| 固定引用識別 | [asset.ts](../../src/contexts/operations/domain/resource-information-asset.vo.ts)、[reference.ts](../../src/contexts/operations/domain/resource-information-reference.vo.ts) | Resource.Information 提供當前檔案來源事實，Repository 保留工作證據關聯 |
+| 擷取來源選取及固定檔案／版次雙欄位去重 | [extraction-sources.ts](../../src/contexts/operations/domain/resource-information-extraction-sources.service.ts) | Resource.Information 具名擷取用例核對來源資格 |
+| 知識草稿、驗證、發布、撤回 | [knowledge-entry.ts](../../src/contexts/operations/domain/resource-information-knowledge-entry.aggregate.ts) | Resource.Information 檢查當前治理資格、證據及歸屬世代，提交變更 |
 
 沿用 [Information 檔案與知識契約](resource.invariants.md#ports)；原檔、集合名稱、Operation ID、引用中的既有 Content 來源標記及授權語意維持相容；集合所有權已移交 Resource。驗證、發布和撤回是不同合法轉移；不能因為已有固定引用就授予讀權。
 
@@ -838,7 +838,7 @@ Draft (skip verification and publish directly) → Reject; Draft (valid fixed ev
 
 ### 知識條目
 
-Resource.Information 的 [knowledge-entry](#domain-information-model-6) 模組管理有固定證據的知識主張。來源 Repository 的個人本人或組織直接 Owner 可撰寫、明示驗證、發布及撤回。[揭露政策](../../src/contexts/operations/domain/resource-information-knowledge-entry.model.ts)限制草稿與已驗證但未發布的條目僅 Owner 可讀。[用例](../../src/contexts/operations/application/resource-manage-knowledge-entry.command.ts)在同一交易核對來源資格與歸屬世代，通過狀態判定後才讀固定證據。發布後仍須具備來源完整讀權，且同庫的固定檔案版次有效。撤回或證據失效後停止披露。
+Resource.Information 的 [knowledge-entry](#domain-information-model-6) 模組管理有固定證據的知識主張。來源 Repository 的個人本人或組織直接 Owner 可撰寫、明示驗證、發布及撤回。[揭露政策](../../src/contexts/operations/domain/resource-information-knowledge-entry.aggregate.ts)限制草稿與已驗證但未發布的條目僅 Owner 可讀。[用例](../../src/contexts/operations/application/resource-manage-knowledge-entry.command.ts)在同一交易核對來源資格與歸屬世代，通過狀態判定後才讀固定證據。發布後仍須具備來源完整讀權，且同庫的固定檔案版次有效。撤回或證據失效後停止披露。
 
 檔案、群聊摘要、Wiki 修訂和 AI 建議各自保留原有生命週期，均不能代替驗證決定。擴展主張類型、審閱職務、受眾、驗證效期、分類、更正、留存或發布通知，須先核定具名用例。[操作契約](resource.invariants.md#ports-9) · [候選設計](#domain-information-knowledge-entry-design)
 
@@ -846,7 +846,7 @@ Resource.Information 的 [knowledge-entry](#domain-information-model-6) 模組�
 
 ### knowledge-entry
 
-[KnowledgeEntry](../../src/contexts/operations/domain/resource-information-knowledge-entry.model.ts) 由 Owner、Repository 和條目 ID 定位，綁定來源歸屬世代。草稿固定主張、同庫 File ID 及 Revision ID。重送相同草稿取得原條目，不能以相同識別置換內容或證據。
+[KnowledgeEntry](../../src/contexts/operations/domain/resource-information-knowledge-entry.aggregate.ts) 由 Owner、Repository 和條目 ID 定位，綁定來源歸屬世代。草稿固定主張、同庫 File ID 及 Revision ID。重送相同草稿取得原條目，不能以相同識別置換內容或證據。
 
 草稿 → 已驗證 → 已發布 → 已撤回。每一步要求當前版次，驗證與發布分別記錄決策者。來源封存後禁止變更。即使固定證據失效，仍可撤回未封存來源的已發布條目。重新取得同一儲存庫不會恢復舊世代條目。
 
@@ -879,14 +879,14 @@ File 模組持有原檔和不可變版次。條目只持有引用與策展決定
 
 ### 物品與異動
 
-[Item](../../src/contexts/operations/domain/resource-physical-item.model.ts) 保存名稱、單位、追蹤方式、作用域、狀態、版本及各位置和保管人的持有量。分類、規格、外部編號與期限可省略。入庫時只需提供名稱、數量、單位和追蹤方式，無指定位置或保管人時使用空的持有位置。作用域由可信端提供，移交不改變所有權。
+[Item](../../src/contexts/operations/domain/resource-physical-item.aggregate.ts) 保存名稱、單位、追蹤方式、作用域、狀態、版本及各位置和保管人的持有量。分類、規格、外部編號與期限可省略。入庫時只需提供名稱、數量、單位和追蹤方式，無指定位置或保管人時使用空的持有位置。作用域由可信端提供，移交不改變所有權。
 
 | 追蹤方式 | 入庫與清冊 |
 | --- | --- |
 | individual | 每件一個系統 ID，數量固定為 1。每批 1 至 100 件，多件不得共用同一外部編號 |
 | quantity | 每次入庫建立一批，總量為各持有位置的正整數餘額之和。零餘額移除，空批次保留歷史 |
 
-[異動紀錄](../../src/contexts/operations/domain/resource-physical-record.model.ts)按物品版本追加，保留操作者、請求識別、時間、操作參數與選填作業識別。逐件入庫時每筆紀錄只記該件數量，原批次意圖留在收據。異動與歷史讀取共用動作集合，未識別動作不得當作移交。第一版採整數單位。期限僅作紀錄。追蹤方式只允許 individual、quantity；生命週期只允許 active、disabled、retired，由 Resource 純模型唯一判定。
+[異動紀錄](../../src/contexts/operations/domain/resource-physical-record.entity.ts)按物品版本追加，保留操作者、請求識別、時間、操作參數與選填作業識別。逐件入庫時每筆紀錄只記該件數量，原批次意圖留在收據。異動與歷史讀取共用動作集合，未識別動作不得當作移交。第一版採整數單位。期限僅作紀錄。追蹤方式只允許 individual、quantity；生命週期只允許 active、disabled、retired，由 Resource 純模型唯一判定。
 
 | 操作 | 成立條件及結果 |
 | --- | --- |
@@ -912,7 +912,7 @@ Repository 為作業提出預約並關聯來源結果。同設備的排他預約
 
 ### 排他預約判定
 
-[proposeReservation](../../src/contexts/operations/domain/resource-physical-reservation.model.ts) 接受來源提供的單一設備快照、作業意圖及當前預約資格。時間以 Unix 毫秒表示。來源須在同一交易讀取完整相關承諾與重送紀錄，重新判定後才能保存預約。
+[proposeReservation](../../src/contexts/operations/domain/resource-physical-reservation.entity.ts) 接受來源提供的單一設備快照、作業意圖及當前預約資格。時間以 Unix 毫秒表示。來源須在同一交易讀取完整相關承諾與重送紀錄，重新判定後才能保存預約。
 
 | 判定順序 | 結果 |
 | --- | --- |

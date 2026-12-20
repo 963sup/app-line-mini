@@ -9,7 +9,7 @@ import {
   changeVerification,
   isTrialParticipant,
   trialRecipient,
-} from '../domain/organization-account-verification.model.ts'
+} from '../domain/organization-account-verification.entity.ts'
 
 /** The host binds both test identities. Recheck the sender and case against the latest snapshot. */
 export function reviewTrial(

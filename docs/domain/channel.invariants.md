@@ -36,7 +36,7 @@ LINE 輸入以簽章及 isSelf 提及識別 Bot，先解析既有指令，剩餘
 
 conversation-ask 沿用 SummaryProvider 的問題分支，提供者須傳回各來源引文。Channel 在授權重讀後產生 citations，truncated 標示歷史掃描範圍。無可用內容時 summary 為 null。
 
-[ConversationSourceStore](../../src/contexts/communication/application/channel-source-processing.out-port.ts) 的 resolve 在同一交易核對政策、待解析訊息與時點，更新快照及授權證據。一般分頁不回傳解析文字。搜尋與交付前核對共用[有效來源投影](../../src/contexts/communication/domain/channel-conversation-media-evidence.model.ts)，附件只採用同版解析文字。
+[ConversationSourceStore](../../src/contexts/communication/application/channel-source-processing.out-port.ts) 的 resolve 在同一交易核對政策、待解析訊息與時點，更新快照及授權證據。一般分頁不回傳解析文字。搜尋與交付前核對共用[有效來源投影](../../src/contexts/communication/domain/channel-conversation-media-evidence.vo.ts)，附件只採用同版解析文字。
 
 問答沿用快照授權與 revision 核對，確認紀錄直接回覆，不送模型。
 
@@ -76,7 +76,7 @@ conversation-query 的 history 可帶 query 搜尋，不與 before 併用。先�
 
 #### 群聊摘要
 
-[分批入列](../../src/contexts/communication/application/channel-enqueue-due-digests.command.ts)限制每次掃描量。[未結事項](../../src/contexts/communication/domain/notification-daily-digest-digest-items.model.ts)只依提交時已授權的項目、時段及政策時區篩選。Channel 的會話快照保管原文、摘要訂閱及游標，Notification 裁決摘要時段及項目，Bootstrap 在同一交易建立派送工作並推進游標。
+[分批入列](../../src/contexts/communication/application/channel-enqueue-due-digests.command.ts)限制每次掃描量。[未結事項](../../src/contexts/communication/domain/notification-daily-digest-digest-items.service.ts)只依提交時已授權的項目、時段及政策時區篩選。Channel 的會話快照保管原文、摘要訂閱及游標，Notification 裁決摘要時段及項目，Bootstrap 在同一交易建立派送工作並推進游標。
 
 #### 渠道綁定與交互
 
@@ -84,7 +84,7 @@ conversation-query 的 history 可帶 query 搜尋，不與 before 併用。先�
 | --- | --- | --- | --- |
 | 管理群組綁定 | 具來源管理權的操作者用已驗簽事件產生的查核憑據選定資源、群組及能力。能力起點與綁定版本限制舊事件。 | [manage-line-group](../../src/contexts/communication/application/channel-manage-line-group.command.ts) · [契約](../../src/contexts/communication/contracts/channel-group-binding-input.schema.ts) | [接線](../../src/infrastructure/persistence/channel/firestore/channel-line-group-bindings.server.ts)|
 
-[群組證據](../../src/contexts/communication/domain/channel-group-binding-group-evidence.model.ts)只接受較新的觀測，重送不得重開已核銷的憑據或回退離群時間。有效綁定查核供對話模組取得當前群組及在席。Repository 群組派送需要綁定識別、能力時點及在席證據，Group Binding 持有綁定設定及操作者。[狀態轉換](../../src/contexts/communication/domain/channel-group-binding-resource-group.model.ts)決定有效變更，無變更時不更新版本或記錄。啟用、停用與能力窗口由[入口測試](../../tests/properties/properties-line-operations.test.ts)驗證。群組管理作用域查詢提供管理資格與資源世代。入口沿用群組設定與已驗簽 Webhook。[綁定查核](../../src/contexts/communication/application/channel-find-present-group-binding.query.ts)
+[群組證據](../../src/contexts/communication/domain/channel-group-binding-group-evidence.vo.ts)只接受較新的觀測，重送不得重開已核銷的憑據或回退離群時間。有效綁定查核供對話模組取得當前群組及在席。Repository 群組派送需要綁定識別、能力時點及在席證據，Group Binding 持有綁定設定及操作者。[狀態轉換](../../src/contexts/communication/domain/channel-group-binding-resource-group.aggregate.ts)決定有效變更，無變更時不更新版本或記錄。啟用、停用與能力窗口由[入口測試](../../tests/properties/properties-line-operations.test.ts)驗證。群組管理作用域查詢提供管理資格與資源世代。入口沿用群組設定與已驗簽 Webhook。[綁定查核](../../src/contexts/communication/application/channel-find-present-group-binding.query.ts)
 
 ### Private chat ownership
 

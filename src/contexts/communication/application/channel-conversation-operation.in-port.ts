@@ -1,6 +1,6 @@
 import type { FixedFileReference } from '../../operations/contracts/resource-public.api.ts'
 import type { ResourceRef } from '../../../core/resource/resource-ref.core.ts'
-import type { CandidateFields } from '../domain/channel-conversation-candidate.model.ts'
+import type { CandidateFields } from '../domain/channel-conversation-candidate.entity.ts'
 
 /** 交談用例以群組、目的地與儲存庫定位政策。異動命令依其效果攜帶適用的政策世代與來源版本。 */
 export type ConversationInput = {

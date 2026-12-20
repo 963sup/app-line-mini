@@ -1,3 +1,3 @@
-import type { DiscussionCommand } from '../domain/repository-discussion.model.ts'
+import type { DiscussionCommand } from '../domain/repository-discussion.aggregate.ts'
 
 export type SubmitDiscussion = (command: DiscussionCommand) => Promise<boolean>

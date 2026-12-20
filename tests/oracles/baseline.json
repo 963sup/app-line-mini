@@ -47,17 +47,17 @@
     "tests/oracles/social/social-profile-edit.oracle.test.ts": 10
   },
   "sources": {
-    "src/contexts/platform/domain/preference-localization-interface-locale.model.ts": {
+    "src/contexts/platform/domain/preference-localization-interface-locale.vo.ts": {
       "minKilled": 8,
       "maxGaps": 0,
       "maxUnowned": 0
     },
-    "src/contexts/communication/domain/channel-group-binding-resource-group.model.ts": {
+    "src/contexts/communication/domain/channel-group-binding-resource-group.aggregate.ts": {
       "minKilled": 26,
       "maxGaps": 0,
       "maxUnowned": 0
     },
-    "src/contexts/governance/domain/organization-structure-affiliation.model.ts": {
+    "src/contexts/governance/domain/organization-structure-affiliation.policy.ts": {
       "minKilled": 67,
       "maxGaps": 0,
       "maxUnowned": 0
@@ -67,12 +67,12 @@
       "maxGaps": 0,
       "maxUnowned": 0
     },
-    "src/contexts/governance/domain/organization-ownership.model.ts": {
+    "src/contexts/governance/domain/organization-ownership.policy.ts": {
       "minKilled": 83,
       "maxGaps": 0,
       "maxUnowned": 0
     },
-    "src/contexts/governance/domain/organization-account-governance-state.model.ts": {
+    "src/contexts/governance/domain/organization-account-governance-state.aggregate.ts": {
       "minKilled": 7,
       "maxGaps": 0,
       "maxUnowned": 0
@@ -87,17 +87,17 @@
       "maxGaps": 0,
       "maxUnowned": 0
     },
-    "src/contexts/governance/domain/organization-account-effective-membership.model.ts": {
+    "src/contexts/governance/domain/organization-account-effective-membership.policy.ts": {
       "minKilled": 18,
       "maxGaps": 0,
       "maxUnowned": 0
     },
-    "src/contexts/governance/domain/organization-structure-repository-links.model.ts": {
+    "src/contexts/governance/domain/organization-structure-repository-links.policy.ts": {
       "minKilled": 30,
       "maxGaps": 0,
       "maxUnowned": 0
     },
-    "src/contexts/governance/domain/iam-invitation.model.ts": {
+    "src/contexts/governance/domain/iam-invitation.aggregate.ts": {
       "minKilled": 19,
       "maxGaps": 0,
       "maxUnowned": 0
@@ -132,17 +132,17 @@
       "maxGaps": 0,
       "maxUnowned": 0
     },
-    "src/contexts/collaboration/domain/project-planning-project.model.ts": {
+    "src/contexts/collaboration/domain/project-planning-project.aggregate.ts": {
       "minKilled": 43,
       "maxGaps": 0,
       "maxUnowned": 0
     },
-    "src/contexts/collaboration/domain/project-repository-link.model.ts": {
+    "src/contexts/collaboration/domain/project-repository-link.vo.ts": {
       "minKilled": 8,
       "maxGaps": 0,
       "maxUnowned": 0
     },
-    "src/contexts/collaboration/domain/repository-delivery-group-delivery.model.ts": {
+    "src/contexts/collaboration/domain/repository-delivery-group-delivery.policy.ts": {
       "minKilled": 3,
       "maxGaps": 0,
       "maxUnowned": 0
@@ -152,12 +152,12 @@
       "maxGaps": 0,
       "maxUnowned": 0
     },
-    "src/contexts/operations/domain/resource-financial-capacity.model.ts": {
+    "src/contexts/operations/domain/resource-financial-capacity.vo.ts": {
       "minKilled": 26,
       "maxGaps": 0,
       "maxUnowned": 0
     },
-    "src/contexts/operations/domain/resource-financial-points-account.model.ts": {
+    "src/contexts/operations/domain/resource-financial-points-account.aggregate.ts": {
       "minKilled": 32,
       "maxGaps": 0,
       "maxUnowned": 0
@@ -217,12 +217,12 @@
       "maxGaps": 0,
       "maxUnowned": 0
     },
-    "src/contexts/collaboration/domain/repository-issue-participants.model.ts": {
+    "src/contexts/collaboration/domain/repository-issue-participants.service.ts": {
       "minKilled": 10,
       "maxGaps": 0,
       "maxUnowned": 0
     },
-    "src/contexts/collaboration/domain/gist-publication-gist.model.ts": {
+    "src/contexts/collaboration/domain/gist-publication-gist.aggregate.ts": {
       "minKilled": 58,
       "maxGaps": 0,
       "maxUnowned": 0
@@ -232,37 +232,37 @@
       "maxGaps": 0,
       "maxUnowned": 0
     },
-    "src/contexts/engagement/domain/social-follow.model.ts": {
+    "src/contexts/engagement/domain/social-follow.entity.ts": {
       "minKilled": 2,
       "maxGaps": 0,
       "maxUnowned": 0
     },
-    "src/contexts/engagement/domain/recognition-achievement-issue-achievement.model.ts": {
+    "src/contexts/engagement/domain/recognition-achievement-issue-achievement.entity.ts": {
       "minKilled": 7,
       "maxGaps": 0,
       "maxUnowned": 0
     },
-    "src/contexts/engagement/domain/social-sponsors-sponsor-page.model.ts": {
+    "src/contexts/engagement/domain/social-sponsors-sponsor-page.aggregate.ts": {
       "minKilled": 19,
       "maxGaps": 0,
       "maxUnowned": 0
     },
-    "src/contexts/communication/domain/notification-inbox-notice-state.model.ts": {
+    "src/contexts/communication/domain/notification-inbox-notice-state.vo.ts": {
       "minKilled": 8,
       "maxGaps": 0,
       "maxUnowned": 0
     },
-    "src/contexts/operations/domain/workforce-leave.model.ts": {
+    "src/contexts/operations/domain/workforce-leave.aggregate.ts": {
       "minKilled": 24,
       "maxGaps": 0,
       "maxUnowned": 0
     },
-    "src/contexts/operations/domain/resource-intangible-daily-budget.model.ts": {
+    "src/contexts/operations/domain/resource-intangible-daily-budget.vo.ts": {
       "minKilled": 13,
       "maxGaps": 0,
       "maxUnowned": 0
     },
-    "src/contexts/communication/domain/channel-endpoint-chat-link.model.ts": {
+    "src/contexts/communication/domain/channel-endpoint-chat-link.aggregate.ts": {
       "minKilled": 10,
       "maxGaps": 0,
       "maxUnowned": 0
@@ -297,7 +297,7 @@
       "maxGaps": 0,
       "maxUnowned": 0
     },
-    "src/contexts/governance/domain/organization-account-directory-owners.model.ts": {
+    "src/contexts/governance/domain/organization-account-directory-owners.policy.ts": {
       "minKilled": 12,
       "maxGaps": 0,
       "maxUnowned": 0
@@ -307,13 +307,23 @@
       "maxGaps": 0,
       "maxUnowned": 0
     },
-    "src/contexts/governance/domain/organization-account-team.model.ts": {
-      "minKilled": 155,
+    "src/contexts/governance/domain/organization-account-team.aggregate.ts": {
+      "minKilled": 148,
       "maxGaps": 0,
       "maxUnowned": 0
     },
-    "src/contexts/governance/domain/organization-structure-hierarchy.model.ts": {
+    "src/contexts/governance/domain/organization-structure-hierarchy.policy.ts": {
       "minKilled": 50,
+      "maxGaps": 0,
+      "maxUnowned": 0
+    },
+    "src/contexts/governance/domain/organization-account-team-disclosure.policy.ts": {
+      "minKilled": 26,
+      "maxGaps": 0,
+      "maxUnowned": 0
+    },
+    "src/contexts/governance/domain/organization-account-team-roster.specification.ts": {
+      "minKilled": 43,
       "maxGaps": 0,
       "maxUnowned": 0
     }

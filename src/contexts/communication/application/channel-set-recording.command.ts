@@ -1,4 +1,4 @@
-import type { Conversation } from '../domain/channel-conversation.model.ts'
+import type { Conversation } from '../domain/channel-conversation.aggregate.ts'
 
 /** Pause intake only. Keep the original authorization, retention deadline and unsend processing. */
 export async function setRecording(

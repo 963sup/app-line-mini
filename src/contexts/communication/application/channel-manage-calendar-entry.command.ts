@@ -1,5 +1,5 @@
-import { changeCalendarEntry } from '../domain/channel-confirmed-item-calendar-entry.model.ts'
-import type { CalendarCommand } from '../domain/channel-confirmed-item-calendar-entry.model.ts'
+import { changeCalendarEntry } from '../domain/channel-confirmed-item-calendar-entry.entity.ts'
+import type { CalendarCommand } from '../domain/channel-confirmed-item-calendar-entry.entity.ts'
 import type { CalendarEntryStore } from './channel-calendar-entry-store.out-port.ts'
 
 /** Only confirmed conversation sources can update dates or close reminders in the review transaction. */

@@ -1,7 +1,7 @@
 import { permitsOwnerAction } from '../../governance/contracts/organization-public.api.ts'
 import { matchesRequiredSubject } from '../../../core/authorization/authorization-expected-subject.core.ts'
-import { changeSavedSponsors } from '../domain/social-sponsors-sponsor-page.model.ts'
-import type { SponsorProfile } from '../domain/social-sponsors-sponsor-page.model.ts'
+import { changeSavedSponsors } from '../domain/social-sponsors-sponsor-page.aggregate.ts'
+import type { SponsorProfile } from '../domain/social-sponsors-sponsor-page.aggregate.ts'
 import type { OwnershipFacts } from '../../governance/contracts/organization-public.api.ts'
 import type { SponsorPages } from './social-sponsor-pages.out-port.ts'
 

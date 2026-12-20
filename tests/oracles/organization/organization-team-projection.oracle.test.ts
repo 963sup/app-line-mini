@@ -48,11 +48,9 @@ These observations do not verify a particular repository operation or durable wr
 None.
 */
 import { differs, oracleProperty, pass } from '@tanstack/oracles'
-import {
-  disclosedTeams,
-  validTeamRoster,
-} from '../../../src/contexts/governance/domain/organization-account-team.model.ts'
-import type { Team } from '../../../src/contexts/governance/domain/organization-account-team.model.ts'
+import { validTeamRoster } from '../../../src/contexts/governance/domain/organization-account-team-roster.specification.ts'
+import { disclosedTeams } from '../../../src/contexts/governance/domain/organization-account-team-disclosure.policy.ts'
+import type { Team } from '../../../src/contexts/governance/domain/organization-account-team.entity.ts'
 
 const disclosure = 'ORG-TEAM-03'
 const rosterLaw = 'ORG-TEAM-04'
@@ -107,7 +105,9 @@ oracleProperty<(typeof views)[number], unknown>({
     authority: 'docs/domain/organization.model.md#model',
     limits: 'Team list, not repository grants.',
   },
-  owns: ['src/contexts/governance/domain/organization-account-team.model.ts#disclosedTeams'],
+  owns: [
+    'src/contexts/governance/domain/organization-account-team-disclosure.policy.ts#disclosedTeams',
+  ],
   histories: views,
   label: ([name]) => name,
   model: ([, account, expected]) => [expected, account],
@@ -167,7 +167,9 @@ oracleProperty<(typeof projections)[number], unknown>({
     authority: 'docs/domain/organization.model.md#model',
     limits: 'Read projection. No versioned mutation.',
   },
-  owns: ['src/contexts/governance/domain/organization-account-team.model.ts#validTeamRoster'],
+  owns: [
+    'src/contexts/governance/domain/organization-account-team-roster.specification.ts#validTeamRoster',
+  ],
   histories: projections,
   label: ([name]) => name,
   model: ([, teams, expected]) => [expected, teams],

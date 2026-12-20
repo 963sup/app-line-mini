@@ -18,7 +18,7 @@ export function readContributions(
   profileId: string,
   year?: number,
 ) {
-  const { from, until } = contributionPeriod(year)
+  const { from, until } = contributionPeriod(year, Date.now())
   return runFirestoreTransaction(
     db,
     async (tx) => {
@@ -86,7 +86,7 @@ export function readContributionIssues(
   },
 ) {
   const { after } = input
-  const interval = contributionInterval(input.date, input.year)
+  const interval = contributionInterval(input.date, input.year, Date.now())
   return runFirestoreTransaction(
     db,
     async (tx) => {

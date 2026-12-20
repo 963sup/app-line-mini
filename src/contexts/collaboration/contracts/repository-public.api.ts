@@ -1,10 +1,10 @@
 import type { CheckInOutEvent } from './repository-activity.schema.ts'
 
-import type { AttemptObservation } from '../domain/repository-actions-delivery-attempt.model.ts'
+import type { AttemptObservation } from '../domain/repository-actions-delivery-attempt.entity.ts'
 
-import type { Issue, IssueRelation } from '../domain/repository-issue-read-model.model.ts'
+import type { Issue, IssueRelation } from '../domain/repository-issue-detail.entity.ts'
 
-import type { CollaborationEvent } from '../domain/repository-collaboration-event.model.ts'
+import type { CollaborationEvent } from '../domain/repository-collaboration-event.event.ts'
 
 import type {
   EventFact,
@@ -12,22 +12,22 @@ import type {
   VersionedOccurrence,
 } from '../../../core/event/event-fact.core.ts'
 
-import type { IssueClosed, IssueEdited } from '../domain/repository-issue.model.ts'
+import type { IssueClosed, IssueEdited } from '../domain/repository-issue.aggregate.ts'
 
 export type { RepositoryRole } from './repository-role.schema.ts'
-export { issueCloseReasons } from '../domain/repository-issue.model.ts'
+export { issueCloseReasons } from '../domain/repository-issue.aggregate.ts'
 export type {
   IssueClosed,
   IssueEdited,
   IssueContentRevision,
-} from '../domain/repository-issue.model.ts'
+} from '../domain/repository-issue.aggregate.ts'
 export type {
   Issue,
   IssueEvidence,
   IssueRelation,
   IssueLocalTimelineChange,
   IssueTimelineEvent,
-} from '../domain/repository-issue-read-model.model.ts'
+} from '../domain/repository-issue-detail.entity.ts'
 
 export type IssueSource = Pick<Issue, 'repositoryId' | 'number' | 'title' | 'closeReason'>
 
@@ -93,9 +93,9 @@ export {
   collaborationRoutes,
   repositorySubscriptions,
   snapshotWorkflow,
-} from '../domain/repository-actions-automations.model.ts'
+} from '../domain/repository-actions-automations.service.ts'
 
-export type { WorkflowId, WorkflowRun } from '../domain/repository-actions-workflows.model.ts'
+export type { WorkflowId, WorkflowRun } from '../domain/repository-actions-workflows.aggregate.ts'
 export type {
   CheckInOutEvent,
   ActivityInput,
@@ -124,7 +124,7 @@ export type RepositoryEventSubscription<TScope> = EventSubscription<TScope, Repo
   ) => Promise<void> | void
 }
 
-export type { CollaborationEvent } from '../domain/repository-collaboration-event.model.ts'
+export type { CollaborationEvent } from '../domain/repository-collaboration-event.event.ts'
 export type { HumanRecord } from '../../operations/contracts/workforce-public.api.ts'
 
 export type LineGroupDelivery = {

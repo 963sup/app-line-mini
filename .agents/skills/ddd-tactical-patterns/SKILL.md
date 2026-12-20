@@ -53,3 +53,5 @@ class Order {
 - It should be paired with testing patterns for invariant coverage.
 
 [Tactical checklist](references/tactical-checklist.md)
+
+Use the [tactical role and transaction rules](../../../src/contexts/AGENTS.md#tactical-roles-and-transaction-ownership). Compare pnpm check:domain before and after changes. Exercise denials, replay and failed commits at the calling boundary. Keep publicly observable behavior under contract tests.

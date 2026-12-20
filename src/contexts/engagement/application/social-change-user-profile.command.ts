@@ -1,4 +1,4 @@
-import type { ProfileStatusCommand } from '../domain/social-profile-status.model.ts'
+import type { ProfileStatusCommand } from '../domain/social-profile-status.vo.ts'
 
 export type ProfileChange =
   | ProfileStatusCommand

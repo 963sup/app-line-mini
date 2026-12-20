@@ -1,8 +1,8 @@
-import { matchesMovement } from '../domain/workforce-movement.model.ts'
+import { matchesMovement } from '../domain/workforce-movement.entity.ts'
 import type { Access, ActivityWrite } from '../contracts/workforce-public.api.ts'
-import type { Movement } from '../domain/workforce-movement.model.ts'
+import type { Movement } from '../domain/workforce-movement.entity.ts'
 import type { ParticipationCommand } from './workforce-participation.out-port.ts'
-import { changeParticipationInterval } from '../domain/workforce-attendance-participation.model.ts'
+import { changeParticipationInterval } from '../domain/workforce-attendance-participation.aggregate.ts'
 
 /** Resolve all reads before staging either side of the attendance transition. */
 export async function prepareMovement(

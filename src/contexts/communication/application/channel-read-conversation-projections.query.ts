@@ -2,10 +2,13 @@ import type { AssistantSettings } from './channel-conversation-operation.in-port
 import type { TransactionScope } from '../../../core/transaction/transaction-scope.core.ts'
 import type { UnitOfWork } from '../../../core/transaction/transaction-unit-of-work.core.ts'
 import { authorizedConversation } from './channel-permits-conversation-policy.query.ts'
-import { confirmedTools } from '../domain/channel-confirmed-item-confirmed-tools.model.ts'
-import type { Tool } from '../domain/channel-confirmed-item-confirmed-tools.model.ts'
-import { hasPendingEvidence, resolveReviewEvidence } from '../domain/channel-conversation.model.ts'
-import type { Conversation } from '../domain/channel-conversation.model.ts'
+import { confirmedTools } from '../domain/channel-confirmed-item-confirmed-tools.service.ts'
+import type { Tool } from '../domain/channel-confirmed-item-confirmed-tools.service.ts'
+import {
+  hasPendingEvidence,
+  resolveReviewEvidence,
+} from '../domain/channel-conversation.aggregate.ts'
+import type { Conversation } from '../domain/channel-conversation.aggregate.ts'
 import type { ReadConversationRows } from './channel-read-conversation-rows.out-port.ts'
 
 export async function readConversationReviewInbox(subject: string, readRows: ReadConversationRows) {

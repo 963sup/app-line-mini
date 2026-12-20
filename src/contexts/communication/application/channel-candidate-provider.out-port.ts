@@ -1,4 +1,4 @@
-import type { Candidate, CandidateChange } from '../domain/channel-conversation-candidate.model.ts'
+import type { Candidate, CandidateChange } from '../domain/channel-conversation-candidate.entity.ts'
 
 /** 快照內的發送者代號只用於同一範圍內關聯，不向模型傳送外部平台帳戶識別。 */
 export type CandidateProvider = (input: {

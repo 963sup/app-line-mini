@@ -172,7 +172,7 @@ Enable `TANSTACK_DEVTOOLS=1` in local Vite development to observe Router and the
 
 ## From requirements to verification
 
-**Searching, expanding, and editing Issues.** Router owns bookmarkable criteria. The source view query selects, counts and sorts Issues; Virtual limits mounted rows and Form owns drafts. Verify filtered navigation, expansion, full-list mode and command outcomes. [View query](../../../src/contexts/collaboration/domain/repository-issue-select-issue-view.model.ts) · [Data entry point](../../../src/app/features/repository/sources/repository-issue-requests.model.ts)
+**Searching, expanding, and editing Issues.** Router owns bookmarkable criteria. The source view query selects, counts and sorts Issues; Virtual limits mounted rows and Form owns drafts. Verify filtered navigation, expansion, full-list mode and command outcomes. [View query](../../../src/contexts/collaboration/domain/repository-issue-select-issue-view.service.ts) · [Data entry point](../../../src/app/features/repository/sources/repository-issue-requests.model.ts)
 
 **Pulse date ranges and charts.** Verify source authorization and UTC aggregation, distinguish event counts from distinct Issues, and compare chart values with the underlying data. [Pulse entry point](../../../src/routes/functions/repository/pulse/read-pulse.functions.ts) · [Chart](../../../src/app/features/repository/pulse/repository-pulse-chart.view.tsx)
 

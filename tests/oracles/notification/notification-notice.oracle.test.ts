@@ -44,7 +44,7 @@ Caller authentication and storage transactions are checked separately.
 None within this decision.
 */
 import { differs, oracleProperty, pass } from '@tanstack/oracles'
-import { isNoticeField } from '../../../src/contexts/communication/domain/notification-inbox-notice-state.model.ts'
+import { isNoticeField } from '../../../src/contexts/communication/domain/notification-inbox-notice-state.vo.ts'
 
 const id = 'NTF-01'
 const histories: Array<{
@@ -65,9 +65,7 @@ oracleProperty<(typeof histories)[number], unknown>({
     authority: 'notification charter',
     limits: 'Pure decision only.',
   },
-  owns: [
-    'src/contexts/communication/domain/notification-inbox-notice-state.model.ts#isNoticeField',
-  ],
+  owns: ['src/contexts/communication/domain/notification-inbox-notice-state.vo.ts#isNoticeField'],
   histories,
   label: (h) => h.name,
   model: (h) => [h.expected, h.args],

@@ -98,12 +98,12 @@
 | 庫授權 | 管理者按版本調整直接或團隊授權，inspect 與異動範圍一致。IAM 核銷沿用邀請人與來源版本，未指定角色時只授予摘要讀權。 | [授權政策用例](../../src/contexts/collaboration/application/repository-access-policy.command.ts) · [契約](../../src/contexts/collaboration/contracts/repository-manage-access-input.schema.ts) | [接線](../../src/bootstrap/dependencies/repository/firestore/repository-access.server.ts)|
 | Issue、留言與事件 | 具來源資格者依庫內編號操作；建立／留言依 requestId，狀態命令依 expectedVersion，只有已成立的指派或關閉觸發相應訂閱。 | [manage-issue](../../src/contexts/collaboration/application/repository-manage-issue.command.ts) · [契約](../../src/contexts/collaboration/application/repository-manage-issue.out-port.ts) | [接線](../../src/bootstrap/dependencies/repository/firestore/repository-issue.server.ts)|
 | 工作依賴與證據 | 管理者檢查關係兩端及圖中循環，證據須定位有效同庫 File Revision，連結不複製內容。 | [manage-issue-relations](../../src/contexts/collaboration/application/repository-manage-issue-relations.command.ts) · [契約](../../src/contexts/collaboration/contracts/repository-manage-issue-relations-input.schema.ts) | [接線](../../src/bootstrap/dependencies/repository/firestore/repository-relations.server.ts)|
-| 分類與期限 | 具權限的庫管理者維護庫內標籤與里程碑。指派前查目標歸屬；過期版本不得覆寫。 | [manage-milestones](../../src/contexts/collaboration/application/repository-manage-milestones.command.ts) · [契約](../../src/contexts/collaboration/contracts/repository-manage-milestones-input.schema.ts) | [接線](../../src/bootstrap/dependencies/repository/firestore/repository-classifications.server.ts)|
+| 分類與期限 | 具權限的庫管理者維護庫內標籤與里程碑。指派前查目標歸屬；過期版本不得覆寫。 | [manage-milestones](../../src/contexts/collaboration/application/repository-manage-metadata.command.ts) · [契約](../../src/contexts/collaboration/contracts/repository-manage-milestones-input.schema.ts) | [接線](../../src/bootstrap/dependencies/repository/firestore/repository-classifications.server.ts)|
 | 討論與答案 | 有來源資格者在指定分類發文／回覆；採納必須是該討論可用的答案。轉 Issue 時重送只對應一次建立。 | [manage-discussions](../../src/contexts/collaboration/application/repository-manage-discussions.command.ts) · [契約](../../src/contexts/collaboration/contracts/repository-manage-discussions-input.schema.ts) | [接線](../../src/bootstrap/dependencies/repository/firestore/repository-discussions.server.ts)|
 | Wiki 修訂與重新命名 | 管理者對授權庫中的穩定頁面提交內容或名稱，過期修訂須重讀。 | [revise-wiki](../../src/contexts/collaboration/application/repository-revise-wiki.command.ts) · [契約](../../src/contexts/collaboration/contracts/repository-wiki-revise-wiki.contract.ts) | [接線](../../src/bootstrap/dependencies/repository/firestore/repository-wiki.server.ts)|
 | 星標及私人清單 | 登入者設定本人與可讀庫的唯一關係；相同意圖重送後星數維持一致。 | [set-star](../../src/contexts/collaboration/application/repository-set-star.command.ts) · [契約](../../src/contexts/collaboration/application/repository-set-star.out-port.ts) | [接線](../../src/bootstrap/dependencies/repository/firestore/repository-stars.server.ts)|
-| 活動與物理圍籬 | 個人庫擁有者或有讀權的組織成員為本人簽到簽退。全域 User 指標、場次、收據與事件一起提交；撤權後限制紀錄與座標讀取。 | [check-out](../../src/contexts/operations/domain/workforce-attendance-participation.model.ts) · [契約](../../src/contexts/operations/contracts/workforce-activity.schema.ts) | [接線](../../src/infrastructure/persistence/repository/firestore/repository-activity.server.ts)|
-| 活動洞察與貢獻 | 觀看者按當下庫讀權及期間取得來源統計；缺少來源建立資料的 Issue 不納入個人貢獻。 | [period](../../src/contexts/collaboration/domain/repository-insights-period.model.ts) · [契約](../../src/routes/functions/repository/contribution/read-contributions.functions.ts) | [接線](../../src/bootstrap/dependencies/repository/firestore/repository-contributions.server.ts)|
+| 活動與物理圍籬 | 個人庫擁有者或有讀權的組織成員為本人簽到簽退。全域 User 指標、場次、收據與事件一起提交；撤權後限制紀錄與座標讀取。 | [check-out](../../src/contexts/operations/domain/workforce-attendance-participation.aggregate.ts) · [契約](../../src/contexts/operations/contracts/workforce-activity.schema.ts) | [接線](../../src/infrastructure/persistence/repository/firestore/repository-activity.server.ts)|
+| 活動洞察與貢獻 | 觀看者按當下庫讀權及期間取得來源統計；缺少來源建立資料的 Issue 不納入個人貢獻。 | [period](../../src/contexts/collaboration/domain/repository-insights-period.vo.ts) · [契約](../../src/routes/functions/repository/contribution/read-contributions.functions.ts) | [接線](../../src/bootstrap/dependencies/repository/firestore/repository-contributions.server.ts)|
 | Actions、Run 與用量 | 讀者查當前可見庫及 Workflow 目錄，用例傳入公開 Workflow 清單與七天區間，Adapter 在同一讀取交易驗權與計數；查詢無狀態寫入。 | [read-action-runs](../../src/contexts/collaboration/application/repository-read-action-runs.query.ts) · [契約](../../src/contexts/collaboration/contracts/repository-actions-read-actions-usage.contract.ts) | [接線](../../src/bootstrap/dependencies/repository/firestore/repository-action-run.server.ts)|
 
 ### 資源與具名能力
@@ -134,12 +134,12 @@ Issue detail 依當前 Owner、Repository ID 及庫內編號在來源讀取交�
 ### 對應的讀取與修改入口
 
 - 工作與討論各自重查來源權限。可從[列 Issue](../../src/contexts/collaboration/application/repository-list-issues.query.ts)、[列討論](../../src/contexts/collaboration/application/repository-read-discussions.query.ts)回查來源模型與關聯；核對來源範圍與管理旗標。核對參與者、計數與排序。
-- [維護 Label](../../src/contexts/collaboration/application/repository-manage-labels.command.ts)、[讀 Label](../../src/contexts/collaboration/application/repository-read-labels.query.ts)與[讀 Milestone](../../src/contexts/collaboration/application/repository-read-milestones.query.ts)沿用庫內分類 Adapter。標籤可同時多選，里程碑採單一指派。
+- [維護 Label](../../src/contexts/collaboration/application/repository-manage-metadata.command.ts)、[讀 Label](../../src/contexts/collaboration/application/repository-read-labels.query.ts)與[讀 Milestone](../../src/contexts/collaboration/application/repository-read-milestones.query.ts)沿用庫內分類 Adapter。標籤可同時多選，里程碑採單一指派。
 - [Wiki 改名](../../src/contexts/collaboration/application/repository-rename-wiki.command.ts)與[Wiki 讀取](../../src/contexts/collaboration/application/repository-read-wiki.query.ts)分別處理路徑和內容；涵蓋名稱衝突及舊定位。[星標查詢](../../src/contexts/collaboration/application/repository-read-stars.query.ts)依觀看者讀權過濾，各人的清單名稱只對本人顯示。
 
 **Issue 關係模組的拆分驗收。** 保留既有 `manage-issue-relations` 入口；測跨庫改掛時舊父項、新父項與子項的權限，兩筆同時掛接只能形成一個父項。失敗後重讀圖與來源 Issue，不能留下半次改掛。測試應走現行寫入 Port，保留按關係種類競爭的交易。
 
-**模組接線。** [關係圖寫入 Port](../../src/contexts/collaboration/application/repository-manage-issue-relations.out-port.ts)接收端點及關係意圖。[圖規則](../../src/contexts/collaboration/domain/repository-issue-relation-graph-issue-relations.model.ts)由 [Repository 持久化契約](../../src/contexts/collaboration/contracts/repository-persistence.api.ts) 匯出。[交易組裝](../../src/bootstrap/dependencies/repository/firestore/repository-relations.server.ts) 接入[寫入端](../../src/infrastructure/persistence/repository/firestore/repository-relations.server.ts)，在同次交易重驗端點資格、讀取同種邊並提交圖版本。對外 Operation 仍以既有 Issue 路徑接入。
+**模組接線。** [關係圖寫入 Port](../../src/contexts/collaboration/application/repository-manage-issue-relations.out-port.ts)接收端點及關係意圖。[圖規則](../../src/contexts/collaboration/domain/repository-issue-relation-graph-issue-relations.service.ts)由 [Repository 持久化契約](../../src/contexts/collaboration/contracts/repository-persistence.api.ts) 匯出。[交易組裝](../../src/bootstrap/dependencies/repository/firestore/repository-relations.server.ts) 接入[寫入端](../../src/infrastructure/persistence/repository/firestore/repository-relations.server.ts)，在同次交易重驗端點資格、讀取同種邊並提交圖版本。對外 Operation 仍以既有 Issue 路徑接入。
 
 [來源協作契約](../../src/bootstrap/operations/repository/repository-collaboration.server.ts)提供具授權 Repository 快照、固定 File Revision、來源 Issue 結果及建立能力。渠道範圍查詢提供來源事實，由各消費者決定相應資格。
 
@@ -155,7 +155,7 @@ Issue detail 依當前 Owner、Repository ID 及庫內編號在來源讀取交�
 
 ### 資料版本控制
 
-[Create Repository](../../src/contexts/collaboration/application/repository-create-repository.command.ts) 經 [RepositoryCreationPort](../../src/contexts/collaboration/application/repository-create-repository.out-port.ts) 接收完整領域建立計畫，普通庫、Fork、Template 共用容器、名稱及版本狀態原子儲存入口。新建 Repository 與唯一預設 main 原子成立，Branch 讀取回傳 null HEAD，Commit 清單回傳空集合；未知 Branch 或單筆 Commit 仍回查無資料。所有 Push 及顯式初始化透過同一 [Domain Commit Transition](../../src/contexts/collaboration/domain/repository-version-state.model.ts) 重驗原分支與資格，保留分支建立事實；不推測舊容器歷史。
+[Create Repository](../../src/contexts/collaboration/application/repository-create-repository.command.ts) 經 [RepositoryCreationPort](../../src/contexts/collaboration/application/repository-create-repository.out-port.ts) 接收完整領域建立計畫，普通庫、Fork、Template 共用容器、名稱及版本狀態原子儲存入口。新建 Repository 與唯一預設 main 原子成立，Branch 讀取回傳 null HEAD，Commit 清單回傳空集合；未知 Branch 或單筆 Commit 仍回查無資料。所有 Push 及顯式初始化透過同一 [Domain Commit Transition](../../src/contexts/collaboration/domain/repository-version-state.aggregate.ts) 重驗原分支與資格，保留分支建立事實；不推測舊容器歷史。
 
 [具名命令](../../src/contexts/collaboration/contracts/repository-version-control-manage-version-control.contract.ts)包括初始化、分支生命週期與保護、Push、Tag、Fork 與同步、PR 建立／更新／審查／留言／關閉／重開／更新來源與合併、Topics／Properties／Template；[讀取契約](../../src/contexts/collaboration/contracts/repository-version-control-read-version-control.contract.ts)提供同一有界、授權後的版本工作區。各操作經[應用用例](../../src/contexts/collaboration/application/repository-manage-version-control.command.ts)或[查詢](../../src/contexts/collaboration/application/repository-read-version-control.query.ts)組合純 Domain，沿[交易 Port](../../src/contexts/collaboration/application/repository-store.out-port.ts)與[原生 Firestore Adapter](../../src/bootstrap/dependencies/repository/firestore/repository-version-control.server.ts)共用庫授權、名稱保留及一致性交易。
 
@@ -198,7 +198,7 @@ Inbox、未讀篩選與 Dashboard 使用同一讀取操作。讀取、計數及�
 
 [Issue 新提及](../../src/contexts/collaboration/application/repository-receive-issue-mention.handler.ts) 透過 [Port](../../src/contexts/communication/application/notification-issue-mention.out-port.ts) 重查每位接收者來源讀權，批次先讀後寫；Thread 效果與消費確認同筆提交。
 
-[Discussion 提交](../../src/contexts/collaboration/application/repository-manage-discussions.command.ts)與交易內的資格查核使用[同一角色規則](../../src/contexts/collaboration/domain/repository-discussion.model.ts)。Issue 與 Discussion 分別核對來源歸屬，Discussion 另排除已撤回的公告。兩者共用[留言參與者分頁](../../src/infrastructure/persistence/repository/firestore/repository-comment-participants.server.ts)。只取事件發生時已存在且協作版本早於事件的留言，缺少版本的舊留言以時間判定。游標依掃描的最後一筆推進，即使整頁沒有符合的作者也要接續。
+[Discussion 提交](../../src/contexts/collaboration/application/repository-manage-discussions.command.ts)與交易內的資格查核使用[同一角色規則](../../src/contexts/collaboration/domain/repository-discussion.aggregate.ts)。Issue 與 Discussion 分別核對來源歸屬，Discussion 另排除已撤回的公告。兩者共用[留言參與者分頁](../../src/infrastructure/persistence/repository/firestore/repository-comment-participants.server.ts)。只取事件發生時已存在且協作版本早於事件的留言，缺少版本的舊留言以時間判定。游標依掃描的最後一筆推進，即使整頁沒有符合的作者也要接續。
 
 [協作消費](../../src/contexts/collaboration/application/repository-receive-collaboration.handler.ts) 透過 [Port](../../src/contexts/communication/application/notification-collaboration.out-port.ts) 分頁查取來源參與、訂閱及 Watch 候選，核對來源讀權後在同筆交易更新 Thread 與待投遞游標。[Watch 用例](../../src/contexts/communication/application/notification-manage-watch.command.ts) 依政策及原有訂閱關係寫入。
 
@@ -274,7 +274,7 @@ Inbox、未讀篩選與 Dashboard 使用同一讀取操作。讀取、計數及�
 
 ## Workflows
 
-- **MUST** Identify both the Workflow and its trigger using the [source catalog](../../src/contexts/collaboration/domain/repository-actions-automations.model.ts). Internal completion receipts must not be used to determine cancellation, rerun, or redelivery of public Runs.
+- **MUST** Identify both the Workflow and its trigger using the [source catalog](../../src/contexts/collaboration/domain/repository-actions-automations.service.ts). Internal completion receipts must not be used to determine cancellation, rerun, or redelivery of public Runs.
 
 <a id="domain-activity-rules"></a>
 
@@ -293,7 +293,7 @@ Inbox、未讀篩選與 Dashboard 使用同一讀取操作。讀取、計數及�
 
 ## Discussions and answers
 
-- **MUST** Select authorization under the [Discussion rules](../../src/contexts/collaboration/domain/repository-discussion.model.ts) and verify the original intent. Recheck announcement maintenance eligibility, withdrawal, and comment validity even on replay.
+- **MUST** Select authorization under the [Discussion rules](../../src/contexts/collaboration/domain/repository-discussion.aggregate.ts) and verify the original intent. Recheck announcement maintenance eligibility, withdrawal, and comment validity even on replay.
 
 ## Traffic observations
 

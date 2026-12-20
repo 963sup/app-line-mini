@@ -1,8 +1,8 @@
 import { expect, it, vi } from 'vitest'
 import { evaluateIssueAchievement } from '../../src/contexts/engagement/application/recognition-evaluate-issue-achievement.command.ts'
 import { discussionAnnouncementRead } from '../../src/contexts/communication/application/notification-mark-announcement-read.command.ts'
-import { advanceSourceReminder } from '../../src/contexts/communication/domain/notification-reminder-source-reminder.model.ts'
-import { decideDigestSubscription } from '../../src/contexts/communication/domain/notification-daily-digest-digest-subscription.model.ts'
+import { advanceSourceReminder } from '../../src/contexts/communication/domain/notification-reminder-source-reminder.entity.ts'
+import { decideDigestSubscription } from '../../src/contexts/communication/domain/notification-daily-digest-digest-subscription.entity.ts'
 import { decideRequest } from '../../src/contexts/operations/domain/workforce-review-request-review.policy.ts'
 
 it('rechecks profile existence after a failed award and delegates replay to the same key', async () => {

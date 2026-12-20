@@ -1,4 +1,4 @@
-import { planDraftConversion } from '../domain/project-planning-project-item.model.ts'
+import { planDraftConversion } from '../domain/project-planning-project-item.entity.ts'
 import { projectAccess } from './project-access.service.ts'
 import type { ProjectAccess, ProjectOwner } from './project-access.service.ts'
 import type {

@@ -51,7 +51,7 @@ import {
   readExpenseClaim,
 } from '../../../src/contexts/operations/application/resource-expense-claim-access.service.ts'
 import { manageExpenseClaim } from '../../../src/contexts/operations/application/resource-manage-expense-claim.command.ts'
-import type { ExpenseClaim } from '../../../src/contexts/operations/domain/resource-financial-expense-claim.model.ts'
+import type { ExpenseClaim } from '../../../src/contexts/operations/domain/resource-financial-expense-claim.aggregate.ts'
 
 const cases = Array.from({ length: 256 }, (_, i) => i)
 function scenario(i: number) {

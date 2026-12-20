@@ -1,4 +1,4 @@
-import type { PrivateDestination } from '../domain/notification-subscription-private-delivery.model.ts'
+import type { PrivateDestination } from '../domain/notification-subscription-private-delivery.policy.ts'
 import type { UnitOfWork } from '../../../core/transaction/transaction-unit-of-work.core.ts'
 import type { TransactionScope } from '../../../core/transaction/transaction-scope.core.ts'
 

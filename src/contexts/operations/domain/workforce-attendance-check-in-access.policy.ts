@@ -1,4 +1,4 @@
-import { canParticipate } from './workforce-attendance-participation.model.ts'
+import { canParticipate } from './workforce-attendance-participation.aggregate.ts'
 
 /** 個人庫限本人，組織庫限現行成員。兩者均須符合當前歸屬與完整讀權。 */
 export function participationAccess(

@@ -1,8 +1,8 @@
 import {
   confirmedAnswer,
   expandQuestion,
-} from '../domain/channel-conversation-confirmed-answer.model.ts'
-import type { Conversation } from '../domain/channel-conversation.model.ts'
+} from '../domain/channel-conversation-confirmed-answer.service.ts'
+import type { Conversation } from '../domain/channel-conversation.aggregate.ts'
 
 export function memberAnswer(
   record: Conversation,

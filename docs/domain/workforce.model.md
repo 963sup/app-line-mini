@@ -67,7 +67,7 @@ This section corresponds to [Human Operations](resource.invariants.md#ports-5). 
 
 ### 個人班表
 
-[排班模型](../../src/contexts/operations/domain/workforce-scheduling-schedule.model.ts)接受單一人員及班表版本的明列日期，並綁定日曆識別與版本。[排班查詢](../../src/contexts/operations/application/workforce-schedule.query.ts)只讀指定快照，找不到回傳 not-found，不改用最新版。伺服器入口 taiwanSchedule 僅投影呼叫端提供的事實，不發布班表、不授權讀取人員紀錄。人員資格、證據真偽及適用假日由來源確認。
+[排班模型](../../src/contexts/operations/domain/workforce-scheduling-schedule.aggregate.ts)接受單一人員及班表版本的明列日期，並綁定日曆識別與版本。[排班查詢](../../src/contexts/operations/application/workforce-schedule.query.ts)只讀指定快照，找不到回傳 not-found，不改用最新版。伺服器入口 taiwanSchedule 僅投影呼叫端提供的事實，不發布班表、不授權讀取人員紀錄。人員資格、證據真偽及適用假日由來源確認。
 
 - 工作日須有一段以上正長度班段，採 Unix 毫秒左閉右開，允許相接，拒絕重疊。日期以快照時區為準，班段可結束於隔日零時。跨日班由來源先按當地日界分段。
 - 休息日和例假保留不同性質，均不得預排正常班段。不從星期幾推算日別。未列日期不補成休假。日期重複、超出日曆範圍或班段無效時整份回傳 invalid。
@@ -81,7 +81,7 @@ This section corresponds to [Human Operations](resource.invariants.md#ports-5). 
 
 Repository 先確認當前 Owner 與讀權。Human 限個人庫本人或組織庫現行成員參與。Human 依組織成員與 Owner 資格判定可查閱的範圍。
 
-每位全域 User 跨 Owner、Repository 最多一筆可配對簽到。相對於本次作業，[配對政策](../../src/contexts/operations/domain/workforce-attendance-participation.model.ts)只需要以下狀態。
+每位全域 User 跨 Owner、Repository 最多一筆可配對簽到。相對於本次作業，[配對政策](../../src/contexts/operations/domain/workforce-attendance-participation.aggregate.ts)只需要以下狀態。
 
 | 交易中解析的狀態 | 簽到 | 簽退 |
 | --- | --- | --- |
@@ -92,13 +92,13 @@ Repository 先確認當前 Owner 與讀權。Human 限個人庫本人或組織�
 指定場次必須相符。請求早於簽到即拒絕，簽退時間取伺服器時間與簽到時間的較大值。
 Human 根據 Activity 提供的授權結果、歸屬世代及場次檢查指標。來源失效可替換，指標損壞或簽到時間非有效非負 Date 毫秒整數則拒絕；快捷查詢、作用域查詢及寫入共用此判定。配對結果不推定在場、可排班或已核定工時。
 
-[圍籬](../../src/contexts/operations/domain/workforce-attendance-check-geofence.model.ts)依距離與精度判定定位證據。[重送](../../src/contexts/operations/domain/workforce-attendance-check-in-receipt.model.ts)比對意圖指紋與世代，舊收據沿用動作和指定場次。Repository 負責查權、取得證據及原子提交[活動事實](repository.model.md#domain-activity-cases-3)。
+[圍籬](../../src/contexts/operations/domain/workforce-attendance-check-geofence.specification.ts)依距離與精度判定定位證據。[重送](../../src/contexts/operations/domain/workforce-attendance-check-in-receipt.vo.ts)比對意圖指紋與世代，舊收據沿用動作和指定場次。Repository 負責查權、取得證據及原子提交[活動事實](repository.model.md#domain-activity-cases-3)。
 
 <a id="domain-attendance-model-3"></a>
 
 ### 參與及請假
 
-[Participation](../../src/contexts/operations/domain/workforce-attendance-participation.model.ts) 保留實際觀測、獨立的移動與休息區間、補卡提案。[Leave](../../src/contexts/operations/domain/workforce-leave.model.ts) 處理請假。移動與休息由區間轉移產生 open 或 closed，補卡與請假由來源建立 pending。損壞的起始或申請時間不得轉成已結束或已決定。兩種申請共用[審核條件](resource.model.md#cases)，終態不可重複決定。
+[Participation](../../src/contexts/operations/domain/workforce-attendance-participation.aggregate.ts) 保留實際觀測、獨立的移動與休息區間、補卡提案。[Leave](../../src/contexts/operations/domain/workforce-leave.aggregate.ts) 處理請假。移動與休息由區間轉移產生 open 或 closed，補卡與請假由來源建立 pending。損壞的起始或申請時間不得轉成已結束或已決定。兩種申請共用[審核條件](resource.model.md#cases)，終態不可重複決定。
 
 | 待審操作 | 成立後 |
 | --- | --- |
@@ -108,7 +108,7 @@ Human 根據 Activity 提供的授權結果、歸屬世代及場次檢查指標�
 
 ### 時段運算
 
-[時段](../../src/contexts/operations/domain/workforce-working-time-time-interval.model.ts)以非負、可由 Date 表示的 Unix 整數毫秒為單位，採左閉右開區間。觀測可在同一毫秒結束，時長為零。請假與補卡仍須有正時長。未結束、逆序或無效的時段不產生時長，集合遇到無效時段或切點時整批回傳 invalid。
+[時段](../../src/contexts/operations/domain/workforce-working-time-time-interval.vo.ts)以非負、可由 Date 表示的 Unix 整數毫秒為單位，採左閉右開區間。觀測可在同一毫秒結束，時長為零。請假與補卡仍須有正時長。未結束、逆序或無效的時段不產生時長，集合遇到無效時段或切點時整批回傳 invalid。
 
 呼叫端先限定同一人及計算範圍，再交給 partitionIntervals 求聯集、交集或差集。交集非空表示確有重疊。每毫秒只計一次，重送不增加時長。結果依時間排序，相接部分合併，唯指定切點保留分段。例如台北 2026-12-25 午夜對應 2026-12-24T16:00:00Z，呼叫端傳入該瞬間即可跨日切割，不改變總時長。來源紀錄保持原樣。
 
@@ -116,7 +116,7 @@ Human 根據 Activity 提供的授權結果、歸屬世代及場次檢查指標�
 
 ### 參與日曆
 
-[日曆投影](../../src/contexts/operations/domain/workforce-scheduling-calendar.model.ts)將一筆已結束的觀測依指定時區的當地日期切開。使用原生 Temporal 取得每日第一個有效瞬間，交給時段運算保留半開邊界。日長不預設為 24 小時，跳過的日期不產生虛構時段。結果保留總毫秒、時區、日曆識別、來源及版本。需在提供 Temporal 的執行環境使用。
+[日曆投影](../../src/contexts/operations/domain/workforce-scheduling-calendar.service.ts)將一筆已結束的觀測依指定時區的當地日期切開。使用原生 Temporal 取得每日第一個有效瞬間，交給時段運算保留半開邊界。日長不預設為 24 小時，跳過的日期不產生虛構時段。結果保留總毫秒、時區、日曆識別、來源及版本。需在提供 Temporal 的執行環境使用。
 
 呼叫端提供一份已確認完整的日曆版本，起訖日均包含在內。日期採 YYYY-MM-DD。每個片段的 events 為 null 表示超出已知範圍，空陣列表示已涵蓋但無事件。兩者均不直接推定工作日。版本內相同事件識別與內容只列一次，內容衝突、事件超出範圍、錯誤日期或時區均拒絕整批輸入。同日不同事件可以並存，節慶保留原分類。
 
@@ -130,7 +130,7 @@ Human 根據 Activity 提供的授權結果、歸屬世代及場次檢查指標�
 
 #### 公開日曆版本與快取
 
-[讀取政策](../../src/contexts/operations/domain/workforce-scheduling-calendar-cache.model.ts)以最後成功更新時間起算，未滿六小時使用目前版本，恰滿六小時由下次查詢觸發更新。時鐘早於更新時間則拒絕。傳入 taiwanCalendarSegments 的第三個參數可指定既有版本，僅讀取該快照，格式不符回傳 invalid，查無版本回傳 not-found。需重現結果的呼叫端應保留回傳的 version。
+[讀取政策](../../src/contexts/operations/domain/workforce-scheduling-calendar-cache.service.ts)以最後成功更新時間起算，未滿六小時使用目前版本，恰滿六小時由下次查詢觸發更新。時鐘早於更新時間則拒絕。傳入 taiwanCalendarSegments 的第三個參數可指定既有版本，僅讀取該快照，格式不符回傳 invalid，查無版本回傳 not-found。需重現結果的呼叫端應保留回傳的 version。
 
 [更新流程](../../src/contexts/operations/application/workforce-calendar-cache.command.ts)先取得並驗證版次，再以一筆交易建立缺少的快照並推進指標。holidayCalendars/google-tw 保存版本、更新時間與修訂序號，versions/{version} 保存公開日曆內容，不保存個人時段。相同內容只更新指標。交易中若修訂已變更，採用先完成交易的版本。下載、驗證或交易失敗不發布新版本，不以過期資料冒充最新結果。歷史文件只建立不覆寫，讀取時驗證內容摘要。此保證適用於應用程式寫入路徑，管理員權限及備份由部署端管理。
 
@@ -138,4 +138,4 @@ Human 根據 Activity 提供的授權結果、歸屬世代及場次檢查指標�
 
 ### 多圍欄證據
 
-新簽到與簽退共用 [checkGeofences](../../src/contexts/operations/domain/workforce-attendance-check-geofence.model.ts)。每次都必須提供並保存[定位](../../src/contexts/operations/domain/workforce-attendance-location.model.ts)，即使沒有圍欄。開始移動會同時定位簽退來源、記下有權限的目的地，只有在該目的地定位簽到才結束移動。啟用圍欄時，至少一個中心距離加定位誤差須小於或等於其半徑。多個圍欄各自只涵蓋部分誤差範圍時不得相加。未通過時，缺少有效定位優先，其次為精度不足，最後才是範圍外。既有收據仍先驗證重送身分。
+新簽到與簽退共用 [checkGeofences](../../src/contexts/operations/domain/workforce-attendance-check-geofence.specification.ts)。每次都必須提供並保存[定位](../../src/contexts/operations/domain/workforce-attendance-location.vo.ts)，即使沒有圍欄。開始移動會同時定位簽退來源、記下有權限的目的地，只有在該目的地定位簽到才結束移動。啟用圍欄時，至少一個中心距離加定位誤差須小於或等於其半徑。多個圍欄各自只涵蓋部分誤差範圍時不得相加。未通過時，缺少有效定位優先，其次為精度不足，最後才是範圍外。既有收據仍先驗證重送身分。

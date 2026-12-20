@@ -1,4 +1,4 @@
-import type { Conversation, ConversationSummary } from '../domain/channel-conversation.model.ts'
+import type { Conversation, ConversationSummary } from '../domain/channel-conversation.aggregate.ts'
 import type { SummaryProvider } from './channel-summary-provider.out-port.ts'
 
 /** 已覆蓋的訊息只以既有摘要提供；編輯或刪除會使摘要失效並重新計算。 */

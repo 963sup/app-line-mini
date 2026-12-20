@@ -45,4 +45,4 @@ export const schema = v.variant('action', [
   inputs.removeBookmark,
 ])
 export type SponsorCommand = v.InferOutput<typeof schema>
-export type { SponsorAccount } from '../domain/social-sponsors-sponsor-page.model.ts'
+export type { SponsorAccount } from '../domain/social-sponsors-sponsor-page.aggregate.ts'

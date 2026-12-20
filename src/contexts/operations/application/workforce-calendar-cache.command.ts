@@ -1,8 +1,8 @@
-import { calendarLookup } from '../domain/workforce-scheduling-calendar-cache.model.ts'
+import { calendarLookup } from '../domain/workforce-scheduling-calendar-cache.service.ts'
 import type { CalendarCache } from './workforce-calendar-cache.out-port.ts'
-import { calendarSegments } from '../domain/workforce-scheduling-calendar.model.ts'
-import type { CalendarEdition } from '../domain/workforce-scheduling-calendar.model.ts'
-import { intervalDuration } from '../domain/workforce-working-time-time-interval.model.ts'
+import { calendarSegments } from '../domain/workforce-scheduling-calendar.service.ts'
+import type { CalendarEdition } from '../domain/workforce-scheduling-calendar.service.ts'
+import { intervalDuration } from '../domain/workforce-working-time-time-interval.vo.ts'
 import { projectParticipationCalendar } from './workforce-participation-calendar.query.ts'
 
 export async function cachedCalendar(

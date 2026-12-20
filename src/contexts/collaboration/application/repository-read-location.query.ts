@@ -1,5 +1,5 @@
-import { distanceInKm, forecastCounty, sitePoint } from '../domain/repository-location.model.ts'
-import type { RepositorySite } from '../domain/repository-location.model.ts'
+import { distanceInKm, forecastCounty, sitePoint } from '../domain/repository-location.vo.ts'
+import type { RepositorySite } from '../domain/repository-location.vo.ts'
 
 type Target = { ownerId: string; repositoryId: string }
 type LocationRequest = Target & { destination?: Target }

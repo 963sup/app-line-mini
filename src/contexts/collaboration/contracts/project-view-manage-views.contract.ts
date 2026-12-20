@@ -1,4 +1,4 @@
-import { projectLayouts } from '../domain/project-tracking-project-view.model.ts'
+import { projectLayouts } from '../domain/project-tracking-project-view.entity.ts'
 import * as v from 'valibot'
 import { resourceFieldSchema } from '../../../core/resource/resource-input.core.ts'
 

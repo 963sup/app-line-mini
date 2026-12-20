@@ -1,4 +1,7 @@
-import type { MembershipRoster, TeamMembership } from '../domain/organization-membership.model.ts'
+import type {
+  MembershipRoster,
+  TeamMembership,
+} from '../domain/organization-membership.aggregate.ts'
 
 export interface TeamMembershipStore {
   read: (id: string) => Promise<MembershipRoster | undefined>

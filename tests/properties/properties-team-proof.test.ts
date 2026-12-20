@@ -139,7 +139,7 @@ test('maintainer edits keep identity and cannot publish a failed or stale write'
   expect(await run('m', hide)).toEqual({ status: 'conflict' })
   expect(await run('m', hide, 5)).toEqual({ status: 'ok', version: 6 })
   expect(account.teams).toEqual([root, { ...leaf, name: 'New', visible: false }])
-  account.teams[1].maintainers = []
+  account.teams[1] = { ...account.teams[1], maintainers: [] }
   expect(await run('m', rename, 6)).toEqual({ status: 'forbidden' })
   expect(await run('m', hide, 6)).toEqual({ status: 'forbidden' })
   expect(save).toHaveBeenCalledTimes(3)

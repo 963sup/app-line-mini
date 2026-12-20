@@ -7,8 +7,8 @@ import {
   sameBudgetIdentity,
 } from '../contracts/resource-public.api.ts'
 import type { BudgetGeneration, BudgetScope } from '../contracts/resource-public.api.ts'
-import { planBudgetChange } from '../domain/resource-financial-budget.model.ts'
-import type { BudgetChange } from '../domain/resource-financial-budget.model.ts'
+import { planBudgetChange } from '../domain/resource-financial-budget.aggregate.ts'
+import type { BudgetChange } from '../domain/resource-financial-budget.aggregate.ts'
 import type { BudgetDependencies, BudgetReceipt } from './resource-budget-dependencies.out-port.ts'
 
 export type BudgetOperation = BudgetScope &

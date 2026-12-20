@@ -1,4 +1,4 @@
-import type { StoredProjectItem } from '../domain/project-planning-project-item.model.ts'
+import type { StoredProjectItem } from '../domain/project-planning-project-item.entity.ts'
 
 export type ConversionIntent = { projectId: string; itemId: string; repositoryId: string }
 export type Conversion = (intent: ConversionIntent) => Promise<boolean>

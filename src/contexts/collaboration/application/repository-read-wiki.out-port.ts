@@ -1,4 +1,4 @@
-import type { WikiRevision } from '../domain/repository-wiki.model.ts'
+import type { WikiRevision } from '../domain/repository-wiki.aggregate.ts'
 
 export type WikiReader = {
   list: () => Promise<Array<{ slug: string; version: number }>>

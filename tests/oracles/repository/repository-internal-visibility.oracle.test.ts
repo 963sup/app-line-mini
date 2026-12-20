@@ -62,7 +62,7 @@ Managed users and enterprise policy are out of scope.
 import { differs, oracleProperty, pass } from '@tanstack/oracles'
 import * as fc from 'fast-check'
 import { effectiveRepositoryPermission } from '../../../src/contexts/collaboration/contracts/repository-permission.schema.ts'
-import { transferRepositoryOwnership } from '../../../src/contexts/collaboration/domain/repository-governance.model.ts'
+import { transferRepositoryOwnership } from '../../../src/contexts/collaboration/domain/repository-governance.policy.ts'
 
 const ownerId = 'organization:a'
 const enterpriseId = 'enterprise:e'

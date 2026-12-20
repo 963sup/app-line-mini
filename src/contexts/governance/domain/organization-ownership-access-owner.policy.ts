@@ -1,8 +1,8 @@
-import { governedAccountKind } from './organization-account-governance-namespace.model.ts'
-import { isAccountMember } from './organization-membership.model.ts'
-import { mayManageOwners } from './organization-ownership.model.ts'
+import { governedAccountKind } from './organization-account-governance-namespace.vo.ts'
+import { isAccountMember } from './organization-membership.aggregate.ts'
+import { mayManageOwners } from './organization-ownership.policy.ts'
 
-import type { OwnershipSnapshot } from './organization-ownership.model.ts'
+import type { OwnershipSnapshot } from './organization-ownership.policy.ts'
 
 /** Evaluates access to an owner namespace before a resource-specific action is considered. */
 export function evaluateResourceOwnerAccess(

@@ -98,8 +98,8 @@
 
 | 消費者 | 交易內的責任 |
 | --- | --- |
-| [Finance 預算](../../src/contexts/operations/application/resource-operate-budget.command.ts) | 先核對預算身分、歸屬與權限，再使用[容量計算與摘要](../../src/contexts/operations/domain/resource-financial-capacity.model.ts) |
-| [Points 具名查帳](../../src/contexts/operations/application/resource-operate-points.command.ts) | 重驗授權、發行者與持有人，交由[收據投影](../../src/contexts/operations/domain/resource-financial-receipt.model.ts)核對意圖及來源組織 |
+| [Finance 預算](../../src/contexts/operations/application/resource-operate-budget.command.ts) | 先核對預算身分、歸屬與權限，再使用[容量計算與摘要](../../src/contexts/operations/domain/resource-financial-capacity.vo.ts) |
+| [Points 具名查帳](../../src/contexts/operations/application/resource-operate-points.command.ts) | 重驗授權、發行者與持有人，交由[收據投影](../../src/contexts/operations/domain/resource-financial-receipt.vo.ts)核對意圖及來源組織 |
 | [Finance 對帳](../../src/contexts/operations/application/resource-operate-disbursement.command.ts) | 依已核定金額核對原交易及沖銷，保留來源的拒絕與未執行語意 |
 
 ### 財務與資訊用例入口
@@ -119,7 +119,7 @@ Bootstrap 由 [Resource application 契約](../../src/contexts/operations/contra
 
 Resource.Information 持有檔案和不可變修訂。讀取及寫入由來源 Repository 的現行資格決定，下載按固定版次解析實體物件。跨域消費者在原有交易內經 Resource.Information 查核版本。Issue 證據關係仍由 Repository 寫入。[領域契約](resource.model.md#domain-information-file-cases) · [Content 版本查核](../../src/bootstrap/operations/content/file/content-read-file-reference.server.ts)。
 
-上傳前驗管理資格，發布交易重驗來源並套用[版次政策](../../src/contexts/operations/domain/resource-information-file.model.ts)。封存後僅允許內容相符的舊收據重送。明確失敗或重送僅清理本次未採用的物件，提交結果不明時保留。
+上傳前驗管理資格，發布交易重驗來源並套用[版次政策](../../src/contexts/operations/domain/resource-information-file.aggregate.ts)。封存後僅允許內容相符的舊收據重送。明確失敗或重送僅清理本次未採用的物件，提交結果不明時保留。
 
 擷取前逐檔解析授權版次，驗大小、SHA-256 與 PDF 檔頭。Information 在預檢、每次辨識前及回傳前重驗同一歸屬世代與寫權。[擷取 Adapter](../../src/adapters/out/integrations/integrations-work-item-extraction.server.ts)處理期限、完整性、模型欄位及安全錯誤映射。每檔最多 200 列，僅供預覽，待使用者確認後由 Repository 提交分支。
 
@@ -257,7 +257,7 @@ Finance 交易的 financeIntentId 接受既有 UUID 或來源固定的 64 位十
 
 ## Points transactions
 
-- **MUST** Have every ledger Adapter reuse the deduplication identity defined by the [transaction model](../../src/contexts/operations/domain/resource-financial-points-transaction.model.ts). Verify the original transaction and balance on replay of a reversal request.
+- **MUST** Have every ledger Adapter reuse the deduplication identity defined by the [transaction model](../../src/contexts/operations/domain/resource-financial-points-transaction.entity.ts). Verify the original transaction and balance on replay of a reversal request.
 
 <a id="domain-financial-ports"></a>
 

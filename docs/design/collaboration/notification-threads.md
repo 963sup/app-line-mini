@@ -38,7 +38,7 @@ flowchart TD
     F --> G
 ```
 
-[Assignments and mentions](../../../src/contexts/communication/domain/notification-inbox-thread.model.ts) compare versions separately. If a mention thread already exists, the first assignment must also check subscription and receipt start.
+[Assignments and mentions](../../../src/contexts/communication/domain/notification-inbox-thread.aggregate.ts) compare versions separately. If a mention thread already exists, the first assignment must also check subscription and receipt start.
 
 Manual toggles change only the specified flag. Inbox lists only items not marked done; undoing Done returns them without altering source state or assignment. Saved and Done may overlap, and both support unread filtering. [Domain model section 17](../platform/domain-model.md#17-通知訂閱與收件匣notification--inbox) · [GitHub notification contract](https://docs.github.com/en/rest/activity/notifications)
 

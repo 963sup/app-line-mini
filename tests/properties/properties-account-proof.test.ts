@@ -6,7 +6,7 @@ import {
   ownershipServices,
   stageAccountRemoval,
 } from '../../src/contexts/governance/application/organization-ownership.service.ts'
-import type { GovernedAccount } from '../../src/contexts/governance/domain/organization-account-governed-account.model.ts'
+import type { GovernedAccount } from '../../src/contexts/governance/domain/organization-account-governed-account.entity.ts'
 import type { OwnershipRequest } from '../../src/contexts/governance/application/organization-manage-owners.in-port.ts'
 
 const uuid = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa'

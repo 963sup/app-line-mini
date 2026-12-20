@@ -120,8 +120,8 @@ oracleProperty<Example, unknown>({
     limits: 'Authorized Issue snapshots',
   },
   owns: [
-    'src/contexts/collaboration/domain/repository-issue-participants.model.ts#isAssignedTo',
-    'src/contexts/collaboration/domain/repository-issue-participants.model.ts#listIssueParticipants',
+    'src/contexts/collaboration/domain/repository-issue-participants.service.ts#isAssignedTo',
+    'src/contexts/collaboration/domain/repository-issue-participants.service.ts#listIssueParticipants',
   ],
   histories,
   label: (s) => s.name,

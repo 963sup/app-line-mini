@@ -1,4 +1,4 @@
-import { isParticipationTime } from './workforce-working-time-time-interval.model.ts'
+import { isParticipationTime } from './workforce-working-time-time-interval.vo.ts'
 
 const decisions = {
   approveLeave: ['leave', 'approved'],
