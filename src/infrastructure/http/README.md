@@ -18,6 +18,6 @@ Before adding technical capabilities, identify real consumers and place by Reque
 - upstream preserves numeric status contract → Single Fetch with redirect set to error; Single Fetch with redirect set to error → Cancellation signal and bounded deadline cover body reading; Cancellation signal and bounded deadline cover body reading (download succeeds) → Return stream.
 - Cancellation signal and bounded deadline cover body reading (discard body) → Cancel stream without forwarding unrelated error body.
 
-Neither [entry point](request/http-upstream.server.ts) automatically retries operations with side effects. LINE verification interprets native responses itself; internal SDK transport remains SDK-owned. See [protocol verification (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/external-tools.test.ts).
+Neither [entry point](request/http-upstream.server.ts) automatically retries operations with side effects. LINE verification interprets native responses itself; internal SDK transport remains SDK-owned. See protocol verification.
 
 [Bounded reads](request/http-bounded-body.server.ts) measure actual bytes read, default 4.5 MiB; cancel stream and release read lock on excess. [Telegram](../integrations/telegram/README.md) applies the limit before parsing. [Static maps](../integrations/google-maps/google-maps-distance-map.server.ts) discard warnings and non-image responses; Repository RPC separately verifies PNG media type, size, and eight-byte header before encoding.

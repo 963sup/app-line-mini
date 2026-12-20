@@ -21,7 +21,7 @@
 
 ## Authority
 
-[組織與企業治理](../../../src/contexts/governance/organization/domain/account/README.md)及[公開摘要](../../../src/contexts/governance/organization/domain/username/README.md)。
+[組織與企業治理](../../../docs/domain/organization.model.md#domain-account-cases)及[公開摘要](../../../docs/domain/organization.model.md#domain-username-cases)。
 
 ## Invariants
 
@@ -88,7 +88,7 @@ oracleProperty<Access, unknown>({
   id: manage,
   law: {
     statement: '只有同一治理帳戶的在籍直接擁有者，且未受限制，方可管理。',
-    authority: 'src/contexts/governance/organization/domain/account/README.md',
+    authority: 'docs/domain/organization.model.md#domain-account-cases',
     limits: '只判定管理資格。',
   },
   owns: [
@@ -139,7 +139,7 @@ oracleProperty<Title, unknown>({
   id: summary,
   law: {
     statement: '同一帳戶明示公開才可提供標題，名稱為空時以識別替代。',
-    authority: 'src/contexts/governance/organization/domain/username/README.md',
+    authority: 'docs/domain/organization.model.md#domain-username-cases',
     limits: '不包括儲存庫或網址反查。',
   },
   owns: [

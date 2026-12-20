@@ -16,7 +16,7 @@
 
 ## Authority
 
-[組織名冊與名稱保留](../../../src/contexts/governance/organization/model.md) 與 [網址管理條件](../../../src/contexts/governance/organization/domain/username/README.md)。
+[組織名冊與名稱保留](../../../docs/domain/organization.model.md#model) 與 [網址管理條件](../../../docs/domain/organization.model.md#domain-username-cases)。
 
 ## Invariants
 

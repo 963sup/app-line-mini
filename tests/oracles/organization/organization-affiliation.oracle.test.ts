@@ -17,7 +17,7 @@
 
 ## Authority
 
-[組織模型](../../../src/contexts/governance/iam/model.md)
+[組織模型](../../../docs/domain/organization.model.md#model)
 
 ## Invariants
 
@@ -103,7 +103,7 @@ oracleProperty<Array<string>, unknown>({
   id: law,
   law: {
     statement: '重建歸附清空連結，只有新連結取得新世代。',
-    authority: 'src/contexts/governance/iam/model.md',
+    authority: 'docs/domain/organization.model.md#model',
     limits: '純判定與世代。',
   },
   owns: [

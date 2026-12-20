@@ -20,7 +20,7 @@ Reject invalid team identity, hierarchy and enterprise settings without changing
 
 ## Authority
 
-[Organization model](../../../src/contexts/governance/organization/model.md).
+[Organization model](../../../docs/domain/organization.model.md#model).
 
 ## Invariants
 

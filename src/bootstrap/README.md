@@ -14,14 +14,14 @@ flowchart LR
     Root --> N1["operations · Named use cases and trusted Principal"]
     Root --> N2["dependencies · Adapter and Port composition"]
     Root --> N3["events · Named subscription wiring"]
-    Root --> N4["index.server.ts · Public server entry point"]
+    Root --> N4["bootstrap-public.server.ts · Public server entry point"]
 ```
 
 Subpaths: [dependencies](dependencies/README.md#diagram-overview) · [events](events/README.md#diagram-overview) · [operations](operations/README.md#diagram-overview).
 
 Wire according to actual use cases. Bootstrap is the sole server-side Composition Root, responsible for named operations, dependency injection, event subscriptions, and cross-domain transaction composition; it does not become a new owner of business facts. [Current Architecture](../../docs/development/architecture.md) · `AGENTS.md`
 
-[index.server.ts](bootstrap-public.server.ts) exports `withPrincipal` and `Principal`. See [Operation Composition](operations/README.md) for named use cases, [Dependency Providers](dependencies/README.md) for transactions and Port wiring, and [Event Bus](events/bootstrap-repository-event-bus.server.ts) for Repository event wiring.
+[bootstrap-public.server.ts](bootstrap-public.server.ts) exports `withPrincipal` and `Principal`. See [Operation Composition](operations/README.md) for named use cases, [Dependency Providers](dependencies/README.md) for transactions and Port wiring, and [Event Bus](events/bootstrap-repository-event-bus.server.ts) for Repository event wiring.
 
 Group operations by Context, business module, or named cross-domain use case. Platform operation grouping, such as LINE, does not imply a new Context. Build wiring based on actual consumer needs, without prebuilding generic DI Containers, Service Locators, or new composition roots.
 
@@ -31,7 +31,7 @@ Group operations by Context, business module, or named cross-domain use case. Pl
 
 | Component       | Ownership                                                                                      | Not Responsible For                                                                         |
 | --------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| index.server.ts | Shared Principal verification entry point and required types across entry points               | Huge repository-wide barrel, specific authorization policies                                |
+| bootstrap-public.server.ts | Shared Principal verification entry point and required types across entry points               | Huge repository-wide barrel, specific authorization policies                                |
 | operations/     | Named operations, source use cases, and Port wiring                                            | Business invariants, new ownership of transport formats                                     |
 | dependencies/   | Dependency providers, cross-domain transactions, and collaboration between data-owner Adapters | Single-domain persistence implementation, direct read/write of other Context collections    |
 | events/         | Subscription wiring for source events, assembled Handlers, and Event Bus                       | Defining business events, determining business effects, or implementing delivery mechanisms |
@@ -52,7 +52,7 @@ Verify against the [Cross-boundary Dependency Matrix](../../docs/development/arc
 | Dependency provider                    | Owning Context or cross-domain capability under dependencies/                                                           |
 | Transaction composition                | dependencies/; create or pass shared transaction scope                                                                  |
 | Event subscription                     | events/; wire source events and consuming Handlers                                                                      |
-| Principal boundary                     | [index.server.ts](bootstrap-public.server.ts) and [operations/account/principal.server.ts](operations/account/account-principal.server.ts) |
+| Principal boundary                     | [bootstrap-public.server.ts](bootstrap-public.server.ts) and [operations/account/principal.server.ts](operations/account/account-principal.server.ts) |
 | Technical Adapter                      | Infrastructure                                                                                                          |
 | Business Command, Query, Event Handler | Source Context Application                                                                                              |
 
@@ -74,8 +74,8 @@ First trace production entry points, source use cases, actual consumers, and dat
 
 | Entry Point                                                                    | Designated Consumers and Purpose                                                               |
 | ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------- |
-| [index.server.ts](bootstrap-public.server.ts)                                             | Production server entry point; withPrincipal, Principal type                                   |
-| Domain-specific index.server.ts under [operations/](operations/README.md)      | HTTP/RPC static reference. Worker and lazily loaded operations retain independent entry points |
+| [bootstrap-public.server.ts](bootstrap-public.server.ts)                                             | Production server entry point; withPrincipal, Principal type                                   |
+| Domain-specific bootstrap-public.server.ts under [operations/](operations/README.md)      | HTTP/RPC static reference. Worker and lazily loaded operations retain independent entry points |
 | Named providers under dependencies/                                            | Bootstrap internal composition and existing designated consumers                               |
 | [events/repository-event-bus.server.ts](events/bootstrap-repository-event-bus.server.ts) | repositoryEventBus; Repository event wiring                                                    |
 
@@ -126,7 +126,7 @@ Repository writes and schedules share event wiring. [Schedule Entry Point](opera
 
 | Requirement                                                 | Placement                                                             |
 | ----------------------------------------------------------- | --------------------------------------------------------------------- |
-| Shared HTTP/RPC Principal                                   | index.server.ts                                                       |
+| Shared HTTP/RPC Principal                                   | bootstrap-public.server.ts                                                       |
 | Repository creation or transfer wiring                      | operations/repository/                                                |
 | Account and IAM cross-domain transaction dependencies       | dependencies/account/, dependencies/iam/, by named owner              |
 | IssueClosed subscription wiring                             | events/repository-event-bus.server.ts                                 |

@@ -16,7 +16,7 @@
 
 ## Authority
 
-[公開名稱與網址](../../../src/contexts/governance/organization/domain/username/README.md)
+[公開名稱與網址](../../../docs/domain/organization.model.md#domain-username-cases)
 
 ## Invariants
 

@@ -62,4 +62,4 @@ flowchart TD
 
 The digest covers targets, original text, positions, and results. Analysis covers only TypeScript in the root tsconfig. Check dynamic keys, reflection, and external references separately. Review complex aliases, object shorthand, and other structures using the native LSP. Multi-file writes lack atomicity, so inspect the actual diff after I/O failures. Reject the old declaration after application.
 
-Run the [isolated tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/architecture/rename.test.mjs) with `node --test tests/architecture/rename.test.mjs` without modifying product sources.
+Run the isolated tests with `node --test tests/architecture/rename.test.mjs` without modifying product sources.

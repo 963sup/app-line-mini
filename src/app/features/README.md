@@ -31,20 +31,20 @@ flowchart LR
 | Location                                             | Responsibility                                                               |
 | ---------------------------------------------------- | ---------------------------------------------------------------------------- |
 | `<context>/<capability>/`                            | UI, Hook, Query, Mutation, and View Model for source resources or operations |
-| `<context>/index.ts` or a named sub-entry point      | Public API consumed by other presentation components                         |
-| `<context>/query-keys.ts` (where present)            | Source query keys                                                            |
-| [rich-menu](rich-menu/rich-menu-public.entry), [geolocation](geolocation/geolocation-public.entry) | Named platform presentation capabilities; no cross-domain business dispatch  |
+| `<context>/<context>-public.entry.ts` or a named sub-entry point      | Public API consumed by other presentation components                         |
+| `<context>/<context>-query-keys.model.ts` (where present)            | Source query keys                                                            |
+| [rich-menu](rich-menu/rich-menu-public.entry.ts), [geolocation](geolocation/geolocation-public.entry.ts) | Named platform presentation capabilities; no cross-domain business dispatch  |
 
 Existing Feature directories are not equivalent to Bounded Contexts; actual source ownership follows the [Domain Map](../../contexts/domain-map.md). For new functionality, identify the business source, select the existing capability, then integrate the official RPC or established protocol according to the [Operation Contract](../../core/operation/README.md). Data flows from source contracts and Features to public presentation entry points; Workflows may coordinate source caches but do not own source data.
 
-For example, Issue interaction belongs to [repository/issue](repository/issue/repository-issue.entry), project inclusion belongs to [project/project-item](project/project-item/), and fixed file revisions belong to [resource/file](./resource/file/resource-file.entry).
+For example, Issue interaction belongs to [repository/issue](repository/issue/repository-issue.entry.ts), project inclusion belongs to [project/project-item](project/project-item/), and fixed file revisions belong to [resource/file](./resource/file/resource-file.entry.ts).
 
 <a id="簽退旅程的-ui-分工"></a>
 
 ## UI Responsibilities in the Check-out Journey
 
-- [Repository](repository/repository-public.entry) check-in, check-out, and current session share one eligibility read. Activity uses the same session data to display a list or selected detail.
+- [Repository](repository/repository-public.entry.ts) check-in, check-out, and current session share one eligibility read. Activity uses the same session data to display a list or selected detail.
 - [Finance](finance/) separates budget summaries, rate settings, and mutation history. Review operations select cases from the same query, present evidence, and submit decisions. Personal progress, history, and approvals load independently as needed.
-- [Points](points/points-public.entry) displays balances and transactions from confirmed ledger results and queries the associated check-out only when a particular transaction is expanded. The [Repository Inbox](repository/inbox/repository-inbox.entry) groups by date or repository, and each notification manages its own status mutation. The inbox page composes check-out progress separately.
+- [Points](points/points-public.entry.ts) displays balances and transactions from confirmed ledger results and queries the associated check-out only when a particular transaction is expanded. The [Repository Inbox](repository/inbox/repository-inbox.entry.ts) groups by date or repository, and each notification manages its own status mutation. The inbox page composes check-out progress separately.
 
 [UI Acceptance](../../../docs/development/verification/ui-architecture.md)

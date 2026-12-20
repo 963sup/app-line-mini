@@ -10,10 +10,10 @@ Repository owns Issues, Pull Requests, Discussions and their committed collabora
 
 | User action                      | Source of truth                                                                        | Independent check                                                                                    |
 | -------------------------------- | -------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| Mark a collaboration thread Done | [Repository inbox](../../../src/contexts/collaboration/repository/model.md#收件者的通知串)           | The underlying Issue can remain open.                                                                |
-| Read an announcement             | [IAM.Account receipt](../../../src/contexts/governance/iam/ports.md#個人提醒)                     | The source still decides whether the reader may see that revision.                                   |
-| Confirm a group candidate        | [Resource.Intangible](../../../src/contexts/operations/resource/ports.md#群聊與證據)              | A read flag cannot confirm a candidate. Recheck the source version and reviewer before accepting it. |
-| Deliver an Issue closure notice  | [Repository group delivery](../../../src/contexts/collaboration/repository/CONTEXT.md#line-群組通知) | A personal read receipt cannot authorize delivery to a group.                                        |
+| Mark a collaboration thread Done | [Repository inbox](../../domain/repository.model.md#model-23)           | The underlying Issue can remain open.                                                                |
+| Read an announcement             | [IAM.Account receipt](../../domain/iam.invariants.md#ports-4)                     | The source still decides whether the reader may see that revision.                                   |
+| Confirm a group candidate        | [Resource.Intangible](../../domain/resource.invariants.md#ports)              | A read flag cannot confirm a candidate. Recheck the source version and reviewer before accepting it. |
+| Deliver an Issue closure notice  | [Repository group delivery](../../domain/repository.model.md#scope-34) | A personal read receipt cannot authorize delivery to a group.                                        |
 
 ### Thread identity
 
@@ -46,7 +46,7 @@ Manual toggles change only the specified flag. Inbox lists only items not marked
 
 ### Subscription and pagination
 
-Subscription determines eligibility for subsequent events and can be toggled in Inbox. Assignment may activate an individual resource subscription; opting out remains effective, and Watch alone does not automatically subscribe. [Events, policy, receipt windows and bounded delivery](../../../src/contexts/collaboration/repository/CONTEXT.md)
+Subscription determines eligibility for subsequent events and can be toggled in Inbox. Assignment may activate an individual resource subscription; opting out remains effective, and Watch alone does not automatically subscribe. [Events, policy, receipt windows and bounded delivery](../../domain/repository.model.md#scope)
 
 At most 40 threads per page; revalidate source permission for each page in the current transaction. When access is revoked or the source disappears, restrict names, details, counts, operations and navigation. The Cursor retains the Firestore query time and last visible Thread sort key; restart from the first page when the snapshot expires.
 
@@ -66,8 +66,8 @@ IAM owns invitation status and acceptance, without creating a Notification Threa
 
 ## Acceptance evidence
 
-- [Domain tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/repository/tests/domain/inbox/thread.test.ts) cover redelivery, reverse version order, flags and subscriptions.
-- [Browser tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/browser/mini-app-navigation.spec.ts) verify batch saving and marking assignment notifications done, then check status and source after reload and undoing Done.
-- [Inbox transaction acceptance (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/notification-inbox.test.ts) uses the Emulator to verify unread filtering, overlapping views, counts, source state, subscription toggles, concurrent updates, cross-recipient rejection, source disappearance and changes to sort order during pagination.
-- [Collaboration delivery acceptance (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/repository-collaboration-notifications.test.ts) covers cross-type identity, pagination, Watch, participation, review, redelivery and revocation.
+- Domain tests cover redelivery, reverse version order, flags and subscriptions.
+- Browser tests verify batch saving and marking assignment notifications done, then check status and source after reload and undoing Done.
+- Inbox transaction acceptance uses the Emulator to verify unread filtering, overlapping views, counts, source state, subscription toggles, concurrent updates, cross-recipient rejection, source disappearance and changes to sort order during pagination.
+- Collaboration delivery acceptance covers cross-type identity, pagination, Watch, participation, review, redelivery and revocation.
 - Select minimal sufficient checks using the [pnpm verification entry points](../../development/workflow/pnpm.md#驗收入口). Verify production indexes, read windows and source data before deployment. Historical acceptance does not establish that the current version passes.

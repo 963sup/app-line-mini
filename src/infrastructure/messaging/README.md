@@ -23,4 +23,4 @@
 
 [Bootstrap](../../bootstrap/events/) composes subscriptions and workers. [Heartbeat](command-bus/command-bus-lease-heartbeat.server.ts) renews leases, [event delivery](event-bus/repository/) handles deduplication, acknowledgments, and redelivery, and [LINE](../integrations/line/README.md) owns transport. Source Context determines business completion and reconciles it separately from platform acceptance and unconfirmed outcomes.
 
-`AGENTS.md` · [Reliable delivery design](../../../docs/design/collaboration/global-resource-views.md) · [Event redelivery verification (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/retry-repository-events.test.ts) · [Worker verification (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/worker.test.ts)
+`AGENTS.md` · [Reliable delivery design](../../../docs/design/collaboration/global-resource-views.md) · Event redelivery verification · Worker verification

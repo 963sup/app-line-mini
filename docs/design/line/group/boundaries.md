@@ -6,11 +6,11 @@ Start with the decision that can fail. A valid group binding identifies a possib
 
 | Decision                                             | Authority                                                                      | Evidence of success                                                               |
 | ---------------------------------------------------- | ------------------------------------------------------------------------------ | --------------------------------------------------------------------------------- |
-| Which identity, binding and capability window apply? | [IAM.Account](../../../../src/contexts/governance/iam/CONTEXT.md)                         | Current identity, presence, binding revision and applicable time window           |
-| Which participation target is eligible?              | [Resource.Human](../../../../src/contexts/operations/resource/ports.md)                   | Interaction outcome for the destination and event. An app link is only a handoff. |
-| Can a message be used for this purpose?              | [Resource.Intangible](../../../../src/contexts/operations/resource/CONTEXT.md#群聊與證據) | Valid policy generation, authorized evidence and source version                   |
-| Can a collaboration result be recorded or disclosed? | [Repository](../../../../src/contexts/collaboration/repository/CONTEXT.md)                   | Accepted Activity, publication or delivery decision under current source access   |
-| Can a confirmed suggestion become work?              | [Project](../../../../src/contexts/collaboration/project/ports.md)                           | Accepted task under the destination contract                                      |
+| Which identity, binding and capability window apply? | [IAM.Account](../../../domain/iam.model.md#scope)                         | Current identity, presence, binding revision and applicable time window           |
+| Which participation target is eligible?              | [Resource.Human](../../../domain/resource.invariants.md#ports)                   | Interaction outcome for the destination and event. An app link is only a handoff. |
+| Can a message be used for this purpose?              | [Resource.Intangible](../../../domain/resource.model.md#scope-4) | Valid policy generation, authorized evidence and source version                   |
+| Can a collaboration result be recorded or disclosed? | [Repository](../../../domain/repository.model.md#scope)                   | Accepted Activity, publication or delivery decision under current source access   |
+| Can a confirmed suggestion become work?              | [Project](../../../domain/project.invariants.md#ports)                           | Accepted task under the destination contract                                      |
 
 Apply [Domain Map](../../../../src/contexts/domain-map.md) RG-01 through RG-08. The laws below define acceptance. Source contracts determine authorization.
 
@@ -40,7 +40,7 @@ flowchart TD
     I --> J[LINE Adapter sends the notification]
 ```
 
-[Group interaction transaction](interaction.md) · [Source policy](message-policy.md) · [Conversation transaction](../conversation/architecture.md) · [Repository notifications](../../../../src/contexts/collaboration/repository/CONTEXT.md). Group notifications and conversational direct-message summaries retain separate contracts.
+[Group interaction transaction](interaction.md) · [Source policy](message-policy.md) · [Conversation transaction](../conversation/architecture.md) · [Repository notifications](../../../domain/repository.model.md#scope). Group notifications and conversational direct-message summaries retain separate contracts.
 
 **Wired to-do handover.** When a policy reviewer [confirms a to-do candidate](../../../../src/contexts/communication/application/channel-prepare-conversation-operation.command.ts), Conversation checks version and evidence and calls a named Project operation via [Bootstrap](../../../../src/bootstrap/operations/line-messaging/line-messaging-conversation-tools.server.ts). Project decides task adoption in the same transaction as conversation confirmation. New types require approval of both contracts.
 
@@ -69,7 +69,7 @@ Follow the [Oracles exploration method](../../../development/workflow/codex.md#t
 
 ### B — Binding lifecycle (P0)
 
-Based on [binding model](../../../../src/contexts/communication/domain/channel-group-binding-resource-group.model.ts) and [time cases (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/iam/tests/domain/ownership/group-time.test.ts).
+Based on [binding model](../../../../src/contexts/communication/domain/channel-group-binding-resource-group.model.ts) and time cases.
 
 - B01 After disablement or departure, delayed events cannot add operations using the original binding.
 - B02 Transfer to another Owner invalidates the old pairing.
@@ -82,7 +82,7 @@ Based on [binding model](../../../../src/contexts/communication/domain/channel-g
 
 ### I — Channel capabilities and interaction (P0)
 
-Based on [capability window](../../../../src/contexts/communication/domain/channel-group-binding-active-line-capability.model.ts) and [group acceptance (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/line-group-interaction.test.ts).
+Based on [capability window](../../../../src/contexts/communication/domain/channel-group-binding-active-line-capability.model.ts) and group acceptance.
 
 - I01 Reject if required capability is missing.
 - I02 Event time must reach both binding and capability effectiveness. Test both chronological orders: one millisecond before the later time is rejected; equality passes time check.
@@ -95,7 +95,7 @@ Based on [capability window](../../../../src/contexts/communication/domain/chann
 
 ### C — Conversation evidence (P0)
 
-Based on [source and redelivery acceptance (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/line-conversation.test.ts).
+Based on source and redelivery acceptance.
 
 - C01 Unauthorized text cannot become an eligible source.
 - C02 After policy generation changes, old jobs cannot modify or disable new policy.
@@ -151,7 +151,7 @@ On change, verify consumer and source responsibilities against the [current arch
 
 ## Root collections and handover conditions
 
-[IAM](../../../../src/contexts/governance/iam/firestore-collections.json), [Resource](../../../../src/contexts/operations/resource/firestore-collections.json) and [Repository](../../../../src/contexts/collaboration/repository/firestore-collections.json) register data stewardship. [REG-01](../../../../src/contexts/responsibility-transfer.md) records the seven corrected mappings. Historical Adapter paths, document keys, operation IDs and transaction scopes remain unchanged.
+[IAM](../../../../src/contexts/collections.json), [Resource](../../../../src/contexts/collections.json) and [Repository](../../../../src/contexts/collections.json) register data stewardship. [REG-01](../../../../src/contexts/responsibility-transfer.md) records the seven corrected mappings. Historical Adapter paths, document keys, operation IDs and transaction scopes remain unchanged.
 
 | Collection                                         | Decision owner      | Handover or regression acceptance                                                                                                                                                                |
 | -------------------------------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |

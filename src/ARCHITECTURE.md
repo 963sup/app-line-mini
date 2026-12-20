@@ -63,7 +63,7 @@ A → B 表示 A 可以匯入 B 指定的公開入口。權限不具傳遞性，
 
 ## Repository 多地點
 
-[Repository](contexts/collaboration/repository/CONTEXT.md) 擁有地點集合與治理版本。[Resource Human](contexts/operations/workforce/domain/attendance/model.md) 依同一交易取得的距離和定位精度判斷簽到與簽退。Google Places 僅提供候選，不授予任何打卡資格。
+[Repository](../docs/domain/repository.model.md#scope) 擁有地點集合與治理版本。[Resource Human](../docs/domain/workforce.model.md#domain-attendance-model) 依同一交易取得的距離和定位精度判斷簽到與簽退。Google Places 僅提供候選，不授予任何打卡資格。
 
 ## 組織地圖
 

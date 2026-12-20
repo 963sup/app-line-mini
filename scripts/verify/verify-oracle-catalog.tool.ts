@@ -1,4 +1,4 @@
-import { resolveOwner } from '../operation/operation-context-path.tool.ts'
+import { activeOwners } from '../operation/operation-context-path.tool.ts'
 import assert from 'node:assert/strict'
 import { globSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
@@ -150,7 +150,7 @@ export function inventory() {
     const key = area + '/' + stem.slice(area.length + 1)
     assert.match(key, /^[a-z][a-z0-9-]*\/[a-z][a-z0-9-]*$/)
     const [context, name] = key.split('/')
-    assert(context === 'integration' || statSync(resolveOwner(context)).isDirectory(), context)
+    assert(context === 'integration' || activeOwners.includes(context), context)
     const header = /^\/\*\n([\s\S]*?\n)\*\/\n/.exec(readFileSync(file, 'utf8'))
     assert(header, file + ' missing opening specification')
     const ids = documented(file, header[1])

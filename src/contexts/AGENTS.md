@@ -123,12 +123,12 @@ Trace each decision through five conceptual levels. The bounded context defines 
 ## Context ownership
 
 - **MUST** Follow the [current ownership boundaries](domain-map.md#bounded-contexts界限上下文) and [unified governance](domain-map.md#統一治理模型). Recheck both endpoints at commit. Preserve existing transport names without creating new owners.
-- **MUST** Respect [IAM boundaries](governance/iam/CONTEXT.md#iam-收斂目標與責任邊界). Preserve module-specific invariants, data keys and source permissions across internal changes.
+- **MUST** Respect [IAM boundaries](../../docs/domain/iam.model.md#scope-6). Preserve module-specific invariants, data keys and source permissions across internal changes.
 - **MUST** Resolve resources by [governance scope](domain-map.md#resource-scope-與-business-capability) and stable source identity; use named source Operations internally and [public contracts](README.md#具名跨域契約) across Contexts. Verify both relationship endpoints' eligibility; reauthorize cross-scope reads and both Owners independently.
 - **MUST NOT** Admit cross-resource relationships without a source contract, grant permission through events/search, or grant dependencies from candidate operations or empty collection inventories.
 - **MUST** Keep source links, module maps and collection ownership accurate. Register new direct consumers in [direct mappings](context-mapping.json). Update only affected entries when ownership or activation changes.
-- **MUST** Locate the owner, charter, model and Ports through the [Context index](README.md#從需求找到修改點). Follow its README to the affected modules and apply the [module baseline](../../docs/development/architecture.md#領域模組的開發基線).
-- **MUST** Read each affected module’s instructions and README cases even for external consumers or implementations outside the module directory. Reuse public contracts and follow the [acceptance flow](README.md#變更與驗收流程) to verify invariants, authorization, transactions and contracts at official entry points.
+- **MUST** Locate the owner, charter, model and Ports through the [Context index](README.md#從需求找到修改點). Follow the domain index to the affected modules and apply the [module baseline](../../docs/development/architecture.md#領域模組的開發基線).
+- **MUST** Read each affected module’s model and invariant cases even for external consumers or implementations outside the module directory. Reuse public contracts and follow the [acceptance flow](README.md#變更與驗收流程) to verify invariants, authorization, transactions and contracts at official entry points.
 - **MUST** Apply [Context evolution decisions](domain-map.md#evolution演進決策) when adding, splitting or merging Contexts. Follow [active wiring](../../docs/development/architecture.md) and complete [handover verification](../../docs/development/architecture.md#變更與驗收) before transferring authority.
 - **MUST** Use named sources for [Resource Relationships](domain-map.md#resource-relationship); projections own derived outputs/reconstruction, sources own facts, relationship writes and disclosure eligibility.
 
@@ -140,10 +140,10 @@ Trace each decision through five conceptual levels. The bounded context defines 
 
 ## Context-specific decisions
 
-- **MUST** Apply [IAM rules](governance/iam/AGENTS.md) to principal and eligibility decisions and [Project rules](collaboration/project/AGENTS.md) to planning decisions, including consumers outside those directories.
+- **MUST** Apply [IAM rules](../../docs/domain/iam.invariants.md#rules) to principal and eligibility decisions and [Project rules](../../docs/domain/project.invariants.md#rules) to planning decisions, including consumers outside those directories.
 
-- **MUST** Apply [Repository collaboration rules](collaboration/repository/AGENTS.md) to Action, Activity and their source consumers.
-- **MUST** Apply the [Resource rules](operations/resource/AGENTS.md) to all five resource categories and their cross-context consumers.
+- **MUST** Apply [Repository collaboration rules](../../docs/domain/repository.invariants.md#rules) to Action, Activity and their source consumers.
+- **MUST** Apply the [Resource rules](../../docs/domain/resource.invariants.md#rules) to all five resource categories and their cross-context consumers.
 
 ## Source facts and independent consumers
 
@@ -151,8 +151,8 @@ Trace each decision through five conceptual levels. The bounded context defines 
 
 ## Documentation authority
 
-- **DG-01** **MUST** Assign each claim a canonical home. Strategy belongs in the Domain Map, implementation boundaries in ARCHITECTURE, transfer evidence in the transfer register and open gaps in TODO.
-- **DG-02** **MUST** Use the same roles across Contexts. AGENTS governs decisions, CONTEXT defines mandate and exclusions, language defines terms, model defines behavior, INVARIANTS defines extracted source commitments, ports defines interactions and README routes readers.
+- **DG-01** **MUST** Assign each claim a canonical home. Strategy belongs in the Domain Map, implementation boundaries in ARCHITECTURE, transfer evidence in the transfer register and open gaps in [the verification checklist](../TODO.md#contexts).
+- **DG-02** **MUST** Use the same roles across Contexts. The model defines mandate, exclusions, vocabulary and lifecycle. The invariant guide defines contracts and acceptance. Keep shared constraints in INVARIANTS.md and local engineering instructions in the area AGENTS.md.
 - **DG-03** **MUST** Place knowledge by the question it answers, regardless of which team or adapter produced it.
 - **DG-04** **MUST NOT** Maintain parallel authoritative definitions. Link summaries and examples to the deciding source.
 - **DG-05** **MUST NOT** Infer authority from imports, paths, prefixes or historical operation names.
@@ -204,6 +204,6 @@ Trace each decision through five conceptual levels. The bounded context defines 
 
 ## Flat source layout
 
-- Use `<subdomain>/<layer>/<module>-<concept>.<role>.ts`. Review the module charter, AGENTS and domain examples under `<subdomain>/<module>/` even when code lives beside another module.
+- Use `<subdomain>/<layer>/<module>-<concept>.<role>.ts`. Read the [module model and invariants](../../docs/domain/README.md) and applicable area rules.
 - Register the owner and domain feature before adding code. Use [placement rules](ARCHITECTURE.md#現行目錄). Run `pnpm check:dependencies` and `pnpm check:contracts` for placement, consumers, authority and published IDs.
 - Keep only audience-specific public exports with named consumers. Do not use ports to forward domain types. Framework routes and generated artifacts retain their required names.

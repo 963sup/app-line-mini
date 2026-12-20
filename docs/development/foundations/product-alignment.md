@@ -27,7 +27,7 @@ The following examples illustrate existing domain semantics and interpretation, 
 | Fork, Pull Request, Merge | Independent repository lineage, proposed integration and governed data merge |
 | Compare, Tag, Branch Protection | Version differences, fixed commit references and branch governance |
 
-The existing [Repository data version model](../../../src/contexts/collaboration/repository/model.md#資料版本控制最小-domain-module) illustrates this distinction: version control applies to Data documents, not arbitrary live business facts or source code. Its scope and guarantees remain owned by Repository.
+The existing [Repository data version model](../../domain/repository.model.md#model-11) illustrates this distinction: version control applies to Data documents, not arbitrary live business facts or source code. Its scope and guarantees remain owned by Repository.
 
 Use the [Domain Map](../../../src/contexts/domain-map.md) and source language documents to resolve names and ownership. Do not rename existing domain concepts solely to match GitHub or enterprise terminology.
 

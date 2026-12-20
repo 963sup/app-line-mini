@@ -12,7 +12,6 @@ This document contains the selected Playwright API patterns and advanced pattern
 - [Assertions](#assertions)
 - [Page Object Model](#page-object-model-pom)
 - [Network & API Testing](#network--api-testing)
-- [Authentication & Session Management](#authentication--session-management)
 - [Visual Testing](#visual-testing)
 - [Mobile Testing](#mobile-testing)
 - [Debugging](#debugging)

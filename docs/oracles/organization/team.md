@@ -20,7 +20,7 @@ Only a visible organization team may join a visible, local and acyclic lineage. 
 
 ## Authority
 
-[Organization model](../../../src/contexts/governance/organization/model.md).
+[Organization model](../../../docs/domain/organization.model.md#model).
 
 ## Invariants
 

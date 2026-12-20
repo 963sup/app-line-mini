@@ -9,6 +9,8 @@
   },
   "scripts": {
     "build": "vite build",
+    "docs:domain": "node scripts/check/check-docs.tool.ts --write",
+    "check:docs": "node scripts/check/check-docs.tool.ts && pnpm check:oracle-docs && pnpm check:api-docs",
     "docs:diagrams": "node scripts/verify/verify-diagram-catalog.tool.ts",
     "docs:api": "node scripts/operation/operation-api-route-table.tool.ts",
     "check:api-docs": "node scripts/operation/operation-api-route-table.tool.ts --check",
@@ -37,7 +39,7 @@
     "analyze:knip": "pnpm i18n:compile && knip --no-progress",
     "analyze:duplication": "jscpd --fail-on-empty",
     "check:greenfield": "node scripts/check/check-greenfield.tool.ts",
-    "check:dependencies": "pnpm check:greenfield && depcruise --config .dependency-cruiser.mjs src && node scripts/verify/verify-strategy.tool.ts",
+    "check:dependencies": "pnpm check:greenfield && pnpm check:docs && depcruise --config .dependency-cruiser.mjs src && node scripts/verify/verify-strategy.tool.ts",
     "test:e2e": "pnpm i18n:compile && pnpm firebase:exec \"pnpm dev:seed && pnpm exec playwright test\"",
     "lint:oracles": "node tooling/oracle-lint/node_modules/eslint/bin/eslint.js --config tooling/oracle-lint/eslint.config.mjs --no-inline-config tests/oracles src",
     "test:oracles": "node scripts/verify/verify-oracle-run.tool.ts",

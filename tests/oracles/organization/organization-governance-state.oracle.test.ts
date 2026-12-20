@@ -17,7 +17,7 @@
 
 ## Authority
 
-[治理狀態](../../../src/contexts/governance/organization/domain/account/README.md)
+[治理狀態](../../../docs/domain/organization.model.md#domain-account-cases)
 
 ## Invariants
 
@@ -54,7 +54,7 @@ oracleProperty<Array<(typeof choices)[number]>, unknown>({
   id: law,
   law: {
     statement: '建立時版本為一，建立者是唯一直接成員與 Owner。',
-    authority: 'src/contexts/governance/organization/domain/account/README.md',
+    authority: 'docs/domain/organization.model.md#domain-account-cases',
     limits: '限初始快照。',
   },
   owns: [

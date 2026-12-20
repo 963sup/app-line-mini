@@ -16,7 +16,7 @@ Only a current member can change their own organization disclosure at the observ
 
 ## Authority
 
-[Organization membership](../../../src/contexts/governance/organization/model.md).
+[Organization membership](../../../docs/domain/organization.model.md#model).
 
 ## Invariants
 

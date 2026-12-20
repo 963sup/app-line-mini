@@ -20,7 +20,7 @@
 
 ## Authority
 
-[組織與企業治理](../../../src/contexts/governance/organization/domain/account/README.md)及[公開摘要](../../../src/contexts/governance/organization/domain/username/README.md)。
+[組織與企業治理](../../../docs/domain/organization.model.md#domain-account-cases)及[公開摘要](../../../docs/domain/organization.model.md#domain-username-cases)。
 
 ## Invariants
 

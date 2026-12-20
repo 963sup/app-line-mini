@@ -6,4 +6,4 @@ Notifications uses `ConversationReviews` for human review. In Tools, `Conversati
 
 Cross-Feature receipt selection and rereads are wired through Tools Workflow slots and callbacks. Group binding on Settings pages uses Interaction Feature.
 
-[Pure query key](conversation-query-keys.model.ts) · [Import page](conversation/conversation-chat-import.view.tsx) · [Public entry point](conversation-public.entry.ts) · [Confirmed work Workflow](../../workflows/confirmed-work/confirmed-work-workspace.view.tsx) · [Content charter](../../../contexts/collaboration/repository/CONTEXT.md)
+[Pure query key](conversation-query-keys.model.ts) · [Import page](conversation/conversation-chat-import.view.tsx) · [Public entry point](conversation-public.entry.ts) · [Confirmed work Workflow](../../workflows/confirmed-work/confirmed-work-workspace.view.tsx) · [Content charter](../../../../docs/domain/repository.model.md#scope)

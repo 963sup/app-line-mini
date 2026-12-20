@@ -4,4 +4,4 @@
 - **MUST NOT** collect utilities, SDKs, configuration, jobs, events or orphaned decisions. No universal coordinator, IAM bypass, second owner, duplicated entitlements or mandatory platform dependency.
 - **SHOULD** use the smallest existing contract. Reconsider ownership when removing the provider, UI or storage removes the entire purpose.
 
-[ADR-0007](../../../docs/architecture/adr/0007-platform.md) records entry and exit conditions. Only [Preference](preference/CONTEXT.md) currently qualifies.
+[ADR-0007](../../../docs/architecture/adr/0007-platform.md) records entry and exit conditions. Only [Preference](../../../docs/domain/preference.model.md#scope) currently qualifies.

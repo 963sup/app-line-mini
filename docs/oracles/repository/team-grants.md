@@ -16,7 +16,7 @@
 
 ## Authority
 
-REPO-TEAM-01 依據 [來源契約](../../../src/contexts/collaboration/repository/domain/repository/AGENTS.md)。
+REPO-TEAM-01 依據 [來源契約](../../../docs/domain/repository.invariants.md#domain-repository-rules)。
 
 ## Invariants
 

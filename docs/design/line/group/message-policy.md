@@ -15,9 +15,9 @@ The summary model processes data outside transactions; the use case revalidates 
 | Boundary                                                                       | Responsibility                                                                                                                                                           |
 | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | IAM.Account                                                                    | Maintain group bindings, presence and resource generation.                                                                                                               |
-| [Resource.Intangible](../../../../src/contexts/operations/resource/CONTEXT.md#群聊與證據) | Own collection policy, notice and purpose authorization, and the lifecycle of messages, candidates, reviews and summaries.                                               |
+| [Resource.Intangible](../../../domain/resource.model.md#scope-4) | Own collection policy, notice and purpose authorization, and the lifecycle of messages, candidates, reviews and summaries.                                               |
 | Account/IAM and source Context                                                 | Verify actor, management rights, resource ownership and authorization for processing, reading and revocation. Group membership grants no platform resource permission.   |
-| LINE Infrastructure                                                            | Verify signatures, extract platform message IDs and events, and translate protocols. Resource.Intangible decides whether messages may be stored or processed downstream. |
+| LINE Infrastructure                                                            | Verify signatures, extract platform message IDs and events, and translate protocols. Channel decides whether messages may be stored or processed downstream. |
 | Bootstrap                                                                      | Inject authorization, policies and persistence dependencies; preserve cross-use-case transactions and observable outcomes.                                               |
 | Repository                                                                     | Use authorized results for notification purposes and maintain delivery policies and recipient state.                                                                     |
 
@@ -51,7 +51,7 @@ stateDiagram-v2
     Removed --> Removed : Ignore late events and redelivery for same ID
 ```
 
-If recording another removal identifier would exceed 500 entries, the system expires the policy immediately and clears messages and summaries. [Capacity and retention](../conversation/architecture.md#群組快照容量與競爭) · [Unsend-first case (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/repository/tests/domain/conversation/conversation.test.ts)
+If recording another removal identifier would exceed 500 entries, the system expires the policy immediately and clears messages and summaries. [Capacity and retention](../conversation/architecture.md#群組快照容量與競爭) · Unsend-first case
 
 The following rules cover all governed content.
 
@@ -68,7 +68,7 @@ Architecture checks should verify Adapter dependency direction, authoritative co
 
 [Current group interactions](interaction.md) · [LINE Webhook event specification](https://developers.line.biz/en/reference/messaging-api/#webhook-event-objects)
 
-[Minimal loop, API and test guide](../../../development/integrations/line/conversation/README.md)
+[Minimal loop, API and test guide](../../../development/integrations/line/conversation.md)
 
 [Group conversation transaction design](../conversation/architecture.md)
 

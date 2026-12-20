@@ -149,7 +149,7 @@ Follow [Oracles exploration and isolation rules](../../development/workflow/code
 | RM-08 | Preview/export does not publish; navigation itself commits no business write                        | UI/RPC/CLI boundaries, unavailable message, unauthenticated, cancellation, reopen, source rejection |
 | RM-09 | Published Aliases, deep links and business capabilities remain unchanged during pure convergence    | Current three-page fixture, source routes and journeys; breaking changes require separate decision  |
 
-Existing [publication tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/rich-menu-publish.test.ts), [release input classification (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/contract/rich-menu-release-inputs.test.mjs) and [render/browser comparison (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/rich-menu-render/render.spec.ts) provide partial evidence. Prefer extending their responsibilities rather than duplicating tests. Remote state requires isolated LINE Simulator or injected fake client; real Channel and devices require separate authorization.
+Existing publication tests, release input classification and render/browser comparison provide partial evidence. Prefer extending their responsibilities rather than duplicating tests. Remote state requires isolated LINE Simulator or injected fake client; real Channel and devices require separate authorization.
 
 <a id="已知差距與證據狀態"></a>
 

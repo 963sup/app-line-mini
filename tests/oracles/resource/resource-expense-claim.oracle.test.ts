@@ -17,7 +17,7 @@
 
 ## Authority
 
-RES-EXP-01 依據 [來源契約](../../../src/contexts/operations/resource/domain/financial/model.md)。
+RES-EXP-01 依據 [來源契約](../../../docs/domain/resource.model.md#domain-financial-model)。
 
 ## Invariants
 
@@ -72,7 +72,7 @@ oracleProperty<typeof histories extends fc.Arbitrary<infer H> ? H : never, unkno
   law: {
     statement:
       '只有在籍申請人或管理者可讀有效憑證案件。只有另一位有權管理者可審核未封存且版本相符的待審件。失效憑證只准駁回，拒絕與相同申報重送不得寫入。',
-    authority: 'src/contexts/operations/resource/domain/financial/model.md',
+    authority: 'docs/domain/resource.model.md#domain-financial-model',
     limits: '合成交易提供角色與證據存在性，不驗證 IAM 實際取證或並發。',
   },
   owns: [

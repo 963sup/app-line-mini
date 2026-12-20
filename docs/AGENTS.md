@@ -14,3 +14,7 @@
 - **MUST** Identify who decides, who records the fact and who delivers the result when these differ. Check collection stewardship against the source register. A route, compatibility prefix, menu label or Adapter path alone cannot establish ownership.
 - **MUST** Separate active instructions from proposed flows and retired commands. Verify local links, named anchors and runnable examples against the target revision. Use previews or isolated fixtures for actions with side effects.
 - **SHOULD** Follow one accepted case and one denial or replay through the affected guides. Record unresolved discrepancies with an owner and a testable completion condition in the relevant backlog.
+
+Run pnpm check:docs. Keep a single model and a single invariant guide per active owner in [the domain index](domain/README.md). Regenerate the index with pnpm docs:domain. Keep shared constraints in src/contexts/AGENTS.md.
+
+Keep governance decisions and open work in [product scope](../PRD.md) and design with [acceptance scenarios](../SPEC.md). Link new pages from a reachable entry. Cite current sources for evidence. Never count retired tests as proof.

@@ -6,9 +6,9 @@ This catalog is for navigation only. Each diagram has one Mermaid source at its 
 
 Embedded diagrams use document paths and fixed anchors; standalone .mmd files use file paths. PNG and Mermaid Chart are derived views. See [diagram verification](../../development/tooling/mermaid.md#verification) for generation and review.
 
-Managed source directories: 41 README overviews; subordinate documents retain only rules, specifications, source links and acceptance.
+Managed source directories: 30 README overviews; subordinate documents retain only rules, specifications, source links and acceptance.
 
-Total: 141 diagrams (138 embedded, 3 standalone).
+Total: 130 diagrams (127 embedded, 3 standalone).
 
 | Source | Owning document/context | Section | Diagram type |
 | --- | --- | --- | --- |
@@ -72,16 +72,16 @@ Total: 141 diagrams (138 embedded, 3 standalone).
 | [diagram-02](../../development/integrations/line/README.md#diagram-02) | [docs/development/integrations/line/README.md](../../development/integrations/line/README.md) | From registration to login | flowchart |
 | [diagram-03](../../development/integrations/line/README.md#diagram-03) | [docs/development/integrations/line/README.md](../../development/integrations/line/README.md) | LINE and Firestore delivery flow | flowchart |
 | [diagram-04](../../development/integrations/line/README.md#diagram-04) | [docs/development/integrations/line/README.md](../../development/integrations/line/README.md) | Public entry points and dynamic routing | flowchart |
-| [diagram-02](../../development/integrations/line/conversation/POLICIES.md#diagram-02) | [docs/development/integrations/line/conversation/POLICIES.md](../../development/integrations/line/conversation/POLICIES.md) | Boundaries and verification | flowchart |
-| [diagram-01](../../development/integrations/line/conversation/WORKFLOW.md#diagram-01) | [docs/development/integrations/line/conversation/WORKFLOW.md](../../development/integrations/line/conversation/WORKFLOW.md) | Enabling and disabling collection | flowchart |
-| [diagram-03](../../development/integrations/line/conversation/WORKFLOW.md#diagram-03) | [docs/development/integrations/line/conversation/WORKFLOW.md](../../development/integrations/line/conversation/WORKFLOW.md) | Daily summaries, open items, and closure | flowchart |
-| [diagram-04](../../development/integrations/line/conversation/WORKFLOW.md#diagram-04) | [docs/development/integrations/line/conversation/WORKFLOW.md](../../development/integrations/line/conversation/WORKFLOW.md) | Diagnostics and retries | stateDiagram-v2 |
-| [diagram-05](../../development/integrations/line/conversation/WORKFLOW.md#diagram-05) | [docs/development/integrations/line/conversation/WORKFLOW.md](../../development/integrations/line/conversation/WORKFLOW.md) | Attachment and candidate retries | stateDiagram-v2 |
-| [diagram-06](../../development/integrations/line/conversation/WORKFLOW.md#diagram-06) | [docs/development/integrations/line/conversation/WORKFLOW.md](../../development/integrations/line/conversation/WORKFLOW.md) | Attachment and candidate retries | flowchart |
-| [diagram-01](../../development/integrations/line/liff/mock/WORKFLOW.md#diagram-01) | [docs/development/integrations/line/liff/mock/WORKFLOW.md](../../development/integrations/line/liff/mock/WORKFLOW.md) | Procedure | sequenceDiagram |
-| [diagram-01](../../development/integrations/line/messaging-api/chat/group/SPEC.md#diagram-01) | [docs/development/integrations/line/messaging-api/chat/group/SPEC.md](../../development/integrations/line/messaging-api/chat/group/SPEC.md) | Composing the settings UI | erDiagram |
-| [diagram-02](../../development/integrations/line/messaging-api/chat/group/WORKFLOW.md#diagram-02) | [docs/development/integrations/line/messaging-api/chat/group/WORKFLOW.md](../../development/integrations/line/messaging-api/chat/group/WORKFLOW.md) | Issue closure notifications | sequenceDiagram |
-| [diagram-05](../../development/operations/compatibility.md#diagram-05) | [docs/development/operations/compatibility.md](../../development/operations/compatibility.md) | Compatibility entry points for removing a direct Owner | flowchart |
+| [diagram-02](../../development/integrations/line/conversation.md#diagram-02) | [docs/development/integrations/line/conversation.md](../../development/integrations/line/conversation.md) | Boundaries and verification | flowchart |
+| [diagram-01](../../development/integrations/line/conversation.md#diagram-01) | [docs/development/integrations/line/conversation.md](../../development/integrations/line/conversation.md) | Enabling and disabling collection | flowchart |
+| [diagram-03](../../development/integrations/line/conversation.md#diagram-03) | [docs/development/integrations/line/conversation.md](../../development/integrations/line/conversation.md) | Daily summaries, open items, and closure | flowchart |
+| [diagram-04](../../development/integrations/line/conversation.md#diagram-04) | [docs/development/integrations/line/conversation.md](../../development/integrations/line/conversation.md) | Diagnostics and retries | stateDiagram-v2 |
+| [diagram-05](../../development/integrations/line/conversation.md#diagram-05) | [docs/development/integrations/line/conversation.md](../../development/integrations/line/conversation.md) | Attachment and candidate retries | stateDiagram-v2 |
+| [diagram-06](../../development/integrations/line/conversation.md#diagram-06) | [docs/development/integrations/line/conversation.md](../../development/integrations/line/conversation.md) | Attachment and candidate retries | flowchart |
+| [diagram-01](../../development/integrations/line/group.md#diagram-01) | [docs/development/integrations/line/group.md](../../development/integrations/line/group.md) | Composing the settings UI | erDiagram |
+| [diagram-02](../../development/integrations/line/group.md#diagram-02) | [docs/development/integrations/line/group.md](../../development/integrations/line/group.md) | Issue closure notifications | sequenceDiagram |
+| [diagram-01](../../development/integrations/line/liff.md#diagram-01) | [docs/development/integrations/line/liff.md](../../development/integrations/line/liff.md) | Procedure | sequenceDiagram |
+| [diagram-05](../../development/operations/compatibility.md#diagram-05) | [docs/development/operations/compatibility.md](../../development/operations/compatibility.md) | Removing a direct Owner | flowchart |
 | [diagram-01](../../development/operations/development.md#diagram-01) | [docs/development/operations/development.md](../../development/operations/development.md) | Developing an Operation | classDiagram |
 | [diagram-02](../../development/operations/development.md#diagram-02) | [docs/development/operations/development.md](../../development/operations/development.md) | Developing an Operation | flowchart |
 | [diagram-03](../../development/operations/transport.md#diagram-03) | [docs/development/operations/transport.md](../../development/operations/transport.md) | Transport selection and responsibilities | flowchart |
@@ -124,17 +124,6 @@ Total: 141 diagrams (138 embedded, 3 standalone).
 | [diagram-overview](../../../src/bootstrap/events/README.md#diagram-overview) | [src/bootstrap/events/README.md](../../../src/bootstrap/events/README.md) | Directory responsibility overview | flowchart |
 | [diagram-overview](../../../src/bootstrap/operations/README.md#diagram-overview) | [src/bootstrap/operations/README.md](../../../src/bootstrap/operations/README.md) | Directory responsibility overview | flowchart |
 | [diagram-overview](../../../src/contexts/README.md#diagram-overview) | [src/contexts/README.md](../../../src/contexts/README.md) | Directory responsibility overview | flowchart |
-| [diagram-overview](../../../src/contexts/collaboration/gist/README.md#diagram-overview) | [src/contexts/collaboration/gist/README.md](../../../src/contexts/collaboration/gist/README.md) | Gist | flowchart |
-| [diagram-overview](../../../src/contexts/collaboration/project/README.md#diagram-overview) | [src/contexts/collaboration/project/README.md](../../../src/contexts/collaboration/project/README.md) | Directory responsibility overview | flowchart |
-| [diagram-overview](../../../src/contexts/collaboration/repository/README.md#diagram-overview) | [src/contexts/collaboration/repository/README.md](../../../src/contexts/collaboration/repository/README.md) | Directory responsibility overview | flowchart |
-| [diagram-overview](../../../src/contexts/communication/channel/README.md#diagram-overview) | [src/contexts/communication/channel/README.md](../../../src/contexts/communication/channel/README.md) | Channel · README | flowchart |
-| [diagram-overview](../../../src/contexts/communication/notification/README.md#diagram-overview) | [src/contexts/communication/notification/README.md](../../../src/contexts/communication/notification/README.md) | Notification · README | flowchart |
-| [diagram-overview](../../../src/contexts/engagement/recognition/README.md#diagram-overview) | [src/contexts/engagement/recognition/README.md](../../../src/contexts/engagement/recognition/README.md) | Recognition · README | flowchart |
-| [diagram-overview](../../../src/contexts/engagement/social/README.md#diagram-overview) | [src/contexts/engagement/social/README.md](../../../src/contexts/engagement/social/README.md) | Social · README | flowchart |
-| [diagram-overview](../../../src/contexts/governance/iam/README.md#diagram-overview) | [src/contexts/governance/iam/README.md](../../../src/contexts/governance/iam/README.md) | Directory responsibility overview | flowchart |
-| [diagram-overview](../../../src/contexts/governance/organization/README.md#diagram-overview) | [src/contexts/governance/organization/README.md](../../../src/contexts/governance/organization/README.md) | Organization | flowchart |
-| [diagram-overview](../../../src/contexts/operations/resource/README.md#diagram-overview) | [src/contexts/operations/resource/README.md](../../../src/contexts/operations/resource/README.md) | Directory responsibility overview | flowchart |
-| [diagram-overview](../../../src/contexts/operations/workforce/README.md#diagram-overview) | [src/contexts/operations/workforce/README.md](../../../src/contexts/operations/workforce/README.md) | Workforce · README | flowchart |
 | [diagram-overview](../../../src/core/README.md#diagram-overview) | [src/core/README.md](../../../src/core/README.md) | Directory responsibility overview | flowchart |
 | [diagram-overview](../../../src/core/authorization/README.md#diagram-overview) | [src/core/authorization/README.md](../../../src/core/authorization/README.md) | Directory responsibility overview | flowchart |
 | [diagram-overview](../../../src/core/event/README.md#diagram-overview) | [src/core/event/README.md](../../../src/core/event/README.md) | Directory responsibility overview | flowchart |

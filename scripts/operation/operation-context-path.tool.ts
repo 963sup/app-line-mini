@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { existsSync, globSync, readFileSync, statSync } from 'node:fs'
+import { globSync, readFileSync, statSync } from 'node:fs'
 
 const strategy: Record<string, Record<string, string>> = JSON.parse(
   readFileSync('src/contexts/strategy.json', 'utf8'),
@@ -37,22 +37,29 @@ const directories = (pattern: string) =>
   globSync(prefix + pattern)
     .filter((path) => statSync(path).isDirectory())
     .map((path) => path.slice(prefix.length))
-const ownerDirectories = () =>
-  directories('*/*').filter((path) => !/\/(domain|application|contracts)$/.test(path))
-const paths = registeredPaths(strategy, directories('*'), ownerDirectories())
-export function resolveOwner(owner: string) {
-  const target = paths.get(owner)
-  assert(target, 'Unregistered context ' + owner)
-  const root = prefix + target
-  assert(existsSync(root + '/CONTEXT.md'), 'Inactive context ' + owner)
-  return root
+const layers = ['application', 'contracts', 'domain']
+const areas = directories('*')
+for (const area of areas) {
+  const actual = directories(area + '/*').map((path) => path.split('/')[1])
+  assert.deepEqual(actual.sort(), layers, 'Unexpected context directory in ' + area)
 }
-export function activeRoots() {
-  const roots = ownerDirectories()
-    .map((path) => prefix + path)
-    .sort()
-  for (const root of roots) assert.equal(resolveOwner(root.split('/').at(-1)!), root)
-  return roots
+const modules = Object.entries(strategy).flatMap(([area, owners]) =>
+  Object.entries(owners)
+    .filter(([, state]) => state === 'established' || state === 'migrating')
+    .map(([owner]) => ({ area, owner })),
+)
+const paths = registeredPaths(
+  strategy,
+  areas,
+  modules
+    .filter(({ area, owner }) => globSync(prefix + area + '/domain/' + owner + '-*.ts').length > 0)
+    .map(({ area, owner }) => area + '/' + owner),
+)
+export const activeOwners = modules.map(({ owner }) => owner).sort()
+export function layerRoot(owner: string) {
+  const target = paths.get(owner)
+  assert(target && activeOwners.includes(owner), 'Unknown or inactive owner ' + owner)
+  return prefix + target.split('/')[0]
 }
 const roles: Record<string, Array<string>> = {
   domain: [
@@ -71,14 +78,13 @@ const roles: Record<string, Array<string>> = {
   contracts: ['contract', 'schema', 'api', 'integration-event'],
 }
 
-const active = new Set(activeRoots().map((root) => root.slice(prefix.length)))
 export function ownerOf(file: string) {
   const [area, layer, name, ...tail] = file.slice(prefix.length).split('/')
   if (!file.startsWith(prefix) || tail.length || !name || !Object.hasOwn(roles, layer)) return
   const [stem, role, ext, ...extra] = name.split('.')
   if (extra.length || ext !== 'ts' || !roles[layer].includes(role)) return
   const owner = Object.keys(strategy[area] ?? {}).find(
-    (key) => stem.startsWith(key + '-') && active.has(area + '/' + key),
+    (key) => stem.startsWith(key + '-') && activeOwners.includes(key),
   )
   if (!owner) return
   const concept = stem.slice(owner.length + 1)
@@ -87,9 +93,6 @@ export function ownerOf(file: string) {
   if (role === 'api' && !['public', 'client', 'application', 'persistence'].includes(concept))
     return
   return owner
-}
-export function layerRoot(owner: string) {
-  return resolveOwner(owner).split('/').slice(0, -1).join('/')
 }
 // Project transport directories include their owner in these published capabilities.
 const qualified = new Set(['project-field', 'project-item', 'project-view'])

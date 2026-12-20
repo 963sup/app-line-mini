@@ -17,7 +17,7 @@
 
 ## Authority
 
-PRJ-REV-01 依據 [來源契約](../../../src/contexts/collaboration/project/model.md)。
+PRJ-REV-01 依據 [來源契約](../../../docs/domain/project.model.md#model)。
 
 ## Invariants
 
@@ -68,7 +68,7 @@ oracleProperty<typeof histories extends fc.Arbitrary<infer H> ? H : never, unkno
   law: {
     statement:
       '專案關閉與重開只接受當前版本的狀態改變。公開設定可接受緊接前版的相同意圖且不再遞增。零版沒有前版，版本不可溢位。',
-    authority: 'src/contexts/collaboration/project/model.md',
+    authority: 'docs/domain/project.model.md#model',
     limits: '不涵蓋持久化鎖、Owner 授權或跨專案版本比較。',
   },
   owns: [

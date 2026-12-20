@@ -142,3 +142,5 @@ Leverage TypeScript native semantic tooling and TanStack Oracles throughout deve
 - Name owned TypeScript modules `<module>-<concept>.<role>.ts` or `.tsx`. Use lowercase kebab-case. Derive the module from the owning feature, provider, persistence context or tool family. Keep runtime suffixes such as `.server.ts` and `.browser.ts`.
 - Use the registered context owner for business code. Use the suite or Oracle owner for tests. Keep the toolchain's exact config names, generated router entries, file-based routes, registered UI primitives and external skill entry points.
 - Run `pnpm check:dependencies` before delivery. [Source naming](scripts/check/check-naming.tool.ts) checks tracked and new source paths, including scripts, mocks and tests. Update the scaffold and [regression tests](tests/properties/properties-naming.test.ts) when introducing a role.
+
+- Resolve decision ownership using [domain knowledge](docs/domain/README.md) and [collections](src/contexts/collections.json). Run pnpm check:docs for documentation, authority and path changes.

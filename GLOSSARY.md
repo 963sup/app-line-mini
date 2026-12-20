@@ -2,7 +2,7 @@
 
 [Decision identity, authority and evidence](docs/architecture/adr/0006-semantic-evidence.md)
 
-本表供跨領域討論。來源專有用語由 [IAM](src/contexts/governance/iam/language.md)、[Organization](src/contexts/governance/organization/language.md)、[Gist](src/contexts/collaboration/gist/language.md)、[Repository](src/contexts/collaboration/repository/language.md)、[Project](src/contexts/collaboration/project/language.md)、[Workforce](src/contexts/operations/workforce/language.md)、[Social](src/contexts/engagement/social/language.md)、[Recognition](src/contexts/engagement/recognition/language.md)、[Channel](src/contexts/communication/channel/language.md)、[Notification](src/contexts/communication/notification/language.md) 與 [Resource](src/contexts/operations/resource/language.md) 維護。詞彙出現在此處不代表已建立同名程式型別。
+本表供跨領域討論。來源專有用語由 [IAM](docs/domain/iam.model.md#language)、[Organization](docs/domain/organization.model.md#language)、[Gist](docs/domain/gist.model.md#language)、[Repository](docs/domain/repository.model.md#language)、[Project](docs/domain/project.model.md#language)、[Workforce](docs/domain/workforce.model.md#language)、[Social](docs/domain/social.model.md#language)、[Recognition](docs/domain/recognition.model.md#language)、[Channel](docs/domain/channel.model.md#language)、[Notification](docs/domain/notification.model.md#language) 與 [Resource](docs/domain/resource.model.md#language) 維護。詞彙出現在此處不代表已建立同名程式型別。
 
 ## 主體與關係
 
@@ -48,7 +48,7 @@
 | State 狀態             | 當前業務事實為何，成功後如何改變？ | Issue 由開啟轉為關閉 |
 | Event 事件             | 實際成立了什麼業務事實？           | Issue 已關閉         |
 
-規則集、例外與跨庫合併的提案範圍見 [DESIGN](DESIGN.md)。
+規則集、例外與跨庫合併的提案範圍見 [DESIGN](SPEC.md#治理設計)。
 
 ## Strategic boundary vocabulary
 

@@ -17,7 +17,7 @@
 
 ## Authority
 
-IAM-AUTH-01 依據 [來源契約](../../../src/contexts/governance/iam/model.md)。
+IAM-AUTH-01 依據 [來源契約](../../../docs/domain/organization.model.md#model)。
 
 ## Invariants
 
@@ -73,7 +73,7 @@ oracleProperty<typeof histories extends fc.Arbitrary<infer H> ? H : never, unkno
   law: {
     statement:
       '組織資格取直接名冊與有效企業團隊來源的聯集。只有直接在籍且受指派者能管理。每次讀取須反映當前帳戶與版本，繼承不得復活舊 Owner。',
-    authority: 'src/contexts/governance/iam/model.md',
+    authority: 'docs/domain/organization.model.md#model',
     limits: '直接名冊寫入、團隊管理與庫內角色另驗。',
   },
   owns: [

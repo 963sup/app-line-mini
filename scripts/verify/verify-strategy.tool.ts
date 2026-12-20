@@ -5,7 +5,12 @@ import { sourceFeature, traceInvariants } from './verify-invariants.tool.ts'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { globSync, readFileSync } from 'node:fs'
-import { activeRoots, contractKey, ownerOf } from '../operation/operation-context-path.tool.ts'
+import {
+  activeOwners,
+  contractKey,
+  layerRoot,
+  ownerOf,
+} from '../operation/operation-context-path.tool.ts'
 import {
   operationRows,
   readOperationContracts,
@@ -14,7 +19,7 @@ import {
 import { inventory } from './verify-oracle-catalog.tool.ts'
 
 const read = (file: string) => readFileSync(file, 'utf8')
-const roots = activeRoots()
+
 const graph: {
   modules: Array<{ source: string; dependencies: Array<{ resolved: string }> }>
   summary: { error: number }
@@ -39,12 +44,19 @@ for (const { source, dependencies } of graph.modules) {
 }
 assert.deepEqual(mapping, JSON.parse(read('src/contexts/context-mapping.json')))
 const collections = new Map<string, string>()
-for (const root of [...roots, 'src/infrastructure/persistence/messaging']) {
-  const entries: Array<string> = JSON.parse(read(root + '/firestore-collections.json'))
+const registry: Record<string, Array<string>> = JSON.parse(read('src/contexts/collections.json'))
+assert.deepEqual(Object.keys(registry).sort(), activeOwners, 'Collection registry owner mismatch')
+for (const [owner, entries] of Object.entries(registry)) {
+  assert(Array.isArray(entries), owner)
   for (const entry of entries) {
     assert(typeof entry === 'string' && entry && !collections.has(entry), 'Ambiguous root ' + entry)
-    collections.set(entry, root)
+    collections.set(entry, owner)
   }
+}
+const messaging = 'src/infrastructure/persistence/messaging'
+for (const entry of JSON.parse(read(messaging + '/firestore-collections.json'))) {
+  assert(typeof entry === 'string' && entry && !collections.has(entry), 'Ambiguous root ' + entry)
+  collections.set(entry, messaging)
 }
 const contracts = readOperationContracts()
   .map(({ file, ...contract }) => ({ ...contract, file: contractKey(file) }))
@@ -225,9 +237,7 @@ const trace = traceDecisions(
 // Governance entries have a reviewed observation in addition to a decision Law.
 // Match the obligation's scope. Technical protocols can lack a contract owner.
 const governance = new Set(
-  roots
-    .filter((root) => root.startsWith('src/contexts/governance/'))
-    .map((root) => root.split('/').at(-1)),
+  activeOwners.filter((owner) => layerRoot(owner) === 'src/contexts/governance'),
 )
 for (const [i, duty] of duties.entries()) {
   if (!governance.has(duty.reviewOwner.split('/')[0])) continue

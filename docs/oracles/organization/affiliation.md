@@ -16,7 +16,7 @@
 
 ## Authority
 
-[組織模型](../../../src/contexts/governance/iam/model.md)
+[組織模型](../../../docs/domain/organization.model.md#model)
 
 ## Invariants
 

@@ -1,4 +1,8 @@
-import { activeRoots, layerRoot, ownerOf } from './scripts/operation/operation-context-path.tool.ts'
+import {
+  activeOwners,
+  layerRoot,
+  ownerOf,
+} from './scripts/operation/operation-context-path.tool.ts'
 import { existsSync, globSync } from 'node:fs'
 
 // Check unreferenced files too. The resolved dependency graph alone cannot reject an empty barrel.
@@ -53,7 +57,7 @@ const layouts = app + 'layouts/'
 const workflows = app + 'workflows/'
 const composition = app + '(?:widgets|workflows)/'
 const contexts = area('contexts')
-const owners = activeRoots().map((root) => root.split('/').at(-1))
+const owners = activeOwners
 const ownerPattern = '(?:' + owners.join('|') + ')'
 for (const file of globSync('src/contexts/**/*.{ts,tsx,mts,cts}')) {
   if (!ownerOf(file)) throw new Error('Invalid context module, nesting or role: ' + file)

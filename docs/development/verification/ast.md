@@ -24,7 +24,7 @@ Across Bootstrap and all of `src/adapters`, use TypeScript Native to trace trans
 
 Bootstrap and `src/adapters` may pass public source types and capabilities. They cannot execute Domain functions, construct domain objects, or process templates with domain functions. Application invokes source rules. Channels retain technical format checks. Verify separately against the [responsibility matrix](../architecture.md#權責與驗收) and source tests that persistence implementations apply source conditions within the same transaction.
 
-The [architecture check (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/architecture/architecture.ts) asked TypeScript Native where call signatures are declared. This covers public contract aliases, re-exports, typed dynamic imports, built-in call/apply, and callback parameters explicitly declared by standard library methods (including second parameters and nullable callbacks). CommonJS require erases types, so use typed imports to access public Domain functions. Storing functions in generic containers, injecting named Ports, and using local functions with the same name do not count as direct calls. Transaction checks recursively trace anonymous object fields and union types to prevent nested dependencies from exposing native transactions. For custom higher-order functions and type-erased callbacks, trace the actual executor.
+The architecture check asked TypeScript Native where call signatures are declared. This covers public contract aliases, re-exports, typed dynamic imports, built-in call/apply, and callback parameters explicitly declared by standard library methods (including second parameters and nullable callbacks). CommonJS require erases types, so use typed imports to access public Domain functions. Storing functions in generic containers, injecting named Ports, and using local functions with the same name do not count as direct calls. Transaction checks recursively trace anonymous object fields and union types to prevent nested dependencies from exposing native transactions. For custom higher-order functions and type-erased callbacks, trace the actual executor.
 
 During review, trace rejections, versions, and commit results back to their source. Compare duplicate handwritten conditions, type erasure, indirect calls across callbacks, and the timing of external effects against source contracts and production entry-point tests. Passing static checks alone cannot prove that every business decision belongs to its current owner.
 
@@ -32,7 +32,7 @@ During review, trace rejections, versions, and commit results back to their sour
 
 ## Existing exceptions and diagram checks
 
-Narrow exceptions cover Workspace Shell imports of `QueryClient` and `QueryClientProvider`, Bot SDK types in Rich Menu’s `grid.ts`, and dynamic Firebase local-mode Mocks for LIFF initialization, Mini App verification, and Session. For named public container Loader RPCs in Project and Repository parent Layouts, dependency-cruiser verifies exact sources and targets. Trace callers to confirm that Loaders are read-only. Even if a Workflow obtains capabilities through a valid Feature entry point, check that the Feature owns local queries and mutations. See the [check implementation (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/architecture/architecture.ts).
+Narrow exceptions cover Workspace Shell imports of `QueryClient` and `QueryClientProvider`, Bot SDK types in Rich Menu’s `grid.ts`, and dynamic Firebase local-mode Mocks for LIFF initialization, Mini App verification, and Session. For named public container Loader RPCs in Project and Repository parent Layouts, dependency-cruiser verifies exact sources and targets. Trace callers to confirm that Loaders are read-only. Even if a Workflow obtains capabilities through a valid Feature entry point, check that the Feature owns local queries and mutations. See the check implementation.
 
 For diagram identity and catalog drift, follow [diagram verification](../tooling/mermaid.md#verification). Review architecture edges against actual dependencies.
 
@@ -40,7 +40,7 @@ For diagram identity and catalog drift, follow [diagram verification](../tooling
 
 ## Instruction inheritance and documentation validation
 
-The [instruction chain (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/architecture/instruction-chain.ts) selected the local override or permanent rules at each level and counted UTF-8 bytes including separators, up to 32 KiB. The root, src, each source layer, Contexts, and designated Adapters must retain permanent rules. Temporary overrides must explain the migration purpose and include “移除條件” or “Removal condition”. When permanent guidance exists at the same level, link directly to it and require continued compliance. Blank overrides are prohibited. Permanent rules must include MUST or MUST NOT. Check each chain for duplicate mandatory clauses. Sibling directories do not inherit from one another. Inspect local Markdown links, headings and cycles that lead back to rules through other documents. Review semantic conflicts, duplicate authorities, and removal timing at each level.
+The instruction chain selected the local override or permanent rules at each level and counted UTF-8 bytes including separators, up to 32 KiB. The root, src, each source layer, Contexts, and designated Adapters must retain permanent rules. Temporary overrides must explain the migration purpose and include “移除條件” or “Removal condition”. When permanent guidance exists at the same level, link directly to it and require continued compliance. Blank overrides are prohibited. Permanent rules must include MUST or MUST NOT. Check each chain for duplicate mandatory clauses. Sibling directories do not inherit from one another. Inspect local Markdown links, headings and cycles that lead back to rules through other documents. Review semantic conflicts, duplicate authorities, and removal timing at each level.
 
 <a id="程式碼精簡分析"></a>
 
@@ -89,7 +89,7 @@ flowchart TD
 
 Fix dependencies or ownership at the source. Exercise both allowed and rejected cases when changing rules. Record any checks that have no executable replacement.
 
-[Architecture verification entry point (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/architecture/architecture.ts) · [Vite version](../stack/vite.md) · [Vite 8.4.1 exports](https://github.com/vitejs/vite/blob/v8.4.1/packages/vite/src/node/index.ts)
+Architecture verification entry point · [Vite version](../stack/vite.md) · [Vite 8.4.1 exports](https://github.com/vitejs/vite/blob/v8.4.1/packages/vite/src/node/index.ts)
 
 ## Infrastructure dependency checks
 

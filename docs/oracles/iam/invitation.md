@@ -24,8 +24,8 @@
 
 ## Authority
 
-- IAM-INV-01 依據 [IAM 邀請契約](../../../src/contexts/governance/iam/CONTEXT.md) 與維護者核准的截止及終態語意。
-- IAM-INV-02 依據 [IAM 交易與驗收](../../../src/contexts/governance/iam/ports.md) 與維護者核准的封存語意。
+- IAM-INV-01 依據 [IAM 邀請契約](../../../docs/domain/iam.model.md#scope) 與維護者核准的截止及終態語意。
+- IAM-INV-02 依據 [IAM 交易與驗收](../../../docs/domain/iam.invariants.md#ports) 與維護者核准的封存語意。
 - IAM-INV-03 依據 [邀請用例](../../../src/contexts/governance/application/iam-access-invitation.command.ts) 與維護者核准的建立契約。
 
 ## Invariants

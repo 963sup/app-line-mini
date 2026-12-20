@@ -90,7 +90,7 @@ awk -v h='## Context Map（上下文關係）' '
 ' "$file"
 ```
 
-When checking across documents, compare [LINE dispatch](../../../src/infrastructure/integrations/line/README.md#issueclosed-群組通知) with [notification eligibility](../../../src/contexts/collaboration/repository/CONTEXT.md#line-群組通知), and [document sources](../../../src/contexts/collaboration/repository/model.md#文件位置與-issue-來源) with [label copying](../../../src/contexts/collaboration/repository/CONTEXT.md#建立-issue-時的標籤複製).
+When checking across documents, compare [LINE dispatch](../../../src/infrastructure/integrations/line/README.md#issueclosed-群組通知) with [notification eligibility](../../domain/repository.model.md#scope-34), and [document sources](../../domain/repository.model.md#model-4) with [label copying](../../domain/repository.model.md#scope-12).
 
 <a id="根因與漸進精簡"></a>
 
@@ -203,7 +203,7 @@ Use named commands from [package.json](../../../package.json) and the [pnpm veri
 | Dependencies, contracts, or ownership | [AST](../verification/ast.md), architecture checks, and public contracts at the source                                          |
 | Types and references                  | [TypeScript LSP](../tooling/typescript-native-lsp.md) and typecheck                                                             |
 | Data, authorization, and transactions | [Firebase Emulator](../integrations/firebase.md) and targeted integration cases                                                 |
-| LINE behavior                         | [LINE guide](../integrations/line/README.md), [LIFF Mock](../integrations/line/liff/mock/README.md), and the existing simulator |
+| LINE behavior                         | [LINE guide](../integrations/line/README.md), [LIFF Mock](../integrations/line/liff.md#mock-workflow), and the existing simulator |
 | UI behavior                           | [Playwright](../verification/playwright.md), DOM, screenshots, and actual production operation results                          |
 | Remote failures                       | Corresponding SHA, job, step, and logs on [GitHub](github.md)                                                                   |
 

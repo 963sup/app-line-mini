@@ -17,7 +17,7 @@
 
 ## Authority
 
-RES-BUD-01 依據 [來源契約](../../../src/contexts/operations/resource/domain/financial/model.md)。
+RES-BUD-01 依據 [來源契約](../../../docs/domain/resource.model.md#domain-financial-model)。
 
 ## Invariants
 
@@ -79,7 +79,7 @@ oracleProperty<typeof histories extends fc.Arbitrary<infer H> ? H : never, unkno
   law: {
     statement:
       '容量及各項占用必須為非負安全整數，合計不得超額。回收不得超過剩餘額度，限同世代且父子版次相符，成功時兩側同額減少並各推進一版。',
-    authority: 'src/contexts/operations/resource/domain/financial/model.md',
+    authority: 'docs/domain/resource.model.md#domain-financial-model',
     limits: '未涵蓋費率、收據保存、授權或 Firestore 原子提交。',
   },
   owns: [

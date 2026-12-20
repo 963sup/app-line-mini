@@ -49,8 +49,8 @@ Every valid redemption or preview returns without throwing for supported transac
 
 ## Authority
 
-[Named redemption](../../../src/contexts/governance/iam/model.md#邀請與核銷) governs 01, 04, 05 and 07.
-[Source eligibility](../../../src/contexts/governance/iam/CONTEXT.md) and the [link contract](../../../src/contexts/governance/iam/domain/invitation/decisions/README.md) govern 02–04 and 06.
+[Named redemption](../../../docs/domain/iam.model.md#model-5) governs 01, 04, 05 and 07.
+[Source eligibility](../../../docs/domain/iam.model.md#scope) and the [link contract](../../../docs/domain/iam.model.md#domain-invitation-decisions-cases) govern 02–04 and 06.
 Decision by 963sup (GitHub 963sup), 2026-12-18. Temporary loss permits retry on the same generation. Observed archival and changed generation are terminal on redemption.
 
 ## Invariants

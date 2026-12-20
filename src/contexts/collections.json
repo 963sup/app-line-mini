@@ -1,0 +1,113 @@
+{
+  "channel": [
+    "accountChatLinks",
+    "lineConversationEvidence",
+    "lineConversationRevocations",
+    "lineConversations",
+    "lineGroupBindingChanges",
+    "lineGroupBindings",
+    "lineGroupDepartures",
+    "lineGroupLookups",
+    "linePersonalSessions",
+    "scheduleCalendarEntries"
+  ],
+  "gist": [
+    "accountGistLibraries"
+  ],
+  "iam": [
+    "accessInvitations",
+    "accountIdentityDeletions",
+    "accountLineRegistrations",
+    "lineIdentities"
+  ],
+  "notification": [
+    "notificationThreads",
+    "repositorySubscriptions",
+    "sourceReminderSubscriptions"
+  ],
+  "organization": [
+    "accountCreationReceipts",
+    "accountReviewTrials",
+    "accountSlugs",
+    "accountUsernameReceipts",
+    "accountUsernames",
+    "accounts",
+    "users",
+    "workspaceAccessChanges"
+  ],
+  "preference": [],
+  "project": [
+    "projectCreationReceipts",
+    "projectNumbers",
+    "projectRepositoryLinks",
+    "projectTasks",
+    "projects"
+  ],
+  "recognition": [],
+  "repository": [
+    "automationFollowUpRuns",
+    "commentReactions",
+    "contentAnnouncements",
+    "contractRevisions",
+    "contracts",
+    "discussionCategories",
+    "discussionCategoryNames",
+    "discussionNumbers",
+    "discussions",
+    "issueAssignments",
+    "issueEvidence",
+    "issueGraphVersions",
+    "issueMilestones",
+    "issueNumbers",
+    "issueRelations",
+    "issueTimeline",
+    "issues",
+    "labelAssignments",
+    "labels",
+    "milestoneNumbers",
+    "milestones",
+    "repositories",
+    "repositoryActionAttempts",
+    "repositoryCreationReceipts",
+    "repositoryEventDeliveries",
+    "repositoryEventRetryCursors",
+    "repositoryLabelNames",
+    "repositoryNames",
+    "repositoryStarLists",
+    "repositoryStars",
+    "repositoryTrafficDays",
+    "repositoryTransfers",
+    "repositoryVersionBodies",
+    "repositoryVersionControls",
+    "repositoryVersionReceipts",
+    "repositoryWorkflowQueue",
+    "repositoryWorkflowReceipts",
+    "scheduleAppointments",
+    "wikiPages",
+    "wikiSlugs"
+  ],
+  "resource": [
+    "fileRevisions",
+    "files",
+    "financeBudgetReceipts",
+    "financeBudgets",
+    "financeDisbursements",
+    "financeExpenseClaims",
+    "knowledgeEntries",
+    "lineConversationSpend",
+    "physicalInventory",
+    "pointsAccounts",
+    "pointsAuthorizations",
+    "pointsPrograms",
+    "pointsTransactions"
+  ],
+  "social": [
+    "accountFollows"
+  ],
+  "workforce": [
+    "activeCheckIns",
+    "holidayCalendars",
+    "humanParticipation",
+    "lineGroupInteractions"
+  ]
+}

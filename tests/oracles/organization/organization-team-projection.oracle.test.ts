@@ -21,7 +21,7 @@ Reject invalid team identity, hierarchy and enterprise settings without changing
 
 ## Authority
 
-[Organization model](../../../src/contexts/governance/organization/model.md).
+[Organization model](../../../docs/domain/organization.model.md#model).
 
 ## Invariants
 
@@ -104,7 +104,7 @@ oracleProperty<(typeof views)[number], unknown>({
   law: {
     statement:
       'Disclose only to current account members. A correctly scoped team or enterprise link requires visibility, team membership or direct account ownership.',
-    authority: 'src/contexts/governance/organization/model.md',
+    authority: 'docs/domain/organization.model.md#model',
     limits: 'Team list, not repository grants.',
   },
   owns: ['src/contexts/governance/domain/organization-account-team.model.ts#disclosedTeams'],
@@ -164,7 +164,7 @@ oracleProperty<(typeof projections)[number], unknown>({
   law: {
     statement:
       'Reject invalid team identity, hierarchy and enterprise settings without changing the roster.',
-    authority: 'src/contexts/governance/organization/model.md',
+    authority: 'docs/domain/organization.model.md#model',
     limits: 'Read projection. No versioned mutation.',
   },
   owns: ['src/contexts/governance/domain/organization-account-team.model.ts#validTeamRoster'],

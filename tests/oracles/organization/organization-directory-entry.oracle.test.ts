@@ -17,7 +17,7 @@
 
 ## Authority
 
-[目錄資格](../../../src/contexts/governance/iam/model.md)
+[目錄資格](../../../docs/domain/organization.model.md#model)
 
 ## Invariants
 
@@ -88,7 +88,7 @@ oracleProperty<Array<number>, unknown>({
   id: law,
   law: {
     statement: '帳戶及團隊須具當前名冊資格，回呼只能限縮。',
-    authority: 'src/contexts/governance/iam/model.md',
+    authority: 'docs/domain/organization.model.md#model',
     limits: '只驗證目錄查詢。',
   },
   owns: [

@@ -17,7 +17,7 @@ Only a newer observation can replace the private destination. Exact replay is in
 
 ## Authority
 
-[Notification](../../../src/contexts/communication/notification/AGENTS.md) owns opt-in. Channel supplies the current account link. IAM verifies the principal and binding.
+[Notification](../../../docs/domain/notification.invariants.md#rules) owns opt-in. Channel supplies the current account link. IAM verifies the principal and binding.
 
 ## Invariants
 

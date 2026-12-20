@@ -48,7 +48,7 @@ Source use cases use server Adapters through injected Ports. Immediate Reply ope
 
 ## Receiving LINE Webhooks
 
-On failure, identify the last committed fact. If the source transaction rolled back, retry the same event with its original deduplication key. If a receipt exists, inspect pending reply work and token validity before attempting delivery. A failed reply cannot reopen a committed participation decision. For a failed attachment or digest job, follow the [processing and delivery checks](../integrations/line/conversation/WORKFLOW.md#diagnostics-and-retries). Recheck eligibility before sending. Never replay a subscription command to repair delivery.
+On failure, identify the last committed fact. If the source transaction rolled back, retry the same event with its original deduplication key. If a receipt exists, inspect pending reply work and token validity before attempting delivery. A failed reply cannot reopen a committed participation decision. For a failed attachment or digest job, follow the [processing and delivery checks](../integrations/line/conversation.md#diagnostics-and-retries). Recheck eligibility before sending. Never replay a subscription command to repair delivery.
 
 [Bootstrap](../../../src/bootstrap/operations/line-messaging/line-messaging-line-webhook.server.ts) injects named callbacks, and [wiring](../../../src/bootstrap/operations/line-messaging/line-messaging-receive.server.ts) provides signature verification and job selection. The [receiver](../../../src/adapters/in/line/line-receive.server.ts) can invoke them at runtime without importing Bootstrap.
 
@@ -68,7 +68,7 @@ flowchart TD
     E --> F[Collect conversation sources] --> G[Handle group ID lookups first] --> H[Process attachments, other follow-up work, and remaining events]
 ```
 
-A batch may commit multiple times. Stop and report any required step failure. Never acknowledge success before persisting required work. [Webhook integration cases (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/webhook.test.ts)
+A batch may commit multiple times. Stop and report any required step failure. Never acknowledge success before persisting required work. Webhook integration cases
 
 | Batch scenario                                                   | Observable outcome                                                                                                                                       |
 | ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |

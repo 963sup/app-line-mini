@@ -16,7 +16,7 @@
 
 ## Authority
 
-[目錄資格](../../../src/contexts/governance/iam/model.md)
+[目錄資格](../../../docs/domain/organization.model.md#model)
 
 ## Invariants
 

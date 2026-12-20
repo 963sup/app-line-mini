@@ -8,7 +8,7 @@ MINI App enters through TanStack routing and LIFF, while Official Account intera
 
 ## Current Entry Points and Operations
 
-[Directories and Runtimes](#目錄責任與執行環境) · [Account Group Binding](../../../contexts/governance/iam/CONTEXT.md#渠道綁定與交互) · [Group Attendance](messaging/group/README.md)
+[Directories and Runtimes](#目錄責任與執行環境) · [Account Group Binding](../../../../docs/domain/iam.model.md#scope-14) · [Group Attendance](messaging/group/README.md)
 
 The [User and Platform Configuration Manual](../../../../docs/development/integrations/line/README.md) covers Console, environment variables, operation steps, and acceptance. If a Webhook is rejected, first check the raw body and Messaging Channel secret; if LINE identity cannot be mapped, check Provider, Channel, and Account registration. For extensions, use the contracts below to locate existing entry points and tests. Specification types may be prepared beforehand; add Runtime Adapters only when delivering actual use cases.
 
@@ -18,7 +18,7 @@ See [Changes and Acceptance](../../../../docs/development/architecture.md#變更
 
 ## Predefined Official Protocol Types
 
-Pure types retain official specifications and aliases or Picks from pinned SDKs without creating separate models or HTTP Clients. [Type Coverage Verification (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/contract/line-protocol-types.ts) can precede product wiring.
+Pure types retain official specifications and aliases or Picks from pinned SDKs without creating separate models or HTTP Clients. Type Coverage Verification can precede product wiring.
 
 General capability types belong in `protocol.ts` under corresponding directories. In [Messaging](messaging/), for example, message appearance and actions reside in `messages/` and `actions/`; events and Webhook management are in `events/` and `webhook/`. Sending, content, Bot, users, groups, rooms, audiences, insights, and coupons each have their own capability directory. Partner types are reserved only; enabling them still requires authorization and wiring.
 
@@ -172,13 +172,13 @@ Platform conversion follows source public contracts, and Bootstrap wires busines
 
 ### Sharing and Chat Messaging
 
-[Sharing](mini-app/line-sharing.protocol.ts) and [Chat Messaging](mini-app/line-messaging.protocol.ts) handle their respective SDK execution conditions. The former should be triggered during user gestures, reporting `unconfirmed` when closed without confirmation. The latter checks LIFF login, available chats, and `chat_message.write`. These are LIFF user actions, distinct from the server API sending messages as Official Account. [Public URL Sharing](../../../app/features/account/public-address/account-public-address.entry) calls the sharing API only when the user clicks and LIFF is initialized, logged in, and supports the picker. Otherwise open the sharing interface using [LINE Text Sharing URL](https://developers.line.biz/en/docs/messaging-api/using-line-url-scheme/). Do not automatically resend unconfirmed outcomes. Browser verifies links, local contract tests cover picker responses, and real-device delivery is pending. [LIFF URL Opening Flow](https://developers.line.biz/en/docs/liff/opening-liff-app/) · [LINE Login ID Token Verification](https://developers.line.biz/en/reference/line-login/#verify-id-token)
+[Sharing](mini-app/line-sharing.protocol.ts) and [Chat Messaging](mini-app/line-messaging.protocol.ts) handle their respective SDK execution conditions. The former should be triggered during user gestures, reporting `unconfirmed` when closed without confirmation. The latter checks LIFF login, available chats, and `chat_message.write`. These are LIFF user actions, distinct from the server API sending messages as Official Account. [Public URL Sharing](../../../app/features/account/public-address/account-public-address.entry.ts) calls the sharing API only when the user clicks and LIFF is initialized, logged in, and supports the picker. Otherwise open the sharing interface using [LINE Text Sharing URL](https://developers.line.biz/en/docs/messaging-api/using-line-url-scheme/). Do not automatically resend unconfirmed outcomes. Browser verifies links, local contract tests cover picker responses, and real-device delivery is pending. [LIFF URL Opening Flow](https://developers.line.biz/en/docs/liff/opening-liff-app/) · [LINE Login ID Token Verification](https://developers.line.biz/en/reference/line-login/#verify-id-token)
 
 ### Service Message
 
 Initial → check : Obtain session after UserInfo verifies subject; check → ready : Valid with remaining quota, save new token; check → finished : Expired or quota exhausted, clear token; ready → sending : Same subject remains valid with quota, claim by version; sending → check : Success, update expiration and quota; sending → ready : Explicit rejection; sending → uncertain : Unknown result, clear token, do not automatically resend.
 
-No production route or schedule yet. MINI App Channel Access Token and LIFF Access Token exchange at `/message/v3/notifier/token`, send templates through `/message/v3/notifier/send?target=service`, and store states in `lineNotificationSessions`. [HTTP Client](mini-app/service-message/line-client.server.ts) · [Session Wiring](mini-app/service-message/line-notification-sessions.server.ts) · [Local Contract Tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/contract/line-api-contract.test.ts) · [LINE Service Messages](https://developers.line.biz/en/docs/line-mini-app/develop/service-messages/)
+No production route or schedule yet. MINI App Channel Access Token and LIFF Access Token exchange at `/message/v3/notifier/token`, send templates through `/message/v3/notifier/send?target=service`, and store states in `lineNotificationSessions`. [HTTP Client](mini-app/service-message/line-client.server.ts) · [Session Wiring](mini-app/service-message/line-notification-sessions.server.ts) · Local Contract Tests · [LINE Service Messages](https://developers.line.biz/en/docs/line-mini-app/develop/service-messages/)
 
 <a id="messaging-apiwebhook-與聊天室"></a>
 
@@ -232,7 +232,7 @@ See [Menu Sequence](messaging/rich-menu/README.md) for production publishing. CL
 ## Verification Entry Points
 
 - First run `pnpm check:dependencies` and `pnpm typecheck`. When browser/server imports change, inspect new artifacts according to [Bundle Acceptance](../../../../docs/development/stack/vite.md#建置與驗收).
-- Verify LINE Login, Messaging, and Service Message protocols against the scenarios in [LINE Auth Tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/contract/line-auth.test.ts), [LINE API Contract (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/contract/line-api-contract.test.ts), and [Webhook Acceptance (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/webhook.test.ts). Tests requiring Firestore start via [Firebase Emulator](../../../../docs/development/integrations/firebase.md#本機與驗收); group flows additionally run [Group Notification Integration Tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/line-group-notifications.test.ts).
+- Verify LINE Login, Messaging, and Service Message protocols against the scenarios in LINE Auth Tests, LINE API Contract, and Webhook Acceptance. Tests requiring Firestore start via [Firebase Emulator](../../../../docs/development/integrations/firebase.md#本機與驗收); group flows additionally run Group Notification Integration Tests.
 - For Rich Menu, verify rendered output and publication requests. Accept LINE Console, Provider, real-device routing, and production Channel publishing in their corresponding environments according to the [LINE Local and Real-device Guide](../../../../docs/development/integrations/line/README.md).
 
 <a id="本機聊天記錄與群組媒體"></a>
@@ -241,7 +241,7 @@ See [Menu Sequence](messaging/rich-menu/README.md) for production publishing. CL
 
 The browser [LINE Chat History Parser](messaging/chat/line-chat-export.browser.ts) parses only local TXT files selected by users, without depending on server SDKs or credentials.
 
-Conversation acquires platform message IDs from signature-verified group events. After policy approval, the server uses native Messaging API Data GET through shared single HTTP requests and bounded body reads to download limited content; external media URLs are excluded. Source parsing, retries, and real-device acceptance follow the [Media Operation Guide](../../../../docs/development/integrations/line/conversation/WORKFLOW.md#讓群組附件進入人工把關).
+Conversation acquires platform message IDs from signature-verified group events. After policy approval, the server uses native Messaging API Data GET through shared single HTTP requests and bounded body reads to download limited content; external media URLs are excluded. Source parsing, retries, and real-device acceptance follow the [Media Operation Guide](../../../../docs/development/integrations/line/conversation.md#讓群組附件進入人工把關).
 
 <a id="上游請求與重試"></a>
 
@@ -260,7 +260,7 @@ Bot SDK 11.4.0 provides no AbortSignal, deadline, or custom Fetch. Runtime uses 
 - Operation (Push, Multicast, Narrowcast, Broadcast) → 15 seconds, reuse original UUID for retries; Operation (Reply) → 5 seconds, one-time token, no retry key; Operation (Mark as read, Bot Info) → 5 seconds, bounded Bot Info parsing and subject verification.
 - Operation (Media GET) → 20 seconds; 5 seconds, one-time token, no retry key (400 or expiration after possible send) → Unconfirmed; 5 seconds, one-time token, no retry key (expires without ever being claimed) → Explicitly expired.
 
-Delivery is decided by 2xx or retry 409 with acceptance evidence; do not parse unnecessary success bodies. [Messaging client](messaging/line-runtime-client.server.ts) · [Media GET](messaging/group/line-conversation-content.server.ts) · [Native Contract](https://developers.line.biz/en/docs/messaging-api/retrying-api-request/) · [Provider Acceptance (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/contract/provider-boundaries.test.ts) · [Webhook Acceptance (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/webhook.test.ts)
+Delivery is decided by 2xx or retry 409 with acceptance evidence; do not parse unnecessary success bodies. [Messaging client](messaging/line-runtime-client.server.ts) · [Media GET](messaging/group/line-conversation-content.server.ts) · [Native Contract](https://developers.line.biz/en/docs/messaging-api/retrying-api-request/) · Provider Acceptance · Webhook Acceptance
 
 Rich Menu management SDK retains native transport limitations, isolated from runtime delivery. Channel Token and LIFF management use SDK directly only in contract tests. Management and publishing require separate authorization and acceptance. [Publishing Inputs](../../../../scripts/line/line-rich-menu-release-inputs.tool.mjs)
 
@@ -268,8 +268,8 @@ Rich Menu management SDK retains native transport limitations, isolated from run
 
 ### LIFF Initialization and Local Acceptance
 
-The LIFF entry is fixed within one document; dismissing prompts does not change identity. Different entry points require a new document. See [Browser Acceptance (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/browser/provider-boundaries.spec.ts) for Maps/LIFF initialization and wait boundaries.
+The LIFF entry is fixed within one document; dismissing prompts does not change identity. Different entry points require a new document. See Browser Acceptance for Maps/LIFF initialization and wait boundaries.
 
 ### Bound group work
 
-After a native Bot mention, `查詢綁定`, `解除綁定`, `查詢進度`, `填報進度`, `交付`, `質檢` and `驗收` open the authenticated MINI App. These commands do not mint a new binding proof. [Group work authorization and transitions](../../../contexts/communication/channel/model.md#line-group-work) are enforced on the server. The group sees only a generic link. The client sends the session subject to the group notifications endpoint with `group-resources` for the eligible list and `group-work` for a read or a versioned change.
+After a native Bot mention, `查詢綁定`, `解除綁定`, `查詢進度`, `填報進度`, `交付`, `質檢` and `驗收` open the authenticated MINI App. These commands do not mint a new binding proof. [Group work authorization and transitions](../../../../docs/domain/channel.model.md#model-7) are enforced on the server. The group sees only a generic link. The client sends the session subject to the group notifications endpoint with `group-resources` for the eligible list and `group-work` for a read or a versioned change.

@@ -4,6 +4,10 @@
 
 The platform uses GitHub as its primary collaboration semantic reference for enterprise governance, operations (ERP), knowledge management and document versioning across LINE and Telegram. It preserves applicable semantics directly and adapts only what the business purpose requires. Software-development-specific uses are out of scope, not reusable collaboration mechanisms. See [product alignment](docs/development/foundations/product-alignment.md). TanStack Start powers the application. Firebase provides authentication, storage and infrastructure.
 
+## Governance
+
+[Product scope and open decisions](PRD.md) · [Shared vocabulary](GLOSSARY.md) · [Ownership](ARCHITECTURE.md) · [Acceptance scenarios and design](SPEC.md) · [Domain models and invariants](docs/domain/README.md)
+
 ## Current implementation
 
 Members collaborate through the LINE MINI App or LINE chat via the Messaging API. The system authorizes each member individually based on source eligibility.

@@ -17,7 +17,7 @@
 
 ## Authority
 
-PRJ-LINK-01 依據 [來源契約](../../../src/contexts/collaboration/project/domain/repository-link/AGENTS.md)。
+PRJ-LINK-01 依據 [來源契約](../../../docs/domain/project.invariants.md#domain-repository-link-rules)。
 
 ## Invariants
 
@@ -64,7 +64,7 @@ oracleProperty<Array<number>, unknown>({
   id: law,
   law: {
     statement: '只有存在、同 Owner 且未封存的庫能變更連結。封存不改變歸屬，移轉後須重新判定。',
-    authority: 'src/contexts/collaboration/project/domain/repository-link/AGENTS.md',
+    authority: 'docs/domain/project.invariants.md#domain-repository-link-rules',
     limits: '未涵蓋專案編輯者授權與持久化。',
   },
   owns: [

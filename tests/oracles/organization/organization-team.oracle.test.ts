@@ -21,7 +21,7 @@ Only a visible organization team may join a visible, local and acyclic lineage. 
 
 ## Authority
 
-[Organization model](../../../src/contexts/governance/organization/model.md).
+[Organization model](../../../docs/domain/organization.model.md#model).
 
 ## Invariants
 
@@ -244,7 +244,7 @@ oracleProperty<(typeof edits)[number], unknown>({
   law: {
     statement:
       'A scoped team edit preserves unrelated teams, existing identity and roster. A new team starts with its creator. Deleting a parent removes its descendants. Nested teams cannot be hidden. Enterprise teams are visible.',
-    authority: 'src/contexts/governance/organization/model.md',
+    authority: 'docs/domain/organization.model.md#model',
     limits: 'One authorized snapshot.',
   },
   owns: ['src/contexts/governance/domain/organization-account-team.model.ts#changeTeams'],
@@ -332,7 +332,7 @@ oracleProperty<(typeof moves)[number], unknown>({
   law: {
     statement:
       'Only a visible organization team may join a visible, local and acyclic lineage. Detachment needs a local child but no intact prior lineage.',
-    authority: 'src/contexts/governance/organization/model.md',
+    authority: 'docs/domain/organization.model.md#model',
     limits: 'Proposed edges on one roster.',
   },
   owns: [

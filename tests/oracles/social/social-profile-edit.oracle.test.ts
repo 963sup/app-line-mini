@@ -17,7 +17,7 @@
 
 ## Authority
 
-[Social Profile](../../../src/contexts/engagement/social/model.md)
+[Social Profile](../../../docs/domain/social.model.md#model)
 
 ## Invariants
 

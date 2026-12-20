@@ -4,15 +4,15 @@ The Messaging API handles webhooks, replies, push messages, and Rich Menus. LINE
 
 ## Task references
 
-For capability-specific work, open [Messaging API](messaging-api/README.md), [Conversation](conversation/README.md), or [LIFF and MINI App](liff/README.md) and follow its document index.
+For capability-specific work, open [Messaging API](messaging-api.md), [Conversation](conversation.md), or [LIFF and MINI App](liff.md) and review the relevant contracts.
 
-- [SPEC](SPEC.md): interaction vocabulary, platform capability and entry selection.
-- [POLICIES](POLICIES.md): selection and trust boundaries.
-- [WORKFLOW](WORKFLOW.md): design a named LINE command or interaction.
-- [CHECKLIST](CHECKLIST.md): applicable acceptance evidence.
-- [ORACLES](ORACLES.md): existing behavioral evidence and candidate gaps.
+- [SPEC](spec.md): interaction vocabulary, platform capability and entry selection.
+- [POLICIES](policies.md): selection and trust boundaries.
+- [WORKFLOW](workflow.md): design a named LINE command or interaction.
+- [CHECKLIST](checklist.md): applicable acceptance evidence.
+- [ORACLES](oracles.md): existing behavioral evidence and candidate gaps.
 
-[Group interaction design](../../../design/line/group/interaction.md) · [Group capabilities and UI integration](messaging-api/chat/group/README.md)
+[Group interaction design](../../../design/line/group/interaction.md) · [Group capabilities and UI integration](group.md)
 
 <a id="本機開發"></a>
 
@@ -41,7 +41,7 @@ export FIREBASE_STORAGE_EMULATOR_HOST=127.0.0.1:9199
 export LINE_MOCK_PLATFORM_URL='http://127.0.0.1:<port>'
 ```
 
-[LIFF Mock test identities](liff/mock/README.md)
+[LIFF Mock test identities](liff.md#mock-workflow)
 
 To reuse exported emulator data, run the Firebase CLI with `pnpm dev:firebase --import .data/firebase/workspace --export-on-exit .data/firebase/workspace`. For the first export, only `--export-on-exit .data/firebase/workspace` is needed.
 
@@ -77,12 +77,12 @@ Management, [rendering, and publishing](#rich-menu-本機產物及發布) share 
 
 | Capability       | Entry point and procedure                                                                                                                                                     | Outcome and verification                                                                                                                                                                                                                                                                                             |
 | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1:1 registration | Open a private chat with the official account, enter “註冊” (register), then provide a display name and public ID in order.                                                   | Account creates the LINE binding, account, and public ID together, then creates the Firebase Auth user. Registered users are prompted to open the MINI App. [Identity checks (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/firebase/line-identity.spec.ts) |
-| MINI App         | Open the LIFF endpoint from the configured LINE URI, initialize LIFF, and complete the Firebase identity exchange.                                                            | Registered users obtain a session and return to their destination. Follow the on-screen prompts to retry a failed exchange. [Login journey (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/e2e/session.spec.ts)                                              |
-| Group Chat       | Mention the bot using a native mention in the selected group and send a command.                                                                                              | Complete verification, binding, and capability configuration before use. [Group operations](messaging-api/chat/group/WORKFLOW.md#使用者操作)                                                                                                                                                                         |
-| Webhook          | In the [LINE Developers Console](https://developers.line.biz/console/), set the Messaging API webhook to the HTTPS `/api/line/webhook` endpoint, enable it, and click Verify. | Verify the signature against the raw body before parsing. Trace test events by event ID. For a signature mismatch, check the Messaging Channel secret first. [Webhook checks (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/webhook.test.ts)    |
-| Rich Menu        | Open `/rich-menu` in the MINI App to edit and export. Render versioned settings using the CLI described here.                                                                 | URI cells open URLs, text cells send messages, and switch cells change menus. After export, the publishing workflow updates the target Channel. [Browser checks (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/browser/rich-menu.spec.ts)                   |
-| Flex Message     | The Flex builder and transport are available. The builder supports an optional URI. Integration with product commands or an editor is still pending.                          | SDK transport is testable. Existing webhook tests cover Flex delivery through the inbox and worker. [Webhook checks (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/webhook.test.ts)                                                             |
+| 1:1 registration | Open a private chat with the official account, enter “註冊” (register), check the proposed name and public ID, then confirm. The bot obtains the LINE identity and display name automatically.                                                   | Account creates the LINE binding, account, and public ID together, then creates the Firebase Auth user. Registered users are prompted to open the MINI App. [Registration tests](../../../../tests/e2e/e2e-line-registration.spec.ts) |
+| MINI App         | Open the LIFF endpoint from the configured LINE URI, initialize LIFF, and complete the Firebase identity exchange.                                                            | Registered users obtain a session and return to their destination. Follow the on-screen prompts to retry a failed exchange. Login journey                                              |
+| Group Chat       | Mention the bot using a native mention in the selected group and send a command.                                                                                              | Complete verification, binding, and capability configuration before use. [Group operations](group.md#使用者操作)                                                                                                                                                                         |
+| Webhook          | In the [LINE Developers Console](https://developers.line.biz/console/), set the Messaging API webhook to the HTTPS `/api/line/webhook` endpoint, enable it, and click Verify. | Verify the signature against the raw body before parsing. Trace test events by event ID. For a signature mismatch, check the Messaging Channel secret first. Webhook checks    |
+| Rich Menu        | Open `/rich-menu` in the MINI App to edit and export. Render versioned settings using the CLI described here.                                                                 | URI cells open URLs, text cells send messages, and switch cells change menus. After export, the publishing workflow updates the target Channel. Browser checks                   |
+| Flex Message     | The Flex builder and transport are available. The builder supports an optional URI. Integration with product commands or an editor is still pending.                          | SDK transport is testable. Existing webhook tests cover Flex delivery through the inbox and worker. Webhook checks                                                             |
 
 For local development, verify setting names against `.env.example`. [line.ts](../../../../src/environments/environment-line.config.ts) supplies all public LINE entry points. Messaging uses `LINE_CHANNEL_SECRET` for signature verification and `LINE_CHANNEL_ACCESS_TOKEN` for outbound calls. To match users across Channels, place the Messaging and MINI App Channels under the same Provider. [Environment variable template](../../../../.env.example) · [Official LINE Messaging specification](https://developers.line.biz/en/reference/messaging-api/) · [Official LINE MINI App guide](https://developers.line.biz/en/docs/line-mini-app/)
 
@@ -114,16 +114,17 @@ The [handler cases](../../../oracles/integration/line-operations.md#invariants) 
 
 ```mermaid
 flowchart TD
-  Chat[Enter the registration command in a LINE 1:1 chat] --> Quick[Display name and public ID]
-  Quick --> Hook[Verify each signature and route private messages]
-  Hook --> Account[Account registers or retrieves the Firebase UID]
+  Chat[Enter the registration command in a LINE 1:1 chat] --> Hook[Verify signature, subject and destination Bot]
+  Hook --> Quick[Fetch display name and generate public ID]
+  Quick --> Confirm[Confirm the current draft within ten minutes]
+  Confirm --> Account[Create or retrieve the account and Firebase UID]
   Entry[Rich Menu URI or MINI App link] --> LIFF[Initialize LIFF]
   LIFF --> Exchange[Server verifies LINE identity]
   Account --> Exchange
   Exchange --> Route[Firebase session and destination page]
 ```
 
-If the private chat does not prompt for a display name, check the test official account and webhook toggle. If the app fails to open after registration, check the registered account, Login Channel, and LIFF ID, then identify the failing step in the browser login journey.
+If no confirmation card arrives, check the destination Bot, webhook and profile lookup. If the public ID is taken, confirm the replacement card before the original deadline. If the app fails to open after registration, check the registered account, Login Channel, and LIFF ID, then identify the failing step in the browser login journey.
 
 [1:1 registration wiring](../../../../src/bootstrap/operations/line-identity/line-identity-line-account-registration.server.ts) · [Firebase token exchange](../../../../src/bootstrap/operations/line-identity/line-identity-line-firebase-token.server.ts)
 
@@ -148,7 +149,7 @@ The Worker processes commands, replies, and push messages separately. Immediate 
 
 ### Public entry points and dynamic routing
 
-See [application entry selection](SPEC.md#application-entries) before configuring endpoints.
+See [application entry selection](spec.md#application-entries) before configuring endpoints.
 
 The MINI App keeps its original route and serves as the default when there is no entry hint. In LINE Developers Console, set endpoints for Full, Tall, and Compact on their corresponding LINE Login Channels, appending `?lineEntry=full`, `?lineEntry=tall`, and `?lineEntry=compact` respectively. Internal resource paths are supported. Select the LIFF ID by entry point and generate the official URI with `miniAppUrl(entry)`.
 
@@ -166,7 +167,7 @@ For signed-in users, load the Shell only after resolving the root entry route. W
 
 Public entry hints control only browser initialization. During token exchange, LINE servers verify the audience against trusted MINI App or Login Channels. Account lookup uses the Login Channel as the namespace for Firebase UID mappings. During deployment verification, confirm that existing account records use that Channel and check LINE user mappings for all four entry points under the same Provider. Keep credentials in the server environment.
 
-Use an existing Login binding and Repository to verify that all four entry points resolve to the same Firebase UID and management rights. If the same LINE subject already has different UIDs at two entry points, stop login and registration and retain both records for investigation. Verify ownership separately for user identities across Providers. [Firebase identity checks (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/firebase/line-identity.spec.ts)
+Use an existing Login binding and Repository to verify that all four entry points resolve to the same Firebase UID and management rights. If the same LINE subject already has different UIDs at two entry points, stop login and registration and retain both records for investigation. Verify ownership separately for user identities across Providers. Firebase identity checks
 
 <a id="三頁原生選單"></a>
 
@@ -205,16 +206,16 @@ Number each page’s cells 1–6 from left to right, top row first, excluding th
 | Services 5 — Expenses              | `/finance/applications`                  | My payment claims, expense applications, and additional supporting documents      | Current user files according to source eligibility. Reject after revocation.                           | My history and pending status after submitting supporting documents | Finance, conversation                   |
 | Services 6 — Profile               | `/profile`                               | Personal profile                                                                  | Signed-in account only                                                                                 | Current user profile                                                | Account                                 |
 
-[Staffing rules](../../../../src/contexts/operations/resource/README.md#spec-第一版操作政策) allow movement and break intervals to be paired independently. Neither requires prior check-in. [One-time appointments](../../../../src/contexts/collaboration/repository/domain/actions/README.md) use the existing daily scan at 03:00 UTC. The specified time is the earliest allowed execution time.
+[Staffing rules](../../../domain/resource.model.md#cases) allow movement and break intervals to be paired independently. Neither requires prior check-in. [One-time appointments](../../../domain/repository.model.md#domain-actions-cases) use the existing daily scan at 03:00 UTC. The specified time is the earliest allowed execution time.
 
 <a id="驗收證據與缺口"></a>
 
 #### Verification evidence and gaps
 
-- [Publishing contract tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/rich-menu-publish.test.ts) check panel coordinates, tap areas in LINE requests, labels, complete URIs, and routes for each cell. [Shortcut journeys (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/e2e/quick-menu.spec.ts) use production paths in isolation to verify URLs, titles, and browser back navigation for each cell. The Knowledge entry also tests repository selection and Wiki access. For reports and appointments, start without a selected repository, select one, refresh, then go back. Verify that no Issue or appointment was created.
-- Browser and journey tests cover [navigation (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/browser/mini-app-navigation.spec.ts), [Wiki (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/browser/repositories.spec.ts), [collaboration (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/e2e/project-collaboration.spec.ts), [conversation (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/e2e/line-group-notifications.spec.ts), and [finance (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/browser/finance-points.spec.ts).
-- Source transaction tests cover [lists (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/global-resource-pages.test.ts), [activity (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/activity.test.ts), [staffing (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/human.test.ts), [appointments (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/appointment.test.ts), and [finance (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/finance-disbursement.test.ts). When resubmitting the same request, verify that exactly one persisted result exists. Check that rejection creates no new result.
-- For [reports (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/e2e/quick-menu.spec.ts) and [expenses (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/e2e/line-group-notifications.spec.ts), start from a menu URL without a work account, select a repository, submit, then resend the original request through the actual HTTP endpoint. It should return the same result. Reusing the identifier with a different title or amount should fail. Reread the list to verify that only the original record exists.
+- Publishing contract tests check panel coordinates, tap areas in LINE requests, labels, complete URIs, and routes for each cell. Shortcut journeys use production paths in isolation to verify URLs, titles, and browser back navigation for each cell. The Knowledge entry also tests repository selection and Wiki access. For reports and appointments, start without a selected repository, select one, refresh, then go back. Verify that no Issue or appointment was created.
+- Browser and journey tests cover navigation, Wiki, collaboration, conversation, and finance.
+- Source transaction tests cover lists, activity, staffing, appointments, and finance. When resubmitting the same request, verify that exactly one persisted result exists. Check that rejection creates no new result.
+- For reports and expenses, start from a menu URL without a work account, select a repository, submit, then resend the original request through the actual HTTP endpoint. It should return the same result. Reusing the identifier with a different title or amount should fail. Reread the list to verify that only the original record exists.
 - Each cell still needs to be opened and exited in LINE on a physical device. Check the destination and parameters before and after login. If a shortcut page cannot return to LINE, it should fall back to `/home`.
 
 For unavailable features in custom drafts, a LINE Message Action can still send “功能名稱尚未開放” (feature not yet available). The existing immediate reply flow for signature-verified webhooks returns the same status and an announcement prompt using the existing intake and reply mechanisms. These actions perform no business writes.
@@ -227,7 +228,7 @@ Compare the rendered menu with the intended grid and links locally. Both the Tra
 
 <a id="rich-menu-participation-entry"></a>
 
-The versioned source uses shortcut URIs. Production Channel publishing and device verification require separate authorization. The [Resource PRD](../../../../src/contexts/operations/resource/PRD.md#rich-menu-participation-journey) defines the business journey. [Resource DESIGN](../../../../src/contexts/operations/resource/DESIGN.md#quick-participation-design) governs authorization, pairing, receipts, and notification transactions.
+The versioned source uses shortcut URIs. Production Channel publishing and device verification require separate authorization. The [Resource PRD](../../../domain/resource.model.md#prd-3) defines the business journey. [Resource DESIGN](../../../domain/resource.model.md#design-4) governs authorization, pairing, receipts, and notification transactions.
 
 Continue using `miniAppUrl()` to generate Permanent Links. Allow only known actions. Never submit from a Router loader, during initialization, on return, or on refresh. Native Message Actions and Postback Actions do not automatically obtain GPS coordinates. Keep a single set of rules without adding separate private-chat attendance rules. Preserve the existing group text attendance contract, three page aliases, tap areas, and default page.
 

@@ -21,7 +21,7 @@
 
 ## 現行目錄
 
-TypeScript 使用 `src/contexts/{subdomain}/{layer}/{module}-{concept}.{role}.ts`。模組前綴對應 [strategy.json](strategy.json) 的有效決策者。章程、領域案例與集合歸屬留在各模組的文件目錄。檔案共用目錄不改變跨模組授權。
+TypeScript 使用 `src/contexts/{subdomain}/{layer}/{module}-{concept}.{role}.ts`。模組前綴對應 [strategy.json](strategy.json) 的有效決策者。[業務索引](../../docs/domain/README.md)連到模型與驗收案例，[集合清冊](collections.json)登記持有者。檔案共用目錄不改變跨模組授權。
 
 | 層 | 範例 | 責任 |
 | --- | --- | --- |
@@ -41,9 +41,9 @@ Domain 只引用本域 Domain 與獲准的 Core 協定。Application 在執行�
 
 ## IAM、Organization 與 Gist
 
-[Organization](governance/organization/model.md) 持有帳戶、名稱、團隊及名冊。[Gist](collaboration/gist/model.md) 的發布與修訂共用每位使用者的容量。IAM 負責身分及有效權限。
+[Organization](../../docs/domain/organization.model.md#model) 持有帳戶、名稱、團隊及名冊。[Gist](../../docs/domain/gist.model.md#model) 的發布與修訂共用每位使用者的容量。IAM 負責身分及有效權限。
 
-[身分與治理模型](governance/iam/model.md) 將帳戶寫入、關係判定與操作准入分開。
+[身分與治理模型](../../docs/domain/iam.model.md#model) 將帳戶寫入、關係判定與操作准入分開。
 
 | 模組                                      | 一致性與責任                                                                                                              |
 | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
@@ -54,7 +54,7 @@ Domain 只引用本域 Domain 與獲准的 Core 協定。Application 在執行�
 
 ## Project
 
-[規劃模型](collaboration/project/model.md) 區分容器、規劃狀態與被引用的工作。Planning、Tracking 與 Repository Link 分別處理計畫、追蹤與來源連結。
+[規劃模型](../../docs/domain/project.model.md#model) 區分容器、規劃狀態與被引用的工作。Planning、Tracking 與 Repository Link 分別處理計畫、追蹤與來源連結。
 
 | 模組                                      | 一致性與責任                                                                                                                            |
 | ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
@@ -65,30 +65,30 @@ Domain 只引用本域 Domain 與獲准的 Core 協定。Application 在執行�
 
 ## Repository
 
-[協作模型](collaboration/repository/model.md#模組裁定) 以穩定庫 ID 定位資料。庫內的業務資源各自維護版本與合法轉移。
+[協作模型](../../docs/domain/repository.model.md#model-7) 以穩定庫 ID 定位資料。庫內的業務資源各自維護版本與合法轉移。
 
 | 模組                                             | 一致性與責任                                                                                                                                                           |
 | ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | repository、location                             | 容器控制歸屬、封存與來源 Grant。移轉保留識別並重驗兩端。建立容器與合法初始分支必須一起成功，因此 version-state.ts 留在建立模型。位置只提供值與計算。                   |
 | issue、issue-relation-graph                      | 單筆 Issue 的工作、內容及留言各自核對版本。跨庫關係按種類核對整圖與兩端資格。IAM 提供主體資格，Repository 判定圖規則並持有圖版本、寫入及揭露。                         |
 | discussion、label、milestone、wiki、announcement | 討論控制答案與回覆。標籤及里程碑可獨立維護，指派限同庫。Wiki 頁面身分與 slug 分離。公告須依來源重新授權。                                                              |
-| version-control                                  | [六個子模組](collaboration/repository/domain/version-control/README.md) 共用提交血緣。分支移動核對預期 HEAD，標籤引用固定提交，Fork 有新庫識別，合併提案核對兩端快照。 |
+| version-control                                  | [六個子模組](../../docs/domain/repository.model.md#domain-version-control-cases) 共用提交血緣。分支移動核對預期 HEAD，標籤引用固定提交，Fork 有新庫識別，合併提案核對兩端快照。 |
 | actions、delivery、subscription、inbox           | 工作流程、執行與嘗試保留各自語意。訂閱、收件者通知串和群組送達分別處理撤銷、重送及未知結果。                                                                           |
 | contribution、pulse、traffic                     | 期間統計、活動量與訪問觀測分別計算。投影不持有原始 Issue 或成員資格。                                                                                                  |
 
-僅有文件的 [action](collaboration/repository/domain/action/README.md) 與 [geofence](collaboration/repository/domain/geofence/README.md) 是候選設計。[activity](collaboration/repository/domain/activity/README.md) 說明跨域流程。現行簽到與圍欄判定歸 Workforce。複數 actions 是自動化流程。
+僅有文件的 [action](../../docs/domain/repository.model.md#domain-action-cases) 與 [geofence](../../docs/domain/repository.model.md#domain-geofence-cases) 是候選設計。[activity](../../docs/domain/repository.model.md#domain-activity-cases) 說明跨域流程。現行簽到與圍欄判定歸 Workforce。複數 actions 是自動化流程。
 
 ## Resource
 
-[五類資源模型](operations/resource/model.md) 各自定義身分、計量單位、承諾與證據。跨類別提交須逐一確認來源，沒有共用的 Resource 聚合。
+[五類資源模型](../../docs/domain/resource.model.md#model) 各自定義身分、計量單位、承諾與證據。跨類別提交須逐一確認來源，沒有共用的 Resource 聚合。
 
 | 模組                                                           | 一致性與責任                                                                                                                        |
 | -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| [Workforce](operations/workforce/domain/attendance/model.md)   | 以全域 User 配對進行中的場次。簽到指標、場次、必要收據及事件一起提交。無有效場次不得簽退。                                          |
-| [financial](operations/resource/domain/financial/model.md)     | 父子預算調撥共同守住容量。費用申請、補件、核銷及撥款各有轉移條件。Points 帳戶餘額與不可變交易共同維持帳本一致性。                   |
-| [physical](operations/resource/domain/physical/model.md)       | Item 管理持有位置、保管人及數量。異動保留證據。設備預約另核對可用時段與排他性。                                                     |
-| [information](operations/resource/domain/information/model.md) | File 以固定 Revision 提供可驗證引用。附件、知識條目及工項擷取依當前來源資格採用結果。                                               |
-| [intangible](operations/resource/domain/intangible/model.md)   | Resource 管理推論額度。Channel 管理收集政策和證據。確認事項保留來源版本，摘要核對訂閱及當前資格。外部推論在交易外，採用前重驗來源。 |
+| [Workforce](../../docs/domain/workforce.model.md#domain-attendance-model)   | 以全域 User 配對進行中的場次。簽到指標、場次、必要收據及事件一起提交。無有效場次不得簽退。                                          |
+| [financial](../../docs/domain/resource.model.md#domain-financial-model)     | 父子預算調撥共同守住容量。費用申請、補件、核銷及撥款各有轉移條件。Points 帳戶餘額與不可變交易共同維持帳本一致性。                   |
+| [physical](../../docs/domain/resource.model.md#domain-physical-model)       | Item 管理持有位置、保管人及數量。異動保留證據。設備預約另核對可用時段與排他性。                                                     |
+| [information](../../docs/domain/resource.model.md#domain-information-model) | File 以固定 Revision 提供可驗證引用。附件、知識條目及工項擷取依當前來源資格採用結果。                                               |
+| [intangible](../../docs/domain/resource.model.md#domain-intangible-model)   | Resource 管理推論額度。Channel 管理收集政策和證據。確認事項保留來源版本，摘要核對訂閱及當前資格。外部推論在交易外，採用前重驗來源。 |
 
 ## Repository 多地點
 
@@ -109,7 +109,7 @@ Domain 只引用本域 Domain 與獲准的 Core 協定。Application 在執行�
 | Inbound / Outbound Port           | application/*.{in,out}-port.ts; defined by the Context requiring the capability |
 | Integration Event                 | Published by source Context via contracts/<module>-public.api.ts                           |
 | Transport Contract                | contracts/*.contract.ts; Valibot schema, stable Operation ID                   |
-| Tests / Charter / Language        | tests/, CONTEXT.md, language.md; verify and define business boundaries       |
+| Tests / Charter / Language        | tests/ and docs/domain/; verify and define business boundaries       |
 
 Keep events beside the owning model as `*.event.ts`. Publish integration events through the owning module's public contract. Keep one definition per fact and only expose named exports with consumers.
 
@@ -121,4 +121,4 @@ Do not divide Aggregates by database table or technical SDK, or create empty dir
 
 ## Platform
 
-[Preference](platform/preference/ports.md) publishes supported values. The account transport consumes them. Composition selects a command and supplies persistence. No reverse dependency on IAM or Social.
+[Preference](../../docs/domain/preference.invariants.md#ports) publishes supported values. The account transport consumes them. Composition selects a command and supplies persistence. No reverse dependency on IAM or Social.

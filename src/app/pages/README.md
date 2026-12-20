@@ -36,7 +36,7 @@ Feature source operations → Page composes a complete named screen; Widget cros
 
 Public screen entry points are named `*-page.tsx` or existing `*-overview.tsx`. A Page may retain display state specific to that screen; URL and navigation are managed by the named Page's native Route, while shared parent Routes belong to Layouts. Return shared interactions to the [Feature](../features/README.md) rather than adding data read/write paths in Pages.
 
-Open each capability directly through its named route, without retaining obsolete generic directories or compatibility redirects. [Repository Location](repository/repository-location.route.tsx) handles weather and cross-repository distance measurements. Templates, device positioning, document recognition, and other capabilities run on their own pages; file operations retain repository permissions. [File Revision Acceptance (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/browser/repository-file-versions.spec.ts) · [External Tool Acceptance (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/browser/external-tools.spec.ts)
+Open each capability directly through its named route, without retaining obsolete generic directories or compatibility redirects. [Repository Location](repository/repository-location.route.tsx) handles weather and cross-repository distance measurements. Templates, device positioning, document recognition, and other capabilities run on their own pages; file operations retain repository permissions. File Revision Acceptance · External Tool Acceptance
 
 <a id="公開網址與資源分組"></a>
 

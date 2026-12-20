@@ -67,3 +67,5 @@ Maintain source diagrams and derived inventories according to the [diagram owner
 - Record the version, environment, commands, and scope of data, graphs, and test results. Identify conflicts or insufficient evidence and consult the source owner and implementation.
 - When renaming, moving, or changing headings, check paths, anchors, and automation references. Keep the current architecture matrix, Operation guide, and API route inventory in their existing locations.
 - Verify links, commands, and consistency of responsibilities against the [verification entry points](development/workflow/pnpm.md#驗收入口).
+
+[業務決策與驗收索引](domain/README.md)

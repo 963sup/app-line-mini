@@ -29,3 +29,5 @@ Run applicable [verification commands](../../../docs/development/workflow/pnpm.m
 After an authorized push or when checking remote status, follow [GitHub checks and deployments](../bug-investigation/SKILL.md#github-checks-and-deployments) for the relevant SHA.
 
 Report the authoritative page, conflicts resolved, navigation paths tested and generated outputs affected. Include checks run, unresolved gaps and remote evidence when applicable. Redact secrets.
+
+Check [model and invariant ownership](../../../docs/domain/README.md). Run pnpm check:docs before delivery. Change generated documents at their sources.

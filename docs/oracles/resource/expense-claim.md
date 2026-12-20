@@ -16,7 +16,7 @@
 
 ## Authority
 
-RES-EXP-01 依據 [來源契約](../../../src/contexts/operations/resource/domain/financial/model.md)。
+RES-EXP-01 依據 [來源契約](../../../docs/domain/resource.model.md#domain-financial-model)。
 
 ## Invariants
 

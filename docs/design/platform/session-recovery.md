@@ -1,6 +1,6 @@
 # Firebase session recovery and LINE sign-in
 
-[IAM](../../../src/contexts/governance/iam/CONTEXT.md)
+[IAM](../../domain/iam.model.md#scope)
 
 ## Decision
 

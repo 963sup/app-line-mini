@@ -17,7 +17,7 @@
 
 ## Authority
 
-IAM-MEM-01 依據 [來源契約](../../../src/contexts/governance/iam/model.md)。
+IAM-MEM-01 依據 [來源契約](../../../docs/domain/organization.model.md#model)。
 
 ## Invariants
 
@@ -79,7 +79,7 @@ oracleProperty<typeof histories extends fc.Arbitrary<infer H> ? H : never, unkno
   law: {
     statement:
       '直接 Owner 可調整既有成員角色，團隊維護者只能管理本團隊成員。撤銷成員同步移除其維護權。版本過期或競爭失敗不得回報成功。',
-    authority: 'src/contexts/governance/iam/model.md',
+    authority: 'docs/domain/organization.model.md#model',
     limits: '合成 Store 模擬版本競爭，不代表 Firestore 實際同時提交。',
   },
   owns: [

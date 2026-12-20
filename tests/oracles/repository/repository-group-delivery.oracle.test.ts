@@ -17,7 +17,7 @@ Issue 關閉通知入列及送出前共用的庫條件。
 
 ## Authority
 
-REPO-GROUP-01 依據 [來源契約](../../../src/contexts/collaboration/repository/CONTEXT.md)。
+REPO-GROUP-01 依據 [來源契約](../../../docs/domain/repository.model.md#scope)。
 
 ## Invariants
 
@@ -54,7 +54,7 @@ oracleProperty<Array<number>, unknown>({
   law: {
     statement:
       '只有公開且未封存的來源庫符合群組派送的庫條件。變更可見性或封存後，下一次判定立即反映變更。',
-    authority: 'src/contexts/collaboration/repository/CONTEXT.md',
+    authority: 'docs/domain/repository.model.md#scope',
     limits: '綁定、在席、能力與 LINE 實際送達另驗。',
   },
   owns: [

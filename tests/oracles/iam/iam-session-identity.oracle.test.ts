@@ -17,7 +17,7 @@ Principal and projection require a live account. Projection also needs a name. G
 
 ## Authority
 
-[IAM identity](../../../src/contexts/governance/iam/domain/AGENTS.md) and [session recovery](../../../docs/design/platform/session-recovery.md).
+[IAM identity](../../../docs/domain/iam.invariants.md#domain-rules) and [session recovery](../../../docs/design/platform/session-recovery.md).
 
 ## Invariants
 

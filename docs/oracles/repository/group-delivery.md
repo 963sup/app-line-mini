@@ -16,7 +16,7 @@ Issue 關閉通知入列及送出前共用的庫條件。
 
 ## Authority
 
-REPO-GROUP-01 依據 [來源契約](../../../src/contexts/collaboration/repository/CONTEXT.md)。
+REPO-GROUP-01 依據 [來源契約](../../../docs/domain/repository.model.md#scope)。
 
 ## Invariants
 

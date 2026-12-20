@@ -117,7 +117,7 @@ Initial data must be reproducible and cases isolated; writes are limited to the 
 - [Message Retries](https://developers.line.biz/en/docs/messaging-api/retrying-api-request/) are scoped to a single simulator instance. Within 24 hours of first acceptance, retrying the same key returns 409 and the original request ID. Push also retains ordered message IDs and [Applicable Quote Tokens](https://developers.line.biz/en/docs/messaging-api/get-quote-tokens/). After expiration, requests can be accepted again. Restarting the instance does not preserve receipts.
 - Verification endpoints and actual deliveries share message-count and general text-length checks. Multicast is limited to 1–500 user IDs. Push and Multicast count at most one statistics unit. Rejection does not consume retry keys or quota.
 - Default and Scoped test identities can use their own synthetic Access Token to query UserInfo and request service notification tokens. Token formats and validity are limited to local test data.
-- [Contract Tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/contract/line-api-contract.test.ts) verify local responses and observable side effects. Complete message object fields, actual delivery, billing, and real user eligibility still require platform acceptance.
+- Contract Tests verify local responses and observable side effects. Complete message object fields, actual delivery, billing, and real user eligibility still require platform acceptance.
 
 <a id="mini-app-帳戶與查詢"></a>
 
@@ -153,4 +153,4 @@ Simulate required success, rejection, retries, and unsupported cases; fail immed
 
 ## Verification
 
-Follow [LINE](../docs/development/integrations/line/README.md) and [LIFF Mock](../docs/development/integrations/line/liff/mock/README.md) guidance for acceptance; production write credentials and real data are prohibited.
+Follow [LINE](../docs/development/integrations/line/README.md) and [LIFF Mock](../docs/development/integrations/line/liff.md#mock-workflow) guidance for acceptance; production write credentials and real data are prohibited.

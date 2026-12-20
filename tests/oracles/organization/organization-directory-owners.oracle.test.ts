@@ -17,7 +17,7 @@
 
 ## Authority
 
-[Organization 帳戶範圍](../../../src/contexts/governance/organization/domain/account/README.md)
+[Organization 帳戶範圍](../../../docs/domain/organization.model.md#domain-account-cases)
 
 ## Invariants
 

@@ -17,7 +17,7 @@
 
 ## Authority
 
-[Repository Issue 關係圖](../../../src/contexts/collaboration/repository/domain/issue-relation-graph/README.md#spec)
+[Repository Issue 關係圖](../../../docs/domain/repository.model.md#domain-issue-relation-graph-cases)
 
 ## Invariants
 

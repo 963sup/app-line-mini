@@ -16,7 +16,7 @@ Live membership, ownership, missing account or unresolved cleanup bars every rem
 
 ## Authority
 
-[IAM account removal contract](../../../src/contexts/governance/iam/ports.md).
+[IAM account removal contract](../../../docs/domain/iam.invariants.md#ports).
 
 ## Invariants
 

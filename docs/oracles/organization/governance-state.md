@@ -16,7 +16,7 @@
 
 ## Authority
 
-[治理狀態](../../../src/contexts/governance/organization/domain/account/README.md)
+[治理狀態](../../../docs/domain/organization.model.md#domain-account-cases)
 
 ## Invariants
 

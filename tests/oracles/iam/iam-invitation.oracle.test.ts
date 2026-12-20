@@ -25,8 +25,8 @@
 
 ## Authority
 
-- IAM-INV-01 依據 [IAM 邀請契約](../../../src/contexts/governance/iam/CONTEXT.md) 與維護者核准的截止及終態語意。
-- IAM-INV-02 依據 [IAM 交易與驗收](../../../src/contexts/governance/iam/ports.md) 與維護者核准的封存語意。
+- IAM-INV-01 依據 [IAM 邀請契約](../../../docs/domain/iam.model.md#scope) 與維護者核准的截止及終態語意。
+- IAM-INV-02 依據 [IAM 交易與驗收](../../../docs/domain/iam.invariants.md#ports) 與維護者核准的封存語意。
 - IAM-INV-03 依據 [邀請用例](../../../src/contexts/governance/application/iam-access-invitation.command.ts) 與維護者核准的建立契約。
 
 ## Invariants
@@ -91,7 +91,7 @@ oracleProperty<number, unknown>({
   id: expiry,
   law: {
     statement: 'New invitations expire at seven days. Terminal states remain unchanged.',
-    authority: 'src/contexts/governance/iam/CONTEXT.md and approved IAM-INV-01',
+    authority: 'docs/domain/iam.model.md#scope and approved IAM-INV-01',
     limits: 'Integer millisecond timestamps, no transaction or persistence.',
   },
   owns: [
@@ -152,7 +152,7 @@ oracleProperty<number, Array<boolean>>({
   id: authority,
   law: {
     statement: 'Only an existing active source of the original generation qualifies.',
-    authority: 'src/contexts/governance/iam/ports.md and approved IAM-INV-02',
+    authority: 'docs/domain/iam.invariants.md#ports and approved IAM-INV-02',
     limits: 'Source qualification alone does not authorize redemption.',
   },
   owns: ['src/contexts/governance/domain/iam-invitation.model.ts#hasInvitationAuthority'],

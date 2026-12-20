@@ -18,7 +18,7 @@
 ## Authority
 
 - 2026-12-18 使用者核准一鍵確認註冊、使用 LINE name 並自動產生公開 ID。
-- [IAM 私聊註冊](../../../src/contexts/governance/iam/model.md#line-私聊註冊)、[IAM 身分映射及唯一名稱](../../../src/contexts/governance/iam/CONTEXT.md) 與 [Core Username](../../../src/core/resource/resource-namespace.core.ts)。
+- [IAM 私聊註冊](../../../docs/domain/iam.model.md#model-12)、[IAM 身分映射及唯一名稱](../../../docs/domain/iam.model.md#scope) 與 [Core Username](../../../src/core/resource/resource-namespace.core.ts)。
 
 ## Invariants
 
@@ -489,7 +489,7 @@ oracleProperty<History, Array<Observation>>({
     statement:
       'A verified fresh LINE registration offers one draft with a LINE display name and generated public ID. Only its legal confirmation can create and reserve once; replay and rejection preserve the account.',
     authority:
-      'src/contexts/governance/iam/model.md, src/contexts/governance/iam/CONTEXT.md, user approval 2026-12-18',
+      'docs/domain/iam.model.md#model, docs/domain/iam.model.md#scope, user approval 2026-12-18',
     limits:
       'Synthetic Account transaction ports; no network, real Firestore contention or provider delivery.',
   },

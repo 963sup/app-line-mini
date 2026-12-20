@@ -1,41 +1,54 @@
-# src · 架構待辦
+# 跨層驗收清單
 
-依據 [b8b0e60](https://github.com/963sup/app-line-mini/commit/b8b0e60c60f791f335bdd7f1f165d7d983c8b05e) 的目標文件、分層規則與抽查程式碼。範圍為 src 與第一層。以下為靜態審查，驗收方式尚未執行。
+本表保留尚需實機、產品或交易證據的問題。程式位置以[架構規則](ARCHITECTURE.md)及[領域索引](../docs/domain/README.md)為準。
 
-## 優先修正跨層規則
+## adapters
 
-- [ ] **收窄 App → RPC 的允許範圍。** [根層矩陣](ARCHITECTURE.md) 以整個 App 為匯入端，漏掉[現行矩陣](../docs/development/architecture.md#跨邊界依賴矩陣)對 Feature 與父路由 Loader 的區分。依 [App 案例](app/TODO.md) 補列例外，確認任意頁面不能直接發起寫入。
-- [ ] **消除持久化路徑與責任重疊。** 同步 [Infrastructure](infrastructure/TODO.md) 的資料所有權與 [Adapters](adapters/TODO.md) 的欄位映射規則。以一個來源 Port 追到唯一儲存實作，確認出站映射不取得資料庫控制代碼。
-- [ ] **補齊傳輸入口的掃描邊界。** 根層對路由樹的描述應指向 [Routes 排除規則](routes/TODO.md)。驗收時比對實際路由清單，避免把內部處理器當作公開端點。
+- [ ] 將消費端最小欄位映射與 Firestore 文件編解碼分開描述。前者留在出站轉接器，後者與原生交易留在 Infrastructure。
 
-## 第一層追蹤
+## app
 
-| 負責目錄 | 判定 | 待辦 |
-| --- | --- | --- |
-| [app/](app/TODO.md) | 文件缺口 | 收窄頁面與版型的 RPC 權限 |
-| [routes/](routes/TODO.md) | 文件缺口 | 區分可掃描路由與內部 Handler |
-| [contexts/](contexts/TODO.md) | 文件缺口 | 補足應用服務與公開契約的歸屬 |
-| [infrastructure/](infrastructure/TODO.md) | 配置衝突 | 統一持久化目錄的分組順序 |
-| [adapters/](adapters/TODO.md) | 文件缺口 | 釐清出站映射與實際儲存的分界 |
-| [bootstrap/](bootstrap/TODO.md) | 待驗證 | 核對工作流程識別碼的實作歸屬 |
-| [core/](core/TODO.md) | 待驗證 | 確認標題搜尋的 50 筆上限由誰決定 |
-| [environments/](environments/TODO.md) | 文件缺口 | 補足公開且跨執行環境的設定分類 |
-| [shadcn/](shadcn/TODO.md) | 文件缺口 | 修正工具依賴圖的方向歧義 |
+- [ ] 在依賴說明中分開列出 Feature 與 Loader。保留兩個具名唯讀入口，避免把例外擴大到任意查詢或寫入。
+- [ ] 在實機 LINE WebView 以正式授權網域確認定位提示、觸控拖曳及 Google 地圖圖磚。
 
-文件缺口可先修正文案。待驗證項目在確認消費端契約與相容性前，不據此搬移或改寫程式碼。
+## bootstrap
 
-## OpenAI
+- [ ] 確認[來源用例](contexts/collaboration/application/repository-manual-workflow.command.ts) 負責識別語義。評估把雜湊實作交由技術模組提供，組裝層只負責注入。若保留現況，記錄這項例外。
 
-- [x] 分離三項辨識任務與 OpenAI 技術入口，限制跨層匯入。
+## contexts
 
-## 地點選擇
+群組權責變更的驗收依據見 [REG-01](contexts/responsibility-transfer.md)、[集合對照](../docs/design/line/group/boundaries.md#root-collections-and-handover-conditions) 與[互動結果](../docs/design/line/group/interaction.md#interaction-outcomes)。
 
-- [x] 完成 [App 選址互動](app/TODO.md#repository-地點選擇) 與 [Google Maps 瀏覽器契約](infrastructure/TODO.md#google-maps)，保留原主地點。
+多地點及組織地圖的驗收證據見 [SITE-FENCE-01](../docs/oracles/workforce/geofence.md) 與 [ORG-MAP-01](../docs/oracles/repository/organization-map.md)。
 
-## Repository 多地點
+### Open migration gates
 
-- [x] 完成多地點管理、附近搜尋與多圍欄判定，保留既有主地址。
+- Reconcile the retained protocol aliases and incomplete Operation evidence before moving writers.
+- Rehearse roster and grant changes under simultaneous revocation. Record receipt scope and rollback checkpoint.
+- Check the seven persistence mismatches and archived contract history in [transfer proposals](contexts/responsibility-transfer.md).
 
-## 組織地圖
+### Platform acceptance
 
-- [x] 完成同組織地點查詢、群聚和距離篩選，以及 Google Maps 和互動地球切換。
+Extend the [session scenario](../tests/e2e/e2e-preference.spec.ts) with separate evidence for device fallback, account switching during an in-flight request and public profile redaction. Apply [candidate gates](../docs/architecture/adr/0007-platform.md) before opening another context.
+
+## core
+
+- [ ] 盤點呼叫端。若上限屬共同契約就明文記錄，若各來源需求不同則由來源指定，保留現有呼叫結果。
+
+## environments
+
+- [ ] 驗證共用常數不讀取環境，瀏覽器只能取得公開值，伺服器設定不會被打包到客戶端。
+
+## infrastructure
+
+- [ ] 核對持久化實作與集合歸屬。跨模組的共用 Firestore 機制不得持有業務事實。
+
+## routes
+
+- [ ] 在 api/ 下標明 handlers/ 的用途與掃描排除規則，並分開說明 HTTP 公開入口與內部 RPC。
+
+## shadcn
+
+- [ ] 在既有桌機與行動畫面檢查焦點可見性及窄螢幕溢位。
+- [ ] 依[驗收案例](shadcn/SPEC.md)記錄「按 Escape 關閉允許取消的對話框」的重現步驟、實際結果與證據位置。
+- [ ] 分開標示安裝流程與靜態匯入。保留 [components.json](../components.json) 的別名說明，標清 UI 對 hooks 和 lib 的依賴。

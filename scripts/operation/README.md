@@ -24,7 +24,7 @@ Named entry points (run from root): `pnpm scaffold:operation`, `pnpm check:contr
 
 operation-contracts.ts verifies transferred contracts by relative source contract path and action; Scaffold and inventory share the original transport catalog. New contracts still derive ID and wiring location from current source Context.
 
-[Source protocol](../../src/core/operation/README.md) · `AGENTS.md` · [Scaffold tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/architecture/scaffold-operation.test.mjs) · [Contract verification tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/architecture/operation-contracts.test.mjs)
+[Source protocol](../../src/core/operation/README.md) · `AGENTS.md` · Scaffold tests · Contract verification tests
 
 ## Operation Contract names
 

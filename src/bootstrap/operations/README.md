@@ -27,12 +27,12 @@ Composition layer holds neither domain models nor transport formats.
 
 | Location                                                           | Responsibility                                                 |
 | ------------------------------------------------------------------ | -------------------------------------------------------------- |
-| `<context>/index.server.ts`                                        | Named operations and types statically imported by HTTP and RPC |
+| `<context>/<context>-public.server.ts`                                        | Named operations and types statically imported by HTTP and RPC |
 | `<context>/<capability>/*.server.ts`                               | Named source Operation composition                             |
 | [line-identity](line-identity/), [line-messaging](line-messaging/) | LINE identity, Webhook, delivery, and named worker wiring      |
 | [repository-events](repository-events/)                            | Repository event redelivery entry point                        |
 
-When adding an operation, re-export it by name from the owning directory's `index.server.ts`. HTTP and RPC share the export. Internal composition imports implementation directly; lazily loaded Session, Token, and menu rendering retain their own dynamic imports.
+When adding an operation, re-export it by name from the owning directory's `<context>-public.server.ts`. HTTP and RPC share the export. Internal composition imports implementation directly; lazily loaded Session, Token, and menu rendering retain their own dynamic imports.
 
 Existing named entry points include historical flat directories and compatibility paths. Place new wiring by source Context and capability, without breaking public contracts by renaming. [dependencies](../dependencies/README.md) maintains providers; [events](../events/) wires subscriptions. Consult [Operation inventory](../../../docs/development/operations.md) for HTTP/RPC paths; inputs and outputs are owned by source [Context contracts](../../contexts/README.md#公開入口).
 

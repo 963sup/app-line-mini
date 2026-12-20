@@ -2,7 +2,7 @@
 
 # From documents to work planning
 
-[Repository source contract](../../../src/contexts/collaboration/repository/CONTEXT.md) · [Project source contract](../../../src/contexts/collaboration/project/CONTEXT.md) · [Resource governance](../../../src/contexts/domain-map.md)
+[Repository source contract](../../domain/repository.model.md#scope) · [Project source contract](../../domain/project.model.md#scope) · [Resource governance](../../../src/contexts/domain-map.md)
 
 <a id="目的與公理"></a>
 
@@ -89,7 +89,7 @@ When viewing work items by completion status, present incomplete and completed i
 
 | Business decision                                                                              | Owner                                                                 | Allowed dependencies                                                                                       |
 | ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| File and fixed revision                                                                        | [Resource.Information](../../../src/contexts/operations/resource/ports.md#files) | Resolve the requested revision under current source access. Never substitute the latest version.           |
+| File and fixed revision                                                                        | [Resource.Information](../../domain/resource.invariants.md#ports-8) | Resolve the requested revision under current source access. Never substitute the latest version.           |
 | Documents, blocks, template positions, labels, Issues, parent-child and blocking relationships | Repository                                                            | Branch commits, creation intent and same-repository assignment transactions                                |
 | Inclusion, archive, fields, views and statistics                                               | Project                                                               | Authorized Repository source projections, without querying raw documents or reconstructing classifications |
 | Presentation and navigation                                                                    | App                                                                   | Named queries and commands; retain results of each step in multi-step workflows                            |
@@ -146,7 +146,7 @@ Issues do not recurse or accumulate across pages. Expansion reuses authorization
 
 ### Dependencies and verification
 
-[Repository rules](../../../src/contexts/collaboration/repository/CONTEXT.md#工序建議與關係查詢) and [Project rules](../../../src/contexts/collaboration/project/CONTEXT.md#工項矩陣) own business semantics. Extracting original text adds only one suggestion query, reusing version reads and model transport. Rebuild diagrams and question answers from existing queries without introducing graph databases, vector stores, background synchronization or cross-user caches. Model refusal, invalid fields, missing credentials and stale sources cannot produce work. A simulated provider proves only the protocol and safeguards; actual recognition quality requires independent verification.
+[Repository rules](../../domain/repository.model.md#scope-39) and [Project rules](../../domain/project.model.md#scope-10) own business semantics. Extracting original text adds only one suggestion query, reusing version reads and model transport. Rebuild diagrams and question answers from existing queries without introducing graph databases, vector stores, background synchronization or cross-user caches. Model refusal, invalid fields, missing credentials and stale sources cannot produce work. A simulated provider proves only the protocol and safeguards; actual recognition quality requires independent verification.
 
 <a id="從可追溯建議到跨地點問答"></a>
 

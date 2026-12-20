@@ -16,7 +16,7 @@
 
 ## Authority
 
-RES-PTS-01 依據 [來源契約](../../../src/contexts/operations/resource/domain/financial/points/model.md)。
+RES-PTS-01 依據 [來源契約](../../../docs/domain/resource.model.md#domain-financial-points-model)。
 
 ## Invariants
 

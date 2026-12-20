@@ -17,7 +17,7 @@
 
 ## Authority
 
-[組織名冊與名稱保留](../../../src/contexts/governance/organization/model.md) 與 [網址管理條件](../../../src/contexts/governance/organization/domain/username/README.md)。
+[組織名冊與名稱保留](../../../docs/domain/organization.model.md#model) 與 [網址管理條件](../../../docs/domain/organization.model.md#domain-username-cases)。
 
 ## Invariants
 
@@ -91,7 +91,7 @@ oracleProperty<History, unknown>({
   id,
   law: {
     statement: '個人名稱限本人，組織名稱限存續且有效的直接擁有者。外加政策只可限縮。',
-    authority: 'src/contexts/governance/organization/model.md',
+    authority: 'docs/domain/organization.model.md#model',
     limits: '管理快照，未驗證持久化。',
   },
   owns: ['src/contexts/governance/application/organization-username.service.ts#managedUsername'],

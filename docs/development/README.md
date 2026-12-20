@@ -37,7 +37,7 @@ For changes across Contexts, check contracts and transactions on both sides. If 
 
 ## Specialized guides
 
-For LINE interaction design, commands, UI flows, Rich Menu, Flex Message, notifications, or launch links, read [LINE SPEC](integrations/line/SPEC.md) and [POLICIES](integrations/line/POLICIES.md). For new or changed commands or multi-step interactions, use [WORKFLOW](integrations/line/WORKFLOW.md). For behavioral changes, use [ORACLES](integrations/line/ORACLES.md); for completion, use the applicable [CHECKLIST](integrations/line/CHECKLIST.md).
+For LINE interaction design, commands, UI flows, Rich Menu, Flex Message, notifications, or launch links, read [LINE SPEC](integrations/line/spec.md) and [POLICIES](integrations/line/policies.md). For new or changed commands or multi-step interactions, use [WORKFLOW](integrations/line/workflow.md). For behavioral changes, use [ORACLES](integrations/line/oracles.md); for completion, use the applicable [CHECKLIST](integrations/line/checklist.md).
 
 For capability-specific LINE work, use the [LINE capability index](integrations/line/README.md#task-references).
 
@@ -58,3 +58,5 @@ For LINE group settings, participation and digests, match the [entry point](oper
 [Tasks](tasks.md) · [Prompts](prompt.md) · [Strategies](strategies.md) · [Tools](tools.md) · [Checklists](checklists.md) · [Templates](templates.md) · [OpenAI docs](tooling/openai-docs.md)
 
 Document tool, verification or boundary changes and adoption criteria in the owning guide first. Confirm the lockfile, effective configuration and runtime results at the same commit before claiming adoption. Leave accurate guidance unchanged.
+
+[Oracle 探索與重播](tooling/oracle-observations.md)

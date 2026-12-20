@@ -17,7 +17,7 @@
 
 ## Authority
 
-[治理名冊](../../../src/contexts/governance/iam/model.md)
+[治理名冊](../../../docs/domain/organization.model.md#model)
 
 ## Invariants
 
@@ -144,7 +144,7 @@ oracleProperty<Array<string>, unknown>({
   id: law,
   law: {
     statement: '直接 Owner 才能異動。保留最後 Owner，加入不復活失效指派。',
-    authority: 'src/contexts/governance/iam/model.md',
+    authority: 'docs/domain/organization.model.md#model',
     limits: '替代儲存埠觀察寫入。',
   },
   owns: [

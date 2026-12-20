@@ -17,7 +17,7 @@
 
 ## Authority
 
-[公開名稱與網址](../../../src/contexts/governance/organization/domain/username/README.md)
+[公開名稱與網址](../../../docs/domain/organization.model.md#domain-username-cases)
 
 ## Invariants
 
@@ -264,7 +264,7 @@ oracleProperty<History, unknown>({
   id,
   law: {
     statement: '網址只可依當前帳戶及同一團隊的有效資格解析或管理。',
-    authority: 'src/contexts/governance/organization/domain/username/README.md',
+    authority: 'docs/domain/organization.model.md#domain-username-cases',
     limits: '資格與世代，未含入口與持久化。',
   },
   owns: [

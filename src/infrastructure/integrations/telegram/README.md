@@ -20,7 +20,7 @@
 
 The receipt expires after 48 hours. A crash after reservation or an unconfirmed send can lose the reply. This applies to webhook replies. If pairing does not complete, restart in the original private LINE chat.
 
-[Contract tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/contract/telegram.test.ts) use in-process substitutes for storage and Telegram transport.
+Contract tests use in-process substitutes for storage and Telegram transport.
 
 ## Read-only Mini App identity
 

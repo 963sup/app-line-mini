@@ -25,14 +25,14 @@ Public presentation capabilities from each source → Widget composition; Slots 
 
 | Directory                                     | Current Composition                                                                                                 |
 | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| [resource-search](resource-search/resource-search-public.entry)           | Composes [Account search forms, preferences, and queries](../features/account/search/account-search.entry) and cross-source result rows |
-| [resource-row](resource-row/resource-row-public.entry)                 | Displays shared result rows and link slots for search and resource lists                                            |
-| [resource-list](resource-list/resource-list-public.entry)               | Composes cross-source lists and assignment summaries according to the current view                                  |
-| [public-repositories](public-repositories/public-repositories-public.entry)   | Composes the public repository directory and resource rows                                                          |
-| [issue-mentions](issue-mentions/issue-mentions-public.entry)             | Resource selection for Issue mentions                                                                               |
-| [organization](organization/organization-public.entry)                 | Organization insights and access presentation                                                                       |
-| [project-repositories](project-repositories/project-repositories-public.entry) | Project and repository relationships                                                                                |
-| [collaboration](collaboration/collaboration-public.entry)               | Current visible resource metrics for individuals and organizations                                                  |
+| [resource-search](resource-search/resource-search-public.entry.ts)           | Composes [Account search forms, preferences, and queries](../features/account/search/account-search.entry.ts) and cross-source result rows |
+| [resource-row](resource-row/resource-row-public.entry.ts)                 | Displays shared result rows and link slots for search and resource lists                                            |
+| [resource-list](resource-list/resource-list-public.entry.ts)               | Composes cross-source lists and assignment summaries according to the current view                                  |
+| [public-repositories](public-repositories/public-repositories-public.entry.ts)   | Composes the public repository directory and resource rows                                                          |
+| [issue-mentions](issue-mentions/issue-mentions-public.entry.ts)             | Resource selection for Issue mentions                                                                               |
+| [organization](organization/organization-public.entry.ts)                 | Organization insights and access presentation                                                                       |
+| [project-repositories](project-repositories/project-repositories-public.entry.ts) | Project and repository relationships                                                                                |
+| [collaboration](collaboration/collaboration-public.entry.ts)               | Current visible resource metrics for individuals and organizations                                                  |
 
 Each Widget re-exports its capability through a named `index.ts`. Single-domain forms and Queries belong to [Feature](../features/README.md); use a [Workflow](../workflows/README.md) when determining multi-step mutations, partial success, or retries. Widget is consumed by Page, Layout, or other permitted public composition entry points.
 

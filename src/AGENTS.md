@@ -10,7 +10,7 @@
 
 ## Source code decisions
 
-- **MUST** Before capability, boundary or collaboration changes, trace journeys via [Domain Map](contexts/domain-map.md) and [index](contexts/README.md#領域文件閱讀索引). Resolve owners, Operation IDs and contracts before symbols. Read CONTEXT.md, language, models, Ports and callers. Update only affected evidence, facts, contracts, paths and status.
+- **MUST** Before capability, boundary or collaboration changes, trace journeys via [Domain Map](contexts/domain-map.md) and [index](contexts/README.md#領域文件閱讀索引). Resolve owners, Operation IDs and contracts before symbols. Read the [owner model and invariant guide](../docs/domain/README.md), ports and callers. Update only affected evidence, facts, contracts, paths and status.
 - **MUST NOT** Use events for effects requiring no deferral or substitute the map for source rules, named contracts or import allowlists.
 - **SHOULD** Prefer named entry points.
 - **MUST** Require actual consumers for shared components and one data path per query scope; handle identity changes, cancellation, replay and unconfirmed asynchronous outcomes.

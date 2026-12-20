@@ -212,7 +212,7 @@ Issue and Discussion currently use their respective detail paths; Pull Request r
 
 ## Public Name and Redirect Specification
 
-[Name Contract](resource/resource-namespace.core.ts) determines names, reservation, and redirects from source-provided snapshots. Core does not read or write databases. [Account](../contexts/governance/iam/CONTEXT.md) handles personal and organization Usernames, including reservation during LINE private chat registration, filling existing account names, renaming, and resolution. Each source determines activation and authorization for other namespaces.
+[Name Contract](resource/resource-namespace.core.ts) determines names, reservation, and redirects from source-provided snapshots. Core does not read or write databases. [Account](../../docs/domain/iam.model.md#scope) handles personal and organization Usernames, including reservation during LINE private chat registration, filling existing account names, renaming, and resolution. Each source determines activation and authorization for other namespaces.
 
 <a id="名稱與唯一範圍"></a>
 
@@ -253,7 +253,7 @@ Issue and Discussion currently use their respective detail paths; Pull Request r
 - **MUST** return `current` for exact current-name matches. Case differences or historical names return `redirect` and the latest segment. For example, if ming becomes ming-wang and then wang, both historical keys resolve directly to wang. Changing back to ming creates no redirect loop.
 - **MUST** have routing verify Owner and child resource at each level, then compose one in-app destination retaining only query parameters and anchors allowed by the page. Avoid permanently caching mutable names. Core accepts no arbitrary redirect URLs and does not execute HTTP responses.
 
-[Core Contract Tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/contract/resource-namespace.test.ts) verify only decisions on snapshots. See [Account Consistency Boundaries](../contexts/governance/iam/model.md#username-一致性邊界) for atomic Username reservation, versions, historical bindings, and retry receipts. For new namespaces, sources must still verify races, retries, initial configuration, and routing and LINE sharing compatibility.
+Core Contract Tests verify only decisions on snapshots. See [Account Consistency Boundaries](../../docs/domain/iam.model.md#model-7) for atomic Username reservation, versions, historical bindings, and retry receipts. For new namespaces, sources must still verify races, retries, initial configuration, and routing and LINE sharing compatibility.
 
 <a id="architecture"></a>
 

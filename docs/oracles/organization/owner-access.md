@@ -16,7 +16,7 @@
 
 ## Authority
 
-IAM-AUTH-01 依據 [來源契約](../../../src/contexts/governance/iam/model.md)。
+IAM-AUTH-01 依據 [來源契約](../../../docs/domain/organization.model.md#model)。
 
 ## Invariants
 

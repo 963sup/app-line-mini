@@ -1,0 +1,75 @@
+import { expect, test } from 'vitest'
+import { auditDocs, inventory, verifyLinks } from '../../scripts/check/check-docs.tool.ts'
+
+test('resolve headings, explicit anchors and references inside tables, ignoring fenced samples', () => {
+  const pages = new Map([
+    ['README.md', '[one](docs/a.md#intro-1) [two](docs/a.md#decision)\n\n~~~\n[bad](lost.md)\n~~~'],
+    [
+      'docs/a.md',
+      '# Intro\n\n# Intro\n\n<a id="decision"></a>\n\n| evidence |\n| --- |\n| [code](../src/a.ts) |',
+    ],
+  ])
+  const tracked = new Set([...pages.keys(), 'src/a.ts'])
+  expect(verifyLinks(pages, tracked).errors).toEqual([])
+  tracked.delete('src/a.ts')
+  expect(verifyLinks(pages, tracked).errors).toContain('docs/a.md missing ../src/a.ts')
+})
+test('reject broken fragments, malformed paths, duplicate anchors and stale inline sources', () => {
+  const pages = new Map([
+    [
+      'a.md',
+      '[bad](#gone) [url](%ZZ) ' + String.fromCharCode(96) + 'src/old.ts' + String.fromCharCode(96),
+    ],
+  ])
+  expect(verifyLinks(pages, new Set(pages.keys())).errors).toEqual(
+    expect.arrayContaining([
+      'a.md fragment #gone',
+      'a.md invalid URL %ZZ',
+      'a.md missing /src/old.ts',
+    ]),
+  )
+  expect(inventory('<a id="x"></a>\n\n<a id="x"></a>').errors).toContain('duplicate anchor x')
+})
+test('reject extra authorities, old directories, dangling and duplicate guides and missing owners', () => {
+  const pages = new Map([
+    ['README.md', '# Home'],
+    ['docs/domain/iam.copy.md', '# Home  '],
+    ['src/contexts/governance/iam/OLD.md', '# Retired'],
+  ])
+  expect(auditDocs(pages, new Set(pages.keys()))).toEqual(
+    expect.arrayContaining([
+      'Run pnpm docs:domain',
+      'missing docs/domain/iam.model.md',
+      'unexpected authority docs/domain/iam.copy.md',
+      'duplicate docs/domain/iam.copy.md and README.md',
+      'orphan docs/domain/iam.copy.md',
+      'invalid name src/contexts/governance/iam/OLD.md',
+      'retired context path src/contexts/governance/iam/OLD.md',
+    ]),
+  )
+})
+
+test('isolated cycles cannot count as entry points or provide missing Oracle evidence', () => {
+  const pages = new Map([
+    ['README.md', '# Index'],
+    ['a.md', '[B](b.md)'],
+    ['b.md', '[A](a.md)'],
+    ['PLAN.md', 'old plan'],
+  ])
+  const refs = new Map([['law.ts', 'docs/domain/iam.model.md#missing']])
+  expect(auditDocs(pages, new Set(pages.keys()), refs)).toEqual(
+    expect.arrayContaining([
+      'orphan a.md',
+      'orphan b.md',
+      'retired governance document PLAN.md',
+      'law.ts stale decision docs/domain/iam.model.md#missing',
+    ]),
+  )
+})
+
+test('catch removed test commands in operating guides even inside a shell block', () => {
+  const files = new Map([['docs/check.md', '~~~sh\nnode --test tests/removed.test.ts\n~~~']])
+  expect(auditDocs(files, new Set(files.keys()))).toContain(
+    'docs/check.md stale source tests/removed.test.ts',
+  )
+})

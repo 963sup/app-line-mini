@@ -17,7 +17,7 @@
 
 ## Authority
 
-RES-PTS-01 依據 [來源契約](../../../src/contexts/operations/resource/domain/financial/points/model.md)。
+RES-PTS-01 依據 [來源契約](../../../docs/domain/resource.model.md#domain-financial-points-model)。
 
 ## Invariants
 
@@ -86,7 +86,7 @@ oracleProperty<typeof histories extends fc.Arbitrary<infer H> ? H : never, unkno
   law: {
     statement:
       '發行者與持有人共同識別零餘額帳戶。異動不得為零、欠款或溢位，成功才推進序號。同一發放與沖銷各只入帳一次，撤權後不得沿用回執。',
-    authority: 'src/contexts/operations/resource/domain/financial/points/model.md',
+    authority: 'docs/domain/resource.model.md#domain-financial-points-model',
     limits: '使用合成交易 Store，不驗證並行提交、委派與外部持久化。',
   },
   owns: [

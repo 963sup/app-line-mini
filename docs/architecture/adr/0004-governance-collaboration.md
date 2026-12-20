@@ -6,7 +6,7 @@ Accepted. Applies to the first five nested contexts of [ADR-0003](0003-strategic
 
 A change to roster membership or team incarnation has to invalidate stale authority even if no grant changed. Organization owns those facts. IAM computes the effective role from current facts. Repository separately decides whether the requested source transition is legal. Keep the invitation in IAM because redemption can grant repository access as well as membership. Do not mirror invitations in the roster.
 
-Gist changes revision independently of account details. It owns its library, while deletion and publication still check the user in the same transaction. Project plans referenced work. Repository owns execution receipts and source lifecycle. See the [cutover register](../../../src/contexts/responsibility-transfer.md#phase-5-10--5-11) for verification.
+Gist changes revision independently of account details. It owns its library, while deletion and publication still check the user in the same transaction. Project plans referenced work. Repository owns execution receipts and source lifecycle. See the [cutover register](../../../src/contexts/responsibility-transfer.md#governance-and-collaboration) for verification.
 
 ## Alternatives and consequences
 

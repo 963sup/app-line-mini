@@ -17,7 +17,7 @@ Only a current member can change their own organization disclosure at the observ
 
 ## Authority
 
-[Organization membership](../../../src/contexts/governance/organization/model.md).
+[Organization membership](../../../docs/domain/organization.model.md#model).
 
 ## Invariants
 
@@ -293,7 +293,7 @@ oracleProperty<(typeof histories)[number], unknown>({
   law: {
     statement:
       'Only a current member can change their own organization disclosure at the observed revision. Removal clears disclosure. Readers see only their authorized roster.',
-    authority: 'src/contexts/governance/organization/model.md',
+    authority: 'docs/domain/organization.model.md#model',
     limits: 'Pure membership snapshots. Persistence and session checks run separately.',
   },
   owns: [

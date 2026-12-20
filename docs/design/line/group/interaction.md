@@ -69,7 +69,7 @@ The literal commands "簽到" (check-in) or "簽退" (checkout) locate Repositor
 
 A failed transaction leaves no partial writes. The LINE inbox tracks the pending reply independently of the later MINI App operation. Deduplicate by LINE destination and `webhookEventId`. Audits retain source group, Firebase UID, resolved resource, capability, action, event time and outcome. Fields stay empty when unresolved or no unique target. Existing inbox tracks LINE reply status subject to reply token expiry.
 
-[Account charter](../../../../src/contexts/governance/iam/CONTEXT.md) · [Integration guide](../../../development/integrations/line/messaging-api/chat/group/README.md)
+[Account charter](../../../domain/iam.model.md#scope) · [Integration guide](../../../development/integrations/line/group.md)
 
 <a id="責任與資料所有權"></a>
 
@@ -152,7 +152,7 @@ Conversation Scope is chat origin (group or 1:1). Interaction Surface is the vis
 | MINI App                                 | Converged/appropriately independent | Binding settings go to Account. The location-confirmed Activity operation retains HTTP/RPC contracts and requestId. Recheck source eligibility even after a successful handoff. Authentication and general operations follow original Contexts. Playwright verifies activity-page reread after MINI App confirmation. |
 | Production LINE, deployment and map keys | External environment blocker        | Local evidence covers simulation and rendering. Real-device actions, production deployment and cases requiring map test keys are separately accepted.                                                                                                                                                                 |
 
-[Group activity integration (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/line-group-interaction.test.ts) · [Group activity journey (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/e2e/line-group-notifications.spec.ts) · [Webhook (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/webhook.test.ts) · [Firebase identity (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/firebase/line-identity.spec.ts) · [Rich Menu (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/rich-menu-render/render.spec.ts)
+Group activity integration · Group activity journey · Webhook · Firebase identity · Rich Menu
 
 Resource.Human defines `GroupCheckInIntent` and `GroupCheckInResult`. Even if binding lookup returns another group's candidates incorrectly, the use case checks event group first and then presence and participation eligibility. Event time gates the capability window. The subsequent confirmation independently checks the active session. LINE Adapter converts group results to text; MINI App returns business results per source Operation with its own login and request contract.
 

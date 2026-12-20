@@ -22,7 +22,7 @@ IAM 當前資格、儲存庫授權目錄、單庫角色與授權世代。
 ## Authority
 
 REPO-ET-01 依據 [GitHub Enterprise teams](https://docs.github.com/en/enterprise-cloud@latest/admin/managing-accounts-and-repositories/managing-users-in-your-enterprise/create-enterprise-teams)。
-REPO-ET-02 依據 [RG-01、RG-04、RG-05](../../../src/contexts/domain-map.md) 與 [IAM 模型](../../../src/contexts/governance/iam/model.md)。
+REPO-ET-02 依據 [RG-01、RG-04、RG-05](../../../src/contexts/domain-map.md) 與 [IAM 模型](../../../docs/domain/iam.model.md#model)。
 
 ## Invariants
 
@@ -184,7 +184,7 @@ oracleProperty<History, unknown>({
   id: 'REPO-ET-01',
   law: {
     statement: '有效連結團隊可取得單庫追加角色，失效資格不得貢獻角色。',
-    authority: 'src/contexts/governance/iam/model.md',
+    authority: 'docs/domain/iam.model.md#model',
     limits: '領域快照，不含交易。',
   },
   owns: [
@@ -249,7 +249,7 @@ oracleProperty<History, unknown>({
   id: 'REPO-ET-02',
   law: {
     statement: '解除連結後只保留獨立授權，舊世代不復活。',
-    authority: 'src/contexts/governance/iam/model.md',
+    authority: 'docs/domain/iam.model.md#model',
     limits: '領域快照，不含交易。',
   },
   owns: [

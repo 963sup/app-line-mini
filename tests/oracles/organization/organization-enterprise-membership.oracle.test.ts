@@ -17,7 +17,7 @@ IAM 的直接名冊、連結團隊、組織歸屬與本人目錄。只判定一�
 
 ## Authority
 
-IAM-ENT-01 依據 GitHub Enterprise Cloud 的 [組織成員資格](https://docs.github.com/en/enterprise-cloud@latest/admin/managing-accounts-and-repositories/managing-roles-in-your-enterprise/abilities-of-roles) 與 [企業團隊](https://docs.github.com/en/enterprise-cloud@latest/admin/managing-accounts-and-repositories/managing-users-in-your-enterprise/create-enterprise-teams)，揭露遵循 [IAM](../../../src/contexts/governance/iam/model.md)。
+IAM-ENT-01 依據 GitHub Enterprise Cloud 的 [組織成員資格](https://docs.github.com/en/enterprise-cloud@latest/admin/managing-accounts-and-repositories/managing-roles-in-your-enterprise/abilities-of-roles) 與 [企業團隊](https://docs.github.com/en/enterprise-cloud@latest/admin/managing-accounts-and-repositories/managing-users-in-your-enterprise/create-enterprise-teams)，揭露遵循 [Organization](../../../docs/domain/organization.model.md#model)。
 
 ## Invariants
 
@@ -132,7 +132,7 @@ oracleProperty<Array<number>, unknown>({
   id: law,
   law: {
     statement: '依本人有效組織逐企業重算，合併來源並保留獨立授權。',
-    authority: 'src/contexts/governance/iam/model.md',
+    authority: 'docs/domain/organization.model.md#model',
     limits: '一般使用者的資格，非 Internal 讀權。',
   },
   owns: [

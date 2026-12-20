@@ -11,4 +11,4 @@ flowchart TD
     C -->|Missing coverage| E[Add to the checklist]
 ```
 
-[元件指南](../../docs/development/stack/shadcn.md) · [驗收案例](SPEC.md) · [核對清單](TODO.md)
+[元件指南](../../docs/development/stack/shadcn.md) · [驗收案例](SPEC.md) · [核對清單](../TODO.md#shadcn)

@@ -17,7 +17,7 @@ Only a verified subject with a registered binding and available token can sign i
 
 ## Authority
 
-[IAM login contract](../../../src/contexts/governance/iam/ports.md).
+[IAM login contract](../../../docs/domain/iam.invariants.md#ports).
 
 ## Invariants
 
