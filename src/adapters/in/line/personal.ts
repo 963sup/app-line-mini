@@ -1,8 +1,10 @@
+import { groupLookupCommand } from './command-help.ts'
 import { isInputRecord } from '../../../core/operation/record.ts'
 import type { PersonalCommand } from '../../../contexts/communication/channel/contracts/index.ts'
 
 function parse(text: string): PersonalCommand | undefined {
   const simple = new Map<string, PersonalCommand['action']>([
+    [groupLookupCommand, 'group-id'],
     ['我的群組', 'list'],
     ['我的筆記', 'read'],
     ['刪除筆記', 'delete'],

@@ -9,7 +9,16 @@ export type Session = {
   ids: Array<string>
 }
 export type PersonalCommand = {
-  action: 'list' | 'select' | 'add' | 'update' | 'read' | 'delete' | 'confirm' | 'search'
+  action:
+    | 'group-id'
+    | 'list'
+    | 'select'
+    | 'add'
+    | 'update'
+    | 'read'
+    | 'delete'
+    | 'confirm'
+    | 'search'
   text: string
   indices: Array<number>
 }

@@ -15,16 +15,10 @@ export async function readPoints(
   balanceOnly = false,
 ) {
   const self = userId === access.actorId
-  if (!self && !access.canManage && !access.canGrant && !access.canReadHistory)
-    return { status: 'forbidden' } as const
-  if (
-    access.legacy &&
-    (!access.member || !access.targetMember || (!self && !access.canReadHistory))
-  )
-    return { status: 'forbidden' } as const
+  if (!self && !access.canManage && !access.canGrant) return { status: 'forbidden' } as const
   const program = await store.readProgram()
   if (program && !matchesIssuer(program, access.issuerId)) return { status: 'conflict' } as const
-  const canRead = self || access.canManage || access.canReadHistory
+  const canRead = self || access.canManage
   const account = program && canRead ? await store.readAccount(userId) : undefined
   if (account && !matchesHolder(account, access.issuerId, userId))
     return { status: 'conflict' } as const

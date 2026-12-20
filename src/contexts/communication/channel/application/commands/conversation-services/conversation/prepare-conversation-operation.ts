@@ -86,7 +86,7 @@ export async function prepareConversationOperation(
       },
       revision: 0,
       messages: [],
-      removed: [],
+      evidenceSequence: 0,
       summary: null,
     })
     return { status: 'ok' } as const

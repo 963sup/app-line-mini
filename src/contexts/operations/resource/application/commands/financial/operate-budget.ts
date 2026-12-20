@@ -131,7 +131,11 @@ export function operateBudget(
     const affiliationVersion = historical
       ? input.affiliationVersion
       : (organization?.enterpriseAffiliationVersion ?? 0)
-    const ownerGeneration = historical ? input.ownerGeneration : (repository?.ownerGeneration ?? 0)
+    const ownerGeneration = historical
+      ? input.ownerGeneration
+      : repository
+        ? repository.ownerGeneration
+        : 0
     if (
       historical &&
       (!Number.isSafeInteger(affiliationVersion) ||

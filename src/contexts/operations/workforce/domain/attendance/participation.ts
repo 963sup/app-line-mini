@@ -21,8 +21,7 @@ export type CheckInSession = {
   id: string
   subject: string
   checkedInAt: number
-  /** Historical rows without a generation remain legacy; new sessions pin the observed Owner generation. */
-  ownerGeneration?: number
+  ownerGeneration: number
   checkedOutAt?: number
   checkInLocation?: ActivityLocation | null
   checkOutLocation?: ActivityLocation | null
@@ -64,7 +63,7 @@ export function activeCheckInSession(
     !isParticipationTime(session.checkedInAt)
   )
     return
-  const generation = session.ownerGeneration ?? 0
+  const generation = session.ownerGeneration
   if (!Number.isSafeInteger(generation) || generation < 0 || generation !== pointer.ownerGeneration)
     return
   return session

@@ -42,6 +42,7 @@ export function permitsGovernancePatch(account: GovernedAccount, patch: object):
       'enterpriseAffiliationVersion',
       'linkedTeams',
       'teamLinkVersions',
+      'membersCanCreateTeams',
       'publicMembers',
       'repositoryBasePermission',
     ].some((field) => Object.hasOwn(patch, field))
@@ -90,6 +91,11 @@ export function membershipDirectory(
       enterpriseId: current.enterpriseId,
       name: current.name || current.id,
       ...(!direct.has(current.id) && { viaEnterpriseTeam: true }),
+      ...(current.kind === 'Organization' &&
+        direct.has(current.id) && {
+          teamCreationVersion: current.version,
+          membersCanCreateTeams: current.membersCanCreateTeams !== false,
+        }),
       canCreateEnterprise:
         current.kind === 'Organization' &&
         mayManageOwners(subject, current) &&

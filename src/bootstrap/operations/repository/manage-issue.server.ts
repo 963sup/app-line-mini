@@ -34,7 +34,7 @@ export function createIssueOperation(
           events,
           reportDeliveryError: report,
           read: readEdit,
-          mentions: editMentions,
+          mentions: (scope, id, body) => editMentions(scope, id, body, subject),
           save: saveEdit,
         }
       },

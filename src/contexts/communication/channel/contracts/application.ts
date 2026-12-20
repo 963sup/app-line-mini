@@ -66,8 +66,8 @@ export { checkAssistant } from '../application/commands/conversation-services/co
 export {
   manageGroupSettings,
   type GroupSettingsCommand,
+  type GroupWorkCommand,
   manageLineGroup,
-  manageRepositoryGroupNotification,
   identifyLinkedGroup,
 } from '../application/commands/group-binding/manage-line-group.ts'
 export type { ManagedLineResource } from '../application/ports/out/group-binding/group-binding-settings.ts'
@@ -85,3 +85,4 @@ export {
   type LinkIntent,
   resolveChatSubject,
 } from '../application/commands/endpoint/chat-link.ts'
+export { permitsWork } from '../domain/group-binding/group-work.ts'

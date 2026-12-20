@@ -59,9 +59,8 @@ export function firestoreInbox(
     subscriptions = false,
   ) {
     // Watch-only threads cannot appear in subscription results. Filter before source I/O.
-    // Missing resourceSubscribed is a valid legacy subscription.
     const candidates = subscriptions
-      ? docs.filter((doc) => doc.get('resourceSubscribed') !== false)
+      ? docs.filter((doc) => doc.get('resourceSubscribed') === true)
       : docs
     const byRepository = new Map<string, Array<string>>()
     for (const doc of candidates) {
@@ -240,7 +239,7 @@ export function firestoreInbox(
         if (!matches) continue
         notices.push({
           subscribed: doc.get('subscribed'),
-          ...(doc.get('resourceSubscribed') === false && { resourceSubscribed: false }),
+          resourceSubscribed: doc.get('resourceSubscribed') === true,
           ...(doc.get('reason') && { reason: doc.get('reason') }),
           threadId: doc.id,
           ...(doc.get('resourceKind')

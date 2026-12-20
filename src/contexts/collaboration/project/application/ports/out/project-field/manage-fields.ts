@@ -1,11 +1,11 @@
 import type {
   FieldDefinitionChange,
-  ProjectField,
+  ProjectFieldDraft,
   ProjectFieldValue,
 } from '../../../../domain/tracking/project-field.ts'
 
 export type FieldAction =
-  | { action: 'create'; projectId: string; field: ProjectField }
+  | { action: 'create'; projectId: string; field: ProjectFieldDraft }
   | ({ projectId: string; fieldId: string } & FieldDefinitionChange)
   | {
       action: 'setValue'

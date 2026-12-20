@@ -1,7 +1,6 @@
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
 import type { TransactionScope } from '../../../../core/transaction/scope.ts'
 import {
-  legacyWatch,
   watchKinds,
   watchesActivity,
 } from '../../../../contexts/communication/notification/contracts/persistence.ts'
@@ -25,11 +24,9 @@ function subscriptionTransactionRef(
 }
 export function decodeActiveWatch(since: unknown, policy: unknown): ActiveWatch | undefined {
   if (typeof since !== 'number' || !Number.isFinite(since)) return
-  if (policy === undefined) return legacyWatch(since)
   if (!policy || typeof policy !== 'object' || !('mode' in policy))
     throw Error('Invalid Watch policy')
-  if (policy.mode === 'all' || policy.mode === 'legacy-closures')
-    return { since, policy: { mode: policy.mode } }
+  if (policy.mode === 'all') return { since, policy: { mode: policy.mode } }
   if (
     policy.mode === 'custom' &&
     'kinds' in policy &&
@@ -74,7 +71,6 @@ export async function watchCandidatePage(
       watchesActivity(
         decodeActiveWatch(doc.get('since'), doc.get('policy')),
         fact.resourceKind,
-        fact.type,
         fact.occurredAt,
       )
         ? [{ recipientId: doc.get('subject') as string, reason: 'watch' as const }]

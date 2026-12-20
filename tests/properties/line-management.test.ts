@@ -1,0 +1,175 @@
+import { personalEvent } from '../../src/adapters/in/line/personal.ts'
+import { expect, it, vi } from 'vitest'
+import { managementEntries } from '../../src/adapters/in/line/command-help.ts'
+import { handleSignedGroupIntents } from '../../src/adapters/in/line/group-events.ts'
+import { receiveCheckIn } from '../../src/adapters/in/line/group-command.ts'
+import { parseWebhook } from '../../src/adapters/in/line/payload.ts'
+import { selectEvents } from '../../src/infrastructure/integrations/line/messaging/events/events.ts'
+
+const base = 'https://miniapp.line.me/test'
+const userId = 'U' + 'a'.repeat(32)
+const groupId = 'C' + 'b'.repeat(32)
+const commands = [
+  ['綁定專案', 'bind-project'],
+  ['建立組織', 'new-organization'],
+  ['建立企業', 'new-enterprise'],
+  ['查詢組織', 'organizations'],
+  ['查詢企業', 'enterprises'],
+  ['建立企業團隊', 'enterprise-team'],
+  ['建立組織團隊', 'organization-team'],
+  ['建立儲存庫', 'new-repository'],
+  ['查詢儲存庫', 'repositories'],
+] as const
+
+it.each(commands)('routes %s once and only in private chat', (text, action) => {
+  const events = ['user', 'group', 'room'].map((type) => ({
+    type: 'message',
+    mode: 'active',
+    message: { type: 'text', text },
+    source: { type, userId },
+    webhookEventId: type,
+    replyToken: type,
+  }))
+  const batch = selectEvents({ destination: 'bot', events }, managementEntries(base))
+  expect(batch?.jobs).toMatchObject([
+    {
+      token: 'user',
+      inlineReply: true,
+      message: { type: 'text', text: expect.stringContaining(base + '/home?line=' + action) },
+    },
+  ])
+})
+
+function group(text: string, self = true, registered = true) {
+  const payload = parseWebhook({
+    destination: 'bot',
+    events: [
+      {
+        type: 'message',
+        mode: 'active',
+        timestamp: 42,
+        source: { type: 'group', userId, groupId },
+        webhookEventId: 'one',
+        replyToken: 'token',
+        message: {
+          type: 'text',
+          text: '@bot ' + text,
+          mention: { mentionees: [{ type: 'user', isSelf: self, index: 0, length: 4 }] },
+        },
+      },
+    ],
+  })
+  if (!payload) throw Error('invalid fixture')
+  const identify = vi.fn().mockResolvedValue(registered)
+  const reply = vi.fn()
+  const conversation = vi.fn()
+  const handle = vi.fn().mockResolvedValue(undefined)
+  const done = handleSignedGroupIntents(payload, {
+    miniApp: base,
+    leaveUrl: base + '/leave',
+    historyUrl: base + '/history',
+    identify,
+    reply,
+    conversation,
+    leave: vi.fn(),
+    recording: vi.fn(),
+    verify: vi.fn(),
+    preference: vi.fn(),
+    alreadyAccepted: vi.fn(),
+    interaction: (message) => receiveCheckIn(message.text, handle),
+    processReply: vi.fn(),
+  })
+  return { done, identify, reply, conversation, handle }
+}
+it.each(['綁定專案', '查詢群組 ID', '建立儲存庫', '綁定儲存庫'])(
+  'requires a real self mention for %s',
+  async (text) => {
+    const ignored = group(text, false)
+    await ignored.done
+    expect(ignored.reply).not.toHaveBeenCalled()
+    expect(ignored.identify).not.toHaveBeenCalled()
+    const result = group(text)
+    await result.done
+    expect(result.identify).toHaveBeenCalledExactlyOnceWith(userId, groupId, 42)
+    const expected = text.startsWith('查詢')
+      ? '群組 ID：' + groupId
+      : base +
+        '/home?line=' +
+        (text === '綁定專案' ? 'bind-project' : text === '建立儲存庫' ? 'new-repository' : 'bind') +
+        '&groupId=' +
+        groupId
+    expect(result.reply).toHaveBeenCalledExactlyOnceWith(
+      'token',
+      expect.stringContaining(expected),
+      expect.any(String),
+    )
+    expect(result.conversation).not.toHaveBeenCalled()
+    const denied = group(text, true, false)
+    await denied.done
+    expect(JSON.stringify(denied.reply.mock.calls)).not.toContain(groupId)
+  },
+)
+it.each([
+  ['簽到', 'check-in'],
+  ['簽退', 'check-out'],
+  ['休息', 'break'],
+])('preserves explicit repository for %s', async (text, action) => {
+  const result = group(text + ' repo1')
+  await result.done
+  expect(result.handle).toHaveBeenCalledExactlyOnceWith({
+    capability: 'check-in-out',
+    action,
+    target: 'repo1',
+  })
+  expect(result.conversation).not.toHaveBeenCalled()
+})
+it('keeps leave details out of replies and Q&A', async () => {
+  const result = group('請假 personal')
+  await result.done
+  expect(result.conversation).not.toHaveBeenCalled()
+  expect(result.reply).toHaveBeenCalledExactlyOnceWith(
+    'token',
+    expect.stringContaining(base + '/leave'),
+    'leave-application',
+  )
+  expect(JSON.stringify(result.reply.mock.calls)).not.toContain('personal')
+})
+it('uses the same group ID spelling in private and mentioned group commands', async () => {
+  const privateText = (text: string) =>
+    personalEvent({
+      mode: 'active',
+      type: 'message',
+      source: { type: 'user', userId },
+      message: { type: 'text', text },
+      replyToken: 'token',
+      webhookEventId: 'id',
+      timestamp: 42,
+    })
+  expect(privateText('查詢群組 ID')?.command.action).toBe('group-id')
+  expect(privateText('查詢群組ID')).toBeUndefined()
+  const ignored = group('查詢群組ID')
+  await ignored.done
+  expect(ignored.identify).not.toHaveBeenCalled()
+})
+
+it.each([
+  ['查詢綁定', 'bindings'],
+  ['解除綁定', 'unbind'],
+  ['查詢進度', 'progress'],
+  ['填報進度', 'report'],
+  ['交付', 'deliver'],
+  ['質檢', 'check'],
+  ['驗收', 'accept'],
+])('routes %s without minting a binding proof', async (text, action) => {
+  const ignored = group(text, false)
+  await ignored.done
+  expect(ignored.reply).not.toHaveBeenCalled()
+  const result = group(text)
+  await result.done
+  expect(result.identify).not.toHaveBeenCalled()
+  expect(result.reply).toHaveBeenCalledExactlyOnceWith(
+    'token',
+    expect.stringContaining(base + '/home?line=' + action + '&groupId=' + groupId),
+    'group-work-' + action,
+  )
+})

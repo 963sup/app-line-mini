@@ -30,7 +30,7 @@ export async function listAddresses(
     readableMany: (
       ids: ReadonlyArray<string>,
       subject: string,
-    ) => Promise<ReadonlyMap<string, { ownerId: string; ownerGeneration?: number }>>
+    ) => Promise<ReadonlyMap<string, { ownerId: string; ownerGeneration: number }>>
     readAccounts: (
       ids: ReadonlyArray<string>,
     ) => Promise<ReadonlyMap<string, AccountOwnershipFacts>>
@@ -84,7 +84,7 @@ export async function listAddresses(
           return {
             scope: { owner, collection: 'Repository' },
             id,
-            generation: String(repo.ownerGeneration ?? 0),
+            generation: String(repo.ownerGeneration),
           }
       }
       if (t.kind === 'Team' && owner.kind === 'Organization') {

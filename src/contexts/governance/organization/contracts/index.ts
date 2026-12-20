@@ -12,6 +12,8 @@ export type AccountDirectoryEntry = {
   /** Current organization-derived qualification on an already visible enterprise. */
   hasOrganizationMembership?: boolean
   viaEnterpriseTeam?: boolean
+  teamCreationVersion?: number
+  membersCanCreateTeams?: boolean
   canCreateEnterprise?: boolean
 }
 
@@ -19,7 +21,18 @@ export type AccountDirectoryEntry = {
 export type TeamSummary = Pick<
   Team,
   'id' | 'name' | 'ownerAccountId' | 'parentTeamId' | 'visible' | 'description'
-> & { maintainerVersion?: number }
+> & {
+  notifications?: boolean
+  reviews?: Array<{
+    child: string
+    parent: string
+    childName: string
+    parentName: string
+    cancel: boolean
+  }>
+  candidates?: Array<{ id: string; name: string }>
+  maintainerVersion?: number
+}
 
 /** Public governance facts for source authorization; never the writable aggregate. */
 export type AccountOwnershipFacts = { id: string } & Pick<

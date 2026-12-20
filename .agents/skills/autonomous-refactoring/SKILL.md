@@ -29,3 +29,7 @@ Run the applicable verification commands. On failure, isolate the first divergen
 After an authorized push or when checking remote status, follow [GitHub checks and deployments](../bug-investigation/SKILL.md#github-checks-and-deployments) for the relevant SHA.
 
 Report the preserved contract, expected and actual edits, repeatability evidence and behavior comparisons. Include checks run, unresolved gaps and remote evidence when applicable. Redact secrets.
+
+## 上線前的內部契約
+
+零正式用戶期間，內部契約只保留現行格式。變更時同步更新呼叫端、儲存模型、測試資料、負向案例與文件，刪除被取代的入口。禁止用團隊 ID 代替建立識別碼，或以版本零補足缺失的授權。新增替代格式前須在所屬領域記錄外部契約或真實資料需求與移除條件。保留外部協定驗證、業務歷史、冪等收據與撤權保護。執行 pnpm check:dependencies 和對應測試。此規則不授權清除遠端資料。首次正式上線前重新審查資料相容策略。

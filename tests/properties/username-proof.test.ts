@@ -180,6 +180,8 @@ test('team slug claim is recorded once and a new incarnation cannot read or repl
   expect(await read()).toMatchObject({ status: 'ok', generation: 'g2', slug: null, version: 0 })
   expect(await resolve()).toEqual({ status: 'not-found' })
   team.members = []
+  expect(await read()).toMatchObject({ status: 'ok', generation: 'g2', slug: null, version: 0 })
+  roster.directOwners = []
   expect(await read()).toEqual({ status: 'not-found' })
   expect(writes).toEqual(['reserve', 'update', 'record'])
 })

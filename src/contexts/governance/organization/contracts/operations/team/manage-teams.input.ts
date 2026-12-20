@@ -4,6 +4,14 @@ import type { TeamCommand } from '../../../application/ports/in/team/manage-team
 export function parseManageTeamsInput(value: unknown): TeamCommand {
   const { accountId, expectedVersion, data } = versionedAccountTarget(value)
   const { action, name } = data
+  if (action === 'creation-policy' && typeof data.membersCanCreateTeams === 'boolean')
+    return { action, accountId, expectedVersion, membersCanCreateTeams: data.membersCanCreateTeams }
+  if (
+    accountId.startsWith('enterprise:') &&
+    (action === 'create' || action === 'visibility') &&
+    data.visible === false
+  )
+    throw Error('企業團隊不支援私密設定')
   if (action === 'affiliate' || action === 'detach')
     return {
       accountId,
@@ -14,6 +22,19 @@ export function parseManageTeamsInput(value: unknown): TeamCommand {
   const id = teamId(data.teamId)
   if (action === 'visibility' && typeof data.visible === 'boolean')
     return { action, accountId, teamId: id, expectedVersion, visible: data.visible }
+  const review = data.review
+  if (
+    action === 'set-parent' &&
+    (review === 'request' || review === 'approve' || review === 'reject' || review === 'cancel')
+  )
+    return {
+      action,
+      accountId,
+      expectedVersion,
+      teamId: id,
+      parentTeamId: teamId(data.parentTeamId),
+      review,
+    }
   if (action === 'set-parent')
     return {
       accountId,
@@ -38,7 +59,15 @@ export function parseManageTeamsInput(value: unknown): TeamCommand {
     throw new Error('無效的團隊描述')
   const details = data.description === undefined ? {} : { description: data.description.trim() }
   if (action === 'rename')
-    return { action, accountId, expectedVersion, teamId: id, ...details, name: name.trim() }
+    return {
+      action,
+      accountId,
+      expectedVersion,
+      teamId: id,
+      ...details,
+      name: name.trim(),
+      ...(typeof data.notifications === 'boolean' && { notifications: data.notifications }),
+    }
   return {
     action,
     accountId,
@@ -48,16 +77,5 @@ export function parseManageTeamsInput(value: unknown): TeamCommand {
     name: name.trim(),
     ...(data.visible === true && { visible: true }),
     parentTeamId: data.parentTeamId === undefined ? undefined : teamId(data.parentTeamId),
-  }
-}
-
-/** Legacy direct calls still pass unparsed team edits. Other intents have been parsed at ingress. */
-export function validatedTeamCommand(input: TeamCommand) {
-  if (input.action !== 'create' && input.action !== 'delete' && input.action !== 'rename')
-    return input
-  try {
-    return parseManageTeamsInput(input)
-  } catch {
-    return undefined
   }
 }

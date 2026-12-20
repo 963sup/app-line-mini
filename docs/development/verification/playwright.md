@@ -19,11 +19,15 @@ The browser selects an identity through the [LIFF mock](../integrations/line/lif
 
 Use the screenshot under `test-results/` to inspect the second account. Failed cases retain a screenshot and trace. Treat traces as sensitive even with synthetic identities. Restrict access and retention. Inspect a failing trace with `pnpm exec playwright show-trace <trace.zip>`. A visible account proves no resource entitlement.
 
+## LINE management shortcuts
+
+[Management scenarios](../../../tests/e2e/line-management.spec.ts) verify the signed group event and the authenticated MINI App against the same Firestore emulator. Create a personal repository, explicitly bind it, then reread the binding through a fresh page. A different group ID without a lookup must fail. Project binding checks creation, readback, removal and rejection of reused proof. Private links exercise account creation, directory queries and creation of both team kinds. Browser navigation starts at the app path. Delivery and LINE WebView handoff require a real device.
+
 ## LINE private registration
 
 The [registration tests](../../../tests/e2e/line-registration.spec.ts) exercise the HTTP route and IAM through the same local stack. The adapter follows [LINE signature verification](https://developers.line.biz/en/docs/messaging-api/verify-webhook-signature/). Send bytes to preserve even malformed JSON. A signed empty event list succeeds. The application rejects modified bytes with 403 and signed malformed JSON with 400.
 
-A fresh scoped LINE subject sends three signed private messages (start, display name, username). The browser selects that subject through LIFF Mock. Check the registered display name and server session UID. Replay the final event with the same webhookEventId and redelivery flag, then sign in again from a fresh browser context. The account must retain both its name and UID. Inspect registered-account.png in the test output.
+A fresh LINE subject starts registration without typing a name or public ID. An obsolete confirmation and unrelated text cannot grant login. After confirmation, LIFF Mock verifies the display name and server session UID. The browser opens the generated /member-… address and checks its heading. Replaying the confirmation in a fresh session must preserve the UID and public address.
 
 Registration runs inline. The simulator rejects reuse of a consumed reply token, so a duplicate reply can log a warning while the event is acknowledged. This checks identity continuity only. It does not count outbound replies, prove that no orphan records exist, or exercise the asynchronous Worker.
 
@@ -77,3 +81,21 @@ Stop the tunnel and worker and remove only this run's synthetic data when finish
 Run `pnpm exec tsc -p tests/properties` and `pnpm exec vitest run --config tests/properties/vitest.config.ts`. Reader and writer histories compare membership and version after each step. The boundary table checks ownership, deferred account lookup and safe version limits. Admission preserves active event order and skips standby events. Delivery checks cover ordered retry keys, acknowledgement and retry classification. Seed 42 and constructed cases accompany randomized runs. Calibration intentionally corrupts observations. Reproduce mutation analysis with `pnpm test:oracles --seed 42` in the [Oracle workflow](../../../.github/workflows/oracle-docs.yml). Review gaps and unowned helpers separately. A completed scan does not certify every mutant was killed.
 
 Verification runs against isolated emulator identities. Failure artifacts may include synthetic sessions. Keep them private and expire them after two days. Pull requests do not upload traces.
+
+## Team hierarchy and group delivery
+
+The two-session scenario in [business.spec.ts](../../../tests/e2e/business.spec.ts) exercises the account contract, committed team snapshot, directory projection and actual repository permission read together. The developer's child starts at Read, gains Write via the parent only after the second session approves, and cannot override the owner's creation policy. The project scenario in [line-management.spec.ts](../../../tests/e2e/line-management.spec.ts) enters the work form through the group URL, checks out-of-order acceptance and stale delivery, completes quality review and acceptance, then verifies loss of access after removal.
+
+For physical LINE verification, repeat the signed group flow on iOS and Android with the test channel, including a guest, a registered writer, a reviewer and an administrator. Check the native self mention, in-app handoff, session identity, canceled location, denied permission, leave and rejoin, and absence of work details in group replies. Record the device, OS, LINE build, channel alias, build revision and observed result without tokens or user IDs.
+
+### Team governance release evidence
+
+| Scope | Executable evidence | Boundary |
+| --- | --- | --- |
+| [Organization teams](https://docs.github.com/en/organizations/organizing-members-into-teams/about-teams) | [Lifecycle](../../../tests/oracles/organization/team.oracle.test.ts) and [roster disclosure](../../../tests/oracles/organization/disclosure.oracle.test.ts) | Visible descendants contribute indirect members. Direct assignment and maintainer authority stay separate. |
+| [Moving teams](https://docs.github.com/en/organizations/organizing-members-into-teams/moving-a-team-in-your-organizations-hierarchy) | [Review and permission changes](../../../tests/properties/team-governance.test.ts) | Test both request directions, cancellation, rejection, stale revisions and detachment. |
+| Repository authorization | [IAM](../../../tests/oracles/iam/repository-permission.oracle.test.ts) and [real grant transactions](../../../tests/e2e/repository.spec.ts) | Highest live grant wins. Old grants must not revive after unlink and relink. |
+| [Enterprise team scope](https://docs.github.com/en/enterprise-cloud@latest/admin/concepts/enterprise-fundamentals/teams-in-an-enterprise) | [Enterprise restrictions](../../../tests/properties/team-alignment.test.ts) and [migration](../../../scripts/check/enterprise-teams-emulator.ts) | Exercise inventory and explicit publication in a fresh emulator, verify current slug, remove the link and confirm empty recipients. |
+| LINE commands | [Routing](../../../tests/properties/line-management.test.ts), [work state and authorization](../../../tests/properties/line-work.test.ts) and [signed binding](../../../tests/e2e/line-management.spec.ts) | The signed group identifies a scope. A session with current source access authorizes the action. |
+
+Run pnpm firebase:exec "node scripts/check/enterprise-teams-emulator.ts" with an isolated emulator to verify slug resolution and unlinking.

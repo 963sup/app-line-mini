@@ -34,15 +34,17 @@ async function groupSettings(input: LineBindingInput, subject: string) {
 export function LineGroupNotifications({
   resource,
   subject,
+  initialGroupId,
   repositoryStatus,
   id,
 }: {
   resource: ResourceScope
   subject: string
+  initialGroupId?: string
   repositoryStatus?: string
   id?: string
 }) {
-  const [groupId, setGroupId] = useState('')
+  const [groupId, setGroupId] = useState(initialGroupId ?? '')
   const queryClient = useQueryClient()
   const settings = useQuery({
     queryKey: [...bindingQueryKey(subject, resource), repositoryStatus],
@@ -52,10 +54,12 @@ export function LineGroupNotifications({
   const change = useMutation({
     mutationFn: (input: LineBindingInput) => groupSettings(input, subject),
     async onSettled(_, error, input) {
-      if (!error && input.action === 'bind') setGroupId('')
+      if (!initialGroupId && !error && input.action === 'bind') setGroupId('')
       await refreshFamilies(queryClient, [bindingQueryKey(subject, input.resource)])
     },
   })
+  const groups =
+    settings.data?.bindings.filter((row) => !initialGroupId || row.groupId === initialGroupId) ?? []
   return (
     <section id={id} className="grid gap-3 ui-panel-spacious">
       <h2 className="font-semibold">{m.line_group_integration()}</h2>
@@ -64,9 +68,9 @@ export function LineGroupNotifications({
       {change.isError && <p role="alert">{failureText(change.error)}</p>}
       {settings.isSuccess && (
         <>
-          {settings.data.bindings.length ? (
+          {groups.length ? (
             <ul className="grid gap-3">
-              {settings.data.bindings.map((group) => (
+              {groups.map((group) => (
                 <GroupSettings
                   key={JSON.stringify([subject, resource, repositoryStatus, group.groupId])}
                   subject={subject}
@@ -82,30 +86,33 @@ export function LineGroupNotifications({
             <p>{m.not_bound()}</p>
           )}
           {!settings.data.available.length && <p>{m.no_group_capabilities()}</p>}
-          <form
-            className="grid gap-2"
-            onSubmit={(event) => {
-              event.preventDefault()
-              change.mutate({ action: 'bind', resource, groupId: groupId.trim() })
-            }}
-          >
-            <p>{m.line_group_id_instructions()}</p>
-            <label className="grid gap-1">
-              {m.line_group_id()}
-              <Input
-                value={groupId}
-                onChange={(event) => setGroupId(event.target.value)}
-                required
-              />
-            </label>
-            <Button
-              className="justify-self-start"
-              type="submit"
-              disabled={change.isPending || !/^C[0-9a-f]{32}$/i.test(groupId.trim())}
+          {(!initialGroupId || !groups.some((row) => row.present)) && (
+            <form
+              className="grid gap-2"
+              onSubmit={(event) => {
+                event.preventDefault()
+                change.mutate({ action: 'bind', resource, groupId: groupId.trim() })
+              }}
             >
-              {m.bind_group()}
-            </Button>
-          </form>
+              <p>{m.line_group_id_instructions()}</p>
+              <label className="grid gap-1">
+                {m.line_group_id()}
+                <Input
+                  readOnly={!!initialGroupId}
+                  value={groupId}
+                  onChange={(event) => setGroupId(event.target.value)}
+                  required
+                />
+              </label>
+              <Button
+                className="justify-self-start"
+                type="submit"
+                disabled={change.isPending || !/^C[0-9a-f]{32}$/i.test(groupId.trim())}
+              >
+                {m.bind_group()}
+              </Button>
+            </form>
+          )}
         </>
       )}
     </section>

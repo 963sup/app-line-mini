@@ -1,3 +1,4 @@
+import { governedAccountKind } from './governance-namespace.ts'
 import { mayManageOwners } from '../ownership/ownership.ts'
 import type { RepositoryLink } from '../structure/repository-links.ts'
 import { permitsTeamParent, reparentTeam } from '../structure/hierarchy.ts'
@@ -15,7 +16,9 @@ export type Team = {
   ownerAccountId: string
   parentTeamId?: string
   members: Array<string>
-  incarnation?: string
+  pendingParent?: { parent: string; by: string; fromChild: boolean; version: number }
+  notifications?: boolean
+  incarnation: string
 }
 
 /** Local structural edits of one governance root. Affiliation has its own two-root policy. */
@@ -42,6 +45,13 @@ export function changeTeams(
     | (Extract<TeamChange, { action: 'create' }> & { creator: string; incarnation: string }),
 ): { status: 'ok'; teams: Array<Team> } | { status: 'invalid' | 'conflict' | 'not-found' } {
   const { teamId } = change
+  const enterprise = governedAccountKind(accountId) === 'Enterprise'
+  if (
+    enterprise &&
+    (change.action === 'create' || change.action === 'visibility') &&
+    change.visible === false
+  )
+    return { status: 'invalid' }
   if (
     'description' in change &&
     change.description !== undefined &&
@@ -49,6 +59,7 @@ export function changeTeams(
   )
     return { status: 'invalid' }
   if (change.action === 'create') {
+    if (enterprise && teams.length >= 2500) return { status: 'invalid' }
     if (change.parentTeamId !== undefined && (!change.parentTeamId || !change.visible))
       return { status: 'invalid' }
     if (!teamId.startsWith(accountId + '/')) return { status: 'invalid' }
@@ -62,7 +73,8 @@ export function changeTeams(
         {
           id: teamId,
           name: change.name,
-          ...(change.visible && { visible: true }),
+          visible: enterprise || !!change.visible,
+          ...(!enterprise && { maintainers: [change.creator] }),
           ...(change.description?.trim() && { description: change.description.trim() }),
           ownerAccountId: accountId,
           ...(change.parentTeamId && { parentTeamId: change.parentTeamId }),
@@ -79,8 +91,21 @@ export function changeTeams(
   const target = teams.find((team) => team.id === teamId && team.ownerAccountId === accountId)
   if (!target) return { status: 'not-found' }
   if (change.action === 'delete') {
-    if (teams.some((team) => team.parentTeamId === teamId)) return { status: 'conflict' }
-    return { status: 'ok', teams: teams.filter((team) => team !== target) }
+    const removed = new Set([teamId])
+    if (!enterprise) {
+      const children = new Map<string, Array<string>>()
+      for (const item of teams) {
+        if (item.ownerAccountId !== accountId || !item.parentTeamId) continue
+        const ids = children.get(item.parentTeamId) ?? []
+        ids.push(item.id)
+        children.set(item.parentTeamId, ids)
+      }
+      for (const parent of removed) for (const id of children.get(parent) ?? []) removed.add(id)
+    }
+    return {
+      status: 'ok',
+      teams: teams.filter((item) => item.ownerAccountId !== accountId || !removed.has(item.id)),
+    }
   }
   if (
     change.action === 'visibility' &&
@@ -129,15 +154,34 @@ export function disclosedTeams<T extends Pick<Team, 'ownerAccountId' | 'members'
   ]
 }
 
-/** Drop only invalid legacy edges in the read model. Never publish or create a membership. */
-export function compatibleTeams(accountId: string, teams: Array<Team>) {
-  const visible = new Set(
-    teams.filter((t) => t.ownerAccountId === accountId && t.visible === true).map((t) => t.id),
-  )
-  return teams.map((team) => {
-    if (!team.parentTeamId || (visible.has(team.id) && visible.has(team.parentTeamId))) return team
-    const detached = { ...team }
-    delete detached.parentTeamId
-    return detached
-  })
+/** Reject malformed snapshots before deriving access. The account namespace owns the team kind. */
+export function validTeamRoster(accountId: string, teams: Array<Team>): boolean {
+  const enterprise = governedAccountKind(accountId) === 'Enterprise'
+  const seen = new Set<string>()
+  for (const team of teams) {
+    if (
+      team.ownerAccountId !== accountId ||
+      !team.id.startsWith(accountId + '/') ||
+      !team.incarnation ||
+      seen.has(team.id)
+    )
+      return false
+    seen.add(team.id)
+    if (enterprise) {
+      if (
+        team.visible !== true ||
+        team.parentTeamId !== undefined ||
+        team.pendingParent !== undefined ||
+        team.maintainers !== undefined
+      )
+        return false
+    } else if (
+      team.parentTeamId !== undefined &&
+      (!team.visible ||
+        !team.parentTeamId ||
+        !permitsTeamParent(teams, accountId, team.id, team.parentTeamId))
+    )
+      return false
+  }
+  return true
 }

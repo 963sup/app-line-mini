@@ -44,7 +44,11 @@ LINE-HELP-01 依據個人及群組指令需求與 src/adapters/in/line/AGENTS.md
 本範圍沒有待決政策。
 */
 import { differs, oracleProperty, pass } from '@tanstack/oracles'
-import { groupCommandHelp, privateCommandHelp } from '../../../src/adapters/in/line/command-help.ts'
+import {
+  groupCommandHelp,
+  managementEntries,
+  privateCommandHelp,
+} from '../../../src/adapters/in/line/command-help.ts'
 import { selectEvents } from '../../../src/infrastructure/integrations/line/messaging/events/events.ts'
 
 const law = 'LINE-HELP-01'
@@ -65,6 +69,7 @@ oracleProperty<(typeof cases)[number], unknown>({
     limits: '不驗證外部交付。',
   },
   owns: [
+    'src/adapters/in/line/command-help.ts#managementEntries',
     'src/adapters/in/line/command-help.ts#privateCommandHelp',
     'src/adapters/in/line/command-help.ts#groupCommandHelp',
   ],
@@ -81,6 +86,24 @@ oracleProperty<(typeof cases)[number], unknown>({
       replyToken: 't',
     }
     try {
+      const base = 'https://miniapp.line.me/example'
+      const shortcuts: ReadonlyArray<{
+        text: string
+        inlineReply: boolean
+        conversations: ReadonlyArray<string>
+        publicReply: string
+      }> = managementEntries(base)
+      const expected = new Map([
+        ['綁定專案', 'bind-project'],
+        ['建立組織', 'new-organization'],
+        ['建立企業', 'new-enterprise'],
+        ['查詢組織', 'organizations'],
+        ['查詢企業', 'enterprises'],
+        ['建立企業團隊', 'enterprise-team'],
+        ['建立組織團隊', 'organization-team'],
+        ['建立儲存庫', 'new-repository'],
+        ['查詢儲存庫', 'repositories'],
+      ])
       const batch = selectEvents({ destination: 'bot', events: [event] }, [privateCommandHelp()])
       const replies: Array<string> = batch?.jobs.map((job) =>
         job.inlineReply &&
@@ -88,6 +111,27 @@ oracleProperty<(typeof cases)[number], unknown>({
         job.message.text.includes('我的群組') &&
         ['簽到', '簽退', '休息', '移動', '請假', '補卡', '出勤'].every(
           (keyword) => job.message?.type === 'text' && job.message.text.includes(keyword),
+        ) &&
+        shortcuts.length === expected.size &&
+        [...expected].every(
+          ([command, action]) =>
+            job.message?.type === 'text' &&
+            job.message.text.includes(command) &&
+            shortcuts.some(
+              (shortcut) =>
+                shortcut.text === command &&
+                shortcut.inlineReply &&
+                shortcut.conversations.length === 1 &&
+                shortcut.conversations[0] === 'user' &&
+                shortcut.publicReply ===
+                  '開啟 MINI App ' +
+                    command +
+                    (command === '建立企業' ? '，請先選擇符合資格的組織' : '') +
+                    '\n' +
+                    base +
+                    '/home?line=' +
+                    action,
+            ),
         ) &&
         job.message.text.includes('我的筆記')
           ? 'user'
@@ -101,7 +145,19 @@ oracleProperty<(typeof cases)[number], unknown>({
               help.includes('請假') &&
               help.includes('本人出勤紀錄') &&
               help.includes('群組摘要') &&
-              help.includes('查詢群組 ID') &&
+              [
+                '查詢群組 ID',
+                '綁定專案',
+                '綁定儲存庫',
+                '建立儲存庫',
+                '查詢綁定',
+                '解除綁定',
+                '填報進度',
+                '查詢進度',
+                '交付',
+                '質檢',
+                '驗收',
+              ].every((keyword) => help.includes(keyword)) &&
               !help.includes('筆記')
               ? 'group'
               : 'invalid',

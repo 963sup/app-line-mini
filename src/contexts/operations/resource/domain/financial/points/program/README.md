@@ -32,7 +32,7 @@ Direct references: [manage-points.ts](../../../../application/commands/financial
 
 ### Comparison cases
 
-One new issuance program per enterprise (same enterprise and UID) → Shared balance; One new issuance program per enterprise (same person belongs to two enterprises) → Separate accounts; One new issuance program per enterprise (legacy organization ledger) → Historical reads only, no automatic merging into enterprise balance.
+One new issuance program per enterprise (same enterprise and UID) → Shared balance; One new issuance program per enterprise (same person belongs to two enterprises) → Separate accounts
 
 [Responsibility boundary](#architecture) · [points-program.ts](points-program.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/points-ledger.test.ts)
 
@@ -42,7 +42,7 @@ One new issuance program per enterprise (same enterprise and UID) → Shared bal
 
 ### Diagram guide
 
-Enterprise program and UID jointly define balance; legacy organization ledger is read-only.
+Enterprise program and UID jointly define balance.
 
 ENTERPRISE 1 to 0..1 PROGRAM : issues; PROGRAM 1 to 0..n ACCOUNT : scopes; USER 1 to 0..n ACCOUNT : holds.
 

@@ -320,3 +320,123 @@ test('my directory recomputes enterprise qualification across organizations with
     await peer.close()
   }
 })
+
+test('a member-created child stays independent until a different session approves it', async ({
+  page,
+  browser,
+}) => {
+  const other = await browser.newPage()
+  try {
+    await login(page, 'Local owner')
+    await page.goto('about:blank')
+    const userId = await login(other, 'Local developer')
+    const accountId = 'organization:' + randomUUID()
+    const endpoint = '/api/account/manage-teams'
+    const parentTeamId = accountId + '/' + randomUUID()
+    const teamId = accountId + '/' + randomUUID()
+    expect(
+      (
+        await api(page, '/api/account/manage-owners', {
+          accountId,
+          action: 'create',
+          name: 'Review' + randomUUID().slice(0, 8),
+        })
+      ).code,
+    ).toBe(200)
+    expect(
+      (
+        await api(page, '/api/iam/change-owner-eligibility', {
+          accountId,
+          action: 'add-member',
+          expectedVersion: 1,
+          userId,
+        })
+      ).code,
+    ).toBe(200)
+    const create = { accountId, action: 'create', visible: true }
+    expect(
+      (
+        await api(page, endpoint, {
+          ...create,
+          teamId: parentTeamId,
+          name: 'Platform',
+          expectedVersion: 2,
+        })
+      ).code,
+    ).toBe(200)
+    expect(
+      (await api(other, endpoint, { ...create, teamId, name: 'Frontend', expectedVersion: 3 }))
+        .code,
+    ).toBe(200)
+    const repository = await api(page, '/api/repository', {
+      ownerId: accountId,
+      name: 'governance',
+      requestId: randomUUID(),
+    })
+    const repositoryId = repository.body.repository.id
+    const access = '/api/repository/manage-access'
+    const directory = async () =>
+      (await api(page, access, { ownerId: accountId, repositoryId, action: 'inspect-direct' })).body
+        .effectiveAccess
+    expect(
+      (
+        await api(page, access, {
+          action: 'grant',
+          organizationId: accountId,
+          repositoryId,
+          teamId: parentTeamId,
+          role: 'write',
+          expectedVersion: 4,
+          accessVersion: 0,
+        })
+      ).code,
+    ).toBe(200)
+    const move = { accountId, teamId, parentTeamId, action: 'set-parent', expectedVersion: 4 }
+    expect((await api(other, endpoint, move)).code).toBe(403)
+    expect((await api(other, endpoint, { ...move, review: 'request' })).code).toBe(200)
+    const list = () => api(page, '/api/account/list-my-accounts', { accountId })
+    const snapshot = await list()
+    expect(snapshot.body.teams).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          id: parentTeamId,
+          reviews: [expect.objectContaining({ child: teamId, cancel: false })],
+        }),
+      ]),
+    )
+    expect(await directory()).toContainEqual(expect.objectContaining({ uid: userId, role: 'read' }))
+    const approve = { ...move, review: 'approve', expectedVersion: 5 }
+    expect((await api(other, endpoint, approve)).code).toBe(403)
+    expect((await api(page, endpoint, approve)).code).toBe(200)
+    expect((await list()).body.teams).toContainEqual(
+      expect.objectContaining({ id: teamId, parentTeamId }),
+    )
+    expect(await directory()).toContainEqual(
+      expect.objectContaining({
+        uid: userId,
+        role: 'write',
+        sources: expect.arrayContaining([{ source: 'team', teamId: parentTeamId, role: 'write' }]),
+      }),
+    )
+    const policy = {
+      action: 'creation-policy',
+      accountId,
+      membersCanCreateTeams: false,
+      expectedVersion: 6,
+    }
+    expect((await api(other, endpoint, policy)).code).toBe(403)
+    expect((await api(page, endpoint, policy)).code).toBe(200)
+    expect(
+      (
+        await api(other, endpoint, {
+          ...create,
+          teamId: accountId + '/' + randomUUID(),
+          name: 'Denied',
+          expectedVersion: 7,
+        })
+      ).code,
+    ).toBe(403)
+  } finally {
+    await other.close()
+  }
+})

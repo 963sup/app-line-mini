@@ -27,14 +27,19 @@ export function TeamSettings({
   const change = useMutation({
     mutationFn: (
       fields:
-        | { action: 'rename'; name: string; description: string }
-        | { action: 'set-parent'; parentTeamId: string | null }
+        | { action: 'rename'; name: string; description: string; notifications: boolean }
+        | {
+            action: 'set-parent'
+            parentTeamId: string | null
+            teamId?: string
+            review?: 'request' | 'approve' | 'reject' | 'cancel'
+          }
         | { action: 'delete' },
     ) =>
       postAccountManagement('manage-teams', {
         ...fields,
         accountId,
-        teamId: team.id,
+        teamId: 'teamId' in fields ? fields.teamId : team.id,
         expectedVersion: owner.data?.version ?? team.maintainerVersion,
       }),
     onSettled: () => refreshFamilies(client, [query.queryKey, accountDirectoryScope(subject)]),
@@ -54,6 +59,7 @@ export function TeamSettings({
           e.preventDefault()
           change.mutate({
             action: 'rename',
+            notifications: new FormData(e.currentTarget).has('notifications'),
             description: formText(new FormData(e.currentTarget).get('description')),
             name: formText(new FormData(e.currentTarget).get('name')).trim(),
           })
@@ -72,11 +78,83 @@ export function TeamSettings({
             maxLength={512}
           />
         </label>
+        <label>
+          <input
+            type="checkbox"
+            name="notifications"
+            key={String(team.notifications)}
+            defaultChecked={team.notifications !== false}
+          />{' '}
+          {m.team_notify()}
+        </label>
         <Button type="submit" disabled={change.isPending}>
           {m.save_name()}
         </Button>
       </form>
-      {owner.data && (team.visible || team.parentTeamId) && (
+      {team.reviews?.map((r) => (
+        <div key={r.child}>
+          <p>
+            {r.parentName} → {r.childName}
+          </p>
+          {(r.cancel ? (['cancel'] as const) : (['approve', 'reject'] as const)).map((review) => (
+            <Button
+              key={review}
+              disabled={change.isPending}
+              onClick={() =>
+                change.mutate({
+                  action: 'set-parent',
+                  review,
+                  teamId: r.child,
+                  parentTeamId: r.parent,
+                })
+              }
+            >
+              {review === 'approve'
+                ? m.team_accept()
+                : review === 'reject'
+                  ? m.team_decline()
+                  : m.team_cancel_request()}
+            </Button>
+          ))}
+        </div>
+      ))}
+      {!owner.data &&
+        team.candidates?.some((c) => !teams.some((t) => t.id === c.id && t.maintainerVersion)) && (
+          <form
+            onSubmit={(event) => {
+              event.preventDefault()
+              const data = new FormData(event.currentTarget)
+              const other = formText(data.get('other'))
+              const child =
+                new FormData(event.currentTarget, event.nativeEvent.submitter).get('direction') ===
+                'child'
+              change.mutate({
+                action: 'set-parent',
+                review: 'request',
+                teamId: child ? other : team.id,
+                parentTeamId: child ? team.id : other,
+              })
+            }}
+          >
+            <NativeSelect name="other" required>
+              {team.candidates
+                .filter((c) => !teams.some((t) => t.id === c.id && t.maintainerVersion))
+                .map((c) => (
+                  <NativeSelectOption key={c.id} value={c.id}>
+                    {c.name}
+                  </NativeSelectOption>
+                ))}
+            </NativeSelect>
+            <p>{m.team_request_policy()}</p>
+            <Button type="submit" name="direction" value="parent" disabled={change.isPending}>
+              {m.team_ask_parent()}
+            </Button>
+            <Button type="submit" name="direction" value="child" disabled={change.isPending}>
+              {m.team_ask_child()}
+            </Button>
+          </form>
+        )}
+      {(owner.data || team.maintainerVersion) && (team.visible || team.parentTeamId) && (
         <form
           onSubmit={(event) => {
             event.preventDefault()
@@ -93,7 +171,13 @@ export function TeamSettings({
             >
               <NativeSelectOption value="">{m.no_parent_team()}</NativeSelectOption>
               {teams
-                .filter((t) => t.visible && t.ownerAccountId === accountId && t.id !== team.id)
+                .filter(
+                  (t) =>
+                    t.visible &&
+                    t.ownerAccountId === accountId &&
+                    t.id !== team.id &&
+                    (owner.data || t.maintainerVersion),
+                )
                 .map((t) => (
                   <NativeSelectOption key={t.id} value={t.id}>
                     {t.name}
@@ -106,9 +190,11 @@ export function TeamSettings({
           </Button>
         </form>
       )}
-      {owner.data && (
+      {(owner.data ||
+        (team.maintainerVersion && !teams.some((t) => t.parentTeamId === team.id))) && (
         <details>
           <summary>{m.delete_team()}</summary>
+          <p role="alert">{m.team_delete_cascade()}</p>
           <Button
             variant="outline"
             disabled={change.isPending}

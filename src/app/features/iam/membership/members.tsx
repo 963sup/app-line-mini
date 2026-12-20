@@ -137,6 +137,18 @@ export function Members({
           offLabel={m.visibility_private()}
         />
       )}
+      {data.inheritedMembers?.length ? (
+        <section>
+          <h3>{m.inherited_team_members()}</h3>
+          <ul>
+            {data.inheritedMembers.map(({ uid, sources }) => (
+              <li key={uid}>
+                {renderIdentity(uid)} · {sources.join('、')}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
       {data.members.length ? (
         <ul className="grid gap-2">
           {data.members.map((id) => (

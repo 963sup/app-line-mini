@@ -41,8 +41,36 @@ export function disclosedRoster(subject: string, state: MembershipRoster, teamId
     return { status: 'forbidden' } as const
   if (teamId && !team) return { status: 'not-found' } as const
 
+  // Descendants contribute read-only roster evidence, never direct membership or roles.
+  const inherited = new Map<string, Set<string>>()
+  if (organization && team?.visible) {
+    const seen = new Set([team.id])
+    const eligible = new Set(state.members)
+    const direct = new Set(team.members)
+    const children = new Map<string | undefined, typeof teams>()
+    for (const row of teams) {
+      if (!row.visible) continue
+      const siblings = children.get(row.parentTeamId) ?? []
+      siblings.push(row)
+      children.set(row.parentTeamId, siblings)
+    }
+    for (const parent of seen)
+      for (const child of children.get(parent) ?? []) {
+        if (seen.has(child.id)) continue
+        seen.add(child.id)
+        for (const uid of child.members) {
+          if (!eligible.has(uid) || direct.has(uid)) continue
+          const sources = inherited.get(uid) ?? new Set<string>()
+          sources.add(child.name)
+          inherited.set(uid, sources)
+        }
+      }
+  }
   return {
     status: 'ok',
+    ...(inherited.size && {
+      inheritedMembers: [...inherited].map(([uid, sources]) => ({ uid, sources: [...sources] })),
+    }),
     ...(!authority && { readOnly: true as const }),
     version: state.version,
     ...(self && { membershipPublic: state.publicMembers?.includes(subject) ?? false }),

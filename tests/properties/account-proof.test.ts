@@ -205,7 +205,16 @@ it('governance distinguishes linked entry from direct ownership', async () => {
     ...initial,
     id: enterprise,
     kind: 'Enterprise' as const,
-    teams: [{ id: teamId, name: 'ops', ownerAccountId: enterprise, members: ['owner'] }],
+    teams: [
+      {
+        id: teamId,
+        name: 'ops',
+        visible: true as const,
+        incarnation: 'g1',
+        ownerAccountId: enterprise,
+        members: ['owner'],
+      },
+    ],
   }
   const affiliated = {
     id: org,

@@ -11,14 +11,12 @@ export function PointsPage({
   accounts,
   selected,
   enterprise,
-  legacy,
   selectWallet,
 }: {
   subject: string
   accounts: ReadonlyArray<AccountDirectoryEntry>
   selected?: AccountDirectoryEntry
   enterprise?: string
-  legacy?: string
   selectWallet: (id: string) => void
 }) {
   const names = Object.fromEntries(accounts.map(({ id, name }) => [id, name]))
@@ -30,19 +28,13 @@ export function PointsPage({
     : selected.kind === 'Enterprise'
       ? selected.id
       : organization?.enterpriseId
-  const legacyId = personal
-    ? (legacy ?? (!enterpriseId ? wallets.data?.legacyOrganizationIds[0] : undefined))
-    : organization && !enterpriseId
-      ? organization.id
-      : undefined
-  const issuerId = legacyId ?? enterpriseId
   return (
     <div className="grid gap-4">
       <h1>{m.points()}</h1>
       {personal && (
         <label className="grid gap-1">
           {m.points_account()}
-          <NativeSelect value={issuerId ?? ''} onChange={(e) => selectWallet(e.target.value)}>
+          <NativeSelect value={enterpriseId ?? ''} onChange={(e) => selectWallet(e.target.value)}>
             <NativeSelectOption value="" disabled>
               {m.select_points_account()}
             </NativeSelectOption>
@@ -51,32 +43,23 @@ export function PointsPage({
                 {names[id] ?? id}
               </NativeSelectOption>
             ))}
-            {(wallets.data?.legacyOrganizationIds ?? []).map((id) => (
-              <NativeSelectOption key={id} value={id}>
-                {m.historical_account_name({ name: names[id] ?? id })}
+            {enterpriseId && !(wallets.data?.enterpriseIds ?? []).includes(enterpriseId) && (
+              <NativeSelectOption value={enterpriseId}>
+                {names[enterpriseId] ?? enterpriseId}
               </NativeSelectOption>
-            ))}
-            {issuerId &&
-              ![
-                ...(wallets.data?.enterpriseIds ?? []),
-                ...(wallets.data?.legacyOrganizationIds ?? []),
-              ].includes(issuerId) && (
-                <NativeSelectOption value={issuerId}>
-                  {names[issuerId] ?? issuerId}
-                </NativeSelectOption>
-              )}
+            )}
           </NativeSelect>
         </label>
       )}
       {personal && wallets.isError && <p role="alert">{failureText(wallets.error)}</p>}
       {personal && wallets.isPending && <p role="status">{m.loading_points_account()}</p>}
       {organization && !enterpriseId && <p>{m.independent_org_cannot_issue()}</p>}
-      {issuerId ? (
+      {enterpriseId ? (
         <PointsLedger
-          key={JSON.stringify([subject, issuerId, organization?.id, personal])}
+          key={JSON.stringify([subject, enterpriseId, organization?.id, personal])}
           subject={subject}
-          enterpriseId={legacyId ? undefined : enterpriseId}
-          organizationId={legacyId ?? organization?.id}
+          enterpriseId={enterpriseId}
+          organizationId={organization?.id}
           personal={personal}
           renderCheckout={(id, transactionId) => (
             <CheckoutUpdates

@@ -64,7 +64,7 @@ export async function resolveConversationDigest(
         job.slot,
         result.summary,
         result.outstanding,
-        job.locale ?? 'zh-TW',
+        job.locale,
       ),
   })
 }

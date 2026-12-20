@@ -6,7 +6,7 @@ Keep team visibility scoped to the requesting account without changing its store
 
 ## Scope
 
-Local team and enterprise-link disclosure, plus compatible reads of legacy hierarchy edges.
+Local team and enterprise-link disclosure, plus canonical roster validation.
 
 ## Laws
 
@@ -16,7 +16,7 @@ Disclose only to current account members. A correctly scoped team or enterprise 
 
 ### ORG-TEAM-04
 
-Read-time compatibility preserves roster facts and keeps parent edges only between two visible teams of the requested account.
+Reject invalid team identity, hierarchy and enterprise settings without changing the roster.
 
 ## Authority
 
@@ -28,7 +28,7 @@ A stale owner and a foreign link confer no access. An invalid parent edge confer
 
 ## State Transitions
 
-Compare the same directory before and after owner and membership revocation. Detach invalid parents without changing stored rows.
+Compare the same directory before and after owner and membership revocation. Reject invalid parents without changing stored rows.
 
 ## Edge Cases
 
@@ -44,4 +44,4 @@ These observations do not verify a particular repository operation or durable wr
 
 ## Unresolved Design Decisions
 
-No migration of legacy records is assumed.
+None.

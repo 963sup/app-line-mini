@@ -218,11 +218,7 @@ export function conversationSourceStore(
         if (!record) return
         const next = resolveConversationMedia(record, policyId, source, result)
         if (next === record) return record
-        if (
-          typeof result === 'string' &&
-          record.policy.includeMediaInAnswers &&
-          record.evidenceSequence !== undefined
-        ) {
+        if (typeof result === 'string' && record.policy.includeMediaInAnswers) {
           const row = (await evidence.load(policyId, [source.id])).at(0)
           if (
             !row ||

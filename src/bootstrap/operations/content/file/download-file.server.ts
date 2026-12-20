@@ -8,7 +8,7 @@ import { firestoreFiles } from '../../../dependencies/content/firestore/files.se
 
 type Locator = { repositoryId: string; fileId: string; revisionId: string }
 
-/** Never accept a storage path from the caller. Keep legacy non-digest revision IDs valid. */
+/** Never accept a storage path from the caller. */
 export function resolveStoredFile(subject: string, { repositoryId, fileId, revisionId }: Locator) {
   return resolveFileRevision(revisionId, () =>
     firestoreFiles(adminFirestore()).storedFile(repositoryId, subject, fileId, revisionId),

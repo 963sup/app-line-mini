@@ -47,6 +47,10 @@ test('private LINE registration survives redelivery with the same MINI App ident
       await expect(username).toHaveValue(/^member-[0-9a-f]{12}$/)
       const publicId = await username.inputValue()
       if (screenshot) await page.screenshot({ path: info.outputPath('registered-account.png') })
+      await page.goto('/' + publicId)
+      await expect(
+        page.getByRole('heading', { name: publicId, exact: true, level: 1 }),
+      ).toBeVisible()
       return { uid: session.uid, publicId }
     } finally {
       await page.close()

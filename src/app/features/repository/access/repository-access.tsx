@@ -63,7 +63,7 @@ export function RepositoryAccessSettings({
   const busy = settings.isFetching || change.isPending
   const data = settings.data
   const selected = data?.repositories.find((repo) => repo.id === repositoryId)
-  const assigned = selected?.teamIds.includes(teamId)
+  const revoke = selected?.teamRoles.find((team) => team.id === teamId)?.role === teamRole
   return (
     <section aria-label={m.repository_access_settings()} className="grid gap-2 px-2 py-1 text-sm">
       {!section && (
@@ -133,12 +133,7 @@ export function RepositoryAccessSettings({
                 if (selected && teamId && !busy)
                   change.mutate({
                     organizationId,
-                    action:
-                      assigned &&
-                      (selected.teamRoles.find((team) => team.id === teamId)?.role ?? 'read') ===
-                        teamRole
-                        ? 'revoke'
-                        : 'grant',
+                    action: revoke ? 'revoke' : 'grant',
                     role: teamRole,
                     accessVersion: selected.accessVersion,
                     repositoryId,
@@ -200,11 +195,7 @@ export function RepositoryAccessSettings({
                 type="submit"
                 disabled={!selected || !teamId || busy}
               >
-                {assigned &&
-                (selected?.teamRoles.find((team) => team.id === teamId)?.role ?? 'read') ===
-                  teamRole
-                  ? m.revoke_team_prefix()
-                  : m.grant_team_prefix()}
+                {revoke ? m.revoke_team_prefix() : m.grant_team_prefix()}
                 {teamRole[0].toUpperCase() + teamRole.slice(1)}
               </Button>
             </form>

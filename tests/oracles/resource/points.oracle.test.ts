@@ -192,8 +192,6 @@ oracleProperty<typeof histories extends fc.Arbitrary<infer H> ? H : never, unkno
             canManage: i !== 6,
             targetMember: true,
             canGrant: false,
-            legacy: false,
-            canReadHistory: false,
           },
           store,
           i + 2,

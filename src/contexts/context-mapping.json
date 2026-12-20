@@ -23,7 +23,6 @@
   "communication/channel/application/commands/conversation-services/conversation/operate-confirmed-tool.ts": ["resource"],
   "communication/channel/application/commands/conversation-services/conversation/prepare-conversation-operation.ts": ["notification", "resource"],
   "communication/channel/application/commands/conversation-services/conversation/scheduled-digest.ts": ["notification"],
-  "communication/channel/application/commands/group-binding/manage-line-group.ts": ["organization"],
   "communication/channel/application/ports/in/conversation-services/conversation/conversation-operation.ts": ["resource"],
   "communication/channel/application/queries/group-binding/resolve-line-resource.ts": ["organization"],
   "engagement/social/application/commands/follow/set-follow.ts": ["organization"],

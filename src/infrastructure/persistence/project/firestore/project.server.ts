@@ -113,7 +113,11 @@ export async function readProjectBindingScope(scope: TransactionScope, id: strin
   const ownerId: unknown = snapshot.get('ownerId')
   if (typeof ownerId !== 'string' || !snapshot.createTime) return undefined
   const { seconds, nanoseconds } = snapshot.createTime
-  return { ownerId, incarnation: [seconds, nanoseconds].join('.') }
+  return {
+    ownerId,
+    title: String(snapshot.get('title') ?? id),
+    incarnation: [seconds, nanoseconds].join('.'),
+  }
 }
 
 /** Check ownership in the same attempt as account removal. */

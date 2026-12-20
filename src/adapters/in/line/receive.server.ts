@@ -1,5 +1,5 @@
 import { isInputRecord } from '../../../core/operation/record.ts'
-import { identifyGroupCommand, isRecordingCommand } from './group-events.ts'
+import { isGroupLookup, isRecordingCommand } from './group-events.ts'
 import { addressedEvent, parseWebhook } from './payload.ts'
 import type { WebhookBatch } from './payload.ts'
 
@@ -18,16 +18,26 @@ export function createLineReceiver<
     accept: (batch: TBatch) => void | Promise<void>,
     onSignedEvents?: (payload: WebhookBatch) => Promise<void>,
     onConversationEvents?: (payload: WebhookBatch) => Promise<void | (() => Promise<void>)>,
+    guide?: (destination: string, event: Record<string, unknown>) => Promise<boolean>,
   ) {
     const body = await signedBody(request, secret)
     if ('error' in body) return new Response(null, { status: body.error })
     const raw = parseWebhook(body.value, true)
     if (!raw) return new Response(null, { status: 400 })
     const payload: WebhookBatch = { destination: raw.destination, events: [] }
+    // 離群是授權邊界；先提交再允許同批任何外部呼叫。平台重送沿用單調遞增的離群時間。
+    const departures = raw.events.filter((event) => event.type === 'leave')
+    if (departures.length && onSignedEvents)
+      await onSignedEvents({ ...payload, events: departures })
+    const guided = new Set<Record<string, unknown>>()
     const controls = new Map<number, Record<string, unknown>>()
     for (const [index, source] of raw.events.entries()) {
       const event = addressedEvent(source)
       if (!event) continue
+      if (guide && (await guide(raw.destination, event))) {
+        guided.add(source)
+        continue
+      }
       if (
         event.type === 'message' &&
         isInputRecord(event.source) &&
@@ -38,10 +48,6 @@ export function createLineReceiver<
         controls.set(index, event)
       } else payload.events.push(event)
     }
-    // 離群是授權邊界；先提交再允許同批任何外部呼叫。平台重送沿用單調遞增的離群時間。
-    const departures = payload.events.filter((event) => event.type === 'leave')
-    if (departures.length && onSignedEvents)
-      await onSignedEvents({ ...payload, events: departures })
     const batch = selectEvents(payload, entries)
     if (!batch) return new Response(null, { status: 400 })
     if (batch.jobs.length) await accept(batch)
@@ -51,7 +57,7 @@ export function createLineReceiver<
         isInputRecord(event.source) &&
         event.source.type === 'group' &&
         isInputRecord(event.message) &&
-        event.message.text === identifyGroupCommand,
+        isGroupLookup(event.message.text),
     )
     const remaining = payload.events.filter(
       (event) => event.type !== 'leave' && !immediate.includes(event),
@@ -60,6 +66,7 @@ export function createLineReceiver<
     const pending: Array<() => Promise<void>> = []
     let start = 0
     async function collect(events: WebhookBatch['events']) {
+      events = events.filter((event) => !guided.has(event))
       if (!events.length) return
       const process = await onConversationEvents?.({ destination: payload.destination, events })
       if (process) pending.push(process)

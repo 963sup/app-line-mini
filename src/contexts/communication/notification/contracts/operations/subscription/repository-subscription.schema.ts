@@ -4,7 +4,6 @@ import { watchKinds } from '../../index.ts'
 export const watchPolicy = v.variant('mode', [
   v.object({ mode: v.literal('participating') }),
   v.object({ mode: v.literal('all') }),
-  v.object({ mode: v.literal('legacy-closures') }),
   v.object({
     mode: v.literal('custom'),
     kinds: v.pipe(v.array(v.picklist(watchKinds)), v.minLength(1), v.maxLength(watchKinds.length)),

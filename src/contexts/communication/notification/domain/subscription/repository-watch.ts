@@ -4,14 +4,8 @@ export type WatchPolicy =
   | { mode: 'participating' }
   | { mode: 'all' }
   | { mode: 'custom'; kinds: Array<WatchKind> }
-  | { mode: 'legacy-closures' }
 export type ActiveWatch = { since: number; policy: Exclude<WatchPolicy, { mode: 'participating' }> }
-export type WatchChange = boolean | WatchPolicy
-
-/** Legacy subscriptions never silently expand to new notification categories. */
-export function legacyWatch(since: number): ActiveWatch {
-  return { since, policy: { mode: 'legacy-closures' } }
-}
+export type WatchChange = WatchPolicy
 
 /** Current policy change starts a new window; replay retains the original start. */
 export function changeWatch(
@@ -20,9 +14,7 @@ export function changeWatch(
   now: number,
 ): ActiveWatch | undefined {
   if (change === undefined) return current
-  if (change === false || (typeof change !== 'boolean' && change.mode === 'participating'))
-    return undefined
-  if (change === true) return current ?? legacyWatch(now)
+  if (change.mode === 'participating') return undefined
   const policy =
     change.mode === 'custom'
       ? { mode: 'custom' as const, kinds: watchKinds.filter((kind) => change.kinds.includes(kind)) }
@@ -40,14 +32,11 @@ export function changeWatch(
 export function watchesActivity(
   watch: ActiveWatch | undefined,
   kind: WatchKind,
-  type: string,
   occurredAt: number,
 ) {
   return (
     !!watch &&
     watch.since <= occurredAt &&
-    (watch.policy.mode === 'all' ||
-      (watch.policy.mode === 'custom' && watch.policy.kinds.includes(kind)) ||
-      (watch.policy.mode === 'legacy-closures' && type === 'issue.closed'))
+    (watch.policy.mode === 'all' || watch.policy.kinds.includes(kind))
   )
 }

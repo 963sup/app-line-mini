@@ -1,22 +1,22 @@
-import { privateAttendanceEntries } from '../../../adapters/in/line/attendance.ts'
-import { privateCommandHelp } from '../../../adapters/in/line/command-help.ts'
+import { lineEntries } from './line-entries.server.ts'
 import { handlePersonal } from './personal.server.ts'
 import { adminFirestore } from '../../../infrastructure/integrations/firebase-admin/firestore/firestore.server.ts'
 import { readFirestoreSnapshot } from '../../../infrastructure/integrations/firebase-admin/firestore/unit-of-work.server.ts'
 import { scopedConversation } from '../../../infrastructure/persistence/channel/firestore/conversation.server.ts'
 import { linePushFailure } from '../../../infrastructure/integrations/line/messaging/delivery/retry-protocol.server.ts'
 import { lineConversationDelivery } from '../../../adapters/out/messaging/line/conversation-response.server.ts'
-import { registrationReply } from '../../../infrastructure/integrations/line/messaging/messages/registration.ts'
-import { notificationSettings } from '../../../infrastructure/integrations/line/messaging/messages/notification-settings.ts'
 import {
-  receiveSignedEvents,
-  reservedMenuReplies,
-} from '../../../adapters/in/line/receive.server.ts'
-import { handleTrial } from './line-review.server.ts'
+  registrationPrompt,
+  registrationReply,
+} from '../../../infrastructure/integrations/line/messaging/messages/registration.ts'
+import { receiveSignedEvents } from '../../../adapters/in/line/receive.server.ts'
+import { registrationGuide } from '../../../adapters/in/line/registration.server.ts'
+import { handleTrial, isTrialMessage } from './line-review.server.ts'
 import { acceptLineBatch } from '../../../infrastructure/integrations/line/messaging/events/accept-batch.server.ts'
-import type { ChatEntry } from '../../../infrastructure/integrations/line/messaging/events/events.ts'
-import { participationUrl } from '../../../infrastructure/integrations/line/mini-app/url.ts'
-import { nativeMenus } from '../../../infrastructure/integrations/line/messaging/rich-menu/grid.ts'
+import {
+  miniAppUrl,
+  participationUrl,
+} from '../../../infrastructure/integrations/line/mini-app/url.ts'
 import {
   deliverConversationResponse,
   identifyLinkedGroup,
@@ -53,7 +53,6 @@ import {
 } from '../../../infrastructure/integrations/line/messaging/delivery/reply.server.ts'
 import {
   handleRegistration,
-  lineAccountRegistration,
   setLineNotification,
 } from '../line-identity/line-account-registration.server.ts'
 import { receive } from './receive.server.ts'
@@ -62,14 +61,7 @@ import { openInbox } from '../../../infrastructure/persistence/messaging/line-in
 import { handleLineGroupInteraction } from './line-group-interaction.server.ts'
 
 export async function handleLineWebhook(request: Request) {
-  const reserved = reservedMenuReplies(nativeMenus('https://miniapp.line.me'))
-  const entries: Array<ChatEntry> = [
-    privateCommandHelp(),
-    ...privateAttendanceEntries(participationUrl),
-    notificationSettings(),
-    ...lineAccountRegistration(),
-    ...reserved.entries,
-  ]
+  const { entries, unavailable } = lineEntries()
   let client: ReturnType<typeof runtimeMessagingClient> | undefined
   const connection = () => (client ??= runtimeMessagingClient())
   const reply = inlineLineReply(connection)
@@ -89,13 +81,14 @@ export async function handleLineWebhook(request: Request) {
         registration: async (payload) =>
           handleRegistration(
             await handlePersonal(payload, replyText),
-            reserved.unavailable,
+            unavailable,
             registrationReply(reply),
           ),
         trial: (payload) =>
           handleTrial(payload, (token, text) => replyText(token, text, 'review-trial')),
         group: (payload) =>
           handleSignedGroupIntents(payload, {
+            miniApp: miniAppUrl(),
             leaveUrl: participationUrl('leave'),
             historyUrl: participationUrl('history'),
             recording: setGroupRecording,
@@ -187,5 +180,11 @@ export async function handleLineWebhook(request: Request) {
           }),
       }),
     (payload) => collectConversationEvents(payload.destination, conversationEvents(payload)),
+    registrationGuide({
+      verify: verifyRuntimeBotDestination,
+      registered: async (id) => !!(await principalForLineAccount(id)),
+      trial: isTrialMessage,
+      prompt: (token, group) => reply(token, registrationPrompt(group), 'registration-guide'),
+    }),
   )
 }

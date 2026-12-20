@@ -89,11 +89,6 @@ export function RepositoryWatch(scope: Parameters<typeof repositoryWatchKey>[0])
                 </span>
               </span>
             </DropdownMenuRadioItem>
-            {policy.mode === 'legacy-closures' && (
-              <DropdownMenuRadioItem value="legacy-closures" closeOnClick>
-                {m.existing_issue_watch()}
-              </DropdownMenuRadioItem>
-            )}
           </DropdownMenuRadioGroup>
           <DropdownMenuSeparator />
           <DropdownMenuGroup>

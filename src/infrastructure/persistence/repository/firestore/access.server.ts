@@ -3,7 +3,8 @@ import {
   readFirestoreSnapshot,
 } from '../../../integrations/firebase-admin/firestore/unit-of-work.server.ts'
 import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/native-transaction.server.ts'
-import type { RepositoryDocument, RepositoryProvider } from './repository.server.ts'
+import { storedRepository } from './repository.server.ts'
+import type { RepositoryProvider } from './repository.server.ts'
 import type { TransactionScope } from '../../../../core/transaction/scope.ts'
 import type { AccountOwnershipFacts } from '../../../../contexts/governance/organization/contracts/index.ts'
 import {
@@ -53,7 +54,8 @@ export function firestoreRepositoryAccess(
           const collection = db.collection('repositories')
           const scoped = repositoryId ? await tx.get(collection.doc(repositoryId)) : undefined
           if (scoped) {
-            const record = scoped.data() as RepositoryDocument | undefined
+            const data = scoped.data()
+            const record = data && storedRepository(data)
             if (
               record?.ownerId !== organizationId ||
               !effectiveRepositoryPermission(record, subject, facts).canManageAccess
@@ -70,14 +72,15 @@ export function firestoreRepositoryAccess(
             teams: directory.teams,
             repositories: documents
               .map((doc) => {
-                const record = doc.data() as RepositoryDocument
-                const teamRoles = directory.currentGrants(record.teamReads)
+                const record = storedRepository(doc.data())
+                const teamRoles = directory
+                  .assignedTeams(record.teamReads)
+                  .map(({ id, role }) => ({ id, role }))
                 return {
                   id: doc.id,
                   name: record.name,
-                  accessVersion: record.accessVersion ?? 0,
+                  accessVersion: record.accessVersion,
                   teamRoles,
-                  teamIds: teamRoles.map((team) => team.id),
                 }
               })
               .sort(compareRepositoryNames),

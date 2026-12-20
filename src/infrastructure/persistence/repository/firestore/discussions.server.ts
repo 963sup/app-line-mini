@@ -173,8 +173,8 @@ export function firestoreDiscussions(
             category.get('format') === 'announcement'
               ? {
                   announcement: {
-                    version: doc.get('announcementVersion') ?? 1,
-                    ownerGeneration: repo.ownerGeneration ?? 0,
+                    version: doc.get('announcementVersion'),
+                    ownerGeneration: repo.ownerGeneration,
                   },
                 }
               : {}),
@@ -185,12 +185,17 @@ export function firestoreDiscussions(
               .filter((issue) => issue.get('repositoryId') === repositoryId)
               .map((issue) => Number(issue.get('number')))
               .sort((a, b) => a - b),
-            // 只投影已保存的中繼資料，舊資料缺值時維持未知。
             comments: (
               await Promise.all(
                 entries.docs.map(async (comment) => {
-                  const authorId: unknown = comment.get('authorId')
                   const createdAt: unknown = comment.get('createdAt')
+                  if (
+                    typeof createdAt !== 'number' ||
+                    !Number.isFinite(createdAt) ||
+                    !Number.isSafeInteger(comment.get('version')) ||
+                    !comment.get('authorId')
+                  )
+                    throw Error('Invalid stored comment')
                   return {
                     id: comment.id,
                     body: comment.get('deleted') ? '' : String(comment.get('body')),
@@ -207,7 +212,7 @@ export function firestoreDiscussions(
                     ...(Array.isArray(comment.get('mentionedUserIds')) && !comment.get('deleted')
                       ? { mentionedUserIds: comment.get('mentionedUserIds') as Array<string> }
                       : {}),
-                    version: comment.get('version') ?? 1,
+                    version: comment.get('version'),
                     ...(typeof comment.get('updatedAt') === 'number'
                       ? { updatedAt: comment.get('updatedAt') }
                       : {}),
@@ -215,10 +220,8 @@ export function firestoreDiscussions(
                     ...(comment.get('parentId')
                       ? { parentId: String(comment.get('parentId')) }
                       : {}),
-                    ...(typeof authorId === 'string' && authorId ? { authorId } : {}),
-                    ...(typeof createdAt === 'number' && Number.isFinite(createdAt)
-                      ? { createdAt }
-                      : {}),
+                    authorId: comment.get('authorId'),
+                    createdAt,
                   }
                 }),
               )
@@ -278,7 +281,7 @@ export function firestoreDiscussions(
             intentHash,
           )
         const number = Number(numbered.get('last') ?? 0) + 1
-        const mentionedUserIds = await readableMentions(atomic, repositoryId, body)
+        const mentionedUserIds = await readableMentions(atomic, repositoryId, body, subject)
         const now = Date.now()
         transaction.set(counter, { last: number })
         transaction.create(reference, {
@@ -329,14 +332,11 @@ export function firestoreDiscussions(
         if (!patch) return false
         const mentionedUserIds =
           command.action === 'revise-announcement'
-            ? await readableMentions(atomic, repositoryId, command.body)
+            ? await readableMentions(atomic, repositoryId, command.body, subject)
             : []
         transaction.update(reference, {
           ...patch,
           mentionedUserIds,
-          announcementCreationHash:
-            current.announcementCreationHash ??
-            bodyHash(JSON.stringify([current.title, current.body])),
           lastActivityAt: Math.max(now, current.lastActivityAt ?? 0),
         })
         return true
@@ -383,7 +383,7 @@ export function firestoreDiscussions(
         )
           return false
         const now = Date.now()
-        const mentions = await readableMentions(atomic, repositoryId, command.body)
+        const mentions = await readableMentions(atomic, repositoryId, command.body, subject)
         const collaborationRevision = (current.collaborationRevision ?? 0) + 1
         transaction.create(comment, {
           body: command.body,
@@ -448,18 +448,17 @@ export function firestoreDiscussions(
         )
         if (!revision) return false
         const now = Date.now()
-        const mentions = await readableMentions(atomic, repositoryId, revision.body)
+        const mentions = await readableMentions(atomic, repositoryId, revision.body, subject)
         transaction.update(comment, {
           ...revision,
           history: retainCommentHistory(
             (record.get('history') ?? []) as Array<CommentRevision>,
-            { version: record.get('version') ?? 1, body: String(record.get('body')) },
+            { version: record.get('version'), body: String(record.get('body')) },
             subject,
             now,
             command.action !== 'edit-comment',
           ),
           mentionedUserIds: mentions,
-          createBodyHash: record.get('createBodyHash') ?? bodyHash(String(record.get('body'))),
           updatedAt: now,
         })
         transaction.update(reference, {
@@ -580,7 +579,7 @@ export async function readDiscussionAnnouncement(
     ownerId: repo.ownerId,
     repositoryId,
     id,
-    ownerGeneration: repo.ownerGeneration ?? 0,
-    version: (record.get('announcementVersion') ?? 1) as number,
+    ownerGeneration: repo.ownerGeneration,
+    version: record.get('announcementVersion') as number,
   }
 }

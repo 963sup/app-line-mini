@@ -2,8 +2,11 @@
 import { evaluateIssueAchievement } from '../../../contexts/engagement/recognition/contracts/application.ts'
 import {
   joinInvitedMembership,
+  mentionedTeamMembers,
   readOwnershipFacts,
   readOwnershipFactsById,
+  slugTarget,
+  teamMentionKeys,
 } from '../../../contexts/governance/organization/contracts/application.ts'
 import type { AccountOwnershipFacts } from '../../../contexts/governance/organization/contracts/index.ts'
 import type { PublicProfileSummary } from '../../../contexts/engagement/social/contracts/index.ts'
@@ -18,6 +21,10 @@ import { searchPublicProfiles } from '../../../infrastructure/persistence/social
 import { awardIssueBadgeOnce } from '../../../infrastructure/persistence/recognition/firestore/achievement.server.ts'
 import type { IssueClosed } from '../../../contexts/collaboration/repository/contracts/index.ts'
 import { adminFirestore } from '../../../infrastructure/integrations/firebase-admin/firestore/firestore.server.ts'
+import { resourceRefKey } from '../../../core/resource/ref.ts'
+import { namespaceEntry } from '../../../core/resource/namespace.ts'
+import { firestoreAddresses } from '../../../infrastructure/persistence/organization/firestore/addresses.server.ts'
+import { firestoreSlugs } from '../../../infrastructure/persistence/organization/firestore/slug.server.ts'
 import type { TransactionScope } from '../../../core/transaction/scope.ts'
 
 export { accountUserExists, publishAccountAccessChange }
@@ -89,4 +96,39 @@ export async function joinInvitedAccount(
 /** Provide current membership and affiliation candidates in the same source transaction. */
 export function readAccountMembershipsInScope(scope: TransactionScope, subject: string) {
   return ownershipInScope(scope).memberships(subject)
+}
+
+export async function teamRecipients(
+  scope: TransactionScope,
+  ownerId: string,
+  subject: string,
+  body: string,
+) {
+  if (!ownerId.startsWith('organization:')) return []
+  const source = ownershipInScope(scope)
+  const org = await source.read(ownerId)
+  if (org?.kind !== 'Organization' || org.id !== ownerId) return []
+  const owner = { kind: 'Organization' as const, id: ownerId }
+  const username = (await firestoreAddresses(scope).accounts(subject, [owner])).get(
+    resourceRefKey(owner),
+  )?.name
+  const enterprise =
+    org.enterpriseId && org.linkedTeams?.length ? await source.read(org.enterpriseId) : undefined
+  const ids = new Set<string>()
+  const store = firestoreSlugs(scope)
+  for (const key of teamMentionKeys(body, username)) {
+    const remote = key.startsWith('ent:')
+    const root = remote ? enterprise : org
+    if (!root || root.id !== (remote ? org.enterpriseId : ownerId)) continue
+    const namespace = { owner: { kind: root.kind, id: root.id }, collection: 'Team' as const }
+    const entry = namespaceEntry(namespace, remote ? key.slice(4) : key)
+    if (!entry) continue
+    const binding = await store.binding(entry.key)
+    if (!binding) continue
+    const id = root.id + '/' + binding.id
+    const team = root.teams?.find((t) => t.id === id && t.ownerAccountId === root.id)
+    if (!team || team.incarnation !== binding.generation) continue
+    if ((await store.current(slugTarget(namespace, binding).id))?.name === entry.name) ids.add(id)
+  }
+  return mentionedTeamMembers(org, enterprise, subject, ids)
 }

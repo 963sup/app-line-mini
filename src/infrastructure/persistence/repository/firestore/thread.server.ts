@@ -85,7 +85,7 @@ export function saveCollaborationThread(
     { merge: true },
   )
 }
-/** Personal resource subscriptions are read in bounded pages; legacy Issue keys remain valid. */
+/** Scan explicit resource subscriptions in bounded pages. */
 export async function subscribedCandidatePage(
   scope: TransactionScope,
   fact: CollaborationFact,
@@ -102,8 +102,8 @@ export async function subscribedCandidatePage(
     candidates: page.docs.flatMap((doc) =>
       doc.get('repositoryId') === fact.repositoryId &&
       (doc.get('resourceKind') ?? 'issue') === fact.resourceKind &&
-      doc.get('subscribed') !== false &&
-      doc.get('resourceSubscribed') !== false &&
+      doc.get('subscribed') === true &&
+      doc.get('resourceSubscribed') === true &&
       doc.get('occurredAt') <= fact.occurredAt &&
       typeof doc.get('recipientId') === 'string'
         ? [{ recipientId: doc.get('recipientId') as string, reason: 'subscription' as const }]

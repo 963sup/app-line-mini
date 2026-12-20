@@ -1,7 +1,8 @@
+import { advanceWork } from '../../../domain/group-binding/group-work.ts'
+import type { WorkChange } from '../../../domain/group-binding/group-work.ts'
 import type { ResourceScope } from '../../../../../../core/resource/scope.ts'
 import { bindingSettingsTarget } from '../../queries/group-binding/resolve-line-resource.ts'
 import type { resolveLineResource } from '../../queries/group-binding/resolve-line-resource.ts'
-import { isOrganizationId } from '../../../../../governance/organization/contracts/index.ts'
 import { changeBinding, matchesBindingScope } from '../../../domain/group-binding/resource-group.ts'
 import type { LineBindingInput } from '../../ports/in/group-binding/group-settings.ts'
 import type { LineCapability } from '../../../domain/group-binding/capabilities.ts'
@@ -10,19 +11,19 @@ import type {
   ManagedLineResource,
 } from '../../ports/out/group-binding/group-binding-settings.ts'
 
-type NotificationSettings = { repositoryId: string; action: string; groupId?: string }
-
-export type GroupSettingsCommand =
-  | { kind: 'scoped'; data: LineBindingInput }
-  | { kind: 'legacy'; data: NotificationSettings }
+export type GroupWorkCommand = {
+  kind: 'work'
+  data: { action: 'group-work'; resource: ResourceScope; groupId: string; change?: WorkChange }
+}
+export type GroupSettingsCommand = { kind: 'scoped'; data: LineBindingInput }
 
 /**
- * Authorize both settings entrances against the current resource generation.
+ * Authorize group settings against the current resource generation.
  * Ask each source for its own eligibility before using this attempt's binding Port.
  */
 export async function manageGroupSettings(
   subject: string,
-  command: GroupSettingsCommand,
+  command: GroupSettingsCommand | GroupWorkCommand,
   settings: GroupBindingSettings,
   sources: {
     resolve: (resource: ResourceScope, subject: string) => ReturnType<typeof resolveLineResource>
@@ -36,10 +37,7 @@ export async function manageGroupSettings(
     now: () => number
   },
 ) {
-  const resource =
-    command.kind === 'scoped'
-      ? command.data.resource
-      : { kind: 'Repository' as const, id: command.data.repositoryId }
+  const { resource } = command.data
   const resolved = await sources.resolve(resource, subject)
   if (resolved.status !== 'ok') return resolved
   const facts = resolved.target
@@ -48,9 +46,30 @@ export async function manageGroupSettings(
     'issue-closed': facts.organizationOwned === true && sources.eligibleForGroupDelivery(facts),
   })
   const now = sources.now()
-  return command.kind === 'scoped'
-    ? manageLineGroup(command.data, subject, target, settings, now)
-    : manageRepositoryGroupNotification(command.data, subject, target, settings, now)
+  if (command.kind === 'work') {
+    const { groupId, change } = command.data
+    if (resource.kind !== 'Repository' && resource.kind !== 'Project')
+      return { status: 'invalid' } as const
+    const binding = (await settings.bindings(resource, groupId)).find(
+      (b) =>
+        b.groupId === groupId &&
+        b.resource.kind === resource.kind &&
+        b.resource.id === resource.id &&
+        matchesBindingScope(b, target),
+    )
+    if (!binding || binding.state !== 'active' || !(await settings.isPresent(binding)))
+      return { status: 'not-found' } as const
+    if (!change)
+      return { status: 'ok', revision: binding.revision, work: binding.work ?? null } as const
+    if (facts.archived || change.revision !== binding.revision)
+      return { status: 'conflict' } as const
+    const work = advanceWork(binding.work, change, subject, now)
+    if (!work) return { status: 'conflict' } as const
+    settings.update({ ...binding, work }, false)
+    settings.recordChange({ ...command.data, change }, subject, target.ownerId, now)
+    return { status: 'ok', work } as const
+  }
+  return manageLineGroup(command.data, subject, target, settings, now)
 }
 
 export async function manageLineGroup(
@@ -59,7 +78,6 @@ export async function manageLineGroup(
   target: ManagedLineResource,
   settings: GroupBindingSettings,
   now: number,
-  initialCapability?: LineCapability,
 ) {
   const { resource } = input
   const all = await settings.bindings(
@@ -85,11 +103,7 @@ export async function manageLineGroup(
   const groupId = input.groupId
   const binding = current.find((candidate) => candidate.groupId === groupId)
   if (input.action === 'bind') {
-    if (
-      (binding && (await settings.isPresent(binding))) ||
-      (initialCapability && !target.allowed.includes(initialCapability))
-    )
-      return { status: 'conflict' } as const
+    if (binding && (await settings.isPresent(binding))) return { status: 'conflict' } as const
     const allocated = await settings.bind(
       {
         resource,
@@ -97,7 +111,7 @@ export async function manageLineGroup(
         ...(target.incarnation && { incarnation: target.incarnation }),
         subject: actor,
         groupId,
-        capabilities: initialCapability ? { [initialCapability]: now } : {},
+        capabilities: {},
       },
       now,
     )
@@ -120,50 +134,6 @@ export async function manageLineGroup(
   }
   settings.recordChange(input, actor, target.ownerId, now)
   return { status: 'ok' } as const
-}
-
-/** Repository 通知設定只管理在席且已啟用關閉通知的群組。兩種設定入口共用綁定與撤銷的用例和交易。 */
-export async function manageRepositoryGroupNotification(
-  input: NotificationSettings,
-  actor: string,
-  target: ManagedLineResource,
-  port: GroupBindingSettings,
-  now: number,
-) {
-  if (!isOrganizationId(target.ownerId)) return { status: 'not-found' } as const
-  const resource = { kind: 'Repository', id: input.repositoryId } as const
-  const inspect = await manageLineGroup({ action: 'inspect', resource }, actor, target, port, now)
-  const binding = inspect.bindings?.find(
-    (row) => row.state === 'active' && row.present && row.capabilities.includes('issue-closed'),
-  )
-  if (input.action === 'inspect')
-    return {
-      status: 'ok',
-      eligible: target.allowed.includes('issue-closed'),
-      state: binding ? 'active' : 'unbound',
-      ...(binding && { groupId: binding.groupId }),
-    } as const
-  if (input.action === 'remove')
-    return binding
-      ? manageLineGroup(
-          { action: 'remove', resource, groupId: binding.groupId },
-          actor,
-          target,
-          port,
-          now,
-        )
-      : ({ status: 'ok' } as const)
-  if (input.action !== 'bind' || !input.groupId || !/^C[0-9a-f]{32}$/i.test(input.groupId))
-    return { status: 'invalid' } as const
-  if (binding) return { status: 'conflict' } as const
-  return manageLineGroup(
-    { action: 'bind', resource, groupId: input.groupId },
-    actor,
-    target,
-    port,
-    now,
-    'issue-closed',
-  )
 }
 
 /** Identification grants no resource access. Only a currently linked account may record or see the group ID. */

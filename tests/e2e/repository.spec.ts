@@ -241,7 +241,7 @@ test('enterprise team write ends at unlink and cannot revive on relink', async (
         sources: expect.arrayContaining([{ source: 'team', teamId, role: 'write' }]),
       }),
     )
-    expect((await inspect()).repositories[0].teamIds).toEqual([teamId])
+    expect((await inspect()).repositories[0].teamRoles).toEqual([{ id: teamId, role: 'write' }])
     const path = '/repositories/' + organizationId + '/' + repositoryId
     const issues = '/api' + path + '/issues'
     const title = 'linked-' + randomUUID()
@@ -252,7 +252,7 @@ test('enterprise team write ends at unlink and cannot revive on relink', async (
     expect((await api(page, access, { ...grant, accessVersion: 1 })).code).toBe(409)
     expect((await api(peer, issues)).code).toBe(404)
     await ok(teams, { ...link, action: 'link', expectedVersion: settings.version + 1 })
-    expect((await inspect()).repositories[0].teamIds).toEqual([])
+    expect((await inspect()).repositories[0].teamRoles).toEqual([])
     expect((await api(peer, issues)).body.issues).toMatchObject([{ title }])
     expect((await directory()).effectiveAccess).toContainEqual(
       expect.objectContaining({ uid: userId, role: 'read' }),

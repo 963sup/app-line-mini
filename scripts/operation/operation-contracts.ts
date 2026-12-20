@@ -18,6 +18,9 @@ export interface ContractMetadata {
 
 /** Fields selected by the scaffold's ESTree shape checks. */
 interface SyntaxNode {
+  left?: SyntaxNode
+  right?: SyntaxNode
+  operator?: string
   type: string
   start: number
   name: string
@@ -330,6 +333,7 @@ retainContracts('organization', 'account', {
     resolve: 'account.slug.resolve',
   },
   'team/manage-teams': {
+    'creation-policy': 'account.team.setCreationPolicy',
     create: 'account.team.create',
     visibility: 'account.team.setVisibility',
     rename: 'account.team.rename',
@@ -892,8 +896,7 @@ const retainedProtocols = new Set([
   'telegram/identity.verify',
   'content/file.download',
   'contract/recognizeUpload',
-  'iam/compatibility/revoke-owner',
-  'interaction/groupBinding/compatibility',
+  'interaction/groupBinding/http',
   'repository/issueTemplate.recognizeUpload',
 ])
 

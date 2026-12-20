@@ -24,7 +24,7 @@ export type MiniAppHeaderLinks = {
   /** Open the signed-in holder’s ledger regardless of the active workspace. */
   personalPoints: (subject: string, enterprise?: string) => ReactElement
   workspacePoints: ReactElement
-  wallet?: { enterprise?: string; legacy?: string; organization?: string }
+  wallet?: { enterprise?: string; organization?: string }
   pathname: string
   home?: ReactElement
   renderSearch: (

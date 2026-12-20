@@ -160,7 +160,7 @@ export function operateDisbursement(
       ...(repositoryId && { repositoryId }),
     }
     const affiliationVersion = organization?.enterpriseAffiliationVersion ?? 0
-    const ownerGeneration = repository?.ownerGeneration ?? 0
+    const ownerGeneration = repository ? repository.ownerGeneration : 0
     if (
       (action === 'grant' || action === 'submit') &&
       (input.affiliationVersion !== affiliationVersion || input.ownerGeneration !== ownerGeneration)

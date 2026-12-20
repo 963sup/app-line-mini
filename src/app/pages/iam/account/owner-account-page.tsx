@@ -178,6 +178,8 @@ function SignedInAccount({
         accountId={id}
         subject={miniApp.account.id}
         kind={kind}
+        teamCreationVersion={data.selected.teamCreationVersion}
+        membersCanCreateTeams={data.selected.membersCanCreateTeams}
         name={data.selected.name}
         teams={teams}
         onAccountChanged={() => refreshOwnerMembers(miniApp.account.id, id)}
@@ -214,6 +216,8 @@ function SignedInAccount({
         accountId={id}
         subject={miniApp.account.id}
         kind={kind}
+        teamCreationVersion={data.selected.teamCreationVersion}
+        membersCanCreateTeams={data.selected.membersCanCreateTeams}
         name={data.selected.name}
         teams={teams}
         onAccountChanged={() => refreshOwnerMembers(miniApp.account.id, id)}
@@ -240,7 +244,7 @@ function SignedInAccount({
         <section className="grid gap-4">
           <h2>{selectedTeam.name}</h2>
           {teamSettingsNavigation}
-          {setting !== 'integrations' && (
+          {setting !== 'integrations' && !selectedTeam.visible && (
             <TeamVisibility subject={miniApp.account.id} team={selectedTeam} />
           )}
           {setting !== 'integrations' && (

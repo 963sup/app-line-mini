@@ -203,7 +203,7 @@ const actions = {
   },
 } as const
 
-const named = v.variant('action', [
+const input = v.variant('action', [
   actions.personal.input,
   actions.createDraft.input,
   actions.updateDraft.input,
@@ -218,26 +218,6 @@ const named = v.variant('action', [
   actions.approve.input,
   actions.reject.input,
 ])
-const legacyDraft = v.pipe(
-  v.object({ ...draftFields, action: v.literal('saveDraft'), version: v.optional(version) }),
-  v.transform(({ version: inputVersion, ...inputDraft }) =>
-    inputVersion === undefined
-      ? { ...inputDraft, action: 'createDraft' as const }
-      : { ...inputDraft, version: inputVersion, action: 'updateDraft' as const },
-  ),
-)
-const legacyReview = v.pipe(
-  v.object({
-    ...reviewFields,
-    action: v.literal('reviewPersonal'),
-    decision: v.picklist(['approve', 'reject']),
-  }),
-  v.transform(({ decision, ...review }) => ({
-    ...review,
-    action: decision === 'approve' ? ('approvePersonal' as const) : ('rejectPersonal' as const),
-  })),
-)
-const input = v.union([named, legacyDraft, legacyReview])
 export const expenseClaimContract = {
   authentication: 'required',
   actions,

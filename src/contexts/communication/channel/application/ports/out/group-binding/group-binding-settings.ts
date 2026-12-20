@@ -1,3 +1,4 @@
+import type { WorkChange } from '../../../../domain/group-binding/group-work.ts'
 import type { ResourceScope } from '../../../../../../../core/resource/scope.ts'
 import type { GroupBinding } from '../../../../domain/group-binding/resource-group.ts'
 import type { LineBindingInput } from '../../in/group-binding/group-settings.ts'
@@ -15,7 +16,14 @@ export type ManagedLineResource = {
  */
 export type GroupBindingSettings = {
   recordChange: (
-    input: Exclude<LineBindingInput, { action: 'inspect' }>,
+    input:
+      | Exclude<LineBindingInput, { action: 'inspect' }>
+      | {
+          action: 'group-work'
+          resource: ResourceScope
+          groupId: string
+          change: WorkChange
+        },
     subject: string,
     ownerId: string,
     occurredAt: number,

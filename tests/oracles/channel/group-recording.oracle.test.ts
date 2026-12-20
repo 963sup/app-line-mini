@@ -62,7 +62,7 @@ const base: Conversation = {
     expiresAt: 20,
   },
   messages: [],
-  removed: [],
+  evidenceSequence: 0,
   summary: null,
   revision: 3,
 }

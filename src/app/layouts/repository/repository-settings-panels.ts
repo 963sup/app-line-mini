@@ -9,7 +9,7 @@ export function settingsPanels(owner: boolean, role?: string): ReadonlyArray<Set
   return []
 }
 
-/** Keep the default URL free of a panel parameter, including for legacy and unknown values. */
+/** Keep the default URL free of a panel parameter, including for unknown values. */
 export function settingsSearch(raw: Record<string, unknown>): { panel?: SettingsPanel } {
   const panel = panels.find((item) => item === raw.panel)
   return panel && panel !== 'general' ? { panel } : {}

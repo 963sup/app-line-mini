@@ -49,8 +49,7 @@
       "intents": [
         "account/ownership/manage-owners/grant",
         "account/ownership/manage-owners/remove",
-        "account/ownership/manage-owners/transfer",
-        "iam/compatibility/revoke-owner"
+        "account/ownership/manage-owners/transfer"
       ]
     },
     {
@@ -164,6 +163,7 @@
         "account/team/manage-teams/create",
         "account/team/manage-teams/delete",
         "account/team/manage-teams/rename",
+        "account/team/manage-teams/creation-policy",
         "account/team/manage-teams/visibility",
         "account/team/manage-teams/set-parent"
       ]
@@ -188,7 +188,7 @@
         "account/groupBinding/remove",
         "account/groupBinding/set-state",
         "account/groupBinding/set-capability",
-        "interaction/groupBinding/compatibility"
+        "interaction/groupBinding/http"
       ]
     },
     {
@@ -996,6 +996,15 @@
     }
   ],
   "cases": [
+  {
+    "file": "tests/properties/team-alignment.test.ts",
+    "title": "only owners configure team creation and member-created teams grant maintainer to the creator",
+    "digest": "5ef1db434e992a62db5e782658e9619d011dd1fbe835984d41587a471d9bd8f8",
+    "observations": {
+      "account/team/manage-teams/creation-policy": "只有組織 Owner 可以更新政策，舊版本及無權操作不寫入，關閉後一般成員無法建立團隊。",
+      "account/team/manage-teams/create": "預設允許直接成員建立並成為維護者。"
+    }
+  },
     {
       "file": "tests/e2e/session.spec.ts",
       "title": "a session survives reload but cannot cross sign-out and a second login",
@@ -1042,7 +1051,7 @@
     {
       "file": "tests/e2e/repository.spec.ts",
       "title": "enterprise team write ends at unlink and cannot revive on relink",
-      "digest": "faa08884ba88d1412bf82fbdf8dd982d247f0bbccb0b6e8a92ce2dd4ccf192f9",
+      "digest": "b67911424e3c3bd56c2ea51cd52fad810c851c95bb936b4cfc93458888934c5d",
       "observations": {
         "account/team/manage-teams/link": "連結後可見，重連不復活原授權",
         "account/team/manage-teams/unlink": "解除後更新資格",
@@ -1142,9 +1151,9 @@
     {
       "file": "tests/properties/line-operations.test.ts",
       "title": "compatibility",
-      "digest": "ed26504fc6893f246fa42d50b595e6785bad17842a3788946a2abec10a13a911",
+      "digest": "3d1a11bd26e538546f82bb00f444d410fdc6b9a0901458399bd16ea007735cec",
       "observations": {
-        "interaction/groupBinding/compatibility": "舊入口分流"
+        "interaction/groupBinding/http": "專案與儲存庫共用作用域驗證並拒絕無資源請求"
       }
     },
     {
@@ -1344,7 +1353,7 @@
   {
     "file": "tests/properties/account-proof.test.ts",
     "title": "governance distinguishes linked entry from direct ownership",
-    "digest": "d9ba755196298ea5d9af5c8255a312fcc863bc8b42f11ba9ed8910c133dc2f66",
+    "digest": "5417dfab3a1fa0cdb9b673a3b918a5cdd3b60021b624ea580c471b515e9dd82d",
     "observations": {
       "account/read-governance": "團隊繼承允許進入但不可治理，上游不符時不得揭露其擁有者"
     }
@@ -1360,22 +1369,22 @@
   {
     "file": "tests/properties/team-proof.test.ts",
     "title": "every team edit requires the requested account, current role and observed version",
-    "digest": "e3a8e08cbad615d7dae38152041db28b79ae978b6f0269f026d545744227d03b",
+    "digest": "4f67e5a708e24d08aaa402ae6b005c80becacce04d0e0220074c1c888de74c76",
     "observations": {
-      "account/team/manage-teams/create": "請求格式、不同帳戶、失效 Owner、一般成員及舊版本拒絕，不呼叫提交 Port。",
-      "account/team/manage-teams/delete": "請求格式、不同帳戶、失效 Owner、一般成員及舊版本拒絕，不呼叫提交 Port。",
-      "account/team/manage-teams/rename": "請求格式、不同帳戶、失效 Owner、一般成員及舊版本拒絕，不呼叫提交 Port。",
-      "account/team/manage-teams/visibility": "請求格式、不同帳戶、失效 Owner、一般成員及舊版本拒絕，不呼叫提交 Port。",
-      "account/team/manage-teams/set-parent": "請求格式、不同帳戶、失效 Owner、一般成員及舊版本拒絕，不呼叫提交 Port。"
+      "account/team/manage-teams/create": "請求格式、不同帳戶、失效 Owner、缺少所需團隊權限及舊版本拒絕，不呼叫提交 Port。",
+      "account/team/manage-teams/delete": "請求格式、不同帳戶、失效 Owner、缺少所需團隊權限及舊版本拒絕，不呼叫提交 Port。",
+      "account/team/manage-teams/rename": "請求格式、不同帳戶、失效 Owner、缺少所需團隊權限及舊版本拒絕，不呼叫提交 Port。",
+      "account/team/manage-teams/visibility": "請求格式、不同帳戶、失效 Owner、缺少所需團隊權限及舊版本拒絕，不呼叫提交 Port。",
+      "account/team/manage-teams/set-parent": "請求格式、不同帳戶、失效 Owner、缺少所需團隊權限及舊版本拒絕，不呼叫提交 Port。"
     }
   },
   {
     "file": "tests/properties/team-proof.test.ts",
     "title": "a rejected removal cannot bypass the link guard and recreation gets a different incarnation",
-    "digest": "d6262248b2b9f6869f7cfa0ebc9c53275a5de25661bd01760a0ab00b1498a125",
+    "digest": "f5038c1b164f70d70ab6574e8efde5c8bd2f282fbf82faaade5e5eabd1ed0ee7",
     "observations": {
       "account/team/manage-teams/create": "拒絕隱藏子團隊，建立後核對創建者、父節點、重複拒絕及重建世代。",
-      "account/team/manage-teams/delete": "有子團隊不得刪除，移除 Port 拒絕時原版保留，成功刪除後舊版重試衝突。"
+      "account/team/manage-teams/delete": "Owner 刪除父團隊時一併提交子樹移除，移除 Port 拒絕時原版保留，成功刪除後舊版重試衝突。"
     }
   },
   {
@@ -1417,9 +1426,9 @@
   {
     "file": "tests/properties/username-proof.test.ts",
     "title": "team slug claim is recorded once and a new incarnation cannot read or replay it",
-    "digest": "4cf3fe4fadaea326e9548bb816b79e73d2b6624f49797a2ae664be679ea2fe45",
+    "digest": "2a8dc76261e48fbdcbfce1d5858054f6b734d605b2412a57eefe4baee4482dec",
     "observations": {
-      "account/slugs/read": "取得現行名稱，新世代不繼承名稱，退出後查無資料",
+      "account/slugs/read": "新世代不繼承名稱，組織 Owner 離隊仍可管理，撤銷 Owner 後查無資料",
       "account/slugs/change": "同次申領重播只記一次，團隊重建後拒絕先前世代",
       "account/slugs/resolve": "同代可解析，新世代不能沿用舊綁定"
     }
@@ -1459,23 +1468,22 @@
   {
     "file": "tests/properties/roster-commit.test.ts",
     "title": "owner operations preserve membership, apply one conditional replacement and reject stale authority",
-    "digest": "84c0c40cc8f4654a3f21888945a904b4e34185d80a72ddafa721d54b4afec1d6",
+    "digest": "ff1768016a205b02dabd5d7fe512bf7d5d30584f4610115148d843ef8c5eed0a",
     "observations": {
       "account/ownership/manage-owners/grant": "撤權、非成員及錯版拒絕，提交衝突可重試，相同資格不重複寫入",
       "account/ownership/manage-owners/remove": "拒絕移除最後有效擁有者，移除其他人的直接資格仍保留成員",
-      "account/ownership/manage-owners/transfer": "僅可移交給現有成員，原擁有者重送無權再異動",
-      "iam/compatibility/revoke-owner": "相容入口與正式移除共用最後擁有者及在籍保護"
+      "account/ownership/manage-owners/transfer": "僅可移交給現有成員，原擁有者重送無權再異動"
     }
   },
   {
     "file": "tests/properties/roster-commit.test.ts",
-    "title": "affiliation and link changes require both live owners and the exact enterprise revision at commit",
-    "digest": "30bef756d8a15fd8fe9f92b7f0fcfd66bf9c5d917ee061453206abb820874cc1",
+    "title": "affiliation requires both owners and team assignment requires enterprise authority with both versions",
+    "digest": "3ae7f814e5017c83707f6d4e1fa0f06252348d079a8b5814fb89409c19a7733a",
     "observations": {
       "account/team/manage-teams/affiliate": "雙方授權並提交企業版本，所屬與空連結一起保存",
       "account/team/manage-teams/detach": "撤回歸屬和清空連結共同提交，任一方撤權不寫入",
-      "account/team/manage-teams/link": "雙方授權且版本一致才可建立連結，提交失敗可重試",
-      "account/team/manage-teams/unlink": "雙方授權且版本一致才可解除連結，錯版不寫入"
+      "account/team/manage-teams/link": "企業 Owner 授權且雙端版本一致才可建立連結，提交失敗可重試",
+      "account/team/manage-teams/unlink": "企業 Owner 授權且雙端版本一致才可解除連結，錯版不寫入"
     }
   },
   {

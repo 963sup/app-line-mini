@@ -211,7 +211,7 @@
       "content/digest-subscription/read",
       "content/digest-subscription/subscribe",
       "content/digest-subscription/cancel",
-      "interaction/groupBinding/compatibility"
+      "interaction/groupBinding/http"
     ],
     [
       "tests/properties/line-operations.test.ts#all twelve RPC actions reject mismatched subjects before source effects"
@@ -286,7 +286,6 @@
     [
       "account/ownership/manage-owners/grant",
       "account/ownership/manage-owners/remove",
-      "iam/compatibility/revoke-owner",
       "iam/membership/change-owner-eligibility/add-member",
       "iam/membership/change-owner-eligibility/remove-member",
       "account/ownership/manage-owners/transfer"
@@ -667,10 +666,12 @@
       "account/team/manage-teams/create",
       "account/team/manage-teams/delete",
       "account/team/manage-teams/rename",
+      "account/team/manage-teams/creation-policy",
       "account/team/manage-teams/visibility",
       "account/team/manage-teams/set-parent"
     ],
     [
+      "tests/properties/team-alignment.test.ts#only owners configure team creation and member-created teams grant maintainer to the creator",
       "tests/properties/team-proof.test.ts#every team edit requires the requested account, current role and observed version",
       "tests/properties/team-proof.test.ts#a rejected removal cannot bypass the link guard and recreation gets a different incarnation",
       "tests/properties/team-proof.test.ts#maintainer edits keep identity and cannot publish a failed or stale write",
@@ -689,6 +690,7 @@
       "account/team/manage-teams/set-parent"
     ],
     [
+      "tests/properties/team-alignment.test.ts#only owners configure team creation and member-created teams grant maintainer to the creator",
       "tests/properties/team-proof.test.ts#every team edit requires the requested account, current role and observed version",
       "tests/properties/team-proof.test.ts#a rejected removal cannot bypass the link guard and recreation gets a different incarnation",
       "tests/properties/team-proof.test.ts#moving a team validates the entire lineage before writing and permits safe detachment"

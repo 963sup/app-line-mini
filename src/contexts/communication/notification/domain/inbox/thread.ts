@@ -17,7 +17,7 @@ export type ThreadState = VersionedOccurrence &
   Flags & {
     subscribed: boolean
     subscribedSince?: number
-    resourceSubscribed?: boolean
+    resourceSubscribed: boolean
     mentionRevision?: number
     collaborationRevision?: number
     reason?: 'assignment' | CollaborationReason
@@ -36,7 +36,7 @@ export function applyAssignment(
   return {
     ...current,
     ...event,
-    ...(current?.resourceSubscribed === false && { resourceSubscribed: true }),
+    resourceSubscribed: true,
     occurredAt: Math.max(current?.occurredAt ?? 0, event.occurredAt),
     ...(current?.reason && {
       reason: event.occurredAt >= current.occurredAt ? ('assignment' as const) : current.reason,
@@ -83,7 +83,7 @@ export function applyMention(
     ...current,
     version: current?.version ?? 0,
     mentionRevision: event.contentRevision,
-    ...(current?.resourceSubscribed === false && { resourceSubscribed: true }),
+    resourceSubscribed: true,
     occurredAt: Math.max(current?.occurredAt ?? 0, event.occurredAt),
     reason:
       !current || event.occurredAt >= current.occurredAt

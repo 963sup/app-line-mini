@@ -120,7 +120,7 @@ export type Conversation = {
   noteRevision?: number
   questionCalls?: number
   questionCharacters?: number
-  evidenceSequence?: number
+  evidenceSequence: number
   policy: ConversationPolicy
   /** 訂閱版本用於拒絕晚到的取消或重送；已準備的推論限同一來源版本。 */
   digestVersion?: number
@@ -135,15 +135,13 @@ export type Conversation = {
   messages: Array<ConversationMessage>
   candidates?: Array<Candidate>
   extractionPending?: Array<string>
-  removed: Array<string>
   summary: ConversationSummary | null
 }
 
 /** 訊息快照與摘要共同更新，避免刪除或被排除的內容繼續出現在摘要。 */
 function collectMessage(state: Conversation, event: ConversationEvent, now: number) {
-  const { policy, messages, removed } = state
+  const { policy, messages } = state
   if (now >= policy.expiresAt || event.at > now || event.at < policy.startedAt) return state
-  if (removed.includes(event.id)) return state
   const current = messages.find((message) => message.id === event.id)
   if (event.kind !== 'remove' && current && (event.kind === 'message' || event.at <= current.at))
     return state
@@ -164,19 +162,9 @@ function collectMessage(state: Conversation, event: ConversationEvent, now: numb
     event.text.length <= 1000
   if (!accepted) {
     if (event.kind === 'message') return state
-    // 容量耗盡時暫停收集，以免丟棄收回標記後又復原內容。
-    if (removed.length >= 500)
-      return {
-        ...state,
-        policy: { ...policy, expiresAt: now },
-        messages: [],
-        summary: null,
-        revision: state.revision + 1,
-      }
     return {
       ...state,
       messages: messages.filter(({ id }) => id !== event.id),
-      removed: [...removed, event.id],
       summary: null,
       revision: state.revision + 1,
     }

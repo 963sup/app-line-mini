@@ -1,3 +1,4 @@
+import { reviewParent } from '../../../domain/structure/parent-review.ts'
 import { permitsOwnerAction } from '../../../domain/ownership/ownership.ts'
 import { canAdvanceVersion } from '../../../../../../core/resource/version.ts'
 import type { TeamCommand } from '../../ports/in/team/manage-teams.ts'
@@ -16,20 +17,59 @@ export async function manageTeams(
 > {
   const { accountId, expectedVersion } = input
   const state = await services.read(accountId)
+  if (state?.id !== accountId) return { status: 'forbidden' }
+  const owner = permitsOwnerAction(subject, state, services.mayManage)
+  if (!owner && services.mayManage && permitsOwnerAction(subject, state))
+    return { status: 'forbidden' }
+  if (input.action === 'set-parent' && 'review' in input) {
+    const teams = reviewParent(
+      state,
+      subject,
+      owner,
+      input.teamId,
+      input.parentTeamId,
+      input.review,
+    )
+    if (!teams) return { status: 'forbidden' }
+    if (state.version !== expectedVersion || !canAdvanceVersion(expectedVersion))
+      return { status: 'conflict' }
+    return (await services.save(accountId, expectedVersion, { teams }))
+      ? { status: 'ok', version: expectedVersion + 1 }
+      : { status: 'conflict' }
+  }
+  const assignment = input.action === 'link' || input.action === 'unlink'
+  const creating =
+    input.action === 'create' &&
+    state.kind === 'Organization' &&
+    state.membersCanCreateTeams !== false &&
+    state.members.includes(subject) &&
+    (!input.parentTeamId || maintainsTeam(subject, state, input.parentTeamId))
+  const managing =
+    'teamId' in input &&
+    maintainsTeam(subject, state, input.teamId) &&
+    (input.action === 'rename' ||
+      input.action === 'visibility' ||
+      (input.action === 'set-parent' &&
+        (input.parentTeamId === null || maintainsTeam(subject, state, input.parentTeamId))) ||
+      (input.action === 'delete' &&
+        !state.teams?.some((team) => team.parentTeamId === input.teamId)))
+  if (!owner && !assignment && !creating && !managing) return { status: 'forbidden' }
   if (
-    state?.id !== accountId ||
-    (!permitsOwnerAction(subject, state, services.mayManage) &&
-      !(
-        (input.action === 'rename' || input.action === 'visibility') &&
-        maintainsTeam(subject, state, input.teamId)
-      ))
+    assignment &&
+    (state.kind !== 'Organization' ||
+      !state.enterpriseId ||
+      state.enterpriseId !== input.teamId.split('/')[0])
   )
     return { status: 'forbidden' }
-  if (state.version !== expectedVersion || !canAdvanceVersion(expectedVersion))
-    return { status: 'conflict' }
+  const stale = state.version !== expectedVersion || !canAdvanceVersion(expectedVersion)
+  if (!assignment && stale) return { status: 'conflict' }
   let patch: TeamStructure
   let guard: { id: string; version: number } | undefined
-  if (
+  if (input.action === 'creation-policy') {
+    if (state.kind !== 'Organization' || typeof input.membersCanCreateTeams !== 'boolean')
+      return { status: 'invalid' }
+    patch = { membersCanCreateTeams: input.membersCanCreateTeams }
+  } else if (
     input.action === 'create' ||
     input.action === 'set-parent' ||
     input.action === 'rename' ||
@@ -48,7 +88,14 @@ export async function manageTeams(
       return (await services.removeTeam(accountId, expectedVersion, input.teamId, decision.teams))
         ? { status: 'ok', version: expectedVersion + 1 }
         : { status: 'conflict' }
-    patch = { teams: decision.teams }
+    patch = {
+      teams:
+        input.action === 'rename' && 'notifications' in input
+          ? decision.teams.map((team) =>
+              team.id === input.teamId ? { ...team, notifications: input.notifications } : team,
+            )
+          : decision.teams,
+    }
   } else {
     const enterpriseId = 'enterpriseId' in input ? input.enterpriseId : input.teamId.split('/')[0]
     if (state.kind !== 'Organization' || governedAccountKind(enterpriseId) !== 'Enterprise')
@@ -60,6 +107,7 @@ export async function manageTeams(
       !permitsOwnerAction(subject, enterprise, services.mayManage)
     )
       return { status: 'forbidden' }
+    if (stale) return { status: 'conflict' }
     guard = { id: enterpriseId, version: enterprise.version }
     const decision = changeEnterpriseAffiliation(state, enterpriseId, enterprise.teams ?? [], input)
     if (decision.status !== 'ok') return { status: decision.status }

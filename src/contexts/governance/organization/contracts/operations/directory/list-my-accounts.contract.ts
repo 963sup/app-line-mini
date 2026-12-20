@@ -8,12 +8,27 @@ const account = v.object({
   enterpriseId: v.optional(v.string()),
   hasOrganizationMembership: v.optional(v.boolean()),
   viaEnterpriseTeam: v.optional(v.boolean()),
+  teamCreationVersion: v.optional(v.number()),
+  membersCanCreateTeams: v.optional(v.boolean()),
   canCreateEnterprise: v.optional(v.boolean()),
 })
 const team = v.object({
   id: v.string(),
   name: v.string(),
   description: v.optional(v.string()),
+  notifications: v.optional(v.boolean()),
+  reviews: v.optional(
+    v.array(
+      v.object({
+        child: v.string(),
+        parent: v.string(),
+        childName: v.string(),
+        parentName: v.string(),
+        cancel: v.boolean(),
+      }),
+    ),
+  ),
+  candidates: v.optional(v.array(v.object({ id: v.string(), name: v.string() }))),
   maintainerVersion: v.optional(v.number()),
   ownerAccountId: v.string(),
   visible: v.optional(v.boolean()),

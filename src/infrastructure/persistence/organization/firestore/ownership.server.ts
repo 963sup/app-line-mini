@@ -11,18 +11,19 @@ import {
   affiliationChange,
   canEstablishEnterprise,
   changedIds,
-  compatibleTeams,
   effectiveMembership,
   enterpriseMembershipTeams,
   governanceCreationKind,
   governedAccountKind,
   initialGovernance,
+  isEnterpriseRoster,
   membershipDirectory,
   permitsGovernancePatch,
   preservesOwner,
   retainedPublicMembers,
   retainedTeams,
   teamAccessChanges,
+  validTeamRoster,
 } from '../../../../contexts/governance/organization/contracts/persistence.ts'
 import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/native-transaction.server.ts'
 import { markAccountAccessChange } from './mark-account-access-change.server.ts'
@@ -43,6 +44,7 @@ type AccountDocument = GovernanceState &
     | 'enterpriseAffiliationVersion'
     | 'linkedTeams'
     | 'teamLinkVersions'
+    | 'membersCanCreateTeams'
     | 'repositoryBasePermission'
     | 'publicMembers'
   >
@@ -57,18 +59,34 @@ function mapGovernedAccount(id: string, data: AccountDocument): GovernedAccount 
   const kind = governedAccountKind(id)
   if (!kind) return undefined
   const { version, name, members, directOwners, teams } = data
+  if (
+    data.linkedTeams?.some((teamId) => {
+      const generation = data.teamLinkVersions?.[teamId]
+      return (
+        !generation || !Number.isSafeInteger(generation) || generation < 1 || generation > version
+      )
+    })
+  )
+    return undefined
   const governance = {
     ...(data.visible === true && { visible: true }),
     version,
     members,
     directOwners,
     ...(name !== undefined && { name }),
-    ...(teams !== undefined && { teams: compatibleTeams(id, teams) }),
   }
-  if (kind === 'Enterprise') return { ...governance, kind, id }
+  if (kind === 'Enterprise') {
+    if (teams && !isEnterpriseRoster(id, teams)) return undefined
+    return { ...governance, kind, id, ...(teams && { teams }) }
+  }
+  if (teams && !validTeamRoster(id, teams)) return undefined
   const { enterpriseId, enterpriseAffiliationVersion, linkedTeams, repositoryBasePermission } = data
   return {
     ...governance,
+    ...(teams && { teams }),
+    ...(data.membersCanCreateTeams !== undefined && {
+      membersCanCreateTeams: data.membersCanCreateTeams,
+    }),
     ...(data.publicMembers && { publicMembers: data.publicMembers }),
     kind,
     id,
@@ -218,6 +236,7 @@ function ownershipDocuments(db: Firestore) {
     const current = await read(id, transaction)
     if (!current || current.version !== version || !canAdvanceVersion(version)) return false
     if (!permitsGovernancePatch(current, patch)) return false
+    if (patch.teams && !validTeamRoster(id, patch.teams)) return false
     const source =
       guard?.id ??
       (patch.repositoryBasePermission !== undefined && current.linkedTeams?.length
@@ -235,7 +254,7 @@ function ownershipDocuments(db: Firestore) {
         ? await withFirestoreTransactionScope(db, transaction, (scope) =>
             prepareInitialSlug(
               { owner: { kind: current.kind, id }, collection: 'Team' },
-              { id: uuid, generation: newTeam.incarnation ?? newTeam.id },
+              { id: uuid, generation: newTeam.incarnation },
               newTeam.name,
               firestoreSlugs(scope),
             ),
@@ -297,7 +316,11 @@ function ownershipDocuments(db: Firestore) {
           accounts.where('linkedTeams', 'array-contains', teamId).limit(1),
         )
         if (!links.empty) return false
-        if (!(await invalidateTeamAccess(transaction, current, teams))) return false
+        if (
+          !validTeamRoster(id, teams) ||
+          !(await invalidateTeamAccess(transaction, current, teams))
+        )
+          return false
         transaction.update(accounts.doc(id), { teams, version: version + 1 })
         markAccountAccessChange(db, transaction, id)
         return true

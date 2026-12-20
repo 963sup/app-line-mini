@@ -85,8 +85,12 @@ test('every team edit requires the requested account, current role and observed 
     expect(await run('u', command)).toEqual({ status: 'forbidden' })
     expect(await run('owner', command, 3)).toEqual({ status: 'conflict' })
   }
+  const limited = fixture([
+    { ...root, maintainers: [] },
+    { ...leaf, maintainers: [] },
+  ])
   for (const command of [create, remove, attach]) {
-    expect(await run('m', command)).toEqual({ status: 'forbidden' })
+    expect(await limited.run('m', command)).toEqual({ status: 'forbidden' })
   }
   expect(save).not.toHaveBeenCalled()
   expect(removeTeam).not.toHaveBeenCalled()
@@ -106,11 +110,14 @@ test('a rejected removal cannot bypass the link guard and recreation gets a diff
     visible: true,
     parentTeamId: root.id,
     members: ['owner'],
+    maintainers: ['owner'],
     incarnation: expect.stringMatching(/^.+$/),
   })
   expect(await run('owner', create, 5)).toEqual({ status: 'conflict' })
+  removeTeam.mockResolvedValueOnce(false)
   expect(await run('owner', { ...remove, teamId: root.id }, 5)).toEqual({ status: 'conflict' })
-  expect(removeTeam).not.toHaveBeenCalled()
+  expect(removeTeam).toHaveBeenCalledExactlyOnceWith(accountId, 5, root.id, [])
+  removeTeam.mockClear()
   removeTeam.mockResolvedValueOnce(false)
   expect(await run('owner', remove, 5)).toEqual({ status: 'conflict' })
   expect(removeTeam).toHaveBeenCalledExactlyOnceWith(accountId, 5, leaf.id, [root])

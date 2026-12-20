@@ -10,7 +10,7 @@ import { firestoreUsernames } from '../../../../infrastructure/persistence/organ
 import { firestoreSlugs } from '../../../../infrastructure/persistence/organization/firestore/slug.server.ts'
 import { repositoryReader } from '../../../../infrastructure/persistence/repository/firestore/repository.server.ts'
 import { firestoreRepositories } from '../../../dependencies/repository/firestore/repository.server.ts'
-import { readAccountOwnership } from '../collaboration.server.ts'
+import { ownershipInScope } from '../../../../infrastructure/persistence/organization/firestore/ownership.server.ts'
 
 export async function slugsForActor(
   { subject }: Principal,
@@ -23,7 +23,7 @@ export async function slugsForActor(
     sources: (scope) => ({
       names: firestoreUsernames(scope),
       store: firestoreSlugs(scope),
-      readAccount: (id) => readAccountOwnership(id, scope),
+      readAccount: ownershipInScope(scope).read,
       permission: repositoryReader(scope, firestoreRepositories).permission,
     }),
   })

@@ -4,7 +4,7 @@
 
 - Both entry points for public Project summaries import the same Composition and parser and return the same projection. They locate a Project by Owner and Project sequence number. Tests must cover the largest valid number, hidden and missing Projects, and the public title. [Use case tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/project/tests/application/project/read-public-container.test.ts) · [Dual-transport tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/browser/repositories.spec.ts)
 - For Project manage, HTTP parses the command directly. RPC also checks that the subject matches the session. Preserve both wire formats and the RPC rejection branch during migration. [HTTP](../../../src/routes/api/handlers/project/project/manage-project.http.server.ts) · [RPC](../../../src/routes/functions/project/project/manage-project.functions.ts)
-- [IAM roster transitions](../../../src/contexts/governance/iam/ports.md) retain the revoke-owner alias. Adding an absent user with a dormant Owner assignment returns invalid. An invitation grant that cannot admit the user fails before redemption. Revoke the stale assignment through account.owner.remove before retrying against the new version. [IAM-ROSTER-01](../../oracles/organization/ownership-transition.md)
+- [IAM roster transitions](../../../src/contexts/governance/iam/ports.md) use account.owner.remove for owner removal. Adding an absent user with a dormant Owner assignment returns invalid. An invitation grant that cannot admit the user fails before redemption. Revoke the stale assignment through account.owner.remove before retrying against the new version. [IAM-ROSTER-01](../../oracles/organization/ownership-transition.md)
 - Account manage-owners maps last-owner to 409. Preserve this mapping when introducing a generic response handler. [Adapter](../../../src/routes/api/handlers/iam/ownership/manage-owners.http.server.ts)
 - Named contract checks start from declarations and look for Adapters. Removing the last declaration leaves no starting point. Also check for missing contracts by tracing back from production entry points. Test the negative case by removing the contract while leaving the entry point executable.
 - The scaffolding tool identifies a unique Composition from the contract wiring. It stops if multiple RPCs prevent a unique match. Dry runs and writes use the same criteria. Existing HTTP metadata must correspond to an existing Route and Adapter. Rerunning the tool must never fabricate missing wiring.
@@ -56,16 +56,15 @@ Expand the inventory below by intent prefix or search by [full operation ID](../
 
 <a id="移除直接-owner-的相容入口"></a>
 
-### Compatibility entry points for removing a direct Owner
+### Removing a direct Owner
 
-Both public URLs and their respective action values remain compatible. Both use the same Account transaction to revoke a direct Owner assignment.
+Only account.owner.remove can revoke direct ownership. Membership changes reject the retired action.
 
 <a id="diagram-05"></a>
 
 ```mermaid
 flowchart TD
     A["Account manage-owners/remove"] --> C["ownershipServices.change"]
-    I["IAM change-owner-eligibility/revoke-owner"] -->|Map intent only| C
     C --> D{"Actor authorized, version current, and at least one eligible Owner remaining?"}
     D -->|Yes| E["Account removes the target from directOwners and preserves membership"]
     D -->|No| F["Reject the change and keep the original assignment"]

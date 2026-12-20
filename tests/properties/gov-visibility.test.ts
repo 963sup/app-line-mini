@@ -6,6 +6,9 @@ const ownerId = 'organization:source'
 const enterpriseId = 'enterprise:one'
 const subject = 'reader'
 const repository = {
+  ownerGeneration: 0,
+  accessVersion: 0,
+  governanceVersion: 0,
   ownerId,
   archived: false,
   visibility: {

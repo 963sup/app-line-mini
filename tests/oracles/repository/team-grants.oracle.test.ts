@@ -112,6 +112,7 @@ oracleProperty<typeof histories extends fc.Arbitrary<infer H> ? H : never, unkno
         null,
         null,
         null,
+        null,
       ],
       moves: [
         { teamReads: [{ id: 'other', incarnation: 'new' }], accessVersion: v + 1 },
@@ -150,9 +151,10 @@ oracleProperty<typeof histories extends fc.Arbitrary<infer H> ? H : never, unkno
         { ownerId, ownerVersion: null },
       ].map((expected) => roles.map((role) => acceptsRepositoryScope(expected, actual, role)))
       const roster = [
-        { id: 'foreign', name: 'X', ownerAccountId: 'x' },
+        { id: 'empty', name: 'E', ownerAccountId: ownerId, incarnation: '' },
+        { id: 'foreign', name: 'X', incarnation: 'foreign', ownerAccountId: 'x' },
         { id: 't', name: 'T', ownerAccountId: ownerId, incarnation: 'new' },
-        { id: 's', name: 'S', ownerAccountId: ownerId },
+        { id: 's', name: 'S', incarnation: 's', ownerAccountId: ownerId },
       ]
       const directory = repositoryTeamDirectory(ownerId, roster)
       const grants = [old, fresh, sibling, { id: 'foreign', incarnation: 'foreign' }]
@@ -162,7 +164,7 @@ oracleProperty<typeof histories extends fc.Arbitrary<infer H> ? H : never, unkno
           ['t', uid === 'u' ? 'new' : 'old'],
           ['s', uid === 'v' ? 's' : 'old'],
         ])
-      const affected = ['t', 's', 'foreign', 'absent'].map(
+      const affected = ['t', 's', 'foreign', 'absent', 'empty'].map(
         (id) => repositoryTeamChange(ownerId, id, v, facts, membership) ?? null,
       )
       affected.push(

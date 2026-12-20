@@ -90,9 +90,7 @@ export async function listNativeAnnouncements(
 ) {
   const { db, transaction: tx } = firestoreTransaction(attempt)
   // Undefined result means an invalid continuation, never a first-page fallback.
-  // A value cursor survives withdrawal of its anchor. A legacy key can still
-  // resolve to the original creation instant within this authorized scope.
-  const collection = db.collection('contentAnnouncements')
+  // A value cursor survives withdrawal of its anchor.
   let query = publishedAnnouncements(db, scope)
   if (cursor !== undefined) {
     const parts = /^(\d{1,12}):(\d{1,9}):([a-f0-9]{64})$/.exec(cursor)
@@ -104,18 +102,6 @@ export async function listNativeAnnouncements(
         return
       }
       query = query.startAfter(stamp, parts[3])
-    } else if (/^[a-f0-9]{64}$/.test(cursor)) {
-      const anchor = await tx.get(collection.doc(cursor))
-      if (
-        anchor.get('ownerId') === scope.ownerId &&
-        anchor.get('repositoryId') === scope.repositoryId &&
-        anchor.get('ownerGeneration') === scope.ownerGeneration &&
-        anchor.createTime
-      ) {
-        const stamp = anchor.get('publication') ?? anchor.createTime
-        if (!(stamp instanceof Timestamp)) return
-        query = query.startAfter(stamp, cursor)
-      } else return
     } else return
   }
   const page = await tx.get(query.limit(26))

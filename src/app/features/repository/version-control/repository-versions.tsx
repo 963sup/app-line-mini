@@ -439,7 +439,7 @@ function VersionWorkspace({
         )}
       </div>
       {empty && !draft && (
-        <p className="text-xs text-muted-foreground">{m.legacy_version_init_description()}</p>
+        <p className="text-xs text-muted-foreground">{m.empty_version_init_description()}</p>
       )}
       {draft &&
         (!draft.existing ||
@@ -520,7 +520,7 @@ function VersionWorkspace({
           </article>
         )}
         <div className="grid gap-3 ui-panel-spacious">
-          <p className="text-sm text-muted-foreground">{m.legacy_version_init_description()}</p>
+          <p className="text-sm text-muted-foreground">{m.empty_version_init_description()}</p>
           {empty && full && view.canWrite && (
             <>
               <DataEditor branch="main" disabled={busy} send={send} />

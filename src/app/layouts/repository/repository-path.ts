@@ -36,9 +36,7 @@ export function repositoryDetail(section: string, value: string) {
     value.length <= 100
   )
     return { section, value } as const
-  // Resolve legacy short links to the canonical Actions URL before constructing the mask.
-  if ((section === 'actions' || section === 'insights') && value === 'activity')
-    return { section: 'actions', value } as const
+  if (section === 'actions' && value === 'activity') return { section: 'actions', value } as const
   if (section === 'insights' && value !== 'pulse' && insightSections.some((s) => s === value))
     return { section, value } as const
   if ((section === 'actions' || section === 'files') && /^[a-f0-9]{64}$/.test(value))

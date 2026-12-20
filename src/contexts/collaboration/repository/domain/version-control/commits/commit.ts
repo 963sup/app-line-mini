@@ -108,7 +108,7 @@ export function compareCommits(base: Commit, head: Commit): Array<SnapshotChange
   return changes
 }
 
-/** Legacy single-parent commits stay readable; new merges record ordered parents. */
+/** A merge records ordered parents. A normal commit has at most one parent. */
 export function commitParents(commit: Commit): ReadonlyArray<string> {
   return commit.parentIds ?? (commit.parentId ? [commit.parentId] : [])
 }

@@ -4,8 +4,8 @@
 | ------------------------ | -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | points.program.create    | 有效 Enterprise Owner／企業                        | 唯一計畫；同名稱重送成功                                                                                                                                         |
 | points.authorization.set | 有效 Enterprise Owner／當前旗下 Organization       | 依 expectedVersion 與歸附世代授權或撤銷發放                                                                                                                      |
-| points.account.list      | 本人                                               | 當前企業及已持有的歷史企業帳戶；仍可讀的舊組織帳戶                                                                                                               |
-| points.account.read      | 本人、有效企業 Owner，或授權組織 Owner／自己的成員 | 本人與企業 Owner 查餘額及 50 筆交易；委派對他人僅顯示發放資格；歷史組織唯讀。balanceOnly 僅限本人指定企業，不接受組織與游標，回傳已確認餘額，未啟用計畫時為 null |
+| points.account.list      | 本人                                               | 當前企業及已持有的歷史企業帳戶                                                                                                               |
+| points.account.read      | 本人、有效企業 Owner，或授權組織 Owner／自己的成員 | 本人與企業 Owner 查餘額及 50 筆交易；委派對他人僅顯示發放資格。balanceOnly 僅限本人指定企業，不接受組織與游標，回傳已確認餘額，未啟用計畫時為 null |
 
 Points 交易 （points.transaction.grant）→ 企業 Owner 或受委派組織 Owner 向有效成員發放；企業 Owner 或受委派組織 Owner 向有效成員發放 → 同企業正 Delta，委派回執隱藏他人餘額；Points 交易 （points.transaction.deduct）→ 企業 Owner 對有效成員扣除，負 Delta 且不得透支；Points 交易 （points.transaction.reverse）→ 企業 Owner 對有效成員原交易一次完整沖銷。
 

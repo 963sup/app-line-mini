@@ -9,9 +9,6 @@ import type { OperationContract } from '../../../../../../core/operation/contrac
 export const setSubscriptionContract = {
   operationId: 'notification.subscription.set',
   authentication: 'required',
-  input: v.union([
-    v.object({ ...subscriptionScope, watching: v.boolean(), policy: v.optional(v.never()) }),
-    v.object({ ...subscriptionScope, policy: watchPolicy, watching: v.optional(v.never()) }),
-  ]),
+  input: v.strictObject({ ...subscriptionScope, policy: watchPolicy }),
   output: subscriptionResult,
 } as const satisfies OperationContract

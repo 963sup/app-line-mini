@@ -1,8 +1,6 @@
+export { mentionedTeamMembers, teamMentionKeys } from '../domain/membership/team-mentions.ts'
 export type { EligibilityCommand } from '../application/ports/in/membership/change-owner-eligibility.ts'
-export {
-  changeOwnerEligibility,
-  setMembershipVisibility,
-} from '../application/commands/membership/change-owner-eligibility.ts'
+export { setMembershipVisibility } from '../application/commands/membership/change-owner-eligibility.ts'
 export type { MembershipCommand } from '../application/ports/in/membership/change-team-membership.ts'
 export { changeTeamMembership } from '../application/commands/membership/change-team-membership.ts'
 export type { MembersQuery } from '../application/queries/membership/read-members.ts'

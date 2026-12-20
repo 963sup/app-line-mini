@@ -21,7 +21,7 @@
 
 ## Invariants
 
-團隊解析需同時具有帳戶與團隊成員資格。企業管理查閱與更名依有效直接 Owner 判定。不得修改輸入。
+團隊解析需同時具有帳戶與團隊成員資格。企業管理查閱與更名依有效直接 Owner 判定。組織團隊更名由組織 Owner 或當前維護者執行。不得修改輸入。
 
 ## State Transitions
 
@@ -29,7 +29,7 @@
 
 ## Edge Cases
 
-缺少來源、未記錄世代的舊團隊、錯誤的帳戶或識別碼、同名不同來源。
+缺少來源、持有當前世代的維護者、錯誤的帳戶或識別碼、同名不同來源。
 
 ## Counterexamples
 
@@ -109,16 +109,28 @@ const histories: Array<History> = [
     expected: 'g3',
   },
   {
-    name: 'legacy',
+    name: 'maintainer generation',
     lookup: 'team',
     args: [
       'u',
       org,
       't',
-      { ...account, teams: [{ id: team.id, ownerAccountId: org, members, name: 'ops' }] },
+      {
+        ...account,
+        teams: [
+          {
+            incarnation: 'gen',
+            id: team.id,
+            ownerAccountId: org,
+            members,
+            maintainers: ['u'],
+            name: 'ops',
+          },
+        ],
+      },
       'change',
     ],
-    expected: 'organization:a/t',
+    expected: 'gen',
   },
   {
     name: 'other id',
@@ -163,7 +175,7 @@ const histories: Array<History> = [
     expected: undefined,
   },
   {
-    name: 'team revoked',
+    name: 'organization owner outside team',
     lookup: 'team',
     args: [
       'u',
@@ -172,7 +184,37 @@ const histories: Array<History> = [
       { ...account, directOwners: ['u'], teams: [{ ...team, members: [] }] },
       'change',
     ],
+    expected: 'g2',
+  },
+  {
+    name: 'ordinary organization member cannot rename',
+    lookup: 'team',
+    args: ['u', org, 't', account, 'change'],
     expected: undefined,
+  },
+  {
+    name: 'revoked team maintainer cannot rename',
+    lookup: 'team',
+    args: [
+      'u',
+      org,
+      't',
+      { ...account, teams: [{ ...team, members: [], maintainers: ['u'] }] },
+      'change',
+    ],
+    expected: undefined,
+  },
+  {
+    name: 'organization owner can read settings without joining',
+    lookup: 'team',
+    args: [
+      'u',
+      org,
+      't',
+      { ...account, directOwners: ['u'], teams: [{ ...team, members: [] }] },
+      'read',
+    ],
+    expected: 'g2',
   },
   {
     name: 'enterprise viewer',

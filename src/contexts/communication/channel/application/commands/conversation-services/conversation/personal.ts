@@ -75,8 +75,13 @@ export async function personal(
     used.push(...session.choices)
     return finish(session.choices.map((g, i) => i + 1 + ' ' + g.name).join('\n') || '沒有可用群組')
   }
+  if (input.action === 'group-id' && (session.until <= ports.now || session.selected < 0))
+    return finish(
+      '請先輸入「我的群組」，再依清單輸入「選擇群組 1」。也可在群組標註機器人並輸入「查詢群組 ID」。',
+    )
   if (session.until <= ports.now) return finish('請先輸入「我的群組」')
-  const indices = input.indices.length ? input.indices : [session.selected]
+  const indices =
+    input.action !== 'group-id' && input.indices.length ? input.indices : [session.selected]
   const opened = new Map<string, Opened>()
   for (const index of indices) {
     const choice = session.choices.at(index)
@@ -108,6 +113,8 @@ export async function personal(
   const prior = session.deleting
   session.deleting = null
   switch (input.action) {
+    case 'group-id':
+      return finish('群組 ID：' + first.groupId)
     case 'select':
       session.selected = indices[0]
       return finish('已選擇 ' + first.name)

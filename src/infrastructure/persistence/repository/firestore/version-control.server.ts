@@ -98,7 +98,7 @@ export function versionReader(
       return {
         ownerId: scope.repository.ownerId,
         ...(scope.repository.metadata ? { metadata: scope.repository.metadata } : {}),
-        ownerGeneration: scope.repository.ownerGeneration ?? 0,
+        ownerGeneration: scope.repository.ownerGeneration,
         canRead: true,
         canWrite: scope.canWrite,
         owner: scope.ownerAccess?.canManage === true,

@@ -66,7 +66,7 @@ export type AssignmentNotice = RepositoryItemLocation & {
   title: string
   reason?: 'assignment' | CollaborationReason
   subscribed?: boolean
-  resourceSubscribed?: boolean
+  resourceSubscribed: boolean
   read: boolean
   saved: boolean
   done: boolean

@@ -37,7 +37,7 @@ export function firestoreManualWorkflow(
             if (!scope) return
             return {
               ownerId: scope.repository.ownerId,
-              ownerGeneration: scope.repository.ownerGeneration ?? 0,
+              ownerGeneration: scope.repository.ownerGeneration,
               canRead: true,
               canWrite: scope.canWrite,
               owner: scope.ownerAccess?.canManage === true,

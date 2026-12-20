@@ -350,7 +350,7 @@ function FieldDefinitionForm({
   const removed = field.options
     .filter((option) => !options.some((current) => current.id === option.id))
     .map((option) => option.id)
-  const [version] = useState(field.version ?? 0)
+  const [version] = useState(field.version)
   const [confirm, setConfirm] = useState(false)
   const mutation = useFieldMutation(scope, onSaved)
   const target = { projectId: scope.projectId, fieldId: field.id, expectedVersion: version }

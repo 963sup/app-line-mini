@@ -42,11 +42,7 @@ import {
   repositoryReference,
 } from '../../../domain/repository/repository.ts'
 import type { RepositoryCreation } from '../../../domain/repository/repository.ts'
-import {
-  commitToBranch,
-  initialVersionState,
-  isUnbornVersionHistory,
-} from '../../../domain/repository/version-state.ts'
+import { commitToBranch, isUnbornVersionHistory } from '../../../domain/repository/version-state.ts'
 
 /** Preserve the metadata budget while counting distinct long sources once for storage.
  * Bound expanded reads separately because all snapshots are returned to the client. */
@@ -278,14 +274,6 @@ export async function manageVersionControl(
               }
             : s,
         )
-      // Even an accepted fork or metadata intent can leave durable references to the initial history.
-      // Consume the creation-only marker in the same transaction as the first accepted version command.
-      if (state?.creationOnly) {
-        const currentSource = states.find((s) => s.repositoryId === input.repositoryId) ?? state
-        const retained = { ...currentSource }
-        delete retained.creationOnly
-        states = [...states.filter((s) => s.repositoryId !== input.repositoryId), retained]
-      }
       if (
         !states.every(withinVersionLimits) ||
         (newRepository && !withinVersionLimits(newRepository.version))
@@ -376,9 +364,7 @@ export async function manageVersionControl(
         : { status: 'invalid' }
     }
     if (input.action === 'initialize' || input.action === 'push') {
-      // Legacy containers without a version document retain their published first-commit
-      // contract; only this explicit write may establish the missing initial state.
-      const current = state ?? initialVersionState(input.repositoryId, subject, facts.at)
+      const current = state
       if (!current) return { status: 'invalid' }
       if (input.action === 'initialize' && !isUnbornVersionHistory(current))
         return { status: 'conflict' }

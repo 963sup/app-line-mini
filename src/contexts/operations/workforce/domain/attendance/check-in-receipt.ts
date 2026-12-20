@@ -39,23 +39,19 @@ export function checkInReceiptIntent(
   }
 }
 
-/** Compare only the accepted intent. Historical receipts lack a fingerprint; do not invent one. */
+/** Replay requires both the current owner generation and original fingerprint. */
 export function checkInReceiptStatus(
   intent: ReturnType<typeof checkInReceiptIntent>,
   existing:
     | {
-        action?: unknown
-        requestedSession?: unknown
         ownerGeneration?: unknown
         fingerprint?: unknown
       }
     | undefined,
 ) {
   if (!existing) return
-  if ((existing.ownerGeneration ?? 0) !== intent.ownerGeneration) return 'conflict'
-  const matches =
-    existing.fingerprint === undefined
-      ? existing.action === intent.action && existing.requestedSession === intent.requestedSession
-      : existing.fingerprint === intent.fingerprint
-  return matches ? 'ok' : 'conflict'
+  return existing.ownerGeneration === intent.ownerGeneration &&
+    existing.fingerprint === intent.fingerprint
+    ? 'ok'
+    : 'conflict'
 }

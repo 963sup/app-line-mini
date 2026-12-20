@@ -25,6 +25,11 @@ async function visibleAccounts(subject: string, directory: AccountDirectory) {
       ...(row.kind === 'Enterprise' && { hasOrganizationMembership: sources.has(row.id) }),
       ...(row.enterpriseId && visible.has(row.enterpriseId) && { enterpriseId: row.enterpriseId }),
       ...(row.viaEnterpriseTeam && { viaEnterpriseTeam: true }),
+      ...(row.kind === 'Organization' &&
+        row.teamCreationVersion !== undefined && {
+          teamCreationVersion: row.teamCreationVersion,
+          membersCanCreateTeams: row.membersCanCreateTeams,
+        }),
       ...(row.canCreateEnterprise && { canCreateEnterprise: true }),
     })
   }

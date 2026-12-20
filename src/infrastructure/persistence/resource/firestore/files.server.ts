@@ -17,13 +17,8 @@ import type {
 import { pinnedRevision } from './file-references.server.ts'
 import type { Revision } from './file-references.server.ts'
 
-type RepositoryScope = {
-  repositoryId: string
-  ownerId: string
-  ownerVersion: number | null
-  ownerGeneration?: number
-  subject: string
-}
+import type { RepositoryAccessTarget as RepositoryScope } from '../../../../contexts/collaboration/repository/contracts/index.ts'
+
 /** Source authorization is injected; Resource.Information owns the file and revision documents. */
 type ContentRepositoryAccess = (db: Firestore) => {
   readable: (id: string, subject: string, tx: Transaction) => Promise<unknown>

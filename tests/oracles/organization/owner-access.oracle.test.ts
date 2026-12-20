@@ -124,6 +124,7 @@ oracleProperty<typeof histories extends fc.Arbitrary<infer H> ? H : never, unkno
             teams: [
               {
                 id: 't',
+                incarnation: 'gen',
                 ownerAccountId: s === 'foreign' ? 'enterprise:x' : enterprise,
                 members: s === 'absent' ? [] : ['u'],
               },

@@ -12,7 +12,7 @@ export {
 } from '../domain/membership/membership.ts'
 export type { AccountAccess } from '../application/ports/out/directory/read-account.ts'
 export { retainedPublicMembers } from '../domain/membership/disclosure.ts'
-export { compatibleTeams, disclosedTeams } from '../domain/account/team.ts'
+export { validTeamRoster, disclosedTeams } from '../domain/account/team.ts'
 export type { Team } from '../domain/account/team.ts'
 export type { OwnershipFacts } from '../domain/ownership/ownership.ts'
 export { governedAccountKind } from '../domain/account/governance-namespace.ts'
@@ -38,3 +38,4 @@ export {
   accessChangeRecipients,
   membershipDirectory,
 } from '../domain/account/governed-account.ts'
+export { isEnterpriseRoster, type EnterpriseTeam } from '../domain/account/enterprise.ts'

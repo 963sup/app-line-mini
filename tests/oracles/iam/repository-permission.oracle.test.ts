@@ -74,7 +74,13 @@ const leaf = {
   ownerAccountId: org,
   parentTeamId: 'parent',
 }
-const parent = { id: 'parent', members: [], ownerAccountId: org, parentTeamId: 'root' }
+const parent = {
+  incarnation: 'parent',
+  id: 'parent',
+  members: [],
+  ownerAccountId: org,
+  parentTeamId: 'root',
+}
 const root = { id: 'root', members: [], ownerAccountId: org, incarnation: 'v3' }
 const linked = { id: 'linked', grantScope: org, members: [user], incarnation: 'v2' }
 const roster = { ...member, teams: [leaf, parent, root], repositoryLinks: [linked] }
@@ -93,6 +99,15 @@ const teams: Array<TeamCase> = [
   { name: 'all', account: roster, expected: { ...tree, linked: 'v2' } },
   { name: 'leaf and ancestors', account: roster, filter: 'leaf', expected: tree },
   { name: 'parent is not direct', account: roster, filter: 'parent', expected: {} },
+  {
+    name: 'missing team generation',
+    account: {
+      ...roster,
+      teams: [{ ...leaf, incarnation: '' }, parent, root],
+      repositoryLinks: [{ ...linked, incarnation: '' }],
+    },
+    expected: {},
+  },
   { name: 'link only', account: roster, filter: 'linked', expected: { linked: 'v2' } },
   {
     name: 'link without local teams',
@@ -138,9 +153,12 @@ const teams: Array<TeamCase> = [
     expected: { leaf: 'new' },
   },
   {
-    name: 'legacy direct',
-    account: { ...member, teams: [{ id: 'old', members: [user], ownerAccountId: org }] },
-    expected: { old: 'old' },
+    name: 'direct generation',
+    account: {
+      ...member,
+      teams: [{ id: 'old', incarnation: 'g4', members: [user], ownerAccountId: org }],
+    },
+    expected: { old: 'g4' },
   },
   {
     name: 'enterprise has no inheritance',

@@ -2,10 +2,7 @@ import { changeBinding } from '../../src/contexts/communication/channel/domain/g
 import { isLineCapabilityActiveAt } from '../../src/contexts/communication/channel/domain/group-binding/active-line-capability.ts'
 import { beforeEach, expect, it, vi } from 'vitest'
 import { transactionScopeBrand } from '../../src/core/transaction/scope.ts'
-import {
-  manageLineGroup,
-  manageRepositoryGroupNotification,
-} from '../../src/contexts/communication/channel/application/commands/group-binding/manage-line-group.ts'
+import { manageLineGroup } from '../../src/contexts/communication/channel/application/commands/group-binding/manage-line-group.ts'
 import type { GroupBinding } from '../../src/contexts/communication/channel/domain/group-binding/resource-group.ts'
 import type { GroupSettingsCommand } from '../../src/contexts/communication/channel/application/commands/group-binding/manage-line-group.ts'
 import { operateParticipation } from '../../src/contexts/operations/workforce/application/commands/participation/operate-participation.ts'
@@ -99,11 +96,17 @@ const read = { ...plan, action: 'read' }
 const ok = { status: 'ok' }
 const forbidden = { status: 'forbidden' }
 const conflict = { status: 'conflict' }
-const inspect = { resource, action: 'inspect' }
-const create = { ...scope, action: 'bind' }
-const disable = { ...scope, action: 'set-state', enabled: false }
-const enable = { ...scope, action: 'set-capability', capability: 'check-in-out', enabled: true }
-const remove = { ...scope, action: 'remove' }
+const inspect = { expectedSubject: subject, resource, action: 'inspect' }
+const create = { expectedSubject: subject, ...scope, action: 'bind' }
+const disable = { expectedSubject: subject, ...scope, action: 'set-state', enabled: false }
+const enable = {
+  expectedSubject: subject,
+  ...scope,
+  action: 'set-capability',
+  capability: 'check-in-out',
+  enabled: true,
+}
+const remove = { expectedSubject: subject, ...scope, action: 'remove' }
 
 function fixture() {
   const rows: Array<GroupBinding> = []
@@ -129,10 +132,8 @@ function fixture() {
   }
   const routes: Array<string> = []
   const settings = (actor: string, cmd: GroupSettingsCommand) => {
-    routes.push(cmd.kind === 'legacy' ? 'legacy' : cmd.data.resource.kind)
-    return cmd.kind === 'legacy'
-      ? manageRepositoryGroupNotification(cmd.data, actor, target, port, 10)
-      : manageLineGroup(cmd.data, actor, target, port, 10)
+    routes.push(cmd.data.resource.kind)
+    return manageLineGroup(cmd.data, actor, target, port, 10)
   }
   const sessions: Array<CheckInSession> = []
   const receipts = new Map<string, Record<string, unknown>>()
@@ -219,7 +220,7 @@ function fixture() {
     },
     revision: 1,
     messages: [],
-    removed: [],
+    evidenceSequence: 0,
     summary: null,
   }
   const versions: Array<number> = []
@@ -353,6 +354,7 @@ it('all twelve RPC actions reject mismatched subjects before source effects', as
   ]).toEqual([])
 })
 it('invalid payloads fail before dispatch', async () => {
+  await expect(bind({ ...create, expectedSubject: undefined })).rejects.toThrow()
   await expect(bind({ ...create, groupId: 'bad' })).rejects.toThrow()
   await expect(activity({ ...stop, sessionId: 'bad' })).rejects.toThrow()
   await expect(digest({ ...subscribe, notice: ' ' })).rejects.toThrow()
@@ -370,23 +372,24 @@ it('compatibility', async () => {
     return response.json()
   }
   const project = { ...inspect, resource: { kind: 'Project', id } }
-  await expect(bind(project)).rejects.toThrow()
+  expect(await bind(project)).toMatchObject({ status: 'ok', bindings: [] })
+  expect(await post({ ...project, expectedSubject: undefined }, 400)).toEqual({ status: 'invalid' })
+  expect(await post({ ...project, expectedSubject: 'other' }, 403)).toEqual(forbidden)
+  expect(await post({ ...project, repositoryId: id }, 400)).toEqual({ status: 'invalid' })
   expect(await post(project, 200)).toMatchObject({ status: 'ok', bindings: [] })
   expect(await post(create, 200)).toEqual(ok)
   expect(await post(create, 409)).toEqual(conflict)
   expect(await post(inspect, 200)).toEqual(await bind(inspect))
   expect(await post({ ...inspect, expectedSubject: 'other' }, 403)).toEqual(forbidden)
   expect(await post({ ...create, groupId: 'bad' }, 400)).toEqual({ status: 'invalid' })
-  expect(await post({ repositoryId: id, action: 'inspect' }, 200)).toMatchObject({
-    state: 'unbound',
-  })
+  expect(await post({ repositoryId: id, action: 'inspect' }, 400)).toEqual({ status: 'invalid' })
   expect(state.routes).toEqual([
+    'Project',
     'Project',
     'Repository',
     'Repository',
     'Repository',
     'Repository',
-    'legacy',
   ])
   expect(state.changes).toEqual(['bind'])
 })

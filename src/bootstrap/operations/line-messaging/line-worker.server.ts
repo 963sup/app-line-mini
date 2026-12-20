@@ -6,17 +6,18 @@ import {
   lineReply,
   processReply,
 } from '../../../infrastructure/integrations/line/messaging/delivery/reply.server.ts'
-import type { ChatEntry } from '../../../infrastructure/integrations/line/messaging/events/events.ts'
+import { lineEntries } from './line-entries.server.ts'
 import { openInbox } from '../../../infrastructure/persistence/messaging/line-inbox.server.ts'
 import { sendLineDelivery } from './line-delivery.server.ts'
 
 export type { LineJob }
 
-export function lineJobProcessor(job: LineJob, entries: Array<ChatEntry>) {
+export function lineJobProcessor(job: LineJob) {
   let client: Awaited<ReturnType<typeof runtimeMessagingClient>> | undefined
   const connection = () => Promise.resolve((client ??= runtimeMessagingClient()))
   const db = adminFirestore()
   const inbox = openInbox(db)
+  const entries = job === 'command' ? lineEntries().entries : []
   const process: Record<LineJob, () => Promise<boolean>> = {
     command: () => processCommand(inbox, entries),
     outbox: () => sendLineDelivery(db, connection),

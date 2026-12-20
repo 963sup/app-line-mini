@@ -64,7 +64,6 @@ export function recordPointsTransaction(
   sourceOrganizationId?: string,
   financeIntentId?: string,
 ) {
-  if (!account.enterpriseId) return // Legacy organization records are never extended.
   const reason = command.reason.trim()
   if (!reason || reason !== command.reason || reason.length > 512) return
   let delta: number

@@ -67,15 +67,40 @@ export type RepositoryDocument = {
   addressRadiusMeters?: number
   directRoles?: Array<{ uid: string; role: RepositoryRole }>
   directReaders?: Array<string>
-  ownerGeneration?: number
-  governanceVersion?: number
-  accessVersion?: number
+  ownerGeneration: number
+  governanceVersion: number
+  accessVersion: number
   nameKey: string
   archived: boolean
   visibility?: { visible: boolean; version: number }
   teamReads?: Array<{ id: string; incarnation: string; role?: RepositoryRole }>
 }
 export type RepositoryScope = RepositoryAccessTarget
+
+/** Validate complete documents only. A missing generation cannot establish an initial grant. */
+export function storedRepository(
+  data: FirebaseFirestore.DocumentData | undefined,
+): RepositoryDocument {
+  if (!data) throw Error('Missing repository document')
+  const { ownerGeneration, governanceVersion, accessVersion, teamReads } = data
+  if (
+    ![ownerGeneration, governanceVersion, accessVersion].every(
+      (value) => Number.isSafeInteger(value) && value >= 0,
+    ) ||
+    (teamReads !== undefined &&
+      (!Array.isArray(teamReads) ||
+        !teamReads.every(
+          (grant) =>
+            typeof grant?.id === 'string' &&
+            grant.id.length > 0 &&
+            typeof grant.incarnation === 'string' &&
+            grant.incarnation.length > 0 &&
+            repositoryRoles.includes(grant.role),
+        )))
+  )
+    throw Error('Invalid repository authorization snapshot')
+  return data as RepositoryDocument
+}
 
 /**
  * Cross-owner dependencies needed by Repository persistence. Composition supplies source-owned
@@ -162,9 +187,8 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
 
   async function read(id: string, transaction?: Transaction) {
     const ref = repositories.doc(id)
-    return (transaction ? await transaction.get(ref) : await ref.get()).data() as
-      | RepositoryDocument
-      | undefined
+    const data = (transaction ? await transaction.get(ref) : await ref.get()).data()
+    return data && storedRepository(data)
   }
 
   async function authorization(
@@ -186,7 +210,7 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
       access: {
         ownerId: repository.ownerId,
         ownerVersion: account?.version ?? null,
-        ownerGeneration: repository.ownerGeneration ?? 0,
+        ownerGeneration: repository.ownerGeneration,
         archived: repository.archived === true,
         ...effectiveRepositoryPermission(repository, subject, account),
       },
@@ -237,7 +261,7 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
         : await directAccessDocuments(transaction, subject)
     return documents
       .flatMap((doc) => {
-        const repository = doc.data() as RepositoryDocument
+        const repository = storedRepository(doc.data())
         if (
           teams &&
           !repository.teamReads?.some(
@@ -264,8 +288,8 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
                     ownerId,
                     doc.id,
                     account?.version ?? null,
-                    repository.ownerGeneration ?? 0,
-                    repository.accessVersion ?? 0,
+                    repository.ownerGeneration,
+                    repository.accessVersion,
                     permission.role ?? null,
                   ]),
                 }),
@@ -294,10 +318,9 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
                 ...(permission.summaryOnly && {
                   summaryOnly: true as const,
                 }),
-                ...(disclosure.governanceVersion &&
-                  repository.governanceVersion !== undefined && {
-                    governanceVersion: repository.governanceVersion,
-                  }),
+                ...(disclosure.governanceVersion && {
+                  governanceVersion: repository.governanceVersion,
+                }),
                 ...(repository.visibility && { visibility: repository.visibility }),
                 ...(repository.archived && { archived: true as const }),
               },
@@ -319,7 +342,7 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
       if (
         !current ||
         current.ownerId !== ownerId ||
-        (expectedVersion !== undefined && expectedVersion !== (current.governanceVersion ?? 0)) ||
+        (expectedVersion !== undefined && expectedVersion !== current.governanceVersion) ||
         !(await matchesOwnerSnapshot(transaction, ownerId, version))
       )
         return false
@@ -362,9 +385,9 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
         return {
           status: 'ok',
           name: current.name,
-          ownerGeneration: current.ownerGeneration ?? 0,
+          ownerGeneration: current.ownerGeneration,
           archived: current.archived,
-          version: current.accessVersion ?? 0,
+          version: current.accessVersion,
           directReaders: directory.directReaders,
           directRoles: current.directRoles ?? [],
           collaborators: directory.collaborators,
@@ -408,15 +431,15 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
         firestoreTransaction(scope).transaction,
         subject,
       )
-      if (documents.some((doc) => !canAdvanceVersion(doc.get('accessVersion') ?? 0))) return
+      if (documents.some((doc) => !canAdvanceVersion(doc.get('accessVersion')))) return
       return () => {
         const { transaction: tx } = firestoreTransaction(scope)
         for (const doc of documents) {
-          const record = doc.data() as RepositoryDocument
+          const record = storedRepository(doc.data())
           tx.update(doc.ref, {
             directReaders: FieldValue.arrayRemove(subject),
             directRoles: (record.directRoles ?? []).filter((grant) => grant.uid !== subject),
-            accessVersion: (record.accessVersion ?? 0) + 1,
+            accessVersion: record.accessVersion + 1,
           })
           publishAccountAccessChange(scope, record.ownerId)
         }
@@ -428,7 +451,7 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
         return {
           name: record.name,
           ownerId: record.ownerId,
-          ownerGeneration: record.ownerGeneration ?? 0,
+          ownerGeneration: record.ownerGeneration,
           publicSummary: canReadPublicRepositorySummary(record),
         }
     },
@@ -487,7 +510,7 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
       if (!ids.length) return result
       const snapshots = await transaction.getAll(...ids.map((id) => repositories.doc(id)))
       const rows = snapshots.flatMap((doc) =>
-        doc.exists ? [{ id: doc.id, repo: doc.data() as RepositoryDocument }] : [],
+        doc.exists ? [{ id: doc.id, repo: storedRepository(doc.data()) }] : [],
       )
       const owners = [
         ...new Set(rows.map((r) => r.repo.ownerId).filter((id) => id.startsWith('organization:'))),
@@ -613,8 +636,7 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
           const teams = repositoryTeamIncarnations(ownerId, subject, account)
           const grants = [...teams].flatMap(([id, incarnation]) => {
             const grant = { id, incarnation }
-            // Legacy team grants omit the role and are equivalent to a read grant.
-            return [grant, ...repositoryRoles.map((role) => ({ ...grant, role }))]
+            return repositoryRoles.map((role) => ({ ...grant, role }))
           })
           for (let i = 0; i < grants.length; i += 30)
             queries.push(ordered.where('teamReads', 'array-contains-any', grants.slice(i, i + 30)))
@@ -650,7 +672,7 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
         db,
         async (transaction) =>
           (await directAccessDocuments(transaction, subject)).flatMap((doc) => {
-            const repository = doc.data() as RepositoryDocument
+            const repository = storedRepository(doc.data())
             const permission = effectiveRepositoryPermission(repository, subject)
             return canListRepository(permission)
               ? [{ id: doc.id, ownerId: repository.ownerId, name: repository.name }]
@@ -692,6 +714,9 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
         name,
         nameKey,
         archived: false,
+        ownerGeneration: 0,
+        accessVersion: 0,
+        governanceVersion: 0,
       } satisfies RepositoryDocument)
       transaction.create(reservation, { repositoryId: id })
       transaction.create(history, storeHistory(transaction, history, version))
@@ -936,7 +961,7 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
         )
           return false
         const current = disclosedTeams(actor, facts).find((team) => team.id === grant.id)
-        if (!current || (current.incarnation ?? current.id) !== grant.incarnation) return false
+        if (!current || current.incarnation !== grant.incarnation) return false
         const update = changeRepositoryTeamGrant(repository, grant, action, expectedAccessVersion)
         if (update === 'replay') return true
         if (!update) return false
@@ -1038,7 +1063,7 @@ export function repositoryReader(scope: TransactionScope, repositories: Reposito
       if (!repository) return
       return {
         ownerId: repository.ownerId,
-        incarnation: String(repository.ownerGeneration ?? 0),
+        incarnation: String(repository.ownerGeneration),
         public: canReadPublicRepositorySummary(repository),
         archived: Boolean(repository.archived),
       }

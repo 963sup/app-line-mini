@@ -1,4 +1,4 @@
-import { canEnterTeam } from '../../../domain/membership/access-directory.ts'
+import { canEnterTeam, rosterAuthority } from '../../../domain/membership/access-directory.ts'
 import { maintainsTeam } from '../../../domain/membership/membership.ts'
 import type { TeamManagement } from '../../ports/out/team/manage-teams.ts'
 import type { TeamSummary } from '../../../contracts/index.ts'
@@ -31,11 +31,37 @@ export async function visibleTeams(
       : undefined,
   ]) {
     if (!owner) continue
+    const localOwner = owner === selectedAccount && rosterAuthority(subject, owner) === 'owner'
+    const local =
+      owner === selectedAccount && owner.kind === 'Organization'
+        ? (owner.teams ?? []).filter((t) => t.ownerAccountId === owner.id && t.visible)
+        : []
+    const candidates = local.map(({ id, name }) => ({ id, name }))
+    const requests = local.flatMap((child) => {
+      const p = child.pendingParent
+      if (!p || p.version !== owner.version) return []
+      const parent = local.find((t) => t.id === p.parent)
+      if (!parent) return []
+      const cancel = p.by === subject
+      return [
+        {
+          target: p.fromChild === cancel ? child.id : parent.id,
+          review: {
+            child: child.id,
+            parent: parent.id,
+            childName: child.name,
+            parentName: parent.name,
+            cancel,
+          },
+        },
+      ]
+    })
     for (const team of owner.teams ?? []) {
       if (team.ownerAccountId !== owner.id) continue
       if (owner !== selectedAccount && !selectedAccount.linkedTeams?.includes(team.id)) continue
       if (
-        canEnterTeam(subject, selectedAccount.members, owner.members, team.members) &&
+        (localOwner ||
+          canEnterTeam(subject, selectedAccount.members, owner.members, team.members)) &&
         (!restrictEntry ||
           restrictEntry(
             subject,
@@ -47,6 +73,13 @@ export async function visibleTeams(
         result.push({
           id: team.id,
           name: team.name,
+          ...(team.notifications === false && { notifications: false }),
+          ...(team.visible && local.length && (localOwner || maintainsTeam(subject, owner, team.id))
+            ? {
+                ...(!localOwner && { candidates }),
+                reviews: requests.filter((r) => r.target === team.id).map((r) => r.review),
+              }
+            : {}),
           ...(team.description && { description: team.description }),
           ...(maintainsTeam(subject, owner, team.id) && { maintainerVersion: owner.version }),
           ...(team.visible === true && { visible: true }),

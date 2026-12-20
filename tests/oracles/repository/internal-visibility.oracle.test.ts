@@ -106,6 +106,9 @@ function model(mask: number) {
 function driver(mask: number, observe: (checkpoint: string, value: unknown) => void) {
   const generation = mask & renewed ? 7 : 0
   const repository = {
+    ownerGeneration: 0,
+    governanceVersion: 0,
+    accessVersion: 0,
     ownerId,
     archived: false,
     visibility: {

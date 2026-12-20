@@ -32,15 +32,8 @@ const policyOutput = v.union([
       v.object({
         id: resourceFieldSchema,
         name: v.string(),
-        teamIds: v.array(resourceFieldSchema),
         accessVersion: v.number(),
-        teamRoles: v.array(
-          v.object({
-            id: resourceFieldSchema,
-            role: v.optional(role),
-            incarnation: v.optional(v.string()),
-          }),
-        ),
+        teamRoles: v.array(v.object({ id: resourceFieldSchema, role })),
       }),
     ),
   }),

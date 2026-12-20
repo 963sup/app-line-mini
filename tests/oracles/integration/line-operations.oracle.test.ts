@@ -37,7 +37,7 @@ Oracle 直接呼叫 matchesExpectedSubject 與 matchesRequiredSubject，使用�
 | conversation.digestSubscription.read | 讀取不改版本 | digest lifecycle |
 | conversation.digestSubscription.subscribe | 相同重送不重排，舊版本衝突 | digest lifecycle |
 | conversation.digestSubscription.cancel | 取消後讀回無下一次，重送不增版 | digest lifecycle |
-| POST /api/line/group-notifications | Project 保留相容路徑，其餘具名設定沿用 IAM | compatibility |
+| POST /api/line/group-notifications | Project 與 Repository 共用具名契約，拒絕缺少 resource 的請求 | compatibility |
 
 ## State Transitions
 

@@ -222,9 +222,9 @@ Repository Insights 的統計圖表使用已授權的既有版本、議題事件
 
 ### 簽到簽退與重送
 
-簽到簽退收據只對帳已接受意圖，先核當前授權及預期世代，再比較請求指紋；封存不否定已成立結果，僅拒絕新寫入。新收據保存世代與指紋，含動作、目標場次或群組時間及定位；舊收據只有動作／場次證據，僅按舊契約在世代 0 對帳，不推定未知定位。舊移轉收據無目的世代時無法證明目前狀態屬該次結果，安全拒絕對帳；不重新執行。
+簽到簽退收據只對帳已接受意圖，先核當前授權及預期世代，再比較請求指紋；封存不否定已成立結果，僅拒絕新寫入。新收據保存世代與指紋，含動作、目標場次或群組時間及定位；缺少世代或指紋時拒絕對帳。舊移轉收據無目的世代時無法證明目前狀態屬該次結果，安全拒絕對帳；不重新執行。
 
-現行能力是 Check-in / Check-out（簽到簽退），不是出勤管理。簽到及簽退的時間差只是兩筆觀測的間隔，不認定工時、到勤、缺勤、班次、薪資或履約。沒有簽退的紀錄保持未配對，不應阻塞容器治理。封存後不接受新簽到或簽退；已成立收據仍依當前資格及世代對帳。若恢復同世代資格，可按當前圍籬及配對規則簽退。移轉後即使返回原 Owner，舊世代仍不可補配對。每位 User 的唯一 `activeCheckIns/{subject}` 指標負責跨庫並行競爭與當前來源配對；Session 歷史仍歸屬原庫及 Owner。跨庫簽到在同一交易重新核對指標來源資格與世代；有效且未封存的來源阻止其他庫簽到。來源封存、撤權或移轉時，合資格的新場次可替換失效指標，不偽造簽退、不改寫歷史；若尚未被替換，解除封存或恢復同世代資格可恢復配對。其他庫只取得本人 `activeElsewhere` 布林值，不揭露來源 Owner、庫、位置或場次。缺失世代的歷史紀錄沿既有世代 0 語義，不回填。
+現行能力是 Check-in / Check-out（簽到簽退），不是出勤管理。簽到及簽退的時間差只是兩筆觀測的間隔，不認定工時、到勤、缺勤、班次、薪資或履約。沒有簽退的紀錄保持未配對，不應阻塞容器治理。封存後不接受新簽到或簽退；已成立收據仍依當前資格及世代對帳。若恢復同世代資格，可按當前圍籬及配對規則簽退。移轉後即使返回原 Owner，舊世代仍不可補配對。每位 User 的唯一 `activeCheckIns/{subject}` 指標負責跨庫並行競爭與當前來源配對；Session 歷史仍歸屬原庫及 Owner。跨庫簽到在同一交易重新核對指標來源資格與世代；有效且未封存的來源阻止其他庫簽到。來源封存、撤權或移轉時，合資格的新場次可替換失效指標，不偽造簽退、不改寫歷史；若尚未被替換，解除封存或恢復同世代資格可恢復配對。其他庫只取得本人 `activeElsewhere` 布林值，不揭露來源 Owner、庫、位置或場次。缺失世代的紀錄不能用於配對。
 
 現行簽到使用全域 `activeCheckIns` 指標，不建立舊庫內 `active` 集合。不得假定目標資料庫為空。若存在舊庫內指標，須先另行確認資料切換與保存義務，不得推定簽退或重建歷史。
 
@@ -236,7 +236,7 @@ Repository Insights 的統計圖表使用已授權的既有版本、議題事件
 
 首次 Push 須有當前寫入資格、庫未封存、目標為 `main`、Expected HEAD 為 null 且內容不是刪除。競爭首推只允許一個 Root Commit。同一有效 Push 意圖重送時回傳原收據。顯式初始化建立空 Root Commit。兩者都更新原分支的 HEAD，保留分支建立者與時間。既有 File／Wiki 不納入初始快照。舊容器與需有實際 HEAD 的操作依[版本模型](model.md#資料版本控制最小-domain-module)處理。
 
-空庫刪除須先通過 RG-05 的保留檢查。未變更且尚無提交的初始 `main` 可隨空庫移除。已有提交時，僅符合[舊版自動初始化條件](domain/repository/version-state.ts)的 `creationOnly` 空根可清除。顯式初始化的空提交仍須保留。
+空庫刪除須先通過 RG-05 的保留檢查。未變更且尚無提交的初始 `main` 可隨空庫移除。顯式初始化的空提交仍須保留。
 
 [容器 Adapter](../../../infrastructure/persistence/repository/firestore/repository.server.ts) · [簽到簽退 Adapter](../../../infrastructure/persistence/repository/firestore/activity.server.ts) · [交易驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/repository-lifecycle.test.ts) · [活動驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/activity.test.ts) · [正式入口 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/browser/repositories.spec.ts)
 

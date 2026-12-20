@@ -1,4 +1,4 @@
-import { groupCommandHelp } from './command-help.ts'
+import { groupCommandHelp, groupLookupCommand, workCommands } from './command-help.ts'
 import { conversationCommand } from './group-command.ts'
 import { isInputRecord } from '../../../core/operation/record.ts'
 import type { WebhookBatch } from './payload.ts'
@@ -7,7 +7,9 @@ export function isRecordingCommand(text: unknown) {
   return text === '開始記錄' || text === '停止記錄'
 }
 
-export const identifyGroupCommand = '查詢群組 ID'
+export function isGroupLookup(text: unknown) {
+  return text === groupLookupCommand
+}
 
 export type LineGroupMessage = {
   addressedToBot?: boolean
@@ -22,7 +24,6 @@ export type LineGroupMessage = {
 
 async function handleGroupEvents(
   payload: WebhookBatch,
-  identifyCommand: string,
   handlers: {
     identify: (
       groupId: string,
@@ -62,7 +63,7 @@ async function handleGroupEvents(
           ? source.userId
           : undefined
       const text = message.text.trim()
-      if (text === identifyCommand) {
+      if (event.addressedToBot === true && isGroupLookup(text)) {
         if (userId) await handlers.identify(groupId, userId, event.timestamp, replyToken)
       } else if (
         typeof webhookEventId === 'string' &&
@@ -90,6 +91,7 @@ export function handleSignedGroupIntents(
   ports: {
     identify: (userId: string, groupId: string, timestamp: number) => Promise<boolean>
     leave: (groupId: string, timestamp: number) => Promise<void>
+    miniApp: string
     leaveUrl: string
     historyUrl: string
     recording: (
@@ -110,7 +112,7 @@ export function handleSignedGroupIntents(
     reply: (token: string, text: string, operation: string) => Promise<void>
   },
 ) {
-  return handleGroupEvents(payload, identifyGroupCommand, {
+  return handleGroupEvents(payload, {
     async identify(groupId, userId, timestamp, replyToken) {
       const identified = await ports.identify(userId, groupId, timestamp)
       await ports.reply(
@@ -123,6 +125,50 @@ export function handleSignedGroupIntents(
       const help = groupCommandHelp(message.text, message.addressedToBot)
       if (help) return ports.reply(message.replyToken, help, 'group-command-help')
       const { text, userId, destination, timestamp, replyToken } = message
+      if (
+        message.addressedToBot &&
+        (text === '綁定專案' || text === '綁定儲存庫' || text === '建立儲存庫')
+      ) {
+        if (!userId || !Number.isSafeInteger(timestamp)) return
+        await ports.verify(destination)
+        const identified = await ports.identify(userId, message.groupId, timestamp)
+        const action =
+          text === '綁定專案' ? 'bind-project' : text === '建立儲存庫' ? 'new-repository' : 'bind'
+        return ports.reply(
+          replyToken,
+          identified
+            ? '綁定限本人於 10 分鐘內確認。請開啟 MINI App，選擇個人或組織，' +
+                (action === 'bind-project'
+                  ? '選取專案後確認綁定。'
+                  : action === 'bind'
+                    ? '選取儲存庫後確認綁定。'
+                    : '建立儲存庫後可確認綁定本群。') +
+                '\n' +
+                ports.miniApp +
+                '/home?line=' +
+                action +
+                '&groupId=' +
+                message.groupId
+            : '請先私訊機器人完成註冊。',
+          action === 'bind-project' ? 'group-project' : 'group-repository',
+        )
+      }
+      const step = workCommands.get(text)
+      if (message.addressedToBot && userId && step) {
+        await ports.verify(destination)
+        return ports.reply(
+          replyToken,
+          '請登入 MINI App 選取綁定資源，確認「' +
+            text +
+            '」。請勿將工作內容貼到群組。\n' +
+            ports.miniApp +
+            '/home?line=' +
+            step +
+            '&groupId=' +
+            message.groupId,
+          'group-work-' + step,
+        )
+      }
       if (message.addressedToBot && text === '出勤') {
         return ports.reply(
           replyToken,

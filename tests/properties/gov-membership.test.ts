@@ -11,6 +11,7 @@ const teamId = accountId + '/one'
 const team = {
   id: teamId,
   name: 'One',
+  incarnation: 'g1',
   ownerAccountId: accountId,
   members: ['m', 'past'],
   maintainers: ['m', 'past', 'other'],

@@ -12,6 +12,9 @@ export const readMembersContract = {
     v.object({
       status: v.literal('ok'),
       membershipPublic: v.optional(v.boolean()),
+      inheritedMembers: v.optional(
+        v.array(v.object({ uid: v.string(), sources: v.array(v.string()) })),
+      ),
       maintainers: v.optional(v.array(v.string())),
       canAssignRole: v.optional(v.boolean()),
       readOnly: v.optional(v.literal(true)),

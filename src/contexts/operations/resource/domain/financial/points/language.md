@@ -8,7 +8,6 @@
 | Source Organization | 一筆交易的發放來源；不擁有使用者餘額 |
 | Points Account | 一個 Enterprise 與 User 的唯一餘額及帳本序號 |
 | Points Transaction | 不可變異動、操作者、來源及交易後餘額 |
-| Legacy | 原組織帳本，保持原識別、唯讀，不等同企業積分 |
 | Request ID | 同一帳戶內異動意圖的重送識別；比對 Actor、來源與內容 |
 | Version | 帳戶單調遞增序號；授權版本獨立 |
 

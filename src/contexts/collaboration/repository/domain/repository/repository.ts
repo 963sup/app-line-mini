@@ -1,8 +1,4 @@
-import {
-  canDiscardInitialVersionHistory,
-  initialVersionState,
-  isUnbornVersionHistory,
-} from './version-state.ts'
+import { initialVersionState, isUnbornVersionHistory } from './version-state.ts'
 import type { VersionState } from './version-state.ts'
 import { reachableCommits } from '../version-control/commits/commit.ts'
 import { isValidBranchName } from '../version-control/branches/branch.ts'
@@ -61,7 +57,6 @@ export function isValidRepositoryCreation({ repository, version }: RepositoryCre
     !Number.isSafeInteger(branch.createdAt) ||
     branch.createdAt < 0 ||
     branch.protected ||
-    version.creationOnly ||
     version.pulls.length ||
     version.tags?.length ||
     version.retiredBranches?.length
@@ -117,11 +112,7 @@ export function createRepository(
  * must be empty under its retention condition before preparing any unlink or write.
  */
 export function repositoryRetentionChecks(repositoryId: string, history: VersionState | undefined) {
-  if (
-    history &&
-    (history.repositoryId !== repositoryId || !canDiscardInitialVersionHistory(history))
-  )
-    return
+  if (history && (history.repositoryId !== repositoryId || !isUnbornVersionHistory(history))) return
   return [
     { kind: 'run' },
     { kind: 'appointment' },

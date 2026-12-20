@@ -90,25 +90,6 @@ function tileAction(
   return richMenuSwitch(label, value, (aliases ? 'tab=' : 'alias=') + value)
 }
 
-/** Compile a six-tile source; the same bounds feed both artwork and LINE definition. */
-export function compileGrid(tiles: ReadonlyArray<Tile>): CompiledMenu {
-  if (!isGrid(tiles)) throw new Error('版型需要六個功能格')
-  const definition = menuDefinition(
-    3,
-    tiles.map((tile, index) => tileAction(tile, '第 ' + (index + 1) + ' 格')),
-  )
-  const panels = definition.areas.map(({ bounds: area, action }, index) => ({
-    tile: tiles[index],
-    bounds: area,
-    action,
-  }))
-  return { definition, panels }
-}
-
-export function gridMenu(tiles: ReadonlyArray<Tile>) {
-  return compileGrid(tiles).definition
-}
-
 export type Page = { alias: string; title: string; sections: ReadonlyArray<Tile> }
 
 const { width, height } = size

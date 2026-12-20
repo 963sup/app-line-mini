@@ -13,7 +13,7 @@ Authorized edits of one account snapshot. The application supplies creator and i
 
 ### ORG-TEAM-01
 
-A scoped team edit preserves unrelated teams, existing identity and roster. A new team starts with its creator. A parent cannot be deleted or hidden and a child cannot be hidden.
+A scoped team edit preserves unrelated teams, existing identity and roster. A new team starts with its creator. Deleting a parent removes its descendants. Nested teams cannot be hidden. Enterprise teams are visible.
 
 ### ORG-TEAM-02
 
@@ -37,7 +37,7 @@ Name changes with an omitted description, a duplicate ID, an alien owner, an inv
 
 ## Counterexamples
 
-Deleting a parent or accepting a descendant as the new parent must fail calibration.
+Leaving orphaned children or accepting a descendant as the new parent must fail calibration.
 
 ## Known Limitations
 
@@ -69,7 +69,13 @@ const root = {
   incarnation: 'first',
 }
 const child = { ...root, id: account + '/b', name: 'B', parentTeamId: root.id }
-const secret = { id: account + '/s', name: 'S', ownerAccountId: account, members: ['m'] }
+const secret = {
+  incarnation: 'gen',
+  id: account + '/s',
+  name: 'S',
+  ownerAccountId: account,
+  members: ['m'],
+}
 const foreign = { ...root, ownerAccountId: 'organization:other' }
 const create = {
   action: 'create',
@@ -79,6 +85,8 @@ const create = {
   incarnation: 'new',
 } as const
 const created = {
+  visible: false,
+  maintainers: ['u'],
   id: account + '/z',
   name: 'Z',
   ownerAccountId: account,
@@ -97,7 +105,61 @@ const max = 'x'.repeat(512)
 const malformed = { ...rename }
 Reflect.set(malformed, 'description', 1)
 const edits: Array<[string, Array<Team>, Parameters<typeof changeTeams>[2], unknown, string?]> = [
-  ['has children', [root, child], remove, conflict],
+  ['has children', [root, child], remove, ok()],
+  [
+    'enterprise secret denied',
+    [],
+    { ...create, teamId: enterprise + '/z', visible: false },
+    invalid,
+    enterprise,
+  ],
+  [
+    'enterprise cannot hide',
+    [{ ...root, ownerAccountId: enterprise, id: enterprise + '/a' }],
+    { ...hide, teamId: enterprise + '/a' },
+    invalid,
+    enterprise,
+  ],
+  [
+    'cascade grandchildren',
+    [root, child, { ...child, id: account + '/c', parentTeamId: child.id }, secret],
+    remove,
+    ok(secret),
+  ],
+  ['remove every sibling', [root, child, { ...child, id: account + '/other' }], remove, ok()],
+  [
+    'foreign bridge cannot remove a local descendant',
+    [
+      root,
+      { ...child, ownerAccountId: enterprise },
+      { ...root, id: account + '/local', parentTeamId: child.id },
+    ],
+    remove,
+    ok(
+      { ...child, ownerAccountId: enterprise },
+      { ...root, id: account + '/local', parentTeamId: child.id },
+    ),
+  ],
+  [
+    'enterprise ignores legacy edges',
+    [
+      { ...root, id: enterprise + '/a', ownerAccountId: enterprise },
+      {
+        ...child,
+        id: enterprise + '/b',
+        ownerAccountId: enterprise,
+        parentTeamId: enterprise + '/a',
+      },
+    ],
+    { ...remove, teamId: enterprise + '/a' },
+    ok({
+      ...child,
+      id: enterprise + '/b',
+      ownerAccountId: enterprise,
+      parentTeamId: enterprise + '/a',
+    }),
+    enterprise,
+  ],
   ['unlisted by default', [root], create, ok(root, created)],
   ['description omitted', [], { ...create, description: undefined }, ok(created)],
   ['blank', [], { ...create, description: '  ' }, ok(created)],
@@ -118,7 +180,14 @@ const edits: Array<[string, Array<Team>, Parameters<typeof changeTeams>[2], unkn
     'enterprise team',
     [],
     { ...create, teamId: enterprise + '/z' },
-    ok({ ...created, ownerAccountId: enterprise, id: enterprise + '/z' }),
+    ok({
+      name: 'Z',
+      members: ['u'],
+      incarnation: 'new',
+      visible: true,
+      ownerAccountId: enterprise,
+      id: enterprise + '/z',
+    }),
     enterprise,
   ],
   [
@@ -158,12 +227,23 @@ const edits: Array<[string, Array<Team>, Parameters<typeof changeTeams>[2], unkn
   ],
   ['move child', [root, child], move, ok(root, child)],
   ['reject self', [root, child], { ...move, teamId: root.id }, invalid],
+  [
+    'enterprise capacity',
+    Array.from({ length: 2500 }, (_, i) => ({
+      ...root,
+      id: enterprise + '/' + i,
+      ownerAccountId: enterprise,
+    })),
+    { ...create, teamId: enterprise + '/z' },
+    invalid,
+    enterprise,
+  ],
 ]
 oracleProperty<(typeof edits)[number], unknown>({
   id: lifecycle,
   law: {
     statement:
-      'A scoped team edit preserves unrelated teams, existing identity and roster. A new team starts with its creator. A parent cannot be deleted or hidden and a child cannot be hidden.',
+      'A scoped team edit preserves unrelated teams, existing identity and roster. A new team starts with its creator. Deleting a parent removes its descendants. Nested teams cannot be hidden. Enterprise teams are visible.',
     authority: 'src/contexts/governance/organization/model.md',
     limits: 'One authorized snapshot.',
   },
@@ -186,7 +266,7 @@ oracleProperty<(typeof edits)[number], unknown>({
     differs('edit', lifecycle, trace, [{ checkpoint: 'edit', value: expected }]) ?? pass,
   calibrations: [
     {
-      name: 'accepted deletion with children',
+      name: 'left child orphaned',
       law: lifecycle,
       history: { enumerated: 0 },
       corrupt: () => [{ checkpoint: 'edit', value: [ok(child), [root, child], remove] }],

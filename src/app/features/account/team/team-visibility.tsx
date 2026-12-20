@@ -32,7 +32,7 @@ export function TeamVisibility({
     onSettled: () => refreshFamilies(client, [options.queryKey, accountDirectoryScope(subject)]),
   })
   const version = owner.data?.version ?? team.maintainerVersion
-  if (!version) return null
+  if (!version || (accountId.startsWith('enterprise:') && team.visible)) return null
   return (
     <>
       <LabeledSwitch

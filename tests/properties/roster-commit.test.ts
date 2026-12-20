@@ -2,7 +2,6 @@ import { readMembersContract } from '../../src/contexts/governance/organization/
 import { expect, test, vi } from 'vitest'
 import { parse } from 'valibot'
 import {
-  changeOwnerEligibility,
   manageOwners,
   manageTeams,
   ownershipServices,
@@ -52,33 +51,30 @@ test('owner operations preserve membership, apply one conditional replacement an
     unexpected,
   )
   async function run(
-    action: 'grant' | 'transfer' | 'remove' | 'revoke-owner',
+    action: 'grant' | 'transfer' | 'remove',
     userId: string,
     expectedVersion: number,
     actor = 'a',
   ) {
     const input = { action, accountId, userId, expectedVersion }
-    if (action === 'revoke-owner') {
-      const req = parse(
-        changeOwnerEligibilityContract.compatibilityAliases.revokeOwner.input,
-        input,
-      )
-      return parse(
-        changeOwnerEligibilityContract.output,
-        await changeOwnerEligibility(actor, req, services.change),
-      )
-    }
     const req = parse(manageOwnersContract.input, input)
     return parse(manageOwnersContract.outputFor(req), await manageOwners(actor, req, services))
   }
-  for (const action of ['grant', 'transfer', 'remove', 'revoke-owner'] as const) {
+  for (const action of ['grant', 'transfer', 'remove'] as const) {
     expect(await run(action, 'b', 4, 'b')).toEqual({ status: 'forbidden' })
     expect(await run(action, 'b', 3)).toEqual({ status: 'conflict' })
   }
   expect(await run('grant', 'absent', 4)).toEqual({ status: 'invalid' })
   expect(await run('transfer', 'absent', 4)).toEqual({ status: 'invalid' })
   expect(await run('remove', 'a', 4)).toEqual({ status: 'last-owner' })
-  expect(await run('revoke-owner', 'a', 4)).toEqual({ status: 'last-owner' })
+  expect(() =>
+    parse(changeOwnerEligibilityContract.input, {
+      accountId,
+      userId: 'a',
+      expectedVersion: 4,
+      action: 'revoke-owner',
+    }),
+  ).toThrow()
   expect(replace).not.toHaveBeenCalled()
   replace.mockResolvedValueOnce(false)
   expect(await run('grant', 'b', 4)).toEqual({ status: 'conflict' })
@@ -86,7 +82,7 @@ test('owner operations preserve membership, apply one conditional replacement an
   expect(await run('grant', 'b', 4)).toEqual({ status: 'ok', version: 5 })
   expect(current.directOwners).toEqual(['a', 'b'])
   expect(await run('grant', 'b', 5)).toEqual({ status: 'ok', version: 5 })
-  expect(await run('revoke-owner', 'b', 5)).toEqual({ status: 'ok', version: 6 })
+  expect(await run('remove', 'b', 5)).toEqual({ status: 'ok', version: 6 })
   expect(current).toEqual({ ...roster, version: 6 })
   expect(await run('grant', 'b', 6)).toEqual({ status: 'ok', version: 7 })
   expect(await run('remove', 'b', 7)).toEqual({ status: 'ok', version: 8 })
@@ -97,13 +93,22 @@ test('owner operations preserve membership, apply one conditional replacement an
   expect(replace).toHaveBeenCalledTimes(6)
 })
 
-test('affiliation and link changes require both live owners and the exact enterprise revision at commit', async () => {
+test('affiliation requires both owners and team assignment requires enterprise authority with both versions', async () => {
   const enterprise = {
     ...roster,
     id: enterpriseId,
     kind: 'Enterprise' as const,
     version: 7,
-    teams: [{ id: teamId, name: 'A', ownerAccountId: enterpriseId, members: [] }],
+    teams: [
+      {
+        id: teamId,
+        name: 'A',
+        visible: true as const,
+        incarnation: 'g1',
+        ownerAccountId: enterpriseId,
+        members: [],
+      },
+    ],
   }
   for (const action of ['affiliate', 'detach', 'link', 'unlink'] as const) {
     const joining = action === 'affiliate'
@@ -136,12 +141,14 @@ test('affiliation and link changes require both live owners and the exact enterp
           removeTeam: unexpected,
         }),
       )
-    expect(await run(false, true)).toEqual({ status: 'forbidden' })
+    const affiliation = joining || action === 'detach'
+    if (affiliation) expect(await run(false, true)).toEqual({ status: 'forbidden' })
+    else expect(await run(false, false, 5)).toEqual({ status: 'forbidden' })
     expect(await run(true, false)).toEqual({ status: 'forbidden' })
     expect(await run(true, true, 5)).toEqual({ status: 'conflict' })
     expect(save).not.toHaveBeenCalled()
     expect(await run(true, true)).toEqual({ status: 'conflict' })
-    expect(await run(true, true)).toEqual({ status: 'ok', version: 5 })
+    expect(await run(affiliation, true)).toEqual({ status: 'ok', version: 5 })
     const expected = joining
       ? { enterpriseId, linkedTeams: [] }
       : action === 'detach'

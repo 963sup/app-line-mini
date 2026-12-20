@@ -7,7 +7,7 @@ Keep team visibility scoped to the requesting account without changing its store
 
 ## Scope
 
-Local team and enterprise-link disclosure, plus compatible reads of legacy hierarchy edges.
+Local team and enterprise-link disclosure, plus canonical roster validation.
 
 ## Laws
 
@@ -17,7 +17,7 @@ Disclose only to current account members. A correctly scoped team or enterprise 
 
 ### ORG-TEAM-04
 
-Read-time compatibility preserves roster facts and keeps parent edges only between two visible teams of the requested account.
+Reject invalid team identity, hierarchy and enterprise settings without changing the roster.
 
 ## Authority
 
@@ -29,7 +29,7 @@ A stale owner and a foreign link confer no access. An invalid parent edge confer
 
 ## State Transitions
 
-Compare the same directory before and after owner and membership revocation. Detach invalid parents without changing stored rows.
+Compare the same directory before and after owner and membership revocation. Reject invalid parents without changing stored rows.
 
 ## Edge Cases
 
@@ -45,21 +45,22 @@ These observations do not verify a particular repository operation or durable wr
 
 ## Unresolved Design Decisions
 
-No migration of legacy records is assumed.
+None.
 */
 import { differs, oracleProperty, pass } from '@tanstack/oracles'
 import {
-  compatibleTeams,
   disclosedTeams,
+  validTeamRoster,
 } from '../../../src/contexts/governance/organization/domain/account/team.ts'
 import type { Team } from '../../../src/contexts/governance/organization/domain/account/team.ts'
 
 const disclosure = 'ORG-TEAM-03'
-const compatibility = 'ORG-TEAM-04'
+const rosterLaw = 'ORG-TEAM-04'
 const id = 'organization:a'
 const member = { id, members: ['u'], directOwners: [] }
 const local = {
   id: id + '/one',
+  incarnation: 'gen',
   ownerAccountId: id,
   name: 'One',
   members: ['other'],
@@ -134,60 +135,54 @@ oracleProperty<(typeof views)[number], unknown>({
 
 const next = { ...local, id: id + '/other' }
 const attached = { ...next, parentTeamId: local.id }
-const projections: Array<[string, Array<Team>, Array<Team>]> = [
-  ['missing parent', [attached], [next]],
-  ['no rows', [], []],
-  ['valid edge', [local, attached], [local, attached]],
-  ['foreign parent', [foreign, attached], [foreign, next]],
+const ent = 'enterprise:e'
+const projections: Array<[string, Array<Team>, boolean, string?]> = [
+  ['missing parent', [attached], false],
+  ['no rows', [], true],
+  ['valid edge', [local, attached], true],
+  ['foreign owner', [foreign], false],
+  ['foreign id', [{ ...local, id: 'x' }], false],
+  ['missing generation', [{ ...local, incarnation: '' }], false],
+  ['duplicate id', [local, local], false],
+  ['empty parent', [{ ...next, parentTeamId: '' }], false],
+  ['hidden child', [local, { ...mine, parentTeamId: local.id }], false],
+  ['hidden parent', [hidden, { ...next, parentTeamId: hidden.id }], false],
+  ['cycle', [{ ...local, parentTeamId: next.id }, attached], false],
+  ['enterprise', [link], true, ent],
+  ['private enterprise', [privateLink], false, ent],
+  ['enterprise hierarchy', [link, { ...joined, visible: true, parentTeamId: link.id }], false, ent],
   [
-    'foreign child',
-    [local, { ...attached, ownerAccountId: foreign.ownerAccountId }],
-    [local, { ...next, ownerAccountId: foreign.ownerAccountId }],
+    'enterprise request',
+    [{ ...link, pendingParent: { by: 'u', fromChild: true, parent: 'p', version: 1 } }],
+    false,
+    ent,
   ],
-  ['hidden child', [local, { ...mine, parentTeamId: local.id }], [local, mine]],
-  ['hidden parent', [hidden, { ...next, parentTeamId: hidden.id }], [hidden, next]],
-  [
-    'implicit secret',
-    [{ ...local, visible: undefined }, attached],
-    [{ ...local, visible: undefined }, next],
-  ],
+  ['enterprise maintainer', [{ ...link, maintainers: [] }], false, ent],
 ]
 oracleProperty<(typeof projections)[number], unknown>({
-  id: compatibility,
+  id: rosterLaw,
   law: {
     statement:
-      'Read-time compatibility preserves roster facts and keeps parent edges only between two visible teams of the requested account.',
+      'Reject invalid team identity, hierarchy and enterprise settings without changing the roster.',
     authority: 'src/contexts/governance/organization/model.md',
     limits: 'Read projection. No versioned mutation.',
   },
-  owns: ['src/contexts/governance/organization/domain/account/team.ts#compatibleTeams'],
+  owns: ['src/contexts/governance/organization/domain/account/team.ts#validTeamRoster'],
   histories: projections,
   label: ([name]) => name,
-  model: ([, teams, expected]) => [
-    expected,
-    teams,
-    expected.map((row, index) => row.parentTeamId === teams[index].parentTeamId),
-  ],
-  driver([, teams], observe) {
+  model: ([, teams, expected]) => [expected, teams],
+  driver([, teams, , scope = id], observe) {
     const snapshot = structuredClone(teams)
-    let result: unknown
-    try {
-      const rows = compatibleTeams(id, snapshot)
-      result = [rows, snapshot, rows.map((row, index) => row === snapshot[index])]
-    } catch {
-      result = 'unexpected exception'
-    }
-    observe('projected', result)
+    observe('projected', [validTeamRoster(scope, snapshot), snapshot])
   },
   check: (_, trace, expected) =>
-    differs('projected', compatibility, trace, [{ checkpoint: 'projected', value: expected }]) ??
-    pass,
+    differs('projected', rosterLaw, trace, [{ checkpoint: 'projected', value: expected }]) ?? pass,
   calibrations: [
     {
       name: 'missing parent still present',
-      law: compatibility,
+      law: rosterLaw,
       history: { enumerated: 0 },
-      corrupt: () => [{ checkpoint: 'projected', value: [[attached], [attached], [false]] }],
+      corrupt: () => [{ checkpoint: 'projected', value: [true, [attached]] }],
     },
   ],
 })

@@ -13,12 +13,12 @@ export async function readFiles(fileId: string | undefined, read: ReadFiles) {
     : ({ status: 'not-found' } as const)
 }
 
-/** Reject path segments while retaining legacy non-digest revision IDs. */
+/** Only accept the digest generated for a stored revision. */
 export function resolveFileRevision(
   revisionId: string,
   lookup: () => Promise<FileRevision['file']>,
 ) {
-  if (!revisionId || revisionId.includes('/') || revisionId === '.' || revisionId === '..') return
+  if (!/^[a-f0-9]{64}$/.test(revisionId)) return
   return lookup()
 }
 

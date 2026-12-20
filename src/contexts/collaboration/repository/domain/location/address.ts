@@ -9,12 +9,12 @@ export function repositoryAddress(value: unknown): string | null {
   return address
 }
 
-/** Keep the site point without a radius. Legacy fenced locations can use a coordinate address. */
+/** Keep the site point without a radius. */
 function singleAddress(value: unknown) {
   if (!value || typeof value !== 'object' || !('address' in value)) throw new Error('缺少地址')
   const address = repositoryAddress(value.address)
   const radius = 'addressRadiusMeters' in value ? value.addressRadiusMeters : null
-  const center = 'addressCenter' in value ? value.addressCenter : radius !== null ? address : null
+  const center = 'addressCenter' in value ? value.addressCenter : null
   if (
     center != null &&
     (!address || typeof center !== 'string' || center.length > 512 || !coordinates(center))
@@ -39,7 +39,7 @@ export type AdditionalSite = {
 }
 export const maximumAdditionalSites = 19
 
-/** Replacement is versioned. An omitted collection is a legacy primary-only edit. */
+/** Replacement is versioned. Primary edits preserve additional sites unless explicitly replaced. */
 export function addressSettings(
   value: unknown,
 ): ReturnType<typeof singleAddress> & { additionalSites?: Array<AdditionalSite> } {

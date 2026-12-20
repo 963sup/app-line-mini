@@ -86,7 +86,7 @@ export async function readRepositorySummary(scope: TransactionScope, id: string,
   const { repository, canWrite, ownerAccess } = result
   return {
     ownerId: repository.ownerId,
-    ownerGeneration: repository.ownerGeneration ?? 0,
+    ownerGeneration: repository.ownerGeneration,
     name: repository.name,
     archived: Boolean(repository.archived),
     canWrite,
@@ -163,4 +163,8 @@ export function readCollaborationParticipantPage(
     revision,
     after,
   )
+}
+
+export function readRepositoryWorkAccess(scope: TransactionScope, id: string, subject: string) {
+  return repositoryReader(scope, firestoreRepositories).permission(id, subject)
 }

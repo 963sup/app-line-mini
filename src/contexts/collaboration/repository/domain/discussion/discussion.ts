@@ -45,12 +45,12 @@ export type DiscussionCommentChange =
 /** 採納答案須由原有管理操作解除後才能改寫，避免暗中變更已採納內容。 */
 export function changeDiscussionComment(
   discussion: DiscussionState,
-  current: { authorId?: string; version?: number; deleted?: boolean },
+  current: { authorId: string; version: number; deleted?: boolean },
   actorId: string,
   command: DiscussionCommentChange,
   canModerate = false,
 ) {
-  const version = current.version ?? 1
+  const version = current.version
   const authorized =
     command.action === 'moderate-comment'
       ? canModerate && current.authorId !== actorId
@@ -103,7 +103,8 @@ export function changeDiscussionAnnouncement(
   command: DiscussionAnnouncementChange,
   now: number,
 ) {
-  const version = current.announcementVersion ?? 1
+  const version = current.announcementVersion
+  if (version === undefined) return
   if (
     current.announcementWithdrawnAt !== undefined ||
     version !== command.version ||
@@ -168,7 +169,7 @@ export function sameDiscussionCategory(
   )
 }
 
-/** A legacy receipt has only its original title/body. A withdrawn announcement cannot be replayed. */
+/** A withdrawn announcement cannot be replayed. */
 export function sameDiscussionOpening(
   record: {
     announcementWithdrawnAt?: unknown
@@ -190,7 +191,7 @@ export function sameDiscussionOpening(
     record.repositoryId === repositoryId &&
     record.categoryId === intent.categoryId &&
     record.authorId === subject &&
-    (format === 'announcement' && record.announcementCreationHash !== undefined
+    (format === 'announcement'
       ? record.announcementCreationHash === intentHash
       : record.title === intent.title && record.body === intent.body)
   )
@@ -213,7 +214,7 @@ export function sameDiscussionComment(
     !closed &&
     record.authorId === subject &&
     !record.deleted &&
-    (record.createBodyHash ?? hash(String(record.body))) === hash(command.body) &&
+    record.createBodyHash === hash(command.body) &&
     record.parentId === command.parentId
   )
 }

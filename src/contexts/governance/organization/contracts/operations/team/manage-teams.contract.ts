@@ -9,6 +9,13 @@ const enterpriseId = v.custom<string>(isOwnerAccountId)
 const name = v.string()
 
 const actions = {
+  'creation-policy': {
+    operationId: 'account.team.setCreationPolicy',
+    input: parsedResourceInput(
+      { ...scope, action: v.literal('creation-policy'), membersCanCreateTeams: v.boolean() },
+      parseManageTeamsInput,
+    ),
+  },
   create: {
     operationId: 'account.team.create',
     input: parsedResourceInput(
@@ -40,6 +47,7 @@ const actions = {
         name,
         description: v.optional(v.string()),
         action: v.literal('rename'),
+        notifications: v.optional(v.boolean()),
       },
       parseManageTeamsInput,
     ),
@@ -63,6 +71,7 @@ const actions = {
         teamId,
         parentTeamId: v.nullable(teamId),
         action: v.literal('set-parent'),
+        review: v.optional(v.picklist(['request', 'approve', 'reject', 'cancel'])),
       },
       parseManageTeamsInput,
     ),
@@ -118,6 +127,7 @@ export const manageTeamsContract = {
   http: { method: 'POST', path: '/api/account/manage-teams', status: 200 },
   actions,
   input: v.union([
+    actions['creation-policy'].input,
     actions.create.input,
     actions.visibility.input,
     actions.rename.input,

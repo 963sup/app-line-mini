@@ -9,7 +9,14 @@ import type { Team } from '../account/team.ts'
 /** Membership uses only the roster-bearing fields of its source team. */
 export type TeamMembership = Pick<
   Team,
-  'id' | 'name' | 'ownerAccountId' | 'members' | 'maintainers'
+  | 'id'
+  | 'incarnation'
+  | 'name'
+  | 'ownerAccountId'
+  | 'members'
+  | 'maintainers'
+  | 'visible'
+  | 'parentTeamId'
 >
 
 export type MembershipRoster = OwnershipFacts & {
@@ -67,6 +74,13 @@ export function updateTeamMembership(
   if (role === 'maintainer') maintainers.add(userId)
   if (role === 'member' || action === 'revoke') maintainers.delete(userId)
   const members = new Set(team.members)
+  if (
+    action === 'grant' &&
+    governedAccountKind(accountId) === 'Enterprise' &&
+    !members.has(userId) &&
+    members.size >= 5000
+  )
+    return
   if (action === 'grant') members.add(userId)
   else members.delete(userId)
   return teams.map((entry) =>

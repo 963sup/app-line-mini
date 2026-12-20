@@ -80,7 +80,7 @@ export function AccountLink({
   )
 }
 
-/** Resolve public handles in the existing batch. Legacy users keep a working profile link. */
+/** Resolve public handles in the existing batch. Accounts without a public username use their profile link. */
 function RosterIdentity({ id }: { id: string }) {
   const session = useMiniAppContext()
   const fallback = (

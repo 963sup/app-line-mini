@@ -49,21 +49,12 @@ import {
   joinInvitedMembership,
   ownershipServices,
 } from '../../../src/contexts/governance/organization/application/services/ownership/ownership.ts'
-import { changeOwnerEligibility } from '../../../src/contexts/governance/organization/application/commands/membership/change-owner-eligibility.ts'
 import { changeOwnership } from '../../../src/contexts/governance/organization/domain/ownership/ownership.ts'
 import type { OwnershipAction } from '../../../src/contexts/governance/organization/domain/ownership/ownership.ts'
 
 const law = 'IAM-ROSTER-01'
 const id = 'organization:x'
-type Scenario = [
-  string,
-  string,
-  OwnershipAction | 'revoke-owner' | 'invite',
-  string,
-  string,
-  string?,
-  string?,
-]
+type Scenario = [string, string, OwnershipAction | 'invite', string, string, string?, string?]
 // Members, direct assignments, intent, target, expected status, optional replacement.
 const cases: Record<string, Scenario> = {
   last: ['ab', 'a', 'remove', 'a', 'last-owner'],
@@ -85,7 +76,7 @@ const cases: Record<string, Scenario> = {
   grant: ['ab', 'a', 'grant', 'b', 'ok', 'ab', 'ab'],
   again: ['ab', 'ab', 'grant', 'b', 'ok'],
   remove: ['ab', 'ab', 'remove', 'b', 'ok', 'ab', 'a'],
-  alias: ['ab', 'ab', 'revoke-owner', 'a', 'ok', 'ab', 'b'],
+  selfRemoval: ['ab', 'ab', 'remove', 'a', 'ok', 'ab', 'b'],
   eject: ['abc', 'ab', 'remove-member', 'b', 'ok', 'ac', 'a'],
   transfer: ['abc', 'ac', 'transfer', 'b', 'ok', 'abc', 'cb'],
   existing: ['ab', 'ab', 'transfer', 'b', 'ok', 'ab', 'b'],
@@ -144,17 +135,9 @@ async function run(key: string) {
     })
     return [ok ? 'joined' : 'rejected', null, writes]
   }
-  const proposal = changeOwnership(
-    current,
-    action === 'revoke-owner' ? 'remove' : action,
-    'a',
-    userId,
-  )
+  const proposal = changeOwnership(current, action, 'a', userId)
   const args = { accountId: id, userId, expectedVersion: key === 'stale' ? 6 : version }
-  const result =
-    action === 'revoke-owner'
-      ? await changeOwnerEligibility('a', { ...args, action }, service.change)
-      : await service.change('a', { ...args, action })
+  const result = await service.change('a', { ...args, action })
   return [result.status, result.status === 'ok' ? result.version : null, writes, proposal === null]
 }
 oracleProperty<Array<string>, unknown>({

@@ -27,12 +27,14 @@ Account 是 User、Enterprise、Organization 三種來源模型的聯合，不�
 | [account](domain/account/governed-account.ts) | GovernedAccount、[GovernanceState](domain/account/governance-state.ts) | Enterprise／Organization 共用治理規則及初始有效 Owner；不為 User 建立成員名冊。建立及寫入檢查種類，不能將組織專屬欄位寫入 Enterprise。                         |
 | [account](domain/account/team.ts)             | Team、Team Link、Parent Team                                           | Team 歸屬其 Enterprise 或 Organization；父子關係僅適用組織。企業團隊連結引用來源 Team，不複製名冊。                                                            |
 
+企業團隊一律以可見模式建立，不設父子或維護者。既有隱藏資料需明確發布。組織直接成員預設可建立團隊並成為維護者，Owner 可關閉。巢狀團隊限同組織可見團隊，變更父團隊需 Owner 或同時維護兩隊。子團隊繼承祖先資源權限，衍生成員不寫入直接名冊。Owner 刪除父團隊會一併移除子樹。
+
 組織成員頁僅編輯 `members` 直接名冊。企業團隊資格由團隊或組織連結管理。資源授權與本人目錄各依一致快照中的企業歸附、團隊連結與名冊推導[有效資格](../iam/model.md#資格計算)，不得回寫聯集。企業團隊名冊變更須同交易更新連結組織版本，使舊版命令衝突。僅透過企業團隊加入者以個人存取訊號更新目錄。
 [連結與撤權交易驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/team-membership.test.ts) · [帳戶切換驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/browser/team-switcher.spec.ts)
 
-Enterprise 建立與起始 Organization 的歸附共同提交；歸附、解除與 Team Link 依既有交易及雙端資格／版本護欄。Enterprise Owner 資格不自動授予 Organization Owner 資格。User 或 Organization 可擁有 Repository／Project；其來源所有權由各目的 Context 保存，不在 Account 重複記錄。
+Enterprise 建立與起始 Organization 的歸附共同提交；歸附與解除需要雙端 Owner。企業團隊指派及解除由 Enterprise Owner 操作，限定已歸附組織，交易檢查雙端版本。Enterprise Owner 資格不自動授予 Organization Owner 資格。User 或 Organization 可擁有 Repository／Project；其來源所有權由各目的 Context 保存，不在 Account 重複記錄。
 
-Firestore 保留 `users/{uid}`、`accounts/{accountId}` 及既有識別和世代。組織變更連結時在同一交易更新選填的 `teamLinkVersions`，僅記錄當前連結的建立版本。讀取 Adapter 以現有帳戶名稱空間映射治理模型；不寫入額外 discriminator、不新增根集合、不回填。公開 Operation ID 維持不變。本人目錄以選填的 `viaEnterpriseTeam` 標示僅經企業團隊加入的組織。
+Firestore 保留 `users/{uid}`、`accounts/{accountId}` 及既有識別和世代。組織變更連結時在同一交易更新每個有效連結必備的 teamLinkVersions，僅記錄當前連結的建立版本。讀取 Adapter 以現有帳戶名稱空間映射治理模型；不寫入額外 discriminator、不新增根集合、不回填。公開 Operation ID 維持不變。本人目錄以選填的 `viaEnterpriseTeam` 標示僅經企業團隊加入的組織。
 
 [OwnershipSnapshot](domain/ownership/ownership.ts) 將成員與直接 Owner 指派綁定到同一個帳戶 ID 和版本，供跨資源授權及邀請判定唯讀使用。[MembershipRoster](domain/membership/membership.ts) 另含可公開成員及團隊名冊，供名冊查詢和異動使用。兩者都不獨立持久化。
 
@@ -53,3 +55,15 @@ LINE 身分解析以主綁定決定是否已註冊，替代識別與主 UID 不�
 [網址資格](domain/username/address-access.ts)由 Username 使用來源帳戶和團隊事實判定。單筆與批次查詢都以來源 ID、完整團隊 ID 和當前世代組合識別。企業管理與一般解析分開授權。重用同名團隊不得重用舊世代。公開名稱的現行與歷史指向在同一快照驗證。Repository 自行決定庫的讀取與移轉資格。
 
 [名冊反例](../../../../tests/properties/gov-membership.test.ts) · [網址反例](../../../../tests/properties/gov-account.test.ts)
+
+## Team changes and evidence
+
+An Organization Owner or a maintainer of both teams may move a child immediately. A maintainer of just one team may request the edge. In the existing `set-parent` operation, `review` accepts `request`, `cancel`, `reject` and `approve`. An absent review requests an immediate change. The request is pending on the child at the resulting account version. Approval requires a different actor who manages the opposite team or owns the organization. Recheck authority, visibility, account identity, ancestry and optimistic version at decision time. Removal of a pending request is atomic with the decision. An intervening change of account version invalidates the request, including unrelated edits. No grant exists until approval. [Two-sided approval and revocation](../../../../tests/properties/team-governance.test.ts).
+
+Team slugs follow the canonical address and current incarnation. Only an Organization Owner or current team maintainer may change an organization team slug. An enterprise team has no maintainer. Issue and discussion mentions use the organization username and the current team slug, or the assigned enterprise team's slug prefixed with `ent:`. Resolve the alias and verify both sides of the current address in one transaction. A mention of a visible parent includes its descendants. Recipients must still have access to the source repository. A missing, secret, disabled or detached source cannot supply recipients. The mention switch controls mentions of that team. The existing personal mention syntax remains available.
+
+### Enterprise limits
+
+The creation and membership guards cap enterprise teams at 2,500 per enterprise and 5,000 accounts per team. These are logical limits. The current aggregate stores rosters together in one Firestore document. Check actual document and transaction capacity before promising those numbers at scale.
+
+團隊建立時產生獨立 incarnation。每筆企業團隊連結使用組織寫入版本，重新連結後不得重用原授權。讀取時拒絕重複、跨帳戶、缺少建立識別碼、非法階層或缺失連結版本的名冊。企業團隊公開且不可設定階層、維護者或待審父團隊。組織團隊的建立者為初始維護者。

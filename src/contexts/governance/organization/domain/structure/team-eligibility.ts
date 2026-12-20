@@ -28,6 +28,7 @@ export function repositoryTeamIncarnations(
   if (account?.id !== ownerId || !isAccountMember(subject, account)) return result
   for (const link of account.repositoryLinks ?? []) {
     if (
+      link.incarnation &&
       link.grantScope === ownerId &&
       (!teamId || teamId === link.id) &&
       link.members.includes(subject)
@@ -36,11 +37,13 @@ export function repositoryTeamIncarnations(
   }
   if (!account.teams) return result
   const teams = new Map(
-    account.teams.filter((t) => t.ownerAccountId === ownerId).map((t) => [t.id, t]),
+    account.teams
+      .filter((t) => t.incarnation && t.ownerAccountId === ownerId)
+      .map((t) => [t.id, t]),
   )
   for (const team of teams.values()) {
     if ((teamId && team.id !== teamId) || !team.members.includes(subject)) continue
-    result.set(team.id, team.incarnation ?? team.id)
+    result.set(team.id, team.incarnation)
     if (!ownerId.startsWith('organization:')) continue
     // A broken or cyclic chain cannot establish inherited access.
     const ancestors = new Set<typeof team>()
@@ -51,8 +54,7 @@ export function repositoryTeamIncarnations(
       ancestors.add(next)
       parent = next.parentTeamId
     }
-    if (!parent)
-      for (const ancestor of ancestors) result.set(ancestor.id, ancestor.incarnation ?? ancestor.id)
+    if (!parent) for (const ancestor of ancestors) result.set(ancestor.id, ancestor.incarnation)
   }
   return result
 }

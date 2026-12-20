@@ -45,15 +45,10 @@ export function collectEvidence(
   now: number,
 ) {
   let next = record
-  let sequence = record.evidenceSequence ?? 0
+  let sequence = record.evidenceSequence
   const prior = new Map(known.map((row) => [row.id, row]))
   const writes = new Map<string, ConversationEvidence>()
-  // Seed the old bounded snapshot once, before any source can leave the window.
-  if (record.evidenceSequence === undefined) {
-    for (const m of record.messages) writes.set(m.id, source(m, ++sequence, 1))
-  }
   for (const event of events) {
-    if (record.removed.includes(event.id)) continue
     const previous = writes.get(event.id) ?? prior.get(event.id)
     if (previous && ('removed' in previous || event.kind === 'message')) continue
     const outside = previous && !next.messages.some((m) => m.id === event.id)
@@ -71,9 +66,8 @@ export function collectEvidence(
         summary: null,
       }
     }
-    const input = window.removed.length ? { ...window, removed: [] } : window
-    const changed = collectConversationEvent(input, event, now)
-    if (changed === input) continue
+    const changed = collectConversationEvent(window, event, now)
+    if (changed === window) continue
     const current = changed.messages.find((m) => m.id === event.id)
     if (current) {
       writes.set(
@@ -83,10 +77,7 @@ export function collectEvidence(
     } else {
       writes.set(event.id, { id: event.id, removed: true })
     }
-    // Durable tombstones replace new snapshot markers. Keep existing legacy markers.
-    next = historyOnly
-      ? { ...next, revision: changed.revision }
-      : { ...changed, removed: next.removed }
+    next = historyOnly ? { ...next, revision: changed.revision } : changed
   }
   if (writes.size) next = { ...next, evidenceSequence: sequence }
   return { next, writes: [...writes.values()] }

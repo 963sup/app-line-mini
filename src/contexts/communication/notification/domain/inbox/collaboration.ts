@@ -29,8 +29,7 @@ export function applyCollaboration(
     ...current,
     version: current?.version ?? 0,
     collaborationRevision: fact.collaborationRevision,
-    resourceSubscribed:
-      reason !== 'watch' || (current !== undefined && current.resourceSubscribed !== false),
+    resourceSubscribed: reason !== 'watch' || current?.resourceSubscribed === true,
     occurredAt: Math.max(current?.occurredAt ?? 0, fact.occurredAt),
     reason:
       !current || fact.occurredAt >= current.occurredAt ? reason : (current.reason ?? 'assignment'),

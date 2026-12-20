@@ -14,7 +14,6 @@ import type { Firestore, Transaction } from 'firebase-admin/firestore'
 import type {
   GroupBinding,
   GroupBindingSettings,
-  LineBindingInput,
 } from '../../../../contexts/communication/channel/contracts/persistence.ts'
 import type { ResourceScope } from '../../../../core/resource/scope.ts'
 
@@ -41,7 +40,7 @@ export function lineGroupBindings(db: Firestore) {
   return {
     recordChange(
       tx: Transaction,
-      input: Exclude<LineBindingInput, { action: 'inspect' }>,
+      input: Parameters<GroupBindingSettings['recordChange']>[0],
       subject: string,
       ownerId: string,
       occurredAt: number,

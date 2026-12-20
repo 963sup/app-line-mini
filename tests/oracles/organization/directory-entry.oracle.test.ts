@@ -158,7 +158,16 @@ oracleProperty<Array<number>, unknown>({
                   members: owner,
                   directOwners: [],
                   version: 1,
-                  teams: [{ id: 't', name: 'T', members: roster, ownerAccountId: ent }],
+                  teams: [
+                    {
+                      visible: true as const,
+                      incarnation: 'gen',
+                      id: 't',
+                      name: 'T',
+                      members: roster,
+                      ownerAccountId: ent,
+                    },
+                  ],
                 },
           ),
         filter,

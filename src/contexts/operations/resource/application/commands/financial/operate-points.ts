@@ -12,7 +12,7 @@ import {
 import { changePoints, changePointsAuthorization, createPointsProgram } from './manage-points.ts'
 import { readPoints } from '../../queries/financial/read-points.ts'
 
-type IssuerScope = { enterpriseId?: string; organizationId?: string }
+type IssuerScope = { enterpriseId: string; organizationId?: string }
 type HolderScope = IssuerScope & { userId: string }
 
 /** Named business intents, independent of the RPC validation library. */
@@ -54,11 +54,7 @@ export async function executeFinancialPoints(
   scope: TransactionScope,
   financeIntentId: string,
 ) {
-  if (
-    !input.enterpriseId ||
-    !financeIntentId ||
-    !(await dependencies.requiresBudget(scope, input.enterpriseId))
-  )
+  if (!financeIntentId || !(await dependencies.requiresBudget(scope, input.enterpriseId)))
     return { status: 'forbidden' } as const
   const result = await operatePointsInScope(
     subject,
@@ -101,65 +97,26 @@ async function operatePointsInScope(
       if (member.id.startsWith('organization:') && member.enterpriseId)
         enterpriseIds.add(member.enterpriseId)
     }
-    for (const wallet of wallets) if (wallet.enterpriseId) enterpriseIds.add(wallet.enterpriseId)
-    const legacyOrganizationIds = wallets.flatMap((wallet) =>
-      wallet.organizationId && roster.some(({ id }) => id === wallet.organizationId)
-        ? [wallet.organizationId]
-        : [],
-    )
+    for (const wallet of wallets) enterpriseIds.add(wallet.enterpriseId)
     return {
       status: 'ok',
       enterpriseIds: [...enterpriseIds].sort(),
-      legacyOrganizationIds: [...new Set(legacyOrganizationIds)].sort(),
     } as const
   }
   if (
     input.action === 'read' &&
     input.balanceOnly &&
-    (input.userId !== subject ||
-      !input.enterpriseId ||
-      input.organizationId ||
-      input.beforeVersion !== undefined)
+    (input.userId !== subject || input.organizationId || input.beforeVersion !== undefined)
   )
     return { status: 'forbidden' } as const
-  const legacy = !input.enterpriseId
-  const issuerId = input.enterpriseId ?? input.organizationId
-  if (!issuerId || issuerId === subject || (legacy && input.action !== 'read'))
+  const issuerId = input.enterpriseId
+  if (!issuerId.startsWith('enterprise:') || issuerId === subject)
     return { status: 'forbidden' } as const
   const userId = input.action === 'create' || input.action === 'authorize' ? subject : input.userId
   if (userId !== subject && !(await dependencies.userExists(scope, userId)))
     return { status: 'forbidden' } as const
   const issuer = await dependencies.ownership(scope, issuerId)
   const store = dependencies.store(scope, issuerId)
-  if (legacy) {
-    const member = dependencies.isMember(subject, issuer)
-    const canReadHistory = !!issuer && dependencies.mayManage(subject, issuer)
-    const result = await readPoints(
-      userId,
-      {
-        actorId: subject,
-        issuerId,
-        legacy: true,
-        member,
-        targetMember: dependencies.isMember(userId, issuer),
-        canManage: false,
-        canGrant: false,
-        canReadHistory,
-      },
-      store,
-      input.action === 'read' ? input.beforeVersion : undefined,
-    )
-    return result.status === 'ok'
-      ? {
-          ...result,
-          legacy: true,
-          budgetGoverned: false,
-          members: canReadHistory ? [...issuer.members] : [],
-          organizations: [],
-          delegation: null,
-        }
-      : result
-  }
   const canManage = !!issuer && dependencies.mayManage(subject, issuer)
   const sourceOrganizationId = input.organizationId
   const organization = sourceOrganizationId
@@ -211,11 +168,9 @@ async function operatePointsInScope(
     issuerId,
     sourceOrganizationId,
     affiliationVersion,
-    legacy: false,
     targetMember,
     canManage,
     canGrant,
-    canReadHistory: false,
   }
   if (input.action === 'create') return createPointsProgram(input.name, access, store, now)
   if (input.action === 'authorize')
@@ -235,7 +190,6 @@ async function operatePointsInScope(
           .map(({ id }) => id)
     return {
       ...result,
-      legacy: false,
       budgetGoverned: await dependencies.requiresBudget(scope, issuerId),
       members: canManage || canGrant ? [...(organization?.members ?? issuer?.members ?? [])] : [],
       organizations,

@@ -91,3 +91,17 @@
 ### 綁定與交互
 
 [Group Binding](domain/group-binding/resource-group.ts)記錄渠道群組、資源定位、歸屬世代、能力起點及修訂。[能力表](domain/group-binding/capabilities.ts)列出各種資源可啟用的動作。[能力判定](domain/group-binding/active-line-capability.ts)核對事件是否落在有效窗口。[Workforce](../../operations/workforce/application/commands/participation/group-check-in.ts)解析簽到簽退目標並記錄結果。
+
+## LINE group work
+
+A signed self mention opens a MINI App route scoped to a group. Neither a URL nor LINE group membership is an authorization grant. The authenticated subject and current resource scope are read again in the transaction. The group directory lists eligible resources only. The management directory uses binding management permissions. The work directory uses repository read permission or project owner management. Recheck current ownership generation, active binding, Bot presence, delivery revision and work version before a write.
+
+| Action | Repository requirement | Transition |
+| --- | --- | --- |
+| 查詢進度 | Read | Read the current record |
+| 填報進度 | Write | Start or update a report at 0–100%, or start a new cycle after acceptance |
+| 交付 | Write | Reported at 100% → delivered |
+| 質檢 | Maintain | Delivered → checked, or return to reporting |
+| 驗收 | Admin | Checked → accepted, or return to reporting |
+
+Project work uses the current project management authority. One active binding holds one current report. The current note and actor change at each step. The append-only binding change record keeps the actor, time, action and submitted values. Unbinding removes the current record. A new pairing must start fresh. Group replies must never contain work notes or resource lists.

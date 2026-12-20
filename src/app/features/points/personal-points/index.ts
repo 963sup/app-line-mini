@@ -7,7 +7,7 @@ import { formatNumber } from '@/app/i18n/formatting'
 import { pointsScope } from '../query-keys'
 import { run } from '../../../../routes/functions/resource/financial/points/points.functions'
 
-type Wallet = { enterprise?: string; legacy?: string; organization?: string }
+type Wallet = { enterprise?: string; organization?: string }
 
 function resolveIssuer(
   selected: AccountDirectoryEntry | undefined,
@@ -19,7 +19,6 @@ function resolveIssuer(
   if (selected.kind === 'Enterprise') return selected.id
   if (selected.kind === 'Organization') return selected.enterpriseId
   if (wallet) {
-    if (wallet.legacy) return
     if (wallet.enterprise) return wallet.enterprise
     if (wallet.organization) return accounts.find((a) => a.id === wallet.organization)?.enterpriseId
     return first
@@ -39,11 +38,7 @@ export function usePersonalPoints(
   pathname: string,
 ) {
   const needsDefault =
-    selected?.kind === 'User' &&
-    wallet &&
-    !wallet.enterprise &&
-    !wallet.legacy &&
-    !wallet.organization
+    selected?.kind === 'User' && wallet && !wallet.enterprise && !wallet.organization
   const wallets = usePointsWallets(subject, needsDefault ? 'observe' : 'off')
   const enterprise = resolveIssuer(selected, accounts, wallet, wallets.data?.enterpriseIds[0])
   const client = useQueryClient()

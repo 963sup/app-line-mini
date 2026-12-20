@@ -15,7 +15,7 @@ function isStatusRole(role: unknown) {
   return role === 'status'
 }
 
-export interface ProjectField {
+export interface ProjectFieldDraft {
   id: string
   name: string
   kind: ProjectFieldKind
@@ -23,10 +23,9 @@ export interface ProjectField {
   /** Applied once, when a new Item is created or included. */
   defaultOptionId?: string | null
   options: Array<{ id: string; name: string; startOn?: string; endOn?: string }>
-  /** Absent on legacy definitions, whose initial revision is zero. */
-  version?: number
 }
 
+export type ProjectField = ProjectFieldDraft & { version: number }
 export interface ProjectFieldValue {
   fieldId: string
   value: string | number | null
@@ -55,7 +54,7 @@ function sameFieldOption(
   return !!b && a.id === b.id && a.name === b.name && a.startOn === b.startOn && a.endOn === b.endOn
 }
 
-function hasValidOptionPeriods(field: ProjectField) {
+function hasValidOptionPeriods(field: ProjectFieldDraft) {
   if (field.kind !== 'iteration')
     return field.options.every(
       (option) => option.startOn === undefined && option.endOn === undefined,
@@ -73,7 +72,7 @@ function hasValidOptionPeriods(field: ProjectField) {
 }
 
 /** Validates a definition independently of its storage revision. Option identities are local. */
-export function isValidProjectField(field: ProjectField) {
+export function isValidProjectField(field: ProjectFieldDraft) {
   const names = field.options.map((option) => option.name.toLowerCase())
   return (
     (field.role === undefined || (field.kind === 'single-select' && isStatusRole(field.role))) &&
@@ -138,7 +137,7 @@ export function changeFieldDefinition(
   current: ProjectFieldDefinition,
   command: FieldDefinitionChange,
 ): ProjectFieldDefinition | undefined {
-  const version = current.version ?? 0
+  const version = current.version
   if (command.action === 'delete') {
     if (current.retired)
       return isImmediateVersionSuccessor(version, command.expectedVersion) ? current : undefined
@@ -243,11 +242,11 @@ export function generateIterationOptions(
 }
 
 /** A retired field ID stays reserved even when its former name is reused. */
-export function replaysFieldCreation(existing: ProjectFieldDefinition, field: ProjectField) {
+export function replaysFieldCreation(existing: ProjectFieldDefinition, field: ProjectFieldDraft) {
   return (
     existing.id === field.id &&
     !existing.retired &&
-    (existing.version ?? 0) <= 1 &&
+    existing.version === 1 &&
     existing.name === field.name &&
     existing.kind === field.kind &&
     existing.role === field.role &&
@@ -260,7 +259,7 @@ export function replaysFieldCreation(existing: ProjectFieldDefinition, field: Pr
 /** Only active names and the built-in status role are unique. Retired IDs still count toward capacity. */
 export function mayDefineProjectField(
   fields: ReadonlyArray<Pick<ProjectFieldDefinition, 'id' | 'name' | 'role' | 'retired'>>,
-  next: ProjectField,
+  next: ProjectFieldDraft,
   updatingId?: string,
 ) {
   return (

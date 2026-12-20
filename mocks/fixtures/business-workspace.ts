@@ -16,9 +16,23 @@ export function createBusinessWorkspaceFixture() {
   const north = account('Organization', '北區組織')
   const south = account('Organization', '南區組織')
   function team(ownerAccountId: string, members: Array<string>): Team {
-    return { id: ownerAccountId + '/' + crypto.randomUUID(), ownerAccountId, name: '營運', members }
+    return {
+      visible: false,
+      incarnation: crypto.randomUUID(),
+      id: ownerAccountId + '/' + crypto.randomUUID(),
+      ownerAccountId,
+      name: '營運',
+      members,
+    }
   }
-  const enterpriseTeam = team(enterprise.id, [owner])
+  const enterpriseTeam = {
+    id: enterprise.id + '/' + crypto.randomUUID(),
+    incarnation: crypto.randomUUID(),
+    visible: true as const,
+    ownerAccountId: enterprise.id,
+    name: '營運',
+    members: [owner],
+  }
   const northTeam = team(north.id, [owner, member])
   const southTeam = team(south.id, [owner])
   const states = new Map<string, GovernedAccount>([
@@ -44,6 +58,7 @@ export function createBusinessWorkspaceFixture() {
         teams: [northTeam],
         enterpriseId: enterprise.id,
         linkedTeams: [enterpriseTeam.id],
+        teamLinkVersions: { [enterpriseTeam.id]: 1 },
       },
     ],
     [

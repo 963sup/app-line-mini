@@ -66,7 +66,16 @@ async function read(mask: number) {
     ...base,
     id: e,
     kind: 'Enterprise' as const,
-    teams: [{ id: teamId, name: 'Ops', ownerAccountId: e, members: ['u'] }],
+    teams: [
+      {
+        visible: true as const,
+        incarnation: 'gen',
+        id: teamId,
+        name: 'Ops',
+        ownerAccountId: e,
+        members: ['u'],
+      },
+    ],
   }
   const org: Organization = {
     ...base,

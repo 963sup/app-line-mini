@@ -61,12 +61,6 @@ See [Account](../../governance/iam/CONTEXT.md#渠道綁定與交互) for group m
 
 Within Channel, `conversation` maintains policies, sources, and human decisions; `confirmed-item` derives usable items from valid evidence and maintains confirmed conversation dates and reminders. Notification’s `daily-digest` manages subscriptions and digest windows. Repository supplies current repository eligibility. Channel checks evidence, Notification checks subscription windows, and Resource.Intangible enforces inference budgets. For collection and review start with [Conversation Use Cases](../../communication/channel/application/commands/conversation-services/conversation); for reads and disclosures consult [Queries](../../communication/channel/application/queries/conversation-services/conversation). See [Conversation Architecture](../../../../docs/design/line/conversation/architecture.md) for cross-module transactions.
 
-<a id="公告時間排序切換"></a>
-
-## Announcement Time Ordering Switch
-
-Before the first switch, confirm the target project and default database, deploy the contentAnnouncements composite index, and wait until it is available. Pause legacy announcement writes, then run `pnpm check:announcement-publication <projectId>`. If time fields are missing, the command exits with a nonzero status; only after obtaining data-change authorization add `--write` to backfill using document creation times. Repeat the read-only check to confirm missing is 0, then switch read/write versions and resume publishing. If rolling back to legacy writers, recheck before switching again. The new version continues reading in descending publication and document-key order; revisions do not modify publication time. Old lists loaded across versions must refresh from the first page. Only absent cursors request the first page; malformed, out-of-range, or old cursors unresolvable in the current source return invalid, while still-resolvable old cursors retain continuation behavior.
-
 <a id="個人公告收件匣讀取"></a>
 
 ## Personal Announcement Inbox Reads

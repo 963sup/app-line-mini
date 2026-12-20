@@ -213,7 +213,7 @@ export function firestoreIssues(
     }
     const number = Number(numbered.get('last') ?? 0) + 1
     const now = Date.now()
-    const mentionedUserIds = await readableMentions(atomic, scope.id, content.body)
+    const mentionedUserIds = await readableMentions(atomic, scope.id, content.body, scope.subject)
     const { issue: initial, event } = plan.prepare(number, now, mentionedUserIds)
     const issue: IssueDocument = initial
     if (content.sourceBlock) {
@@ -327,8 +327,14 @@ export function firestoreIssues(
         return undefined
       return { issue: { ...current, id }, canWrite: access.writeRole, archived: access.archived }
     },
-    editMentions(this: void, scope: TransactionScope, repositoryId: string, body: string) {
-      return readableMentions(scope, repositoryId, body)
+    editMentions(
+      this: void,
+      scope: TransactionScope,
+      repositoryId: string,
+      body: string,
+      subject: string,
+    ) {
+      return readableMentions(scope, repositoryId, body, subject)
     },
     saveEdit(
       this: void,
@@ -545,15 +551,14 @@ export function firestoreIssues(
               prior.exists
                 ? {
                     deleted: prior.get('deleted'),
-                    createBodyHash:
-                      prior.get('createBodyHash') ?? stableTupleKey([String(prior.get('body'))]),
+                    createBodyHash: prior.get('createBodyHash'),
                   }
                 : undefined,
             )
             if (!plan) return
             if (plan.kind === 'replay') return { issue: { ...current, id } }
             const now = Date.now()
-            const mentions = await readableMentions(atomic, scope.id, body)
+            const mentions = await readableMentions(atomic, scope.id, body, scope.subject)
             const { comment: record, activity, event } = plan.prepare(now, mentions)
             transaction.create(comment, record)
             bus.publish(atomic, event)
@@ -609,20 +614,18 @@ export function firestoreIssues(
             )
             if (!revision) return undefined
             const now = Date.now()
-            const mentions = await readableMentions(atomic, scope.id, revision.body)
+            const mentions = await readableMentions(atomic, scope.id, revision.body, scope.subject)
             const activity = issueCommentActivity(current, now, mentions)
             // Preserve actual previous revisions on live comments; removal clears all retained text.
             transaction.update(comment, {
               ...revision,
               history: retainCommentHistory(
                 (record.get('history') ?? []) as Array<CommentRevision>,
-                { version: record.get('version') ?? 1, body: String(record.get('body')) },
+                { version: record.get('version'), body: String(record.get('body')) },
                 scope.subject,
                 now,
                 revision.deleted === true,
               ),
-              createBodyHash:
-                record.get('createBodyHash') ?? stableTupleKey([String(record.get('body'))]),
               updatedAt: now,
               mentionedUserIds: mentions,
             })
@@ -767,20 +770,26 @@ export function firestoreIssues(
                 })
                 .concat(localTimeline)
                 .sort((a, b) => a.occurredAt - b.occurredAt || a.id.localeCompare(b.id))
-              // orderBy 會排除缺少時間的舊資料，改為完整讀取後穩定排序。
               issue.comments = (
                 await Promise.all(
                   comments.docs.map(async (doc) => {
                     const createdAt: unknown = doc.get('createdAt')
+                    if (
+                      typeof createdAt !== 'number' ||
+                      !Number.isFinite(createdAt) ||
+                      !Number.isSafeInteger(doc.get('version')) ||
+                      !doc.get('authorId')
+                    )
+                      throw Error('Invalid stored comment')
                     return {
                       id: doc.id,
                       body: doc.get('deleted') ? '' : String(doc.get('body')),
-                      version: doc.get('version') ?? 1,
+                      version: doc.get('version'),
                       ...(typeof doc.get('updatedAt') === 'number'
                         ? { updatedAt: doc.get('updatedAt') }
                         : {}),
                       ...(doc.get('deleted') === true ? { deleted: true } : {}),
-                      authorId: doc.get('authorId') ?? '',
+                      authorId: doc.get('authorId'),
                       history: doc.get('deleted')
                         ? []
                         : ((doc.get('history') ?? []) as Array<CommentRevision>),
@@ -791,17 +800,11 @@ export function firestoreIssues(
                       reactions: doc.get('deleted')
                         ? []
                         : await readCommentReactions(transaction, doc.ref, scope.subject),
-                      ...(typeof createdAt === 'number' && Number.isFinite(createdAt)
-                        ? { createdAt }
-                        : {}),
+                      createdAt,
                     }
                   }),
                 )
-              ).sort(
-                (a, b) =>
-                  (a.createdAt ?? Number.MAX_SAFE_INTEGER) -
-                    (b.createdAt ?? Number.MAX_SAFE_INTEGER) || a.id.localeCompare(b.id),
-              )
+              ).sort((a, b) => a.createdAt - b.createdAt || a.id.localeCompare(b.id))
               issue.participants = listIssueParticipants(issue)
             }
           }

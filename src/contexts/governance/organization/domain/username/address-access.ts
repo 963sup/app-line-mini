@@ -2,7 +2,7 @@ import type { GovernedAccount } from '../account/governed-account.ts'
 import { governedAccountKind } from '../account/governance-namespace.ts'
 import { canEnterTeam } from '../membership/access-directory.ts'
 import { mayManageOwners } from '../ownership/ownership.ts'
-import { isAccountMember } from '../membership/membership.ts'
+import { isAccountMember, maintainsTeam } from '../membership/membership.ts'
 import { canReadPublicProfile } from '../account/access-account.ts'
 import type { UsernameTarget } from './username.ts'
 
@@ -28,9 +28,12 @@ export function teamAddressGeneration(
     (entry) => entry.ownerAccountId === ownerId && entry.id === ownerId + '/' + id,
   )
   if (!team) return
+  const member = canEnterTeam(subject, account.members, account.members, team.members)
   const allowed =
-    action !== 'resolve' && governedAccountKind(ownerId) === 'Enterprise'
-      ? mayManageOwners(subject, account)
-      : canEnterTeam(subject, account.members, account.members, team.members)
-  if (allowed) return team.incarnation ?? team.id
+    action === 'resolve'
+      ? member
+      : mayManageOwners(subject, account) ||
+        (governedAccountKind(ownerId) === 'Organization' &&
+          (action === 'change' ? maintainsTeam(subject, account, team.id) : member))
+  if (allowed) return team.incarnation
 }

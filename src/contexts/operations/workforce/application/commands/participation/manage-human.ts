@@ -99,7 +99,7 @@ export async function manageHuman(
       row = { ...requested.leave, kind: 'leave', reason: input.reason }
     } else if (action === 'correctParticipation') {
       const original = input.sessionId ? await store.session(input.sessionId) : undefined
-      if (original && (original.ownerGeneration ?? 0) !== access.ownerGeneration) return conflict
+      if (original && original.ownerGeneration !== access.ownerGeneration) return conflict
       const result = correctParticipation(
         subject,
         {

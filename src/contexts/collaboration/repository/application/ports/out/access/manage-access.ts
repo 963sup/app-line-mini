@@ -12,9 +12,8 @@ export type ManageRepositoryAccess = {
         repositories: Array<{
           id: string
           name: string
-          teamIds: Array<string>
           accessVersion: number
-          teamRoles: Array<{ id: string; role?: RepositoryRole }>
+          teamRoles: Array<{ id: string; role: RepositoryRole }>
         }>
       }
     | undefined

@@ -74,6 +74,7 @@ function exercise([mask, direct]: History) {
     version: 4,
     enterpriseId,
     linkedTeams: [id],
+    teamLinkVersions: { [id]: 1 },
     members: ['admin', 'u'],
     directOwners: ['admin'],
     repositoryBasePermission: 'none' as const,
@@ -134,20 +135,28 @@ function exercise([mask, direct]: History) {
     id,
     'other',
   ])
-  const legacy = nextLinkVersions(org, [id])
+  const repaired = nextLinkVersions({ ...org, teamLinkVersions: undefined }, [id])
   const malformed = [
-    repositoryLink({}, team, new Set()),
-    repositoryLink({ id: enterpriseId }, team, new Set()),
-    repositoryLink(org, { ...team, id: 'foreign' }, new Set()),
+    repositoryLink({ teamLinkVersions: org.teamLinkVersions }, team, new Set()),
+    repositoryLink({ ...org, teamLinkVersions: undefined }, team, new Set()),
+    repositoryLink({ ...org, teamLinkVersions: { [id]: -1 } }, team, new Set()),
+    repositoryLink({ ...org, teamLinkVersions: { [id]: 1.5 } }, team, new Set()),
+    repositoryLink(org, { ...team, incarnation: '' }, new Set()),
+    repositoryLink({ ...org, id: enterpriseId }, team, new Set()),
+    repositoryLink(
+      { ...org, teamLinkVersions: { foreign: 1 } },
+      { ...team, id: 'foreign' },
+      new Set(),
+    ),
   ].map(Boolean)
-  const legacyTeam = repositoryLink(
+  const unnamedTeam = repositoryLink(
     org,
-    { id, ownerAccountId: enterpriseId, members: [] },
+    { id, incarnation: 'current', ownerAccountId: enterpriseId, members: [] },
     new Set(),
   )
   const details = {
     malformed,
-    legacyTeam: [legacyTeam?.name, legacyTeam?.incarnation],
+    unnamedTeam: [unnamedTeam?.name, unnamedTeam?.incarnation],
     target: teams.map((t) => [t.id, t.name, t.ownerAccountId, t.incarnation, t.visible ?? false]),
     assigned: repositoryTeamDirectory(ownerId, teams).currentGrants(repository.teamReads).length,
   }
@@ -155,7 +164,7 @@ function exercise([mask, direct]: History) {
     relinked: read(relinked),
     generations,
     unchanged,
-    legacy,
+    repaired,
     removed: removed.teamLinkVersions,
   }
   return {
@@ -198,9 +207,9 @@ oracleProperty<History, unknown>({
       affected: ['u'],
       role: mask === 0 ? 'write' : fallback,
       details: {
-        malformed: [false, false, false],
-        legacyTeam: [id, JSON.stringify([id, 0])],
-        target: [[id, 'Ops', enterpriseId, JSON.stringify(['one', 0]), true]],
+        malformed: [false, false, false, false, false, false, false],
+        unnamedTeam: [id, JSON.stringify(['current', 1])],
+        target: [[id, 'Ops', enterpriseId, JSON.stringify(['one', 1]), true]],
         assigned: 1,
       },
     }
@@ -266,7 +275,7 @@ oracleProperty<History, unknown>({
         relinked: fallback,
         generations: { [id]: 6 + mask },
         unchanged: { [id]: 6 + mask, other: 7 + mask },
-        legacy: { [id]: 0 },
+        repaired: { [id]: 5 },
         removed: {},
       },
     }

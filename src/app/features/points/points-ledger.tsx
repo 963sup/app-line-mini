@@ -22,7 +22,7 @@ export function PointsLedger({
   organizationNames = {},
 }: {
   subject: string
-  enterpriseId?: string
+  enterpriseId: string
   organizationId?: string
   personal?: boolean
   renderCheckout?: (id: string, transactionId: string) => ReactNode
@@ -40,7 +40,7 @@ export function PointsLedger({
   const [requestId, setRequestId] = useState(() => crypto.randomUUID())
   const queryClient = useQueryClient()
   const scope = { expectedSubject: subject, enterpriseId, organizationId: source }
-  const key = [...pointsScope(subject), enterpriseId ?? organizationId] as const
+  const key = [...pointsScope(subject), enterpriseId] as const
   const query = useQuery({
     queryKey: [...key, source ?? null, userId, cursor ?? null],
     queryFn: async ({ signal }) => {
@@ -109,8 +109,7 @@ export function PointsLedger({
       {!personal && current.budgetGoverned && (
         <p role="status">{m.points_finance_budget_required()}</p>
       )}
-      {current.legacy && <p role="status">{m.historical_org_ledger()}</p>}
-      {manage && enterpriseId && !organizationId && (
+      {manage && !organizationId && (
         <label className="grid gap-1">
           {m.award_source()}
           <NativeSelect
@@ -136,7 +135,7 @@ export function PointsLedger({
           </NativeSelect>
         </label>
       )}
-      {source && enterpriseId && current.delegation && current.program && (
+      {source && current.delegation && current.program && (
         <div className="ui-panel grid gap-2">
           <p>
             {m.organization_award_grant()}
@@ -188,9 +187,7 @@ export function PointsLedger({
       )}
       {!current.program ? (
         <div className="grid gap-2 ui-panel">
-          <p>
-            {current.legacy ? m.no_historical_points_plan() : m.enterprise_points_not_enabled()}
-          </p>
+          <p>{m.enterprise_points_not_enabled()}</p>
           {manage && !source && (
             <form
               className="grid gap-2"
@@ -332,7 +329,7 @@ export function PointsLedger({
             transactions={current.transactions}
             organizationNames={organizationNames}
             disabled={mutation.isPending}
-            renderCheckout={userId === subject && enterpriseId ? renderCheckout : undefined}
+            renderCheckout={userId === subject ? renderCheckout : undefined}
             onReverse={
               manage
                 ? (id) => {

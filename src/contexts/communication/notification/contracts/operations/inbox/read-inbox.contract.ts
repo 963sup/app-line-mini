@@ -23,7 +23,7 @@ const assignmentNotice = v.object({
   ),
   occurredAt: v.number(),
   subscribed: v.optional(v.boolean()),
-  resourceSubscribed: v.optional(v.boolean()),
+  resourceSubscribed: v.boolean(),
   read: v.boolean(),
   saved: v.boolean(),
   done: v.boolean(),

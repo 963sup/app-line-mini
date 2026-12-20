@@ -7,13 +7,6 @@ const scope = {
   ...governanceScope,
   userId: resourceFieldSchema,
 }
-const revokeOwnerAlias = {
-  targetOperationId: 'account.owner.remove',
-  input: parsedResourceInput(
-    { ...scope, action: v.literal('revoke-owner') },
-    parseChangeOwnerEligibilityInput,
-  ),
-}
 const output = v.union([
   v.object({ status: v.literal('ok'), version: v.number() }),
   v.object({
@@ -46,12 +39,10 @@ export const changeOwnerEligibilityContract = {
   authentication: 'required',
   http: { method: 'POST', path: '/api/iam/change-owner-eligibility', status: 200 },
   actions,
-  compatibilityAliases: { revokeOwner: revokeOwnerAlias },
   input: v.union([
     actions['membership-visibility'].input,
     actions['add-member'].input,
     actions['remove-member'].input,
-    revokeOwnerAlias.input,
   ]),
   output: output,
 } as const

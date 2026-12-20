@@ -55,6 +55,7 @@ const account = 'organization:a'
 const team = {
   id: 't',
   name: 'Team',
+  incarnation: 'gen',
   ownerAccountId: account,
   members: ['m', 'u', 'past'],
   maintainers: ['m', 'past', 'n'],
@@ -72,7 +73,16 @@ const enterprise = {
   ...org,
   kind: 'Enterprise' as const,
   id: 'enterprise:a',
-  teams: [{ ...team, ownerAccountId: 'enterprise:a' }],
+  teams: [
+    {
+      id: team.id,
+      name: team.name,
+      incarnation: 'gen',
+      visible: true as const,
+      members: team.members,
+      ownerAccountId: 'enterprise:a',
+    },
+  ],
 }
 const publish = { expectedVersion: 4, userId: 'm', visible: true }
 const forbidden = { status: 'forbidden' }
@@ -177,6 +187,89 @@ const histories: Array<
     name: 'team member',
     read: ['u', org, 't'],
     expected: { ...teamRead, readOnly: true, maintainers: ['m'], canAssignRole: false },
+  },
+  {
+    name: 'visible siblings, descendants, duplicates, foreign, secret and departed members',
+    read: [
+      'o',
+      {
+        ...org,
+        teams: [
+          { ...team, visible: true },
+          {
+            ...team,
+            visible: true,
+            id: 'one',
+            name: 'One',
+            parentTeamId: 't',
+            members: ['n', 'past', 'm'],
+          },
+          { ...team, visible: true, id: 'two', name: 'Two', parentTeamId: 't', members: ['n'] },
+          {
+            ...team,
+            visible: true,
+            id: 'three',
+            name: 'Three',
+            parentTeamId: 'one',
+            members: ['o', 'n'],
+          },
+          {
+            ...team,
+            visible: true,
+            id: 'two',
+            name: 'Duplicate',
+            parentTeamId: 'one',
+            members: ['n'],
+          },
+          {
+            ...team,
+            visible: false,
+            id: 'hidden',
+            name: 'Secret',
+            parentTeamId: 'one',
+            members: ['n'],
+          },
+          { ...foreign, visible: true, parentTeamId: 't', members: ['o'] },
+        ],
+      },
+      't',
+    ],
+    expected: {
+      ...teamRead,
+      maintainers: ['m'],
+      canAssignRole: true,
+      inheritedMembers: [
+        { uid: 'n', sources: ['One', 'Two', 'Three'] },
+        { uid: 'o', sources: ['Three'] },
+      ],
+    },
+  },
+  {
+    name: 'hidden parent cannot disclose children',
+    read: [
+      'o',
+      {
+        ...org,
+        teams: [team, { ...team, id: 'a', visible: true, parentTeamId: 't', members: ['n'] }],
+      },
+      't',
+    ],
+    expected: { ...teamRead, maintainers: ['m'], canAssignRole: true },
+  },
+  {
+    name: 'visible enterprise ignores legacy children',
+    read: [
+      'o',
+      {
+        ...enterprise,
+        teams: [
+          { ...enterprise.teams[0], visible: true },
+          { ...enterprise.teams[0], id: 'a', visible: true, parentTeamId: 't', members: ['n'] },
+        ],
+      },
+      't',
+    ],
+    expected: teamRead,
   },
   { name: 'former maintainer', read: ['past', org, 't'], expected: forbidden },
   { name: 'non-team maintainer', read: ['n', org, 't'], expected: forbidden },

@@ -28,9 +28,5 @@ export interface PointsAccess {
   affiliationVersion?: number
   canManage: boolean
   canGrant: boolean
-  /** Legacy organization read policy only. */
-  member?: boolean
   targetMember: boolean
-  legacy: boolean
-  canReadHistory: boolean
 }

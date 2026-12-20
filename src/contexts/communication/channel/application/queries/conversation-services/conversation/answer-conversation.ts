@@ -13,8 +13,6 @@ export async function answerSources(
   store: ConversationEvidenceStore,
   question: string,
 ) {
-  if (record.evidenceSequence === undefined)
-    return { record, versions: new Map<string, number>(), truncated: false }
   const { matches, truncated } = await searchEvidence(
     store,
     record.policy.id,

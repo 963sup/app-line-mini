@@ -59,12 +59,12 @@ export type IssueCommentChange =
 
 /** Author revision and moderator removal are distinct intents. A moderator cannot rewrite another author's text. */
 export function changeIssueComment(
-  current: { authorId?: string; version?: number; deleted?: boolean },
+  current: { authorId: string; version: number; deleted?: boolean },
   actorId: string,
   command: IssueCommentChange,
   canModerate = false,
 ) {
-  const version = current.version ?? 1
+  const version = current.version
   const authorized =
     command.action === 'moderate-comment'
       ? canModerate && current.authorId !== actorId

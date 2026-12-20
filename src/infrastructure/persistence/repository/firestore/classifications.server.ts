@@ -387,11 +387,7 @@ export async function readMilestoneDeadline(
   const row = snapshot.data() as MilestoneRecord | undefined
   if (!row || row.repositoryId !== repositoryId || row.state !== 'open' || !row.dueOn) return
   return {
-    identity: JSON.stringify([
-      repo.ownerId,
-      repo.ownerGeneration ?? 0,
-      snapshot.createTime?.toMillis(),
-    ]),
+    identity: JSON.stringify([repo.ownerId, repo.ownerGeneration, snapshot.createTime?.toMillis()]),
     ownerId: repo.ownerId,
     title: row.title,
     dueOn: row.dueOn,

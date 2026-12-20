@@ -6,5 +6,5 @@ export {
   conversationTools,
   operateConversation,
 } from './line-conversation.server.ts'
-export { operateGroupSettings } from './line-group-notifications.server.ts'
+export { managedGroupResources, operateGroupSettings } from './line-group-notifications.server.ts'
 export { handleLineWebhook } from './line-webhook.server.ts'

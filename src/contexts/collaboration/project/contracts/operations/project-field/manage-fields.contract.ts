@@ -25,7 +25,10 @@ const definition = {
     v.maxLength(50),
   ),
 }
-export const projectFieldSchema = v.object({ ...definition, version: v.optional(version) })
+export const projectFieldSchema = v.object({
+  ...definition,
+  version: v.pipe(version, v.minValue(1)),
+})
 
 export const projectFieldValueSchema = v.object({ fieldId, value, version })
 

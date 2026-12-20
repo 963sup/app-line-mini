@@ -12,7 +12,7 @@ Authorized edits of one account snapshot. The application supplies creator and i
 
 ### ORG-TEAM-01
 
-A scoped team edit preserves unrelated teams, existing identity and roster. A new team starts with its creator. A parent cannot be deleted or hidden and a child cannot be hidden.
+A scoped team edit preserves unrelated teams, existing identity and roster. A new team starts with its creator. Deleting a parent removes its descendants. Nested teams cannot be hidden. Enterprise teams are visible.
 
 ### ORG-TEAM-02
 
@@ -36,7 +36,7 @@ Name changes with an omitted description, a duplicate ID, an alien owner, an inv
 
 ## Counterexamples
 
-Deleting a parent or accepting a descendant as the new parent must fail calibration.
+Leaving orphaned children or accepting a descendant as the new parent must fail calibration.
 
 ## Known Limitations
 

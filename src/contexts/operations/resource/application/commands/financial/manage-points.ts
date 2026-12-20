@@ -24,8 +24,7 @@ export async function createPointsProgram(
   store: PointsStore,
   now: number,
 ) {
-  if (access.legacy || !access.canManage || access.sourceOrganizationId)
-    return { status: 'forbidden' } as const
+  if (!access.canManage || access.sourceOrganizationId) return { status: 'forbidden' } as const
   if (!name.trim() || name !== name.trim() || name.length > 120)
     return { status: 'invalid' } as const
   const existing = await store.readProgram()
@@ -51,12 +50,7 @@ export async function changePointsAuthorization(
   store: PointsStore,
   now: number,
 ) {
-  if (
-    access.legacy ||
-    !access.canManage ||
-    !access.sourceOrganizationId ||
-    access.affiliationVersion === undefined
-  )
+  if (!access.canManage || !access.sourceOrganizationId || access.affiliationVersion === undefined)
     return { status: 'forbidden' } as const
   const program = await store.readProgram()
   if (!program) return { status: 'not-found' } as const
@@ -87,7 +81,7 @@ export async function changePoints(
   financeIntentId?: string,
   budgetRequired = false,
 ) {
-  if (access.legacy || !access.targetMember || !mayChangePoints(change.action, access))
+  if (!access.targetMember || !mayChangePoints(change.action, access))
     return { status: 'forbidden' } as const
   const program = await store.readProgram()
   if (!program) return { status: 'not-found' } as const

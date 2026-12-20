@@ -18,8 +18,6 @@ import {
 import { receiveRegistration } from '../../../adapters/in/line/registration.server.ts'
 import type { WebhookBatch } from '../../../adapters/in/line/payload.ts'
 
-export { lineAccountRegistration } from '../../../adapters/in/line/registration.server.ts'
-
 export function setLineNotification(input: Parameters<typeof updatePrivateDelivery>[0]) {
   return updatePrivateDelivery(input, {
     principal: principalForLineAccount,

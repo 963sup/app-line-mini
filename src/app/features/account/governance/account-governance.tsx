@@ -65,24 +65,21 @@ export function AccountGovernance({
         {data.organizations.map((org) => (
           <li key={org.id}>
             {org.canEnter && renderOrganization ? renderOrganization(org.id, org.name) : org.name}
-            {teamId &&
-              (org.canManage ? (
-                <Button
-                  variant="outline"
-                  disabled={change.isPending}
-                  onClick={() =>
-                    change.mutate({
-                      accountId: org.id,
-                      expectedVersion: org.version,
-                      action: org.linkedTeams.includes(teamId) ? 'unlink' : 'link',
-                    })
-                  }
-                >
-                  {org.linkedTeams.includes(teamId) ? m.unassign() : m.assign_team()}
-                </Button>
-              ) : org.linkedTeams.includes(teamId) ? (
-                m.assigned_suffix()
-              ) : null)}
+            {teamId && (
+              <Button
+                variant="outline"
+                disabled={change.isPending}
+                onClick={() =>
+                  change.mutate({
+                    accountId: org.id,
+                    expectedVersion: org.version,
+                    action: org.linkedTeams.includes(teamId) ? 'unlink' : 'link',
+                  })
+                }
+              >
+                {org.linkedTeams.includes(teamId) ? m.unassign() : m.assign_team()}
+              </Button>
+            )}
           </li>
         ))}
       </ul>

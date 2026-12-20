@@ -1,7 +1,6 @@
 import { resourceSegmentSchema } from '../../../../../../core/resource/input.ts'
 import * as v from 'valibot'
 
-/** Enterprise is the sole new issuer. An organization-only request is retained for legacy read compatibility. */
 const org = v.pipe(resourceSegmentSchema, v.regex(/^organization:.+/))
 const enterprise = v.pipe(
   resourceSegmentSchema,
@@ -13,7 +12,7 @@ const amount = v.pipe(v.number(), v.safeInteger(), v.minValue(1))
 const version = v.pipe(v.number(), v.safeInteger(), v.minValue(0))
 const transactionId = v.pipe(v.string(), v.regex(/^[a-f0-9]{64}$/))
 const actor = { expectedSubject: resourceSegmentSchema }
-const scope = { ...actor, enterpriseId: v.optional(enterprise), organizationId: v.optional(org) }
+const scope = { ...actor, enterpriseId: enterprise, organizationId: v.optional(org) }
 const target = { ...scope, userId: resourceSegmentSchema }
 const adjustment = { ...target, requestId: v.pipe(v.string(), v.uuid()), amount, reason }
 const list = v.object({ ...actor, action: v.literal('list') })
@@ -36,15 +35,9 @@ const grant = v.object({ ...adjustment, action: v.literal('grant') })
 const deduct = v.object({ ...adjustment, action: v.literal('deduct') })
 const reverse = v.object({ ...target, action: v.literal('reverse'), transactionId, reason })
 const programFields = { name, createdAt: version, createdBy: resourceSegmentSchema }
-const program = v.union([
-  v.object({ enterpriseId: enterprise, ...programFields }),
-  v.object({ organizationId: org, ...programFields }),
-])
+const program = v.object({ enterpriseId: enterprise, ...programFields })
 const accountFields = { userId: resourceSegmentSchema, balance: version, version }
-const account = v.union([
-  v.object({ enterpriseId: enterprise, ...accountFields }),
-  v.object({ organizationId: org, ...accountFields }),
-])
+const account = v.object({ enterpriseId: enterprise, ...accountFields })
 const transactionFields = {
   id: transactionId,
   userId: resourceSegmentSchema,
@@ -58,14 +51,11 @@ const transactionFields = {
   reversalOf: v.optional(transactionId),
   financeIntentId: v.optional(v.union([v.pipe(v.string(), v.uuid()), transactionId])),
 }
-const transaction = v.union([
-  v.object({
-    enterpriseId: enterprise,
-    sourceOrganizationId: v.optional(org),
-    ...transactionFields,
-  }),
-  v.object({ organizationId: org, ...transactionFields }),
-])
+const transaction = v.object({
+  enterpriseId: enterprise,
+  sourceOrganizationId: v.optional(org),
+  ...transactionFields,
+})
 const authorization = v.object({
   enterpriseId: enterprise,
   organizationId: org,
@@ -82,7 +72,6 @@ const listOutput = v.union([
   v.object({
     status: v.literal('ok'),
     enterpriseIds: v.array(enterprise),
-    legacyOrganizationIds: v.array(org),
   }),
   failure,
 ])
@@ -96,7 +85,6 @@ const readOutput = v.union([
     nextCursor: v.nullable(amount),
     canManage: v.boolean(),
     canGrant: v.boolean(),
-    legacy: v.boolean(),
     budgetGoverned: v.optional(v.boolean()),
     members: v.array(resourceSegmentSchema),
     organizations: v.array(org),

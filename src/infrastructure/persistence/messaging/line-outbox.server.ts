@@ -22,8 +22,7 @@ export type DigestLocation = {
   policyId: string
   version: number
   slot: number
-  /** Snapshot at enqueue; legacy jobs keep the original Traditional Chinese rendering. */
-  locale?: InterfaceLocale
+  locale: InterfaceLocale
 }
 type Dispatch = {
   fingerprint?: string | null

@@ -11,6 +11,7 @@ export type Organization = GovernanceState &
   EnterpriseAffiliation & {
     kind: 'Organization'
     id: string
+    membersCanCreateTeams?: boolean
     publicMembers?: Array<string>
     repositoryBasePermission?: OrganizationDefault
   }

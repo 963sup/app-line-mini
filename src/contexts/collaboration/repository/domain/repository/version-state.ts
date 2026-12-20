@@ -11,8 +11,6 @@ import type { Tag } from '../version-control/tags/tag.ts'
 export type VersionState = {
   repositoryId: string
   defaultBranch: string
-  /** Legacy marker on pre-change automatically provisioned roots; never written for new repositories. */
-  creationOnly?: true
   fork?: Fork
   branches: Array<Branch>
   retiredBranches?: Array<string>
@@ -80,29 +78,6 @@ function pristineInitialBranch(state: InitialHistoryShape): Branch | undefined {
 /** A pristine initial branch is structural, not historical activity. */
 export function isUnbornVersionHistory(state: InitialHistoryShape): boolean {
   return state.commits.length === 0 && pristineInitialBranch(state)?.headCommitId === null
-}
-
-/** A pristine unborn branch can be discarded with its empty repository.
- * Historical automatic empty commits are discardable only under their original marker.
- * Explicitly accepted commits remain retained even after content removal.
- */
-export function canDiscardInitialVersionHistory(
-  state: InitialHistoryShape & { creationOnly?: true },
-): boolean {
-  const branch = pristineInitialBranch(state)
-  if (!branch) return false
-  if (branch.headCommitId === null) return state.commits.length === 0
-  const commit = state.commits.at(0)
-  return (
-    state.creationOnly === true &&
-    state.commits.length === 1 &&
-    branch.headCommitId === commit?.id &&
-    commit.repositoryId === state.repositoryId &&
-    commit.rootRepositoryId === state.repositoryId &&
-    commit.parentId === null &&
-    !commit.parentIds?.length &&
-    commit.snapshot.length === 0
-  )
 }
 
 /** Commit one data change or an explicitly requested empty root through the same transition.

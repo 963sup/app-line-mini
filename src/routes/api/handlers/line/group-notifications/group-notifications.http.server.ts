@@ -6,6 +6,7 @@ import {
   conversationReviewInbox,
   conversationSettings,
   conversationTools,
+  managedGroupResources,
   operateConversation,
   operateGroupSettings,
 } from '../../../../../bootstrap/operations/line-messaging/index.server.ts'
@@ -15,23 +16,25 @@ import {
 } from '../../../../../contexts/communication/channel/contracts/operations/conversation.input.ts'
 import { manageGroupBindingContract } from '../../../../../contexts/communication/channel/contracts/operations/ownership/manage-group-binding.contract.ts'
 import { manageGroupBindingForActor } from '../../../../../bootstrap/operations/account/index.server.ts'
-import { lineBindingInput } from '../../../../../contexts/communication/channel/contracts/operations/group-binding.input.ts'
-import { expectedActor, publicSearch, resourceFields } from '../../../../../core/resource/input.ts'
+import {
+  groupId,
+  groupWorkInput,
+} from '../../../../../contexts/communication/channel/contracts/operations/group-binding.input.ts'
+import { expectedActor } from '../../../../../core/resource/input.ts'
 import { jsonEndpoint } from '../../../../../infrastructure/http/response/json-endpoint.server.ts'
 
-/** 將同一 POST 的交談、群組設定與既有 Repository 設定格式交給已驗證操作者的操作入口。 */
+/** 將同一 POST 的交談、群組設定交給已驗證操作者的操作入口。 */
 export function groupNotificationSettings({ request }: { request: Request }) {
   return jsonEndpoint(
     request,
     parseSettings,
     (input) =>
       withPrincipal(request, input, ({ subject }, command) => {
-        if (
-          command.kind !== 'legacy' &&
-          command.expectedSubject !== undefined &&
-          command.expectedSubject !== subject
-        )
+        if (command.kind === 'scoped') return manageGroupBindingForActor({ subject }, command.data)
+        if (command.expectedSubject !== undefined && command.expectedSubject !== subject)
           return { status: 'forbidden' } as const
+        if (command.kind === 'group-resources')
+          return managedGroupResources(subject, command.groupId, command.work)
         if (command.kind === 'check-assistant')
           return checkConversationAssistant(subject, command.data)
         if (command.kind === 'assistant') return conversationSettings(subject, command.data)
@@ -39,11 +42,6 @@ export function groupNotificationSettings({ request }: { request: Request }) {
           return conversationTools(subject, undefined, command.includeDigestGroups)
         if (command.kind === 'reviews') return conversationReviewInbox(subject)
         if (command.kind === 'conversation') return operateConversation(subject, command.data)
-        if (command.kind === 'scoped' && command.data.resource.kind !== 'Project')
-          return manageGroupBindingForActor(
-            { subject },
-            { ...command.data, expectedSubject: command.expectedSubject },
-          )
         return operateGroupSettings(subject, command)
       }),
     { 'bot-unavailable': 503, 'budget-exceeded': 429 },
@@ -51,6 +49,28 @@ export function groupNotificationSettings({ request }: { request: Request }) {
 }
 
 function parseSettings(value: unknown) {
+  if (
+    value &&
+    typeof value === 'object' &&
+    'action' in value &&
+    value.action === 'group-resources' &&
+    'groupId' in value
+  ) {
+    const actor = expectedActor(value)
+    if (!actor.expectedSubject) throw Error('Missing subject')
+    return {
+      kind: 'group-resources' as const,
+      work: 'work' in value && value.work === true,
+      groupId: parse(groupId, value.groupId),
+      ...actor,
+    }
+  }
+  if (value && typeof value === 'object' && 'action' in value && value.action === 'group-work') {
+    const actor = expectedActor(value)
+    if (!actor.expectedSubject) throw Error('Missing subject')
+    return { kind: 'work' as const, data: parse(groupWorkInput, value), ...actor }
+  }
+
   if (
     value &&
     typeof value === 'object' &&
@@ -72,23 +92,6 @@ function parseSettings(value: unknown) {
     if (value.action === 'conversation-review-inbox') return { kind: 'reviews' as const, ...actor }
     return { kind: 'conversation' as const, data: parse(conversationInput, value), ...actor }
   }
-  if (value && typeof value === 'object' && 'resource' in value) {
-    const data = parse(lineBindingInput, value)
-    const actor = expectedActor(value)
-    return {
-      kind: 'scoped' as const,
-      data:
-        data.resource.kind === 'Project'
-          ? data
-          : parse(manageGroupBindingContract.input, { ...data, ...actor }),
-      ...actor,
-    }
-  }
-  return {
-    kind: 'legacy' as const,
-    data: {
-      ...resourceFields(value, ['repositoryId', 'action']),
-      groupId: publicSearch(value, ['groupId']).groupId,
-    },
-  }
+  const data = parse(manageGroupBindingContract.input, value)
+  return { kind: 'scoped' as const, data }
 }

@@ -1,6 +1,6 @@
 export type EnterpriseTeamLinks = {
   linkedTeams?: Array<string>
-  /** Organization version at link creation. Pre-existing links use generation zero. */
+  /** Organization version at link creation. */
   teamLinkVersions?: Record<string, number>
 }
 
@@ -13,7 +13,7 @@ export function nextLinkVersions(
   return Object.fromEntries(
     ids.map((id) => [
       id,
-      previous.has(id) ? (current.teamLinkVersions?.[id] ?? 0) : current.version + 1,
+      (previous.has(id) && current.teamLinkVersions?.[id]) || current.version + 1,
     ]),
   )
 }
@@ -34,14 +34,19 @@ export function repositoryLink(
   team: {
     id: string
     name?: string
-    incarnation?: string
+    incarnation: string
     visible?: boolean
     ownerAccountId: string
     members: Array<string>
   },
   eligible: ReadonlySet<string>,
 ): RepositoryLink | undefined {
+  const generation = organization.teamLinkVersions?.[team.id]
   if (
+    !generation ||
+    !Number.isSafeInteger(generation) ||
+    generation < 1 ||
+    !team.incarnation ||
     !organization.id?.startsWith('organization:') ||
     !team.id.startsWith(team.ownerAccountId + '/')
   )
@@ -51,10 +56,7 @@ export function repositoryLink(
     name: team.name ?? team.id,
     ownerAccountId: team.ownerAccountId,
     grantScope: organization.id,
-    incarnation: JSON.stringify([
-      team.incarnation ?? team.id,
-      organization.teamLinkVersions?.[team.id] ?? 0,
-    ]),
+    incarnation: JSON.stringify([team.incarnation, generation]),
     members: team.members.filter((uid) => eligible.has(uid)),
     visible: team.visible,
   }

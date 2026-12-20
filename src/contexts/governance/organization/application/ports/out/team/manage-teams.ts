@@ -3,6 +3,7 @@ import type { Team } from '../../../../domain/account/team.ts'
 import type { GovernedAccount } from '../../../../domain/account/governed-account.ts'
 
 export type TeamStructure = Pick<EnterpriseAffiliation, 'enterpriseId' | 'linkedTeams'> & {
+  membersCanCreateTeams?: boolean
   publicMembers?: Array<string>
   teams?: Array<Team>
 }

@@ -37,21 +37,6 @@ export type RegistrationReply = (
   card?: RegistrationCard,
 ) => Promise<void>
 
-// Legacy confirmation buttons cannot confirm the new draft-bound registration.
-export function lineAccountRegistration() {
-  return [
-    {
-      inlineReply: true as const,
-      postback: 'account.register',
-      conversations: ['user'] as const,
-      publicReply: '請輸入「註冊」。',
-      privatePostback() {
-        return Promise.resolve('請輸入「註冊」。')
-      },
-    },
-  ]
-}
-
 export async function receiveRegistration(
   batch: WebhookBatch,
   reserved: ReadonlySet<string>,
@@ -222,7 +207,8 @@ export async function receiveRegistration(
     if (typeof result === 'object') {
       const { displayName, username, draftId } = result
       const title = '確認你的帳戶'
-      const description = '已帶入 LINE 名稱並產生公開 ID。註冊後可修改，請在 10 分鐘內確認。'
+      const description =
+        '已帶入 LINE 名稱。公開網址為 /' + username + '，不含 LINE 使用者 ID。請在 10 分鐘內確認。'
       await reply(event.replyToken, title + '\n' + description, {
         step: 'confirm',
         title,
@@ -236,5 +222,58 @@ export async function receiveRegistration(
       const [step, title, description] = replies[result]
       await reply(event.replyToken, title + '\n' + description, { step, title, description })
     }
+  }
+}
+
+// Only called after signature verification and real Bot mention filtering.
+export function registrationGuide(ports: {
+  verify: (destination: string) => Promise<void>
+  registered: (id: string) => Promise<boolean>
+  trial: (destination: string, event: Record<string, unknown>) => boolean
+  prompt: (token: string, group: boolean) => Promise<void>
+}) {
+  let verified: string | undefined
+  return async (destination: string, event: Record<string, unknown>) => {
+    const { source, message, replyToken, timestamp, webhookEventId } = event
+    if (
+      event.type !== 'message' ||
+      event.mode !== 'active' ||
+      !isInputRecord(source) ||
+      !isInputRecord(message) ||
+      (message.type === 'text'
+        ? typeof message.text !== 'string'
+        : source.type !== 'user' ||
+          typeof message.type !== 'string' ||
+          !['sticker', 'image', 'audio', 'video', 'file', 'location'].includes(message.type)) ||
+      typeof replyToken !== 'string' ||
+      !replyToken ||
+      typeof webhookEventId !== 'string' ||
+      !webhookEventId ||
+      !Number.isSafeInteger(timestamp)
+    )
+      return false
+    const group = source.type === 'group'
+    if (
+      group
+        ? event.addressedToBot !== true ||
+          typeof source.groupId !== 'string' ||
+          !/^C[0-9a-f]{32}$/i.test(source.groupId)
+        : source.type !== 'user'
+    )
+      return false
+    const text =
+      message.type === 'text' && typeof message.text === 'string' ? message.text.trim() : ''
+    if (!group && (text === '註冊' || text === '取消' || ports.trial(destination, event)))
+      return false
+    if (verified !== destination) {
+      await ports.verify(destination)
+      verified = destination
+    }
+    const id = source.userId
+    if (typeof id !== 'string' || !/^U[0-9a-f]{32}$/i.test(id)) {
+      if (!group) return false
+    } else if (!(group && text === '註冊') && (await ports.registered(id))) return false
+    await ports.prompt(replyToken, group)
+    return true
   }
 }

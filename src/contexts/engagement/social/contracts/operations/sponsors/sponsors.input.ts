@@ -36,7 +36,7 @@ export const inputs = {
     accountId: resourceSegmentSchema,
   }),
 }
-const named = v.variant('action', [
+export const schema = v.variant('action', [
   inputs.list,
   inputs.listBookmarks,
   inputs.publish,
@@ -44,19 +44,5 @@ const named = v.variant('action', [
   inputs.bookmark,
   inputs.removeBookmark,
 ])
-const legacySave = v.pipe(
-  v.object({
-    action: v.literal('save'),
-    subject,
-    accountId: resourceSegmentSchema,
-    saved: v.boolean(),
-  }),
-  v.transform(({ subject: inputSubject, accountId: inputAccountId, saved }) => ({
-    action: saved ? ('bookmark' as const) : ('removeBookmark' as const),
-    subject: inputSubject,
-    accountId: inputAccountId,
-  })),
-)
-export const schema = v.union([named, legacySave])
 export type SponsorCommand = v.InferOutput<typeof schema>
 export type { SponsorAccount } from '../../../domain/sponsors/sponsor-page.ts'

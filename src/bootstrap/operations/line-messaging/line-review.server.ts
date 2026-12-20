@@ -1,3 +1,4 @@
+import { isTrialParticipant } from '../../../contexts/governance/organization/contracts/index.ts'
 import {
   applyTrialEvent,
   mayDeliverTrial,
@@ -9,6 +10,7 @@ import { trialStore } from '../../../infrastructure/persistence/organization/fir
 import {
   receiveTrialBatch,
   trialConfiguration,
+  trialEvent,
   trialPush,
   verifyTrialDelivery,
 } from '../../../infrastructure/integrations/line/messaging/messages/review-trial.server.ts'
@@ -56,4 +58,11 @@ export async function maySendTrial(
       }),
     verifyRuntimeBotDestination,
   )
+}
+
+export function isTrialMessage(destination: string, event: Record<string, unknown>) {
+  const input = trialEvent(destination, event)
+  if (!input) return false
+  const pair = trialConfiguration(firebaseServerEnvironment)
+  return !!pair && pair.bot === destination && isTrialParticipant(pair, input.sender)
 }

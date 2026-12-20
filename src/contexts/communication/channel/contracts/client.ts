@@ -9,3 +9,4 @@ export type {
   LineBindingView,
   LineBindingSettings,
 } from '../application/ports/in/group-binding/group-settings.ts'
+export type { GroupWork, WorkChange } from '../domain/group-binding/group-work.ts'

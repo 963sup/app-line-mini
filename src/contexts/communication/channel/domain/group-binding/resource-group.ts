@@ -1,7 +1,9 @@
+import type { GroupWork } from './group-work.ts'
 import type { ResourceScope } from '../../../../../core/resource/scope.ts'
 import type { LineCapability } from './capabilities.ts'
 
 export type GroupBinding = {
+  work?: GroupWork
   resource: ResourceScope
   ownerId: string
   incarnation?: string

@@ -2,7 +2,7 @@ import type { CollectionReference, Transaction } from 'firebase-admin/firestore'
 
 /** The source verifies repository ownership and withdrawal before scanning its comments.
  * Continue from the last scanned document even if no author qualifies on this page.
- * Legacy comments without a collaboration revision use the event time alone. */
+ * Require a recorded revision strictly before the event. */
 export async function readCommentParticipantPage(
   transaction: Transaction,
   comments: CollectionReference,
@@ -21,7 +21,8 @@ export async function readCommentParticipantPage(
     if (
       typeof createdAt === 'number' &&
       createdAt <= occurredAt &&
-      (commentRevision === undefined || commentRevision < revision) &&
+      Number.isSafeInteger(commentRevision) &&
+      commentRevision < revision &&
       typeof authorId === 'string'
     )
       recipients.push(authorId)

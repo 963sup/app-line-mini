@@ -18,7 +18,7 @@ export { prepareInboxRemoval } from '../application/commands/inbox/prepare-inbox
 export type { IssueMentionDependencies } from '../application/ports/out/inbox/issue-mention.ts'
 export type { CollaborationDependencies } from '../application/ports/out/inbox/collaboration.ts'
 export type { CollaborationFact } from '../domain/inbox/collaboration.ts'
-export { changeWatch, legacyWatch } from '../domain/subscription/repository-watch.ts'
+export { changeWatch } from '../domain/subscription/repository-watch.ts'
 export type { WatchChange, ActiveWatch } from '../domain/subscription/repository-watch.ts'
 export {
   markVisibleAnnouncementRead,

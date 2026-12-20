@@ -94,7 +94,7 @@ export function repositoryTeamChange(
           id: string
           ownerAccountId: string
           grantScope?: string
-          incarnation?: string
+          incarnation: string
         }>
       }
     | undefined,
@@ -104,8 +104,8 @@ export function repositoryTeamChange(
   const team = facts.teams?.find(
     (entry) => entry.id === teamId && (entry.grantScope ?? entry.ownerAccountId) === organizationId,
   )
-  if (!team) return
-  const incarnation = team.incarnation ?? team.id
+  if (!team?.incarnation) return
+  const incarnation = team.incarnation
   return {
     id: team.id,
     incarnation,
@@ -147,7 +147,7 @@ export function acceptsRepositoryScope(
 
 /**
  * Project both management views from one account snapshot. A grant to a retired team
- * never applies to its successor. Legacy teams use their original ID as incarnation.
+ * never applies to its successor.
  */
 export function repositoryTeamDirectory(
   ownerId: string,
@@ -156,11 +156,13 @@ export function repositoryTeamDirectory(
     name: string
     ownerAccountId: string
     grantScope?: string
-    incarnation?: string
+    incarnation: string
   }> = [],
 ) {
-  const teams = roster.filter((team) => (team.grantScope ?? team.ownerAccountId) === ownerId)
-  const incarnations = new Map(teams.map((team) => [team.id, team.incarnation ?? team.id]))
+  const teams = roster.filter(
+    (team) => team.incarnation && (team.grantScope ?? team.ownerAccountId) === ownerId,
+  )
+  const incarnations = new Map(teams.map((team) => [team.id, team.incarnation]))
   function currentGrants<TRole extends string>(grants: ReadonlyArray<TeamGrant<TRole>> = []) {
     return grants.filter(
       (grant) => grant.incarnation && incarnations.get(grant.id) === grant.incarnation,

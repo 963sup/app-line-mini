@@ -2,7 +2,7 @@
 
 現行子域「費用核銷與結算」首批涵蓋組織費用申請與獨立人工核銷。
 
-[Resource.Financial](model.md) 統一維護財務與 Points 的模型、用例、Operation 契約及原集合；原交易 Adapter 與識別保持相容。Points 為 Financial 內唯一帳本模組。
+[Resource.Financial](model.md) 統一維護財務與 Points 的模型、用例、Operation 契約及原集合；每個帳本僅接受企業發行者。Points 為 Financial 內唯一帳本模組。
 
 [原幣核銷與來源](model.md#原幣核銷與來源) · [模型入口](model.md) · [Port](ports.md) · [集合清冊](../../firestore-collections.json) · [職責移交](../../../../responsibility-transfer.md)
 
@@ -49,7 +49,7 @@
 ## Points ledger
 
 - **MUST** Use Enterprise as new issuer; organizations issue only with current affiliation generation, explicit delegation, valid Owner eligibility and their own roster.
-- **MUST** Use enterpriseId + userId as the consistency boundary; verify Account, IAM, delegation, holder, balance, receipt and original transaction in one transaction. Append immutable entries and atomically update balance; paginate by account sequence. Legacy organization ledgers remain read-only under original keys.
+- **MUST** Use enterpriseId + userId as the consistency boundary; verify Account, IAM, delegation, holder, balance, receipt and original transaction in one transaction. Append immutable entries and atomically update balance; paginate by account sequence. An organization can distribute points only under an active enterprise authorization.
 - **MUST NOT** Modify/delete established transactions, mix enterprises, trust client balances, or disclose other holders' enterprise balances and cross-organization transactions to delegated organizations.
 - **MUST** Verify full reversals, replay, conflicts, nonnegative safe integers, revocation, reaffiliation and pagination.
 - **MUST NOT** Infer currency, wages, presence, participation, work completion or fulfillment from Points.
