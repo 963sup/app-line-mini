@@ -115,6 +115,16 @@ export function selectEvents(
     }
     if (!selected) continue
     const { entry, conversation } = selected
+    // Private shortcuts require the same identity and event time as the registration gate.
+    if (
+      entry.requiresSubject &&
+      !entry.event &&
+      conversation === 'user' &&
+      (typeof source.userId !== 'string' ||
+        !/^U[0-9a-f]{32}$/i.test(source.userId) ||
+        !Number.isSafeInteger(event.timestamp))
+    )
+      continue
     const readToken =
       event.type === 'message' &&
       isInputRecord(event.message) &&

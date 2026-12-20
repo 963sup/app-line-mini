@@ -1,5 +1,7 @@
 # LINE interaction testing
 
+For private chat, compare a [signed menu traversal and direct input](../../../tests/properties/properties-line-registration-guide.test.ts) before and after unlinking. Check button text, exact routes, delegated commands and group isolation with the [command Oracle](../../oracles/integration/line-command-help.md). Device checks include Flex layout, return buttons and MINI App login.
+
 Start with the [interaction matrix](README.md#matrix). For each affected surface, trace a successful request and a denial or replay through dispatch, source authorization, persistence and delivery. Verify silence and absence of unintended writes separately.
 
 Run `pnpm check:oracles` to check references, then `pnpm exec vitest run --config vitest.oracles.config.ts` for executable laws. Match evidence to the tested boundary. A handler test cannot establish webhook reachability or device behavior. Follow the [integration checklist](../../development/integrations/line/checklist.md) for platform checks.

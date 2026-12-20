@@ -1,10 +1,16 @@
 <a id="line-群組交互與資源範圍"></a>
 
-# LINE group interaction and resource scope
+# LINE interaction and resource scope
 
 [Current architecture · LINE integration and runtime constraints](../../development/architecture.md#line-整合與執行環境約束)
 
 LINE groups provide a resource operation entry point for users with linked LINE identities. Account owns group bindings and capability switches and resolves Firebase UID. IAM supplies eligibility. Resource.Human selects the participation target and owns the interaction receipt. Repository supplies source access and records accepted Activity and events. See [decision owners and collection checks](DESIGN.md#root-collections-and-handover-conditions). LINE SDK Adapter verifies platform signatures and replies.
+
+## Private command dispatch
+
+The [intent registry](../../../src/contexts/communication/adapters/inbound/line/line-command-help.adapter.ts) defines the [private navigation tree](DM_GUIDE.md). Compile menu nodes to Flex replies and navigation leaves to exact text entries. A message button submits the same text as direct input. An old card supplies no identity, resource permission or proof. Validate the signed private event and current registration on every request. Registration, notification changes and personal commands keep their own handlers and receive no extra menu reply.
+
+Category selection stores no session. Opening a link creates no business fact. Resolve account eligibility and confirm writes at the destination. Group dispatch and group binding proof remain separate.
 
 ## Resource Scope
 

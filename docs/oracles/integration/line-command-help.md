@@ -36,7 +36,7 @@ LINE-GROUP-01、LINE-GROUP-02、LINE-GROUP-03、LINE-GROUP-04 依據群組綁定
 
 ## Invariants
 
-同一訊息至多得到一份適用的說明，群組不顯示個人筆記操作。
+同一訊息至多得到一份適用的說明，群組不顯示個人筆記操作。私訊分類按鈕只能送出對應的直接指令，註冊及個人操作交還原處理器，導覽不寫入。
 
 ## State Transitions
 

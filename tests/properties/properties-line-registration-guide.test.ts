@@ -1,9 +1,10 @@
+import { lineEntries } from '../../src/bootstrap/operations/line-messaging/line-messaging-line-entries.server.ts'
+import type { Batch } from '../../src/infrastructure/integrations/line/messaging/events/line-events.protocol.ts'
 import { registrationPrompt } from '../../src/infrastructure/integrations/line/messaging/messages/line-registration.protocol.ts'
 import { createHmac } from 'node:crypto'
 import { expect, it, vi } from 'vitest'
 import { receive } from '../../src/bootstrap/operations/line-messaging/line-messaging-receive.server.ts'
 import { registrationGuide } from '../../src/contexts/governance/adapters/inbound/line/line-registration.server.ts'
-import { privateCommandHelp } from '../../src/contexts/communication/adapters/inbound/line/line-command-help.adapter.ts'
 
 const guest = 'U' + 'a'.repeat(32)
 const member = 'U' + 'b'.repeat(32)
@@ -55,7 +56,7 @@ it('only prompts private guests and leaves group authorization to the group hand
   const result = await receive(
     request,
     'test',
-    [privateCommandHelp()],
+    lineEntries().entries,
     accepted,
     (batch) => {
       signed.push(...batch.events.map((e) => e.replyToken))
@@ -112,4 +113,80 @@ it('guides private stickers and fails closed on a different bot destination', as
   expect(await guide('bot', event)).toBe(true)
   await expect(guide('other', event)).rejects.toThrow('wrong bot')
   expect(prompt).toHaveBeenCalledExactlyOnceWith('r')
+})
+
+it('authorizes every private menu tap again, including stale cards and typed shortcuts', async () => {
+  let linked = true
+  const prompts = vi.fn(async (_token: string) => {})
+  const guide = registrationGuide({
+    verify: async () => {},
+    registered: (id) => Promise.resolve(linked && id === member),
+    trial: () => false,
+    prompt: prompts,
+  })
+  const entries = lineEntries().entries
+  const send = async (text: string, userId = member, timestamp: number | null = 42) => {
+    const event = {
+      type: 'message',
+      mode: 'active',
+      source: { type: 'user', userId },
+      timestamp,
+      webhookEventId: 'event',
+      replyToken: 'token',
+      message: { type: 'text', text },
+    }
+    const body = JSON.stringify({ destination: 'bot', events: [event] })
+    const request = new Request('https://example.test', {
+      method: 'POST',
+      body,
+      headers: { 'x-line-signature': createHmac('sha256', 'test').update(body).digest('base64') },
+    })
+    const jobs: Batch['jobs'] = []
+    const result = await receive(
+      request,
+      'test',
+      entries,
+      (batch) => {
+        jobs.push(...batch.jobs)
+      },
+      undefined,
+      undefined,
+      guide,
+    )
+    expect(result.status).toBe(200)
+    return jobs.map((job) => job.message)
+  }
+  const [root] = await send('指令')
+  const button = (card: typeof root, name: string) => {
+    if (card?.type === 'flex' && card.contents.type === 'bubble') {
+      for (const item of card.contents.body?.contents ?? []) {
+        if (
+          item.type === 'button' &&
+          item.action.type === 'message' &&
+          item.action.label === name &&
+          item.action.text
+        )
+          return item.action.text
+      }
+    }
+    throw new Error('Missing message button ' + name)
+  }
+  const [create] = await send(button(root, '建立'))
+  const [team] = await send(button(create, '建立團隊'))
+  const trigger = button(team, '建立組織團隊')
+  expect(await send(trigger)).toEqual(await send('建立組織團隊'))
+  expect(await send(trigger)).toEqual([
+    { type: 'text', text: expect.stringContaining('/home?line=organization-team') },
+  ])
+  expect(await send('綁定群組')).toEqual([
+    { type: 'text', text: expect.stringContaining('原生標註') },
+  ])
+  expect(await send('註冊')).toEqual([])
+  expect(await send('建立', 'bad')).toEqual([])
+  expect(await send('建立', member, null)).toEqual([])
+  linked = false
+  for (const text of ['我的', '建立', '查詢', '出勤', '綁定', '設定', '指令', trigger]) {
+    expect(await send(text)).toEqual([])
+  }
+  expect(prompts).toHaveBeenCalledTimes(8)
 })

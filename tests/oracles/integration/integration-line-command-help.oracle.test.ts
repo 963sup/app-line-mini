@@ -37,7 +37,7 @@ LINE-GROUP-01、LINE-GROUP-02、LINE-GROUP-03、LINE-GROUP-04 依據群組綁定
 
 ## Invariants
 
-同一訊息至多得到一份適用的說明，群組不顯示個人筆記操作。
+同一訊息至多得到一份適用的說明，群組不顯示個人筆記操作。私訊分類按鈕只能送出對應的直接指令，註冊及個人操作交還原處理器，導覽不寫入。
 
 ## State Transitions
 
@@ -80,19 +80,89 @@ import {
 import { differs, oracleProperty, pass } from '@tanstack/oracles'
 import {
   groupCommandHelp,
-  managementEntries,
   privateCommandHelp,
 } from '../../../src/contexts/communication/adapters/inbound/line/line-command-help.adapter.ts'
 import type { GroupAction } from '../../../src/contexts/communication/contracts/channel-public.api.ts'
 import { selectEvents } from '../../../src/infrastructure/integrations/line/messaging/events/line-events.protocol.ts'
 
 const law = 'LINE-HELP-01'
+const menus = {
+  指令: ['註冊', '我的', '建立', '查詢', '出勤', '綁定', '設定'],
+  我的: ['我的群組', '我的筆記', '我的出勤', '我的待辦', '我的審批', '個人資料', '指令'],
+  建立: ['建立組織', '建立企業', '建立團隊', '建立儲存庫', '指令'],
+  建立團隊: ['建立組織團隊', '建立企業團隊', '建立'],
+  查詢: ['查詢組織', '查詢企業', '查詢儲存庫', '查詢專案', '查詢群組 ID', '搜尋', '指令'],
+  出勤: ['簽到', '簽退', '休息', '移動', '取消移動', '請假', '補卡', '我的出勤', '指令'],
+  綁定: ['綁定群組', '綁定專案', '綁定 Telegram', '指令'],
+  設定: ['個人資料', '通知設定', '指令'],
+  通知設定: [
+    '開啟本人通知',
+    '綁定 Telegram',
+    '改用 Telegram 本人通知',
+    '關閉本人通知',
+    '解除 Telegram',
+    '設定',
+  ],
+}
+const privateRoutes = {
+  綁定專案: '/home?line=bind-project',
+  建立組織: '/home?line=new-organization',
+  建立企業: '/home?line=new-enterprise',
+  查詢組織: '/home?line=organizations',
+  查詢企業: '/home?line=enterprises',
+  建立企業團隊: '/home?line=enterprise-team',
+  建立組織團隊: '/home?line=organization-team',
+  建立儲存庫: '/home?line=new-repository',
+  查詢儲存庫: '/home?line=repositories',
+  查詢專案: '/browse/projects',
+  我的待辦: '/tasks',
+  個人資料: '/profile',
+  簽到: '/quick/participation?action=check-in',
+  簽退: '/quick/participation?action=check-out',
+  移動: '/quick/participation?action=movement',
+  取消移動: '/quick/participation?action=cancel-movement',
+  休息: '/quick/participation?action=break',
+  請假: '/quick/participation?action=leave',
+  補卡: '/quick/participation?action=correction',
+  我的出勤: '/quick/participation?action=history',
+  我的審批: '/quick/participation?action=review',
+}
 const cases = [
   { type: 'group', text: '指令', addressed: undefined, expected: [] },
   { type: 'group', text: '指令', addressed: true, expected: ['group'] },
   { type: 'group', text: '指令', addressed: false, expected: [] },
   { type: 'group', text: '指令是什麼？', addressed: true, expected: [] },
-  { type: 'user', text: '指令', addressed: false, expected: ['user'] },
+  ...Object.entries(privateRoutes).flatMap(([text, path]) =>
+    ['user', 'group', 'room'].map((type) => ({
+      type,
+      text,
+      addressed: false,
+      expected: type === 'user' ? ['https://miniapp.line.me/example' + path] : [],
+    })),
+  ),
+
+  ...Object.entries(menus).flatMap(([text, expected]) =>
+    ['user', 'room', 'group'].map((type) => ({
+      type,
+      text,
+      addressed: false,
+      expected: type === 'user' ? expected : [],
+    })),
+  ),
+  ...[
+    '註冊',
+    '我的群組',
+    '我的筆記',
+    '查詢群組 ID',
+    '開啟本人通知',
+    '關閉本人通知',
+    '改用 Telegram 本人通知',
+    '解除 Telegram',
+    '綁定 Telegram',
+    '建立未知',
+    '建立 組織',
+    '取消',
+  ].map((text) => ({ type: 'user', text, addressed: false, expected: [] })),
   { type: 'user', text: '其他', addressed: false, expected: [] },
   { type: 'room', text: '指令', addressed: true, expected: [] },
 ]
@@ -106,6 +176,8 @@ oracleProperty<(typeof cases)[number], unknown>({
   owns: [
     'src/contexts/communication/adapters/inbound/line/line-command-help.adapter.ts#managementEntries',
     'src/contexts/communication/adapters/inbound/line/line-command-help.adapter.ts#privateCommandHelp',
+    'src/contexts/communication/adapters/inbound/line/line-command-help.adapter.ts#privateIntentRegistry',
+    'src/contexts/communication/adapters/inbound/line/line-command-help.adapter.ts#menuReply',
     'src/contexts/communication/adapters/inbound/line/line-command-help.adapter.ts#groupCommandHelp',
   ],
   histories: cases,
@@ -115,63 +187,31 @@ oracleProperty<(typeof cases)[number], unknown>({
     const event = {
       mode: 'active',
       type: 'message',
-      source: { type, userId: 'u' },
+      source: { type, userId: 'U' + 'a'.repeat(32) },
+      timestamp: 42,
       message: { type: 'text', text },
       webhookEventId: 'e',
       replyToken: 't',
     }
     try {
       const base = 'https://miniapp.line.me/example'
-      const shortcuts: ReadonlyArray<{
-        text: string
-        inlineReply: boolean
-        conversations: ReadonlyArray<string>
-        publicReply: string
-      }> = managementEntries(base)
-      const expected = new Map([
-        ['綁定專案', 'bind-project'],
-        ['建立組織', 'new-organization'],
-        ['建立企業', 'new-enterprise'],
-        ['查詢組織', 'organizations'],
-        ['查詢企業', 'enterprises'],
-        ['建立企業團隊', 'enterprise-team'],
-        ['建立組織團隊', 'organization-team'],
-        ['建立儲存庫', 'new-repository'],
-        ['查詢儲存庫', 'repositories'],
-      ])
-      const batch = selectEvents({ destination: 'bot', events: [event] }, [privateCommandHelp()])
-      const replies: Array<string> = batch?.jobs.map((job) =>
-        job.inlineReply &&
-        job.message?.type === 'text' &&
-        job.message.text.includes('我的群組') &&
-        ['簽到', '簽退', '休息', '移動', '請假', '補卡', '出勤'].every(
-          (keyword) => job.message?.type === 'text' && job.message.text.includes(keyword),
-        ) &&
-        shortcuts.length === expected.size &&
-        [...expected].every(
-          ([command, action]) =>
-            job.message?.type === 'text' &&
-            job.message.text.includes(command) &&
-            shortcuts.some(
-              (shortcut) =>
-                shortcut.text === command &&
-                shortcut.inlineReply &&
-                shortcut.conversations.length === 1 &&
-                shortcut.conversations[0] === 'user' &&
-                shortcut.publicReply ===
-                  '開啟 MINI App ' +
-                    command +
-                    (command === '建立企業' ? '，請先選擇符合資格的組織' : '') +
-                    '\n' +
-                    base +
-                    '/home?line=' +
-                    action,
-            ),
-        ) &&
-        job.message.text.includes('我的筆記')
-          ? 'user'
-          : 'invalid',
-      ) ?? ['invalid']
+      const entries = privateCommandHelp(base, (action) => '/quick/participation?action=' + action)
+      const batch = selectEvents({ destination: 'bot', events: [event] }, entries)
+      const replies: Array<string> = batch?.jobs.flatMap((job) => {
+        const message = job.message
+        if (job.inlineReply && message?.type === 'text')
+          return [message.text.split('\n').at(-1) ?? 'invalid']
+        if (!job.inlineReply || message?.type !== 'flex' || message.contents.type !== 'bubble')
+          return ['invalid']
+        return (
+          message.contents.body?.contents.flatMap((item) => {
+            if (item.type === 'text') return []
+            return item.type === 'button' && item.action.type === 'message' && item.action.text
+              ? [item.action.text]
+              : ['invalid']
+          }) ?? ['invalid']
+        )
+      }) ?? ['invalid']
       if (type === 'group') {
         const help = groupCommandHelp(
           text,
@@ -221,6 +261,12 @@ oracleProperty<(typeof cases)[number], unknown>({
   check: (_, trace, expected) =>
     differs('result', law, trace, [{ checkpoint: 'result', value: expected }]) ?? pass,
   calibrations: [
+    {
+      name: '個人選單誤導至另一個操作',
+      law,
+      history: { enumerated: cases.findIndex((s) => s.text === '建立' && s.type === 'user') },
+      corrupt: () => [{ checkpoint: 'result', value: ['查詢組織'] }],
+    },
     {
       name: '群組取得個人說明',
       law,

@@ -1,5 +1,28 @@
 # 一對一私訊
 
+## 八個第一層指令
+
+在官方帳號聊天室輸入 `指令` 看其餘七個入口，也能直接輸入完整指令。初次使用先輸入 `註冊`。未註冊時，其他一般指令會引導註冊。按鈕會在私訊送出對應文字，每次都依當下身分重新判定。返回按鈕只開啟上一層，不會取消待確認的註冊。
+
+| 輸入 | 可以做什麼 | 直接輸入範例 |
+| --- | --- | --- |
+| `註冊` | 開始註冊或查看已註冊提示 | `註冊` |
+| `我的` | 查看群組、筆記，或開啟出勤紀錄、待辦、人力審批與個人資料 | `我的群組`、`我的筆記`、`我的出勤`、`我的待辦`、`我的審批`、`個人資料` |
+| `建立` | 選組織、企業、團隊或儲存庫，開啟管理頁 | `建立組織`、`建立企業`、`建立團隊`、`建立儲存庫` |
+| `查詢` | 開啟組織、企業、儲存庫或專案清單，查所選群組 ID 或取得搜尋用法 | `查詢組織`、`查詢企業`、`查詢儲存庫`、`查詢專案`、`查詢群組 ID`、`搜尋` |
+| `出勤` | 選擇出勤操作或查看紀錄 | `簽到`、`簽退`、`休息`、`移動`、`取消移動`、`請假`、`補卡`、`我的出勤` |
+| `綁定` | 取得群組綁定步驟、開啟專案入口或開始 Telegram 驗證 | `綁定群組`、`綁定專案`、`綁定 Telegram` |
+| `設定` | 個人資料與本人通知 | `個人資料`、`通知設定` |
+| `指令` | 回到功能總覽 | `指令` |
+
+**建立團隊**。選 `建立 → 建立團隊 → 建立組織團隊`，或直接輸入 `建立組織團隊`。企業團隊則用 `建立企業團隊`。兩種方式都在 MINI App 選擇可管理的帳戶並完成建立。選單列出可探索的種類，實際資源與寫入資格由來源服務核對。
+
+**查出勤**。私訊 `出勤` 會顯示選單，直接查看紀錄請用 `我的出勤`。私訊點選休息、移動或簽到只會收到連結。群組的 [出勤行為](GROUP_GUIDE.md) 另依有效綁定判斷。
+
+**綁定群組**。私訊只提供說明。請回到目的群組 [取得一次性證明](GROUP_GUIDE.md#bind)。從私訊取得的 ID 或專案連結都無法代替證明。
+
+[私訊意圖與按鈕](../../../src/contexts/communication/adapters/inbound/line/line-command-help.adapter.ts) · [入口組裝](../../../src/bootstrap/operations/line-messaging/line-messaging-line-entries.server.ts) · [入口 Oracle](../../oracles/integration/line-command-help.md)
+
 <a id="account"></a>
 
 ## 帳戶與通知
@@ -13,13 +36,6 @@
 3. 要切換投遞才輸入 `改用 Telegram 本人通知`。解除連結用 `解除 Telegram`。這些操作只影響本人。
 
 [註冊處理](../../../src/contexts/governance/adapters/inbound/line/line-registration.server.ts) · [Telegram 證明 Oracle](../../oracles/iam/telegram-proof.md)
-
-## 開啟 MINI App
-
-- 管理入口有 `綁定專案`、`建立組織`、`建立企業`、`查詢組織`、`查詢企業`、`建立組織團隊`、`建立企業團隊`、`建立儲存庫`、`查詢儲存庫`。若要證明自己在某個群組，須回到該群組 [發起綁定](GROUP_GUIDE.md#bind)。
-- 出勤入口有 `簽到`、`簽退`、`休息`、`移動`、`取消移動`、`請假`、`補卡`、`出勤`。在 App 核對或確認，傳送文字不會打卡。
-
-[指令表](../../../src/contexts/communication/adapters/inbound/line/line-command-help.adapter.ts) · [出勤分派](../../../src/contexts/operations/adapters/inbound/line/line-attendance.adapter.ts) · [入口 Oracle](../../oracles/integration/line-command-help.md)
 
 ## 搜尋與私人筆記
 

@@ -12,4 +12,4 @@
 
 ## Workforce adapters
 
-[Attendance shortcuts](adapters/inbound/line/line-attendance.adapter.ts) translate LINE input. [Calendar integration](adapters/outbound/integrations/integrations-taiwan-calendar.server.ts) maps provider results for the scheduling use case.
+The [private LINE menu](../communication/adapters/inbound/line/line-command-help.adapter.ts) opens attendance routes. [Calendar integration](adapters/outbound/integrations/integrations-taiwan-calendar.server.ts) maps provider results for the scheduling use case.

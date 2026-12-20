@@ -12,25 +12,6 @@ export const workCommands = new Map<string, GroupAction>([
 ] as const)
 const keyword = '指令'
 
-export function privateCommandHelp() {
-  return {
-    inlineReply: true,
-    conversations: ['user'],
-    text: keyword,
-    publicReply: [
-      '個人指令｜直接輸入以下文字',
-      '帳戶與通知\n註冊｜取消註冊時輸入「取消」\n通知設定（含 Telegram 綁定）',
-      '資源管理（開啟 MINI App）\n' + Object.keys(management).join('｜'),
-      '出勤（開啟 MINI App）\n簽到｜簽退｜休息｜移動｜取消移動｜請假｜補卡\n出勤：查看本人出勤紀錄',
-      '選擇群組\n先輸入「我的群組」，再依編號輸入「選擇群組 1」。清單有效 10 分鐘。選取後輸入「' +
-        groupLookupCommand +
-        '」。',
-      '搜尋範例\n搜尋 會議\n跨群搜尋 1,2 會議',
-      '目前群組的私人筆記\n記一下 下週開會\n我的筆記\n更新筆記 週五開會\n刪除筆記（依提示確認）',
-    ].join('\n\n'),
-  } as const
-}
-
 export function groupCommandHelp(
   text: string,
   addressed: boolean | undefined,
@@ -52,33 +33,210 @@ export function groupCommandHelp(
     .join('\n\n')
 }
 
-const management = {
-  綁定專案: 'bind-project',
-  建立組織: 'new-organization',
-  建立企業: 'new-enterprise',
-  查詢組織: 'organizations',
-  查詢企業: 'enterprises',
-  建立組織團隊: 'organization-team',
-  建立企業團隊: 'enterprise-team',
-  建立儲存庫: 'new-repository',
-  查詢儲存庫: 'repositories',
-} as const
+type Participation =
+  | 'check-in'
+  | 'check-out'
+  | 'break'
+  | 'movement'
+  | 'cancel-movement'
+  | 'leave'
+  | 'correction'
+  | 'history'
+  | 'review'
+
+function navigation(text: string, url: string, hint = '開啟 MINI App ' + text) {
+  return { text, reply: hint + '\n' + url }
+}
 
 export function managementEntries(base: string) {
-  return Object.entries(management).map(
-    ([text, action]) =>
-      ({
-        inlineReply: true,
-        conversations: ['user'],
-        text,
-        publicReply:
-          '開啟 MINI App ' +
-          text +
-          (text === '建立企業' ? '，請先選擇符合資格的組織' : '') +
-          '\n' +
-          base +
-          '/home?line=' +
-          action,
-      }) as const,
-  )
+  const open = (text: string, action: string, hint?: string) =>
+    navigation(text, base + '/home?line=' + action, hint)
+  return {
+    bind: open('綁定專案', 'bind-project'),
+    organization: open('建立組織', 'new-organization'),
+    enterprise: open(
+      '建立企業',
+      'new-enterprise',
+      '開啟 MINI App 建立企業，請先選擇符合資格的組織',
+    ),
+    organizations: open('查詢組織', 'organizations'),
+    enterprises: open('查詢企業', 'enterprises'),
+    organizationTeam: open('建立組織團隊', 'organization-team'),
+    enterpriseTeam: open('建立企業團隊', 'enterprise-team'),
+    repository: open('建立儲存庫', 'new-repository'),
+    repositories: open('查詢儲存庫', 'repositories'),
+  }
+}
+
+// A bare command belongs to a signed personal, registration or notification handler.
+// It must never acquire a second inline reply from the menu.
+type Intent = string | { text: string; reply: string } | Menu
+type Menu = { text: string; hint: string; children: ReadonlyArray<Intent> }
+
+function privateIntentRegistry(
+  base: string,
+  participationPath: (action: Participation) => string,
+): Menu {
+  const manage = managementEntries(base)
+  const attendance = (text: string, action: Participation) =>
+    navigation(text, base + participationPath(action))
+  const history = attendance('我的出勤', 'history')
+  const profile = navigation('個人資料', base + '/profile')
+  return {
+    text: keyword,
+    hint: '選擇功能，或直接輸入按鈕文字。開啟 MINI App 後仍須確認資格與操作。',
+    children: [
+      '註冊',
+      {
+        text: '我的',
+        hint: '先用「我的群組」選取群組，再查看私人筆記。',
+        children: [
+          '我的群組',
+          '我的筆記',
+          history,
+          navigation('我的待辦', base + '/tasks'),
+          attendance('我的審批', 'review'),
+          profile,
+        ],
+      },
+      {
+        text: '建立',
+        hint: '選擇資源，在 MINI App 中選擇所屬帳戶並確認。',
+        children: [
+          manage.organization,
+          manage.enterprise,
+          {
+            text: '建立團隊',
+            hint: '選擇團隊所屬的帳戶類型。',
+            children: [manage.organizationTeam, manage.enterpriseTeam],
+          },
+          manage.repository,
+        ],
+      },
+      {
+        text: '查詢',
+        hint: '查詢群組 ID 前，先輸入「我的群組」並依編號選取。',
+        children: [
+          manage.organizations,
+          manage.enterprises,
+          manage.repositories,
+          navigation('查詢專案', base + '/browse/projects'),
+          groupLookupCommand,
+          {
+            text: '搜尋',
+            reply:
+              '輸入「我的群組」，再依編號輸入「選擇群組 1」。清單有效 10 分鐘。\n搜尋 會議\n跨群搜尋 1,2 會議',
+          },
+        ],
+      },
+      {
+        text: '出勤',
+        hint: '開啟 MINI App 核對狀態。點選不會打卡或切換休息。',
+        children: [
+          attendance('簽到', 'check-in'),
+          attendance('簽退', 'check-out'),
+          attendance('休息', 'break'),
+          attendance('移動', 'movement'),
+          attendance('取消移動', 'cancel-movement'),
+          attendance('請假', 'leave'),
+          attendance('補卡', 'correction'),
+          history,
+        ],
+      },
+      {
+        text: '綁定',
+        hint: '群組綁定須從目標群組取得證明。',
+        children: [
+          {
+            text: '綁定群組',
+            reply:
+              '將機器人加入目標群組，在訊息開頭用 LINE 原生標註機器人一次，後面只輸入「綁定」。用同一帳號在 10 分鐘內開啟連結並確認。',
+          },
+          manage.bind,
+          '綁定 Telegram',
+        ],
+      },
+      {
+        text: '設定',
+        hint: '管理個人資料與本人打卡通知。',
+        children: [
+          profile,
+          {
+            text: '通知設定',
+            hint: '本人打卡通知只送到一個私聊。綁定 Telegram 後，仍須選擇接收方式。',
+            children: [
+              '開啟本人通知',
+              '綁定 Telegram',
+              '改用 Telegram 本人通知',
+              '關閉本人通知',
+              '解除 Telegram',
+            ],
+          },
+        ],
+      },
+    ],
+  }
+}
+
+function menuReply(menu: Menu, parent?: string) {
+  const targets = menu.children.map((child) => (typeof child === 'string' ? child : child.text))
+  if (parent) targets.push(parent)
+  return {
+    type: 'flex' as const,
+    altText: menu.text + '｜' + targets.join('、'),
+    contents: {
+      type: 'bubble' as const,
+      body: {
+        type: 'box' as const,
+        layout: 'vertical' as const,
+        spacing: 'sm' as const,
+        contents: [
+          { type: 'text' as const, text: menu.text, weight: 'bold' as const, size: 'lg' as const },
+          { type: 'text' as const, text: menu.hint, wrap: true, size: 'sm' as const },
+          ...targets.map((text) => ({
+            type: 'button' as const,
+            height: 'sm' as const,
+            action: {
+              type: 'message' as const,
+              label: text === parent ? '返回' + text : text,
+              text,
+            },
+          })),
+        ],
+      },
+    },
+  }
+}
+
+/** Compile the same intent graph into private menus and exact text triggers. */
+export function privateCommandHelp(
+  base: string,
+  participationPath: (action: Participation) => string,
+) {
+  const replies = new Map<string, string | ReturnType<typeof menuReply>>()
+  const registered = new Map<string, Intent>()
+  function visit(intent: Intent, parent?: string) {
+    const text = typeof intent === 'string' ? intent : intent.text
+    // A shared leaf may appear under multiple parents, but a trigger has one owner.
+    if (registered.has(text)) {
+      if (registered.get(text) !== intent) throw new Error('Duplicate LINE intent: ' + text)
+      return
+    }
+    registered.set(text, intent)
+    if (typeof intent === 'string') return
+    if ('reply' in intent) {
+      replies.set(intent.text, intent.reply)
+      return
+    }
+    replies.set(intent.text, menuReply(intent, parent))
+    for (const child of intent.children) visit(child, intent.text)
+  }
+  visit(privateIntentRegistry(base, participationPath))
+  return Array.from(replies, ([text, publicReply]) => ({
+    text,
+    publicReply,
+    inlineReply: true as const,
+    requiresSubject: true,
+    conversations: ['user'] as const,
+  }))
 }
