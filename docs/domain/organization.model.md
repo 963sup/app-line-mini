@@ -51,7 +51,7 @@ Account 是 User、Enterprise、Organization 三種來源模型的聯合，不�
 
 組織成員頁僅編輯 `members` 直接名冊。企業團隊資格由團隊或組織連結管理。資源授權與本人目錄各依一致快照中的企業歸附、團隊連結與名冊推導[有效資格](iam.model.md#model-2)，不得回寫聯集。企業團隊名冊變更須同交易更新連結組織版本，使舊版命令衝突。僅透過企業團隊加入者以個人存取訊號更新目錄。
 
-Enterprise 建立與起始 Organization 的歸附共同提交；歸附與解除需要雙端 Owner。企業團隊指派及解除由 Enterprise Owner 操作，限定已歸附組織，交易檢查雙端版本。Enterprise Owner 資格不自動授予 Organization Owner 資格。User 或 Organization 可擁有 Repository／Project；其來源所有權由各目的 Context 保存，不在 Account 重複記錄。
+Enterprise 建立與起始 Organization 的歸附共同提交；直接歸附與解除需要雙端 Owner。依 [GitHub Enterprise Cloud](https://docs.github.com/en/enterprise-cloud@latest/admin/managing-accounts-and-repositories/managing-organizations-in-your-enterprise/adding-organizations-to-your-enterprise)，企業 Owner 可直接建立旗下組織，或邀請獨立組織。邀請由組織保存，待核准時可取消或重送，組織 Owner 同意後由企業 Owner 確認，確認時重驗同意者資格。移轉需來源與目標企業 Owner 同一人，同交易查核三方版本並撤銷舊連結。通知採站內設定頁，未涵蓋郵件與 GitHub 訂閱規則。企業團隊指派及解除由 Enterprise Owner 操作，限定已歸附組織，交易檢查雙端版本。Enterprise Owner 資格不自動授予 Organization Owner 資格。User 或 Organization 可擁有 Repository／Project；其來源所有權由各目的 Context 保存，不在 Account 重複記錄。
 
 Firestore 保留 `users/{uid}`、`accounts/{accountId}` 及既有識別和世代。組織變更連結時在同一交易更新每個有效連結必備的 teamLinkVersions，僅記錄當前連結的建立版本。讀取 Adapter 以現有帳戶名稱空間映射治理模型；不寫入額外 discriminator、不新增根集合、不回填。公開 Operation ID 維持不變。本人目錄以選填的 `viaEnterpriseTeam` 標示僅經企業團隊加入的組織。
 

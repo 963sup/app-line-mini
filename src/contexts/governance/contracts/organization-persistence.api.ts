@@ -1,3 +1,4 @@
+export { retainedApprovals } from '../domain/organization-structure-admission.policy.ts'
 export { affiliationChange } from '../domain/organization-structure-affiliation.policy.ts'
 
 export { mayManageOwners } from '../domain/organization-ownership.policy.ts'

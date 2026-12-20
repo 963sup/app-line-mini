@@ -238,6 +238,14 @@
     []
   ],
   [
+    "affiliation.admission",
+    "organization/structure",
+    "domain",
+    ["IAM-ADMIT-01"],
+    ["account/ownership/manage-owners/admission","account/ownership/manage-owners/transferOrganization"],
+    ["tests/e2e/e2e-enterprise-admission.spec.ts#enterprise admission across separate owners and atomic transfer"]
+  ],
+  [
     "affiliation.link-reset",
     "organization/structure",
     "domain",
@@ -269,6 +277,7 @@
     "domain",
     ["IAM-ROOT-01"],
     [
+      "account/ownership/manage-owners/createInEnterprise",
       "account/ownership/manage-owners/createOrganization",
       "account/ownership/manage-owners/createEnterprise"
     ],

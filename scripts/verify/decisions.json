@@ -103,6 +103,7 @@
     ["match-subject", "所請求的主體是否符合登入證據？", "protocol", ["principal"], ["actor.subject-match"]],
     ["scope-attempt", "本次交易範圍能否重用？", "protocol", ["attempt"], ["transaction.attempt-isolation"]],
     ["edit-notice", "哪些通知旗標可修改？", "change", ["thread"], ["notice.mutable-flags"]],
+    ["admit-organization", "組織是否可依有效同意或雙企業權限加入目標企業？", "commit", ["principal", "owner", "membership", "structure"], ["affiliation.admission"]],
     ["affiliate", "隸屬改變時應保留哪些連結世代？", "commit", ["structure"], ["affiliation.link-reset"]],
     ["read-directory", "查閱者能看見哪些帳戶與團隊？", "read", ["principal", "membership", "structure"], ["directory.viewer-scope"], ["account/list-my-accounts"]],
     ["qualify-enterprise", "哪些獨立來源可證明企業資格？", "policy", ["membership", "structure"], ["enterprise.distinct-sources"]],

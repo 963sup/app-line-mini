@@ -45,6 +45,7 @@
 ## organization
 
 - [address-access](organization/address-access.md) · [Oracle](../../tests/oracles/organization/organization-address-access.oracle.test.ts) · ORG-ADDR-01
+- [admission](organization/admission.md) · [Oracle](../../tests/oracles/organization/organization-admission.oracle.test.ts) · IAM-ADMIT-01
 - [affiliation](organization/affiliation.md) · [Oracle](../../tests/oracles/organization/organization-affiliation.oracle.test.ts) · IAM-AFF-01
 - [directory-entry](organization/directory-entry.md) · [Oracle](../../tests/oracles/organization/organization-directory-entry.oracle.test.ts) · IAM-DIR-01
 - [directory-owners](organization/directory-owners.md) · [Oracle](../../tests/oracles/organization/organization-directory-owners.oracle.test.ts) · ORG-DIR-02

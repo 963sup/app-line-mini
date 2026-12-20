@@ -17,7 +17,23 @@ import type {
   OwnershipServices,
 } from '../ports/outbound/organization-manage-owners.out-port.ts'
 
+import {
+  affiliationRows,
+  decideAdmission,
+} from '../domain/organization-structure-admission.policy.ts'
+import type { AdmissionPatch } from '../domain/organization-structure-admission.policy.ts'
+import type { Organization } from '../domain/organization-account-organization.entity.ts'
+
+type Guard = { id: string; version: number }
 type OwnershipStore = {
+  related?: (id: string) => Promise<Array<Organization>>
+  saveAdmission?: (
+    id: string,
+    version: number,
+    patch: AdmissionPatch,
+    target: Guard,
+    source?: Guard,
+  ) => Promise<boolean>
   read: (id: string) => Promise<GovernedAccount | undefined>
   matchesCreation: (
     id: string,
@@ -32,7 +48,7 @@ type OwnershipStore = {
     organizationId: string,
     version: number,
   ) => Promise<boolean>
-  create: (id: string, subject: string, name?: string) => Promise<boolean>
+  create: (id: string, subject: string, name?: string, parent?: Guard) => Promise<boolean>
   save: (
     id: string,
     version: number,
@@ -65,11 +81,44 @@ export function ownershipServices(
     return { status: 'ok', version: version + 1 } as const
   }
   return {
-    async create(id, subject, name, organizationId) {
+    async admission(subject, input) {
+      const org = await store.read(input.accountId)
+      const target = await store.read(input.enterpriseId)
+      const source = input.operation === 'transfer' ? await store.read(input.sourceId) : undefined
+      const decision = decideAdmission(subject, input, org, target, source, restrict)
+      if (decision.status !== 'save') return decision
+      if (!org || !target || !store.saveAdmission) return { status: 'forbidden' }
+      return (await store.saveAdmission(
+        org.id,
+        org.version,
+        decision.patch,
+        { id: target.id, version: target.version },
+        source && { id: source.id, version: source.version },
+      ))
+        ? { status: 'ok', version: org.version + 1 }
+        : { status: 'conflict' }
+    },
+    async create(id, subject, name, organizationId, enterpriseId) {
       const kind = governanceCreationKind(id, organizationId)
       if (!kind) return { status: 'invalid' }
       const success = { status: 'ok', version: 1 } as const
-      const matchesCreation = () => store.matchesCreation(id, subject, name, organizationId)
+      const matchesCreation = () =>
+        store.matchesCreation(id, subject, name, organizationId ?? enterpriseId)
+      if (enterpriseId) {
+        if (kind !== 'Organization' || organizationId) return { status: 'invalid' }
+        const parent = await store.read(enterpriseId)
+        if (
+          parent?.id !== enterpriseId ||
+          parent.kind !== 'Enterprise' ||
+          !permitsOwnerAction(subject, parent, restrict)
+        )
+          return { status: 'forbidden' }
+        return (await matchesCreation()) ||
+          (await store.create(id, subject, name, { id: enterpriseId, version: parent.version })) ||
+          (await matchesCreation())
+          ? success
+          : { status: 'conflict' }
+      }
       if (await matchesCreation()) return success
       if (kind === 'Enterprise' && organizationId) {
         const org = await store.read(organizationId)
@@ -97,10 +146,28 @@ export function ownershipServices(
     async inspect(id, subject) {
       const ownership = await store.read(id)
       if (!canManageAccount(subject, id, ownership, restrict)) return { status: 'forbidden' }
+      const affiliations = affiliationRows(
+        ownership,
+        ownership.kind === 'Enterprise' && store.related ? await store.related(id) : [],
+        restrict,
+      )
+      if (
+        ownership.kind === 'Enterprise' &&
+        store.related &&
+        (await store.read(id))?.version !== ownership.version
+      )
+        return { status: 'forbidden' }
       const { version, name, members, directOwners } = ownership
       return {
         status: 'ok',
-        ownership: { version, name, members, directOwners, visible: ownership.visible === true },
+        ownership: {
+          ...(affiliations.length && { affiliations }),
+          version,
+          name,
+          members,
+          directOwners,
+          visible: ownership.visible === true,
+        },
       }
     },
     async change(subject, { accountId: id, expectedVersion: version, action, userId }) {

@@ -1,3 +1,7 @@
+import type {
+  Admission,
+  AffiliationRow,
+} from '../../domain/organization-structure-admission.policy.ts'
 import type { OwnershipAction, OwnershipFacts } from '../../domain/organization-ownership.policy.ts'
 
 export type OwnershipRecord = OwnershipFacts & { version: number }
@@ -9,17 +13,23 @@ type ChangeOwnership = (
   intent: { accountId: string; expectedVersion: number; action: OwnershipAction; userId: string },
 ) => Promise<ChangeResult>
 export type OwnershipServices = {
+  admission?: (subject: string, input: Admission) => Promise<ChangeResult>
   create: (
     accountId: string,
     subject: string,
     name?: string,
     organizationId?: string,
+    enterpriseId?: string,
   ) => Promise<ChangeResult>
   inspect: (
     accountId: string,
     subject: string,
   ) => Promise<
-    { status: 'ok'; ownership: OwnershipRecord & { visible: boolean } } | { status: 'forbidden' }
+    | {
+        status: 'ok'
+        ownership: OwnershipRecord & { visible: boolean; affiliations?: Array<AffiliationRow> }
+      }
+    | { status: 'forbidden' }
   >
   setVisibility: (
     subject: string,

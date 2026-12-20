@@ -12,6 +12,7 @@ export type Organization = GovernanceState &
   Readonly<{
     kind: 'Organization'
     id: string
+    invitations?: Array<{ enterpriseId: string; approvedBy?: string; delivery: number }>
     membersCanCreateTeams?: boolean
     publicMembers?: Array<string>
     repositoryBasePermission?: OrganizationDefault

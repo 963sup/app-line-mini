@@ -38,6 +38,7 @@ export function permitsGovernancePatch(account: GovernedAccount, patch: object):
   return (
     account.kind === 'Organization' ||
     ![
+      'invitations',
       'enterpriseId',
       'enterpriseAffiliationVersion',
       'linkedTeams',

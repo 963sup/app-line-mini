@@ -6,6 +6,10 @@ export function manageOwners(
   input: OwnershipRequest,
   services: OwnershipServices,
 ) {
+  if (input.action === 'admission')
+    return services.admission?.(subject, input) ?? Promise.resolve({ status: 'forbidden' } as const)
+  if (input.action === 'create-in-enterprise')
+    return services.create(input.accountId, subject, input.name, undefined, input.enterpriseId)
   if (input.action === 'inspect') return services.inspect(input.accountId, subject)
   if (input.action === 'create')
     return services.create(input.accountId, subject, input.name, input.organizationId)

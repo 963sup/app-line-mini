@@ -1,5 +1,8 @@
+import type { Admission } from '../../domain/organization-structure-admission.policy.ts'
 /** Direct-owner intent. Existing accounts carry the version the actor inspected. */
 type OwnerCommand =
+  | Admission
+  | { action: 'create-in-enterprise'; accountId: string; enterpriseId: string; name: string }
   | { action: 'create'; accountId: string; name?: string; organizationId?: string }
   | { action: 'visibility'; accountId: string; expectedVersion: number; visible: boolean }
   | { action: 'rename'; accountId: string; expectedVersion: number; name: string }

@@ -1,3 +1,4 @@
+import { EnterpriseOrganizations } from './account-enterprise-admission.view'
 import { LabeledSwitch } from '@/interfaces/shadcn/components/ui/labeled-switch'
 import { refreshFamilies } from '../../../query/query-refresh.model'
 import { formText } from '@/interfaces/shadcn/lib/form-text'
@@ -240,6 +241,14 @@ export function AccountManagement({
             </Button>
           </form>
         </div>
+      )}
+      {organization && panel === 'settings' && account.data && (
+        <EnterpriseOrganizations
+          key={accountId}
+          accountId={accountId}
+          subject={subject}
+          refresh={onAccountChanged}
+        />
       )}
       {organization && panel === 'settings' && (
         <UsernameSettings

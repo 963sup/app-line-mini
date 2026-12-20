@@ -1,3 +1,4 @@
+import type { AffiliationRow } from '@/contexts/governance/contracts/organization-client.api'
 import { accountManagementScope } from '../account-query-keys.model'
 
 export async function postAccountManagement(
@@ -24,7 +25,11 @@ export function ownershipOptions(subject: string, accountId: string) {
       })
       if (response.status === 403) return null
       if (!response.ok) throw response
-      return (await response.json()).ownership as { version: number; visible?: boolean }
+      return (await response.json()).ownership as {
+        version: number
+        visible?: boolean
+        affiliations?: Array<AffiliationRow>
+      }
     },
   }
 }

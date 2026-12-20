@@ -23,6 +23,16 @@ const inspectionOutput = v.union([
     status: v.literal('ok'),
     ownership: v.object({
       version: v.number(),
+      affiliations: v.optional(
+        v.array(
+          v.object({
+            id: v.string(),
+            version: v.number(),
+            delivery: v.optional(v.number()),
+            operations: v.array(v.picklist(['approve', 'cancel', 'resend', 'confirm', 'transfer'])),
+          }),
+        ),
+      ),
       visible: v.boolean(),
       name: v.optional(v.string()),
       members: v.array(v.string()),
@@ -33,6 +43,39 @@ const inspectionOutput = v.union([
 ])
 
 const actions = {
+  createInEnterprise: {
+    operationId: 'organization.organization.createInEnterprise',
+    input: v.object({
+      accountId: organizationId,
+      action: v.literal('create-in-enterprise'),
+      enterpriseId,
+      name: requiredName,
+    }),
+    output: changeOutput,
+  },
+  admission: {
+    operationId: 'organization.enterpriseAffiliation.manage',
+    input: v.object({
+      accountId: organizationId,
+      action: v.literal('admission'),
+      enterpriseId,
+      expectedVersion,
+      operation: v.picklist(['invite', 'cancel', 'resend', 'approve', 'confirm']),
+    }),
+    output: changeOutput,
+  },
+  transferOrganization: {
+    operationId: 'organization.enterpriseAffiliation.transfer',
+    input: v.object({
+      accountId: organizationId,
+      action: v.literal('admission'),
+      enterpriseId,
+      sourceId: enterpriseId,
+      expectedVersion,
+      operation: v.literal('transfer'),
+    }),
+    output: changeOutput,
+  },
   createOrganization: {
     operationId: 'account.organization.create',
     input: v.object({
@@ -163,6 +206,9 @@ export const manageOwnersContract = {
   http: { method: 'POST', path: '/api/account/manage-owners', status: 200 },
   actions,
   input: v.union([
+    actions.createInEnterprise.input,
+    actions.admission.input,
+    actions.transferOrganization.input,
     actions.createOrganization.input,
     actions.visibilityOrganization.input,
     actions.renameOrganization.input,

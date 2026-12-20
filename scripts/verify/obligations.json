@@ -28,6 +28,9 @@
       "risk": "P0",
       "challenge": "組織與企業各自持有識別、名稱與可見性",
       "intents": [
+        "account/ownership/manage-owners/createInEnterprise",
+        "account/ownership/manage-owners/admission",
+        "account/ownership/manage-owners/transferOrganization",
         "account/ownership/manage-owners/createOrganization",
         "account/ownership/manage-owners/createEnterprise",
         "account/ownership/manage-owners/deleteOrganization",
@@ -996,6 +999,16 @@
     }
   ],
   "cases": [
+    {
+      "file": "tests/e2e/e2e-enterprise-admission.spec.ts",
+      "title": "enterprise admission across separate owners and atomic transfer",
+      "digest": "37f7c5de77074f748f4f17eef022133bf91e6b7901f18793ed731af91d139022",
+      "observations": {
+        "account/ownership/manage-owners/createInEnterprise": "拒絕非 Owner，重試同收據並重讀歸屬",
+        "account/ownership/manage-owners/admission": "跨身分核准、重送、確認及介面取消後拒絕舊同意",
+        "account/ownership/manage-owners/transferOrganization": "非 Owner 拒絕，競爭移轉僅一次成功且來源與目標重讀一致"
+      }
+    },
   {
     "file": "tests/properties/properties-team-alignment.test.ts",
     "title": "only owners configure team creation and member-created teams grant maintainer to the creator",

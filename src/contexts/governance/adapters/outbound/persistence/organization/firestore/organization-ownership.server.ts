@@ -20,6 +20,7 @@ import {
   membershipDirectory,
   permitsGovernancePatch,
   preservesOwner,
+  retainedApprovals,
   retainedPublicMembers,
   retainedTeams,
   teamAccessChanges,
@@ -40,6 +41,7 @@ import type {
 type AccountDocument = GovernanceState &
   Pick<
     Organization,
+    | 'invitations'
     | 'enterpriseId'
     | 'enterpriseAffiliationVersion'
     | 'linkedTeams'
@@ -83,6 +85,7 @@ function mapGovernedAccount(id: string, data: AccountDocument): GovernedAccount 
   const { enterpriseId, enterpriseAffiliationVersion, linkedTeams, repositoryBasePermission } = data
   return {
     ...governance,
+    ...(data.invitations && { invitations: data.invitations }),
     ...(teams && { teams }),
     ...(data.membersCanCreateTeams !== undefined && {
       membersCanCreateTeams: data.membersCanCreateTeams,
@@ -183,7 +186,13 @@ function ownershipDocuments(db: Firestore) {
     return true
   }
 
-  function create(id: string, subject: string, name?: string, organization?: Version) {
+  function create(
+    id: string,
+    subject: string,
+    name?: string,
+    organization?: Version,
+    parent?: Version,
+  ) {
     if (!governanceCreationKind(id, organization?.id)) return Promise.resolve(false)
     const account = accounts.doc(id)
     const receipt = receipts.doc(id)
@@ -195,6 +204,16 @@ function ownershipDocuments(db: Firestore) {
         users.doc(subject),
       ])
       if (existing.exists || recorded.exists || !user.exists) return false
+      if (parent) {
+        const enterprise = await read(parent.id, transaction)
+        if (
+          organization ||
+          enterprise?.kind !== 'Enterprise' ||
+          enterprise.version !== parent.version
+        )
+          return false
+        markAccountAccessChange(db, transaction, parent.id)
+      }
       if (organization && organizationRef) {
         const current = await read(organization.id, transaction)
         if (
@@ -208,13 +227,24 @@ function ownershipDocuments(db: Firestore) {
         const affiliation = { enterpriseId: id, linkedTeams: [] }
         transaction.update(organizationRef, {
           ...affiliation,
+          invitations: [],
+          invitedEnterprises: [],
           ...affiliationChange(current, affiliation),
           version: current.version + 1,
         })
         markAccountAccessChange(db, transaction, organization.id)
       }
-      transaction.create(account, initialGovernance(subject, name))
-      transaction.create(receipt, { request: intent(subject, name, organization?.id) })
+      transaction.create(account, {
+        ...initialGovernance(subject, name),
+        ...(parent && {
+          enterpriseId: parent.id,
+          enterpriseAffiliationVersion: 1,
+          linkedTeams: [],
+        }),
+      })
+      transaction.create(receipt, {
+        request: intent(subject, name, organization?.id ?? parent?.id),
+      })
       markAccountAccessChange(db, transaction, subject)
       return true
     })
@@ -264,6 +294,10 @@ function ownershipDocuments(db: Firestore) {
     initialize?.()
     transaction.update(accounts.doc(id), {
       ...patch,
+      ...(patch.enterpriseId !== undefined && { invitations: [], invitedEnterprises: [] }),
+      ...(patch.invitations && {
+        invitedEnterprises: patch.invitations.map((i) => i.enterpriseId),
+      }),
       ...affiliationChange(current, patch),
       version: version + 1,
     })
@@ -280,7 +314,38 @@ function ownershipDocuments(db: Firestore) {
     readMany: readEffectiveMany,
     save,
     saveWith,
-    create: (id: string, subject: string, name?: string) => create(id, subject, name),
+    create: (id: string, subject: string, name?: string, parent?: Version) =>
+      create(id, subject, name, undefined, parent),
+    async related(id: string) {
+      const results = await Promise.all([
+        accounts.where('enterpriseId', '==', id).get(),
+        accounts.where('invitedEnterprises', 'array-contains', id).get(),
+      ])
+      return results.flatMap((result) =>
+        result.docs.flatMap((doc) => {
+          const org = mapGovernedAccount(doc.id, doc.data() as AccountDocument)
+          return org?.kind === 'Organization' ? [org] : []
+        }),
+      )
+    },
+    saveAdmission(
+      id: string,
+      version: number,
+      patch: AccountPatch,
+      target: Version,
+      source?: Version,
+    ) {
+      return runFirestoreTransaction(db, async (tx) => {
+        if (source) {
+          const destination = await read(target.id, tx)
+          if (destination?.version !== target.version || destination.kind !== 'Enterprise')
+            return false
+        }
+        const saved = await saveWith(tx, id, version, patch, source ?? target)
+        if (saved && source) markAccountAccessChange(db, tx, target.id)
+        return saved
+      })
+    },
     createEnterprise(
       id: string,
       subject: string,
@@ -340,6 +405,7 @@ function ownershipDocuments(db: Firestore) {
         const teams = retainedTeams(current, facts.members)
         if (!(await invalidateTeamAccess(transaction, current, teams))) return false
         transaction.update(accounts.doc(id), {
+          ...retainedApprovals(current, facts),
           ...retainedPublicMembers(current, facts.members),
           members: facts.members,
           directOwners: facts.directOwners,
@@ -367,6 +433,8 @@ export function firestoreOwnership(db: Firestore) {
     async membershipSummaries(subject: string) {
       return (await store.memberships(subject)).map(({ id, name }) => ({ id, name }))
     },
+    related: store.related.bind(store),
+    saveAdmission: store.saveAdmission.bind(store),
     save: store.save,
     create: store.create,
     createEnterprise: store.createEnterprise.bind(store),
@@ -417,7 +485,12 @@ export function accountRemovalStore(scope: TransactionScope, id: string) {
   return {
     read: () => ownershipInScope(scope).readEffective(id),
     async hasChildren() {
-      return !(await transaction.get(accounts.where('enterpriseId', '==', id).limit(1))).empty
+      return (
+        !(await transaction.get(accounts.where('enterpriseId', '==', id).limit(1))).empty ||
+        !(
+          await transaction.get(accounts.where('invitedEnterprises', 'array-contains', id).limit(1))
+        ).empty
+      )
     },
     remove(members: ReadonlyArray<string>) {
       transaction.delete(accounts.doc(id))

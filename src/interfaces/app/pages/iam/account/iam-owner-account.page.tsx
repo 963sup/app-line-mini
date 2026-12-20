@@ -2,6 +2,7 @@ import { PublicAccountSummary } from '../../../features/account/public-summary/a
 import {
   AccountGovernance,
   AccountManagement,
+  EnterpriseOrganizations,
   TeamVisibility,
 } from '../../../features/account/account-public.entry'
 import { SlugSettings } from '../../../features/account/slug/account-slug.entry'
@@ -400,6 +401,12 @@ function SignedInAccount({
         )}
         {kind === 'Enterprise' && (
           <TabsContent value="organizations">
+            <EnterpriseOrganizations
+              key={id}
+              subject={miniApp.account.id}
+              accountId={id}
+              refresh={() => refreshOwnerMembers(miniApp.account.id, id)}
+            />
             {organizations.length > 0 && (
               <Input
                 type="search"
