@@ -1,3 +1,5 @@
+import { creationGuide } from '../../../contexts/communication/adapters/inbound/line/line-private-creation.adapter.ts'
+import { handlePrivateCreation } from './line-messaging-private-creation.server.ts'
 import { lineEntries } from './line-messaging-line-entries.server.ts'
 import { handlePersonal } from './line-messaging-personal.server.ts'
 import { adminFirestore } from '../../../infrastructure/integrations/firebase-admin/firestore/firebase-admin-firestore.server.ts'
@@ -183,11 +185,16 @@ export async function handleLineWebhook(request: Request) {
           }),
       }),
     (payload) => collectConversationEvents(payload.destination, conversationEvents(payload)),
-    registrationGuide({
-      verify: verifyRuntimeBotDestination,
-      registered: async (id) => !!(await principalForLineAccount(id)),
-      trial: isTrialMessage,
-      prompt: (token) => reply(token, registrationPrompt(), 'registration-guide'),
-    }),
+    creationGuide(
+      registrationGuide({
+        verify: verifyRuntimeBotDestination,
+        registered: async (id) => !!(await principalForLineAccount(id)),
+        trial: isTrialMessage,
+        prompt: (token) => reply(token, registrationPrompt(), 'registration-guide'),
+      }),
+      new Set(entries.flatMap((entry) => (entry.text ? [entry.text] : []))),
+      handlePrivateCreation,
+      reply,
+    ),
   )
 }

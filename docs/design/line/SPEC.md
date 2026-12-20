@@ -10,7 +10,13 @@ LINE groups provide a resource operation entry point for users with linked LINE 
 
 The [intent registry](../../../src/contexts/communication/adapters/inbound/line/line-command-help.adapter.ts) defines the [private navigation tree](DM_GUIDE.md). Compile menu nodes to Flex replies and navigation leaves to exact text entries. A message button submits the same text as direct input. An old card supplies no identity, resource permission or proof. Validate the signed private event and current registration on every request. Registration, notification changes and personal commands keep their own handlers and receive no extra menu reply.
 
-Category selection stores no session. Opening a link creates no business fact. Resolve account eligibility and confirm writes at the destination. Group dispatch and group binding proof remain separate.
+Category selection stores no session. Opening a link creates no business fact. Group dispatch and group binding proof remain separate.
+
+### Private creation
+
+The four creation commands share a ten-minute draft per bot, LINE user and linked subject in `linePersonalSessions`, independent of group selection. Select an eligible owner, enter a name and review it. A single owner or a supplied name skips that prompt. Starting over replaces the draft. Editing advances the revision. Only the matching confirmation postback may claim execution after a fresh eligibility check.
+
+Atomically claim the revision, recheck the link and call `manageOwnersForActor`, `manageTeamsForActor`, `createProjectForActor` or `createRepository` outside the session transaction. Source authorization remains authoritative. Return the recorded outcome on replay. After 30 seconds an unresolved request may retry with the same source ID and original team version. Enterprise creation remains in MINI App.
 
 ## Resource Scope
 

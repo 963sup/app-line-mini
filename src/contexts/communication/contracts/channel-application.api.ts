@@ -66,3 +66,7 @@ export {
 } from '../application/channel-chat-link.command.ts'
 export { permitsWork } from '../domain/channel-group-binding-group-work.policy.ts'
 export { resolveGroupActions } from '../application/channel-resolve-group-actions.query.ts'
+export {
+  privateCreation,
+  creationSubmitter,
+} from '../application/channel-private-creation.command.ts'

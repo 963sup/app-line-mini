@@ -14,13 +14,9 @@ import { useMiniAppContext } from '../../layouts/mini-app/mini-app-context.model
 const Projects = lazy(() => import('./global-line-project-binding.view'))
 const titles = {
   'bind-project': m.project,
-  'new-organization': m.create_organization,
   'new-enterprise': m.create_enterprise,
   organizations: m.organizations,
   enterprises: m.enterprises,
-  'organization-team': m.organization_teams_nav,
-  'enterprise-team': m.enterprise_teams_nav,
-  'new-repository': m.create_repository,
   repositories: m.repositories,
   bind: m.bind_group,
 }
@@ -47,16 +43,10 @@ export default function LineManagement({
   if (directory.data?.state !== 'ready')
     return <p role="alert">{m.account_management_required()}</p>
   const subject = session.account.id
-  const resource =
-    action === 'bind-project' ||
-    action === 'repositories' ||
-    action === 'new-repository' ||
-    action === 'bind'
-  const enterprise = action === 'enterprises' || action === 'enterprise-team'
-  const teams = action === 'organization-team' || action === 'enterprise-team'
+  const resource = action === 'bind-project' || action === 'repositories' || action === 'bind'
+  const enterprise = action === 'enterprises'
   const accounts = directory.data.accounts.filter((row) => {
     if (resource) return row.kind !== 'Enterprise'
-    if (action === 'new-organization') return row.id === subject
     if (action === 'new-enterprise') return row.kind === 'Organization' && row.canCreateEnterprise
     return row.kind === (enterprise ? 'Enterprise' : 'Organization')
   })
@@ -66,7 +56,6 @@ export default function LineManagement({
     <section className="mx-auto grid w-full max-w-lg gap-4 ui-panel-spacious">
       <h1 className="text-xl font-semibold">{title}</h1>
       {action === 'bind-project' && <p>{m.bind_group()}</p>}
-      {teams && <p>{m.create_team()}</p>}
       {!accounts.length && (
         <p role="status">
           {m.no_accounts({ kind: action === 'new-enterprise' ? m.organizations() : title })}
@@ -86,7 +75,7 @@ export default function LineManagement({
                   aria-pressed={choice === value}
                   onClick={() => setChoice(value)}
                 >
-                  {titles[value]()}
+                  {value === 'new-repository' ? m.create_repository() : titles[value]()}
                 </Button>
               ))}
             </div>
@@ -108,29 +97,22 @@ export default function LineManagement({
           const search = {
             workspace: row.id,
             team: undefined,
-            section: teams ? 'teams' : undefined,
+            section: undefined,
           }
-          if (action === 'new-organization' || action === 'new-enterprise')
+          if (action === 'new-enterprise')
             return (
               <div key={row.id}>
                 <h2>{row.name}</h2>
                 <CreateOwnerAccount
                   selected={row}
-                  only={action === 'new-organization' ? 'organization' : 'enterprise'}
+                  only="enterprise"
                   onCreated={(id) => {
                     void directory.refetch()
-                    if (action === 'new-organization')
-                      void navigate({
-                        to: '/organizations/$organizationId',
-                        params: { organizationId: id },
-                        search: { workspace: id, team: undefined },
-                      })
-                    else
-                      void navigate({
-                        to: '/enterprises/$enterpriseId',
-                        params: { enterpriseId: id },
-                        search: { workspace: id, team: undefined },
-                      })
+                    void navigate({
+                      to: '/enterprises/$enterpriseId',
+                      params: { enterpriseId: id },
+                      search: { workspace: id, team: undefined },
+                    })
                   }}
                 />
               </div>

@@ -98,6 +98,7 @@
     ["retrieve-media", "可否下載、轉錄或本機解析媒體？", "protocol", ["response", "conversation"], ["media.download-scope"]],
     ["dispatch-reserved", "派送當下的預留及授權是否有效？", "protocol", ["reservation", "principal"], ["dispatch.current-reservation"]],
     ["decode-calendar", "假日來源是否可以完整解碼？", "protocol", ["event"], ["calendar.lossless-decoding"]],
+    ["confirm-private-creation", "當前私訊確認卡是否仍屬於本人及有效帳戶？", "policy", ["principal", "event", "grant"], ["creation.current-confirmation"]],
     ["show-help", "此對話應回覆哪種指令說明？", "protocol", ["event"], ["help.conversation-scope"]],
     ["route-event", "訂閱條件和來源能否識別有效事件？", "protocol", ["event"], ["webhook.subscription-filter"]],
     ["match-subject", "所請求的主體是否符合登入證據？", "protocol", ["principal"], ["actor.subject-match"]],

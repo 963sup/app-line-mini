@@ -188,6 +188,7 @@
   ["group.effective-actions", "channel/group-binding", "authorization", ["LINE-GROUP-02"], [], []],
   ["group.reply-revalidation", "infrastructure/integrations", "technical", ["LINE-GROUP-03"], [], []],
   ["binding.single-use-proof", "channel/group-binding", "domain", ["LINE-GROUP-04"], ["account/groupBinding/bind"], []],
+  ["creation.current-confirmation", "channel/conversation", "authorization", ["DM-CREATE-01"], [], []],
   ["help.conversation-scope", "contexts/communication/adapters/inbound", "technical", ["LINE-HELP-01"], [], []],
   [
     "webhook.subscription-filter",

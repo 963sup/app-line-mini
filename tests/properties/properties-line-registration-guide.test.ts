@@ -172,11 +172,12 @@ it('authorizes every private menu tap again, including stale cards and typed sho
     throw new Error('Missing message button ' + name)
   }
   const [create] = await send(button(root, '建立'))
-  const [team] = await send(button(create, '建立團隊'))
-  const trigger = button(team, '建立組織團隊')
-  expect(await send(trigger)).toEqual(await send('建立組織團隊'))
+  // Creation is consumed by the signed conversation flow, never by an inline URL shortcut.
+  expect(await send(button(create, '建立團隊'))).toEqual([])
+  const trigger = button(create, '建立企業')
+  expect(await send(trigger)).toEqual(await send('建立企業'))
   expect(await send(trigger)).toEqual([
-    { type: 'text', text: expect.stringContaining('/home?line=organization-team') },
+    { type: 'text', text: expect.stringContaining('/home?line=new-enterprise') },
   ])
   expect(await send('綁定群組')).toEqual([
     { type: 'text', text: expect.stringContaining('原生標註') },

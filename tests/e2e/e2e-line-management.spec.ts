@@ -58,42 +58,72 @@ test('signed group create opens a separate binding confirmation that survives re
   await expect(page.locator('code').filter({ hasText: groupId })).toBeVisible()
 })
 
-test('private account shortcuts preserve owner kind through creation, lookup and team forms', async ({
+test('private creation commits four resource kinds only after current confirmation', async ({
   page,
   request,
 }) => {
   test.setTimeout(140000)
-  const { actor, scope } = await register(request)
-  await login(page, actor.name, scope)
-  for (const kind of ['organization', 'enterprise'] as const) {
-    const org = kind === 'organization'
-    const name = kind + '-' + randomBytes(4).toString('hex')
-    await page.goto('/home?line=new-' + kind)
-    await page
-      .getByRole('button', {
-        name: org ? /^(建立組織|Create organization)$/ : /^(建立企業|Create enterprise)$/,
-      })
-      .click({ timeout: 15000 })
-    await page.locator('form input[name="name"]').fill(name)
-    await page.getByRole('button', { name: /^(確認建立|Confirm creation)/ }).click()
-    await expect(page).toHaveURL(new RegExp('/' + kind + 's/'))
-    await page.goto('/home?line=' + kind + 's')
-    await expect(page.getByRole('link', { name, exact: true })).toBeVisible()
-    await page.goto('/home?line=' + kind + '-team')
-    await page.getByRole('link', { name, exact: true }).click()
-    await page
-      .locator('summary')
-      .filter({
-        hasText: org
-          ? /建立組織團隊|Create organization team/
-          : /建立企業團隊|Create enterprise team/,
-      })
-      .click({ timeout: 15000 })
-    const team = 'team-' + randomBytes(4).toString('hex')
-    await page.getByRole('textbox', { name: /^(Team name|團隊名稱)$/ }).fill(team)
-    await page.getByRole('button', { name: /^(Create team|建立團隊)$/ }).click()
-    await expect(page.getByText(team, { exact: true }).first()).toBeVisible()
+  const { actor, scope, envelope } = await register(request)
+  const expectedSubject = await login(page, actor.name, scope)
+  async function send(payload: object) {
+    const webhookEventId = randomUUID()
+    const body = envelope({
+      mode: 'active',
+      source: { type: 'user', userId: actor.subject },
+      timestamp: Date.now(),
+      webhookEventId,
+      replyToken: randomBytes(16).toString('hex'),
+      ...payload,
+    })
+    expect((await post(request, body)).status()).toBe(200)
+    return webhookEventId
   }
+  const text = (value: string) =>
+    send({ type: 'message', message: { type: 'text', text: value, id: String(Date.now()) } })
+  const click = (data: string) => send({ type: 'postback', postback: { data } })
+  async function create(command: string, name: string) {
+    const id = await text(command)
+    await text(name)
+    await click('create:' + id + ':1:confirm')
+    const data = 'create:' + id + ':2:confirm'
+    await click(data)
+    await click(data)
+  }
+  const title = 'project-' + randomUUID()
+  const repo = 'repo-' + randomUUID()
+  const org = 'org-' + randomUUID()
+  const team = 'team-' + randomUUID()
+  await create('建立專案', title)
+  const projects = await api(page, '/api/project/list-my-projects', { expectedSubject })
+  expect(projects.body.projects.filter((p: { title: string }) => p.title === title)).toHaveLength(1)
+  await create('建立儲存庫', repo)
+  const list = await api(page, '/api/repository?ownerId=' + encodeURIComponent(expectedSubject))
+  expect(list.body.repositories.filter((p: { name: string }) => p.name === repo)).toHaveLength(1)
+  const directory = '/api/account/list-my-accounts'
+  const id = await text('建立組織 ' + org)
+  await click('create:' + id + ':1:edit')
+  await click('create:' + id + ':1:confirm')
+  expect(JSON.stringify((await api(page, directory, {})).body)).not.toContain(org)
+  await text(org)
+  await click('create:' + id + ':3:confirm')
+  const accounts = (await api(page, directory, {})).body.accounts
+  const owned = accounts.filter((a: { name: string }) => a.name === org)
+  expect(owned).toHaveLength(1)
+  await create('建立團隊', team)
+  const teams = (await api(page, directory, { accountId: owned[0].id })).body.teams
+  expect(teams.filter((t: { name: string }) => t.name === team)).toHaveLength(1)
+  await page.goto('/home?line=organizations')
+  await expect(page.getByRole('link', { name: org, exact: true })).toBeVisible()
+  await page.goto('/home?line=new-enterprise')
+  await page
+    .getByRole('button', { name: /^(建立企業|Create enterprise)$/ })
+    .click({ timeout: 15000 })
+  const enterprise = 'enterprise-' + randomBytes(4).toString('hex')
+  await page.locator('form input[name="name"]').fill(enterprise)
+  await page.getByRole('button', { name: /^(確認建立|Confirm creation)/ }).click()
+  await expect(page).toHaveURL(/\/enterprises\//)
+  await page.goto('/home?line=enterprises')
+  await expect(page.getByRole('link', { name: enterprise, exact: true })).toBeVisible()
 })
 
 test('project binding needs a fresh group mention and cannot reuse consumed proof', async ({

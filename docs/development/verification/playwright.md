@@ -21,7 +21,7 @@ Use the screenshot under `test-results/` to inspect the second account. Failed c
 
 ## LINE management shortcuts
 
-[Management scenarios](../../../tests/e2e/e2e-line-management.spec.ts) verify the signed group event and the authenticated MINI App against the same Firestore emulator. Create a personal repository, explicitly bind it, then reread the binding through a fresh page. A different group ID without a lookup must fail. Project binding checks creation, readback, removal and rejection of reused proof. Private links exercise account creation, directory queries and creation of both team kinds. Browser navigation starts at the app path. Delivery and LINE WebView handoff require a real device.
+[Management scenarios](../../../tests/e2e/e2e-line-management.spec.ts) verify the signed group event and the authenticated MINI App against the same Firestore emulator. Create a personal repository, explicitly bind it, then reread the binding through a fresh page. A different group ID without a lookup must fail. Project binding checks creation, readback, removal and rejection of reused proof. Signed private events exercise organization, team, project and repository creation, stale cards and replay. Verify persisted resources through source queries and enterprise creation through MINI App. Browser navigation starts at the app path. Delivery and LINE WebView handoff require a real device.
 
 ## LINE private registration
 

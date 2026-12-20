@@ -9,6 +9,7 @@
 - [endpoint](channel/endpoint.md) · [Oracle](../../tests/oracles/channel/channel-endpoint.oracle.test.ts) · CH-END-01
 - [group-binding](channel/group-binding.md) · [Oracle](../../tests/oracles/channel/channel-group-binding.oracle.test.ts) · BIND-01
 - [group-recording](channel/group-recording.md) · [Oracle](../../tests/oracles/channel/channel-group-recording.oracle.test.ts) · GROUP-RECORD-01
+- [private-creation](channel/private-creation.md) · [Oracle](../../tests/oracles/channel/channel-private-creation.oracle.test.ts) · DM-CREATE-01
 
 ## gist
 

@@ -17,13 +17,9 @@ const userId = 'U' + 'a'.repeat(32)
 const groupId = 'C' + 'b'.repeat(32)
 const commands = [
   ['綁定專案', 'bind-project'],
-  ['建立組織', 'new-organization'],
   ['建立企業', 'new-enterprise'],
   ['查詢組織', 'organizations'],
   ['查詢企業', 'enterprises'],
-  ['建立企業團隊', 'enterprise-team'],
-  ['建立組織團隊', 'organization-team'],
-  ['建立儲存庫', 'new-repository'],
   ['查詢儲存庫', 'repositories'],
 ] as const
 

@@ -5,6 +5,7 @@ import type {
   Conversation,
   ConversationEvidence,
   ConversationEvidenceStore,
+  CreationSession,
   DailySpend,
   PersonalSession,
 } from '../../../../../contracts/channel-persistence.api.ts'
@@ -392,5 +393,23 @@ export function conversationSpend(
     save(day, microUsd) {
       transaction.set(ref(day), { day, microUsd })
     },
+  }
+}
+
+/** The create flow and the selected note group expire independently. */
+export function creationSession(
+  scope: TransactionScope,
+  bot: string,
+  user: string,
+  subject: string,
+) {
+  const { db, transaction } = firestoreTransaction(scope)
+  const ref = db
+    .collection('linePersonalSessions')
+    .doc(stableTupleKey([bot, user, subject, 'creation']))
+  return {
+    read: async () => (await transaction.get(ref)).get('state') as CreationSession | undefined,
+    save: (state: CreationSession) =>
+      transaction.set(ref, { state, expiresAt: new Date(state.expires) }),
   }
 }

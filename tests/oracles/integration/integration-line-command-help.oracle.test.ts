@@ -90,8 +90,7 @@ const law = 'LINE-HELP-01'
 const menus = {
   指令: ['註冊', '我的', '建立', '查詢', '出勤', '綁定', '設定'],
   我的: ['我的群組', '我的筆記', '我的出勤', '我的待辦', '我的審批', '個人資料', '指令'],
-  建立: ['建立組織', '建立企業', '建立團隊', '建立儲存庫', '指令'],
-  建立團隊: ['建立組織團隊', '建立企業團隊', '建立'],
+  建立: ['建立組織', '建立企業', '建立團隊', '建立專案', '建立儲存庫', '指令'],
   查詢: ['查詢組織', '查詢企業', '查詢儲存庫', '查詢專案', '查詢群組 ID', '搜尋', '指令'],
   出勤: ['簽到', '簽退', '休息', '移動', '取消移動', '請假', '補卡', '我的出勤', '指令'],
   綁定: ['綁定群組', '綁定專案', '綁定 Telegram', '指令'],
@@ -107,13 +106,9 @@ const menus = {
 }
 const privateRoutes = {
   綁定專案: '/home?line=bind-project',
-  建立組織: '/home?line=new-organization',
   建立企業: '/home?line=new-enterprise',
   查詢組織: '/home?line=organizations',
   查詢企業: '/home?line=enterprises',
-  建立企業團隊: '/home?line=enterprise-team',
-  建立組織團隊: '/home?line=organization-team',
-  建立儲存庫: '/home?line=new-repository',
   查詢儲存庫: '/home?line=repositories',
   查詢專案: '/browse/projects',
   我的待辦: '/tasks',
@@ -167,6 +162,9 @@ const cases = [
     '建立 組織',
     '取消',
   ].map((text) => ({ type: 'user', text, addressed: false, expected: [] })),
+  ...['建立組織', '建立團隊', '建立專案', '建立儲存庫', '建立組織團隊', '建立企業團隊'].map(
+    (text) => ({ type: 'user', text, addressed: false, expected: [] }),
+  ),
   { type: 'user', text: '其他', addressed: false, expected: [] },
   { type: 'room', text: '指令', addressed: true, expected: [] },
 ]
@@ -237,7 +235,7 @@ oracleProperty<(typeof cases)[number], unknown>({
           hint.size !== 'sm'
         )
           return ['missing instructions']
-        const parent = text === '建立團隊' ? '建立' : text === '通知設定' ? '設定' : '指令'
+        const parent = text === '通知設定' ? '設定' : '指令'
         const targets = buttons.map((item) => {
           if (
             item.type !== 'button' ||

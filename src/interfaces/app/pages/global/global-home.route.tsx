@@ -20,13 +20,9 @@ function isWork(value: ManagementAction): value is (typeof workActions)[number] 
 const Work = lazy(() => import('./global-line-work.view'))
 const actions = [
   ...workActions,
-  'new-organization',
   'new-enterprise',
   'organizations',
   'enterprises',
-  'organization-team',
-  'enterprise-team',
-  'new-repository',
   'repositories',
   'bind',
   'bind-project',

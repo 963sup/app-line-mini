@@ -25,3 +25,8 @@ export {
 export { matchesBindingScope } from '../domain/channel-group-binding-resource-group.aggregate.ts'
 export { isLineCapabilityActiveAt as activeLineCapability } from '../domain/channel-group-binding-active-line-capability.policy.ts'
 export type { GroupAction } from '../domain/channel-group-binding-capabilities.vo.ts'
+export type {
+  CreationKind,
+  CreationSession,
+  CreationInput,
+} from '../domain/channel-conversation-creation.policy.ts'

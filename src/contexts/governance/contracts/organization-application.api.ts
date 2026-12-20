@@ -53,3 +53,7 @@ export {
 export { claimUsername } from '../application/organization-change-username.command.ts'
 export { lookupManagedUsername } from '../application/organization-read-username.query.ts'
 export { operateAccountSlug } from '../application/organization-slug.command.ts'
+export {
+  creationOwners,
+  createdTeamExists,
+} from '../application/organization-creation-owners.query.ts'

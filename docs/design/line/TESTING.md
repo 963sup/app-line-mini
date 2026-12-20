@@ -1,5 +1,7 @@
 # LINE interaction testing
 
+The [creation Oracle](../../oracles/channel/private-creation.md) guards confirmation. Test [concurrent submission, expiry and retries](../../../tests/properties/properties-line-creation.test.ts) and [signed creation with source readback](../../../tests/e2e/e2e-line-management.spec.ts). On device check the confirmation card remains usable after a transient failure.
+
 For private chat, compare a [signed menu traversal and direct input](../../../tests/properties/properties-line-registration-guide.test.ts) before and after unlinking. Check button text, exact routes, delegated commands and group isolation with the [command Oracle](../../oracles/integration/line-command-help.md). Device checks include Flex layout, return buttons and MINI App login.
 
 Start with the [interaction matrix](README.md#matrix). For each affected surface, trace a successful request and a denial or replay through dispatch, source authorization, persistence and delivery. Verify silence and absence of unintended writes separately.

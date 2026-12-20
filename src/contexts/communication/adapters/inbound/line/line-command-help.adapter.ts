@@ -1,3 +1,4 @@
+import { creationCommands } from './line-private-creation.adapter.ts'
 import type { GroupAction } from '../../../contracts/channel-public.api.ts'
 
 export const groupLookupCommand = '查詢群組 ID'
@@ -53,7 +54,6 @@ export function managementEntries(base: string) {
     navigation(text, base + '/home?line=' + action, hint)
   return {
     bind: open('綁定專案', 'bind-project'),
-    organization: open('建立組織', 'new-organization'),
     enterprise: open(
       '建立企業',
       'new-enterprise',
@@ -61,9 +61,6 @@ export function managementEntries(base: string) {
     ),
     organizations: open('查詢組織', 'organizations'),
     enterprises: open('查詢企業', 'enterprises'),
-    organizationTeam: open('建立組織團隊', 'organization-team'),
-    enterpriseTeam: open('建立企業團隊', 'enterprise-team'),
-    repository: open('建立儲存庫', 'new-repository'),
     repositories: open('查詢儲存庫', 'repositories'),
   }
 }
@@ -101,16 +98,13 @@ export function privateIntentRegistry(
       },
       {
         text: '建立',
-        hint: '選擇資源，在 MINI App 中選擇所屬帳戶並確認。',
+        hint: '選擇資源，依提示輸入名稱並確認。企業建立會開啟 MINI App。',
         children: [
-          manage.organization,
+          creationCommands.organization,
           manage.enterprise,
-          {
-            text: '建立團隊',
-            hint: '選擇團隊所屬的帳戶類型。',
-            children: [manage.organizationTeam, manage.enterpriseTeam],
-          },
-          manage.repository,
+          creationCommands.team,
+          creationCommands.project,
+          creationCommands.repository,
         ],
       },
       {
