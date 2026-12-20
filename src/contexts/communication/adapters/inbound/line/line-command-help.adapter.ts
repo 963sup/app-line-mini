@@ -73,7 +73,7 @@ export function managementEntries(base: string) {
 type Intent = string | { text: string; reply: string } | Menu
 type Menu = { text: string; hint: string; children: ReadonlyArray<Intent> }
 
-function privateIntentRegistry(
+export function privateIntentRegistry(
   base: string,
   participationPath: (action: Participation) => string,
 ): Menu {
@@ -209,10 +209,7 @@ function menuReply(menu: Menu, parent?: string) {
 }
 
 /** Compile the same intent graph into private menus and exact text triggers. */
-export function privateCommandHelp(
-  base: string,
-  participationPath: (action: Participation) => string,
-) {
+export function privateCommandHelp(root: Menu) {
   const replies = new Map<string, string | ReturnType<typeof menuReply>>()
   const registered = new Map<string, Intent>()
   function visit(intent: Intent, parent?: string) {
@@ -231,7 +228,7 @@ export function privateCommandHelp(
     replies.set(intent.text, menuReply(intent, parent))
     for (const child of intent.children) visit(child, intent.text)
   }
-  visit(privateIntentRegistry(base, participationPath))
+  visit(root)
   return Array.from(replies, ([text, publicReply]) => ({
     text,
     publicReply,

@@ -3,7 +3,10 @@ import { resolveGroupActions } from '../../src/contexts/communication/applicatio
 import type { GroupBinding } from '../../src/contexts/communication/domain/channel-group-binding-resource-group.aggregate.ts'
 import { personalEvent } from '../../src/contexts/communication/adapters/inbound/line/line-personal.adapter.ts'
 import { expect, it, vi } from 'vitest'
-import { privateCommandHelp } from '../../src/contexts/communication/adapters/inbound/line/line-command-help.adapter.ts'
+import {
+  privateCommandHelp,
+  privateIntentRegistry,
+} from '../../src/contexts/communication/adapters/inbound/line/line-command-help.adapter.ts'
 import { handleSignedGroupIntents } from '../../src/contexts/communication/adapters/inbound/line/line-group-events.adapter.ts'
 import { receiveCheckIn } from '../../src/contexts/communication/adapters/inbound/line/line-group-command.adapter.ts'
 import { parseWebhook } from '../../src/contexts/communication/adapters/inbound/line/line-payload.adapter.ts'
@@ -36,7 +39,7 @@ it.each(commands)('routes %s once and only in private chat', (text, action) => {
   }))
   const batch = selectEvents(
     { destination: 'bot', events },
-    privateCommandHelp(base, participationPath),
+    privateCommandHelp(privateIntentRegistry(base, participationPath)),
   )
   expect(batch?.jobs).toMatchObject([
     {

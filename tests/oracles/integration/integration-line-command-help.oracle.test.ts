@@ -81,6 +81,7 @@ import { differs, oracleProperty, pass } from '@tanstack/oracles'
 import {
   groupCommandHelp,
   privateCommandHelp,
+  privateIntentRegistry,
 } from '../../../src/contexts/communication/adapters/inbound/line/line-command-help.adapter.ts'
 import type { GroupAction } from '../../../src/contexts/communication/contracts/channel-public.api.ts'
 import { selectEvents } from '../../../src/infrastructure/integrations/line/messaging/events/line-events.protocol.ts'
@@ -128,6 +129,9 @@ const privateRoutes = {
   我的審批: '/quick/participation?action=review',
 }
 const cases = [
+  { type: 'conflict', text: '註冊', addressed: false, expected: ['rejected'] },
+  { type: 'missing-user', text: '指令', addressed: false, expected: [] },
+
   { type: 'group', text: '指令', addressed: undefined, expected: [] },
   { type: 'group', text: '指令', addressed: true, expected: ['group'] },
   { type: 'group', text: '指令', addressed: false, expected: [] },
@@ -187,7 +191,7 @@ oracleProperty<(typeof cases)[number], unknown>({
     const event = {
       mode: 'active',
       type: 'message',
-      source: { type, userId: 'U' + 'a'.repeat(32) },
+      source: type === 'missing-user' ? { type: 'user' } : { type, userId: 'U' + 'a'.repeat(32) },
       timestamp: 42,
       message: { type: 'text', text },
       webhookEventId: 'e',
@@ -195,7 +199,22 @@ oracleProperty<(typeof cases)[number], unknown>({
     }
     try {
       const base = 'https://miniapp.line.me/example'
-      const entries = privateCommandHelp(base, (action) => '/quick/participation?action=' + action)
+      const root = privateIntentRegistry(base, (action) => '/quick/participation?action=' + action)
+      if (type === 'conflict') {
+        try {
+          privateCommandHelp({
+            ...root,
+            children: [...root.children, { text, reply: 'duplicate' }],
+          })
+          observe('result', ['accepted'])
+        } catch (error) {
+          observe('result', [
+            error instanceof Error && error.message.includes(text) ? 'rejected' : 'wrong failure',
+          ])
+        }
+        return
+      }
+      const entries = privateCommandHelp(root)
       const batch = selectEvents({ destination: 'bot', events: [event] }, entries)
       const replies: Array<string> = batch?.jobs.flatMap((job) => {
         const message = job.message
@@ -203,14 +222,38 @@ oracleProperty<(typeof cases)[number], unknown>({
           return [message.text.split('\n').at(-1) ?? 'invalid']
         if (!job.inlineReply || message?.type !== 'flex' || message.contents.type !== 'bubble')
           return ['invalid']
-        return (
-          message.contents.body?.contents.flatMap((item) => {
-            if (item.type === 'text') return []
-            return item.type === 'button' && item.action.type === 'message' && item.action.text
-              ? [item.action.text]
-              : ['invalid']
-          }) ?? ['invalid']
+        const body = message.contents.body
+        if (body?.type !== 'box' || body.layout !== 'vertical' || body.spacing !== 'sm')
+          return ['invalid layout']
+        const [title, hint, ...buttons] = body.contents
+        if (
+          title.type !== 'text' ||
+          title.text !== text ||
+          title.weight !== 'bold' ||
+          title.size !== 'lg' ||
+          hint.type !== 'text' ||
+          !hint.text?.trim() ||
+          !hint.wrap ||
+          hint.size !== 'sm'
         )
+          return ['missing instructions']
+        const parent = text === '建立團隊' ? '建立' : text === '通知設定' ? '設定' : '指令'
+        const targets = buttons.map((item) => {
+          if (
+            item.type !== 'button' ||
+            item.height !== 'sm' ||
+            item.action.type !== 'message' ||
+            !item.action.text
+          )
+            return 'invalid button'
+          const target = item.action.text
+          return item.action.label === (target === parent ? '返回' + parent : target)
+            ? target
+            : 'mislabelled'
+        })
+        return message.altText === text + '｜' + targets.join('、')
+          ? targets
+          : ['invalid alternative']
       }) ?? ['invalid']
       if (type === 'group') {
         const help = groupCommandHelp(
@@ -270,7 +313,7 @@ oracleProperty<(typeof cases)[number], unknown>({
     {
       name: '群組取得個人說明',
       law,
-      history: { enumerated: 0 },
+      history: { enumerated: 2 },
       corrupt: () => [{ checkpoint: 'result', value: ['user'] }],
     },
   ],
