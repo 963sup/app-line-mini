@@ -7,9 +7,11 @@
 
 ```text
 src/
-├── app/             頁面、版型與使用者互動
-├── shadcn/          無業務語意的 UI 原語
-├── routes/          框架根路由、HTTP 與 RPC
+├── interfaces/      使用者與外部系統入口
+│   ├── app/         頁面、版型與使用者互動
+│   ├── routes/      框架根路由與 HTTP API
+│   ├── shadcn/      無業務語意的 UI 原語
+│   └── webhooks/    LINE、Telegram 回呼路由與接收器
 ├── bootstrap/       組裝用例與注入實作
 ├── contexts/        業務模型、用例、輸入輸出埠、轉接器與公開契約
 ├── core/            跨域純協定
@@ -24,9 +26,10 @@ A → B 表示 A 可以匯入 B 指定的公開入口。權限不具傳遞性，
 
 | 匯入端 | 允許方向與用途 | 禁止方向 |
 | --- | --- | --- |
-| [app](app/ARCHITECTURE.md) | → shadcn、Context 入站轉接器的具名 RPC、Contexts 客戶端契約、Infrastructure 指定瀏覽器入口 | → routes/api、Bootstrap、伺服器實作或機密 |
-| [shadcn](shadcn/ARCHITECTURE.md) | → 層內模組與必要 UI 套件 | → 其他 src 層 |
-| [routes](routes/ARCHITECTURE.md) 的 HTTP 與 RPC | → Context 的 adapters/inbound、Bootstrap 具名入口、Contexts 操作契約、Core、必要的 HTTP 機制與具名設定 | → App、出站轉接器、模型服務或資料庫實作 |
+| [app](interfaces/app/ARCHITECTURE.md) | → shadcn、Context 入站轉接器的具名 RPC、Contexts 客戶端契約、Infrastructure 指定瀏覽器入口 | → routes/api、Bootstrap、伺服器實作或機密 |
+| [shadcn](interfaces/shadcn/ARCHITECTURE.md) | → 層內模組與必要 UI 套件 | → 其他 src 層 |
+| Webhooks | → 同通道 Bootstrap 公開入口。接收器可使用 Core 與所需入站協定轉換 | → UI、資料庫、出站轉接器與業務決策 |
+| [routes](interfaces/routes/ARCHITECTURE.md) 的 HTTP 與 RPC | → Context 的 adapters/inbound、Bootstrap 具名入口、Contexts 操作契約、Core、必要的 HTTP 機制與具名設定 | → App、出站轉接器、模型服務或資料庫實作 |
 | [adapters](contexts/ARCHITECTURE.md#context-adapters) | → 同一 Context 同方向模組、Core、核准的公開契約與所需技術機制 | inbound 與 outbound 互引、跨 Context 私有依賴或直接匯入用例實作。入站不可依賴持久化契約 |
 | [bootstrap](bootstrap/ARCHITECTURE.md) | → Contexts 公開用例與 Port、Adapters 雙向入口、Infrastructure 伺服器入口、Core、Environments | → Domain 內部實作、App 或 Routes |
 | [Context 核心](contexts/ARCHITECTURE.md) | → 本域模組、Core、逐項核准的跨域公開契約 | → 其他域私有模組、技術實作、組裝層或介面層 |
@@ -37,7 +40,7 @@ A → B 表示 A 可以匯入 B 指定的公開入口。權限不具傳遞性，
 ### 框架入口與例外
 
 - router.tsx → 產生的路由樹與錯誤畫面。路由樹連接根路由、頁面、版型及 API。
-- routes/__root.tsx → App 外框、樣式、語系、shadcn 與客戶端契約。此例外不延伸至 HTTP 或 RPC。
+- interfaces/routes/__root.tsx → App 外框、樣式、語系、shadcn 與客戶端契約。此例外不延伸至 HTTP 或 RPC。
 - start.ts → 請求中介層。server.ts → 伺服器入口與語系。瀏覽器依賴鏈不得觸及伺服器憑證。
 - Context 內部由 Application → Domain。用例依賴自己定義的出站 Port，具體實作依賴該契約。
 
@@ -58,7 +61,7 @@ A → B 表示 A 可以匯入 B 指定的公開入口。權限不具傳遞性，
 
 ## 地點選擇
 
-[App 的 LocationPicker](app/ARCHITECTURE.md#repository-地點選擇) → [Infrastructure 的瀏覽器地圖入口](infrastructure/ARCHITECTURE.md#browser-maps)。定位與搜尋結果只供預覽，儲存沿用 Repository 既有授權與版本檢查。
+[App 的 LocationPicker](interfaces/app/ARCHITECTURE.md#repository-地點選擇) → [Infrastructure 的瀏覽器地圖入口](infrastructure/ARCHITECTURE.md#browser-maps)。定位與搜尋結果只供預覽，儲存沿用 Repository 既有授權與版本檢查。
 
 ## Repository 多地點
 

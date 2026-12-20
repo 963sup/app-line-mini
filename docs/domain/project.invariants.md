@@ -93,8 +93,8 @@
 | 範圍 | 上限與結果 |
 | --- | --- |
 | [來源投影](../../src/contexts/collaboration/adapters/outbound/persistence/repository/firestore/repository-issue.server.ts) | 600 個節點、1,200 筆來源關係、120 筆證據。 |
-| [路徑查詢](../../src/app/features/project/views/project-trace-work.model.ts) | 每個起點對各終點保留一條最短路徑，最多四層、總共 128 條。只有漏掉尚未到達的終點才標記截斷。 |
-| [畫面分頁](../../src/app/features/project/views/project-work-explorer.view.tsx) | 每頁八條。 |
+| [路徑查詢](../../src/interfaces/app/features/project/views/project-trace-work.model.ts) | 每個起點對各終點保留一條最短路徑，最多四層、總共 128 條。只有漏掉尚未到達的終點才標記截斷。 |
+| [畫面分頁](../../src/interfaces/app/features/project/views/project-work-explorer.view.tsx) | 每頁八條。 |
 
 <a id="domain-rules"></a>
 

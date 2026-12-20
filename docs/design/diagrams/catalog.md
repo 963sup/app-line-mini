@@ -108,16 +108,6 @@ Total: 129 diagrams (126 embedded, 3 standalone).
 | [diagram-01](../../../scripts/README.md#diagram-01) | [scripts/README.md](../../../scripts/README.md) | Static Dependencies | flowchart |
 | [diagram-01](../../../scripts/operation/README.md#diagram-01) | [scripts/operation/README.md](../../../scripts/operation/README.md) | Operation Tooling | flowchart |
 | [diagram-01](../../../src/README.md#diagram-01) | [src/README.md](../../../src/README.md) | Code Placement Decision Tree | flowchart |
-| [diagram-overview](../../../src/app/README.md#diagram-overview) | [src/app/README.md](../../../src/app/README.md) | Directory responsibility overview | flowchart |
-| [diagram-overview](../../../src/app/features/README.md#diagram-overview) | [src/app/features/README.md](../../../src/app/features/README.md) | Directory responsibility overview | flowchart |
-| [diagram-overview](../../../src/app/feedback/README.md#diagram-overview) | [src/app/feedback/README.md](../../../src/app/feedback/README.md) | Directory responsibility overview | flowchart |
-| [diagram-overview](../../../src/app/i18n/README.md#diagram-overview) | [src/app/i18n/README.md](../../../src/app/i18n/README.md) | Directory responsibility overview | flowchart |
-| [diagram-overview](../../../src/app/layouts/README.md#diagram-overview) | [src/app/layouts/README.md](../../../src/app/layouts/README.md) | Directory responsibility overview | flowchart |
-| [diagram-overview](../../../src/app/pages/README.md#diagram-overview) | [src/app/pages/README.md](../../../src/app/pages/README.md) | Directory responsibility overview | flowchart |
-| [diagram-overview](../../../src/app/query/README.md#diagram-overview) | [src/app/query/README.md](../../../src/app/query/README.md) | Directory responsibility overview | flowchart |
-| [diagram-overview](../../../src/app/styles/README.md#diagram-overview) | [src/app/styles/README.md](../../../src/app/styles/README.md) | Directory responsibility overview | flowchart |
-| [diagram-overview](../../../src/app/widgets/README.md#diagram-overview) | [src/app/widgets/README.md](../../../src/app/widgets/README.md) | Directory responsibility overview | flowchart |
-| [diagram-overview](../../../src/app/workflows/README.md#diagram-overview) | [src/app/workflows/README.md](../../../src/app/workflows/README.md) | Directory responsibility overview | flowchart |
 | [diagram-overview](../../../src/bootstrap/README.md#diagram-overview) | [src/bootstrap/README.md](../../../src/bootstrap/README.md) | Directory responsibility overview | flowchart |
 | [diagram-overview](../../../src/bootstrap/dependencies/README.md#diagram-overview) | [src/bootstrap/dependencies/README.md](../../../src/bootstrap/dependencies/README.md) | Directory responsibility overview | flowchart |
 | [diagram-overview](../../../src/bootstrap/events/README.md#diagram-overview) | [src/bootstrap/events/README.md](../../../src/bootstrap/events/README.md) | Directory responsibility overview | flowchart |
@@ -134,10 +124,20 @@ Total: 129 diagrams (126 embedded, 3 standalone).
 | [diagram-overview](../../../src/core/transaction/README.md#diagram-overview) | [src/core/transaction/README.md](../../../src/core/transaction/README.md) | Directory responsibility overview | flowchart |
 | [diagram-overview](../../../src/environments/README.md#diagram-overview) | [src/environments/README.md](../../../src/environments/README.md) | Directory responsibility overview | flowchart |
 | [diagram-overview](../../../src/infrastructure/README.md#diagram-overview) | [src/infrastructure/README.md](../../../src/infrastructure/README.md) | Directory responsibility overview | flowchart |
-| [diagram-overview](../../../src/routes/README.md#diagram-overview) | [src/routes/README.md](../../../src/routes/README.md) | Directory responsibility overview | flowchart |
-| [diagram-overview](../../../src/routes/api/README.md#diagram-overview) | [src/routes/api/README.md](../../../src/routes/api/README.md) | HTTP API route inventory | flowchart |
-| [diagram-overview](../../../src/routes/functions/README.md#diagram-overview) | [src/routes/functions/README.md](../../../src/routes/functions/README.md) | Directory responsibility overview | flowchart |
-| [diagram-01](../../../src/shadcn/ARCHITECTURE.md#diagram-01) | [src/shadcn/ARCHITECTURE.md](../../../src/shadcn/ARCHITECTURE.md) | 責任與依賴 | flowchart |
-| [diagram-01](../../../src/shadcn/PLAN.md#diagram-01) | [src/shadcn/PLAN.md](../../../src/shadcn/PLAN.md) | 變更時的建議順序 | flowchart |
-| [diagram-01](../../../src/shadcn/README.md#diagram-01) | [src/shadcn/README.md](../../../src/shadcn/README.md) | Code Placement Decision Tree | flowchart |
-| [diagram-01](../../../src/shadcn/SPEC.md#diagram-01) | [src/shadcn/SPEC.md](../../../src/shadcn/SPEC.md) | 驗收案例 | stateDiagram-v2 |
+| [diagram-overview](../../../src/interfaces/app/README.md#diagram-overview) | [src/interfaces/app/README.md](../../../src/interfaces/app/README.md) | Directory responsibility overview | flowchart |
+| [diagram-overview](../../../src/interfaces/app/features/README.md#diagram-overview) | [src/interfaces/app/features/README.md](../../../src/interfaces/app/features/README.md) | Directory responsibility overview | flowchart |
+| [diagram-overview](../../../src/interfaces/app/feedback/README.md#diagram-overview) | [src/interfaces/app/feedback/README.md](../../../src/interfaces/app/feedback/README.md) | Directory responsibility overview | flowchart |
+| [diagram-overview](../../../src/interfaces/app/i18n/README.md#diagram-overview) | [src/interfaces/app/i18n/README.md](../../../src/interfaces/app/i18n/README.md) | Directory responsibility overview | flowchart |
+| [diagram-overview](../../../src/interfaces/app/layouts/README.md#diagram-overview) | [src/interfaces/app/layouts/README.md](../../../src/interfaces/app/layouts/README.md) | Directory responsibility overview | flowchart |
+| [diagram-overview](../../../src/interfaces/app/pages/README.md#diagram-overview) | [src/interfaces/app/pages/README.md](../../../src/interfaces/app/pages/README.md) | Directory responsibility overview | flowchart |
+| [diagram-overview](../../../src/interfaces/app/query/README.md#diagram-overview) | [src/interfaces/app/query/README.md](../../../src/interfaces/app/query/README.md) | Directory responsibility overview | flowchart |
+| [diagram-overview](../../../src/interfaces/app/styles/README.md#diagram-overview) | [src/interfaces/app/styles/README.md](../../../src/interfaces/app/styles/README.md) | Directory responsibility overview | flowchart |
+| [diagram-overview](../../../src/interfaces/app/widgets/README.md#diagram-overview) | [src/interfaces/app/widgets/README.md](../../../src/interfaces/app/widgets/README.md) | Directory responsibility overview | flowchart |
+| [diagram-overview](../../../src/interfaces/app/workflows/README.md#diagram-overview) | [src/interfaces/app/workflows/README.md](../../../src/interfaces/app/workflows/README.md) | Directory responsibility overview | flowchart |
+| [diagram-overview](../../../src/interfaces/routes/README.md#diagram-overview) | [src/interfaces/routes/README.md](../../../src/interfaces/routes/README.md) | Directory responsibility overview | flowchart |
+| [diagram-overview](../../../src/interfaces/routes/api/README.md#diagram-overview) | [src/interfaces/routes/api/README.md](../../../src/interfaces/routes/api/README.md) | HTTP API route inventory | flowchart |
+| [diagram-overview](../../../src/interfaces/routes/functions/README.md#diagram-overview) | [src/interfaces/routes/functions/README.md](../../../src/interfaces/routes/functions/README.md) | Directory responsibility overview | flowchart |
+| [diagram-01](../../../src/interfaces/shadcn/ARCHITECTURE.md#diagram-01) | [src/interfaces/shadcn/ARCHITECTURE.md](../../../src/interfaces/shadcn/ARCHITECTURE.md) | 責任與依賴 | flowchart |
+| [diagram-01](../../../src/interfaces/shadcn/PLAN.md#diagram-01) | [src/interfaces/shadcn/PLAN.md](../../../src/interfaces/shadcn/PLAN.md) | 變更時的建議順序 | flowchart |
+| [diagram-01](../../../src/interfaces/shadcn/README.md#diagram-01) | [src/interfaces/shadcn/README.md](../../../src/interfaces/shadcn/README.md) | Code Placement Decision Tree | flowchart |
+| [diagram-01](../../../src/interfaces/shadcn/SPEC.md#diagram-01) | [src/interfaces/shadcn/SPEC.md](../../../src/interfaces/shadcn/SPEC.md) | 驗收案例 | stateDiagram-v2 |

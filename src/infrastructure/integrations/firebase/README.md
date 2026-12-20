@@ -98,7 +98,7 @@ The following business data resides in Firestore. Here, server means the use cas
 
 #### Identity Exchange Rules
 
-- **MUST** `POST /api/firebase-token` accept only LINE ID tokens from same-origin requests. After verifying channel, issuer, and expiration, confirm personal document and valid Firebase account before issuing a Custom Token. [Exchange Entry Point](../../../routes/api/firebase-token/route.ts)
+- **MUST** `POST /api/firebase-token` accept only LINE ID tokens from same-origin requests. After verifying channel, issuer, and expiration, confirm personal document and valid Firebase account before issuing a Custom Token. [Exchange Entry Point](../../../interfaces/routes/api/firebase-token/route.ts)
 - **MUST NOT** look up an account using a UID supplied by the client.
 
 Verify concurrent registration, retries, unregistered users, Custom Token login and Session handling separately. Production LINE devices and workspaces still require end-to-end acceptance.

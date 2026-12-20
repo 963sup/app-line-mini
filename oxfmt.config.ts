@@ -7,9 +7,9 @@ export default defineConfig({
   sortImports: false,
   ignorePatterns: [
     ...tanstackConfig.ignorePatterns,
-    'src/shadcn/components/**',
-    'src/shadcn/hooks/**',
-    'src/shadcn/lib/**',
+    'src/interfaces/shadcn/components/**',
+    'src/interfaces/shadcn/hooks/**',
+    'src/interfaces/shadcn/lib/**',
     'src/routeTree.gen.ts',
   ],
 })

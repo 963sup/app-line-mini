@@ -60,7 +60,7 @@ When confirmation and adoption form one commitment, pass the source reference wi
 
 ### Shared transactions
 
-Project draft conversion illustrates a single intent with two fact owners. The [Feature](../../../src/app/features/project/project-item/project-convert-draft-issue.view.tsx) calls a [named RPC](../../../src/contexts/collaboration/adapters/inbound/functions/project/project-item/convert-draft-issue.functions.ts). After authentication and [composition shown in the static graph](../architecture.md#context-內部依賴), both owners participate in the same transaction attempt.
+Project draft conversion illustrates a single intent with two fact owners. The [Feature](../../../src/interfaces/app/features/project/project-item/project-convert-draft-issue.view.tsx) calls a [named RPC](../../../src/contexts/collaboration/adapters/inbound/functions/project/project-item/convert-draft-issue.functions.ts). After authentication and [composition shown in the static graph](../architecture.md#context-內部依賴), both owners participate in the same transaction attempt.
 
 The transaction first checks ownership, version, draft, and existing inclusion. If conversion has already occurred, verify the original Issue and target repository, then return the original result or reject the request. Otherwise, Repository first checks eligibility to create an Issue in the target repository. Creating the Issue, updating the Project Item, and creating the link must all commit together or abort together.
 

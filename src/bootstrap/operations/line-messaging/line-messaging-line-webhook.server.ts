@@ -9,7 +9,7 @@ import {
   registrationPrompt,
   registrationReply,
 } from '../../../infrastructure/integrations/line/messaging/messages/line-registration.protocol.ts'
-import { receiveSignedEvents } from '../../../contexts/communication/adapters/inbound/line/line-receive.server.ts'
+import { receiveSignedEvents } from '../../../interfaces/webhooks/line/line-receive.server.ts'
 import { registrationGuide } from '../../../contexts/governance/adapters/inbound/line/line-registration.server.ts'
 import { handleTrial, isTrialMessage } from './line-messaging-line-review.server.ts'
 import { acceptLineBatch } from '../../../infrastructure/integrations/line/messaging/events/line-accept-batch.server.ts'

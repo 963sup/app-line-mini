@@ -8,7 +8,7 @@ HTTP layer provides transport-neutral request limits, cancellation, responses, a
 
 [Bounded reads](request/http-bounded-body.server.ts) · [Upstream requests](request/http-upstream.server.ts) · [JSON contracts](response/http-json-endpoint.server.ts) · [Private responses](response/http-private-json.server.ts) · [RPC middleware](middleware/http-server-function-middleware.adapter.ts)
 
-Before adding technical capabilities, identify real consumers and place by Request, Response, or Middleware; concrete business HTTP Adapters belong in [Routes](../../routes/api/). Named requests and response mapping for external SDKs belong in respective [platform integrations](../integrations/README.md).
+Before adding technical capabilities, identify real consumers and place by Request, Response, or Middleware; concrete business HTTP Adapters belong in [Routes](../../interfaces/routes/api/). Named requests and response mapping for external SDKs belong in respective [platform integrations](../integrations/README.md).
 
 [Scope rules](AGENTS.md)
 

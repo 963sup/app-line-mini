@@ -76,7 +76,7 @@ From the project root, search the operation inventory and HTTP route table by fu
 
 ```sh
 id=account.directory.read
-git grep -nF -e "\`$id\`" -e "[$id](" -- docs/development/operations.md src/routes/api/README.md
+git grep -nF -e "\`$id\`" -e "[$id](" -- docs/development/operations.md src/interfaces/routes/api/README.md
 ```
 
 The following example works for Markdown headings on their own lines. First extract one section without its subsections. If the heading is missing or duplicated, the command exits with a nonzero status. Use `grep -nE '^#{1,6} ' "$file"` to locate the heading and check its parent section. To include subsections under a level-two heading, replace `/^#+ /` with `/^##? /`.
@@ -263,7 +263,7 @@ Keep each rule in one place close to the responsibility it governs. Limit AGENTS
 - **MUST** Limit review to scope. Scan globally only for repository-wide tasks or unbounded impact.
 - **MUST** Trace related occurrences and affected consumers before editing. Fix the root cause at its authoritative source, then migrate all affected consumers within scope.
 - **SHOULD** Prefer deterministic, repeatable semantic transformations for recurring changes.
-- **MUST NOT** Directly rewrite upstream components (including `src/shadcn/**`), vendored code or generated files during governance work. Change owned generator inputs when appropriate.
+- **MUST NOT** Directly rewrite upstream components (including `src/interfaces/shadcn/**`), vendored code or generated files during governance work. Change owned generator inputs when appropriate.
 - **MUST** Complete authorized work without reconfirmation. Continue independent work around blockers.
 - **MUST** Rescan the affected scope after verification. Continue until no safe actionable findings remain. If progress stalls, report unresolved risks, justified exceptions and decisions needed with evidence.
 

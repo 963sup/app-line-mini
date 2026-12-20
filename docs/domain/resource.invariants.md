@@ -239,7 +239,7 @@ Resource.Information 持有檔案和不可變修訂。讀取及寫入由來源 R
 
 Points 交易 （points.transaction.grant）→ 企業 Owner 或受委派組織 Owner 向有效成員發放；企業 Owner 或受委派組織 Owner 向有效成員發放 → 同企業正 Delta，委派回執隱藏他人餘額；Points 交易 （points.transaction.deduct）→ 企業 Owner 對有效成員扣除，負 Delta 且不得透支；Points 交易 （points.transaction.reverse）→ 企業 Owner 對有效成員原交易一次完整沖銷。
 
-入口：[RPC](../../src/contexts/operations/adapters/inbound/functions/resource/financial/points/points.functions.ts) · [Composition](../../src/bootstrap/operations/points/points-main.server.ts) · [Store](../../src/contexts/operations/adapters/outbound/persistence/resource/firestore/resource-points.server.ts) · [頁面](../../src/app/pages/resource/financial/points/resource-points.route.tsx)。
+入口：[RPC](../../src/contexts/operations/adapters/inbound/functions/resource/financial/points/points.functions.ts) · [Composition](../../src/bootstrap/operations/points/points-main.server.ts) · [Store](../../src/contexts/operations/adapters/outbound/persistence/resource/firestore/resource-points.server.ts) · [頁面](../../src/interfaces/app/pages/resource/financial/points/resource-points.route.tsx)。
 
  驗證整數、來源重送及沖銷。 驗證跨組織累積、分權、重送、並行扣除、撤銷、重新歸附及歷史隔離。 驗證建立、授權、發放、扣除及沖銷後重讀。交付依實際驗收。
 

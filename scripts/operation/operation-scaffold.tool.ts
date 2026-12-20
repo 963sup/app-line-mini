@@ -153,9 +153,9 @@ if (http && path) {
     handler,
     `/** @publicHttpRoute ${path} */\nexport function ${method}() {\n  return new Response(null, { status: 404 })\n}\n`,
   )
-  const route = resolve(root, 'routes', path.slice(1), 'route.ts')
+  const route = resolve(root, 'interfaces/routes', path.slice(1), 'route.ts')
   const params = new Set<string>()
-  let parent = resolve(root, 'routes/api')
+  let parent = resolve(root, 'interfaces/routes/api')
   for (const segment of path.slice('/api/'.length).split('/')) {
     if (segment.startsWith('$')) {
       if (params.has(segment)) throw new Error('Repeated route parameter: ' + segment)

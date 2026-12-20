@@ -9,16 +9,16 @@ export const catalogPath = 'docs/design/diagrams/catalog.md'
 
 /** Requested source directories: each owns one README overview, including nested roots. */
 export const overviewDirectories = [
-  'src/app',
-  'src/app/features',
-  'src/app/feedback',
-  'src/app/i18n',
-  'src/app/layouts',
-  'src/app/pages',
-  'src/app/query',
-  'src/app/styles',
-  'src/app/widgets',
-  'src/app/workflows',
+  'src/interfaces/app',
+  'src/interfaces/app/features',
+  'src/interfaces/app/feedback',
+  'src/interfaces/app/i18n',
+  'src/interfaces/app/layouts',
+  'src/interfaces/app/pages',
+  'src/interfaces/app/query',
+  'src/interfaces/app/styles',
+  'src/interfaces/app/widgets',
+  'src/interfaces/app/workflows',
   'src/bootstrap',
   'src/bootstrap/dependencies',
   'src/bootstrap/events',
@@ -36,9 +36,9 @@ export const overviewDirectories = [
   'src/core/transaction',
   'src/environments',
   'src/infrastructure',
-  'src/routes',
-  'src/routes/api',
-  'src/routes/functions',
+  'src/interfaces/routes',
+  'src/interfaces/routes/api',
+  'src/interfaces/routes/functions',
 ] as const
 
 type Diagram = { path: string; anchor?: string; title: string; kind: string; code: string }

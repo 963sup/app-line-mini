@@ -1,6 +1,6 @@
 import { configuredChatLink } from '../account/account-chat-link.server.ts'
 import { privateLinkHandler } from '../../../contexts/governance/adapters/inbound/telegram/telegram-link.server.ts'
-import { receiveTelegramWebhook } from '../../../contexts/communication/adapters/inbound/telegram/telegram-webhook.server.ts'
+import { receiveTelegramWebhook } from '../../../interfaces/webhooks/telegram/telegram-webhook.server.ts'
 import { telegramResponder } from '../../../contexts/communication/adapters/outbound/messaging/telegram/messaging-telegram-ping.server.ts'
 import { readBoundedBody } from '../../../infrastructure/http/request/http-bounded-body.server.ts'
 import { serverEnv } from '../../../environments/environment-server.server.ts'

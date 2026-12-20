@@ -100,7 +100,7 @@ The above is adopted design scope; delivery status is confirmed by actual operat
 
 ## Public contracts and version governance acceptance
 
-Choose HTTP and RPC based on actual consumers. Preserve the same named Operation, source use case, input, output, identity and transaction for the same intent. REST resource paths do not imply GitHub API compatibility; local UUIDs and GitHub SHAs are not equivalent. Published entry points retain compatible behavior. See [API inventory](../../../../src/routes/api/README.md) and [Operation guide](../../../development/operations.md) for actual routes and operations.
+Choose HTTP and RPC based on actual consumers. Preserve the same named Operation, source use case, input, output, identity and transaction for the same intent. REST resource paths do not imply GitHub API compatibility; local UUIDs and GitHub SHAs are not equivalent. Published entry points retain compatible behavior. See [API inventory](../../../../src/interfaces/routes/api/README.md) and [Operation guide](../../../development/operations.md) for actual routes and operations.
 
 On changes, verify source read permissions and revocation, version/branch races, protection policies, state after rejection, redelivery, actual Run/Attempt outcomes and visible artifacts. Assess production deployment, full browser regression and original inventory separately. Git retains historical architecture diagrams, candidate API inventories and test records.
 

@@ -9,7 +9,7 @@ const reserved = new Set([
   'src/router.tsx',
   'src/server.ts',
   'src/start.ts',
-  'src/routes/__root.tsx',
+  'src/interfaces/routes/__root.tsx',
   '.dependency-cruiser.mjs',
   'vitest.oracles.config.ts',
 ])
@@ -71,7 +71,10 @@ export function validModulePath(path: string) {
       word.test(stem.slice(group.length + 1))
     )
   }
-  if (path.startsWith('src/routes/functions/') || path.startsWith('src/routes/api/handlers/'))
+  if (
+    path.startsWith('src/interfaces/routes/functions/') ||
+    path.startsWith('src/interfaces/routes/api/handlers/')
+  )
     return false
   if (
     path.startsWith('src/infrastructure/persistence/') &&
@@ -83,12 +86,28 @@ export function validModulePath(path: string) {
 function validTechnicalPath(path: string) {
   const parts = path.split('/')
   const leaf = parts.pop()!
+  if (parts[0] === 'src' && parts[1] === 'interfaces') {
+    if (parts[2] === 'webhooks') {
+      const channel = parts[3]
+      return (
+        parts.length === 4 &&
+        ['line', 'telegram'].includes(channel) &&
+        (leaf === 'route.ts' ||
+          (leaf.startsWith(channel + '-') &&
+            leaf.endsWith('.server.ts') &&
+            word.test(leaf.slice(0, -10))))
+      )
+    }
+    if (!['app', 'shadcn', 'routes'].includes(parts[2])) return false
+    parts.splice(1, 1)
+  } else if (parts[0] === 'src' && ['app', 'routes', 'shadcn'].includes(parts[1])) return false
   const [root, area, group, scope] = parts
   if (
     !parts.every(
       (dir) =>
         word.test(dir) ||
-        (path.startsWith('src/routes/api/') && /^(?:\$[a-z]\w*|\{-\$[a-z]\w*\})$/.test(dir)),
+        (path.startsWith('src/interfaces/routes/api/') &&
+          /^(?:\$[a-z]\w*|\{-\$[a-z]\w*\})$/.test(dir)),
     )
   )
     return false
@@ -98,13 +117,13 @@ function validTechnicalPath(path: string) {
   const ext = suffix.pop()
   const role = suffix.join('.')
   if (!word.test(stem) || (!role && leaf.includes('..'))) return false
-  if (path.startsWith('src/shadcn/'))
+  if (path.startsWith('src/interfaces/shadcn/'))
     return (
       !role &&
       (ext === 'ts' || ext === 'tsx') &&
       ['components/ui', 'hooks', 'lib'].includes(parts.slice(2).join('/'))
     )
-  if (path.startsWith('src/routes/'))
+  if (path.startsWith('src/interfaces/routes/'))
     return (
       ext === 'ts' &&
       (group === 'functions'

@@ -96,7 +96,7 @@ export default defineConfig(async ({ command, mode, isPreview }): Promise<UserCo
       tailwindcss(),
       tanstackStart({
         router: {
-          routesDirectory: '.',
+          routesDirectory: 'interfaces',
           // Compose semantic page/layout files and HTTP Directory Routes with stable Route IDs.
           virtualRouteConfig: {
             type: 'root',
@@ -528,6 +528,8 @@ export default defineConfig(async ({ command, mode, isPreview }): Promise<UserCo
                   },
                 ],
               },
+              { type: 'route', path: '/api/line/webhook', file: 'webhooks/line/route.ts' },
+              { type: 'route', path: '/api/telegram/webhook', file: 'webhooks/telegram/route.ts' },
               { type: 'physical', directory: 'routes/api', pathPrefix: '/api' },
             ],
           },

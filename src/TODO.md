@@ -50,5 +50,5 @@ Extend the [session scenario](../tests/e2e/e2e-preference.spec.ts) with separate
 ## shadcn
 
 - [ ] 在既有桌機與行動畫面檢查焦點可見性及窄螢幕溢位。
-- [ ] 依[驗收案例](shadcn/SPEC.md)記錄「按 Escape 關閉允許取消的對話框」的重現步驟、實際結果與證據位置。
+- [ ] 依[驗收案例](interfaces/shadcn/SPEC.md)記錄「按 Escape 關閉允許取消的對話框」的重現步驟、實際結果與證據位置。
 - [ ] 分開標示安裝流程與靜態匯入。保留 [components.json](../components.json) 的別名說明，標清 UI 對 hooks 和 lib 的依賴。

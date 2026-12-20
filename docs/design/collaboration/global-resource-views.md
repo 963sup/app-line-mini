@@ -127,7 +127,7 @@ Cross-context query wiring resides in `bootstrap/operations`, event subscription
 
 Home and Feed read the same [Resource.Intangible confirmed items](../../domain/resource.model.md#model). Recheck visibility on each read. When a source becomes unavailable, neither surface may retain its old text or expose it through a count. An independently adopted Project task follows its own authorization and lifecycle. Home to-do previews only first source page; do not declare all complete when further pages exist. Dashboard reads neither personal to-do nor timeline. Do not build placeholders or fake data for AI assistant or recent usage without trustworthy sources.
 
-Lists distinguish loading, complete empty, partial results and query failure. Dashboard blocks retry independently. Saved Table views within Project follow item and field contracts. [Project views](../../../src/app/features/project/views/README.md)
+Lists distinguish loading, complete empty, partial results and query failure. Dashboard blocks retry independently. Saved Table views within Project follow item and field contracts. [Project views](../../../src/interfaces/app/features/project/views/README.md)
 
 <a id="6-驗收矩陣"></a>
 

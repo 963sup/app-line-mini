@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Button } from '../../../src/shadcn/components/ui/button'
+import { Button } from '../../../src/interfaces/shadcn/components/ui/button'
 import { browserMockIdentities, completeMockLogin } from './line-init-mock.mock'
 
 export default function MockLogin() {

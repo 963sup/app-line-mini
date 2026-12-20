@@ -14,6 +14,6 @@ test-results/
 /firebase-mcp-debug.log
 /firestore-debug.log
 /ui-debug.log
-/src/app/i18n/generated/
+/src/interfaces/app/i18n/generated/
 /project.inlang/cache/
 /project.inlang/.cache/

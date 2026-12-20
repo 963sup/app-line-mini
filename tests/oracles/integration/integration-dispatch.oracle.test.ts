@@ -48,7 +48,7 @@ import * as fc from 'fast-check'
 import { vi } from 'vitest'
 import * as messaging from '../../../src/contexts/communication/adapters/outbound/messaging/messaging-dispatch.adapter.ts'
 import { telegramPingResponder } from '../../../src/contexts/communication/adapters/outbound/messaging/telegram/messaging-telegram-ping.server.ts'
-import { receiveTelegramWebhook } from '../../../src/contexts/communication/adapters/inbound/telegram/telegram-webhook.server.ts'
+import { receiveTelegramWebhook } from '../../../src/interfaces/webhooks/telegram/telegram-webhook.server.ts'
 
 const deadline = 100
 const outcomes = ['accepted', 'lost', 'busy'] as const

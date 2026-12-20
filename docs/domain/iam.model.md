@@ -97,7 +97,7 @@ Enterprise 與 Organization 更新時保留穩定帳戶 ID。刪除由有效 Own
 
 [本人 Profile HTTP 入口](../../src/contexts/governance/adapters/inbound/http/iam/profile/user-profile.http.server.ts) 驗證更名與刪除輸入並解析 Session。[Account 用例](../../src/contexts/engagement/application/social-change-user-profile.command.ts)依已驗證的 UID 更新或移除個人檔案，刪除需明確確認。
 
-企業治理目錄依管理者對企業的當前資格列出實際所屬組織，並區分能否進入及管理個別組織。個人切換器仍以本人 memberships 為來源。企業 Team 的組織指派和解除重用雙方治理資格及版本檢查。團隊網址以組織 ID 和組織內的團隊 UUID 定位可見 Members、Repositories、Child teams、Settings。[治理查詢](../../src/bootstrap/dependencies/account/firestore/account-governance.server.ts) · [帳戶頁](../../src/app/pages/iam/account/iam-owner-account.page.tsx)
+企業治理目錄依管理者對企業的當前資格列出實際所屬組織，並區分能否進入及管理個別組織。個人切換器仍以本人 memberships 為來源。企業 Team 的組織指派和解除重用雙方治理資格及版本檢查。團隊網址以組織 ID 和組織內的團隊 UUID 定位可見 Members、Repositories、Child teams、Settings。[治理查詢](../../src/bootstrap/dependencies/account/firestore/account-governance.server.ts) · [帳戶頁](../../src/interfaces/app/pages/iam/account/iam-owner-account.page.tsx)
 
 組織 Owner 可將團隊移至同組織的另一個父團隊或解除父團隊。命令檢查祖先鏈，拒絕自我、後代及不存在的父團隊，並以組織版本保護並行變更。Child teams 由同一份 parentTeamId 推導。組織 People 的 Organization permissions 與 Enterprise permissions 入口沿用各名冊的授權。[團隊命令](../../src/contexts/governance/application/organization-manage-teams.command.ts)
 
@@ -159,7 +159,7 @@ Account 的帳戶種類為 User、Enterprise、Organization，分別由 `user`�
 
 Account 管理外部介面與穩定資源識別之間的綁定。現行 LINE 群組可對 User、Enterprise、Organization、Team、Project、Repository 綁定；已交付的簽到簽退及 Issue 關閉通知能力僅適用符合政策的 Repository。簽到簽退能力識別為 `check-in-out`，只表示渠道可提出簽到簽退意圖，不認定出勤或工時。依本次核定的空資料庫前提直接替換舊能力鍵，不設相容別名、雙寫或資料遷移；其他環境若仍有舊綁定，須先經授權確認切換及外部消費者相容性。
 
-[設定 HTTP 入口](../../src/routes/api/line/group-notifications/route.ts) 解析資源並以已驗證的操作者執行群組綁定設定。[LINE Webhook](../../src/routes/api/line/webhook/route.ts) 驗簽後辨識命令，依群組、能力、事件時間及來源授權解析唯一目標，再與 MINI App 共用 Repository 活動寫入。
+[設定 HTTP 入口](../../src/interfaces/routes/api/line/group-notifications/route.ts) 解析資源並以已驗證的操作者執行群組綁定設定。[LINE Webhook](../../src/interfaces/webhooks/line/route.ts) 驗簽後辨識命令，依群組、能力、事件時間及來源授權解析唯一目標，再與 MINI App 共用 Repository 活動寫入。
 
 Repository 通知設定的既有 POST 格式與具名資源設定共用群組綁定交易。前者只管理組織 Repository 的在席、有效且已啟用 Issue 關閉通知的綁定。[設定用例](../../src/contexts/communication/application/channel-manage-line-group.command.ts)
 

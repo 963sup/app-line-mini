@@ -66,7 +66,7 @@ conversation-query 的 history 可帶 query 搜尋，不與 before 併用。先�
 
 [AttachmentArchive](../../src/contexts/communication/ports/outbound/channel-attachment-archive.out-port.ts) 取得具檔名的原始位元組，下載受阻時中止歸檔。[ConversationMediaProvider](../../src/contexts/communication/ports/outbound/channel-source-processing.out-port.ts) 將下載與解析分開，讓用例在送往模型前重讀來源。兩者由[附件 Adapter](../../src/contexts/communication/adapters/outbound/integrations/integrations-conversation-media.server.ts) 轉換供應商結果。
 
-[審核與 Tools](../../src/contexts/communication/application/channel-read-conversation-projections.query.ts) 消費 [ReadConversationRows](../../src/contexts/communication/ports/outbound/channel-read-conversation-rows.out-port.ts)。Bootstrap 在原有分頁與來源交易核對主體、政策、資源資格與綁定世代。設定、Webhook 和 Cron 沿用既有 URL，摘要派送前重新核對收件者及來源。[操作入口](../../src/routes/api/line/group-notifications/route.ts) · [交付](../../src/contexts/communication/application/channel-deliver-conversation-response.command.ts)
+[審核與 Tools](../../src/contexts/communication/application/channel-read-conversation-projections.query.ts) 消費 [ReadConversationRows](../../src/contexts/communication/ports/outbound/channel-read-conversation-rows.out-port.ts)。Bootstrap 在原有分頁與來源交易核對主體、政策、資源資格與綁定世代。設定、Webhook 和 Cron 沿用既有 URL，摘要派送前重新核對收件者及來源。[操作入口](../../src/interfaces/routes/api/line/group-notifications/route.ts) · [交付](../../src/contexts/communication/application/channel-deliver-conversation-response.command.ts)
 
 [來源處理 Port](../../src/contexts/communication/ports/outbound/channel-source-processing.out-port.ts)分別提供有權快照、版次核對後的交易寫入、取檔、解析及受阻診斷。下載前、送往供應商前及寫回前都核對原來源。[來源處理用例](../../src/contexts/communication/application/channel-process-conversation-sources.command.ts)
 

@@ -126,6 +126,6 @@ A prototype establishes observable behavior only for selected inputs and depende
 ## Regression acceptance
 
 - Reads and timeline verifies one read per key per batch and later invalidation. Ignore field order on redelivery of identical facts; reject differing content with identical identity.
-- Scope and [read policy](../../../../src/app/query/query-policy.model.ts) must cover multiple readers mounting/unmounting, revocation, reread failure and bounded retries. Browser tests separately verify reentry, refocus, manual reread and reload after comment confirmation; count only committed timeline rows.
+- Scope and [read policy](../../../../src/interfaces/app/query/query-policy.model.ts) must cover multiple readers mounting/unmounting, revocation, reread failure and bounded retries. Browser tests separately verify reentry, refocus, manual reread and reload after comment confirmation; count only committed timeline rows.
 - Emulator verifies that retired signal documents are unreadable and completeness at the exact limit and one beyond. Truncated results must not masquerade as complete sets.
 - Rerun the global resource baseline per [AB read cost and deployment acceptance](../../collaboration/global-resource-views.md#ab-讀取成本與上線驗收). Record synthetic workload and production evidence separately.

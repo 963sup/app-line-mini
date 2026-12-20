@@ -3,6 +3,9 @@ import { validModulePath } from './scripts/check/check-naming.tool.ts'
 import { existsSync, globSync } from 'node:fs'
 
 // Check unreferenced files too. The resolved dependency graph alone cannot reject an empty barrel.
+for (const layer of ['app', 'routes', 'shadcn', 'webhooks']) {
+  if (existsSync('src/' + layer)) throw new Error('Place ' + layer + ' under src/interfaces')
+}
 if (existsSync('src/adapters')) throw new Error('Place adapters under the owning Context')
 const barrels = globSync('src/infrastructure/**/{index,index.server,index.browser}.ts')
 if (barrels.length)
@@ -10,12 +13,17 @@ if (barrels.length)
 
 // All rules govern authored modules; generated i18n, assets and SDK imports
 // retain their source-level checks. Mocks are terminal resolution targets.
-const modules = '^src/(?!app/i18n/generated/).+\\.[cm]?tsx?$'
-const area = (name) => '^src/' + name + '/'
+const modules = '^src/(?!interfaces/app/i18n/generated/).+\\.[cm]?tsx?$'
+const area = (name) =>
+  '^src/' +
+  (['app', 'routes', 'shadcn', 'webhooks'].includes(name) ? 'interfaces/' : '') +
+  name +
+  '/'
 const framework = '^src/[^/]+\\.[cm]?tsx?$'
 const path = (name) => (name === 'framework' ? framework : area(name))
 const layers = {
-  framework: ['framework', 'routes', 'app'],
+  framework: ['framework', 'routes', 'app', 'webhooks'],
+  webhooks: ['bootstrap', 'contexts', 'core'],
   app: ['app', 'contexts', 'routes', 'infrastructure', 'shadcn'],
   routes: [
     'routes',
@@ -27,7 +35,7 @@ const layers = {
     'infrastructure',
     'shadcn',
   ],
-  bootstrap: ['bootstrap', 'contexts', 'core', 'environments', 'infrastructure'],
+  bootstrap: ['bootstrap', 'webhooks', 'contexts', 'core', 'environments', 'infrastructure'],
   contexts: ['contexts', 'core'],
   infrastructure: ['infrastructure', 'core', 'contexts', 'environments'],
   core: ['core'],
@@ -49,10 +57,11 @@ const driving = localAdapter + 'inbound/'
 const driven = localAdapter + 'outbound/'
 const storageAdapter = driven + 'persistence/[^/]+/'
 const transport =
-  '^src/(?:routes/api/|contexts/[a-z-]+/adapters/inbound/(?:functions/|http/.+\\.http\\.server\\.ts$))'
+  '^src/(?:interfaces/routes/api/|interfaces/webhooks/[^/]+/route\\.ts$|contexts/[a-z-]+/adapters/inbound/(?:functions/|http/.+\\.http\\.server\\.ts$))'
 const contextCore = '^src/contexts/[a-z-]+/(?!adapters/)'
-const rootRoute = '^src/routes/__root\\.tsx$'
-const browser = '^(?:src/app/|src/routes/__root\\.tsx$)|\\.browser\\.[cm]?tsx?$'
+const rootRoute = '^src/interfaces/routes/__root\\.tsx$'
+const browser =
+  '^(?:src/interfaces/app/|src/interfaces/routes/__root\\.tsx$)|\\.browser\\.[cm]?tsx?$'
 const app = area('app')
 const features = app + 'features/'
 const layouts = app + 'layouts/'
@@ -144,6 +153,22 @@ export default {
         allowed.map(path),
       ),
     ),
+    ...['line', 'telegram'].map((channel) => {
+      const operationGroup = channel === 'line' ? 'line-messaging' : channel
+      return restrict(
+        'webhook-routing-' + channel,
+        area('webhooks') + channel + '/route\\.ts$',
+        modules,
+        exact(
+          'src/bootstrap/operations/' + operationGroup + '/' + operationGroup + '-public.server.ts',
+        ),
+      )
+    }),
+    deny('bootstrap-no-webhook-route', area('bootstrap'), area('webhooks') + '[^/]+/route\\.ts$'),
+    restrict('webhook-receiver', area('webhooks') + '([^/]+)/.+\\.server\\.ts$', modules, [
+      area('core'),
+      driving + '$1/',
+    ]),
     deny('context-core-no-adapters', contextCore, localAdapter),
     restrict(
       'adapter-own-context',
@@ -185,7 +210,7 @@ export default {
     deny('local-storage-no-provider', storageAdapter, providers + '(?!firebase-admin/firestore/)'),
     restrict(
       'local-adapter-callers',
-      { pathNot: [localAdapter, area('bootstrap'), area('routes')] },
+      { pathNot: [localAdapter, area('bootstrap'), area('routes'), area('webhooks')] },
       localAdapter,
       rpc,
     ),
@@ -356,7 +381,9 @@ export default {
       'app-live-collection-entry',
       {
         path: app,
-        pathNot: ['^src/app/features/account/achievement/account-achievements\\.view\\.tsx$'],
+        pathNot: [
+          '^src/interfaces/app/features/account/achievement/account-achievements\\.view\\.tsx$',
+        ],
       },
       '^src/infrastructure/integrations/firebase/client/firestore/firebase-(?:collection|use-observed-collection)\\.browser\\.ts$',
     ),
@@ -398,7 +425,11 @@ export default {
         contracts + 'public\\.api\\.ts$',
       ],
     ),
-    deny('app-transport-no-domain-barrel', '^src/(app|routes)/', contracts + 'public\\.api\\.ts$'),
+    deny(
+      'app-transport-no-domain-barrel',
+      '^src/interfaces/(app|routes|webhooks)/',
+      contracts + 'public\\.api\\.ts$',
+    ),
     deny(
       'browser-client-contract-only',
       browser,
@@ -454,7 +485,7 @@ export default {
   ],
   options: {
     includeOnly: [modules, '^mocks/'],
-    doNotFollow: { path: 'node_modules|^mocks/|^src/app/i18n/generated/' },
+    doNotFollow: { path: 'node_modules|^mocks/|^src/interfaces/app/i18n/generated/' },
     exclude: '(^|/)tests/|\\.test\\.[^.]+$',
     ...(existsSync('tsconfig.json')
       ? { tsConfig: { fileName: 'tsconfig.json' } }

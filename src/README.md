@@ -18,15 +18,16 @@ Using an attendance write as an example, MINI App and group events reach the ser
 
 | Directory                                  | Responsibility                                                      |
 | ------------------------------------------ | ------------------------------------------------------------------- |
-| [app](app/README.md)                       | Page routes, pages, interactions, layouts, workflows, and styles    |
+| [app](interfaces/app/README.md)                       | Page routes, pages, interactions, layouts, workflows, and styles    |
 | [bootstrap](bootstrap/README.md)           | Use case, Port, event, and transaction composition                  |
 | [contexts](contexts/README.md)             | Domain, use cases, ports, adapters and public contracts             |
 | [core](core/README.md)                     | Framework-independent shared protocols                              |
 | [environments](environments/README.md)     | Public and privileged environment configuration                     |
 | [adapters](contexts/ARCHITECTURE.md#context-adapters)             | Inbound and outbound responsibilities, migration boundaries         |
 | [infrastructure](infrastructure/README.md) | Persistence, messaging, HTTP, and platform technical implementation |
-| [routes](routes/README.md)                 | Shared route root and HTTP URL registration                 |
-| [shadcn](shadcn/README.md)                 | Registry UI primitives without business semantics                   |
+| [Webhooks](interfaces/webhooks/AGENTS.md) | LINE and Telegram callback routes and request receivers |
+| [routes](interfaces/routes/README.md)                 | Shared route root and HTTP URL registration                 |
+| [shadcn](interfaces/shadcn/README.md)                 | Registry UI primitives without business semantics                   |
 
 <a id="靜態依賴"></a>
 
@@ -55,10 +56,10 @@ flowchart LR
     T -->|SDK, I/O, or technical implementation| I["infrastructure/"]
     T -->|Dependency injection, composition, or event registration| B["bootstrap/"]
     Q -->|Entry points and interactions| U{"Entry-point type?"}
-    U -->|HTTP or RPC transport| R["routes/"]
+    U -->|HTTP or RPC transport| R["interfaces/routes and interfaces/webhooks"]
     U -->|Page URL, Loader, or navigation| P["app/pages/ or app/layouts/"]
     U -->|Screen or interaction| V{"Official registry primitive?"}
-    V -->|Yes| S["shadcn/"]
+    V -->|Yes| S["interfaces/shadcn/"]
     V -->|No| A["app/"]
     Q -->|Other| K{"Meets shared protocol admission rules?"}
     K -->|Yes| D["core/"]
@@ -99,18 +100,18 @@ Trace production entry points, source contracts, and acceptance from existing bu
 
 | Path                 | Production Wiring and Observable Result                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Query                | [Resource Browse Route](app/pages/global/global-browse.route.tsx) executes source pagination through the [Account Directory Server Function](./contexts/governance/adapters/inbound/functions/iam/all/list-global-resources.functions.ts). Cursors bind the viewer and query criteria; every page rechecks source read permission. Acceptance                                   |
+| Query                | [Resource Browse Route](interfaces/app/pages/global/global-browse.route.tsx) executes source pagination through the [Account Directory Server Function](./contexts/governance/adapters/inbound/functions/iam/all/list-global-resources.functions.ts). Cursors bind the viewer and query criteria; every page rechecks source read permission. Acceptance                                   |
 | Command              | [Content Operations](bootstrap/operations/content/content-announcement.server.ts) use source commands and persistence Adapters; rereads stop disclosure after withdrawal. Acceptance                                                                                                                                                                                             |
 | Event                | [Repository Events](bootstrap/events/bootstrap-repository-event-bus.server.ts) are delivered to subscribers after commit; Repository Inbox updates according to source state and recipient eligibility. Acceptance                                                                                                                                                                 |
 | Authorization        | [Bootstrap Identity Entry Point](bootstrap/bootstrap-public.server.ts) obtains the Session principal; named operations verify the request principal and use current source eligibility. Acceptance                                                                                                                                                                                                |
 | Transaction          | [Firestore Transaction Scope](infrastructure/integrations/firebase-admin/firestore/firebase-admin-transaction-scope.server.ts) aligns with the Core transaction contract; one [Cross-repository Follow-up Work](bootstrap/operations/repository/issue/repository-follow-up.server.ts) operation saves the destination Issue and receipt, succeeding only once under concurrent retries. Acceptance |
-| Scheduled Job        | [Platform Schedule](../vercel.json) invokes the [Named Retry Entry Point](routes/api/internal/retry-repository-events/route.ts), verifying credentials before processing durable work. Acceptance                                                                                                                                                                   |
+| Scheduled Job        | [Platform Schedule](../vercel.json) invokes the [Named Retry Entry Point](interfaces/routes/api/internal/retry-repository-events/route.ts), verifying credentials before processing durable work. Acceptance                                                                                                                                                                   |
 | External Integration | [Platform Capability Matrix](infrastructure/integrations/README.md#能力矩陣) tracks SDKs, protocols, configuration, and production entry points. Simulated Protocol Acceptance                                                                                                                                                                                               |
-| Reactive UI          | [Global Resource Widget](app/widgets/resource-list/resource-list-global-resources.view.tsx) uses TanStack Query for page queries and cancellation, Router for scope, and shadcn components for interaction. Browser Entry-point Acceptance                                                                                                                                                     |
+| Reactive UI          | [Global Resource Widget](interfaces/app/widgets/resource-list/resource-list-global-resources.view.tsx) uses TanStack Query for page queries and cancellation, Router for scope, and shadcn components for interaction. Browser Entry-point Acceptance                                                                                                                                                     |
 
 Enabling shared logging, scheduling, schema conversion, and generic message buses respectively requires collectors and data contracts, named scheduling consumers and overlap policies, shared cross-boundary conversion contracts, and named message consumers with reliable delivery needs. See [Infrastructure](infrastructure/README.md#公開入口) for current wiring.
 
-For a resource list, the page builds query keys from the Session principal and filter scope; after validating inputs, RPC delegates principal verification to Bootstrap, and the Account directory reads current authorization through injected source queries. When an Owner is specified, query that source directly. Explore across Owner scopes only when unspecified. When changing this path, use Account directory pure tests to verify cursors and scope, then use an isolated Emulator to verify rereads after source revocation. [App Query Keys](app/features/account/account-query-keys.model.ts) · [Bootstrap Wiring](bootstrap/operations/account/all/account-list-global-resources.server.ts) · Source Pagination Acceptance
+For a resource list, the page builds query keys from the Session principal and filter scope; after validating inputs, RPC delegates principal verification to Bootstrap, and the Account directory reads current authorization through injected source queries. When an Owner is specified, query that source directly. Explore across Owner scopes only when unspecified. When changing this path, use Account directory pure tests to verify cursors and scope, then use an isolated Emulator to verify rereads after source revocation. [App Query Keys](interfaces/app/features/account/account-query-keys.model.ts) · [Bootstrap Wiring](bootstrap/operations/account/all/account-list-global-resources.server.ts) · Source Pagination Acceptance
 
 <a id="驗收"></a>
 

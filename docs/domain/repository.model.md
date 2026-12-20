@@ -31,7 +31,7 @@ Repository 提供來源身分與歸屬 → 庫內工作、活動及已成立事�
 
 #### Issue 生命週期、讀取與驗收
 
-Issue 的清單視圖共用來源庫讀取契約。建立交易保存伺服器驗證的建立者與建立時間。建立、指派、結案、重開及新增留言更新活動時間，重送留言沿用原有時間。本文或留言的 `@{帳戶 ID}` 提及在寫入時核對帳戶存在且可讀來源庫，每則內容核對前 20 個不同帳戶。舊資料缺少建立者、活動或提及紀錄時保留未知，正常新寫入可補上後續活動。[清單入口](../../src/app/pages/repository/issues/repository-issues.route.tsx) · [寫入交易](../../src/bootstrap/dependencies/repository/firestore/repository-issue.server.ts)
+Issue 的清單視圖共用來源庫讀取契約。建立交易保存伺服器驗證的建立者與建立時間。建立、指派、結案、重開及新增留言更新活動時間，重送留言沿用原有時間。本文或留言的 `@{帳戶 ID}` 提及在寫入時核對帳戶存在且可讀來源庫，每則內容核對前 20 個不同帳戶。舊資料缺少建立者、活動或提及紀錄時保留未知，正常新寫入可補上後續活動。[清單入口](../../src/interfaces/app/pages/repository/issues/repository-issues.route.tsx) · [寫入交易](../../src/bootstrap/dependencies/repository/firestore/repository-issue.server.ts)
 
 [Issue 領域模型](../../src/contexts/collaboration/domain/repository-issue.aggregate.ts)決定指派、關閉及重開。[協作決定](../../src/contexts/collaboration/domain/repository-issue-work-state.policy.ts)整合當前指派資格、事件版次與時間軸，持久化端在同一次交易記錄其結果。Discussion 的採納、取消採納、關閉及重開由[Discussion 領域模型](../../src/contexts/collaboration/domain/repository-discussion.aggregate.ts)決定。[問答關閉後的操作](#scope-10)與[回覆規則](#scope-11)見各節。
 
@@ -52,7 +52,7 @@ Issue 資源 API 使用 Owner、來源庫 ID 及庫內編號定位。Owner 與�
 
 #### Issue 操作與工序模板
 
-工序模板可手動輸入，也可由已登入的使用者從 PDF 或圖片擷取模板名稱及按順序排列的工序。[候選格式](../../src/contexts/collaboration/contracts/repository-issue-template-input.schema.ts)與編輯表單共用名稱 120 字、最多 50 道工序、每道 512 字的限制。辨識時可缺名稱或沒有工序，儲存時名稱及工序皆須有值。辨識結果只帶入編輯表單，確認儲存才寫入個人模板庫。[模板頁面](../../src/app/features/repository/issue-template/repository-issue-templates.view.tsx) · [工序辨識入口](../../src/contexts/collaboration/adapters/inbound/functions/repository/issue/recognize-issue-template.functions.ts)
+工序模板可手動輸入，也可由已登入的使用者從 PDF 或圖片擷取模板名稱及按順序排列的工序。[候選格式](../../src/contexts/collaboration/contracts/repository-issue-template-input.schema.ts)與編輯表單共用名稱 120 字、最多 50 道工序、每道 512 字的限制。辨識時可缺名稱或沒有工序，儲存時名稱及工序皆須有值。辨識結果只帶入編輯表單，確認儲存才寫入個人模板庫。[模板頁面](../../src/interfaces/app/features/repository/issue-template/repository-issue-templates.view.tsx) · [工序辨識入口](../../src/contexts/collaboration/adapters/inbound/functions/repository/issue/recognize-issue-template.functions.ts)
 
 #### Repository Access 與頁面入口
 
@@ -60,7 +60,7 @@ Repository Access 的現有 HTTP 契約在同一入口處理 `inspect`、預設�
 
 交付與新增能力依[儲存庫驗收條件](repository.invariants.md)判定。
 
-頁面定位、導覽及接線入口見[Repository 頁面與導覽契約](../../src/app/layouts/repository/repository-main.route.tsx)。
+頁面定位、導覽及接線入口見[Repository 頁面與導覽契約](../../src/interfaces/app/layouts/repository/repository-main.route.tsx)。
 
 #### 摘要可見性與所有權移轉
 
@@ -70,7 +70,7 @@ Repository Access 的現有 HTTP 契約在同一入口處理 `inspect`、預設�
 
 #### Actions 與 Insights
 
-Actions 預設列出執行紀錄。選擇工作流程後才顯示觸發條件，只有具執行權限且流程已啟用時才讀取分支。清單與詳情共用 Workflow Run 查詢。正式網址以 Owner 及庫 ID 定位；清單接受 Workflow 篩選，詳情以 Run ID 定位。在同一交易驗證來源庫的歸屬與讀取權。HTTP 接入解析資源與篩選並驗證 Session，Composition 注入 Firestore 讀取 Port，查詢依來源庫讀取權返回結果。UI 以登入主體、Owner、Repository 及 Run 或 Workflow 篩選定位快取。工作區收到存取變更時，以同一登入主體及 Owner 範圍刷新或重設。[HTTP Adapter](../../src/contexts/collaboration/adapters/inbound/http/repository/actions/read-action-runs.http.server.ts) · [查詢](../../src/contexts/collaboration/application/repository-read-action-runs.query.ts) · [Query Key](../../src/app/features/repository/repository-query-keys.model.ts)
+Actions 預設列出執行紀錄。選擇工作流程後才顯示觸發條件，只有具執行權限且流程已啟用時才讀取分支。清單與詳情共用 Workflow Run 查詢。正式網址以 Owner 及庫 ID 定位；清單接受 Workflow 篩選，詳情以 Run ID 定位。在同一交易驗證來源庫的歸屬與讀取權。HTTP 接入解析資源與篩選並驗證 Session，Composition 注入 Firestore 讀取 Port，查詢依來源庫讀取權返回結果。UI 以登入主體、Owner、Repository 及 Run 或 Workflow 篩選定位快取。工作區收到存取變更時，以同一登入主體及 Owner 範圍刷新或重設。[HTTP Adapter](../../src/contexts/collaboration/adapters/inbound/http/repository/actions/read-action-runs.http.server.ts) · [查詢](../../src/contexts/collaboration/application/repository-read-action-runs.query.ts) · [Query Key](../../src/interfaces/app/features/repository/repository-query-keys.model.ts)
 
 Insights 的七天用量依當下讀取權與可見流程目錄計算同庫 Run 數。目錄為空時顯示「目前沒有開放的業務工作流程」。Issues 的五種清單投影沿用議題讀取結果；清單與詳情共享操作授權。 [用量契約](../../src/contexts/collaboration/contracts/repository-actions-read-actions-usage.contract.ts) · [Issues 視圖](../../src/contexts/collaboration/domain/repository-issue-select-issue-view.service.ts)
 
@@ -113,7 +113,7 @@ Issue 可有本文及獨立留言。具完整來源庫讀權者可在未封存�
 
 #### 具名單庫讀取
 
-具名單庫讀取由該庫管理者授予既有 UID。首版範圍為庫目錄及可直接載入的庫摘要；子資源操作仍各自核對原有資格。具名授權有獨立版本，單庫撤銷只移除直接來源；移轉清除舊 Owner 的具名授權並使讀者快取失效。封存庫只可撤回既有直接授權。[設定入口](../../src/app/features/repository/access/repository-named-access.view.tsx) ·
+具名單庫讀取由該庫管理者授予既有 UID。首版範圍為庫目錄及可直接載入的庫摘要；子資源操作仍各自核對原有資格。具名授權有獨立版本，單庫撤銷只移除直接來源；移轉清除舊 Owner 的具名授權並使讀者快取失效。封存庫只可撤回既有直接授權。[設定入口](../../src/interfaces/app/features/repository/access/repository-named-access.view.tsx) ·
 
 #### 庫內工作與活動
 
@@ -147,9 +147,9 @@ Repository 以 Issue 的建立者與伺服器建立時間計算一次建立貢�
 - 開啟位置頁即依地址辨識縣市。有座標且地址未指明縣市時，以 Google Geocoding 反查臺灣行政區。中央氣象署只接收縣市。無法唯一判定時不預設地點。外部服務需設定 CWA_API_KEY、GOOGLE_MAPS_API_KEY（Geocoding、Static Maps），互動式選址另用 VITE_GOOGLE_MAPS_BROWSER_KEY。
 - 經確認的中心獨立保存。關閉圍籬只移除半徑，清除地址才同時移除中心。既有無中心的資料不自動回填。舊 Tools 氣象與測距頁面、GET 協定已移除，位置頁僅提交儲存庫識別。
 
-每個 Repository 保留一個主地址，另可儲存最多 19 個有座標的地點。主地址供既有氣象、測距和導航使用。各地點可獨立啟用一個打卡圍籬。地址文字與圍籬中心分開儲存。管理者先在「地址」選取地圖位置或輸入經緯度，再於「圍籬」啟用限制並設定正整數公尺半徑。變更地址文字時，須確認沿用原座標或指定新位置。圍籬啟用期間，設定頁會保留半徑，並要求先停用圍籬才能清除地址或座標。兩頁共用同一組地點與治理版本，版本過期時須重讀再編輯。既有以地址經緯度設定的圍籬仍可打卡。簽到與簽退在活動交易中讀取目前圍籬，要求定位精度範圍完全位於任一啟用的圓內（含邊界）。清除地址時一併清除座標。未啟用圍籬時保留原有打卡流程。[地址設定](../../src/app/features/repository/location/repository-address-settings.view.tsx)
+每個 Repository 保留一個主地址，另可儲存最多 19 個有座標的地點。主地址供既有氣象、測距和導航使用。各地點可獨立啟用一個打卡圍籬。地址文字與圍籬中心分開儲存。管理者先在「地址」選取地圖位置或輸入經緯度，再於「圍籬」啟用限制並設定正整數公尺半徑。變更地址文字時，須確認沿用原座標或指定新位置。圍籬啟用期間，設定頁會保留半徑，並要求先停用圍籬才能清除地址或座標。兩頁共用同一組地點與治理版本，版本過期時須重讀再編輯。既有以地址經緯度設定的圍籬仍可打卡。簽到與簽退在活動交易中讀取目前圍籬，要求定位精度範圍完全位於任一啟用的圓內（含邊界）。清除地址時一併清除座標。未啟用圍籬時保留原有打卡流程。[地址設定](../../src/interfaces/app/features/repository/location/repository-address-settings.view.tsx)
 
-Issue 的 HTTP 資源以 Owner 與 Repository ID 定位，以庫內編號讀取單筆、留言、關閉與重開。建立與留言沿用請求識別，狀態切換沿用版本檢查，所有操作使用原有 Repository 存取政策。[API 路由](../../src/routes/api/README.md)。應用內清單、詳情與寫入沿用現行具名入口及來源授權。HTTP 依資源定位、查詢與命令順序接入。詳情在來源交易內按 Repository ID 與 Issue Number 查找，對當前可讀的來源關係才投影摘要。[查詢契約](../../src/contexts/collaboration/contracts/repository-issue-resource.schema.ts) · [命令契約](../../src/contexts/collaboration/contracts/repository-manage-issue-input.schema.ts)
+Issue 的 HTTP 資源以 Owner 與 Repository ID 定位，以庫內編號讀取單筆、留言、關閉與重開。建立與留言沿用請求識別，狀態切換沿用版本檢查，所有操作使用原有 Repository 存取政策。[API 路由](../../src/interfaces/routes/api/README.md)。應用內清單、詳情與寫入沿用現行具名入口及來源授權。HTTP 依資源定位、查詢與命令順序接入。詳情在來源交易內按 Repository ID 與 Issue Number 查找，對當前可讀的來源關係才投影摘要。[查詢契約](../../src/contexts/collaboration/contracts/repository-issue-resource.schema.ts) · [命令契約](../../src/contexts/collaboration/contracts/repository-manage-issue-input.schema.ts)
 
 #### 個人收藏清單
 
@@ -159,7 +159,7 @@ Repository 擁有私人清單名稱，同名建立可安全重送。分類記錄
 
 Wiki 重新命名與改版、Repository 可見性由 POST RPC 接入；當前頁面傳入的 subject、資源權限與版本均沿用各自的用例與持久化邊界。 [Operation 入口與行為驗收](../development/operations.md#傳輸入口與意圖的雙向對照)
 
-Wiki 儲存原始文字。讀取目前或歷史版本與編輯預覽使用同一套 Markdown 顯示規則。原始 HTML 以文字顯示，圖片顯示替代文字，連結限 HTTP 和 HTTPS。JavaScript、TypeScript、JSON 與 Shell 程式碼區塊使用語法上色。[Wiki 入口](../../src/app/features/repository/wiki/repository-wiki.view.tsx)
+Wiki 儲存原始文字。讀取目前或歷史版本與編輯預覽使用同一套 Markdown 顯示規則。原始 HTML 以文字顯示，圖片顯示替代文字，連結限 HTTP 和 HTTPS。JavaScript、TypeScript、JSON 與 Shell 程式碼區塊使用語法上色。[Wiki 入口](../../src/interfaces/app/features/repository/wiki/repository-wiki.view.tsx)
 
 <a id="scope-20"></a>
 
@@ -287,7 +287,7 @@ Repository Watch 與個別資源訂閱依下節的接收者及來源規則驗收
 
 Repository Watch 由 收件匣以 UID 與 Repository ID 的唯一組合保存政策及生效時間。Participating 不保存庫級訂閱；All 接收已接通的所有種類；Custom 選擇 Issue、Pull Request、Discussion。舊布林關注維持 Issue 關閉範圍，未經本人變更不擴大。相同政策重送保留起點，政策改變開始新窗口；取消只移除本人庫級訂閱。Watch 只提供本人庫級訂閱政策；歷史活動由 Repository Pulse 呈現，實際通知由個人收件匣呈現。
 
-通知管理提供本人關注的儲存庫與有效的資源訂閱。標為已處理後仍可管理該通知串的訂閱。自訂篩選與預設排序、分組依登入帳戶保存在目前瀏覽器，套用時重新經過來源授權查詢。[通知中心](../../src/app/features/repository/inbox/repository-notification-center.view.tsx)
+通知管理提供本人關注的儲存庫與有效的資源訂閱。標為已處理後仍可管理該通知串的訂閱。自訂篩選與預設排序、分組依登入帳戶保存在目前瀏覽器，套用時重新經過來源授權查詢。[通知中心](../../src/interfaces/app/features/repository/inbox/repository-notification-center.view.tsx)
 
 <a id="scope-34"></a>
 
@@ -401,7 +401,7 @@ Discussion Reply 是同一 Discussion 內指向一則頂層留言的回覆。父
 
 - Repository 是資源的來源容器及授權範圍。
 - Issue 是 Repository 內可指派、可追蹤的工作。[結案原因](../../src/contexts/collaboration/domain/repository-issue.aggregate.ts)使用 `completed`（完成）、`not_planned`（不計畫處理）或 `duplicate`（重複）。三者都表示已關閉，只有完成符合首次完成成就。工作版本、內容版次及單筆留言版本各自檢查。
-- Issue Template 是供個人保存的工序標題清單。使用者可在「模板」管理清單。 [模板入口](../../src/app/features/repository/issue-template/repository-issue-templates.view.tsx)
+- Issue Template 是供個人保存的工序標題清單。使用者可在「模板」管理清單。 [模板入口](../../src/interfaces/app/features/repository/issue-template/repository-issue-templates.view.tsx)
 - Project Item 以穩定 Issue ID 參照來源工作。
 
 - Discussion 是以 Category 組織的討論。答案是討論內被採納的留言。
@@ -1020,7 +1020,7 @@ Internal source event subscriptions also exist. Generic multi-Job execution, ext
 
 ### One-time Operation Scheduling (MVP)
 
-Scheduling is neither equipment allocation nor attendance, nor a separate Workflow Run mechanism. Rich Menu and Actions pages share the [Shortcut Entry Point](../../src/app/pages/quick/quick-appointment.route.tsx), currently limited to project.task.create. A scheduled appointment stores the user, Repository, Owner generation, to-do name, earliest execution time, and request identifier; retries reuse the original record. Existing scheduleAppointments stores appointments and terminal states, retaining management eligibility and creation rules from the source to-do operation. At maturity, revalidate the account, source, and generation, then commit the to-do and terminal state in one transaction; cancellation is limited to pending appointments. Rejection is terminal, while transaction errors leave the appointment pending. Do not backfill or rewrite historical data.
+Scheduling is neither equipment allocation nor attendance, nor a separate Workflow Run mechanism. Rich Menu and Actions pages share the [Shortcut Entry Point](../../src/interfaces/app/pages/quick/quick-appointment.route.tsx), currently limited to project.task.create. A scheduled appointment stores the user, Repository, Owner generation, to-do name, earliest execution time, and request identifier; retries reuse the original record. Existing scheduleAppointments stores appointments and terminal states, retaining management eligibility and creation rules from the source to-do operation. At maturity, revalidate the account, source, and generation, then commit the to-do and terminal state in one transaction; cancellation is limited to pending appointments. Rejection is terminal, while transaction errors leave the appointment pending. Do not backfill or rewrite historical data.
 
 The current [Schedule Entry Point](../../src/bootstrap/operations/repository/actions/repository-scheduled-actions.server.ts) processes at most 20 records per round and scans daily at UTC 03:00; the specified time is a lower bound, not a punctuality guarantee. No recurring schedules, arbitrary Operation dispatch, result pushes, or workforce observability have been added. Actual deployment frequency requires separate confirmation.
 
@@ -1065,7 +1065,7 @@ Retain existing public Workflow catalog policies. The source observer records De
 
 ### Minimal Executable Slice
 
-[manual-workflow.ts](../../src/contexts/collaboration/domain/repository-actions-manual-workflow.policy.ts) defines fixed snapshots, Runs, and bounded Attempts; [Application Flow](../../src/contexts/collaboration/application/repository-manual-workflow.command.ts) handles authorization, queuing, completion, cancellation, and reruns. Run/Attempt is the sole result source; Job/Step/Log/Artifact present actual results rather than maintaining separate work states. Each Run has at most 10 Attempts; reruns use the original Commit rather than the latest HEAD. The public catalog includes only snapshot-inventory; internal source subscriptions remain unavailable for external execution. See [API Inventory](../../src/routes/api/README.md) and [Operation Inventory](../development/operations.md) for entry points and operation IDs.
+[manual-workflow.ts](../../src/contexts/collaboration/domain/repository-actions-manual-workflow.policy.ts) defines fixed snapshots, Runs, and bounded Attempts; [Application Flow](../../src/contexts/collaboration/application/repository-manual-workflow.command.ts) handles authorization, queuing, completion, cancellation, and reruns. Run/Attempt is the sole result source; Job/Step/Log/Artifact present actual results rather than maintaining separate work states. Each Run has at most 10 Attempts; reruns use the original Commit rather than the latest HEAD. The public catalog includes only snapshot-inventory; internal source subscriptions remain unavailable for external execution. See [API Inventory](../../src/interfaces/routes/api/README.md) and [Operation Inventory](../development/operations.md) for entry points and operation IDs.
 
 ### Automatic Triggers
 

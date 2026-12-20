@@ -8,7 +8,7 @@ See [Firebase Integration](firebase/README.md) for ownership of Firebase Web SDK
 
 See [OpenAI integration](openai/README.md) for provider-specific responsibilities.
 
-Location tools use the browser Geolocation API directly. [Location Tools](../../app/features/geolocation/geolocation-public.entry.ts)
+Location tools use the browser Geolocation API directly. [Location Tools](../../interfaces/app/features/geolocation/geolocation-public.entry.ts)
 
 Locate integrations by provider, capability and runtime. Business inputs, results, and resource authorization belong to the source Context.
 

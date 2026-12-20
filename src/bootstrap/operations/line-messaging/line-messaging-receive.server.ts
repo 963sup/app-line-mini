@@ -1,4 +1,4 @@
-import { createLineReceiver } from '../../../contexts/communication/adapters/inbound/line/line-receive.server.ts'
+import { createLineReceiver } from '../../../interfaces/webhooks/line/line-receive.server.ts'
 import { selectEvents } from '../../../infrastructure/integrations/line/messaging/events/line-events.protocol.ts'
 import { signedBody } from '../../../infrastructure/integrations/line/messaging/webhook/line-signed-body.server.ts'
 

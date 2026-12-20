@@ -72,9 +72,12 @@ export function property(object: SyntaxNode | undefined, key: string | undefined
 }
 
 export function* readApiRoutes() {
-  for (const file of globSync('src/routes/api/**/{route,index}.{ts,tsx}', {
-    exclude: ['src/routes/api/handlers/**'],
-  }).sort()) {
+  for (const file of globSync(
+    ['src/interfaces/routes/api/**/{route,index}.{ts,tsx}', 'src/interfaces/webhooks/*/route.ts'],
+    {
+      exclude: ['src/interfaces/routes/api/handlers/**'],
+    },
+  ).sort()) {
     const ast = syntax(file)
     const route = ast.find(
       (n) => n.type === 'CallExpression' && n.callee?.callee?.name === 'createFileRoute',

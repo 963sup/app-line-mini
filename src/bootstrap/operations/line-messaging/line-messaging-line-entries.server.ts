@@ -6,7 +6,7 @@ import {
 import { notificationSettings } from '../../../infrastructure/integrations/line/messaging/messages/line-notification-settings.protocol.ts'
 import type { ChatEntry } from '../../../infrastructure/integrations/line/messaging/events/line-events.protocol.ts'
 import { nativeMenus } from '../../../infrastructure/integrations/line/messaging/rich-menu/line-grid.protocol.ts'
-import { reservedMenuReplies } from '../../../contexts/communication/adapters/inbound/line/line-receive.server.ts'
+import { reservedMenuReplies } from '../../../interfaces/webhooks/line/line-receive.server.ts'
 import {
   miniAppUrl,
   participationUrl,

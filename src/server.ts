@@ -1,6 +1,6 @@
 import { createStartHandler, defaultStreamHandler } from '@tanstack/react-start/server'
 import { createServerEntry } from '@tanstack/react-start/server-entry'
-import { paraglideMiddleware } from './app/i18n/generated/server.js'
+import { paraglideMiddleware } from './interfaces/app/i18n/generated/server.js'
 
 // The renderer runs only after server handlers have had a chance to respond.
 // Public username/slug routes must never turn an unmatched API request into a successful page.

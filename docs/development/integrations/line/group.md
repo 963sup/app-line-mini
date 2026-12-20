@@ -39,7 +39,7 @@ On the resource Page, use `LineGroupNotifications` from the Interaction Feature 
 
 `POST /api/line/group-notifications` uses the same settings entry point. Resource-based requests send `resource` and `action` along with `groupId`, `capability`, and `enabled` as applicable. Supported actions are `inspect`, `bind`, `remove`, `set-state`, and `set-capability`. The `inspect` action returns each pairing’s status and available capabilities. The original Repository notification request format still reads and writes the same binding through this endpoint.
 
-[Feature entry point](../../../../src/app/features/interaction/interaction-public.entry.ts) · [Input contract](../../../../src/contexts/communication/contracts/channel-group-binding-input.schema.ts) · [HTTP endpoint](../../../../src/routes/api/line/group-notifications/route.ts)
+[Feature entry point](../../../../src/interfaces/app/features/interaction/interaction-public.entry.ts) · [Input contract](../../../../src/contexts/communication/contracts/channel-group-binding-input.schema.ts) · [HTTP endpoint](../../../../src/interfaces/routes/api/line/group-notifications/route.ts)
 
 <a id="group-workflow"></a>
 
@@ -112,7 +112,7 @@ sequenceDiagram
     end
 ```
 
-Enable “Issue closure notifications” in an eligible public, unarchived organization repository. Have an authorized actor open an Issue under Issues in that repository and click “Close Issue.” First verify the pending delivery record and pre-delivery recheck in the emulator. Then confirm receipt in a real group on a production or test Channel. [Issue operations](../../../../src/app/features/repository/issue/repository-issues.view.tsx) · Delivery verification
+Enable “Issue closure notifications” in an eligible public, unarchived organization repository. Have an authorized actor open an Issue under Issues in that repository and click “Close Issue.” First verify the pending delivery record and pre-delivery recheck in the emulator. Then confirm receipt in a real group on a production or test Channel. [Issue operations](../../../../src/interfaces/app/features/repository/issue/repository-issues.view.tsx) · Delivery verification
 
 The [group message governance contract](../../../design/line/group/message-policy.md) defines authorization, disclosure, purposes, and lifecycle checks for collecting group content. The current group settings panel manages only bindings and released capabilities.
 

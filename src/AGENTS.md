@@ -26,7 +26,7 @@
 - **MUST NOT** Let generic tools, page categories, cross-context dispatch, transport or technical reuse shape domain models, or split joint-commit operations.
 - **SHOULD** Prefer pinned native and existing capabilities by actual use case, consumer and runtime. [Models and technology](../docs/development/foundations/foundational-models.md)
 - **MUST** Follow the [TanStack guide](../docs/development/stack/tanstack.md#原生資料流與生命週期) for TanStack changes. Prefer installed native capabilities and share equivalent reads within the same authorization scope.
-- **MUST** For new or changed Repository reactive views, apply the [view rules](app/features/AGENTS.md#repository-demand-driven-views) across all paths, including server code.
+- **MUST** For new or changed Repository reactive views, apply the [view rules](interfaces/app/features/AGENTS.md#repository-demand-driven-views) across all paths, including server code.
 
 ## Code comments
 

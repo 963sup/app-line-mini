@@ -8,145 +8,145 @@
 // You should NOT make any changes in this file as it will be overwritten.
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
-import { Route as rootRouteImport } from './routes/__root'
-import { Route as appLayoutsMiniAppMiniAppMainDotrouteRouteImport } from './app/layouts/mini-app/mini-app-main.route'
-import { Route as appPagesGlobalGlobalEntryDotrouteRouteImport } from './app/pages/global/global-entry.route'
-import { Route as appPagesIamProfileIamUsernameDotrouteRouteImport } from './app/pages/iam/profile/iam-username.route'
-import { Route as appPagesRepositoryAnnouncementRepositoryAnnouncementsDotrouteRouteImport } from './app/pages/repository/announcement/repository-announcements.route'
-import { Route as appPagesCalendarCalendarMainDotrouteRouteImport } from './app/pages/calendar/calendar-main.route'
-import { Route as appPagesRepositoryConversationRepositoryChatImportDotrouteRouteImport } from './app/pages/repository/conversation/repository-chat-import.route'
-import { Route as appPagesGlobalGlobalDashboardDotrouteRouteImport } from './app/pages/global/global-dashboard.route'
-import { Route as appPagesExploreExploreMainDotrouteRouteImport } from './app/pages/explore/explore-main.route'
-import { Route as appPagesGlobalGlobalFeedDotrouteRouteImport } from './app/pages/global/global-feed.route'
-import { Route as appPagesGeolocationGeolocationMainDotpageRouteImport } from './app/pages/geolocation/geolocation-main.page'
-import { Route as appPagesIamAccountIamGistsDotrouteRouteImport } from './app/pages/iam/account/iam-gists.route'
-import { Route as appPagesGlobalGlobalHomeDotrouteRouteImport } from './app/pages/global/global-home.route'
-import { Route as appPagesNotificationNotificationNotificationsDotrouteRouteImport } from './app/pages/notification/notification-notifications.route'
-import { Route as appPagesResourceFinancialPointsResourcePointsDotrouteRouteImport } from './app/pages/resource/financial/points/resource-points.route'
-import { Route as appPagesIamProfileIamProfileDotrouteRouteImport } from './app/pages/iam/profile/iam-profile.route'
-import { Route as appPagesIamAccountIamRemindersDotrouteRouteImport } from './app/pages/iam/account/iam-reminders.route'
-import { Route as appPagesRichMenuRichMenuMainDotrouteRouteImport } from './app/pages/rich-menu/rich-menu-main.route'
-import { Route as appPagesExploreExploreSearchDotrouteRouteImport } from './app/pages/explore/explore-search.route'
-import { Route as appPagesIamAccountIamSponsorsDotrouteRouteImport } from './app/pages/iam/account/iam-sponsors.route'
-import { Route as appPagesProjectProjectTasksDotrouteRouteImport } from './app/pages/project/project-tasks.route'
-import { Route as appPagesRepositoryIssuesRepositoryTemplatesDotpageRouteImport } from './app/pages/repository/issues/repository-templates.page'
-import { Route as ApiFirebaseSessionRouteRouteImport } from './routes/api/firebase-session/route'
-import { Route as ApiFirebaseTokenRouteRouteImport } from './routes/api/firebase-token/route'
-import { Route as appPagesRepositoryRepositorySlugDotrouteRouteImport } from './app/pages/repository/repository-slug.route'
-import { Route as appPagesGlobalGlobalBrowseDotrouteRouteImport } from './app/pages/global/global-browse.route'
-import { Route as appPagesIamAccountIamEnterpriseDotrouteRouteImport } from './app/pages/iam/account/iam-enterprise.route'
-import { Route as appPagesResourceFinancialResourceFinanceApplicationsDotrouteRouteImport } from './app/pages/resource/financial/resource-finance-applications.route'
-import { Route as appPagesResourceFinancialResourceFinanceApprovalsDotrouteRouteImport } from './app/pages/resource/financial/resource-finance-approvals.route'
-import { Route as appPagesResourceFinancialResourceFinanceBudgetDotrouteRouteImport } from './app/pages/resource/financial/resource-finance-budget.route'
-import { Route as appPagesResourceFinancialResourceFinanceLedgerDotrouteRouteImport } from './app/pages/resource/financial/resource-finance-ledger.route'
-import { Route as appPagesResourceFinancialResourceFinanceReconciliationDotrouteRouteImport } from './app/pages/resource/financial/resource-finance-reconciliation.route'
-import { Route as appPagesIamProfileIamCurrentProfileDotrouteRouteImport } from './app/pages/iam/profile/iam-current-profile.route'
-import { Route as appPagesIamProfileIamAccountProfileDotrouteRouteImport } from './app/pages/iam/profile/iam-account-profile.route'
-import { Route as appPagesQuickQuickAppointmentDotrouteRouteImport } from './app/pages/quick/quick-appointment.route'
-import { Route as appPagesQuickQuickParticipationDotrouteRouteImport } from './app/pages/quick/quick-participation.route'
-import { Route as appPagesQuickQuickReportDotrouteRouteImport } from './app/pages/quick/quick-report.route'
-import { Route as ApiAccountListMyAccountsRouteRouteImport } from './routes/api/account/list-my-accounts/route'
-import { Route as ApiAccountManageOwnersRouteRouteImport } from './routes/api/account/manage-owners/route'
-import { Route as ApiAccountManageTeamsRouteRouteImport } from './routes/api/account/manage-teams/route'
-import { Route as ApiAccountReadAccountRouteRouteImport } from './routes/api/account/read-account/route'
-import { Route as ApiAutomationFollowUpsRouteRouteImport } from './routes/api/automation/follow-ups/route'
-import { Route as ApiContentAnnouncementsRouteRouteImport } from './routes/api/content/announcements/route'
-import { Route as ApiFinanceClaimsRouteRouteImport } from './routes/api/finance/claims/route'
-import { Route as ApiIamChangeOwnerEligibilityRouteRouteImport } from './routes/api/iam/change-owner-eligibility/route'
-import { Route as ApiIamChangeTeamMembershipRouteRouteImport } from './routes/api/iam/change-team-membership/route'
-import { Route as ApiInternalRetryRepositoryEventsRouteRouteImport } from './routes/api/internal/retry-repository-events/route'
-import { Route as ApiKnowledgeEntriesRouteRouteImport } from './routes/api/knowledge/entries/route'
-import { Route as ApiLineGroupNotificationsRouteRouteImport } from './routes/api/line/group-notifications/route'
-import { Route as ApiLineWebhookRouteRouteImport } from './routes/api/line/webhook/route'
-import { Route as ApiProjectCreateProjectRouteRouteImport } from './routes/api/project/create-project/route'
-import { Route as ApiProjectListMyProjectsRouteRouteImport } from './routes/api/project/list-my-projects/route'
-import { Route as ApiProjectManageRouteRouteImport } from './routes/api/project/manage/route'
-import { Route as ApiProjectManageIssueItemsRouteRouteImport } from './routes/api/project/manage-issue-items/route'
-import { Route as ApiProjectReadPublicContainerRouteRouteImport } from './routes/api/project/read-public-container/route'
-import { Route as ApiRepositoryIndexRouteImport } from './routes/api/repository/index'
-import { Route as ApiRepositoryManageRouteRouteImport } from './routes/api/repository/manage/route'
-import { Route as ApiRepositoryManageAccessRouteRouteImport } from './routes/api/repository/manage-access/route'
-import { Route as ApiRepositoryReadPublicContainerRouteRouteImport } from './routes/api/repository/read-public-container/route'
-import { Route as ApiTelegramIdentityRouteRouteImport } from './routes/api/telegram/identity/route'
-import { Route as ApiTelegramWebhookRouteRouteImport } from './routes/api/telegram/webhook/route'
-import { Route as ApiUserProfileRouteRouteImport } from './routes/api/user/profile/route'
-import { Route as appPagesRepositoryRepositorySectionSlugDotrouteRouteImport } from './app/pages/repository/repository-section-slug.route'
-import { Route as appPagesIamTeamIamTeamSlugDotrouteRouteImport } from './app/pages/iam/team/iam-team-slug.route'
-import { Route as appPagesIamAccountIamOrganizationDotrouteRouteImport } from './app/pages/iam/account/iam-organization.route'
-import { Route as appPagesProjectProjectOwnerProjectsDotrouteRouteImport } from './app/pages/project/project-owner-projects.route'
-import { Route as appLayoutsProjectProjectMainDotrouteRouteImport } from './app/layouts/project/project-main.route'
-import { Route as appPagesRepositoryRepositoryOwnerRepositoriesDotrouteRouteImport } from './app/pages/repository/repository-owner-repositories.route'
-import { Route as appLayoutsRepositoryRepositoryMainDotrouteRouteImport } from './app/layouts/repository/repository-main.route'
-import { Route as ApiRepositoryFilesDownloadRouteRouteImport } from './routes/api/repository/files/download/route'
-import { Route as appPagesRepositoryRepositoryItemSlugDotrouteRouteImport } from './app/pages/repository/repository-item-slug.route'
-import { Route as appPagesIamTeamIamEnterpriseTeamAddressDotrouteRouteImport } from './app/pages/iam/team/iam-enterprise-team-address.route'
-import { Route as appPagesProjectProjectOrganizationProjectDotrouteRouteImport } from './app/pages/project/project-organization-project.route'
-import { Route as appPagesIamTeamIamOrganizationTeamAddressDotrouteRouteImport } from './app/pages/iam/team/iam-organization-team-address.route'
-import { Route as appPagesProjectProjectItemsDotrouteRouteImport } from './app/pages/project/project-items.route'
-import { Route as appPagesProjectProjectInsightsDotpageRouteImport } from './app/pages/project/project-insights.page'
-import { Route as appPagesProjectProjectSettingsDotrouteRouteImport } from './app/pages/project/project-settings.route'
-import { Route as appPagesRepositoryRepositoryIndexDotrouteRouteImport } from './app/pages/repository/repository-index.route'
-import { Route as appLayoutsRepositoryRepositoryActionsDotrouteRouteImport } from './app/layouts/repository/repository-actions.route'
-import { Route as appPagesRepositoryRepositoryActivityRedirectDotrouteRouteImport } from './app/pages/repository/repository-activity-redirect.route'
-import { Route as appLayoutsRepositoryRepositoryContentDotrouteRouteImport } from './app/layouts/repository/repository-content.route'
-import { Route as appPagesRepositoryVersionControlRepositoryForkDotrouteRouteImport } from './app/pages/repository/version-control/repository-fork.route'
-import { Route as appLayoutsRepositoryRepositoryInsightsDotrouteRouteImport } from './app/layouts/repository/repository-insights.route'
-import { Route as appLayoutsRepositoryRepositoryIssuesDotrouteRouteImport } from './app/layouts/repository/repository-issues.route'
-import { Route as appPagesRepositoryIssuesRepositoryLabelsDotpageRouteImport } from './app/pages/repository/issues/repository-labels.page'
-import { Route as appPagesRepositoryRepositoryLocationDotrouteRouteImport } from './app/pages/repository/repository-location.route'
-import { Route as appPagesRepositoryIssuesRepositoryMilestonesDotpageRouteImport } from './app/pages/repository/issues/repository-milestones.page'
-import { Route as appPagesRepositoryRepositoryProjectsDotrouteRouteImport } from './app/pages/repository/repository-projects.route'
-import { Route as appPagesRepositoryVersionControlRepositoryPullsDotrouteRouteImport } from './app/pages/repository/version-control/repository-pulls.route'
-import { Route as appPagesRepositoryInsightsRepositoryPulseDotrouteRouteImport } from './app/pages/repository/insights/repository-pulse.route'
-import { Route as appPagesRepositoryRepositorySecurityDotrouteRouteImport } from './app/pages/repository/repository-security.route'
-import { Route as appPagesRepositoryRepositorySettingsDotrouteRouteImport } from './app/pages/repository/repository-settings.route'
-import { Route as appPagesRepositoryRepositoryViewsDotrouteRouteImport } from './app/pages/repository/repository-views.route'
-import { Route as ApiRepositoriesOwnerIdRepositoryIdBranchesRouteRouteImport } from './routes/api/repositories/$ownerId/$repositoryId/branches/route'
-import { Route as ApiRepositoriesOwnerIdRepositoryIdCommitsRouteRouteImport } from './routes/api/repositories/$ownerId/$repositoryId/commits/route'
-import { Route as ApiRepositoriesOwnerIdRepositoryIdForksRouteRouteImport } from './routes/api/repositories/$ownerId/$repositoryId/forks/route'
-import { Route as ApiRepositoriesOwnerIdRepositoryIdPullsRouteRouteImport } from './routes/api/repositories/$ownerId/$repositoryId/pulls/route'
-import { Route as ApiRepositoriesOwnerIdRepositoryIdTagsRouteRouteImport } from './routes/api/repositories/$ownerId/$repositoryId/tags/route'
-import { Route as ApiRepositoriesOwnerIdRepositoryIdTopicsRouteRouteImport } from './routes/api/repositories/$ownerId/$repositoryId/topics/route'
-import { Route as ApiRepositoriesOwnerIdRepositoryIdVersionControlRouteRouteImport } from './routes/api/repositories/$ownerId/$repositoryId/version-control/route'
-import { Route as appPagesIamTeamIamTeamDotrouteRouteImport } from './app/pages/iam/team/iam-team.route'
-import { Route as appPagesProjectProjectViewDotrouteRouteImport } from './app/pages/project/project-view.route'
-import { Route as appPagesRepositoryActionsRepositoryActionsDotrouteRouteImport } from './app/pages/repository/actions/repository-actions.route'
-import { Route as appPagesRepositoryRepositoryActivityDotpageRouteImport } from './app/pages/repository/repository-activity.page'
-import { Route as appPagesRepositoryFilesRepositoryContentIndexDotrouteRouteImport } from './app/pages/repository/files/repository-content-index.route'
-import { Route as appPagesRepositoryVersionControlRepositoryBranchesDotrouteRouteImport } from './app/pages/repository/version-control/repository-branches.route'
-import { Route as appPagesRepositoryVersionControlRepositoryCommitsDotrouteRouteImport } from './app/pages/repository/version-control/repository-commits.route'
-import { Route as appPagesRepositoryFilesRepositoryDocumentsDotrouteRouteImport } from './app/pages/repository/files/repository-documents.route'
-import { Route as appPagesRepositoryRepositorySlotsDotrouteRouteImport } from './app/pages/repository/repository-slots.route'
-import { Route as appPagesRepositoryVersionControlRepositoryVersionsDotrouteRouteImport } from './app/pages/repository/version-control/repository-versions.route'
-import { Route as appPagesRepositoryDiscussionsRepositoryDiscussionsDotrouteRouteImport } from './app/pages/repository/discussions/repository-discussions.route'
-import { Route as appPagesRepositoryDiscussionsRepositoryDiscussionDetailsDotrouteRouteImport } from './app/pages/repository/discussions/repository-discussion-details.route'
-import { Route as appPagesRepositoryFilesRepositoryFilesRedirectDotrouteRouteImport } from './app/pages/repository/files/repository-files-redirect.route'
-import { Route as appPagesRepositoryFilesRepositoryFileDetailsRedirectDotrouteRouteImport } from './app/pages/repository/files/repository-file-details-redirect.route'
-import { Route as appPagesRepositoryInsightsRepositoryInsightsIndexDotrouteRouteImport } from './app/pages/repository/insights/repository-insights-index.route'
-import { Route as appPagesRepositoryInsightsRepositoryInsightsDotrouteRouteImport } from './app/pages/repository/insights/repository-insights.route'
-import { Route as appPagesRepositoryIssuesRepositoryIssuesDotrouteRouteImport } from './app/pages/repository/issues/repository-issues.route'
-import { Route as appPagesRepositoryIssuesRepositoryIssueDetailsDotrouteRouteImport } from './app/pages/repository/issues/repository-issue-details.route'
-import { Route as appPagesRepositoryWikiRepositoryWikiDotrouteRouteImport } from './app/pages/repository/wiki/repository-wiki.route'
-import { Route as appPagesRepositoryWikiRepositoryWikiArticleDotrouteRouteImport } from './app/pages/repository/wiki/repository-wiki-article.route'
-import { Route as ApiRepositoriesOwnerIdRepositoryIdBranchesBranchRouteRouteImport } from './routes/api/repositories/$ownerId/$repositoryId/branches/$branch/route'
-import { Route as ApiRepositoriesOwnerIdRepositoryIdCommitsRefRouteRouteImport } from './routes/api/repositories/$ownerId/$repositoryId/commits/$ref/route'
-import { Route as ApiRepositoriesOwnerIdRepositoryIdCompareBaseheadRouteRouteImport } from './routes/api/repositories/$ownerId/$repositoryId/compare/$basehead/route'
-import { Route as ApiRepositoriesOwnerIdRepositoryIdContentsResourceIdRouteRouteImport } from './routes/api/repositories/$ownerId/$repositoryId/contents/$resourceId/route'
-import { Route as ApiRepositoriesOwnerIdRepositoryIdIssuesIndexRouteImport } from './routes/api/repositories/$ownerId/$repositoryId/issues/index'
-import { Route as ApiRepositoriesOwnerIdRepositoryIdIssuesIssueNumberRouteRouteImport } from './routes/api/repositories/$ownerId/$repositoryId/issues/$issueNumber/route'
-import { Route as ApiRepositoriesOwnerIdRepositoryIdPropertiesValuesRouteRouteImport } from './routes/api/repositories/$ownerId/$repositoryId/properties/values/route'
-import { Route as ApiRepositoriesOwnerIdRepositoryIdPullsPullNumberRouteRouteImport } from './routes/api/repositories/$ownerId/$repositoryId/pulls/$pullNumber/route'
-import { Route as appPagesRepositoryActionsRepositoryActionRunDotrouteRouteImport } from './app/pages/repository/actions/repository-action-run.route'
-import { Route as appPagesRepositoryFilesRepositoryFilesDotrouteRouteImport } from './app/pages/repository/files/repository-files.route'
-import { Route as appPagesRepositoryFilesRepositoryFileDetailsDotrouteRouteImport } from './app/pages/repository/files/repository-file-details.route'
-import { Route as ApiRepositoriesOwnerIdRepositoryIdActionsRunsChar123RunIdChar125RouteRouteImport } from './routes/api/repositories/$ownerId/$repositoryId/actions/runs/{-$runId}/route'
-import { Route as ApiRepositoriesOwnerIdRepositoryIdActionsWorkflowsSnapshotInventoryRouteRouteImport } from './routes/api/repositories/$ownerId/$repositoryId/actions/workflows/snapshot-inventory/route'
-import { Route as ApiRepositoriesOwnerIdRepositoryIdIssuesIssueNumberCommentsRouteRouteImport } from './routes/api/repositories/$ownerId/$repositoryId/issues/$issueNumber/comments/route'
-import { Route as ApiRepositoriesOwnerIdRepositoryIdActionsRunsRunIdCancelRouteRouteImport } from './routes/api/repositories/$ownerId/$repositoryId/actions/runs/$runId/cancel/route'
-import { Route as ApiRepositoriesOwnerIdRepositoryIdActionsRunsRunIdRerunRouteRouteImport } from './routes/api/repositories/$ownerId/$repositoryId/actions/runs/$runId/rerun/route'
-import { Route as ApiRepositoriesOwnerIdRepositoryIdActionsWorkflowsSnapshotInventoryDisableRouteRouteImport } from './routes/api/repositories/$ownerId/$repositoryId/actions/workflows/snapshot-inventory/disable/route'
-import { Route as ApiRepositoriesOwnerIdRepositoryIdActionsWorkflowsSnapshotInventoryDispatchesRouteRouteImport } from './routes/api/repositories/$ownerId/$repositoryId/actions/workflows/snapshot-inventory/dispatches/route'
-import { Route as ApiRepositoriesOwnerIdRepositoryIdActionsWorkflowsSnapshotInventoryEnableRouteRouteImport } from './routes/api/repositories/$ownerId/$repositoryId/actions/workflows/snapshot-inventory/enable/route'
+import { Route as rootRouteImport } from './interfaces/routes/__root'
+import { Route as appLayoutsMiniAppMiniAppMainDotrouteRouteImport } from './interfaces/app/layouts/mini-app/mini-app-main.route'
+import { Route as appPagesGlobalGlobalEntryDotrouteRouteImport } from './interfaces/app/pages/global/global-entry.route'
+import { Route as appPagesIamProfileIamUsernameDotrouteRouteImport } from './interfaces/app/pages/iam/profile/iam-username.route'
+import { Route as appPagesRepositoryAnnouncementRepositoryAnnouncementsDotrouteRouteImport } from './interfaces/app/pages/repository/announcement/repository-announcements.route'
+import { Route as appPagesCalendarCalendarMainDotrouteRouteImport } from './interfaces/app/pages/calendar/calendar-main.route'
+import { Route as appPagesRepositoryConversationRepositoryChatImportDotrouteRouteImport } from './interfaces/app/pages/repository/conversation/repository-chat-import.route'
+import { Route as appPagesGlobalGlobalDashboardDotrouteRouteImport } from './interfaces/app/pages/global/global-dashboard.route'
+import { Route as appPagesExploreExploreMainDotrouteRouteImport } from './interfaces/app/pages/explore/explore-main.route'
+import { Route as appPagesGlobalGlobalFeedDotrouteRouteImport } from './interfaces/app/pages/global/global-feed.route'
+import { Route as appPagesGeolocationGeolocationMainDotpageRouteImport } from './interfaces/app/pages/geolocation/geolocation-main.page'
+import { Route as appPagesIamAccountIamGistsDotrouteRouteImport } from './interfaces/app/pages/iam/account/iam-gists.route'
+import { Route as appPagesGlobalGlobalHomeDotrouteRouteImport } from './interfaces/app/pages/global/global-home.route'
+import { Route as appPagesNotificationNotificationNotificationsDotrouteRouteImport } from './interfaces/app/pages/notification/notification-notifications.route'
+import { Route as appPagesResourceFinancialPointsResourcePointsDotrouteRouteImport } from './interfaces/app/pages/resource/financial/points/resource-points.route'
+import { Route as appPagesIamProfileIamProfileDotrouteRouteImport } from './interfaces/app/pages/iam/profile/iam-profile.route'
+import { Route as appPagesIamAccountIamRemindersDotrouteRouteImport } from './interfaces/app/pages/iam/account/iam-reminders.route'
+import { Route as appPagesRichMenuRichMenuMainDotrouteRouteImport } from './interfaces/app/pages/rich-menu/rich-menu-main.route'
+import { Route as appPagesExploreExploreSearchDotrouteRouteImport } from './interfaces/app/pages/explore/explore-search.route'
+import { Route as appPagesIamAccountIamSponsorsDotrouteRouteImport } from './interfaces/app/pages/iam/account/iam-sponsors.route'
+import { Route as appPagesProjectProjectTasksDotrouteRouteImport } from './interfaces/app/pages/project/project-tasks.route'
+import { Route as appPagesRepositoryIssuesRepositoryTemplatesDotpageRouteImport } from './interfaces/app/pages/repository/issues/repository-templates.page'
+import { Route as ApiFirebaseSessionRouteRouteImport } from './interfaces/routes/api/firebase-session/route'
+import { Route as ApiFirebaseTokenRouteRouteImport } from './interfaces/routes/api/firebase-token/route'
+import { Route as appPagesRepositoryRepositorySlugDotrouteRouteImport } from './interfaces/app/pages/repository/repository-slug.route'
+import { Route as appPagesGlobalGlobalBrowseDotrouteRouteImport } from './interfaces/app/pages/global/global-browse.route'
+import { Route as appPagesIamAccountIamEnterpriseDotrouteRouteImport } from './interfaces/app/pages/iam/account/iam-enterprise.route'
+import { Route as appPagesResourceFinancialResourceFinanceApplicationsDotrouteRouteImport } from './interfaces/app/pages/resource/financial/resource-finance-applications.route'
+import { Route as appPagesResourceFinancialResourceFinanceApprovalsDotrouteRouteImport } from './interfaces/app/pages/resource/financial/resource-finance-approvals.route'
+import { Route as appPagesResourceFinancialResourceFinanceBudgetDotrouteRouteImport } from './interfaces/app/pages/resource/financial/resource-finance-budget.route'
+import { Route as appPagesResourceFinancialResourceFinanceLedgerDotrouteRouteImport } from './interfaces/app/pages/resource/financial/resource-finance-ledger.route'
+import { Route as appPagesResourceFinancialResourceFinanceReconciliationDotrouteRouteImport } from './interfaces/app/pages/resource/financial/resource-finance-reconciliation.route'
+import { Route as appPagesIamProfileIamCurrentProfileDotrouteRouteImport } from './interfaces/app/pages/iam/profile/iam-current-profile.route'
+import { Route as appPagesIamProfileIamAccountProfileDotrouteRouteImport } from './interfaces/app/pages/iam/profile/iam-account-profile.route'
+import { Route as appPagesQuickQuickAppointmentDotrouteRouteImport } from './interfaces/app/pages/quick/quick-appointment.route'
+import { Route as appPagesQuickQuickParticipationDotrouteRouteImport } from './interfaces/app/pages/quick/quick-participation.route'
+import { Route as appPagesQuickQuickReportDotrouteRouteImport } from './interfaces/app/pages/quick/quick-report.route'
+import { Route as ApiAccountListMyAccountsRouteRouteImport } from './interfaces/routes/api/account/list-my-accounts/route'
+import { Route as ApiAccountManageOwnersRouteRouteImport } from './interfaces/routes/api/account/manage-owners/route'
+import { Route as ApiAccountManageTeamsRouteRouteImport } from './interfaces/routes/api/account/manage-teams/route'
+import { Route as ApiAccountReadAccountRouteRouteImport } from './interfaces/routes/api/account/read-account/route'
+import { Route as ApiAutomationFollowUpsRouteRouteImport } from './interfaces/routes/api/automation/follow-ups/route'
+import { Route as ApiContentAnnouncementsRouteRouteImport } from './interfaces/routes/api/content/announcements/route'
+import { Route as ApiFinanceClaimsRouteRouteImport } from './interfaces/routes/api/finance/claims/route'
+import { Route as ApiIamChangeOwnerEligibilityRouteRouteImport } from './interfaces/routes/api/iam/change-owner-eligibility/route'
+import { Route as ApiIamChangeTeamMembershipRouteRouteImport } from './interfaces/routes/api/iam/change-team-membership/route'
+import { Route as ApiInternalRetryRepositoryEventsRouteRouteImport } from './interfaces/routes/api/internal/retry-repository-events/route'
+import { Route as ApiKnowledgeEntriesRouteRouteImport } from './interfaces/routes/api/knowledge/entries/route'
+import { Route as ApiLineGroupNotificationsRouteRouteImport } from './interfaces/routes/api/line/group-notifications/route'
+import { Route as webhooksLineRouteRouteImport } from './interfaces/webhooks/line/route'
+import { Route as ApiProjectCreateProjectRouteRouteImport } from './interfaces/routes/api/project/create-project/route'
+import { Route as ApiProjectListMyProjectsRouteRouteImport } from './interfaces/routes/api/project/list-my-projects/route'
+import { Route as ApiProjectManageRouteRouteImport } from './interfaces/routes/api/project/manage/route'
+import { Route as ApiProjectManageIssueItemsRouteRouteImport } from './interfaces/routes/api/project/manage-issue-items/route'
+import { Route as ApiProjectReadPublicContainerRouteRouteImport } from './interfaces/routes/api/project/read-public-container/route'
+import { Route as ApiRepositoryIndexRouteImport } from './interfaces/routes/api/repository/index'
+import { Route as ApiRepositoryManageRouteRouteImport } from './interfaces/routes/api/repository/manage/route'
+import { Route as ApiRepositoryManageAccessRouteRouteImport } from './interfaces/routes/api/repository/manage-access/route'
+import { Route as ApiRepositoryReadPublicContainerRouteRouteImport } from './interfaces/routes/api/repository/read-public-container/route'
+import { Route as ApiTelegramIdentityRouteRouteImport } from './interfaces/routes/api/telegram/identity/route'
+import { Route as webhooksTelegramRouteRouteImport } from './interfaces/webhooks/telegram/route'
+import { Route as ApiUserProfileRouteRouteImport } from './interfaces/routes/api/user/profile/route'
+import { Route as appPagesRepositoryRepositorySectionSlugDotrouteRouteImport } from './interfaces/app/pages/repository/repository-section-slug.route'
+import { Route as appPagesIamTeamIamTeamSlugDotrouteRouteImport } from './interfaces/app/pages/iam/team/iam-team-slug.route'
+import { Route as appPagesIamAccountIamOrganizationDotrouteRouteImport } from './interfaces/app/pages/iam/account/iam-organization.route'
+import { Route as appPagesProjectProjectOwnerProjectsDotrouteRouteImport } from './interfaces/app/pages/project/project-owner-projects.route'
+import { Route as appLayoutsProjectProjectMainDotrouteRouteImport } from './interfaces/app/layouts/project/project-main.route'
+import { Route as appPagesRepositoryRepositoryOwnerRepositoriesDotrouteRouteImport } from './interfaces/app/pages/repository/repository-owner-repositories.route'
+import { Route as appLayoutsRepositoryRepositoryMainDotrouteRouteImport } from './interfaces/app/layouts/repository/repository-main.route'
+import { Route as ApiRepositoryFilesDownloadRouteRouteImport } from './interfaces/routes/api/repository/files/download/route'
+import { Route as appPagesRepositoryRepositoryItemSlugDotrouteRouteImport } from './interfaces/app/pages/repository/repository-item-slug.route'
+import { Route as appPagesIamTeamIamEnterpriseTeamAddressDotrouteRouteImport } from './interfaces/app/pages/iam/team/iam-enterprise-team-address.route'
+import { Route as appPagesProjectProjectOrganizationProjectDotrouteRouteImport } from './interfaces/app/pages/project/project-organization-project.route'
+import { Route as appPagesIamTeamIamOrganizationTeamAddressDotrouteRouteImport } from './interfaces/app/pages/iam/team/iam-organization-team-address.route'
+import { Route as appPagesProjectProjectItemsDotrouteRouteImport } from './interfaces/app/pages/project/project-items.route'
+import { Route as appPagesProjectProjectInsightsDotpageRouteImport } from './interfaces/app/pages/project/project-insights.page'
+import { Route as appPagesProjectProjectSettingsDotrouteRouteImport } from './interfaces/app/pages/project/project-settings.route'
+import { Route as appPagesRepositoryRepositoryIndexDotrouteRouteImport } from './interfaces/app/pages/repository/repository-index.route'
+import { Route as appLayoutsRepositoryRepositoryActionsDotrouteRouteImport } from './interfaces/app/layouts/repository/repository-actions.route'
+import { Route as appPagesRepositoryRepositoryActivityRedirectDotrouteRouteImport } from './interfaces/app/pages/repository/repository-activity-redirect.route'
+import { Route as appLayoutsRepositoryRepositoryContentDotrouteRouteImport } from './interfaces/app/layouts/repository/repository-content.route'
+import { Route as appPagesRepositoryVersionControlRepositoryForkDotrouteRouteImport } from './interfaces/app/pages/repository/version-control/repository-fork.route'
+import { Route as appLayoutsRepositoryRepositoryInsightsDotrouteRouteImport } from './interfaces/app/layouts/repository/repository-insights.route'
+import { Route as appLayoutsRepositoryRepositoryIssuesDotrouteRouteImport } from './interfaces/app/layouts/repository/repository-issues.route'
+import { Route as appPagesRepositoryIssuesRepositoryLabelsDotpageRouteImport } from './interfaces/app/pages/repository/issues/repository-labels.page'
+import { Route as appPagesRepositoryRepositoryLocationDotrouteRouteImport } from './interfaces/app/pages/repository/repository-location.route'
+import { Route as appPagesRepositoryIssuesRepositoryMilestonesDotpageRouteImport } from './interfaces/app/pages/repository/issues/repository-milestones.page'
+import { Route as appPagesRepositoryRepositoryProjectsDotrouteRouteImport } from './interfaces/app/pages/repository/repository-projects.route'
+import { Route as appPagesRepositoryVersionControlRepositoryPullsDotrouteRouteImport } from './interfaces/app/pages/repository/version-control/repository-pulls.route'
+import { Route as appPagesRepositoryInsightsRepositoryPulseDotrouteRouteImport } from './interfaces/app/pages/repository/insights/repository-pulse.route'
+import { Route as appPagesRepositoryRepositorySecurityDotrouteRouteImport } from './interfaces/app/pages/repository/repository-security.route'
+import { Route as appPagesRepositoryRepositorySettingsDotrouteRouteImport } from './interfaces/app/pages/repository/repository-settings.route'
+import { Route as appPagesRepositoryRepositoryViewsDotrouteRouteImport } from './interfaces/app/pages/repository/repository-views.route'
+import { Route as ApiRepositoriesOwnerIdRepositoryIdBranchesRouteRouteImport } from './interfaces/routes/api/repositories/$ownerId/$repositoryId/branches/route'
+import { Route as ApiRepositoriesOwnerIdRepositoryIdCommitsRouteRouteImport } from './interfaces/routes/api/repositories/$ownerId/$repositoryId/commits/route'
+import { Route as ApiRepositoriesOwnerIdRepositoryIdForksRouteRouteImport } from './interfaces/routes/api/repositories/$ownerId/$repositoryId/forks/route'
+import { Route as ApiRepositoriesOwnerIdRepositoryIdPullsRouteRouteImport } from './interfaces/routes/api/repositories/$ownerId/$repositoryId/pulls/route'
+import { Route as ApiRepositoriesOwnerIdRepositoryIdTagsRouteRouteImport } from './interfaces/routes/api/repositories/$ownerId/$repositoryId/tags/route'
+import { Route as ApiRepositoriesOwnerIdRepositoryIdTopicsRouteRouteImport } from './interfaces/routes/api/repositories/$ownerId/$repositoryId/topics/route'
+import { Route as ApiRepositoriesOwnerIdRepositoryIdVersionControlRouteRouteImport } from './interfaces/routes/api/repositories/$ownerId/$repositoryId/version-control/route'
+import { Route as appPagesIamTeamIamTeamDotrouteRouteImport } from './interfaces/app/pages/iam/team/iam-team.route'
+import { Route as appPagesProjectProjectViewDotrouteRouteImport } from './interfaces/app/pages/project/project-view.route'
+import { Route as appPagesRepositoryActionsRepositoryActionsDotrouteRouteImport } from './interfaces/app/pages/repository/actions/repository-actions.route'
+import { Route as appPagesRepositoryRepositoryActivityDotpageRouteImport } from './interfaces/app/pages/repository/repository-activity.page'
+import { Route as appPagesRepositoryFilesRepositoryContentIndexDotrouteRouteImport } from './interfaces/app/pages/repository/files/repository-content-index.route'
+import { Route as appPagesRepositoryVersionControlRepositoryBranchesDotrouteRouteImport } from './interfaces/app/pages/repository/version-control/repository-branches.route'
+import { Route as appPagesRepositoryVersionControlRepositoryCommitsDotrouteRouteImport } from './interfaces/app/pages/repository/version-control/repository-commits.route'
+import { Route as appPagesRepositoryFilesRepositoryDocumentsDotrouteRouteImport } from './interfaces/app/pages/repository/files/repository-documents.route'
+import { Route as appPagesRepositoryRepositorySlotsDotrouteRouteImport } from './interfaces/app/pages/repository/repository-slots.route'
+import { Route as appPagesRepositoryVersionControlRepositoryVersionsDotrouteRouteImport } from './interfaces/app/pages/repository/version-control/repository-versions.route'
+import { Route as appPagesRepositoryDiscussionsRepositoryDiscussionsDotrouteRouteImport } from './interfaces/app/pages/repository/discussions/repository-discussions.route'
+import { Route as appPagesRepositoryDiscussionsRepositoryDiscussionDetailsDotrouteRouteImport } from './interfaces/app/pages/repository/discussions/repository-discussion-details.route'
+import { Route as appPagesRepositoryFilesRepositoryFilesRedirectDotrouteRouteImport } from './interfaces/app/pages/repository/files/repository-files-redirect.route'
+import { Route as appPagesRepositoryFilesRepositoryFileDetailsRedirectDotrouteRouteImport } from './interfaces/app/pages/repository/files/repository-file-details-redirect.route'
+import { Route as appPagesRepositoryInsightsRepositoryInsightsIndexDotrouteRouteImport } from './interfaces/app/pages/repository/insights/repository-insights-index.route'
+import { Route as appPagesRepositoryInsightsRepositoryInsightsDotrouteRouteImport } from './interfaces/app/pages/repository/insights/repository-insights.route'
+import { Route as appPagesRepositoryIssuesRepositoryIssuesDotrouteRouteImport } from './interfaces/app/pages/repository/issues/repository-issues.route'
+import { Route as appPagesRepositoryIssuesRepositoryIssueDetailsDotrouteRouteImport } from './interfaces/app/pages/repository/issues/repository-issue-details.route'
+import { Route as appPagesRepositoryWikiRepositoryWikiDotrouteRouteImport } from './interfaces/app/pages/repository/wiki/repository-wiki.route'
+import { Route as appPagesRepositoryWikiRepositoryWikiArticleDotrouteRouteImport } from './interfaces/app/pages/repository/wiki/repository-wiki-article.route'
+import { Route as ApiRepositoriesOwnerIdRepositoryIdBranchesBranchRouteRouteImport } from './interfaces/routes/api/repositories/$ownerId/$repositoryId/branches/$branch/route'
+import { Route as ApiRepositoriesOwnerIdRepositoryIdCommitsRefRouteRouteImport } from './interfaces/routes/api/repositories/$ownerId/$repositoryId/commits/$ref/route'
+import { Route as ApiRepositoriesOwnerIdRepositoryIdCompareBaseheadRouteRouteImport } from './interfaces/routes/api/repositories/$ownerId/$repositoryId/compare/$basehead/route'
+import { Route as ApiRepositoriesOwnerIdRepositoryIdContentsResourceIdRouteRouteImport } from './interfaces/routes/api/repositories/$ownerId/$repositoryId/contents/$resourceId/route'
+import { Route as ApiRepositoriesOwnerIdRepositoryIdIssuesIndexRouteImport } from './interfaces/routes/api/repositories/$ownerId/$repositoryId/issues/index'
+import { Route as ApiRepositoriesOwnerIdRepositoryIdIssuesIssueNumberRouteRouteImport } from './interfaces/routes/api/repositories/$ownerId/$repositoryId/issues/$issueNumber/route'
+import { Route as ApiRepositoriesOwnerIdRepositoryIdPropertiesValuesRouteRouteImport } from './interfaces/routes/api/repositories/$ownerId/$repositoryId/properties/values/route'
+import { Route as ApiRepositoriesOwnerIdRepositoryIdPullsPullNumberRouteRouteImport } from './interfaces/routes/api/repositories/$ownerId/$repositoryId/pulls/$pullNumber/route'
+import { Route as appPagesRepositoryActionsRepositoryActionRunDotrouteRouteImport } from './interfaces/app/pages/repository/actions/repository-action-run.route'
+import { Route as appPagesRepositoryFilesRepositoryFilesDotrouteRouteImport } from './interfaces/app/pages/repository/files/repository-files.route'
+import { Route as appPagesRepositoryFilesRepositoryFileDetailsDotrouteRouteImport } from './interfaces/app/pages/repository/files/repository-file-details.route'
+import { Route as ApiRepositoriesOwnerIdRepositoryIdActionsRunsChar123RunIdChar125RouteRouteImport } from './interfaces/routes/api/repositories/$ownerId/$repositoryId/actions/runs/{-$runId}/route'
+import { Route as ApiRepositoriesOwnerIdRepositoryIdActionsWorkflowsSnapshotInventoryRouteRouteImport } from './interfaces/routes/api/repositories/$ownerId/$repositoryId/actions/workflows/snapshot-inventory/route'
+import { Route as ApiRepositoriesOwnerIdRepositoryIdIssuesIssueNumberCommentsRouteRouteImport } from './interfaces/routes/api/repositories/$ownerId/$repositoryId/issues/$issueNumber/comments/route'
+import { Route as ApiRepositoriesOwnerIdRepositoryIdActionsRunsRunIdCancelRouteRouteImport } from './interfaces/routes/api/repositories/$ownerId/$repositoryId/actions/runs/$runId/cancel/route'
+import { Route as ApiRepositoriesOwnerIdRepositoryIdActionsRunsRunIdRerunRouteRouteImport } from './interfaces/routes/api/repositories/$ownerId/$repositoryId/actions/runs/$runId/rerun/route'
+import { Route as ApiRepositoriesOwnerIdRepositoryIdActionsWorkflowsSnapshotInventoryDisableRouteRouteImport } from './interfaces/routes/api/repositories/$ownerId/$repositoryId/actions/workflows/snapshot-inventory/disable/route'
+import { Route as ApiRepositoriesOwnerIdRepositoryIdActionsWorkflowsSnapshotInventoryDispatchesRouteRouteImport } from './interfaces/routes/api/repositories/$ownerId/$repositoryId/actions/workflows/snapshot-inventory/dispatches/route'
+import { Route as ApiRepositoriesOwnerIdRepositoryIdActionsWorkflowsSnapshotInventoryEnableRouteRouteImport } from './interfaces/routes/api/repositories/$ownerId/$repositoryId/actions/workflows/snapshot-inventory/enable/route'
 
 const appLayoutsMiniAppMiniAppMainDotrouteRoute =
   appLayoutsMiniAppMiniAppMainDotrouteRouteImport.update({
@@ -438,7 +438,7 @@ const ApiLineGroupNotificationsRouteRoute =
     path: '/api/line/group-notifications',
     getParentRoute: () => rootRouteImport,
   } as any)
-const ApiLineWebhookRouteRoute = ApiLineWebhookRouteRouteImport.update({
+const webhooksLineRouteRoute = webhooksLineRouteRouteImport.update({
   id: '/api/line/webhook',
   path: '/api/line/webhook',
   getParentRoute: () => rootRouteImport,
@@ -501,7 +501,7 @@ const ApiTelegramIdentityRouteRoute =
     path: '/api/telegram/identity',
     getParentRoute: () => rootRouteImport,
   } as any)
-const ApiTelegramWebhookRouteRoute = ApiTelegramWebhookRouteRouteImport.update({
+const webhooksTelegramRouteRoute = webhooksTelegramRouteRouteImport.update({
   id: '/api/telegram/webhook',
   path: '/api/telegram/webhook',
   getParentRoute: () => rootRouteImport,
@@ -1046,7 +1046,7 @@ export interface FileRoutesByFullPath {
   '/api/internal/retry-repository-events': typeof ApiInternalRetryRepositoryEventsRouteRoute
   '/api/knowledge/entries': typeof ApiKnowledgeEntriesRouteRoute
   '/api/line/group-notifications': typeof ApiLineGroupNotificationsRouteRoute
-  '/api/line/webhook': typeof ApiLineWebhookRouteRoute
+  '/api/line/webhook': typeof webhooksLineRouteRoute
   '/api/project/create-project': typeof ApiProjectCreateProjectRouteRoute
   '/api/project/list-my-projects': typeof ApiProjectListMyProjectsRouteRoute
   '/api/project/manage': typeof ApiProjectManageRouteRoute
@@ -1056,7 +1056,7 @@ export interface FileRoutesByFullPath {
   '/api/repository/manage-access': typeof ApiRepositoryManageAccessRouteRoute
   '/api/repository/read-public-container': typeof ApiRepositoryReadPublicContainerRouteRoute
   '/api/telegram/identity': typeof ApiTelegramIdentityRouteRoute
-  '/api/telegram/webhook': typeof ApiTelegramWebhookRouteRoute
+  '/api/telegram/webhook': typeof webhooksTelegramRouteRoute
   '/api/user/profile': typeof ApiUserProfileRouteRoute
   '/api/repository/': typeof ApiRepositoryIndexRoute
   '/organizations/$organizationId/': typeof appPagesIamAccountIamOrganizationDotrouteRoute
@@ -1184,7 +1184,7 @@ export interface FileRoutesByTo {
   '/api/internal/retry-repository-events': typeof ApiInternalRetryRepositoryEventsRouteRoute
   '/api/knowledge/entries': typeof ApiKnowledgeEntriesRouteRoute
   '/api/line/group-notifications': typeof ApiLineGroupNotificationsRouteRoute
-  '/api/line/webhook': typeof ApiLineWebhookRouteRoute
+  '/api/line/webhook': typeof webhooksLineRouteRoute
   '/api/project/create-project': typeof ApiProjectCreateProjectRouteRoute
   '/api/project/list-my-projects': typeof ApiProjectListMyProjectsRouteRoute
   '/api/project/manage': typeof ApiProjectManageRouteRoute
@@ -1194,7 +1194,7 @@ export interface FileRoutesByTo {
   '/api/repository/manage-access': typeof ApiRepositoryManageAccessRouteRoute
   '/api/repository/read-public-container': typeof ApiRepositoryReadPublicContainerRouteRoute
   '/api/telegram/identity': typeof ApiTelegramIdentityRouteRoute
-  '/api/telegram/webhook': typeof ApiTelegramWebhookRouteRoute
+  '/api/telegram/webhook': typeof webhooksTelegramRouteRoute
   '/api/user/profile': typeof ApiUserProfileRouteRoute
   '/api/repository': typeof ApiRepositoryIndexRoute
   '/organizations/$organizationId': typeof appPagesIamAccountIamOrganizationDotrouteRoute
@@ -1319,7 +1319,7 @@ export interface FileRoutesById {
   '/api/internal/retry-repository-events': typeof ApiInternalRetryRepositoryEventsRouteRoute
   '/api/knowledge/entries': typeof ApiKnowledgeEntriesRouteRoute
   '/api/line/group-notifications': typeof ApiLineGroupNotificationsRouteRoute
-  '/api/line/webhook': typeof ApiLineWebhookRouteRoute
+  '/api/line/webhook': typeof webhooksLineRouteRoute
   '/api/project/create-project': typeof ApiProjectCreateProjectRouteRoute
   '/api/project/list-my-projects': typeof ApiProjectListMyProjectsRouteRoute
   '/api/project/manage': typeof ApiProjectManageRouteRoute
@@ -1329,7 +1329,7 @@ export interface FileRoutesById {
   '/api/repository/manage-access': typeof ApiRepositoryManageAccessRouteRoute
   '/api/repository/read-public-container': typeof ApiRepositoryReadPublicContainerRouteRoute
   '/api/telegram/identity': typeof ApiTelegramIdentityRouteRoute
-  '/api/telegram/webhook': typeof ApiTelegramWebhookRouteRoute
+  '/api/telegram/webhook': typeof webhooksTelegramRouteRoute
   '/api/user/profile': typeof ApiUserProfileRouteRoute
   '/api/repository/': typeof ApiRepositoryIndexRoute
   '/_mini-app/organizations/$organizationId/': typeof appPagesIamAccountIamOrganizationDotrouteRoute
@@ -1840,7 +1840,7 @@ export interface RootRouteChildren {
   ApiInternalRetryRepositoryEventsRouteRoute: typeof ApiInternalRetryRepositoryEventsRouteRoute
   ApiKnowledgeEntriesRouteRoute: typeof ApiKnowledgeEntriesRouteRoute
   ApiLineGroupNotificationsRouteRoute: typeof ApiLineGroupNotificationsRouteRoute
-  ApiLineWebhookRouteRoute: typeof ApiLineWebhookRouteRoute
+  webhooksLineRouteRoute: typeof webhooksLineRouteRoute
   ApiProjectCreateProjectRouteRoute: typeof ApiProjectCreateProjectRouteRoute
   ApiProjectListMyProjectsRouteRoute: typeof ApiProjectListMyProjectsRouteRoute
   ApiProjectManageRouteRoute: typeof ApiProjectManageRouteRoute
@@ -1850,7 +1850,7 @@ export interface RootRouteChildren {
   ApiRepositoryManageAccessRouteRoute: typeof ApiRepositoryManageAccessRouteRoute
   ApiRepositoryReadPublicContainerRouteRoute: typeof ApiRepositoryReadPublicContainerRouteRoute
   ApiTelegramIdentityRouteRoute: typeof ApiTelegramIdentityRouteRoute
-  ApiTelegramWebhookRouteRoute: typeof ApiTelegramWebhookRouteRoute
+  webhooksTelegramRouteRoute: typeof webhooksTelegramRouteRoute
   ApiUserProfileRouteRoute: typeof ApiUserProfileRouteRoute
   ApiRepositoryIndexRoute: typeof ApiRepositoryIndexRoute
   ApiRepositoryFilesDownloadRouteRoute: typeof ApiRepositoryFilesDownloadRouteRoute
@@ -2214,7 +2214,7 @@ declare module '@tanstack/react-router' {
       id: '/api/line/webhook'
       path: '/api/line/webhook'
       fullPath: '/api/line/webhook'
-      preLoaderRoute: typeof ApiLineWebhookRouteRouteImport
+      preLoaderRoute: typeof webhooksLineRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/project/create-project': {
@@ -2291,7 +2291,7 @@ declare module '@tanstack/react-router' {
       id: '/api/telegram/webhook'
       path: '/api/telegram/webhook'
       fullPath: '/api/telegram/webhook'
-      preLoaderRoute: typeof ApiTelegramWebhookRouteRouteImport
+      preLoaderRoute: typeof webhooksTelegramRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/user/profile': {
@@ -3296,7 +3296,7 @@ const rootRouteChildren: RootRouteChildren = {
     ApiInternalRetryRepositoryEventsRouteRoute,
   ApiKnowledgeEntriesRouteRoute: ApiKnowledgeEntriesRouteRoute,
   ApiLineGroupNotificationsRouteRoute: ApiLineGroupNotificationsRouteRoute,
-  ApiLineWebhookRouteRoute: ApiLineWebhookRouteRoute,
+  webhooksLineRouteRoute: webhooksLineRouteRoute,
   ApiProjectCreateProjectRouteRoute: ApiProjectCreateProjectRouteRoute,
   ApiProjectListMyProjectsRouteRoute: ApiProjectListMyProjectsRouteRoute,
   ApiProjectManageRouteRoute: ApiProjectManageRouteRoute,
@@ -3308,7 +3308,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiRepositoryReadPublicContainerRouteRoute:
     ApiRepositoryReadPublicContainerRouteRoute,
   ApiTelegramIdentityRouteRoute: ApiTelegramIdentityRouteRoute,
-  ApiTelegramWebhookRouteRoute: ApiTelegramWebhookRouteRoute,
+  webhooksTelegramRouteRoute: webhooksTelegramRouteRoute,
   ApiUserProfileRouteRoute: ApiUserProfileRouteRoute,
   ApiRepositoryIndexRoute: ApiRepositoryIndexRoute,
   ApiRepositoryFilesDownloadRouteRoute: ApiRepositoryFilesDownloadRouteRoute,

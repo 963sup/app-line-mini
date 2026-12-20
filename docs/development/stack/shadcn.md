@@ -48,4 +48,4 @@ Use the current Repository Fork UI as the visual baseline. Apply its layout conv
 - Before adding a component, run `pnpm exec shadcn add <component> --dry-run` to preview file and dependency changes. Confirm the scope, then add it using the same CLI. Keep existing components per shared UI rules. Compose state and business interactions through public interfaces at the call site.
 - Check new paths, the package lockfile, and style sources. Verify keyboard navigation, focus, accessible names, responsive styles, and applicable states in the rendered UI.
 
-`../../../src/shadcn/AGENTS.md` · [Local component guide](../../../src/shadcn/README.md) · [MCP configuration](../../../.codex/config.toml) · [shadcn CLI](https://ui.shadcn.com/docs/cli) · [shadcn MCP](https://ui.shadcn.com/docs/mcp) · [Lockfile](../../../pnpm-lock.yaml)
+`../../../src/interfaces/shadcn/AGENTS.md` · [Local component guide](../../../src/interfaces/shadcn/README.md) · [MCP configuration](../../../.codex/config.toml) · [shadcn CLI](https://ui.shadcn.com/docs/cli) · [shadcn MCP](https://ui.shadcn.com/docs/mcp) · [Lockfile](../../../pnpm-lock.yaml)

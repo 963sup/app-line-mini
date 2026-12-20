@@ -191,7 +191,7 @@ A changes name; old name reserved for A (resolve via new or old name) → Rechec
 | Organization Team | `/orgs/:username/teams/:slug` | Owning organization, retain `/:username/teams/:slug` |
 | Repository | `/:username/:name` | Owning person or organization |
 | Organization Project | `/orgs/:username/projects/:number` | Organization-local number, resolved after sign-in |
-| Issue, Discussion, Pull Request | [Repository subresources](../../src/app/pages/README.md) | Repository-local type and number |
+| Issue, Discussion, Pull Request | [Repository subresources](../../src/interfaces/app/pages/README.md) | Repository-local type and number |
 
 - **MUST** Recheck Owner, collection, and current generation for subresources. Public Repositories can be shared independently of private organizations; responses omit Owner rosters. User profiles retain sign-in restrictions. Public parents do not override children's own visibility settings.
 - **MUST** Recheck management eligibility, version, and generation on name writes. Retain old names; replay does not roll back current names. After account deletion, Repository transfer, or Team recreation, original bindings must not grant access to new targets.
