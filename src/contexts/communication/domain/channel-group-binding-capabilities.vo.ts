@@ -30,3 +30,25 @@ export type GroupAction =
   | 'recording'
   | 'summary'
   | 'question'
+
+export type GroupCheckInIntent = Readonly<{
+  capability: 'check-in-out'
+  action: 'check-in' | 'check-out' | 'break' | 'movement' | 'cancel-movement'
+  target?: string
+}>
+
+export type GroupCheckInResult = Readonly<{
+  status: string
+  resource: ResourceScope | null
+}>
+
+export type GroupCheckInRecord = Readonly<{
+  eventId: string
+  groupId: string
+  subject: string | null
+  resource: ResourceScope | null
+  capability: GroupCheckInIntent['capability']
+  action: GroupCheckInIntent['action']
+  result: string
+  occurredAt: number
+}>

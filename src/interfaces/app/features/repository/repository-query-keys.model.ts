@@ -1,9 +1,5 @@
 import { attendanceKey } from '../../query/query-repository-scope.model'
 import type { QueryFilters } from '@tanstack/react-query'
-import type {
-  InboxFilter,
-  NoticeState,
-} from '../../../../contexts/communication/contracts/notification-client.api'
 import type { readSourceInsightsContract } from '../../../../contexts/collaboration/contracts/repository-insights-read-source-insights.contract'
 
 /** Only source projections have cache keys. Navigation-only tabs are excluded. */
@@ -73,36 +69,3 @@ export function issueViewFilter(
 }
 
 export const browseScope = (subject: string) => ['repository.browse', subject] as const
-
-export const notificationScope = (subject: string) => ['notification.inbox', subject] as const
-type WatchScope = { subject: string; repositoryId: string }
-export const repositoryWatchKey = (scope: WatchScope) =>
-  ['notification.repository-subscription', scope] as const
-
-/** Watch changes affect future delivery policy, not existing resource threads.
- * An uncertain settlement still rechecks the viewer's notification eligibility. */
-export const watchViews = (scope: WatchScope, uncertain = false) =>
-  [
-    uncertain
-      ? notificationScope(scope.subject)
-      : [...notificationScope(scope.subject), { overview: 'watching' }],
-    repositoryWatchKey(scope),
-    contributorViews(scope.subject, scope.repositoryId),
-  ] as const
-
-/** All detail views expose Thread flags. Only membership-changing flags alter
- * the corresponding exact count. With no confirmed field, recheck all views. */
-export function noticeViews(subject: string, field?: NoticeState['field']): QueryFilters {
-  return {
-    queryKey: notificationScope(subject),
-    predicate: ({ queryKey }) => {
-      if (field === undefined) return true
-      const request = queryKey[2] as InboxFilter | undefined
-      if (!request?.overview) return true
-      return (
-        (request.overview === 'repositories' && field === 'done') ||
-        (request.overview === 'subscriptions' && field === 'subscribed')
-      )
-    },
-  }
-}

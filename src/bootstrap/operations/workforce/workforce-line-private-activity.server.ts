@@ -1,5 +1,4 @@
 import { chatLinks } from '../../../contexts/communication/adapters/outbound/persistence/channel/firestore/channel-chat-link.server.ts'
-import { routeActivity } from '../../../contexts/communication/adapters/outbound/messaging/messaging-activity.adapter.ts'
 import { queueTelegramActivity } from '../../../infrastructure/persistence/messaging/messaging-telegram-activity.server.ts'
 import type { TransactionScope } from '../../../core/transaction/transaction-scope.core.ts'
 import type { CheckInOutEvent } from '../../../contexts/operations/contracts/workforce-public.api.ts'
@@ -23,8 +22,8 @@ import {
 } from '../../../contexts/operations/contracts/workforce-application.api.ts'
 import {
   decodePrivateActivityGuard,
-  privateActivityPush,
-} from '../../../contexts/operations/adapters/outbound/messaging/line/messaging-line-private-activity.server.ts'
+  stagePrivateAttendanceDelivery,
+} from '../../../contexts/operations/adapters/outbound/messaging/messaging-private-activity.server.ts'
 
 export function enqueuePrivateActivity(scope: TransactionScope, event: CheckInOutEvent) {
   return stagePrivateActivityResult(
@@ -35,14 +34,11 @@ export function enqueuePrivateActivity(scope: TransactionScope, event: CheckInOu
       destination: readActivityDestination.bind(null, chatLinks),
     },
     (binding) =>
-      routeActivity(event, binding, {
+      stagePrivateAttendanceDelivery(event, binding, {
         telegram: (job) => queueTelegramActivity(scope, job),
-        line: () =>
-          privateActivityPush(event, binding, {
-            miniAppUrl,
-            deliveryRetryKey,
-            stage: (key, request, guard) => stageScopedPush(scope, key, request, guard),
-          }),
+        miniAppUrl,
+        deliveryRetryKey,
+        stage: (key, request, guard) => stageScopedPush(scope, key, request, guard),
       }),
   )
 }

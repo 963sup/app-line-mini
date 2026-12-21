@@ -1,3 +1,4 @@
+export type { RepositoryPulseEvent } from '../ports/outbound/repository-read-insights.out-port.ts'
 export type { ManageRepositoryAccess } from '../ports/outbound/repository-manage-access.out-port.ts'
 export type { NamedAccessCommand } from '../ports/outbound/repository-named-access.out-port.ts'
 export type {

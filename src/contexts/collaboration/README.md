@@ -17,7 +17,3 @@ Repository 的完整目錄列提供寫入、擁有者設定、存取管理與維
 ## 程式片段
 
 [模型](../../../docs/domain/gist.model.md) · [不變量與驗收](../../../docs/domain/gist.invariants.md)
-
-## Adapter entry points
-
-- [Issue closure notifications](adapters/outbound/messaging/line/messaging-line-issue-closure.server.ts) convert Repository-approved targets into bilingual messages and redelivery identities.

@@ -5,6 +5,7 @@ export {
   conversationSettings,
   conversationTools,
   operateConversation,
+  operateDigestSubscription,
 } from './line-messaging-line-conversation.server.ts'
 export {
   managedGroupResources,

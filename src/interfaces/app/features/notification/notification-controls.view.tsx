@@ -1,9 +1,6 @@
-import { useRepository } from '../repository-use-repository.model'
-import { refreshFamilies } from '../../../query/query-refresh.model'
 import * as m from '@/interfaces/app/i18n/generated/messages.js'
 import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
-import { useQueryClient } from '@tanstack/react-query'
 import { ChevronDown, Trash2 } from 'lucide-react'
 import { failureText } from '@/interfaces/app/feedback/feedback-failure-text.model'
 import { Badge } from '@/interfaces/shadcn/components/ui/badge'
@@ -27,15 +24,13 @@ import {
 import type {
   InboxSort,
   NotificationRepository,
-} from '../../../../../contexts/communication/contracts/notification-client.api'
-import { run as setSubscription } from '../../../../../contexts/communication/adapters/inbound/functions/repository/subscription/set-subscription.functions'
-import { watchViews } from '../repository-query-keys.model'
-import { inboxOptions } from './repository-inbox-query.model'
+} from '../../../../contexts/communication/contracts/notification-client.api'
+import { inboxOptions, useNotificationView, useWatchChange } from './notification-inbox-query.model'
 import type {
   InboxGroup,
   NotificationFilters,
   NotificationPanel,
-} from './repository-inbox-query.model'
+} from './notification-inbox-query.model'
 
 type Preset = Pick<NotificationFilters, 'repository' | 'term' | 'unread' | 'sort' | 'group'> & {
   id: string
@@ -387,26 +382,17 @@ export function GroupControl({
 export function WatchedRepositories({
   subject,
   renderRepository,
+  refreshContributors,
 }: {
   subject: string
   renderRepository: (repo: NotificationRepository) => ReactNode
+  refreshContributors: (repositoryId: string) => Promise<void>
 }) {
-  const query = useRepository().useView(
+  const query = useNotificationView(
     'notifications',
     inboxOptions(subject, { overview: 'watching' }),
   )
-  const cache = useQueryClient()
-  const change = useRepository().useCommand('notifications.manage', {
-    mutationFn: async (repositoryId: string) => {
-      const result = await setSubscription({
-        data: { subject, repositoryId, policy: { mode: 'participating' } },
-      })
-      if (result.status !== 'ok') throw result
-      return repositoryId
-    },
-    onSettled: (_data, error, repositoryId) =>
-      refreshFamilies(cache, watchViews({ subject, repositoryId }, error !== null)),
-  })
+  const change = useWatchChange(subject, 'notifications.manage', refreshContributors)
   if (query.isPending) return <p role="status">{m.loading_watched_repositories()}</p>
   if (query.isError) return <p role="alert">{failureText(query.error)}</p>
   const repositories = query.data.watching ?? []
@@ -426,7 +412,12 @@ export function WatchedRepositories({
               <Button
                 variant="outline"
                 disabled={change.isPending}
-                onClick={() => change.mutate(repository.repositoryId)}
+                onClick={() =>
+                  change.mutate({
+                    repositoryId: repository.repositoryId,
+                    policy: { mode: 'participating' },
+                  })
+                }
               >
                 {m.unwatch()}
               </Button>

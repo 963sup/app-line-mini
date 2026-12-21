@@ -45,7 +45,7 @@ For example, Issue interaction belongs to [repository/issue](repository/issue/re
 
 - [Repository](repository/repository-public.entry.ts) check-in, check-out, and current session share one eligibility read. Activity uses the same session data to display a list or selected detail.
 - [Finance](finance/) separates budget summaries, rate settings, and mutation history. Review operations select cases from the same query, present evidence, and submit decisions. Personal progress, history, and approvals load independently as needed.
-- [Points](points/points-public.entry.ts) displays balances and transactions from confirmed ledger results and queries the associated check-out only when a particular transaction is expanded. The [Repository Inbox](repository/inbox/repository-inbox.entry.ts) groups by date or repository, and each notification manages its own status mutation. The inbox page composes check-out progress separately.
+- [Points](points/points-public.entry.ts) displays balances and transactions from confirmed ledger results and queries the associated check-out only when a particular transaction is expanded. The [Notification Inbox](notification/notification-inbox.entry.ts) groups by date or repository; single and bulk flags share the same source mutation. Repository Watch and global Watch lists share the source capability with contributor refresh composed by the Repository workflow. The inbox page composes check-out progress separately.
 
 [UI Acceptance](../../../../docs/development/verification/ui-architecture.md)
 

@@ -1,4 +1,3 @@
-import { useRepository } from '../repository-use-repository.model'
 import * as m from '@/interfaces/app/i18n/generated/messages.js'
 import type { ComponentProps, ReactNode } from 'react'
 import { Button } from '@/interfaces/shadcn/components/ui/button'
@@ -9,10 +8,10 @@ import type {
   InboxSort,
   InboxView,
   NotificationRepository,
-} from '../../../../../contexts/communication/contracts/notification-client.api'
-import { NotificationInbox } from './repository-notification-inbox.view'
-import { inboxOptions } from './repository-inbox-query.model'
-import type { NotificationFilters } from './repository-inbox-query.model'
+} from '../../../../contexts/communication/contracts/notification-client.api'
+import { NotificationInbox } from './notification-inbox.view'
+import { inboxOptions, useNotificationView } from './notification-inbox-query.model'
+import type { NotificationFilters } from './notification-inbox-query.model'
 import {
   GroupControl,
   ManageNotifications,
@@ -21,7 +20,7 @@ import {
   SortControl,
   WatchedRepositories,
   useNotificationPreferences,
-} from './repository-notification-controls.view'
+} from './notification-controls.view'
 
 export function NotificationCenter({
   subject,
@@ -31,6 +30,7 @@ export function NotificationCenter({
   renderFilter,
   renderSource,
   renderWatched,
+  refreshContributors,
   lineSettings,
   invitations,
   reviews,
@@ -43,18 +43,18 @@ export function NotificationCenter({
   renderFilter: (view: InboxView, unread: boolean, label: string, current: boolean) => ReactNode
   renderSource: ComponentProps<typeof NotificationInbox>['renderSource']
   renderWatched: (repository: NotificationRepository) => ReactNode
+  refreshContributors: (repositoryId: string) => Promise<void>
   lineSettings: ReactNode
   invitations: ReactNode
   reviews?: ReactNode
   pendingInvitations?: ReactNode
 }) {
   const settings = useNotificationPreferences(subject)
-  const { useView } = useRepository()
-  const summary = useView('notifications', {
+  const summary = useNotificationView('notifications', {
     ...inboxOptions(subject, { overview: 'repositories' }),
     enabled: filters.panel !== 'invitations',
   })
-  const subscriptions = useView('notifications', {
+  const subscriptions = useNotificationView('notifications', {
     ...inboxOptions(subject, { overview: 'subscriptions' }),
     enabled: filters.panel === 'subscriptions',
   })
@@ -132,7 +132,11 @@ export function NotificationCenter({
         {filters.panel === 'invitations' ? (
           invitations
         ) : filters.panel === 'watching' ? (
-          <WatchedRepositories subject={subject} renderRepository={renderWatched} />
+          <WatchedRepositories
+            subject={subject}
+            renderRepository={renderWatched}
+            refreshContributors={refreshContributors}
+          />
         ) : filters.panel === 'settings' ? (
           <section
             aria-label={m.notification_settings_nav()}

@@ -28,9 +28,7 @@ type RepositoryView =
   | 'access'
   | 'location'
   | 'stars'
-  | 'notifications'
   | 'profile'
-  | 'watch'
   | 'feed'
   | 'browse'
 

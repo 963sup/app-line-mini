@@ -2,7 +2,7 @@ import { conversationTransactions } from '../../dependencies/repository/firestor
 import { maySendPrivateActivity } from '../workforce/workforce-line-private-activity.server.ts'
 import { maySendTrial } from './line-messaging-line-review.server.ts'
 import { resolveConversationDigest } from './line-messaging-conversation-digest.server.ts'
-import { mayDeliverLineGroup } from '../repository/repository-line-group-delivery.server.ts'
+import { mayDeliverLineGroup } from './line-messaging-line-group-delivery.server.ts'
 import type { adminFirestore } from '../../../infrastructure/integrations/firebase-admin/firestore/firebase-admin-firestore.server.ts'
 import { readFirestoreSnapshot } from '../../../infrastructure/integrations/firebase-admin/firestore/firebase-admin-unit-of-work.server.ts'
 import { runtimeMessagingClient } from '../../../infrastructure/integrations/line/messaging/line-runtime-client.server.ts'

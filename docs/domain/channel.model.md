@@ -106,7 +106,7 @@ Channel 持有[群組每日推論預算](../../src/contexts/communication/domain
 
 #### 綁定與交互
 
-[Group Binding](../../src/contexts/communication/domain/channel-group-binding-resource-group.aggregate.ts)記錄渠道群組、資源定位、歸屬世代、能力起點及修訂。[能力表](../../src/contexts/communication/domain/channel-group-binding-capabilities.vo.ts)列出各種資源可啟用的動作。[能力判定](../../src/contexts/communication/domain/channel-group-binding-active-line-capability.policy.ts)核對事件是否落在有效窗口。[Workforce](../../src/contexts/operations/application/workforce-group-check-in.command.ts)解析簽到簽退目標並記錄結果。
+[Group Binding](../../src/contexts/communication/domain/channel-group-binding-resource-group.aggregate.ts)記錄渠道群組、資源定位、歸屬世代、能力起點及修訂。[能力表](../../src/contexts/communication/domain/channel-group-binding-capabilities.vo.ts)列出各種資源可啟用的動作。[能力判定](../../src/contexts/communication/domain/channel-group-binding-active-line-capability.policy.ts)核對事件是否落在有效窗口。[Channel 群組互動](../../src/contexts/communication/application/channel-group-check-in.command.ts) 在同一交易核對來源資格、綁定世代與唯一目標，記錄互動結果及待回覆工作；只有 Workforce 接受的休息才寫入參與事實。互動收據以 LINE destination 與 event ID 去重。
 
 <a id="model-7"></a>
 

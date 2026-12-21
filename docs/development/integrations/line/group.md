@@ -138,7 +138,7 @@ Check [binding decisions](../../../../tests/oracles/channel/channel-group-bindin
 
 Follow the [user steps](group.md#使用者操作) to verify attendance in an organization repository. Check-out must complete the same activity that check-in started.
 
-To trace the [Workforce interaction receipt](../../../design/line/DESIGN.md#root-collections-and-handover-conditions), inspect the `lineGroupInteractions` fields `eventId`, `subject`, `groupId`, `resource`, `capability`, `action`, and `result`. Look up the reply status in the LINE inbox using the same Firestore document ID. Both records are server-side data available through the Emulator UI or an authorized environment console.
+To trace the [Channel interaction receipt](../../../design/line/DESIGN.md#root-collections-and-handover-conditions), inspect the `lineGroupInteractions` fields `eventId`, `subject`, `groupId`, `resource`, `capability`, `action`, and `result`. Look up the reply status in the LINE inbox using the same Firestore document ID. Both records are server-side data available through the Emulator UI or an authorized environment console.
 
 [Resource and interaction design](../../../design/line/SPEC.md) · [Interaction entry points and verification](../../../design/line/SPEC.md#交互入口與驗收) · [LINE development on devices](README.md#真機開發) · [Firebase Emulator](../firebase.md#本機與驗收)
 <a id="project-接入驗收"></a>

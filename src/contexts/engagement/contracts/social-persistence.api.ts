@@ -8,6 +8,7 @@ export {
 } from '../domain/social-profile-status.vo.ts'
 export type { ProfileStatus, ProfileStatusCommand } from '../domain/social-profile-status.vo.ts'
 
+export { changeSavedSponsors } from '../domain/social-sponsors-sponsor-page.aggregate.ts'
 export type { SponsorPages } from '../ports/outbound/social-sponsor-pages.out-port.ts'
 export type {
   SponsorAccount,

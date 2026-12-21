@@ -1,4 +1,3 @@
-export type { GroupCheckInRecord } from '../domain/workforce-attendance-group-check-in.policy.ts'
 export type { ActivityScope, ActivityWrite } from './workforce-activity.schema.ts'
 export type { Movement } from '../domain/workforce-movement.entity.ts'
 export type {

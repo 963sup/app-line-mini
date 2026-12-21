@@ -1,6 +1,11 @@
 import type { GroupReplyScope } from '../../../infrastructure/integrations/line/messaging/delivery/line-protocol.protocol.ts'
 import { activeLineCapability } from '../../../contexts/communication/contracts/channel-public.api.ts'
-import { resolveGroupActions } from '../../../contexts/communication/contracts/channel-application.api.ts'
+import {
+  authorizeBoundCheckIn,
+  commitGroupCheckIn,
+  resolveGroupActions,
+  runGroupCheckIn,
+} from '../../../contexts/communication/contracts/channel-application.api.ts'
 import type { GroupAction } from '../../../contexts/communication/contracts/channel-public.api.ts'
 import { readRepositoryWorkAccess } from '../repository/repository-collaboration.server.ts'
 import { resolveLineResource } from './line-messaging-line-resource-scope.server.ts'
@@ -11,16 +16,11 @@ import {
 } from './line-messaging-line-conversation.server.ts'
 import { humanRecords } from '../../../contexts/operations/adapters/outbound/persistence/workforce/firestore/workforce-human.server.ts'
 import { readActivitySession } from '../../../contexts/operations/adapters/outbound/persistence/workforce/firestore/workforce-attendance.server.ts'
-import { attendanceSource } from '../../../contexts/communication/adapters/outbound/persistence/persistence-group-sources.adapter.ts'
-import { scopedGroupReceipt } from '../../../contexts/operations/adapters/outbound/persistence/workforce/firestore/workforce-group-check-in.server.ts'
+import { scopedGroupReceipt } from '../../../contexts/communication/adapters/outbound/persistence/channel/firestore/channel-group-interaction.server.ts'
+import { toggleHumanInterval } from '../../../contexts/operations/contracts/workforce-application.api.ts'
+import { participationUrl } from '../../../infrastructure/integrations/line/mini-app/line-url.protocol.ts'
 import {
-  authorizeBoundCheckIn,
-  commitGroupCheckIn,
-  runGroupCheckIn,
-  toggleHumanInterval,
-} from '../../../contexts/operations/contracts/workforce-application.api.ts'
-import { lineGroupReply } from '../../../infrastructure/integrations/line/messaging/group/line-group-reply.protocol.ts'
-import {
+  lineGroupReply,
   receiveCheckIn,
   resolveLineCommand,
 } from '../../../contexts/communication/adapters/inbound/line/line-group-command.adapter.ts'
@@ -52,32 +52,18 @@ export async function handleLineGroupInteraction(
         work.run((scope) => {
           const receipt = scopedGroupReceipt(scope, destination, eventId)
           const bindings = lineGroupBindingAccess(scope)
-          const revisions = new Map<string, string>()
-          const authorized: Array<string> = []
           return commitGroupCheckIn(
             command,
             { eventId, groupId, subject, occurredAt: timestamp },
             {
               exists: () => receipt.exists(),
-              bindings: async () =>
-                (await bindings.forGroup(groupId)).map((row) => {
-                  if (row.resource.kind === 'Repository')
-                    revisions.set(row.resource.id, row.revision)
-                  return attendanceSource(row)
-                }),
-              isPresent: (binding) => bindings.isPresent(binding),
-              authorize: async (binding, actor) => {
-                const access = await authorizeBoundCheckIn(binding, () =>
-                  repositoryActivityAccess(scope, binding.resource.id, actor, binding.ownerId),
-                )
-                const revision = revisions.get(binding.resource.id)
-                if (!access || !revision) return
-                authorized.push(revision)
-                return access
-              },
-              perform: ({ resource, ownerId }, access, actor, intent) => {
+              forGroup: bindings.forGroup,
+              isPresent: bindings.isPresent,
+              authorize: (id, ownerId, actor) =>
+                repositoryActivityAccess(scope, id, actor, ownerId),
+              break: (repositoryId, ownerId, access, actor, requestedAt) => {
                 const target = {
-                  repositoryId: resource.id,
+                  repositoryId,
                   ownerId,
                   expectedOwnerGeneration: access.ownerGeneration,
                 }
@@ -88,23 +74,23 @@ export async function handleLineGroupInteraction(
                   {
                     ...target,
                     requestId: receipt.requestId,
-                    kind: intent.action,
-                    requestedAt: intent.requestedAt,
+                    kind: 'break',
+                    requestedAt,
                   },
                   receivedAt,
                 )
               },
               record: (entry) => receipt.record(entry),
-              stageReply: (outcome) => {
-                if (!subject || !userId || !authorized.length) return
+              stageReply: (outcome, revisions) => {
+                if (!subject || !userId || !revisions.length) return
                 return stageGroupReply(
                   scope,
                   destination,
                   eventId,
                   replyToken,
-                  lineGroupReply(command, outcome),
+                  lineGroupReply(command, outcome, participationUrl),
                   receivedAt,
-                  { groupId, userId, subject, occurredAt: timestamp, revisions: authorized },
+                  { groupId, userId, subject, occurredAt: timestamp, revisions },
                 )
               },
             },

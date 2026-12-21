@@ -2,7 +2,11 @@ import type { OwnershipFacts } from '../../../../../../governance/contracts/orga
 import type { TransactionScope } from '../../../../../../../core/transaction/transaction-scope.core.ts'
 import { runFirestoreTransaction } from '../../../../../../../infrastructure/integrations/firebase-admin/firestore/firebase-admin-native-transaction.server.ts'
 import type { DocumentSnapshot, Firestore } from 'firebase-admin/firestore'
-import { isOrganizationId } from '../../../../../../governance/contracts/organization-public.api.ts'
+import {
+  isOrganizationId,
+  mayManageOwners,
+} from '../../../../../../governance/contracts/organization-public.api.ts'
+import { changeSavedSponsors } from '../../../../../contracts/social-persistence.api.ts'
 import type {
   SponsorAccount,
   SponsorPages,
@@ -42,7 +46,7 @@ export function firestoreSponsorPages(
   }
 
   return {
-    async list(subject, canPublish) {
+    async list(subject) {
       const userRef = users.doc(subject)
       const [user, memberships, publicUsers, publicOrganizations] = await Promise.all([
         userRef.get(),
@@ -68,7 +72,7 @@ export function firestoreSponsorPages(
           .filter(
             (doc) =>
               isOrganizationId(doc.id) &&
-              canPublish({
+              mayManageOwners(subject, {
                 members: doc.get('members'),
                 directOwners: doc.get('directOwners'),
               }),
@@ -89,27 +93,31 @@ export function firestoreSponsorPages(
       if (!user.exists) return { status: 'not-found' }
       return { status: 'ok', bookmarks: await readBookmarks(user) }
     },
-    save(subject, accountId, requirePublished, decide) {
+    save(subject, accountId, saved) {
       return runFirestoreTransaction(db, async (tx) => {
         const userRef = users.doc(subject)
         const user = await tx.get(userRef)
         if (!user.exists) return { status: 'not-found' }
         const target = (isOrganizationId(accountId) ? accounts : users).doc(accountId)
-        const published =
-          requirePublished && (await tx.get(target)).get('sponsorPublished') === true
-        const decision = decide(user.get('savedSponsors') ?? [], published)
+        const published = saved && (await tx.get(target)).get('sponsorPublished') === true
+        const decision = changeSavedSponsors(
+          user.get('savedSponsors') ?? [],
+          accountId,
+          saved,
+          published,
+        )
         if (decision.status !== 'ok') return decision
         tx.update(userRef, { savedSponsors: decision.ids })
         return { status: 'ok' }
       })
     },
-    publish(subject, organizationId, profile, canPublish) {
+    publish(subject, organizationId, profile) {
       return runFirestoreTransaction(db, async (tx, scope) => {
         const userRef = users.doc(subject)
         if (!(await tx.get(userRef)).exists) return { status: 'not-found' }
         if (organizationId) {
           const current = await readOrganization(scope, organizationId)
-          if (!current || !canPublish(current)) return { status: 'forbidden' }
+          if (!current || !mayManageOwners(subject, current)) return { status: 'forbidden' }
         }
         tx.update(organizationId ? accounts.doc(organizationId) : userRef, {
           sponsorProfile: profile,

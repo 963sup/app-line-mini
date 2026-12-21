@@ -1,7 +1,7 @@
 import { readCompleteView } from '../../../../../../../infrastructure/persistence/firestore/firestore-read-complete-view.server.ts'
 import { runFirestoreTransaction } from '../../../../../../../infrastructure/integrations/firebase-admin/firestore/firebase-admin-native-transaction.server.ts'
 import type { Firestore } from 'firebase-admin/firestore'
-import type { RepositoryEvent } from '../../../../../contracts/repository-public.api.ts'
+import type { RepositoryPulseEvent } from '../../../../../contracts/repository-persistence.api.ts'
 import type { RepositoryProvider } from './repository-main.server.ts'
 
 /** Provide a single read snapshot for the caller's authorized pulse query. */
@@ -12,7 +12,7 @@ export function withRepositoryPulseFacts<T>(
   repositoryId: string,
   read: (
     access: Awaited<ReturnType<ReturnType<RepositoryProvider>['permission']>>,
-    events: (from: number, until: number) => Promise<Array<RepositoryEvent>>,
+    events: (from: number, until: number) => Promise<Array<RepositoryPulseEvent>>,
   ) => Promise<T>,
 ) {
   return runFirestoreTransaction(
@@ -26,7 +26,7 @@ export function withRepositoryPulseFacts<T>(
           events.where('occurredAt', '>=', from).where('occurredAt', '<', until),
           5000,
         )
-        return snapshot.docs.map((doc) => doc.data() as RepositoryEvent)
+        return snapshot.docs.map((doc) => doc.data() as RepositoryPulseEvent)
       })
     },
     { readOnly: true },

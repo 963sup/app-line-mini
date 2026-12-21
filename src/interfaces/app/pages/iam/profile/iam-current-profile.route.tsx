@@ -9,5 +9,6 @@ const CurrentProfilePage = lazy(async () => ({
 export const Route = createFileRoute('/_mini-app/profile/')({ component: RoutePage })
 
 function RoutePage() {
-  return useMiniAppContext() ? <CurrentProfilePage /> : null
+  const session = useMiniAppContext()
+  return session ? <CurrentProfilePage {...session} /> : null
 }

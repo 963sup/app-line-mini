@@ -1,10 +1,6 @@
-import {
-  activeLineCapability,
-  matchesBindingScope,
-} from '../../communication/contracts/channel-public.api.ts'
-import { isRepositoryEligibleForGroupDelivery } from '../domain/repository-delivery-group-delivery.policy.ts'
-import type { GroupNotificationSources } from '../ports/outbound/repository-group-notification-sources.out-port.ts'
-import type { LineGroupClosure, LineGroupDelivery } from '../contracts/repository-public.api.ts'
+import { activeLineCapability, matchesBindingScope } from '../contracts/channel-public.api.ts'
+import type { GroupNotificationSources } from '../ports/outbound/notification-group-notification-sources.out-port.ts'
+import type { LineGroupClosure, LineGroupDelivery } from '../contracts/notification-public.api.ts'
 
 type Closure = { id: string; repositoryId: string; occurredAt: number; number: number }
 
@@ -14,12 +10,7 @@ export async function notifyLineGroupOfIssueClosure(
   enqueue: (notification: LineGroupClosure) => void,
 ) {
   const repository = await sources.repository(event.repositoryId)
-  if (
-    !repository ||
-    !repository.ownerId.startsWith('organization:') ||
-    !isRepositoryEligibleForGroupDelivery(repository)
-  )
-    return
+  if (!repository || !repository.ownerId.startsWith('organization:') || !repository.eligible) return
   const bindings = await sources.bindings({ kind: 'Repository', id: event.repositoryId })
   const eligible = await Promise.all(
     bindings.map(async (binding) =>
@@ -56,9 +47,5 @@ export async function mayDeliverLineGroupNotification(
   )
     return false
   const repository = await sources.repository(repositoryId)
-  return (
-    !!repository &&
-    matchesBindingScope(binding, repository) &&
-    isRepositoryEligibleForGroupDelivery(repository)
-  )
+  return !!repository && matchesBindingScope(binding, repository) && repository.eligible
 }

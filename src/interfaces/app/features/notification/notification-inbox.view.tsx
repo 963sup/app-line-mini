@@ -1,24 +1,22 @@
-import { refreshMatching } from '../../../query/query-refresh.model'
-import { useRepository } from '../repository-use-repository.model'
 import { formatDate, formatTime } from '@/interfaces/app/i18n/i18n-formatting.model'
 import * as m from '@/interfaces/app/i18n/generated/messages.js'
 import { Checkbox } from '@/interfaces/shadcn/components/ui/checkbox'
-import { noticeViews } from '../repository-query-keys.model'
 import { failureText } from '@/interfaces/app/feedback/feedback-failure-text.model'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { useQueryClient } from '@tanstack/react-query'
-import { Button } from '../../../../shadcn/components/ui/button'
+import { Button } from '../../../shadcn/components/ui/button'
 import type {
   AssignmentNotice,
   InboxCursor,
   InboxSort,
   InboxView,
-  NoticeState,
-} from '../../../../../contexts/communication/contracts/notification-client.api'
-import { run as changeState } from '../../../../../contexts/communication/adapters/inbound/functions/repository/inbox/set-notice-state.functions'
-import { inboxOptions } from './repository-inbox-query.model'
-import type { InboxGroup } from './repository-inbox-query.model'
+} from '../../../../contexts/communication/contracts/notification-client.api'
+import {
+  inboxOptions,
+  useNoticeChange,
+  useNotificationView,
+} from './notification-inbox-query.model'
+import type { InboxGroup } from './notification-inbox-query.model'
 
 type InboxProps = {
   subject: string
@@ -50,17 +48,7 @@ function NotificationItem({
   toggle: () => void
   renderSource: InboxProps['renderSource']
 }) {
-  const client = useQueryClient()
-  const update = useRepository().useCommand('notifications.update', {
-    mutationFn: async (intent: NoticeState) => {
-      const result = await changeState({ data: { ...intent, subject } })
-      if (result.status !== 'ok') throw result
-    },
-    onSettled: async (_data, error, intent) => {
-      afterChange()
-      await refreshMatching(client, noticeViews(subject, error === null ? intent.field : undefined))
-    },
-  })
+  const update = useNoticeChange(subject, 'notifications.update', afterChange)
   return (
     <li className="resource-list-row grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
       <div className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-start gap-x-2 gap-y-1">
@@ -149,26 +137,15 @@ export function NotificationInbox({
   group,
   renderSource,
 }: InboxProps) {
-  const { useView, useCommand } = useRepository()
-  const query = useView(
+  const query = useNotificationView(
     'notifications',
     inboxOptions(subject, { view, unread, repositoryId, cursor, term, sort }),
   )
   const subscriptions = view === 'subscriptions'
   const [selected, select] = useState<Array<string>>([])
-  const client = useQueryClient()
-  const bulk = useCommand('notifications.bulk', {
-    mutationFn: async (field: 'read' | 'saved' | 'done' | 'subscribed') => {
-      const result = await changeState({
-        data: { subject, threadIds: selected, field, value: field !== 'subscribed' },
-      })
-      if (result.status !== 'ok') throw result
-    },
-    onSettled: async (_data, error, field) => {
-      select([])
-      if (cursor) onPage()
-      await refreshMatching(client, noticeViews(subject, error === null ? field : undefined))
-    },
+  const bulk = useNoticeChange(subject, 'notifications.bulk', () => {
+    select([])
+    if (cursor) onPage()
   })
   if (query.isPending) return <p role="status">{m.loading_notifications()}</p>
   if (query.isError)
@@ -202,7 +179,13 @@ export function NotificationInbox({
           {selected.length > 0 &&
             (subscriptions ? (['subscribed'] as const) : (['read', 'saved', 'done'] as const)).map(
               (field) => (
-                <Button key={field} disabled={bulk.isPending} onClick={() => bulk.mutate(field)}>
+                <Button
+                  key={field}
+                  disabled={bulk.isPending}
+                  onClick={() =>
+                    bulk.mutate({ field, threadIds: selected, value: field !== 'subscribed' })
+                  }
+                >
                   {
                     {
                       read: m.mark_read(),

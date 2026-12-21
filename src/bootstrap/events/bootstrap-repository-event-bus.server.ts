@@ -8,20 +8,21 @@ import {
 import { receiveRepositoryCollaboration } from '../operations/repository/repository-receive-collaboration.server.ts'
 import { receiveIssueEdited } from '../operations/repository/repository-receive-issue-edited.server.ts'
 import { receiveIssueAssignment } from '../operations/repository/repository-receive-issue-assignment.server.ts'
-import { enqueueGroupIssueClosure } from '../operations/repository/repository-line-group-delivery.server.ts'
+import { enqueueGroupIssueClosure } from '../operations/line-messaging/line-messaging-line-group-delivery.server.ts'
 import {
   recordRepositoryActionAttempt,
   recordRepositoryClosureAction,
-  repositoryEvents,
 } from '../operations/repository/repository-collaboration.server.ts'
 import { applyIssueAchievement } from '../operations/account/account-collaboration.server.ts'
-import type { RepositoryEventSubscription } from '../../contexts/collaboration/contracts/repository-public.api.ts'
+import { firestoreEventBus } from '../../infrastructure/messaging/event-bus/repository/event-bus-repository-event-bus.server.ts'
+import type { RepositoryEventSubscription } from '../../infrastructure/messaging/event-bus/repository/event-bus-repository-event-bus.server.ts'
+import { adminFirestore } from '../../infrastructure/integrations/firebase-admin/firestore/firebase-admin-firestore.server.ts'
 import type { TransactionScope } from '../../core/transaction/transaction-scope.core.ts'
 
 const repositoryEventSubscribers: Array<RepositoryEventSubscription<TransactionScope>> = [
-  { ...repositorySubscriptions.checkout, handle: receiveRepositoryCheckout },
-  { ...repositorySubscriptions.privateCheckIn, handle: enqueuePrivateActivity },
-  { ...repositorySubscriptions.privateCheckOut, handle: enqueuePrivateActivity },
+  { name: 'finance-checkout', type: 'activity.checked-out', handle: receiveRepositoryCheckout },
+  { name: 'line-private-check-in', type: 'activity.checked-in', handle: enqueuePrivateActivity },
+  { name: 'line-private-check-out', type: 'activity.checked-out', handle: enqueuePrivateActivity },
   { ...repositorySubscriptions.assignment, handle: receiveIssueAssignment },
   { ...repositorySubscriptions.mention, handle: receiveIssueEdited },
   ...collaborationRoutes.map((route) => ({
@@ -49,5 +50,5 @@ const repositoryEventSubscribers: Array<RepositoryEventSubscription<TransactionS
 ]
 
 export function repositoryEventBus() {
-  return repositoryEvents(repositoryEventSubscribers)
+  return firestoreEventBus(adminFirestore(), repositoryEventSubscribers)
 }

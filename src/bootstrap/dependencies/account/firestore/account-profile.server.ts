@@ -1,4 +1,5 @@
-import { gistLibraryRef } from '../../../../contexts/collaboration/adapters/outbound/persistence/gist/firestore/gist-gists.server.ts'
+import { removeGistLibrary } from '../../../../contexts/collaboration/adapters/outbound/persistence/gist/firestore/gist-gists.server.ts'
+import { prepareFollowRemoval } from '../../../../contexts/engagement/adapters/outbound/persistence/social/firestore/social-follow.server.ts'
 import { prepareChatRemoval } from '../../../../contexts/communication/adapters/outbound/persistence/channel/firestore/channel-chat-link.server.ts'
 import { firestoreUnitOfWork } from '../../../../infrastructure/integrations/firebase-admin/firestore/firebase-admin-unit-of-work.server.ts'
 import { stageProfileRemoval } from '../../../../contexts/governance/contracts/iam-application.api.ts'
@@ -21,7 +22,13 @@ export {
 export function stageFirestoreProfileRemoval(uid: string) {
   return firestoreUnitOfWork().run((scope) =>
     stageProfileRemoval({
-      ...profileRemovalStore(scope, uid, prepareChatRemoval, gistLibraryRef),
+      ...profileRemovalStore(
+        scope,
+        uid,
+        prepareChatRemoval,
+        removeGistLibrary,
+        prepareFollowRemoval,
+      ),
       hasOwnedProjects: () => hasOwnedProjects(scope, uid),
       hasOwnedRepositories: () => hasOwnedRepositories(scope, uid),
       prepareRepositoryAccountRemoval: () => prepareRepositoryAccountRemoval(scope, uid),

@@ -42,3 +42,10 @@ export function canViewOrganizationParticipation(
     (actorId === subject || access.owner)
   )
 }
+
+export function canEnableGroupCheckIn(repository: {
+  organizationOwned: boolean
+  archived: boolean
+}) {
+  return repository.organizationOwned && !repository.archived
+}

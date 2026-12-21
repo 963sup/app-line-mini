@@ -1,11 +1,26 @@
-import type { CheckInOutEvent } from '../../../../contracts/workforce-public.api.ts'
+import type { CheckInOutEvent } from '../../../contracts/workforce-public.api.ts'
 
 const prefix = 'private-activity:'
 
-export function privateActivityPush(
+/** Map only the authorized attendance destination to its durable provider attempt. */
+export function stagePrivateAttendanceDelivery(
   event: CheckInOutEvent,
-  binding: { to: string; observedAt: number },
+  binding: {
+    channel?: 'line' | 'telegram'
+    to: string
+    observedAt: number
+    destination: string
+  },
   ports: {
+    telegram: (job: {
+      repositoryId: string
+      eventId: string
+      observedAt: number
+      to: string
+      bot: string
+      sendBefore: number
+      action: CheckInOutEvent['type']
+    }) => void
     miniAppUrl: () => string
     deliveryRetryKey: (parts: ReadonlyArray<string>) => string
     stage: (
@@ -15,6 +30,17 @@ export function privateActivityPush(
     ) => void
   },
 ) {
+  if (binding.channel === 'telegram')
+    return ports.telegram({
+      repositoryId: event.repositoryId,
+      eventId: event.id,
+      observedAt: binding.observedAt,
+      to: binding.to,
+      bot: binding.destination,
+      sendBefore: event.occurredAt + 15 * 60 * 1000,
+      action: event.type,
+    })
+  if (binding.channel !== 'line') return
   const key = ports.deliveryRetryKey(['private-activity', event.id])
   const guard = prefix + JSON.stringify([event.repositoryId, event.id, binding.observedAt])
   const url =

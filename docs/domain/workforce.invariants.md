@@ -21,7 +21,7 @@
 
 ### Human 參與配對
 
-[Repository Activity](../../src/contexts/operations/contracts/workforce-activity-repository-activity.contract.ts) 沿用原操作 ID，輸入輸出依 [Human 契約](../../src/contexts/operations/contracts/workforce-participation-schemas.schema.ts)。[群組命令](../../src/contexts/operations/application/workforce-group-check-in.command.ts)與 MINI App 共用[寫入用例](../../src/contexts/operations/application/workforce-record-participation.command.ts)。
+[Repository Activity](../../src/contexts/operations/contracts/workforce-activity-repository-activity.contract.ts) 沿用原操作 ID，輸入輸出依 [Human 契約](../../src/contexts/operations/contracts/workforce-participation-schemas.schema.ts)。[群組命令](../../src/contexts/communication/application/channel-group-check-in.command.ts)只交接定位簽到簽退至 MINI App 的[寫入用例](../../src/contexts/operations/application/workforce-record-participation.command.ts)；休息委由 [Workforce 區間用例](../../src/contexts/operations/application/workforce-manage-human.command.ts)。
 
 [直接操作](../../src/contexts/operations/application/workforce-operate-participation.command.ts)先核對可選的預期身分，錯配時讀寫均不開交易。每次嘗試重驗參與資格。唯讀查詢不建寫入介面。寫入時，只有明示要求本人通知、預期身分相符且指定歸屬世代的新事件可附加通知意圖。當前授權與預期世代通過後先核對收據。新操作依序核對封存、圍籬及有效配對。透過[交易內的讀寫介面](../../src/contexts/operations/ports/outbound/workforce-participation.out-port.ts)共同提交場次、指標、收據、事件和必要待送工作。
 

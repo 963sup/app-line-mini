@@ -7,11 +7,6 @@ export type {
   ActivityScope,
   ActivityWrite,
 } from './workforce-activity.schema.ts'
-export type {
-  GroupCheckInIntent,
-  GroupCheckInResult,
-} from '../domain/workforce-attendance-group-check-in.policy.ts'
-
 export { participationSchemas } from './workforce-participation-schemas.schema.ts'
 export type { HumanInput, HumanRecord } from './workforce-human-human.contract.ts'
 export { canViewOrganizationParticipation } from '../domain/workforce-attendance-check-in-access.policy.ts'

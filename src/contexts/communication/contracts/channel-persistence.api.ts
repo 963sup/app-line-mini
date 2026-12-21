@@ -29,3 +29,5 @@ export type {
 export type { ChatLink } from '../domain/channel-endpoint-chat-link.aggregate.ts'
 export type { ChatLinkStore } from '../ports/outbound/channel-chat-link.out-port.ts'
 export type { CreationSession } from '../domain/channel-conversation-creation.policy.ts'
+
+export type { GroupCheckInRecord } from '../domain/channel-group-binding-capabilities.vo.ts'

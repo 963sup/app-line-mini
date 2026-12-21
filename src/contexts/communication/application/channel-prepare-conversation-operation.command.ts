@@ -5,7 +5,7 @@ import { answerSources } from './channel-answer-conversation.query.ts'
 import { searchEvidence } from './channel-search-evidence.query.ts'
 import type { ConversationEvidenceStore } from '../ports/outbound/channel-evidence-store.out-port.ts'
 import { collectConversationBatch } from './channel-process-conversation-sources.command.ts'
-import type { FixedFileReference } from '../../operations/contracts/resource-public.api.ts'
+import type { ConfirmedToolChange } from './channel-operate-confirmed-tool.command.ts'
 import { sameResourceRef } from '../../../core/resource/resource-ref.core.ts'
 import type { ConversationInput } from '../contracts/channel-public.api.ts'
 import { hasPendingEvidence } from '../domain/channel-conversation.aggregate.ts'
@@ -29,10 +29,7 @@ export async function prepareConversationOperation(
     transfer: (
       record: Conversation,
       item: Tool,
-      command:
-        | { action: 'adopt' | 'complete' | 'cancel' | 'withdraw' }
-        | { action: 'change-date'; date: string | null; expectedDate: string | null }
-        | { action: 'submit'; evidence: FixedFileReference },
+      command: ConfirmedToolChange,
     ) => Promise<{ status: 'ok' | 'conflict' | 'invalid' | 'forbidden' | 'not-found' }>
     save: (record: Conversation) => void
     revoke: (policyId: string, subject: string) => void

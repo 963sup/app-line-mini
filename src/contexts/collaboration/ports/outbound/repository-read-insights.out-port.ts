@@ -1,3 +1,5 @@
+import type { CheckInOutEvent } from '../../../operations/contracts/workforce-public.api.ts'
+import type { RepositoryEvent } from '../../contracts/repository-public.api.ts'
 import type { VersionReader, VersionScope } from './repository-store.out-port.ts'
 import type { DiscussionContribution } from '../../domain/repository-discussion-contribution-insights.service.ts'
 import type {
@@ -18,6 +20,11 @@ export type ObserveVisit = VersionScope & {
   section: TrafficSection
   source?: TrafficSource
 }
+/** The authorized pulse projects activity occurrences; Workforce remains their producer. */
+export type RepositoryPulseEvent =
+  | RepositoryEvent
+  | Pick<CheckInOutEvent, 'type' | 'occurredAt' | 'actorId' | 'ownerId'>
+
 type InsightAccess = { ownerId: string; canMaintain: boolean }
 export type InsightReader = {
   versions: Pick<VersionReader, 'access' | 'state'>

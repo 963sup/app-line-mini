@@ -1,6 +1,9 @@
 import { viewerQueries } from '../../query/query-policy.model.ts'
 import { useQueryClient } from '@tanstack/react-query'
-import { browseScope } from '../../features/repository/repository-query-keys.model.ts'
+import {
+  browseScope,
+  repositoryKeys,
+} from '../../features/repository/repository-query-keys.model.ts'
 import {
   refreshFamilies,
   refreshMatching,
@@ -27,4 +30,11 @@ export function useRepositoryChangeRefresh(subject: string) {
         viewerQueries(subject, (operation) => operation.startsWith('account.')),
       ),
   }
+}
+
+/** Watch policy changes also affect the repository contributor projection. */
+export function useRefreshWatchContributors(subject: string) {
+  const client = useQueryClient()
+  return (repositoryId: string) =>
+    refreshFamilies(client, [repositoryKeys.contributorViews(subject, repositoryId)])
 }

@@ -25,8 +25,11 @@ import { Suspense, useState } from 'react'
 import type { ReactNode } from 'react'
 import { failureText } from '@/interfaces/app/feedback/feedback-failure-text.model'
 import { useMiniAppContext } from '../mini-app/mini-app-context.model'
-import { useRepositoryChangeRefresh } from '../../workflows/repository-changes/repository-changes-public.entry'
-import { RepositoryWatch } from '../../features/repository/subscription/repository-subscription.entry'
+import {
+  useRefreshWatchContributors,
+  useRepositoryChangeRefresh,
+} from '../../workflows/repository-changes/repository-changes-public.entry'
+import { RepositoryWatch } from '../../features/notification/notification-watch.entry'
 import { Button } from '../../../shadcn/components/ui/button'
 import { RepositoryPageContext } from './repository-context.model'
 
@@ -76,6 +79,7 @@ function RepositoryShell({
   const [editing, setEditing] = useState(false)
   const navigate = useRepositoryNavigate(useNavigate())
   const { refreshProjects, refreshAfterTransfer } = useRepositoryChangeRefresh(subject)
+  const refreshContributors = useRefreshWatchContributors(subject)
   const query = useRepositoryList(subject, ownerId, undefined, repositoryId)
   const entry = query.data?.repositories.find((repository) => repository.id === repositoryId)
 
@@ -159,7 +163,11 @@ function RepositoryShell({
             <RepositoryRefresh directoryReadAt={query.dataUpdatedAt} />
             <RepositoryStar subject={subject} repositoryId={repositoryId} />
             <Suspense fallback={null}>
-              <RepositoryWatch subject={subject} repositoryId={repositoryId} />
+              <RepositoryWatch
+                subject={subject}
+                repositoryId={repositoryId}
+                refreshContributors={refreshContributors}
+              />
             </Suspense>
             {headerActions}
           </div>

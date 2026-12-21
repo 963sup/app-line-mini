@@ -31,3 +31,8 @@ export type {
   CreationSession,
   CreationInput,
 } from '../domain/channel-conversation-creation.policy.ts'
+
+export type {
+  GroupCheckInIntent,
+  GroupCheckInResult,
+} from '../domain/channel-group-binding-capabilities.vo.ts'

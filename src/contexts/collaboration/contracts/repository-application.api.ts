@@ -71,17 +71,12 @@ export { runScopedFollowUp } from '../application/repository-run-follow-up.comma
 export type { FollowUpCommand } from '../domain/repository-issue-follow-up.service.ts'
 export { readLocation } from '../application/repository-read-location.query.ts'
 export { browseResources } from '../application/repository-browse-resources.query.ts'
-export { searchRepositories } from '../application/repository-search-repositories.query.ts'
 export { scanRepositoryResources } from '../application/repository-scan-repository-resources.query.ts'
 export { prepareRepositoryAccountRemoval } from '../application/repository-prepare-account-removal.command.ts'
 export {
   readVisibleCollaborationSource,
   readCollaborationParticipantPage,
 } from '../application/repository-read-collaboration-source.query.ts'
-export {
-  mayDeliverLineGroupNotification,
-  notifyLineGroupOfIssueClosure,
-} from '../application/repository-line-group-issue-closed.handler.ts'
 export { isRepositoryEligibleForGroupDelivery as eligibleForGroupDelivery } from '../domain/repository-delivery-group-delivery.policy.ts'
 export { suggestSteps } from '../application/repository-suggest-steps.query.ts'
 

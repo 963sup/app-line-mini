@@ -143,7 +143,7 @@ Repository 為作業提出預約 → 資源來源核對資格與時段；資源�
 
 [Human](#domain-human-model) 保留人力容量分類，尚無獨立配置承諾。技師本人以 Actor 身分對一次作業提出簽到或簽退。接受後由 [Workforce](workforce.model.md#model) 維護場次與觀測事實。人力占用、工時核定與發放資格依各自規則判定。本人通知意圖須綁定該次操作者與歸屬世代，[重送](workforce.invariants.md#ports)不新增事件。
 
-群組打卡由 [Workforce](../../src/contexts/operations/ports/outbound/workforce-group-check-in.out-port.ts) 定義來源 Port，只讀資源、歸屬、在席及打卡生效窗口。多個合格目標時拒絕自動選擇。
+[Channel 群組互動](../../src/contexts/communication/application/channel-group-check-in.command.ts) 依歸屬、在席及能力窗口選出唯一目標；[Workforce](../../src/contexts/operations/application/workforce-eligible-participation.query.ts) 決定參與資格。多個合格目標時拒絕自動選擇。
 
 #### Information Inventory and Fixed References
 
@@ -210,7 +210,7 @@ The following use `repository.activity.` as a common prefix. Field types and for
 | `list` | Optional person, start/end times, session identifier | Returns archive state, generation, management eligibility, personal current session, cross-repository hint, and visible details |
 | `participation` | Optional person and start/end times | Returns deduplicated, sorted personnel list and daily check-in counts |
 
-[LINE Group Commands](../../src/contexts/operations/application/workforce-group-check-in.command.ts) additionally resolve using binding and event time; group check-out uses `requestedAt`. Unbound, disabled, unauthorized, or multiple eligible targets return `unbound`, `disabled`, `forbidden`, and `ambiguous`, respectively. Unidentified self returns `unauthenticated`.
+[LINE Group Commands](../../src/contexts/communication/application/channel-group-check-in.command.ts) resolve a target using binding and event time; check-in and checkout open the app, while break uses `requestedAt`. Unbound, disabled, unauthorized, or multiple eligible targets return `unbound`, `disabled`, `forbidden`, and `ambiguous`, respectively. Unidentified self returns `unauthenticated`.
 
 #### Write Acceptance
 
@@ -275,7 +275,7 @@ The above are traceable test entry points. Candidate capabilities have no delive
 | 場次 `CheckInSession` | `repositoryId / ownerId / sessionId`，含 `subject`、`ownerGeneration`、`checkedInAt`、可選的 `checkedOutAt` 與兩次定位快照 | 位於 `repositories/{repositoryId}/activityOwners/{ownerId}/activitySessions/{sessionId}`。簽退更新原場次 |
 | 有效指標 `ActiveCheckIn` | `activeCheckIns/{subject}` 指向庫、Owner、場次與世代 | 以全域 User 為競爭鍵。簽到設定，簽退刪除。替換失效指標時保留舊場次 |
 | 操作收據 | 同一 Activity Owner 下的 `receipts/{eventId}`，保存世代與意圖指紋 | 事件鍵依序取 `activity`、庫、Owner、本人、`requestId`。簽到時事件鍵也是新場次 ID |
-| 群組互動 | `lineGroupInteractions` 以 LINE destination 與事件識別去重 | 可保存拒絕結果。收到互動不代表已產生參與事實 |
+| 群組互動（Channel）      | `lineGroupInteractions` 以 LINE destination 與事件識別去重                                                                 | 可保存拒絕結果，不是 Workforce 參與事實                                                                  |
 | 公開事件 | `activity.checked-in`、`activity.checked-out` 含事件、場次、作業、本人及發生時間 | 有企業歸附的簽退附帶歸附版本、Owner 世代及起訖時間。定位僅留在場次 |
 | 參與日曆 | 依授權可見場次的簽到日期彙整 | 查詢時計算。人員去重，次數按場次計算 |
 
@@ -727,7 +727,7 @@ After checking current operation eligibility, target member, and issuance progra
 
 New grants subject to budget control require financial intent ID. Delegation receipts contain only transaction ID, points changed, source organization, and time. Reversals read original transaction separately; see [Points model](#domain-financial-points-model) for calculation and deduplication.
 
- verify deduplication identity, original transaction, account, and balance. Integration tests independently encode and verify existing grant and reversal document keys.
+verify deduplication identity, original transaction, account, and balance. Integration tests independently encode and verify existing grant and reversal document keys.
 
 Multiple reversals of the same direct grant deduplicate by original transaction ID. First eligible reversal creates only one opposite transaction, checking reversalOf and balance. Exact replay by same actor does not deduct points again; changed actor or intent is not successful replay.
 
@@ -780,7 +780,7 @@ Direct references: [manage-knowledge-entry.ts](../../src/contexts/operations/app
 
 Draft (skip verification and publish directly) → Reject; Draft (valid fixed evidence in same Repository) → Verified; Verified (publish) → Public result does not disclose internal decisions; Public result does not disclose internal decisions (withdrawal or invalid evidence) → Ordinary readers cannot obtain protected content.
 
- checks evidence read counts and results for managers and ordinary readers across four states.
+checks evidence read counts and results for managers and ordinary readers across four states.
 
 <a id="domain-information-model"></a>
 

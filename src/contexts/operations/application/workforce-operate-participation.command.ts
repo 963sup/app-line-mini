@@ -39,6 +39,7 @@ export async function operateParticipation(
     ) => ParticipationCommand
     publish: (scope: TransactionScope, event: CheckInOutEvent) => void
     dispatch: (event: CheckInOutEvent) => Promise<unknown>
+    deliver?: (event: Pick<CheckInOutEvent, 'repositoryId' | 'id'>) => Promise<unknown>
     now: () => number
   },
 ): Promise<ActivityResult> {
@@ -72,7 +73,15 @@ export async function operateParticipation(
     )
     return recordParticipation(command, subject, input, access, ports.now())
   })
-  if (result.status === 'ok' && 'event' in result && result.event)
+  if (result.status === 'ok' && 'event' in result && result.event) {
     await ports.dispatch(result.event)
+    if (input.notifySelf && ports.deliver)
+      try {
+        await ports.deliver(result.event)
+      } catch {
+        // The occurrence is committed; an uncertain private delivery cannot undo attendance.
+        console.warn('Personal delivery unavailable')
+      }
+  }
   return { status: result.status }
 }

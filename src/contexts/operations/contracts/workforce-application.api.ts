@@ -4,12 +4,7 @@ export {
 } from '../application/workforce-eligible-participation.query.ts'
 export { readOwnActiveParticipation } from '../application/workforce-active-participation.query.ts'
 
-export {
-  commitGroupCheckIn,
-  runGroupCheckIn,
-} from '../application/workforce-group-check-in.command.ts'
-export { authorizeBoundCheckIn } from '../application/workforce-authorize-bound-check-in.query.ts'
-export { canEnableGroupCheckIn } from '../domain/workforce-attendance-group-check-in.policy.ts'
+export { canEnableGroupCheckIn } from '../domain/workforce-attendance-check-in-access.policy.ts'
 
 export { toggleHumanInterval, operateHuman } from '../application/workforce-manage-human.command.ts'
 

@@ -1,6 +1,7 @@
 import { permitsWork } from '../domain/channel-group-binding-group-work.policy.ts'
 import type { WorkChange } from '../domain/channel-group-binding-group-work.policy.ts'
 import { matchesBindingScope } from '../domain/channel-group-binding-resource-group.aggregate.ts'
+import type { GroupBinding } from '../domain/channel-group-binding-resource-group.aggregate.ts'
 import type {
   GroupListing,
   ManagedLineResource,
@@ -215,4 +216,25 @@ export async function listGroupResources(
       })
   }
   return { status: 'ok' as const, rows }
+}
+
+/** The same source authorization snapshot establishes binding incarnation and check-in/out eligibility. */
+export async function authorizeBoundCheckIn<
+  TAccess extends { ownerId: string; ownerGeneration: number; archived: boolean },
+>(
+  binding: Pick<GroupBinding, 'resource' | 'ownerId' | 'incarnation'>,
+  checkIn: () => Promise<TAccess | undefined>,
+) {
+  if (binding.resource.kind !== 'Repository' || !isOrganizationId(binding.ownerId)) return
+  const access = await checkIn()
+  if (
+    !access ||
+    access.archived ||
+    !matchesBindingScope(binding, {
+      ownerId: access.ownerId,
+      incarnation: String(access.ownerGeneration),
+    })
+  )
+    return
+  return access
 }

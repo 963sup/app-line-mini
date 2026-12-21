@@ -1,4 +1,5 @@
 import { firestoreTransaction } from '../../../../../../../infrastructure/integrations/firebase-admin/firestore/firebase-admin-transaction-scope.server.ts'
+import type { EventFact } from '../../../../../../../core/event/event-fact.core.ts'
 import type { TransactionScope } from '../../../../../../../core/transaction/transaction-scope.core.ts'
 import { runFirestoreTransaction } from '../../../../../../../infrastructure/integrations/firebase-admin/firestore/firebase-admin-native-transaction.server.ts'
 import type { Firestore } from 'firebase-admin/firestore'
@@ -12,11 +13,7 @@ import type {
   CountActionRuns,
   LoadActionRuns,
 } from '../../../../../contracts/repository-persistence.api.ts'
-import type {
-  IssueClosed,
-  RepositoryEvent,
-  WorkflowRun,
-} from '../../../../../contracts/repository-public.api.ts'
+import type { IssueClosed, WorkflowRun } from '../../../../../contracts/repository-public.api.ts'
 
 import type { RepositoryProvider } from './repository-main.server.ts'
 
@@ -85,7 +82,7 @@ export function firestoreActionRunCount(
 /** Observe only actual execution outcomes. The successful receipt and observation commit together. */
 export async function recordClosureAttempt(
   scope: TransactionScope,
-  event: RepositoryEvent,
+  event: EventFact<string> & { repositoryId: string },
   observation: AttemptObservation,
 ) {
   const { db, transaction: tx } = firestoreTransaction(scope)

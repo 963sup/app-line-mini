@@ -45,9 +45,6 @@ export const collaborationRoutes = collaboration.flatMap(({ triggers }) =>
 
 /** Subscription names address existing pending deliveries. Handlers and policy stay with each consumer. */
 export const repositorySubscriptions = {
-  checkout: { name: 'finance-checkout', type: 'activity.checked-out' },
-  privateCheckIn: { name: 'line-private-check-in', type: 'activity.checked-in' },
-  privateCheckOut: { name: 'line-private-check-out', type: 'activity.checked-out' },
   assignment: { name: 'notification-inbox', type: 'issue.assigned' },
   mention: { name: 'notification-issue-mention', type: 'issue.edited' },
   achievement: { name: 'account-achievements', type: 'issue.closed' },

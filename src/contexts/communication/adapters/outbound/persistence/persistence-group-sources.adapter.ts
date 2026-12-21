@@ -6,14 +6,6 @@ function evidence(row: GroupBinding) {
   return { ownerId, incarnation, groupId, capturedAt, activatedAt, state }
 }
 
-export function attendanceSource(row: GroupBinding) {
-  return {
-    ...evidence(row),
-    resource: row.resource,
-    capabilities: { 'check-in-out': row.capabilities['check-in-out'] },
-  }
-}
-
 export function notificationSource(row: GroupBinding) {
   return {
     ...evidence(row),

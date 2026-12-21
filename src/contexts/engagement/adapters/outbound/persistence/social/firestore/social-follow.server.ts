@@ -51,6 +51,19 @@ export function setFirestoreFollow(db: Firestore, subject: string): SetFollow {
   }
 }
 
+/** Prepare both directions of the account's Follow relationships before the joint deletion. */
+export async function prepareFollowRemoval(scope: TransactionScope, uid: string) {
+  const { db, transaction } = firestoreTransaction(scope)
+  const follows = db.collection('accountFollows')
+  const [incoming, outgoing] = await Promise.all([
+    transaction.get(follows.where('followed', '==', uid)),
+    transaction.get(follows.where('follower', '==', uid)),
+  ])
+  return () => {
+    for (const edge of [...incoming.docs, ...outgoing.docs]) transaction.delete(edge.ref)
+  }
+}
+
 export async function searchPublicProfiles(
   db: Firestore,
   subject: string,

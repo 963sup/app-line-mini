@@ -104,8 +104,8 @@ oracleProperty<(typeof histories)[number], unknown>({
           directlyGrantedRepositories,
           profiles: () => Promise.resolve([]),
           repositories: () => Promise.resolve([]),
-          projects(owners) {
-            searched.push(...owners)
+          projects(owner) {
+            searched.push(owner)
             return Promise.resolve([])
           },
         },

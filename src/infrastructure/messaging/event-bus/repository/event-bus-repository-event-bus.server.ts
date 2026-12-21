@@ -3,19 +3,35 @@ import { runFirestoreTransaction } from '../../../integrations/firebase-admin/fi
 import { randomUUID } from 'node:crypto'
 import { FieldPath } from 'firebase-admin/firestore'
 import type { Firestore } from 'firebase-admin/firestore'
-import type {
-  RepositoryEvent,
-  RepositoryEventSubscription,
-} from '../../../../contexts/collaboration/contracts/repository-public.api.ts'
+import type { RepositoryEvent } from '../../../../contexts/collaboration/contracts/repository-public.api.ts'
+import type { CheckInOutEvent } from '../../../../contexts/operations/contracts/workforce-public.api.ts'
+import type { AttemptObservation } from '../../../../contexts/collaboration/contracts/repository-persistence.api.ts'
+import type { EventSubscription } from '../../../../core/event/event-fact.core.ts'
 import { firestoreTransaction } from '../../../integrations/firebase-admin/firestore/firebase-admin-transaction-scope.server.ts'
 import type { TransactionScope } from '../../../../core/transaction/transaction-scope.core.ts'
 
+/** One persisted delivery stream carries independently published Repository and Workforce facts. */
+type RepositoryStreamEvent = RepositoryEvent | CheckInOutEvent
+
+export type RepositoryEventSubscription<TScope> = EventSubscription<
+  TScope,
+  RepositoryStreamEvent
+> & {
+  /** An explicitly paged consumer returns a continuation; its writes and cursor advance commit together. */
+  page?: (scope: TScope, event: RepositoryEvent, cursor?: string) => Promise<string | undefined>
+  recordAttempt?: (
+    scope: TScope,
+    event: RepositoryStreamEvent,
+    observation: AttemptObservation,
+  ) => Promise<void> | void
+}
+
 /** Stage producer facts and named pending work without depending on consumer implementation modules. */
 export function firestoreEventPublisher(
-  routes: ReadonlyArray<{ name: string; type: RepositoryEvent['type'] }>,
+  routes: ReadonlyArray<{ name: string; type: RepositoryStreamEvent['type'] }>,
 ) {
   return {
-    publish(scope: TransactionScope, event: RepositoryEvent) {
+    publish(scope: TransactionScope, event: RepositoryStreamEvent) {
       const { db, transaction } = firestoreTransaction(scope)
       transaction.create(
         db.collection('repositories').doc(event.repositoryId).collection('events').doc(event.id),
@@ -44,13 +60,14 @@ export function firestoreEventBus(
   const source = (repositoryId: string, id: string) =>
     db.collection('repositories').doc(repositoryId).collection('events').doc(id)
   const delivery = (id: string, name: string) => pending.doc(id + '.' + name)
-  const matching = (event: RepositoryEvent) => subscribers.filter((s) => s.type === event.type)
+  const matching = (event: RepositoryStreamEvent) =>
+    subscribers.filter((s) => s.type === event.type)
 
   async function consume(id: string) {
     const attemptId = randomUUID(),
       startedAt = Date.now()
     let attempted:
-      | { subscriber: RepositoryEventSubscription<TransactionScope>; event: RepositoryEvent }
+      | { subscriber: RepositoryEventSubscription<TransactionScope>; event: RepositoryStreamEvent }
       | undefined
     try {
       return await runFirestoreTransaction(db, async (tx, scope) => {
@@ -63,13 +80,15 @@ export function firestoreEventBus(
         if (!subscriber) throw new Error('Unknown Repository event subscriber')
         const event = (
           await tx.get(source(task.get('repositoryId'), task.get('eventId')))
-        ).data() as RepositoryEvent | undefined
+        ).data() as RepositoryStreamEvent | undefined
         if (!event || event.type !== subscriber.type)
           throw new Error('Missing or unexpected Repository event')
         attempted = { subscriber, event }
         let next: string | undefined
-        if (subscriber.page) next = await subscriber.page(scope, event, task.get('cursor'))
-        else {
+        if (subscriber.page) {
+          if ('sessionId' in event) throw Error('Participation events have no paged consumer')
+          next = await subscriber.page(scope, event, task.get('cursor'))
+        } else {
           if (event.type === 'issue.closed' && subscriber.type === 'issue.closed')
             await subscriber.handle(scope, event)
           else if (event.type === 'issue.assigned' && subscriber.type === 'issue.assigned')
@@ -130,7 +149,7 @@ export function firestoreEventBus(
 
   return {
     ...firestoreEventPublisher(subscribers),
-    dispatch(event: RepositoryEvent) {
+    dispatch(event: RepositoryStreamEvent) {
       return attempt(
         matching(event).map((s) => delivery(event.id, s.name).id),
         8,

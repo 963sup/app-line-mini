@@ -5,7 +5,6 @@ import { firestoreTransaction } from '../../../../../../../infrastructure/integr
 import { firestoreUsernames } from '../../organization/firestore/organization-username.server.ts'
 
 import { stableTupleKey } from '../../../../../../../infrastructure/persistence/firestore/firestore-stable-tuple-key.server.ts'
-import { isInterfaceLocale } from '../../../../../../platform/contracts/preference-public.api.ts'
 import {
   privatePreferenceChange,
   selectedActivityDestination,
@@ -24,17 +23,6 @@ import type { DocumentReference, Firestore, Transaction } from 'firebase-admin/f
 import { adminFirestore } from '../../../../../../../infrastructure/integrations/firebase-admin/firestore/firebase-admin-firestore.server.ts'
 
 type ChatLinks = (scope: TransactionScope) => Pick<ChatLinkStore, 'account'>
-
-export async function readIdentityProfile(uid: string) {
-  const profile = await adminFirestore().collection('users').doc(uid).get()
-  const displayName = profile.get('displayName')
-  const locale = profile.get('interfaceLocale')
-  return {
-    exists: profile.exists,
-    ...(isInterfaceLocale(locale) ? { interfaceLocale: locale } : {}),
-    displayName: typeof displayName === 'string' ? displayName : undefined,
-  }
-}
 
 function lineBindingId(channelId: string, subject: string) {
   if (!channelId || !/^U[0-9a-f]{32}$/i.test(subject)) throw new Error('無效的 LINE 身分')

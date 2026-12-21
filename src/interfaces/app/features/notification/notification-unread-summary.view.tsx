@@ -1,10 +1,9 @@
-import { useRepository } from '../repository-use-repository.model'
 import * as m from '@/interfaces/app/i18n/generated/messages.js'
-import { inboxOptions } from './repository-inbox-query.model'
-import { Button } from '../../../../shadcn/components/ui/button'
+import { inboxOptions, useNotificationView } from './notification-inbox-query.model'
+import { Button } from '../../../shadcn/components/ui/button'
 
 export function UnreadSummary({ subject }: { subject: string }) {
-  const query = useRepository().useView(
+  const query = useNotificationView(
     'notifications',
     inboxOptions(subject, { view: 'inbox', unread: true }),
   )

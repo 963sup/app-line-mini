@@ -18,7 +18,7 @@ vi.mock(
   () => auth,
 )
 vi.mock(
-  '../../src/contexts/governance/adapters/outbound/persistence/iam/firestore/iam-line-identity.server.ts',
+  '../../src/contexts/governance/adapters/outbound/persistence/iam/firestore/iam-profile.server.ts',
   () => ({
     readIdentityProfile: profile,
   }),

@@ -384,6 +384,8 @@ retainContracts('repository', 'content', {
     list: 'content.announcement.list',
     withdraw: 'content.announcement.withdraw',
   },
+})
+retainContracts('notification', 'line-messaging', {
   'digest-subscription/digest-subscription': {
     read: 'conversation.digestSubscription.read',
     subscribe: 'conversation.digestSubscription.subscribe',

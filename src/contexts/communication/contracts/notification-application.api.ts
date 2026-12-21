@@ -22,3 +22,7 @@ export { readInbox } from '../application/notification-read-inbox.query.ts'
 export { receiveIssueAssignment } from '../application/notification-receive-issue-assignment.handler.ts'
 export { receiveIssueMention } from '../application/notification-receive-issue-mention.handler.ts'
 export { receiveCollaborationEvent } from '../application/notification-receive-collaboration.handler.ts'
+export {
+  mayDeliverLineGroupNotification,
+  notifyLineGroupOfIssueClosure,
+} from '../application/notification-line-group-issue-closed.handler.ts'

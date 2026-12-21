@@ -1,9 +1,8 @@
 import { canViewOrganizationParticipation } from '../../operations/contracts/workforce-public.api.ts'
 import type { IssueClosed } from '../domain/repository-issue.aggregate.ts'
-import type { RepositoryEvent } from '../contracts/repository-public.api.ts'
+import type { RepositoryPulseEvent } from '../ports/outbound/repository-read-insights.out-port.ts'
 import { utcDayKey, utcDayMs } from '../../../core/time/time-calendar-day.core.ts'
 import { pulseWindow } from '../domain/repository-insights-pulse.service.ts'
-import { listRepositoryParticipants } from './repository-list-participants.query.ts'
 
 /** Use current repository access before loading events, and limit check-in/out disclosure to its owner scope. */
 export async function readPulse(
@@ -13,7 +12,7 @@ export async function readPulse(
   access:
     | { canRead: boolean; ownerId: string; organizationMember: boolean; owner: boolean }
     | undefined,
-  readEvents: (from: number, until: number) => Promise<Array<RepositoryEvent>>,
+  readEvents: (from: number, until: number) => Promise<Array<RepositoryPulseEvent>>,
 ) {
   if (!access?.canRead) return { status: 'not-found' } as const
   const { from, until } = pulseWindow(days, now)
@@ -28,9 +27,24 @@ export async function readPulse(
     )
     .sort((a, b) => b.at - a.at || b.number - a.number)
   const closures = activities.filter((event): event is IssueClosed => event.type === 'issue.closed')
-  const participants = listRepositoryParticipants(activities, (ownerId, actorId) =>
-    canViewOrganizationParticipation(subject, ownerId, actorId, access),
-  )
+  const participants = new Set<string>()
+  for (const event of activities) {
+    if (!event.actorId) continue
+    switch (event.type) {
+      case 'issue.assigned':
+      case 'issue.closed':
+        participants.add(event.actorId)
+        break
+      case 'activity.checked-in':
+      case 'activity.checked-out':
+        if (
+          event.ownerId &&
+          canViewOrganizationParticipation(subject, event.ownerId, event.actorId, access)
+        )
+          participants.add(event.actorId)
+        break
+    }
+  }
   return {
     status: 'ok',
     pulse: {
@@ -40,7 +54,7 @@ export async function readPulse(
       activeIssues: new Set([...opened.map((e) => e.number), ...closures.map((e) => e.number)])
         .size,
       ...summarizePulse(closures, from, until),
-      participants,
+      participants: [...participants].sort(),
     },
   } as const
 }

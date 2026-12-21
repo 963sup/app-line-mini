@@ -26,6 +26,7 @@ import {
   dailyBudget,
   extractPendingCandidates,
   findPresentGroupBinding,
+  manageDigestSubscription,
   operateConversation as operate,
   permitsConversationPolicy,
   prepareConversationBatches,
@@ -51,6 +52,8 @@ import type {
 import { downloadConversationContent } from '../../../infrastructure/integrations/line/messaging/group/line-conversation-content.server.ts'
 import { vectorModel } from '../../../contexts/communication/adapters/outbound/persistence/channel/firestore/channel-vector-state.adapter.ts'
 import type { SummaryProvider } from '../../../contexts/communication/contracts/channel-public.api.ts'
+import type { Principal } from '../../../core/identity/identity-principal.core.ts'
+import type { DigestSubscriptionOperation } from '../../../contexts/communication/contracts/notification-digest-subscription-digest-subscription.contract.ts'
 import type { ResourceScope } from '../../../core/resource/resource-scope.core.ts'
 import type { TransactionScope } from '../../../core/transaction/transaction-scope.core.ts'
 import { adminFirestore } from '../../../infrastructure/integrations/firebase-admin/firestore/firebase-admin-firestore.server.ts'
@@ -261,6 +264,17 @@ export async function operateConversation(
         randomUUID,
       ),
   })
+}
+
+/** Preserves the same source policy and recipient verification used by the LINE compatibility API. */
+export async function operateDigestSubscription(
+  { subject }: Principal,
+  input: DigestSubscriptionOperation,
+  db?: Parameters<typeof operateConversation>[2],
+) {
+  return manageDigestSubscription(subject, input, (command) =>
+    operateConversation(subject, command, db),
+  )
 }
 
 /** 群組指定摘要只私送已驗證且具有來源管理權的操作者。 */

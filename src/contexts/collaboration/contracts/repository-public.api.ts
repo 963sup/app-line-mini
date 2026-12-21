@@ -1,17 +1,9 @@
 import type { RepositoryItemLocation } from '../domain/repository-item-location.vo.ts'
-import type { CheckInOutEvent } from '../../operations/contracts/workforce-public.api.ts'
-
-import type { AttemptObservation } from '../domain/repository-actions-delivery-attempt.entity.ts'
-
 import type { Issue, IssueRelation } from '../domain/repository-issue-detail.entity.ts'
 
 import type { CollaborationEvent } from '../domain/repository-collaboration-event.event.ts'
 
-import type {
-  EventFact,
-  EventSubscription,
-  VersionedOccurrence,
-} from '../../../core/event/event-fact.core.ts'
+import type { EventFact, VersionedOccurrence } from '../../../core/event/event-fact.core.ts'
 
 import type { IssueClosed, IssueEdited } from '../domain/repository-issue.aggregate.ts'
 
@@ -98,41 +90,14 @@ export {
 
 export type { WorkflowId, WorkflowRun } from '../domain/repository-actions-workflows.aggregate.ts'
 
-export type RepositoryEvent =
-  | IssueAssigned
-  | IssueClosed
-  | IssueEdited
-  | CollaborationEvent
-  | CheckInOutEvent
+export type RepositoryEvent = IssueAssigned | IssueClosed | IssueEdited | CollaborationEvent
 
 export interface RepositoryEventBus<TScope> {
   publish: (scope: TScope, event: RepositoryEvent) => void
   dispatch: (event: RepositoryEvent) => Promise<number>
 }
 
-export type RepositoryEventSubscription<TScope> = EventSubscription<TScope, RepositoryEvent> & {
-  /** An explicitly paged consumer returns a continuation; its writes and cursor advance commit together. */
-  page?: (scope: TScope, event: RepositoryEvent, cursor?: string) => Promise<string | undefined>
-  recordAttempt?: (
-    scope: TScope,
-    event: RepositoryEvent,
-    observation: AttemptObservation,
-  ) => Promise<void> | void
-}
-
 export type { CollaborationEvent } from '../domain/repository-collaboration-event.event.ts'
-
-export type LineGroupDelivery = {
-  repositoryId: string
-  revision: string
-  groupId: string
-}
-
-export type LineGroupClosure = LineGroupDelivery & {
-  eventId: string
-  ownerId: string
-  number: number
-}
 
 export {
   parseResourceNumber,

@@ -1,19 +1,13 @@
-import type { OwnershipFacts } from '../../../governance/contracts/organization-public.api.ts'
 import type {
   SponsorAccount,
   SponsorProfile,
-  changeSavedSponsors,
 } from '../../domain/social-sponsors-sponsor-page.aggregate.ts'
 
 type Missing = { status: 'not-found' }
-type CanPublishOrganization = (facts: OwnershipFacts) => boolean
 
-/** Mutations reread the actor and relevant source facts inside the transaction that applies the decision. */
+/** List the actor’s eligible pages; publication rechecks source direct ownership and bookmarks recheck publication in their transactions. */
 export interface SponsorPages {
-  list: (
-    subject: string,
-    canPublish: CanPublishOrganization,
-  ) => Promise<
+  list: (subject: string) => Promise<
     | Missing
     | {
         status: 'ok'
@@ -25,17 +19,15 @@ export interface SponsorPages {
   listBookmarks: (
     subject: string,
   ) => Promise<Missing | { status: 'ok'; bookmarks: Array<SponsorAccount> }>
-  /** The transaction may retry the decision. Keep it side-effect free; removal also works after unpublication. */
+  /** Re-read publication and apply the Social bookmark invariant in the transaction; removal survives withdrawal. */
   save: (
     subject: string,
     accountId: string,
-    requirePublished: boolean,
-    decide: (ids: Array<string>, published: boolean) => ReturnType<typeof changeSavedSponsors>,
+    saved: boolean,
   ) => Promise<Missing | { status: 'ok' } | { status: 'conflict'; message: string }>
   publish: (
     subject: string,
     organizationId: string | undefined,
     profile: SponsorProfile | null,
-    canPublish: CanPublishOrganization,
   ) => Promise<Missing | { status: 'forbidden' } | { status: 'ok' }>
 }

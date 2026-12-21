@@ -1,5 +1,8 @@
-import { useRepository } from '../repository-use-repository.model'
-import { refreshFamilies } from '../../../query/query-refresh.model'
+import {
+  repositoryWatchKey,
+  useNotificationView,
+  useWatchChange,
+} from './notification-inbox-query.model'
 import * as m from '@/interfaces/app/i18n/generated/messages.js'
 import { ChevronDown, Eye } from 'lucide-react'
 import { Button } from '@/interfaces/shadcn/components/ui/button'
@@ -14,21 +17,18 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/interfaces/shadcn/components/ui/dropdown-menu'
-import { useQueryClient } from '@tanstack/react-query'
-import type {
-  WatchKind,
-  WatchPolicy,
-} from '../../../../../contexts/communication/contracts/notification-client.api.ts'
-import { run as readSubscription } from '../../../../../contexts/communication/adapters/inbound/functions/repository/subscription/read-subscription.functions'
-import { run as setSubscription } from '../../../../../contexts/communication/adapters/inbound/functions/repository/subscription/set-subscription.functions'
-import { repositoryWatchKey, watchViews } from '../repository-query-keys.model'
+import type { WatchKind } from '../../../../contexts/communication/contracts/notification-client.api.ts'
+import { run as readSubscription } from '../../../../contexts/communication/adapters/inbound/functions/repository/subscription/read-subscription.functions'
 import { failureText } from '@/interfaces/app/feedback/feedback-failure-text.model'
 
 /** Repository Watch selects supported notification categories; Thread delivery stays in Notification. */
-export function RepositoryWatch(scope: Parameters<typeof repositoryWatchKey>[0]) {
-  const client = useQueryClient()
-  const { useView, useCommand } = useRepository()
-  const query = useView('watch', {
+export function RepositoryWatch({
+  refreshContributors,
+  ...scope
+}: Parameters<typeof repositoryWatchKey>[0] & {
+  refreshContributors: (repositoryId: string) => Promise<void>
+}) {
+  const query = useNotificationView('watch', {
     queryKey: repositoryWatchKey(scope),
     queryFn: async ({ signal }) => {
       const result = await readSubscription({ data: scope, signal })
@@ -36,14 +36,7 @@ export function RepositoryWatch(scope: Parameters<typeof repositoryWatchKey>[0])
       return result
     },
   })
-  const change = useCommand('watch.change', {
-    mutationFn: async (policy: WatchPolicy) => {
-      const result = await setSubscription({ data: { ...scope, policy } })
-      if (result.status !== 'ok') throw result
-      return result
-    },
-    onSettled: (_data, error) => refreshFamilies(client, watchViews(scope, error !== null)),
-  })
+  const change = useWatchChange(scope.subject, 'watch.change', refreshContributors)
   if (query.isError) return <p role="alert">{failureText(query.error)}</p>
   if (!query.data) return null
   const { watching, policy } = query.data
@@ -52,7 +45,10 @@ export function RepositoryWatch(scope: Parameters<typeof repositoryWatchKey>[0])
     const next = checked
       ? [...kinds.filter((item) => item !== kind), kind]
       : kinds.filter((item) => item !== kind)
-    change.mutate(next.length ? { mode: 'custom', kinds: next } : { mode: 'participating' })
+    change.mutate({
+      repositoryId: scope.repositoryId,
+      policy: next.length ? { mode: 'custom', kinds: next } : { mode: 'participating' },
+    })
   }
   return (
     <div className="grid gap-1">
@@ -70,7 +66,8 @@ export function RepositoryWatch(scope: Parameters<typeof repositoryWatchKey>[0])
           <DropdownMenuRadioGroup
             value={policy.mode}
             onValueChange={(value) => {
-              if (value === 'participating' || value === 'all') change.mutate({ mode: value })
+              if (value === 'participating' || value === 'all')
+                change.mutate({ repositoryId: scope.repositoryId, policy: { mode: value } })
             }}
           >
             <DropdownMenuRadioItem value="participating" closeOnClick>

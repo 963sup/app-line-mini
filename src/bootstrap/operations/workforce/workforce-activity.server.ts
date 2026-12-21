@@ -1,6 +1,5 @@
 import { isOrganizationId } from '../../../contexts/governance/contracts/organization-public.api.ts'
 import { organizationWorkSource } from './workforce-time.server.ts'
-import { dispatchActivityResult } from '../../../contexts/communication/adapters/outbound/messaging/messaging-activity.adapter.ts'
 import { telegramDelivery } from '../telegram/telegram-activity.server.ts'
 import { repositoryEventBus } from '../../events/bootstrap-repository-event-bus.server.ts'
 /** @publicServerContract */
@@ -14,13 +13,11 @@ import {
   readOwnActiveParticipation,
 } from '../../../contexts/operations/contracts/workforce-application.api.ts'
 import type { ActivityInput } from '../../../contexts/operations/contracts/workforce-public.api.ts'
-import type { TransactionScope } from '../../../core/transaction/transaction-scope.core.ts'
 import { adminFirestore } from '../../../infrastructure/integrations/firebase-admin/firestore/firebase-admin-firestore.server.ts'
 import {
   firestoreUnitOfWork,
   readFirestoreSnapshot,
 } from '../../../infrastructure/integrations/firebase-admin/firestore/firebase-admin-unit-of-work.server.ts'
-import type { RepositoryEventBus } from '../../../contexts/collaboration/contracts/repository-public.api.ts'
 import {
   activityReader,
   siteFences,
@@ -60,11 +57,13 @@ export function listEligibleRepositoryActivities({ subject }: Principal, db = ad
 export function performActivity(
   { subject }: Principal,
   input: ActivityInput,
-  events: Pick<RepositoryEventBus<TransactionScope>, 'publish' | 'dispatch'> = repositoryEventBus(),
+  events: Pick<
+    Parameters<typeof operateParticipation>[2],
+    'publish' | 'dispatch'
+  > = repositoryEventBus(),
   delivery = telegramDelivery(),
 ) {
   const db = adminFirestore()
-  const deliver = 'notifySelf' in input && input.notifySelf ? delivery : undefined
   return operateParticipation(subject, input, {
     snapshot: (work) => readFirestoreSnapshot(db, work),
     unitOfWork: firestoreUnitOfWork(db),
@@ -81,7 +80,8 @@ export function performActivity(
         siteFences(scope, write.repositoryId, write.location),
       ),
     publish: (scope, event) => events.publish(scope, event),
-    dispatch: (event) => dispatchActivityResult(event, () => events.dispatch(event), deliver),
+    dispatch: (event) => events.dispatch(event),
+    deliver: delivery,
     now: Date.now,
   })
 }

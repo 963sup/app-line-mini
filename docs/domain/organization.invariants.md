@@ -16,17 +16,17 @@
 
 ## 契約與驗收
 
-Retain account.* and iam.member.*, iam.membership.* and iam.teamMembership.* IDs. Registration, invitation acceptance, namespace claims and account creation reuse the caller transaction. Recheck ownership at commit.
+Retain account.* and iam.member._, iam.membership._ and iam.teamMembership.* IDs. Registration, invitation acceptance, namespace claims and account creation reuse the caller transaction. Recheck ownership at commit.
 
 Disclose directory entries according to current eligibility. A directory entry gives no mutation authority.
 
 | 能力與用例 | 操作者、資源、授權及狀態效果 | 模型／用例、入口或 Port | Adapter／組裝與驗收 |
-| --- | --- | --- | --- |
-| 帳戶治理與名冊 | 有效 Owner 管理所屬帳戶。以版本更新指派／結構，拒絕移除最後有效 Owner、跨組織或有環父子關係。 | [manage-owners](../../src/contexts/governance/application/organization-manage-owners.command.ts) · [契約](../../src/contexts/governance/ports/inbound/organization-manage-owners.in-port.ts) | [接線](../../src/contexts/governance/adapters/outbound/persistence/organization/firestore/organization-ownership.server.ts)|
-| 組織與團隊 | 管理者對同一帳戶的 Team 改名或換父團隊。以帳戶版次檢查結構；查詢只列可進入範圍。 | [manage-teams](../../src/contexts/governance/application/organization-manage-teams.command.ts) · [契約](../../src/contexts/governance/contracts/organization-manage-teams-input.schema.ts) | [接線](../../src/bootstrap/operations/account/account-teams.server.ts)|
-| 帳戶目錄 | 本人從 Session 進入帳戶切換器，依 memberships 與資格列出帳戶。 | [list-my-accounts](../../src/contexts/governance/application/organization-list-my-accounts.query.ts) · [契約](../../src/contexts/governance/contracts/organization-directory-list-my-accounts.contract.ts) | [接線](../../src/bootstrap/dependencies/account/firestore/account-list-my-accounts.server.ts)|
+| -------------- | --------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| 帳戶治理與名冊 | 有效 Owner 管理所屬帳戶。以版本更新指派／結構，拒絕移除最後有效 Owner、跨組織或有環父子關係。 | [manage-owners](../../src/contexts/governance/application/organization-manage-owners.command.ts) · [契約](../../src/contexts/governance/ports/inbound/organization-manage-owners.in-port.ts)               | [接線](../../src/contexts/governance/adapters/outbound/persistence/organization/firestore/organization-ownership.server.ts) |
+| 組織與團隊     | 管理者對同一帳戶的 Team 改名或換父團隊。以帳戶版次檢查結構；查詢只列可進入範圍。              | [manage-teams](../../src/contexts/governance/application/organization-manage-teams.command.ts) · [契約](../../src/contexts/governance/contracts/organization-manage-teams-input.schema.ts)                 | [接線](../../src/bootstrap/operations/account/account-teams.server.ts)                                                      |
+| 帳戶目錄       | 本人從 Session 進入帳戶切換器，依 memberships 與資格列出帳戶。                                | [list-my-accounts](../../src/contexts/governance/application/organization-list-my-accounts.query.ts) · [契約](../../src/contexts/governance/contracts/organization-directory-list-my-accounts.contract.ts) | [接線](../../src/bootstrap/dependencies/account/firestore/account-list-my-accounts.server.ts)                               |
 
-[治理查詢](../../src/contexts/governance/application/organization-read-account-governance.query.ts)先確認直接 Owner，才在同一唯讀快照查關聯組織。[資源搜尋](../../src/contexts/governance/application/organization-search-directory.query.ts)依查詢範圍選擇來源，個人選擇器只查 Profile。
+[治理查詢](../../src/contexts/governance/application/organization-read-account-governance.query.ts)先確認直接 Owner，才在同一唯讀快照查關聯組織。[資源搜尋](../../src/contexts/governance/application/organization-search-directory.query.ts)依查詢範圍選擇來源，個人選擇器只查 Profile；每個來源依實際主體驗權後才由目錄合併及限制命中數。
 
 [目錄用例](../../src/contexts/governance/application/organization-list-my-accounts.query.ts)透過[目錄 Port](../../src/contexts/governance/ports/outbound/organization-list-my-accounts.out-port.ts)取得本人與成員事實，依 Organization 的名冊判定，只在企業可見時顯示組織所屬企業。本人目錄僅在原本可見的 Enterprise 列回傳布林值 `hasOrganizationMembership`，表示是否存在[有效組織來源](iam.model.md#model-3)。不回傳來源清單、不新增企業列，也不改變帳戶選取檢查。團隊目錄依[目前可進入的團隊](../../src/contexts/governance/application/organization-visible-teams.query.ts)隱去不可見父團隊。[LINE 註冊](../../src/contexts/governance/application/iam-register-line.command.ts)在同一交易建立身分與推薦歸屬，提交後才確認 Auth。私訊同意依 [Notification 訂閱政策](../../src/contexts/communication/domain/notification-subscription-private-delivery.policy.ts)接受較新觀測或完全相同的重送。登入與群組指令共同使用[有效帳戶解析](../../src/contexts/governance/application/iam-registered-line-identity.service.ts)，只有已綁定、Profile 存在且啟用才可取得登入憑證。
 
@@ -63,7 +63,7 @@ Disclose directory entries according to current eligibility. A directory entry g
 ### 直接名冊與存取決策
 
 | Operation | Invariant | Oracle |
-| --- | --- | --- |
+| ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | iam.member.add、iam.member.remove | 僅有效直接 Owner 可操作。新增須確認使用者存在，失效指派拒絕加入。移除不得使有效 Owner 歸零。 | [IAM-ROSTER-01](../oracles/organization/ownership-transition.md) |
 | account.owner.grant、account.owner.remove、account.owner.transfer | 授予與轉移以直接在籍為前提。當前版本下結果集合相同則不寫入。 | [IAM-ROSTER-01](../oracles/organization/ownership-transition.md) |
 | iam.invitation.accept 的帳戶加入路徑 | 先核對邀請與來源資格，再沿用同一加入規則。失敗不得完成核銷或發出資格變更。 | [邀請狀態](../oracles/iam/invitation.md)及 [IAM-ROSTER-01](../oracles/organization/ownership-transition.md) 的加入埠 |

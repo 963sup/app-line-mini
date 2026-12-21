@@ -33,13 +33,22 @@ export async function renameFirestoreProfile(
   })
 }
 
-/** Read only the private locale, joining the caller's transaction when supplied. */
-export async function readFirestoreInterfaceLocale(uid: string, scope?: TransactionScope) {
+/** Project the current account from one authoritative snapshot, including its private locale. */
+export async function readIdentityProfile(uid: string, scope?: TransactionScope) {
   const handles = scope ? firestoreTransaction(scope) : undefined
   const ref = (handles?.db ?? adminFirestore()).collection('users').doc(uid)
   const profile = handles ? await handles.transaction.get(ref) : await ref.get()
+  const displayName = profile.get('displayName')
   const locale = profile.get('interfaceLocale')
-  return isInterfaceLocale(locale) ? locale : undefined
+  return {
+    exists: profile.exists,
+    ...(isInterfaceLocale(locale) ? { interfaceLocale: locale } : {}),
+    displayName: typeof displayName === 'string' ? displayName : undefined,
+  }
+}
+
+export async function readFirestoreInterfaceLocale(uid: string, scope?: TransactionScope) {
+  return (await readIdentityProfile(uid, scope)).interfaceLocale
 }
 
 /** Only a current personal account can update its private locale; repeat writes are safe. */
@@ -85,10 +94,8 @@ export function profileRemovalStore(
   scope: TransactionScope,
   uid: string,
   prepareChatRemoval: (scope: TransactionScope, uid: string) => Promise<() => void>,
-  gistLibraryRef: (
-    db: FirebaseFirestore.Firestore,
-    uid: string,
-  ) => FirebaseFirestore.DocumentReference,
+  removeGistLibrary: (scope: TransactionScope, uid: string) => void,
+  prepareFollowRemoval: (scope: TransactionScope, uid: string) => Promise<() => void>,
 ) {
   const { db, transaction } = firestoreTransaction(scope)
   const reference = db.collection('users').doc(uid)
@@ -105,17 +112,14 @@ export function profileRemovalStore(
     },
     async prepareRemoval(bindingId?: string) {
       const removeChat = await prepareChatRemoval(scope, uid)
-      const [incoming, outgoing] = await Promise.all([
-        transaction.get(db.collection('accountFollows').where('followed', '==', uid)),
-        transaction.get(db.collection('accountFollows').where('follower', '==', uid)),
-      ])
+      const removeFollows = await prepareFollowRemoval(scope, uid)
       return () => {
         const { transaction: tx } = firestoreTransaction(scope)
         tx.delete(reference)
         removeChat()
-        tx.delete(gistLibraryRef(db, uid))
+        removeGistLibrary(scope, uid)
         if (bindingId !== undefined) deleteLineIdentity(db, tx, bindingId)
-        for (const edge of [...incoming.docs, ...outgoing.docs]) tx.delete(edge.ref)
+        removeFollows()
       }
     },
     enqueueDeletion: () => enqueueIdentityDeletion(scope, uid),

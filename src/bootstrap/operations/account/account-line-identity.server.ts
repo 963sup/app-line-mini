@@ -1,9 +1,9 @@
 /** @publicServerContract */
 import {
   lineEnrollment,
-  readIdentityProfile,
   readRegisteredLineBinding,
 } from '../../../contexts/governance/adapters/outbound/persistence/iam/firestore/iam-line-identity.server.ts'
+import { readIdentityProfile } from '../../../contexts/governance/adapters/outbound/persistence/iam/firestore/iam-profile.server.ts'
 import { firebaseSessionPrincipal } from './identity/account-firebase-session.server.ts'
 import type { LineIdentity } from '../../../contexts/governance/contracts/iam-public.api.ts'
 

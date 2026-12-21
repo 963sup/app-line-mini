@@ -10,10 +10,12 @@ import type {
   Tool,
 } from '../domain/channel-confirmed-item-confirmed-tools.service.ts'
 
-type ToolCommand =
-  | { action: 'read' | 'adopt' | 'complete' | 'cancel' | 'withdraw' }
+/** A source-confirmed item mutation; preparation and destination translation accept the same intent. */
+export type ConfirmedToolChange =
+  | { action: 'adopt' | 'complete' | 'cancel' | 'withdraw' }
   | { action: 'change-date'; date: string | null; expectedDate: string | null }
   | { action: 'submit'; evidence: FixedFileReference }
+type ToolCommand = { action: 'read' } | ConfirmedToolChange
 
 type Failure = { status: 'not-found' | 'forbidden' | 'invalid' | 'conflict' | 'inactive' }
 type ToolResult =
@@ -40,7 +42,7 @@ type TaskCommand =
   | { action: 'complete'; confirmed: TaskFacts; now: number }
 type ExpenseCommand =
   | { action: 'read' | 'adopt' }
-  | { action: 'submit'; evidence: FixedFileReference }
+  | Extract<ConfirmedToolChange, { action: 'submit' }>
 type AnnouncementFacts = { id: string; title: string; sourceSubject: string }
 
 /**

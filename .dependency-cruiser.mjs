@@ -284,7 +284,6 @@ export default {
         preferenceEntry,
         channelEntry,
       ],
-      [lineMessages + 'group/line-group-reply.protocol.ts']: [entry('workforce')],
       [lineMessages + 'messages/line-locale.protocol.ts']: [preferenceEntry],
       [lineMessages + 'messages/line-review-trial.server.ts']: [entry('organization')],
     }),

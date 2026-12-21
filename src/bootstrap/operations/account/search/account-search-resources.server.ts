@@ -11,8 +11,6 @@ import {
 } from '../../repository/repository-collaboration.server.ts'
 import { searchResourceDirectory } from '../../../../contexts/governance/contracts/organization-application.api.ts'
 import type { SearchScope } from '../../../../contexts/governance/contracts/organization-application.api.ts'
-import { searchRepositories } from '../../../../contexts/collaboration/contracts/repository-application.api.ts'
-import { searchProjects } from '../../../../contexts/collaboration/contracts/project-application.api.ts'
 
 export async function searchResourcesForActor(actor: Principal, query: SearchScope) {
   if (!matchesRequiredSubject(actor.subject, query.subject)) return { status: 'forbidden' } as const
@@ -20,8 +18,7 @@ export async function searchResourcesForActor(actor: Principal, query: SearchSco
     memberships: readAccountMemberships,
     profiles: searchPublicProfileSummaries,
     directlyGrantedRepositories: readDirectRepositoryList,
-    repositories: (owners, direct) =>
-      searchRepositories(query.subject, query.term, owners, readRepositoryList, direct),
-    projects: (owners) => searchProjects(query.subject, query.term, owners, readProjectList),
+    repositories: readRepositoryList,
+    projects: readProjectList,
   })
 }

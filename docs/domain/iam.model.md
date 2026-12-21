@@ -83,7 +83,7 @@ Account → LINE 身分與平台 UID 的對應；Account → 組織成員、直�
 
 [資源目錄](../../src/contexts/governance/application/iam-list-directory-page.query.ts)依本人、組織成員資格與來源回傳的直接授權決定候選 Owner，維護跨 Owner 的續頁位置及讀取預算。指定 Owner 時只查該範圍。目錄不授予資源讀權，Repository 與 Project 每次查詢都自行驗權。公開儲存庫瀏覽直接由 Repository 提供。
 
-[搜尋](../../src/contexts/governance/application/organization-search-directory.query.ts)回傳公開個人檔案、組織命中與候選 Owner。Bootstrap 在同一請求組合各來源命中，App 負責呈現排序。詳見[全域資源規格](../design/collaboration/global-resource-views.md)。
+[搜尋](../../src/contexts/governance/application/organization-search-directory.query.ts)選取候選 Owner，合併各來源授權命中並限制每個資源類別的結果數。Bootstrap 注入來源查詢，App 負責呈現排序。詳見[全域資源規格](../design/collaboration/global-resource-views.md)。
 
 參見[通用語言](#language)與[帳號讀取契約](../../src/contexts/governance/application/organization-read-account.query.ts)。
 
@@ -95,7 +95,7 @@ Enterprise 與 Organization 更新時保留穩定帳戶 ID。刪除由有效 Own
 
 [公開 Profile](../../src/contexts/engagement/application/social-read-public-profile.query.ts) 向已登入的使用者提供可定位的 User ID、顯示名稱，以及本人填寫的 Bio、公司、地點與公開頭像網址。Follow 由 Social 持有有方向的關係，寫入僅限 Session 本人；私人帳戶與來源資源沿用各自授權。
 
-[本人 Profile HTTP 入口](../../src/contexts/governance/adapters/inbound/http/iam/profile/user-profile.http.server.ts) 驗證更名與刪除輸入並解析 Session。[Account 用例](../../src/contexts/engagement/application/social-change-user-profile.command.ts)依已驗證的 UID 更新或移除個人檔案，刪除需明確確認。
+[本人 Profile HTTP 入口](../../src/contexts/governance/adapters/inbound/http/iam/profile/user-profile.http.server.ts) 驗證更名與刪除輸入並解析 Session。[Profile dispatcher](../../src/contexts/engagement/application/social-change-user-profile.command.ts)依已驗證的 UID 更新個人檔案；明確確認的刪除委派給 [IAM](../../src/contexts/governance/application/iam-delete-firebase-identity.command.ts)，Social、Gist、Channel 各自準備所屬資料的清理，並由同一交易提交。
 
 企業治理目錄依管理者對企業的當前資格列出實際所屬組織，並區分能否進入及管理個別組織。個人切換器仍以本人 memberships 為來源。企業 Team 的組織指派和解除重用雙方治理資格及版本檢查。團隊網址以組織 ID 和組織內的團隊 UUID 定位可見 Members、Repositories、Child teams、Settings。[治理查詢](../../src/bootstrap/dependencies/account/firestore/account-governance.server.ts) · [帳戶頁](../../src/interfaces/app/pages/iam/account/iam-owner-account.page.tsx)
 

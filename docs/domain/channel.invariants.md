@@ -113,3 +113,5 @@ The private check-in preference stores the selected link generation. Rebinding d
 
 - **MUST** Check pairing at the source decision time, including Bot departure and redelivery. Verify that rebinding never restores the old capability window.
 - **MUST NOT** Infer a person's identity or resource authority from group presence. See the [verification cases](channel.model.md#domain-group-binding-cases) and [domain model](iam.model.md#model).
+
+- **MUST** Channel 的[群組互動](../../src/contexts/communication/application/channel-group-check-in.command.ts)在同一交易重驗在席、能力窗口、來源授權、綁定世代及唯一目標，互動收據與待回覆工作同時暫存；只委由 Workforce 決定實際休息異動。重送不能再次委派或寫入。見[群組互動驗收](../../tests/properties/properties-line-work.test.ts)。

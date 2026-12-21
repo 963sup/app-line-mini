@@ -93,23 +93,13 @@ export { decideUsername } from '../domain/organization-account-addressing.aggreg
 
 export { usernameBindings } from '../ports/outbound/organization-username-store.out-port.ts'
 
-export { permitsOwnerAction } from '../domain/organization-ownership.policy.ts'
-
 export type { OwnershipSnapshot } from '../domain/organization-ownership.policy.ts'
 
 export type { UsernameStore } from '../ports/outbound/organization-username-store.out-port.ts'
 
-/** Account directory search policy: case-insensitive matching and the first 50 per source. */
+/** Compare the titles and stable IDs of directory hits. */
 export type TitledResource = { id: string; title: string }
 
 export function compareByTitle(a: TitledResource, b: TitledResource) {
   return a.title.toLowerCase().localeCompare(b.title.toLowerCase()) || a.id.localeCompare(b.id)
-}
-
-export function matching<T extends TitledResource>(entries: Array<T>, term: string) {
-  const needle = term.toLowerCase()
-  return entries
-    .filter((entry) => entry.title.toLowerCase().includes(needle))
-    .sort(compareByTitle)
-    .slice(0, 50)
 }

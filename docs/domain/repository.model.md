@@ -167,7 +167,7 @@ Wiki 儲存原始文字。讀取目前或歷史版本與編輯預覽使用同一
 
 #### Repository Activity 與具名關係
 
-[群組打卡](../../src/contexts/operations/application/workforce-group-check-in.command.ts)依綁定、啟用時間、在席與當前來源授權選出唯一儲存庫。依 LINE destination 和 event ID 去重，拒絕也留下結果。活動變更、事件、[收據](../../src/contexts/operations/adapters/outbound/persistence/workforce/firestore/workforce-group-check-in.server.ts)與待回覆工作共同提交，重送不再執行。
+[群組打卡](../../src/contexts/communication/application/channel-group-check-in.command.ts)依綁定、啟用時間、在席與當前來源授權選出唯一儲存庫。依 LINE destination 和 event ID 去重，拒絕也留下結果。活動變更、事件、[收據](../../src/contexts/communication/adapters/outbound/persistence/channel/firestore/channel-group-interaction.server.ts)與待回覆工作共同提交，重送不再執行。
 
 所有儲存庫在名稱旁提供 Actions 的手動簽到與簽退，從「自動化 → 打卡紀錄」查閱場次。[Human](resource.invariants.md#ports-3)判定資格與重送，Activity 在同一交易保存紀錄。個人庫（含 Fork）限本人，組織庫限具完整庫讀權的現行成員。Fork 依自己的歸屬與場次判定，同庫分支共用場次。個人庫不啟用組織的簽退審核或 LINE 群組打卡。查詢未完成或拒絕時不顯示操作。簽到記錄伺服器時間與可用位置，簽退配對同一筆簽到；未配對紀錄是已成立事實，不是未履行的出勤或工時義務。紀錄、配對指標、重送收據及事件在同一交易提交。`participation` 查詢按 Owner、目前授權及日期範圍，去重取得參與者，並按臺北簽到日期彙總活動日曆。[活動入口](../../src/contexts/operations/adapters/inbound/functions/workforce/activity/repository-activity.functions.ts)
 
@@ -177,7 +177,7 @@ Repository Contributor 依可讀來源庫內 Issue 的 createdBy 與成果數量
 
 Profile Contribution Graph 依相同來源的建立日期統計。具名存取管理的 collaborators 清單由 IAM 對目前 Owner、組織成員及直接授權帳戶的有效讀權推導。上述查詢均不保存名單或統計副本。
 
-Repository Participants 可在 Pulse 所選期間查閱。Issue 關閉與指派事件使用 actorId，歷史指派缺少操作者時不以接收者代填。活動事件只對目前 Owner 範圍內有活動讀權的查閱者生效。Issue 詳情則由來源 Issue 的作者、目前指派與留言作者推導 Participants。[Repository 查詢](../../src/contexts/collaboration/application/repository-list-participants.query.ts) · [Issue 查詢](../../src/contexts/collaboration/domain/repository-issue-participants.service.ts)
+Repository Participants 可在 Pulse 所選期間查閱。Issue 關閉與指派事件使用 actorId，歷史指派缺少操作者時不以接收者代填。活動事件只對目前 Owner 範圍內有活動讀權的查閱者生效。Issue 詳情則由來源 Issue 的作者、目前指派與留言作者推導 Participants。[Repository 查詢](../../src/contexts/collaboration/application/repository-read-pulse.query.ts) · [Issue 查詢](../../src/contexts/collaboration/domain/repository-issue-participants.service.ts)
 
 個人及組織庫共用同一 Repository ID、定位與生命週期。直接角色與團隊角色由庫文件保存。IAM 以授權時的組織及 Repository 快照決定能力。直接摘要讀者、公開摘要及業務成果各自具備獨立的可見性規則。
 
@@ -289,7 +289,7 @@ Repository Watch 與個別資源訂閱依下節的接收者及來源規則驗收
 
 Repository Watch 由 收件匣以 UID 與 Repository ID 的唯一組合保存政策及生效時間。Participating 不保存庫級訂閱；All 接收已接通的所有種類；Custom 選擇 Issue、Pull Request、Discussion。舊布林關注維持 Issue 關閉範圍，未經本人變更不擴大。相同政策重送保留起點，政策改變開始新窗口；取消只移除本人庫級訂閱。Watch 只提供本人庫級訂閱政策；歷史活動由 Repository Pulse 呈現，實際通知由個人收件匣呈現。
 
-通知管理提供本人關注的儲存庫與有效的資源訂閱。標為已處理後仍可管理該通知串的訂閱。自訂篩選與預設排序、分組依登入帳戶保存在目前瀏覽器，套用時重新經過來源授權查詢。[通知中心](../../src/interfaces/app/features/repository/inbox/repository-notification-center.view.tsx)
+通知管理及個人篩選屬於 [Notification](notification.model.md#domain-inbox-cases)，Repository 保有來源授權。
 
 <a id="scope-34"></a>
 
@@ -728,11 +728,11 @@ Repository Subscription 的鍵是 UID 與 Repository ID；首次關注或改變�
 
 ### 群組交付
 
-[群組通知](#scope-34)只消費已成立的 IssueClosed。Repository 依[來源庫條件](../../src/contexts/collaboration/domain/repository-delivery-group-delivery.policy.ts)、綁定版本、在席與能力生效時間挑選群組；排入工作後，執行時重驗。綁定由 Account 提供，LINE 回應由技術 Adapter 處理。收件匣旗標與供應商接受訊息是不同狀態。[派送政策](../../src/contexts/collaboration/application/repository-line-group-issue-closed.handler.ts)
+[群組通知](#scope-34)只消費已成立的 IssueClosed。Repository 依[來源庫條件](../../src/contexts/collaboration/domain/repository-delivery-group-delivery.policy.ts)、綁定版本、在席與能力生效時間挑選群組；排入工作後，執行時重驗。綁定由 Account 提供，LINE 回應由技術 Adapter 處理。收件匣旗標與供應商接受訊息是不同狀態。[派送政策](../../src/contexts/communication/application/notification-line-group-issue-closed.handler.ts)
 
 ### 收件匣服務與旗標轉移
 
-inbox 的 ThreadState 包含訂閱窗口及旗標值，applyAssignment 是依來源版本更新根的純轉移。delivery 的 isRepositoryEligibleForGroupDelivery（契約名 eligibleForGroupDelivery）只判斷來源庫條件，應以「庫可供群組派送」解讀；完整資格還需綁定世代、能力及在席。保留這兩層政策，避免其他呼叫者把單一布林當作可立即推播。Watch 沿用自己的配對與交易。來源事件由 Repository 發布，LINE 接受狀態由技術 Adapter 回報。
+inbox 的 ThreadState 包含訂閱窗口及旗標值，applyAssignment 是依來源版本更新根的純轉移。delivery 的 isRepositoryEligibleForGroupDelivery（契約名 eligibleForGroupDelivery）只判斷來源庫條件，應以「庫可供群組派送」解讀；Notification 持有完整派送資格，並依 Channel 的綁定世代、能力及在席重驗。保留這兩層政策，避免其他呼叫者把單一布林當作可立即推播。Watch 沿用自己的配對與交易。來源事件由 Repository 發布，LINE 接受狀態由技術 Adapter 回報。
 
 [Thread 模組](../../src/contexts/communication/domain/notification-inbox-thread.aggregate.ts)同時定義來源指派與人工旗標的轉移。從停收恢復訂閱，或將僅因 Watch 收到的通知串改為訂閱個別資源時，以操作時間設定接收起點。重送已生效的訂閱或變更已讀、已儲存、已處理狀態都不移動起點。舊資料缺少 subscribed 時保留既有解讀。
 
@@ -792,7 +792,7 @@ Announcement 聚合根，以 Owner、Repository 與 ID 定位 → 操作；操�
 
 #### knowledge-entry
 
-對話透過 [CurrentConversationRevision](../../src/contexts/communication/ports/outbound/channel-current-revision.out-port.ts) 取得當前在席版本，依政策期限及版本決定收錄與披露。[Delivery](../../src/contexts/collaboration/ports/outbound/repository-group-notification-sources.out-port.ts) 只讀通知所需事實，排程與送達分別驗證。
+對話透過 [CurrentConversationRevision](../../src/contexts/communication/ports/outbound/channel-current-revision.out-port.ts) 取得當前在席版本，依政策期限及版本決定收錄與披露。[Delivery](../../src/contexts/communication/ports/outbound/notification-group-notification-sources.out-port.ts) 只讀通知所需事實，排程與送達分別驗證。
 
 ### Cross-repository Issue follow-up
 
@@ -1119,7 +1119,7 @@ Check-out rejection troubleshooting: no valid check-in or a session is still act
 
 Repository retains Activity public entry points and records; participation commands and queries are executed by [Human](resource.invariants.md#ports-3). See the [Charter](#scope) for business boundaries and [Domain Map](../../src/contexts/domain-map.md) for cross-domain relationships.
 
-Direct references: [group-check-in.ts](../../src/contexts/operations/application/workforce-group-check-in.command.ts).
+Direct references: [group-check-in.ts](../../src/contexts/communication/application/channel-group-check-in.command.ts).
 
 <a id="domain-activity-cases-3"></a>
 
@@ -1211,13 +1211,13 @@ Announcement published at version v (withdraw) → withdrawn, increment version;
 
 ## repository / delivery · Group delivery eligibility
 
-Direct references: [line-group-issue-closed.ts](../../src/contexts/collaboration/application/repository-line-group-issue-closed.handler.ts), [group-notification-sources.ts](../../src/contexts/collaboration/ports/outbound/repository-group-notification-sources.out-port.ts).
+Direct references: [line-group-issue-closed.ts](../../src/contexts/communication/application/notification-line-group-issue-closed.handler.ts), [group-notification-sources.ts](../../src/contexts/communication/ports/outbound/notification-group-notification-sources.out-port.ts).
 
 Public unarchived source queues Issue closure notification → Binding still valid before sending or on retry?; Binding still valid before sending or on retry? (No) → Stop delivery; Binding still valid before sending or on retry? (Yes) → Source still public and unarchived?; Source still public and unarchived? (No) → Stop delivery; Source still public and unarchived? (Yes) → Recheck delivery eligibility.
 
 #### Revocation and cancellation
 
-[Scheduling and pre-send checks](../../src/contexts/collaboration/application/repository-line-group-issue-closed.handler.ts) share IAM's effective capability window and determine recipient eligibility based on current Repository state. Enqueuing work grants no ongoing read access. Cover stopping delivery after departure and deduplication on redelivery.
+[Scheduling and pre-send checks](../../src/contexts/communication/application/notification-line-group-issue-closed.handler.ts) share IAM's effective capability window and determine recipient eligibility based on current Repository state. Enqueuing work grants no ongoing read access. Cover stopping delivery after departure and deduplication on redelivery.
 
 <a id="domain-discussion-cases"></a>
 

@@ -18,12 +18,7 @@ import {
 } from '../../../contexts/collaboration/adapters/outbound/persistence/repository/firestore/repository-discussions.server.ts'
 import { firestoreIssues } from '../../dependencies/repository/firestore/repository-issue.server.ts'
 import { prepareStarRemoval } from '../../dependencies/repository/firestore/repository-stars.server.ts'
-import { firestoreEventBus } from '../../../infrastructure/messaging/event-bus/repository/event-bus-repository-event-bus.server.ts'
-import type {
-  ReadVisibleIssueSources,
-  RepositoryEventBus,
-  RepositoryEventSubscription,
-} from '../../../contexts/collaboration/contracts/repository-public.api.ts'
+import type { ReadVisibleIssueSources } from '../../../contexts/collaboration/contracts/repository-public.api.ts'
 import { adminFirestore } from '../../../infrastructure/integrations/firebase-admin/firestore/firebase-admin-firestore.server.ts'
 import type { TransactionScope } from '../../../core/transaction/transaction-scope.core.ts'
 
@@ -103,12 +98,6 @@ export function prepareRepositoryAccountRemoval(scope: TransactionScope, subject
     assignments: issueSources.prepareAssigneeRemoval,
     access: prepareDirectAccessRemoval.bind(undefined, firestoreRepositories),
   })
-}
-
-export function repositoryEvents(
-  subscribers: Array<RepositoryEventSubscription<TransactionScope>>,
-): RepositoryEventBus<TransactionScope> & { retryPending: () => Promise<number> } {
-  return firestoreEventBus(adminFirestore(), subscribers)
 }
 
 export function readRepositoryContentPage(

@@ -55,3 +55,15 @@ export type AssignmentNotice = RepositoryItemLocation & {
   saved: boolean
   done: boolean
 }
+
+export type LineGroupDelivery = {
+  repositoryId: string
+  revision: string
+  groupId: string
+}
+
+export type LineGroupClosure = LineGroupDelivery & {
+  eventId: string
+  ownerId: string
+  number: number
+}

@@ -1,18 +1,17 @@
 /** @publicServerContract */
 import { notificationSource } from '../../../contexts/communication/adapters/outbound/persistence/persistence-group-sources.adapter.ts'
 import type { ResourceScope } from '../../../core/resource/resource-scope.core.ts'
-import { stageIssueClosure } from '../../../contexts/collaboration/adapters/outbound/messaging/line/messaging-line-issue-closure.server.ts'
+import { stageIssueClosure } from '../../../contexts/communication/adapters/outbound/messaging/line/messaging-line-issue-closure.server.ts'
 import type { TransactionScope } from '../../../core/transaction/transaction-scope.core.ts'
 import { lineGroupBindingAccess } from '../account/account-line-group-bindings.server.ts'
-import type {
-  IssueClosed,
-  LineGroupDelivery,
-} from '../../../contexts/collaboration/contracts/repository-public.api.ts'
+import type { IssueClosed } from '../../../contexts/collaboration/contracts/repository-public.api.ts'
+import type { LineGroupDelivery } from '../../../contexts/communication/contracts/notification-public.api.ts'
+import { eligibleForGroupDelivery } from '../../../contexts/collaboration/contracts/repository-application.api.ts'
 import {
   mayDeliverLineGroupNotification,
   notifyLineGroupOfIssueClosure,
-} from '../../../contexts/collaboration/contracts/repository-application.api.ts'
-import { readRepositoryScopeState } from './repository-collaboration.server.ts'
+} from '../../../contexts/communication/contracts/notification-application.api.ts'
+import { readRepositoryScopeState } from '../repository/repository-collaboration.server.ts'
 
 import { lineMessage } from '../../../infrastructure/integrations/line/messaging/messages/line-locale.protocol.ts'
 import { miniAppUrl } from '../../../infrastructure/integrations/line/mini-app/line-url.protocol.ts'
@@ -41,6 +40,15 @@ function deliverySources(scope: TransactionScope) {
     bindings: async (resource: ResourceScope) =>
       (await store.bindings(resource)).map(notificationSource),
     isPresent: store.isPresent,
-    repository: (id: string) => readRepositoryScopeState(scope, id),
+    repository: async (id: string) => {
+      const state = await readRepositoryScopeState(scope, id)
+      return (
+        state && {
+          ownerId: state.ownerId,
+          incarnation: state.incarnation,
+          eligible: eligibleForGroupDelivery(state),
+        }
+      )
+    },
   }
 }

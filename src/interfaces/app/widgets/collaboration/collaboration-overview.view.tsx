@@ -1,7 +1,7 @@
 import * as m from '@/interfaces/app/i18n/generated/messages.js'
 import type { ReactNode } from 'react'
 import { AssignedIssueSummary } from '../resource-list/resource-list-public.entry'
-import { UnreadSummary } from '../../features/repository/inbox/repository-inbox.entry'
+import { UnreadSummary } from '../../features/notification/notification-inbox.entry'
 import { OrganizationInsights } from '../organization/organization-public.entry'
 
 /** Current personal observations and, when selected, the existing organization visibility metrics. */

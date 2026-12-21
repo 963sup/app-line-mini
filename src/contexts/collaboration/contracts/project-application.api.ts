@@ -30,8 +30,6 @@ export type { FieldAction } from '../ports/outbound/project-tracking.out-port.ts
 export { manageDraft } from '../application/project-manage-draft.command.ts'
 export type { DraftChange } from '../ports/outbound/project-manage-draft.out-port.ts'
 
-export { searchProjects } from '../application/project-search-projects.query.ts'
-
 export { scanProjects } from '../application/project-scan-projects.query.ts'
 
 export { applyProjectEdit } from '../application/project-access.service.ts'

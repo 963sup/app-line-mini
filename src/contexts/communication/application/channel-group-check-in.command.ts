@@ -1,26 +1,41 @@
-import { activeLineCapability } from '../../communication/contracts/channel-public.api.ts'
-import type {
-  GroupParticipation,
-  GroupSources,
-} from '../ports/outbound/workforce-group-check-in.out-port.ts'
+import { isLineCapabilityActiveAt } from '../domain/channel-group-binding-active-line-capability.policy.ts'
+import type { GroupListing } from '../ports/outbound/channel-group-binding-settings.out-port.ts'
 import type {
   GroupCheckInIntent,
   GroupCheckInRecord,
   GroupCheckInResult,
-} from '../domain/workforce-attendance-group-check-in.policy.ts'
+} from '../domain/channel-group-binding-capabilities.vo.ts'
+import { authorizeBoundCheckIn } from './channel-resolve-line-resource.query.ts'
+
+type BindingAccess = { ownerId: string; ownerGeneration: number; archived: boolean }
+type GroupCheckInSources<TAccess, TEvent> = GroupListing & {
+  authorize: (
+    repositoryId: string,
+    ownerId: string,
+    subject: string,
+  ) => Promise<TAccess | undefined>
+  break: (
+    repositoryId: string,
+    ownerId: string,
+    access: TAccess,
+    subject: string,
+    requestedAt: number,
+  ) => Promise<{ status: string; event?: TEvent }>
+}
 
 function supportsGroupCheckIn(capability: unknown) {
   return capability === 'check-in-out'
 }
 
-async function dispatchGroupCheckIn<TAccess, TEvent>(
+async function dispatchGroupCheckIn<TAccess extends BindingAccess, TEvent>(
   command: GroupCheckInIntent,
   groupId: string,
   subject: string,
   occurredAt: number,
-  sources: GroupSources<TAccess, TEvent>,
+  sources: GroupCheckInSources<TAccess, TEvent>,
+  revisions: Array<string>,
 ) {
-  const candidates = (await sources.bindings()).filter(
+  const candidates = (await sources.forGroup(groupId)).filter(
     (binding) =>
       binding.groupId === groupId &&
       (!command.target || binding.resource.id === command.target) &&
@@ -32,7 +47,7 @@ async function dispatchGroupCheckIn<TAccess, TEvent>(
 
   const enabled = await Promise.all(
     candidates.map(async (binding) =>
-      activeLineCapability(binding, command.capability, occurredAt) &&
+      isLineCapabilityActiveAt(binding, command.capability, occurredAt) &&
       (await sources.isPresent(binding))
         ? binding
         : undefined,
@@ -43,8 +58,12 @@ async function dispatchGroupCheckIn<TAccess, TEvent>(
 
   const authorized = await Promise.all(
     active.map(async (binding) => {
-      const access = await sources.authorize(binding, subject)
-      return access === undefined ? undefined : { binding, access }
+      const access = await authorizeBoundCheckIn(binding, () =>
+        sources.authorize(binding.resource.id, binding.ownerId, subject),
+      )
+      if (!access || !binding.revision) return
+      revisions.push(binding.revision)
+      return { binding, access }
     }),
   )
   const permitted = authorized.filter((entry) => entry !== undefined)
@@ -52,9 +71,8 @@ async function dispatchGroupCheckIn<TAccess, TEvent>(
   if (permitted.length !== 1) return { status: 'ambiguous', resource: null } as const
   const { binding, access } = permitted[0]
   if (command.action !== 'break') return { status: 'open-app', resource: binding.resource } as const
-  const intent: GroupParticipation = { action: 'break', requestedAt: occurredAt }
   return {
-    ...(await sources.perform(binding, access, subject, intent)),
+    ...(await sources.break(binding.resource.id, binding.ownerId, access, subject, occurredAt)),
     resource: binding.resource,
   }
 }
@@ -64,18 +82,26 @@ async function dispatchGroupCheckIn<TAccess, TEvent>(
  * reply staging must all participate in the caller's transaction. A denied
  * business action is still a recorded interaction; an exception aborts all writes.
  */
-export async function commitGroupCheckIn<TAccess, TEvent>(
+export async function commitGroupCheckIn<TAccess extends BindingAccess, TEvent>(
   command: GroupCheckInIntent,
   input: { eventId: string; groupId: string; subject: string | null; occurredAt: number },
-  ports: GroupSources<TAccess, TEvent> & {
+  ports: GroupCheckInSources<TAccess, TEvent> & {
     exists: () => Promise<boolean>
     record: (entry: GroupCheckInRecord) => void
-    stageReply: (result: GroupCheckInResult) => string | undefined
+    stageReply: (result: GroupCheckInResult, revisions: Array<string>) => string | undefined
   },
 ) {
   if (await ports.exists()) return
+  const revisions: Array<string> = []
   const outcome = input.subject
-    ? await dispatchGroupCheckIn(command, input.groupId, input.subject, input.occurredAt, ports)
+    ? await dispatchGroupCheckIn(
+        command,
+        input.groupId,
+        input.subject,
+        input.occurredAt,
+        ports,
+        revisions,
+      )
     : ({ status: 'unauthenticated', resource: null } as const)
   ports.record({
     ...input,
@@ -85,7 +111,7 @@ export async function commitGroupCheckIn<TAccess, TEvent>(
     result: outcome.status,
   })
   return {
-    replyId: ports.stageReply(outcome),
+    replyId: ports.stageReply(outcome, revisions),
     event: 'event' in outcome ? outcome.event : undefined,
   }
 }

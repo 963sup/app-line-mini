@@ -62,6 +62,8 @@ Direct references: [prepare-conversation-operation.ts](../../src/contexts/commun
 
 Participant and resource subscription stages of `*.created` pass through an empty page, avoiding counting later activity in creation events. Deduplicate recipients per page, exclude actor and explicit exclusions, reauthorize each reader, and write only changed notification threads. New Issue mentions have a separate entry point.
 
+通知管理提供本人關注的儲存庫與有效的資源訂閱。標為已處理後仍可管理該通知串的訂閱。自訂篩選與預設排序、分組依登入帳戶保存在目前瀏覽器，套用時重新經過來源授權查詢。[通知中心](../../src/interfaces/app/features/notification/notification-center.view.tsx)
+
 Verify read state of different recipients' notification threads for the same event.
 
 - [ ] Verify read state separately for two recipients of the same notification thread, including operation and test paths.

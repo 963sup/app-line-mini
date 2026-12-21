@@ -74,3 +74,9 @@ export {
   privateCreation,
   creationSubmitter,
 } from '../application/channel-private-creation.command.ts'
+
+export {
+  commitGroupCheckIn,
+  runGroupCheckIn,
+} from '../application/channel-group-check-in.command.ts'
+export { authorizeBoundCheckIn } from '../application/channel-resolve-line-resource.query.ts'

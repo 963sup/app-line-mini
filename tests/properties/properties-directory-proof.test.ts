@@ -97,18 +97,64 @@ it('search separates profile pickers selected owners and the current grant set',
   })
   expect(sources.memberships).not.toHaveBeenCalled()
   expect(sources.directlyGrantedRepositories).not.toHaveBeenCalled()
-  expect(sources.repositories).toHaveBeenCalledWith(new Set(['chosen']), [])
-  expect(sources.projects).toHaveBeenCalledWith(new Set(['chosen']))
+  expect(sources.repositories).toHaveBeenCalledWith('chosen', query.subject)
+  expect(sources.projects).toHaveBeenCalledWith('chosen', query.subject)
+  sources.repositories.mockClear()
+  sources.projects.mockClear()
+  expect(await searchResourceDirectory(query, sources)).toEqual({
+    status: 'ok',
+    hits: [
+      { kind: 'repository', id: direct.id, ownerId: direct.ownerId, title: direct.name },
+      hit,
+      { kind: 'organization', id: 'organization:a', title: 'Ada' },
+    ],
+  })
+  const expectedCalls = [
+    ['viewer', query.subject],
+    ['organization:a', query.subject],
+  ]
+  expect(sources.repositories.mock.calls).toEqual(expectedCalls)
+  expect(sources.projects.mock.calls).toEqual(expectedCalls)
+  sources.directlyGrantedRepositories.mockResolvedValue([])
   expect(await searchResourceDirectory(query, sources)).toEqual({
     status: 'ok',
     hits: [hit, { kind: 'organization', id: 'organization:a', title: 'Ada' }],
   })
-  expect(sources.repositories).toHaveBeenLastCalledWith(new Set(['viewer', 'organization:a']), [
-    direct,
+})
+
+it('directory keeps the first 50 matches of each resource type without duplicating scoped grants', async () => {
+  const subject = 'viewer'
+  const ids = Array.from({ length: 55 }, (_, i) => 'r' + String(i).padStart(2, '0'))
+  const rows = [...ids].reverse().map((id) => ({ id, name: 'Ada' }))
+  const result = await searchResourceDirectory(
+    { subject, term: 'ADA' },
+    {
+      memberships: () => Promise.resolve([]),
+      profiles: () => Promise.resolve([]),
+      directlyGrantedRepositories: () =>
+        Promise.resolve([
+          { ownerId: subject, id: 'duplicate', name: 'Ada' },
+          { ownerId: 'external', id: 'external', name: 'Ada' },
+        ]),
+      repositories: () => Promise.resolve(rows),
+      projects: () =>
+        Promise.resolve(
+          rows.map(({ id, name }, i) => ({
+            id,
+            ownerId: subject,
+            title: name,
+            number: i + 1,
+          })),
+        ),
+    },
+  )
+  expect(result.hits.filter((hit) => hit.kind === 'repository').map((hit) => hit.id)).toEqual([
+    'external',
+    ...ids.slice(0, 49),
   ])
-  sources.directlyGrantedRepositories.mockResolvedValue([])
-  await searchResourceDirectory(query, sources)
-  expect(sources.repositories).toHaveBeenLastCalledWith(new Set(['viewer', 'organization:a']), [])
+  expect(result.hits.filter((hit) => hit.kind === 'project').map((hit) => hit.id)).toEqual(
+    ids.slice(0, 50),
+  )
 })
 
 it('rename forwards only the current profile and reports a missing record without fallback', async () => {

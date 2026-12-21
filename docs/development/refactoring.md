@@ -248,6 +248,14 @@ Baseline and candidate mutation campaigns both pass 74 Oracle files / 4914 cases
 
 Phase 5.1: [Account Addressing](../domain/organization.model.md#公開名稱與轉址規格) retains the single existing claim authority; Core shares segment syntax only. Consumer-owned Ports express actual methods (not unused return-type shims); named operations compose concrete adapters directly. Browser HTTP mechanics share one adapter; status-specific contract interpretation stays in Features. Existing operation IDs, transaction and collection paths are unchanged.
 
+### Phase 5.8 · Source authority and vertical distillation
+
+Baseline `63b8fcc`: six physical groups hold twelve distinct business authorities. Retain that distinction; a directory, delivery route or shared transaction is not a Subdomain. The [Subdomain inventory and Context Map](../../src/contexts/domain-map.md) and [actual import registry](../../src/contexts/context-mapping.json) reflect the revised boundaries.
+- Organization owns directory composition; Repository and Project supply independently authorized source facts. Sponsor decisions use live management facts rather than importing the governance roster. IAM deletion coordinates source-owned Social and Gist cleanup within the existing transaction.
+- Channel owns group interaction eligibility, selection, reply and receipt; Workforce owns participation transitions and checkout event. Notification owns digest settings, group delivery intent, inbox and Watch. Repository owns source eligibility and events; its Pulse consumes only published Workforce observation. Preserve operation IDs, root keys, receipt/retry identities, and transaction boundaries.
+- Of the 60 original L2 cross-group imports, 45 remain necessary, 15 original edges are removed or reassigned, and two narrow consumer edges replace actual source requirements (47 total). Do not force zero dependency or merge independent invariants. Notification and personal Profile composition no longer relay navigation and mutation responsibilities through Repository or an intermediate page.
+- Keep the independent Reader, Transition, Scope, persistence and replay evidence; malformed duplicate group binding records cannot borrow an unrelated revision. No new writer or standalone Finance/Information Context.
+
 <a id="尚未完成"></a>
 
 ## Outstanding work

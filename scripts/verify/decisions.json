@@ -3,7 +3,7 @@
     ["file-head", "resource/information", "同一檔案的當前版次和標題", "files", "src/contexts/operations/adapters/outbound/persistence/resource/firestore/resource-files.server.ts#firestoreFiles"],
     ["file-revision", "resource/information", "不可變版次、原始物件及請求收據", "fileRevisions", "src/contexts/operations/adapters/outbound/persistence/resource/firestore/resource-files.server.ts#firestoreFiles"],
     ["knowledge-entry", "resource/information", "綁定來源世代的主張、證據及發布狀態", "knowledgeEntries", "src/contexts/operations/adapters/outbound/persistence/resource/firestore/resource-knowledge-entry.server.ts#knowledgeEntryStore"],
-    ["current-profile", "organization/account", "工作階段所指的個人帳戶仍存在", "users", "src/contexts/governance/adapters/outbound/persistence/iam/firestore/iam-line-identity.server.ts#readIdentityProfile"],
+    ["current-profile", "organization/account", "工作階段所指的個人帳戶仍存在", "users", "src/contexts/governance/adapters/outbound/persistence/iam/firestore/iam-profile.server.ts#readIdentityProfile"],
     ["line-binding", "iam/identity", "主入口帳戶及替代入口間的身分一致性", "lineIdentities", "src/contexts/governance/adapters/outbound/persistence/iam/firestore/iam-line-identity.server.ts#readRegisteredLineBinding"],
     ["identity-deletion", "iam/identity", "隨帳戶移除共同提交的外部身分刪除工作", "accountIdentityDeletions", "src/contexts/governance/adapters/outbound/persistence/iam/firestore/iam-identity-deletions.server.ts#enqueueIdentityDeletion"],
     ["account", "organization/account", "治理帳戶類別、名稱、可見性與版本", "accounts", "src/contexts/governance/adapters/outbound/persistence/organization/firestore/organization-ownership.server.ts#ownershipDocuments"],

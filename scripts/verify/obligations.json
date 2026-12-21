@@ -1601,7 +1601,7 @@
   {
     "file": "tests/properties/properties-directory-proof.test.ts",
     "title": "search separates profile pickers selected owners and the current grant set",
-    "digest": "ceb2d6e5744206028a5b24ec1ab4582aeab1004601e2435e930979182fd6b61b",
+    "digest": "8322e9b85fd5f49cf2cfd524b315aca88ecd33eddd9d6b6bf6898125730f7ee0",
     "observations": {
       "account/search": "個人挑選不觸發資源查詢，指定範圍排除其他來源，重查不沿用已撤回直接授權。"
     }

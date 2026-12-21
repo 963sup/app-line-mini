@@ -1,5 +1,5 @@
-import { repositoryPath } from '../../../../contracts/repository-public.api.ts'
-import type { LineGroupClosure } from '../../../../contracts/repository-public.api.ts'
+import { repositoryPath } from '../../../../../collaboration/contracts/repository-public.api.ts'
+import type { LineGroupClosure } from '../../../../contracts/notification-public.api.ts'
 
 /** Translate one authorized closure without changing the persisted retry key, guard or bilingual payload. */
 export function stageIssueClosure(

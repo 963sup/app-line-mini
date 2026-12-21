@@ -1,7 +1,7 @@
 import type { TransactionScope } from '../../../../../../../core/transaction/transaction-scope.core.ts'
 import { firestoreTransaction } from '../../../../../../../infrastructure/integrations/firebase-admin/firestore/firebase-admin-transaction-scope.server.ts'
 import { stableTupleKey } from '../../../../../../../infrastructure/persistence/firestore/firestore-stable-tuple-key.server.ts'
-import type { GroupCheckInRecord } from '../../../../../contracts/workforce-persistence.api.ts'
+import type { GroupCheckInRecord } from '../../../../../contracts/channel-persistence.api.ts'
 
 /** Reuse the interaction key and transaction for deduplication and receipt creation. */
 export function scopedGroupReceipt(scope: TransactionScope, destination: string, eventId: string) {
