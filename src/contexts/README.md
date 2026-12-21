@@ -273,9 +273,9 @@ Repository IssueClosed is also delivered to Account via [Subscription Compositio
 
 ### Repository Collaboration Inbox
 
-Repository publishes named collaboration occurrences for Issues, Pull Requests, and Discussions. The Repository inbox uses consumer Ports to obtain event-time participant candidates and current read rights, deciding receiving effects such as mentions, participation, subscriptions, Watch, and reviews. Source writes and pending deliveries commit together; each page's consumption effects and cursor commit together. [Collaboration Use Cases](collaboration/application/repository-receive-collaboration.handler.ts)
+Repository publishes named collaboration occurrences for Issues, Pull Requests, and Discussions. Notification uses consumer Ports to obtain event-time participant candidates and current read rights, deciding receiving effects such as mentions, participation, subscriptions, Watch, and reviews. Source writes and pending deliveries commit together; each page's consumption effects and cursor commit together. [Collaboration Use Cases](communication/application/notification-receive-collaboration.handler.ts)
 
-- **MUST** have Repository provide IssueEdited source facts; Repository inbox uses named source reads to check recipient eligibility and update personal Threads under its own mention policies. Source facts contain no historical content and grant no read permission. [Mention Use Cases](collaboration/application/repository-receive-issue-mention.handler.ts)
+- **MUST** have Repository provide IssueEdited source facts; Notification uses named source reads to check recipient eligibility and update personal Threads under its own mention policies. Source facts contain no historical content and grant no read permission. [Mention Use Cases](communication/application/notification-receive-issue-mention.handler.ts)
 
 - **MUST** provide Repository `IssueClosed` events in Published Language. [Group Notification Use Cases](collaboration/application/repository-line-group-issue-closed.handler.ts) are independent of personal inboxes and determine eligibility using Repository public and archive states, Account bindings, capability windows, and presence. Bootstrap [Registers Subscriptions](../bootstrap/events/bootstrap-repository-event-bus.server.ts), while LINE Adapter handles transport and retries.
 

@@ -1,10 +1,8 @@
-import { refreshFamilies } from '../../../query/query-refresh.model'
 import * as msg from '@/interfaces/app/i18n/generated/messages.js'
 import { failureText } from '@/interfaces/app/feedback/feedback-failure-text.model'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Button } from '../../../../shadcn/components/ui/button'
 import { run } from '../../../../../contexts/collaboration/adapters/inbound/functions/project/project-item/set-item-archived.functions'
-import { projectKeys } from '../project-query-keys.model'
+import { useProjectEdit } from '../project/project-edit.model'
 import type { ProjectScope } from '../project-query-keys.model'
 
 export function ItemArchiveButton({
@@ -17,17 +15,16 @@ export function ItemArchiveButton({
   itemId: string
   archived: boolean
 }) {
-  const cache = useQueryClient(),
-    change = useMutation({
-      mutationFn: async () => {
-        const result = await run({ data: { subject, projectId, itemId, archived: !archived } })
-        if (result.status !== 'ok') throw result
-      },
-      onSuccess: () => refreshFamilies(cache, [projectKeys.list(subject, ownerId)]),
-    })
+  const change = useProjectEdit<{ projectId: string; itemId: string; archived: boolean }>(
+    { subject, ownerId, projectId },
+    run,
+  )
   return (
     <div>
-      <Button disabled={change.isPending} onClick={() => change.mutate()}>
+      <Button
+        disabled={change.isPending}
+        onClick={() => change.mutate({ projectId, itemId, archived: !archived })}
+      >
         {archived ? msg.restore_item() : msg.archive_item()}
       </Button>
       {change.isError && <p role="alert">{failureText(change.error)}</p>}

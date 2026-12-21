@@ -175,7 +175,7 @@ Issue detail 依當前 Owner、Repository ID 及庫內編號在來源讀取交�
 
 ### 協作通知與群組派送
 
-[收件匣查詢](../../src/contexts/communication/application/notification-read-inbox.query.ts)按讀者逐頁解析可見來源。設定命令提交所選欄位的目標值；取消／重新訂閱之間的舊事件不能重新開啟 Thread。來源刪除時以同一 TransactionScope 交給 Repository 收件匣清理，提交失敗時一起回滾。
+[收件匣查詢](../../src/contexts/communication/application/notification-read-inbox.query.ts)按讀者逐頁解析可見來源。設定命令提交所選欄位的目標值；取消／重新訂閱之間的舊事件不能重新開啟 Thread。來源刪除時以同一 TransactionScope 交給 Notification 收件匣清理，提交失敗時一起回滾。
 
 Inbox、未讀篩選與 Dashboard 使用同一讀取操作。讀取、計數及狀態異動都先以通知串的庫識別做候選查核，再由 Repository 核對來源資源實際歸屬與當前讀權。Dashboard 未讀數採用已授權的第一頁，只有存在續頁時才顯示下限。
 
@@ -196,11 +196,11 @@ Inbox、未讀篩選與 Dashboard 使用同一讀取操作。讀取、計數及�
 
 群組 Issue 關閉事件的入列與重送資格由 Repository 群組派送接線管理。Account 提供綁定定位、歸屬世代、啟用狀態及能力時點。確認在席使用群組識別與捕捉時間。Repository 提供關閉及當前公開、封存狀態。
 
-[Issue 新提及](../../src/contexts/collaboration/application/repository-receive-issue-mention.handler.ts) 透過 [Port](../../src/contexts/communication/ports/outbound/notification-issue-mention.out-port.ts) 重查每位接收者來源讀權，批次先讀後寫；Thread 效果與消費確認同筆提交。
+[Issue 新提及](../../src/contexts/communication/application/notification-receive-issue-mention.handler.ts) 透過 [Port](../../src/contexts/communication/ports/outbound/notification-issue-mention.out-port.ts) 重查每位接收者來源讀權，批次先讀後寫；Thread 效果與消費確認同筆提交。
 
 [Discussion 提交](../../src/contexts/collaboration/application/repository-manage-discussions.command.ts)與交易內的資格查核使用[同一角色規則](../../src/contexts/collaboration/domain/repository-discussion.aggregate.ts)。Issue 與 Discussion 分別核對來源歸屬，Discussion 另排除已撤回的公告。兩者共用[留言參與者分頁](../../src/contexts/collaboration/adapters/outbound/persistence/repository/firestore/repository-comment-participants.server.ts)。只取事件發生時已存在且協作版本早於事件的留言，缺少版本的舊留言以時間判定。游標依掃描的最後一筆推進，即使整頁沒有符合的作者也要接續。
 
-[協作消費](../../src/contexts/collaboration/application/repository-receive-collaboration.handler.ts) 透過 [Port](../../src/contexts/communication/ports/outbound/notification-collaboration.out-port.ts) 分頁查取來源參與、訂閱及 Watch 候選，核對來源讀權後在同筆交易更新 Thread 與待投遞游標。[Watch 用例](../../src/contexts/communication/application/notification-manage-watch.command.ts) 依政策及原有訂閱關係寫入。
+[協作消費](../../src/contexts/communication/application/notification-receive-collaboration.handler.ts) 透過 [Port](../../src/contexts/communication/ports/outbound/notification-collaboration.out-port.ts) 分頁查取來源參與、訂閱及 Watch 候選，核對來源讀權後在同筆交易更新 Thread 與待投遞游標。[Watch 用例](../../src/contexts/communication/application/notification-manage-watch.command.ts) 依政策及原有訂閱關係寫入。
 
 批次開立逐筆使用 `repository.issue.create`。在目前操作者與庫的請求命名範圍內，批次請求鍵固定包含分支、提交、文件與位置。個別開立仍允許同位置有多張不同意圖的 Issue。每次結束重讀結果，尚未確認的原位置可按相同識別重試。
 

@@ -1,9 +1,6 @@
 import type { TransactionScope } from '../../../core/transaction/transaction-scope.core.ts'
 import type { IssueEdited } from '../../../contexts/collaboration/contracts/repository-public.api.ts'
-import {
-  canReceiveIssueMention,
-  receiveIssueMention,
-} from '../../../contexts/collaboration/contracts/repository-application.api.ts'
+import { receiveIssueMention } from '../../../contexts/communication/contracts/notification-application.api.ts'
 import {
   readNotificationThread,
   saveNotificationThread,
@@ -14,7 +11,8 @@ import { accountUserExists } from '../account/account-collaboration.server.ts'
 /** Compose current source authorization and Notification's personal mention consumer. */
 export function receiveIssueEdited(scope: TransactionScope, event: IssueEdited) {
   return receiveIssueMention(scope, event, {
-    canRead: canReceiveIssueMention.bind(undefined, accountUserExists, readVisibleIssueSources),
+    accountUserExists,
+    readVisibleIssueSources,
     readThread: readNotificationThread,
     saveThread: saveNotificationThread,
   })

@@ -111,12 +111,7 @@ export function RichMenuEditor() {
         ))}
       </div>
       <div className="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(16rem,1fr)]">
-        <RichMenuPreview
-          tiles={[...currentTiles]}
-          index={index}
-          select={select}
-          menu={nativeMenu}
-        />
+        <RichMenuPreview index={index} select={select} menu={nativeMenu} />
         <RichMenuTileFields
           tile={tile}
           index={index}

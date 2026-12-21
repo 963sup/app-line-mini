@@ -42,22 +42,20 @@ function RoutePage() {
   const session = useMiniAppContext()
   if (!session) return null
 
-  if (line && isWork(line))
-    return groupId ? (
-      <LineWork
-        key={JSON.stringify([session.account.id, line, groupId])}
-        action={line}
-        subject={session.account.id}
-        groupId={groupId}
-      />
-    ) : (
-      <HomeContent workspace={workspace} team={team} />
-    )
-  if (line)
+  if (line && !isWork(line))
     return (
       <Management
         key={JSON.stringify([session.account.id, line, groupId])}
         action={line}
+        groupId={groupId}
+      />
+    )
+  if (line && groupId)
+    return (
+      <LineWork
+        key={JSON.stringify([session.account.id, line, groupId])}
+        action={line}
+        subject={session.account.id}
         groupId={groupId}
       />
     )

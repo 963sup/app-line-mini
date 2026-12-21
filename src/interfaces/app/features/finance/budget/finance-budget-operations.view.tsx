@@ -189,30 +189,22 @@ function BudgetAction({
               className="grid gap-3"
               onSubmit={(event) => {
                 event.preventDefault()
-                const fields = new FormData(event.currentTarget)
-                const number = (key: string) => Number(fields.get(key))
-                const common = { ...base, action }
-                let input: unknown
-                if (action === 'create')
-                  input = { ...common, amount: number('amount'), requestId: crypto.randomUUID() }
-                else if (action === 'adjust')
-                  input = {
-                    ...common,
-                    amount: number('amount'),
-                    version: budget?.version,
-                    requestId: crypto.randomUUID(),
-                  }
+                const common = {
+                  ...base,
+                  action,
+                  amount: Number(new FormData(event.currentTarget).get('amount')),
+                  requestId: crypto.randomUUID(),
+                }
+                if (action === 'create') submit(common)
+                else if (action === 'adjust') submit({ ...common, version: budget?.version })
                 else
-                  input = {
+                  submit({
                     ...common,
-                    amount: number('amount'),
                     version: budget?.version ?? 0,
                     affiliationVersion: generation?.affiliationVersion,
                     ownerGeneration: generation?.ownerGeneration,
                     parentVersion: parentBudget?.version,
-                    requestId: crypto.randomUUID(),
-                  }
-                submit(input)
+                  })
               }}
             >
               {action === 'create' && (

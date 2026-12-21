@@ -9,32 +9,6 @@ type Authority = (subject: string, facts: OwnershipFacts) => boolean
 type PageTarget = { subject: string; organizationId?: string }
 type BookmarkTarget = { subject: string; accountId: string }
 
-/** The adapter checks current organization ownership in the publication transaction. */
-function changePublication(
-  subject: string,
-  target: PageTarget,
-  profile: SponsorProfile | null,
-  pages: SponsorPages,
-  mayManage?: Authority,
-) {
-  if (!matchesRequiredSubject(subject, target.subject)) return { status: 'forbidden' } as const
-  return pages.publish(subject, target.organizationId, profile, (facts) =>
-    permitsOwnerAction(subject, facts, mayManage),
-  )
-}
-
-function changeBookmark(
-  subject: string,
-  target: BookmarkTarget,
-  pages: SponsorPages,
-  saved: boolean,
-) {
-  if (!matchesRequiredSubject(subject, target.subject)) return { status: 'forbidden' } as const
-  return pages.save(subject, target.accountId, saved, (ids, published) =>
-    changeSavedSponsors(ids, target.accountId, saved, published),
-  )
-}
-
 type SponsorIntent =
   | { action: 'list' | 'listBookmarks' }
   | ({ action: 'bookmark' | 'removeBookmark' } & BookmarkTarget)
@@ -47,24 +21,31 @@ export function manageSponsors(
   pages: SponsorPages,
   restrict?: Authority,
 ) {
+  const canPublish = (facts: OwnershipFacts) => permitsOwnerAction(subject, facts, restrict)
   switch (command.action) {
     case 'list':
-      return pages.list(subject, (facts) => permitsOwnerAction(subject, facts, restrict))
+      return pages.list(subject, canPublish)
     case 'listBookmarks':
       return pages.listBookmarks(subject)
     case 'publish':
-      return changePublication(
-        subject,
-        command,
-        { url: command.url, description: command.description },
-        pages,
-        restrict,
-      )
     case 'unpublish':
-      return changePublication(subject, command, null, pages, restrict)
+      if (!matchesRequiredSubject(subject, command.subject)) return { status: 'forbidden' } as const
+      // The adapter checks current ownership in the publication transaction.
+      return pages.publish(
+        subject,
+        command.organizationId,
+        command.action === 'publish'
+          ? { url: command.url, description: command.description }
+          : null,
+        canPublish,
+      )
     case 'bookmark':
-      return changeBookmark(subject, command, pages, true)
-    case 'removeBookmark':
-      return changeBookmark(subject, command, pages, false)
+    case 'removeBookmark': {
+      if (!matchesRequiredSubject(subject, command.subject)) return { status: 'forbidden' } as const
+      const saved = command.action === 'bookmark'
+      return pages.save(subject, command.accountId, saved, (ids, published) =>
+        changeSavedSponsors(ids, command.accountId, saved, published),
+      )
+    }
   }
 }

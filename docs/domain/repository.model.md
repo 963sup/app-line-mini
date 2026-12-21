@@ -19,7 +19,7 @@
 
 Repository 涵蓋業務資源管理及[內容治理](#scope-41)。庫內工作與對話共用來源識別、讀權和歸屬世代。公告、群聊證據、已確認事項與摘要各守自己的版本與狀態，採納仍由目的用例決定。
 
-Repository 提供來源身分與歸屬 → 庫內工作、活動及已成立事件；Resource.Information 持有庫內檔案與固定版次 （證據來源）→ Repository 持有 Issue 證據引用與來源庫授權；庫內工作、活動及已成立事件 → Project 依自身用例採用；庫內工作、活動及已成立事件 → Repository 收件匣依自身用例採用。
+Repository 提供來源身分與歸屬 → 庫內工作、活動及已成立事件；Resource.Information 持有庫內檔案與固定版次 （證據來源）→ Repository 持有 Issue 證據引用與來源庫授權；庫內工作、活動及已成立事件 → Project 依自身用例採用；庫內工作、活動及已成立事件 → Notification 收件匣依自身用例採用。
 
 庫的管理入口由 [Repository 用例](../../src/contexts/collaboration/application/repository-manage-repository.command.ts)裁定操作與結果。IAM 提供當前資格，持久化僅依同次交易讀得的版本與來源規則提交。
 
@@ -211,11 +211,11 @@ Account 擁有群組設定。 [群組綁定契約](../design/line/SPEC.md)
 
 #### Issue 內容修訂與來源事件
 
-Issue 作者或當前 Write 角色可在可讀、未封存的來源庫編輯標題及本文；內容版次從 1 起獨立於工作版本及留言版本。相同版次的無變更意圖不產生修訂或事件，過期版次拒絕。實際修訂在共享 UnitOfWork 保存當前內容、不可變前版快照與 IssueEdited 事件及待投遞工作；詳情顯示最近 20 個前版。新提及帳戶先經來源可讀性核對，再交 Repository 收件匣決定通知資格。原建立意圖摘要保留，舊記錄首次實際編輯時取其原有內容，不批次回填。 [用例](../../src/contexts/collaboration/application/repository-edit-issue.command.ts)
+Issue 作者或當前 Write 角色可在可讀、未封存的來源庫編輯標題及本文；內容版次從 1 起獨立於工作版本及留言版本。相同版次的無變更意圖不產生修訂或事件，過期版次拒絕。實際修訂在共享 UnitOfWork 保存當前內容、不可變前版快照與 IssueEdited 事件及待投遞工作；詳情顯示最近 20 個前版。新提及帳戶先經來源可讀性核對，再交 Notification 收件匣決定通知資格。原建立意圖摘要保留，舊記錄首次實際編輯時取其原有內容，不批次回填。 [用例](../../src/contexts/collaboration/application/repository-edit-issue.command.ts)
 
 #### 資源協作 occurrence
 
-Issue 建立（含跨 Context 共用建立入口）、留言、重開；Discussion 建立、留言／回覆、採納答案；Pull Request 建立、審查請求／提交、留言及合併，在來源交易內保存 [協作事實](../../src/contexts/collaboration/domain/repository-collaboration-event.event.ts) 與待投遞。Issue 既有指派、內容修訂、關閉事實增補獨立協作版次，不改變既有消費者的業務序列。直接命令提交後嘗試有界投遞；外層交易建立的 Issue 由既有待投遞排程恢復。未變更或重送命令不重複建立 occurrence。Repository 收件匣自行決定收件人，不回寫來源狀態。
+Issue 建立（含跨 Context 共用建立入口）、留言、重開；Discussion 建立、留言／回覆、採納答案；Pull Request 建立、審查請求／提交、留言及合併，在來源交易內保存 [協作事實](../../src/contexts/collaboration/domain/repository-collaboration-event.event.ts) 與待投遞。Issue 既有指派、內容修訂、關閉事實增補獨立協作版次，不改變既有消費者的業務序列。直接命令提交後嘗試有界投遞；外層交易建立的 Issue 由既有待投遞排程恢復。未變更或重送命令不重複建立 occurrence。Notification 收件匣自行決定收件人，不回寫來源狀態。
 
 Repository Insights 的統計圖表使用已授權的既有版本、議題事件、討論、觀測及投遞投影。週／日提交以 UTC 與預設分支可達歷史為準；Pulse 保留本庫各分支新提交及目前可讀合併請求事件的原口徑。Frequency 分列文件新增、修改、移除次數及 Data 文字行數增減。移除量在圖上以負軸表示，資料表顯示非負數量。文字比較超出預算時，該週行數為未知，文件統計仍有效。未觀測區間保留 null；已知零值不視為缺失。流量每日不重複訪客不可跨日加總為唯一訪客。DAG 只顯示本庫真實父提交、Fork 篩選只作用於已獲授權的候選清單。
 
@@ -243,7 +243,7 @@ Repository Insights 的統計圖表使用已授權的既有版本、議題事件
 
 #### 容器依賴、首次 Push 與空庫刪除
 
-依賴分流：Issue、Discussion、Wiki、有效 Label／Milestone、活動歷史與已使用版本保留；知識條目的固定證據由 Resource.Information 保留；跨庫後續工作已成立的兩端 Issue 由各自來源保留。Project 導覽及 Repository 收件匣訂閱沿既有具名來源操作解除；Content／Conversation 沿既有來源存在性、歸屬世代、權限及政策期限失效，不以刪庫權限清除其事實。Finance 的移轉及歷史預算仍依原來源契約，不由 Repository 更改金額、返還或核銷。上述相依性推論適用合法寫入資料，不保證既有異常孤兒資料完整性。
+依賴分流：Issue、Discussion、Wiki、有效 Label／Milestone、活動歷史與已使用版本保留；知識條目的固定證據由 Resource.Information 保留；跨庫後續工作已成立的兩端 Issue 由各自來源保留。Project 導覽及 Notification 收件匣訂閱沿既有具名來源操作解除；Content／Conversation 沿既有來源存在性、歸屬世代、權限及政策期限失效，不以刪庫權限清除其事實。Finance 的移轉及歷史預算仍依原來源契約，不由 Repository 更改金額、返還或核銷。上述相依性推論適用合法寫入資料，不保證既有異常孤兒資料完整性。
 
 一般庫、Fork 與 Template 依領域層的 `RepositoryCreation` 計畫，由同一建立入口原子保存容器、名稱保留及版本狀態。只有一般新庫從一個未提交的 `main` 開始，HEAD 為 null，提交數為零。建立收據依 RG-07 處理。Fork 保留來源分支的可達歷史；Template 以選定的預設分支快照建立獨立的 Root Commit。
 
@@ -301,11 +301,11 @@ Issue 關閉的群組通知只派給明確綁定、公開且未封存的來源�
 
 新增通知原因須有具名來源事件、可解析收件者、去重依據與撤權後讀取規則。已接入的指派與關閉依[操作表](repository.invariants.md#ports)驗收。
 
-**Project 活動通知（候選）** 待確定來源事件、需行動的收件者、訂閱及通知量政策。Project 提供已提交事件，Repository 收件匣記錄理由、Thread 與派送。按事件與收件者去重，派送前及開啟時逐端重驗來源和關聯 Issue 讀權。入匣與 Project 管理資格不擴張披露。
+**Project 活動通知（候選）** 待確定來源事件、需行動的收件者、訂閱及通知量政策。Project 提供已提交事件，Notification 收件匣記錄理由、Thread 與派送。按事件與收件者去重，派送前及開啟時逐端重驗來源和關聯 Issue 讀權。入匣與 Project 管理資格不擴張披露。
 
 #### 內容提及第一切片
 
-消費 Repository 的 IssueEdited 時，Repository 收件匣針對新提及、非操作者且仍存在、可讀來源的接收者更新同一 Issue Thread；重送不重設旗標。指派版本與內容提及版次分開比較；通知排序時間不倒退。兩種原因皆遵守停收與恢復訂閱的時間界線，並保留儲存狀態。收件匣標示最近來源活動原因，舊資料缺少 reason 時視為 assignment。既有提及與指派消費者保留獨立序列。 [用例](../../src/contexts/collaboration/application/repository-receive-issue-mention.handler.ts)
+消費 Repository 的 IssueEdited 時，Notification 收件匣針對新提及、非操作者且仍存在、可讀來源的接收者更新同一 Issue Thread；重送不重設旗標。指派版本與內容提及版次分開比較；通知排序時間不倒退。兩種原因皆遵守停收與恢復訂閱的時間界線，並保留儲存狀態。收件匣標示最近來源活動原因，舊資料缺少 reason 時視為 assignment。既有提及與指派消費者保留獨立序列。 [用例](../../src/contexts/communication/application/notification-receive-issue-mention.handler.ts)
 
 #### 協作頁面按需重讀
 
@@ -319,7 +319,7 @@ Issue 關閉的群組通知只派給明確綁定、公開且未封存的來源�
 | Pull Request | 建立、審查請求、審查提交、留言、合併   |
 | Discussion   | 建立、留言／回覆、採納答案             |
 
-來源交易提交事件與待投遞工作，不在來源交易內寫入大量通知。Repository 收件匣按直接理由、既有參與、資源訂閱、Watch 分頁收件者；同頁最多 20 個候選，去除操作者及相同來源 occurrence 的重複效果。指派沿用既有指派政策；Issue 修訂提及與指派的既有直接消費者不重複入匣。參與依事件當時的作者、指派、可辨識的既有留言／審查事實，不包含瀏覽與收藏。每頁重驗帳戶、來源讀權與訂閱窗口；PR 需兩端可讀。頁游標及通知效果同筆消費交易提交；中斷從已提交游標恢復。未送達工作由現有排程重試，不回填歷史事件。PR 本文提及尚未接入；Ignore、Release、個人外部推播不在此範圍。
+來源交易提交事件與待投遞工作，不在來源交易內寫入大量通知。Notification 收件匣按直接理由、既有參與、資源訂閱、Watch 分頁收件者；同頁最多 20 個候選，去除操作者及相同來源 occurrence 的重複效果。指派沿用既有指派政策；Issue 修訂提及與指派的既有直接消費者不重複入匣。參與依事件當時的作者、指派、可辨識的既有留言／審查事實，不包含瀏覽與收藏。每頁重驗帳戶、來源讀權與訂閱窗口；PR 需兩端可讀。頁游標及通知效果同筆消費交易提交；中斷從已提交游標恢復。未送達工作由現有排程重試，不回填歷史事件。PR 本文提及尚未接入；Ignore、Release、個人外部推播不在此範圍。
 
 未篩選的收件匣首頁另顯示 [Finance](resource.invariants.md#domain-financial-governance) 本人最近 10 筆簽退決策，按決策時間排序並顯示目前狀態。此區不建立 Thread，不影響未讀數或 LINE 投遞。
 
@@ -556,7 +556,7 @@ The approved Internal visibility laws are REPO-VIS-01–05. The current domain p
 | [Label](../../src/contexts/collaboration/domain/repository-label.entity.ts)、[Milestone](../../src/contexts/collaboration/domain/repository-milestone.entity.ts)、[工作關係](../../src/contexts/collaboration/domain/repository-issue-relation-graph-issue-relations.service.ts) | 標籤、里程碑指派限同庫；一個 Issue 同時最多有一個里程碑。Issue 父子與阻擋關係可跨庫，異動須檢查兩端及同種關係圖的循環。                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | [Wiki](../../src/contexts/collaboration/domain/repository-wiki.aggregate.ts)                                                                                                                                                                                                     | Wiki 的穩定頁面身分與可變 slug、內容版次分開。                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | [活動](../../src/contexts/operations/domain/workforce-attendance-participation.aggregate.ts)、[圍籬](../../src/contexts/operations/domain/workforce-attendance-check-geofence.specification.ts)                                                                                  | [活動資格](../../src/contexts/operations/domain/workforce-attendance-check-in-access.policy.ts)核對個人庫本人或組織成員資格、庫讀權與當前 Owner。同一 User 跨庫、跨 Owner 最多一筆有效可配對簽到；全域指標在同一交易重驗來源資格及世代。簽到／簽退、指標、收據與事件同時提交，晚到指令不得結束較新的場次。來源授權成立後，同一意圖可在封存後重讀既有成功收據。新收據比對完整意圖指紋及歸屬世代，不決定容器生命週期；封存阻止新異動，未配對簽到不阻止封存或移轉；來源封存、撤權或移轉後，其他合資格庫的新簽到可替換指標而不改寫歷史；未被替換的同世代指標可於資格恢復後配對。[簽到簽退收據](../../src/contexts/operations/domain/workforce-attendance-check-in-receipt.vo.ts) |
-| 星標、[貢獻](../../src/contexts/collaboration/domain/repository-insights-period.vo.ts)、[Pulse](#domain-insights-pulse)、[Actions](#domain-actions-cases)                                                                                                                        | 星標是 User–Repository 關係。貢獻、參與者、期間活動及 Run 用量由各自有權的來源推導；訂閱和收件匣在 Repository 收件匣。                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| 星標、[貢獻](../../src/contexts/collaboration/domain/repository-insights-period.vo.ts)、[Pulse](#domain-insights-pulse)、[Actions](#domain-actions-cases)                                                                                                                        | 星標是 User–Repository 關係。貢獻、參與者、期間活動及 Run 用量由各自有權的來源推導；訂閱和收件匣在 Notification 收件匣。                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 
 <a id="model-4"></a>
 
@@ -816,7 +816,7 @@ Announcement 聚合根，以 Owner、Repository 與 ID 定位 → 操作；操�
 - **MUST** Restore notification threads using inbox flag-transition rules; Repository Watch and source Issue events retain their respective contracts. [Model](#model-23) · [Ports](repository.invariants.md#ports-7)
 - **MUST** Keep Watch and notification threads as personal state; source assignments and resource read eligibility follow [Resource Relationship](../../src/contexts/domain-map.md#resource-relationship).
 - **MUST NOT** Treat delivery records as read eligibility.
-- **MUST** Let the Repository inbox own recipient relevance, subscription policy, reason and personal Thread state. Merge effects for the same recipient and source resource; track independent source streams without comparing their versions. Recheck current source eligibility before consumption and disclosure.
+- **MUST** Let the Notification inbox own recipient relevance, subscription policy, reason and personal Thread state. Merge effects for the same recipient and source resource; track independent source streams without comparing their versions. Recheck current source eligibility before consumption and disclosure.
 
 <a id="model-41"></a>
 

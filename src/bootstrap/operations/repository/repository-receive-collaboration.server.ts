@@ -1,6 +1,6 @@
 import type { TransactionScope } from '../../../core/transaction/transaction-scope.core.ts'
 import type { RepositoryEvent } from '../../../contexts/collaboration/contracts/repository-public.api.ts'
-import { receiveCollaborationEvent } from '../../../contexts/collaboration/contracts/repository-application.api.ts'
+import { receiveCollaborationEvent } from '../../../contexts/communication/contracts/notification-application.api.ts'
 import {
   readNotificationThread,
   saveNotificationThread,

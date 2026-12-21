@@ -37,24 +37,22 @@ export function PersonalProfile({
   organizations: ReactNode
   statusEditor: ReactNode
 }) {
-  const [editing, setEditing] = useState(false)
-  const [draftBio, setDraftBio] = useState('')
-  const [draft, setDraft] = useState({ company: '', location: '', avatarUrl: '' })
-  const [name, setName] = useState(account.displayName)
+  const [draft, setDraft] = useState<{
+    name: string
+    bio: string
+    company: string
+    location: string
+    avatarUrl: string
+  }>()
   const save = useMutation({
-    mutationFn: async (inputName: string) => {
-      const response = await postJson('/api/user/profile', {
-        action: 'rename',
-        name: inputName,
-        bio: draftBio,
-        ...draft,
-      })
+    mutationFn: async (fields: NonNullable<typeof draft>) => {
+      const response = await postJson('/api/user/profile', { action: 'rename', ...fields })
       const result: { user: { name: string } } = await response.json()
       return result.user.name
     },
     onSuccess: (inputName) => {
       onNameChange(inputName)
-      setEditing(false)
+      setDraft(undefined)
     },
   })
   const pictureUrl = details?.avatarUrl || account.pictureUrl
@@ -69,12 +67,13 @@ export function PersonalProfile({
       <a href={referralShareUrl(account.id)}>{m.refer_friends_line()}</a>
       {statusEditor}
       {bio && <p>{bio}</p>}
-      {editing ? (
+      {draft ? (
         <form
           className="grid gap-2"
           onSubmit={(event) => {
             event.preventDefault()
-            if (!save.isPending && name.trim()) save.mutate(name.trim())
+            if (!save.isPending && draft.name.trim())
+              save.mutate({ ...draft, name: draft.name.trim() })
           }}
         >
           <label>
@@ -82,18 +81,18 @@ export function PersonalProfile({
             <Input
               required
               maxLength={512}
-              value={name}
+              value={draft.name}
               disabled={save.isPending}
-              onChange={(event) => setName(event.target.value)}
+              onChange={(event) => setDraft({ ...draft, name: event.target.value })}
             />
           </label>
           <label>
             Bio
             <Textarea
               maxLength={512}
-              value={draftBio}
+              value={draft.bio}
               disabled={save.isPending}
-              onChange={(event) => setDraftBio(event.target.value)}
+              onChange={(event) => setDraft({ ...draft, bio: event.target.value })}
             />
           </label>
           {(['company', 'location', 'avatarUrl'] as const).map((key) => (
@@ -114,14 +113,14 @@ export function PersonalProfile({
             </label>
           ))}
           <div className="flex gap-3">
-            <Button type="submit" disabled={save.isPending || !name.trim()}>
+            <Button type="submit" disabled={save.isPending || !draft.name.trim()}>
               {m.save()}
             </Button>
             <Button
               variant="outline"
               type="button"
               disabled={save.isPending}
-              onClick={() => setEditing(false)}
+              onClick={() => setDraft(undefined)}
             >
               {m.cancel()}
             </Button>
@@ -135,15 +134,14 @@ export function PersonalProfile({
           className="w-fit"
           disabled={bio === undefined}
           onClick={() => {
+            save.reset()
             setDraft({
+              name: account.displayName,
+              bio: bio ?? '',
               company: details?.company ?? '',
               location: details?.location ?? '',
               avatarUrl: details?.avatarUrl ?? '',
             })
-            setDraftBio(bio ?? '')
-            setName(account.displayName)
-            save.reset()
-            setEditing(true)
           }}
         >
           {m.edit_personal_profile()}

@@ -1,4 +1,5 @@
 import type { TransactionScope } from '../../../../core/transaction/transaction-scope.core.ts'
+import type { ReadVisibleIssueSources } from '../../../collaboration/contracts/repository-public.api.ts'
 import type { ThreadState } from '../../domain/notification-inbox-thread.aggregate.ts'
 
 export type IssueMentionFact = {
@@ -12,11 +13,8 @@ export type IssueMentionFact = {
 
 /** Resolve current source access and personal Thread within the event's consumer scope. */
 export interface IssueMentionDependencies {
-  canRead: (
-    scope: TransactionScope,
-    event: IssueMentionFact,
-    recipientId: string,
-  ) => Promise<boolean>
+  accountUserExists: (scope: TransactionScope, recipientId: string) => Promise<boolean>
+  readVisibleIssueSources: ReadVisibleIssueSources<TransactionScope>
   readThread: (
     scope: TransactionScope,
     event: IssueMentionFact,

@@ -346,8 +346,7 @@ flowchart TD
   Repository --> Organization
   Repository --> Workforce
   Repository --> Channel
-  Repository --> Notification
-  Notification -.->|Repository location type| Repository
+  Notification -.->|Visible source and event types| Repository
   IAM --> Organization
   IAM --> Preference
   IAM --> Social
@@ -360,7 +359,7 @@ flowchart TD
   Resource -.->|Checkout event type| Workforce
 ```
 
-The strategy check compares registered consumer files with resolved imports and checks this diagram by owner pair. Keep one directed edge per line. An optional label can describe the capability. Gist and Recognition have no direct peer edges in that registry. Bootstrap also wires injected capabilities outside this graph. A solid edge includes at least one value import. Dashed edges carry Repository location and confirmed-tool contract types and [the checkout event type](../../src/contexts/operations/application/resource-receive-checkout.handler.ts). Grouping by owner still shows a static Channel → Resource → Workforce → Channel loop, with no value-import cycle or second writer. Repository and Notification exchange a source-owned location type and notification values; this is not a module cycle or a second writer.
+The strategy check compares registered consumer files with resolved imports and checks this diagram by owner pair. Keep one directed edge per line. An optional label can describe the capability. Gist and Recognition have no direct peer edges in that registry. Bootstrap also wires injected capabilities outside this graph. A solid edge includes at least one value import. Dashed edges carry Repository visible-source and event contract types, confirmed-tool contract types and [the checkout event type](../../src/contexts/operations/application/resource-receive-checkout.handler.ts). Grouping by owner still shows a static Channel → Resource → Workforce → Channel loop, with no value-import cycle or second writer. Notification consumes Repository-published source and event types, with no reverse import or second writer.
 
 [Workforce](../domain/workforce.invariants.md) commits checkout and the pending event. The Resource handler rechecks membership, ownership and budget generations in a separate delivery transaction. Approval or grant is a distinct command. Project obtains Issue closure reasons and visible source fields from Repository contracts.
 

@@ -309,8 +309,9 @@ function VersionWorkspace({
       message: '',
     })
   }
+  const canEditBlocks = writable && !draft && !busy
   const dataDialog = writable && !draft && (
-    <Dialog key={(branch?.name ?? 'main') + ':' + (head?.id ?? '')}>
+    <Dialog key={currentBranch + ':' + (head?.id ?? '')}>
       <DialogTrigger
         render={<Button className="ml-auto" disabled={busy} variant="outline" size="sm" />}
       >
@@ -319,7 +320,7 @@ function VersionWorkspace({
       <DialogContent className="max-h-[85dvh] overflow-y-auto">
         <DialogTitle>Commit data</DialogTitle>
         <DialogDescription>{m.branch_data_edit()}</DialogDescription>
-        <DataEditor branch={branch?.name ?? 'main'} head={head} disabled={busy} send={send} />
+        <DataEditor branch={currentBranch} head={head} disabled={busy} send={send} />
         {status}
       </DialogContent>
     </Dialog>
@@ -447,17 +448,17 @@ function VersionWorkspace({
         {status}
       </>
     )
-  if (blocks && (!hasBranchHead(branch) || !head))
-    return (
-      <section className="grid min-w-0 gap-3">
-        {navigation}
-        {!editor && status}
-        {writable && !editor && empty && (
-          <p className="text-sm text-muted-foreground">{m.workspace_intro()}</p>
-        )}
-      </section>
-    )
-  if (!hasBranchHead(branch) || !head)
+  if (!hasBranchHead(branch) || !head) {
+    if (blocks)
+      return (
+        <section className="grid min-w-0 gap-3">
+          {navigation}
+          {!editor && status}
+          {writable && !editor && empty && (
+            <p className="text-sm text-muted-foreground">{m.workspace_intro()}</p>
+          )}
+        </section>
+      )
     return (
       <section className="grid gap-3">
         <h2 className="text-lg font-semibold">{heading}</h2>
@@ -474,6 +475,8 @@ function VersionWorkspace({
         </div>
       </section>
     )
+  }
+  const branchTarget = { branch: branch.name, expectedHeadCommitId: head.id }
   return (
     <section className="grid min-w-0 gap-4">
       <header className="grid gap-1 empty:hidden">
@@ -547,9 +550,7 @@ function VersionWorkspace({
                           labels={blocks.labels}
                           ids={index.documentLabels.get(entry.resourceId)}
                         />
-                        {writable &&
-                          !draft &&
-                          !busy &&
+                        {canEditBlocks &&
                           !filterId &&
                           !!blocks.labels?.length &&
                           rows.some((row) => typeof row.value === 'string' && row.value.trim()) && (
@@ -561,7 +562,7 @@ function VersionWorkspace({
                               preview={(copies) => editBlocks('', copies)}
                             />
                           )}
-                        {writable && !draft && !busy && issues.isSuccess && (
+                        {canEditBlocks && issues.isSuccess && (
                           <BlockIssueBatch
                             key={JSON.stringify([currentBranch, head.id, filterId])}
                             scope={scope}
@@ -584,7 +585,7 @@ function VersionWorkspace({
                           scope={scope}
                           commitId={head.id}
                           onEdit={
-                            writable && !draft && !busy
+                            canEditBlocks
                               ? (id) => editBlocks(entry.resourceId, rows, id)
                               : undefined
                           }
@@ -679,8 +680,7 @@ function VersionWorkspace({
                   onSubmit={(name) =>
                     send({
                       action: 'rename-branch',
-                      branch: branch.name,
-                      expectedHeadCommitId: head.id,
+                      ...branchTarget,
                       name,
                     })
                   }
@@ -695,8 +695,7 @@ function VersionWorkspace({
                     onClick={() =>
                       send({
                         action: 'set-default-branch',
-                        branch: branch.name,
-                        expectedHeadCommitId: head.id,
+                        ...branchTarget,
                       })
                     }
                   >
@@ -711,8 +710,7 @@ function VersionWorkspace({
                     onClick={() =>
                       send({
                         action: 'protect-branch',
-                        branch: branch.name,
-                        expectedHeadCommitId: head.id,
+                        ...branchTarget,
                         protected: !branch.protected,
                       })
                     }
@@ -728,8 +726,7 @@ function VersionWorkspace({
                     confirm={() =>
                       send({
                         action: 'delete-branch',
-                        branch: branch.name,
-                        expectedHeadCommitId: head.id,
+                        ...branchTarget,
                       })
                     }
                   />
@@ -786,9 +783,7 @@ function VersionWorkspace({
               label="Fork repository name"
               button={m.fork_nav()}
               disabled={busy}
-              onSubmit={(name) =>
-                send({ action: 'fork', name, branch: branch.name, expectedHeadCommitId: head.id })
-              }
+              onSubmit={(name) => send({ action: 'fork', name, ...branchTarget })}
             />
           ) : (
             <p className="text-sm text-muted-foreground">{m.cannot_fork()}</p>
@@ -1605,12 +1600,14 @@ function PullReviewPanel({
   currentHeadCommitId?: string
 }) {
   const ref = { number: request.number, expectedRevision: request.revision ?? 1 }
+  const writable = view.canWrite && request.state === 'open'
+  const ownRequest = scope.subject === request.authorId
   const [title, setTitle] = useState(request.title)
   const [body, setBody] = useState(request.body ?? '')
   const [draft, setDraft] = useState(Boolean(request.draft))
   const [reviewBody, setReviewBody] = useState('')
   const [verdict, setVerdict] = useState<'approved' | 'changes-requested' | 'commented'>(
-    scope.subject === request.authorId ? 'commented' : 'approved',
+    ownRequest ? 'commented' : 'approved',
   )
   const [comment, setComment] = useState('')
   const [resource, setResource] = useState('')
@@ -1639,7 +1636,7 @@ function PullReviewPanel({
         {(request.requestedReviewers ?? []).map((reviewerId) => (
           <li key={reviewerId}>
             {m.repo_reviewer()} · {reviewerId} · {m.pull_pending_review()}{' '}
-            {view.canWrite && request.state === 'open' && (
+            {writable && (
               <Button
                 variant="outline"
                 size="sm"
@@ -1692,7 +1689,7 @@ function PullReviewPanel({
           </li>
         ))}
       </ul>
-      {view.canWrite && request.state === 'open' && (
+      {writable && (
         <>
           <details>
             <summary>{m.pull_edit_btn()}</summary>
@@ -1746,16 +1743,13 @@ function PullReviewPanel({
                 value={verdict}
                 onChange={(e) => setVerdict(e.target.value as typeof verdict)}
               >
-                <NativeSelectOption value="approved" disabled={scope.subject === request.authorId}>
-                  {m.pull_approve()}
+                <NativeSelectOption value="approved" disabled={ownRequest}>
+                  {verdictNames.approved}
                 </NativeSelectOption>
-                <NativeSelectOption
-                  value="changes-requested"
-                  disabled={scope.subject === request.authorId}
-                >
-                  {m.pull_request_changes()}
+                <NativeSelectOption value="changes-requested" disabled={ownRequest}>
+                  {verdictNames['changes-requested']}
                 </NativeSelectOption>
-                <NativeSelectOption value="commented">{m.pull_comment()}</NativeSelectOption>
+                <NativeSelectOption value="commented">{verdictNames.commented}</NativeSelectOption>
               </NativeSelect>
             </label>
             <Textarea
@@ -1767,7 +1761,7 @@ function PullReviewPanel({
               type="submit"
               size="sm"
               variant="default"
-              disabled={disabled || (scope.subject === request.authorId && verdict !== 'commented')}
+              disabled={disabled || (ownRequest && verdict !== 'commented')}
             >
               {m.pull_submit()}
             </Button>
@@ -1805,8 +1799,7 @@ function PullReviewPanel({
           </form>
         </>
       )}
-      {view.canWrite &&
-        request.state === 'open' &&
+      {writable &&
         currentBaseCommitId &&
         currentHeadCommitId &&
         currentBaseCommitId !== currentHeadCommitId && (

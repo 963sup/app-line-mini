@@ -47,29 +47,24 @@ export function BudgetSummary({
       )}
 
       {showHistory && result.rateChanges?.length ? (
-        <RateHistory changes={result.rateChanges} />
+        <details>
+          <summary>{m.rate_history()}</summary>
+          <ol>
+            {result.rateChanges.map((change) => (
+              <li key={change.budgetVersion}>
+                {formatDateTime(change.changedAt)} · {change.actorId} ·{' '}
+                {change.rate
+                  ? m.checkout_rate_summary({
+                      minutes: change.rate.intervalMinutes,
+                      points: change.rate.points,
+                      version: change.budgetVersion,
+                    })
+                  : m.checkout_manual() + ' · v' + change.budgetVersion}
+              </li>
+            ))}
+          </ol>
+        </details>
       ) : null}
     </>
-  )
-}
-function RateHistory({ changes }: { changes: NonNullable<BudgetRead['rateChanges']> }) {
-  return (
-    <details>
-      <summary>{m.rate_history()}</summary>
-      <ol>
-        {changes.map((change) => (
-          <li key={change.budgetVersion}>
-            {formatDateTime(change.changedAt)} · {change.actorId} ·{' '}
-            {change.rate
-              ? m.checkout_rate_summary({
-                  minutes: change.rate.intervalMinutes,
-                  points: change.rate.points,
-                  version: change.budgetVersion,
-                })
-              : m.checkout_manual() + ' · v' + change.budgetVersion}
-          </li>
-        ))}
-      </ol>
-    </details>
   )
 }

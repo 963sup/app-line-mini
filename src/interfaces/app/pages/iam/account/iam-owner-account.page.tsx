@@ -106,7 +106,20 @@ function SignedInAccount({
   if (data?.state !== 'ready' || data.selected.id !== id || data.selected.kind !== kind)
     return summary
 
+  const subject = miniApp.account.id
   const teams = data.teams
+  const ownerScope = { subject, accountId: id }
+  const memberControls = { ...ownerScope, renderIdentity: renderRosterIdentity, PersonPicker }
+  const refresh = () => refreshOwnerMembers(subject, id)
+  const management = {
+    ...ownerScope,
+    kind,
+    teamCreationVersion: data.selected.teamCreationVersion,
+    membersCanCreateTeams: data.selected.membersCanCreateTeams,
+    name: data.selected.name,
+    teams,
+    onAccountChanged: refresh,
+  }
   const matches = (name: string, term: string) =>
     name.toLowerCase().includes(term.trim().toLowerCase())
   const teamPanel = (
@@ -150,8 +163,7 @@ function SignedInAccount({
                           <summary>{team.name}</summary>
                           <h4>{m.organizations()}</h4>
                           <AccountGovernance
-                            accountId={id}
-                            subject={miniApp.account.id}
+                            {...ownerScope}
                             teamId={team.id}
                             view="organizations"
                           />
@@ -174,25 +186,9 @@ function SignedInAccount({
             </div>
           )
         })}
-        <Members
-          renderIdentity={renderRosterIdentity}
-          PersonPicker={PersonPicker}
-          subject={miniApp.account.id}
-          accountId={id}
-          teamsOnly
-        />
+        <Members {...memberControls} teamsOnly />
       </section>
-      <AccountManagement
-        panel="teams"
-        accountId={id}
-        subject={miniApp.account.id}
-        kind={kind}
-        teamCreationVersion={data.selected.teamCreationVersion}
-        membersCanCreateTeams={data.selected.membersCanCreateTeams}
-        name={data.selected.name}
-        teams={teams}
-        onAccountChanged={() => refreshOwnerMembers(miniApp.account.id, id)}
-      />
+      <AccountManagement panel="teams" {...management} />
     </>
   )
   const organizations = data.accounts.filter(
@@ -203,7 +199,7 @@ function SignedInAccount({
     <>
       {kind === 'Enterprise' && (
         <SlugSettings
-          subject={miniApp.account.id}
+          subject={subject}
           ownerId={id}
           id={id.slice(11)}
           collection="Enterprise"
@@ -222,24 +218,17 @@ function SignedInAccount({
         key={id}
         panel="settings"
         renderUsername={links.renderUsername}
-        accountId={id}
-        subject={miniApp.account.id}
-        kind={kind}
-        teamCreationVersion={data.selected.teamCreationVersion}
-        membersCanCreateTeams={data.selected.membersCanCreateTeams}
-        name={data.selected.name}
-        teams={teams}
-        onAccountChanged={() => refreshOwnerMembers(miniApp.account.id, id)}
+        {...management}
       />
     </>
   )
   const integrations = (
     <Suspense fallback={null}>
       <LineGroupNotifications
-        key={JSON.stringify([miniApp.account.id, kind, id])}
+        key={JSON.stringify([subject, kind, id])}
         id="line-group-settings"
         resource={{ kind, id }}
-        subject={miniApp.account.id}
+        subject={subject}
       />
     </Suspense>
   )
@@ -253,51 +242,37 @@ function SignedInAccount({
         <section className="grid gap-4">
           <h2>{selectedTeam.name}</h2>
           {teamSettingsNavigation}
-          {setting !== 'integrations' && !selectedTeam.visible && (
-            <TeamVisibility subject={miniApp.account.id} team={selectedTeam} />
-          )}
           {setting !== 'integrations' && (
-            <SlugSettings
-              subject={miniApp.account.id}
-              ownerId={id}
-              id={selectedTeam.id.slice(id.length + 1)}
-              collection="EnterpriseTeam"
-              renderLink={(username, slug) => (
-                <Link
-                  to="/enterprises/$username/teams/$slug"
-                  params={{ username, slug }}
-                  search={{ workspace: undefined, team: undefined }}
-                >
-                  /enterprises/{username}/teams/{slug}
-                </Link>
-              )}
-            />
-          )}
-          {setting !== 'integrations' && (
-            <Members
-              renderIdentity={renderRosterIdentity}
-              key={selectedTeam.id}
-              PersonPicker={PersonPicker}
-              subject={miniApp.account.id}
-              accountId={id}
-              teamId={selectedTeam.id}
-            />
+            <>
+              {!selectedTeam.visible && <TeamVisibility subject={subject} team={selectedTeam} />}
+              <SlugSettings
+                subject={subject}
+                ownerId={id}
+                id={selectedTeam.id.slice(id.length + 1)}
+                collection="EnterpriseTeam"
+                renderLink={(username, slug) => (
+                  <Link
+                    to="/enterprises/$username/teams/$slug"
+                    params={{ username, slug }}
+                    search={{ workspace: undefined, team: undefined }}
+                  >
+                    /enterprises/{username}/teams/{slug}
+                  </Link>
+                )}
+              />
+              <Members key={selectedTeam.id} {...memberControls} teamId={selectedTeam.id} />
+            </>
           )}
           {setting === 'integrations' ? (
             <Suspense fallback={null}>
               <LineGroupNotifications
-                key={JSON.stringify([miniApp.account.id, selectedTeam.id])}
+                key={JSON.stringify([subject, selectedTeam.id])}
                 resource={{ kind: 'Team', id: selectedTeam.id }}
-                subject={miniApp.account.id}
+                subject={subject}
               />
             </Suspense>
           ) : (
-            <AccountGovernance
-              accountId={id}
-              subject={miniApp.account.id}
-              teamId={selectedTeam.id}
-              view="organizations"
-            />
+            <AccountGovernance {...ownerScope} teamId={selectedTeam.id} view="organizations" />
           )}
         </section>
       ) : (
@@ -325,14 +300,11 @@ function SignedInAccount({
             aria-label={m.account_management()}
             className="max-w-full flex-wrap justify-start group-data-horizontal/tabs:h-auto"
           >
+            <TabsTrigger value="overview">{m.overview_nav()}</TabsTrigger>
             {kind === 'Enterprise' ? (
-              <>
-                <TabsTrigger value="overview">{m.overview_nav()}</TabsTrigger>
-                <TabsTrigger value="organizations">{m.organizations()}</TabsTrigger>
-              </>
+              <TabsTrigger value="organizations">{m.organizations()}</TabsTrigger>
             ) : (
               <>
-                <TabsTrigger value="overview">{m.overview_nav()}</TabsTrigger>
                 <TabsTrigger value="repositories">{m.repositories()}</TabsTrigger>
                 <TabsTrigger value="projects">{m.projects_nav()}</TabsTrigger>
                 <TabsTrigger value="teams">{m.teams_nav()}</TabsTrigger>
@@ -351,7 +323,7 @@ function SignedInAccount({
             <TabsContent value="repositories">
               <OrganizationRepositories
                 id={id}
-                subject={miniApp.account.id}
+                subject={subject}
                 links={links}
                 openRepository={openRepository}
               />
@@ -359,7 +331,7 @@ function SignedInAccount({
             <TabsContent value="projects">
               <OwnerProjects
                 heading="h2"
-                subject={miniApp.account.id}
+                subject={subject}
                 ownerId={id}
                 renderProject={links.project}
                 renderSettings={links.projectSettings}
@@ -382,7 +354,7 @@ function SignedInAccount({
             </nav>
             <h2>{m.repositories()}</h2>
             <ProfileRepositories
-              subject={miniApp.account.id}
+              subject={subject}
               ownerId={id}
               renderLink={(repo) => links.repository(repo.id, repo.name)}
             />
@@ -401,12 +373,7 @@ function SignedInAccount({
         )}
         {kind === 'Enterprise' && (
           <TabsContent value="organizations">
-            <EnterpriseOrganizations
-              key={id}
-              subject={miniApp.account.id}
-              accountId={id}
-              refresh={() => refreshOwnerMembers(miniApp.account.id, id)}
-            />
+            <EnterpriseOrganizations key={id} {...ownerScope} refresh={refresh} />
             {organizations.length > 0 && (
               <Input
                 type="search"
@@ -428,17 +395,16 @@ function SignedInAccount({
             <details>
               <summary>{m.enterprise_governance_roster()}</summary>
               <AccountGovernance
-                subject={miniApp.account.id}
-                accountId={id}
+                {...ownerScope}
                 view="organizations"
-                renderOrganization={(orgId, name) => links.organization(orgId, name)}
+                renderOrganization={links.organization}
               />
             </details>
           </TabsContent>
         )}
         {kind === 'Organization' && (
           <TabsContent value="insights">
-            <OrganizationInsights id={id} subject={miniApp.account.id} />
+            <OrganizationInsights id={id} subject={subject} />
           </TabsContent>
         )}
         <TabsContent value="teams">{enterpriseTeamPanel}</TabsContent>
@@ -478,7 +444,7 @@ function SignedInAccount({
                 <AccessInvitations
                   renderIdentity={renderRosterIdentity}
                   PersonPicker={PersonPicker}
-                  subject={miniApp.account.id}
+                  subject={subject}
                   ownerId={id}
                   view={view}
                   renderRepository={(ownerId, repositoryId) =>
@@ -491,27 +457,20 @@ function SignedInAccount({
               <TabsContent value="organization-owners">
                 <AccountGovernance
                   renderIdentity={renderRosterIdentity}
-                  accountId={id}
-                  subject={miniApp.account.id}
+                  {...ownerScope}
                   view="organization-owners"
                 />
               </TabsContent>
             )}
             <TabsContent value="owners">
               <AccountGovernance
-                accountId={id}
-                subject={miniApp.account.id}
+                {...ownerScope}
                 renderIdentity={renderRosterIdentity}
                 view="owners"
               />
             </TabsContent>
             <TabsContent value="members">
-              <Members
-                renderIdentity={renderRosterIdentity}
-                PersonPicker={PersonPicker}
-                subject={miniApp.account.id}
-                accountId={id}
-              />
+              <Members {...memberControls} />
             </TabsContent>
           </Tabs>
         </TabsContent>
@@ -520,7 +479,7 @@ function SignedInAccount({
             <OrganizationSettingsPage
               key={id}
               id={id}
-              subject={miniApp.account.id}
+              subject={subject}
               setting={setting}
               renderLink={renderSettingLink}
               general={generalSettings}

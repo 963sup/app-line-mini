@@ -828,7 +828,7 @@ The following are candidate logical relationships; names do not prescribe physic
 | Dependency          | Which work item blocks another?                                |
 | Project Item        | Which work item or draft is included in this project?          |
 | Project Item Status | What is the work item's planning state in this Project?        |
-| Repository inbox    | Who received a notification, why and how is it marked?         |
+| Notification inbox    | Who received a notification, why and how is it marked?         |
 
 <a id="21-核心業務規則business-rules"></a>
 
@@ -893,4 +893,4 @@ Sections 18–21 summarize relationships, questions and rules above. Relationshi
 - Repository (Sections 5–6, 11–13, 16) · [Assignment and closure](../../../src/contexts/collaboration/domain/repository-issue.aggregate.ts), [Repository relationship graph](../../domain/repository.model.md#domain-issue-relation-graph-cases) · [Issue graph policy](../../../src/contexts/collaboration/domain/repository-issue-relation-graph-issue-relations.service.ts)
 - Project (Sections 14–15) · [Inclusion and draft conversion](../../domain/project.model.md#domain-planning-project-item)
 - Resource inputs · [File revisions, participation and confirmed evidence](../../domain/resource.model.md#model) retain their own identities when linked to a workplace.
-- Repository inbox (Section 17) · [Subscription and delivery](../../domain/repository.model.md#scope-33), [Notification thread status and acceptance](../collaboration/notification-threads.md)
+- Notification inbox (Section 17) · [Subscription and delivery](../../domain/repository.model.md#scope-33), [Notification thread status and acceptance](../collaboration/notification-threads.md)

@@ -172,22 +172,17 @@ export function RepositoryExpenseClaims({
                 </span>
                 {mode === 'review' && expense.canReview && (
                   <div className="flex gap-2">
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      disabled={change.isPending}
-                      onClick={() => change.mutate({ ...scope, id, version, action: 'approve' })}
-                    >
-                      {m.approve()}
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      disabled={change.isPending}
-                      onClick={() => change.mutate({ ...scope, id, version, action: 'reject' })}
-                    >
-                      {m.reject()}
-                    </Button>
+                    {(['approve', 'reject'] as const).map((action) => (
+                      <Button
+                        key={action}
+                        size="sm"
+                        variant="outline"
+                        disabled={change.isPending}
+                        onClick={() => change.mutate({ ...scope, id, version, action })}
+                      >
+                        {action === 'approve' ? m.approve() : m.reject()}
+                      </Button>
+                    ))}
                   </div>
                 )}
               </li>

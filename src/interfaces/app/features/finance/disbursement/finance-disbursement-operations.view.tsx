@@ -49,6 +49,7 @@ function FinancialAction({
   const [recipientId, setRecipientId] = useState('')
   const [recipientAfter, setRecipientAfter] = useState<string>()
   const base = { ...target, expectedSubject: subject }
+  const createsIntent = action === 'submit' || action === 'grant'
   const review = action === 'approve' || action === 'reject'
   const decision = review || action === 'withdraw' || action === 'reverse'
   const needsRecord = decision || action === 'read' || action === 'reconcile'
@@ -268,23 +269,16 @@ function FinancialAction({
               const string = (name: string) => formText(form.get(name)).trim()
               const common = { ...base, action }
               let input: unknown
-              if (action === 'submit')
+              if (createsIntent)
                 input = {
                   ...common,
                   ...generation,
                   id: crypto.randomUUID(),
                   amount: Number(form.get('amount')),
                   reason: string('reason'),
-                  evidence: { fileId: string('fileId'), revisionId: string('revisionId') },
-                }
-              else if (action === 'grant')
-                input = {
-                  ...common,
-                  ...generation,
-                  id: crypto.randomUUID(),
-                  amount: Number(form.get('amount')),
-                  reason: string('reason'),
-                  beneficiaryId: string('beneficiaryId'),
+                  ...(action === 'submit'
+                    ? { evidence: { fileId: string('fileId'), revisionId: string('revisionId') } }
+                    : { beneficiaryId: string('beneficiaryId') }),
                 }
               else if (decision)
                 input = {
@@ -317,7 +311,7 @@ function FinancialAction({
                 </NativeSelect>
               </label>
             )}
-            {(action === 'submit' || action === 'grant') && (
+            {createsIntent && (
               <label className="grid gap-1">
                 {m.points_amount()}
                 <Input
@@ -331,7 +325,7 @@ function FinancialAction({
                 />
               </label>
             )}
-            {(action === 'submit' || action === 'grant' || action === 'reverse') && (
+            {(createsIntent || action === 'reverse') && (
               <label className="grid gap-1">
                 {m.purpose_reason()}
                 <Input name="reason" maxLength={512} required />
@@ -343,7 +337,7 @@ function FinancialAction({
               disabled={
                 mutation.isPending ||
                 mutation.isError ||
-                ((action === 'grant' || action === 'submit') && !generation) ||
+                (createsIntent && !generation) ||
                 (action === 'submit' && (list.isError || list.isFetching)) ||
                 (needsRecord && !selected) ||
                 (action === 'grant' &&

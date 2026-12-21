@@ -208,6 +208,10 @@ export function RepositoryDiscussions({
   /** 呈現單筆留言及答案操作，頂層與回覆都沿用相同來源權限。 */
   function commentContent(c: Comment) {
     if (!detail) return null
+    const commentTarget = { discussionId: detail.id, commentId: c.id }
+    const versionTarget = { ...commentTarget, expectedVersion: c.version ?? 1 }
+    const isAnswer = detail.answerId === c.id
+    const canChangeComment = !detail.closed && !c.deleted && !isAnswer
     return (
       <>
         <p className="flex flex-wrap gap-2 text-xs text-muted-foreground">
@@ -237,36 +241,30 @@ export function RepositoryDiscussions({
             {c.deletedBy}
           </span>
         )}
-        {!detail.closed &&
-          canManage &&
-          !c.deleted &&
-          detail.answerId !== c.id &&
-          c.authorId !== scope.subject && (
-            <Collapsible key={'moderate:' + c.id + ':' + (c.version ?? 1)}>
-              <CollapsibleTrigger render={<Button type="button" variant="outline" size="sm" />}>
-                {m.manage_comments()}
-              </CollapsibleTrigger>
-              <CollapsibleContent>
-                <Button
-                  size="sm"
-                  type="button"
-                  variant="destructive"
-                  disabled={save.isPending}
-                  data-operation-id="repository.discussionComment.moderate"
-                  onClick={() =>
-                    save.mutate({
-                      action: 'moderate-comment',
-                      discussionId: detail.id,
-                      commentId: c.id,
-                      expectedVersion: c.version ?? 1,
-                    })
-                  }
-                >
-                  {m.confirm_moderate_discussion_comment()}
-                </Button>
-              </CollapsibleContent>
-            </Collapsible>
-          )}
+        {canChangeComment && canManage && c.authorId !== scope.subject && (
+          <Collapsible key={'moderate:' + c.id + ':' + (c.version ?? 1)}>
+            <CollapsibleTrigger render={<Button type="button" variant="outline" size="sm" />}>
+              {m.manage_comments()}
+            </CollapsibleTrigger>
+            <CollapsibleContent>
+              <Button
+                size="sm"
+                type="button"
+                variant="destructive"
+                disabled={save.isPending}
+                data-operation-id="repository.discussionComment.moderate"
+                onClick={() =>
+                  save.mutate({
+                    action: 'moderate-comment',
+                    ...versionTarget,
+                  })
+                }
+              >
+                {m.confirm_moderate_discussion_comment()}
+              </Button>
+            </CollapsibleContent>
+          </Collapsible>
+        )}
         {!c.deleted && (
           <CommentReactions
             reactions={c.reactions}
@@ -279,8 +277,7 @@ export function RepositoryDiscussions({
             onChange={(reaction, remove) =>
               save.mutate({
                 action: remove ? 'remove-reaction' : 'add-reaction',
-                discussionId: detail.id,
-                commentId: c.id,
+                ...commentTarget,
                 reaction,
               })
             }
@@ -289,67 +286,59 @@ export function RepositoryDiscussions({
         {!c.deleted && c.updatedAt !== undefined && (
           <span className="text-xs text-muted-foreground">{m.edited()}</span>
         )}
-        {!archived &&
-          !detail.closed &&
-          !c.deleted &&
-          detail.answerId !== c.id &&
-          c.authorId === scope.subject && (
-            <Collapsible key={c.id + ':' + (c.version ?? 1)} className="grid gap-2">
-              <CollapsibleTrigger render={<Button type="button" variant="outline" size="sm" />}>
-                {m.edit_delete_discussion_comment()}
-              </CollapsibleTrigger>
-              <CollapsibleContent className="grid gap-2">
-                <form
-                  className="grid gap-2"
-                  onSubmit={(event) => {
-                    event.preventDefault()
-                    save.mutate({
-                      action: 'edit-comment',
-                      discussionId: detail.id,
-                      commentId: c.id,
-                      expectedVersion: c.version ?? 1,
-                      body: formText(new FormData(event.currentTarget).get('body')),
-                    })
-                  }}
-                >
-                  <MarkdownField
-                    label={m.edit_discussion_comment()}
-                    name="body"
-                    defaultValue={c.body}
-                    disabled={save.isPending}
-                    renderMentionPicker={renderMentionPicker}
-                  />
-                  <Button
-                    size="sm"
-                    variant="default"
-                    type="submit"
-                    disabled={save.isPending}
-                    data-operation-id="repository.discussionComment.update"
-                  >
-                    {m.save_discussion_comment()}
-                  </Button>
-                </form>
+        {!archived && canChangeComment && c.authorId === scope.subject && (
+          <Collapsible key={c.id + ':' + (c.version ?? 1)} className="grid gap-2">
+            <CollapsibleTrigger render={<Button type="button" variant="outline" size="sm" />}>
+              {m.edit_delete_discussion_comment()}
+            </CollapsibleTrigger>
+            <CollapsibleContent className="grid gap-2">
+              <form
+                className="grid gap-2"
+                onSubmit={(event) => {
+                  event.preventDefault()
+                  save.mutate({
+                    action: 'edit-comment',
+                    ...versionTarget,
+                    body: formText(new FormData(event.currentTarget).get('body')),
+                  })
+                }}
+              >
+                <MarkdownField
+                  label={m.edit_discussion_comment()}
+                  name="body"
+                  defaultValue={c.body}
+                  disabled={save.isPending}
+                  renderMentionPicker={renderMentionPicker}
+                />
                 <Button
                   size="sm"
-                  type="button"
-                  variant="destructive"
+                  variant="default"
+                  type="submit"
                   disabled={save.isPending}
-                  data-operation-id="repository.discussionComment.delete"
-                  onClick={() =>
-                    save.mutate({
-                      action: 'delete-comment',
-                      discussionId: detail.id,
-                      commentId: c.id,
-                      expectedVersion: c.version ?? 1,
-                    })
-                  }
+                  data-operation-id="repository.discussionComment.update"
                 >
-                  {m.confirm_delete_discussion_comment()}
+                  {m.save_discussion_comment()}
                 </Button>
-              </CollapsibleContent>
-            </Collapsible>
-          )}
-        {detail.answerId === c.id && <strong>{m.accepted_answer()}</strong>}
+              </form>
+              <Button
+                size="sm"
+                type="button"
+                variant="destructive"
+                disabled={save.isPending}
+                data-operation-id="repository.discussionComment.delete"
+                onClick={() =>
+                  save.mutate({
+                    action: 'delete-comment',
+                    ...versionTarget,
+                  })
+                }
+              >
+                {m.confirm_delete_discussion_comment()}
+              </Button>
+            </CollapsibleContent>
+          </Collapsible>
+        )}
+        {isAnswer && <strong>{m.accepted_answer()}</strong>}
         {detail.question && canManage && !c.deleted && (
           <Button
             size="sm"
@@ -357,7 +346,7 @@ export function RepositoryDiscussions({
             disabled={save.isPending}
             onClick={() =>
               save.mutate(
-                detail.answerId === c.id
+                isAnswer
                   ? {
                       action: 'clear-answer',
                       discussionId: detail.id,
@@ -372,7 +361,7 @@ export function RepositoryDiscussions({
               )
             }
           >
-            {detail.answerId === c.id ? m.unaccept_answer() : m.accept_answer()}
+            {isAnswer ? m.unaccept_answer() : m.accept_answer()}
           </Button>
         )}
       </>

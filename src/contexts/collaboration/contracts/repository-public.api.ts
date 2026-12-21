@@ -97,7 +97,6 @@ export {
 } from '../domain/repository-actions-automations.service.ts'
 
 export type { WorkflowId, WorkflowRun } from '../domain/repository-actions-workflows.aggregate.ts'
-export type { CheckInOutEvent } from '../../operations/contracts/workforce-public.api.ts'
 
 export type RepositoryEvent =
   | IssueAssigned

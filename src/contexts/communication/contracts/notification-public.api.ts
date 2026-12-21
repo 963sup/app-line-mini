@@ -13,20 +13,6 @@ export {
 
 export type ReadInbox = (filter?: InboxFilter) => Promise<InboxPage>
 
-export { applyCollaboration } from '../domain/notification-inbox-collaboration.service.ts'
-export type {
-  CollaborationCandidate,
-  CollaborationFact,
-} from '../domain/notification-inbox-collaboration.service.ts'
-
-export type { CollaborationDependencies } from '../ports/outbound/notification-collaboration.out-port.ts'
-export { applyMention } from '../domain/notification-inbox-thread.aggregate.ts'
-
-export type {
-  IssueMentionDependencies,
-  IssueMentionFact,
-} from '../ports/outbound/notification-issue-mention.out-port.ts'
-
 export type {
   ActiveWatch,
   WatchChange,

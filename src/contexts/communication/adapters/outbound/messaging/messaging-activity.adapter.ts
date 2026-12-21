@@ -1,4 +1,4 @@
-import type { CheckInOutEvent } from '../../../../collaboration/contracts/repository-public.api.ts'
+import type { CheckInOutEvent } from '../../../../operations/contracts/workforce-public.api.ts'
 
 export function routeActivity(
   event: CheckInOutEvent,

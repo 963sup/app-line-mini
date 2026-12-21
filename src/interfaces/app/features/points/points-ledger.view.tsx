@@ -73,6 +73,15 @@ export function PointsLedger({
     setRequestId(crypto.randomUUID())
     mutation.reset()
   }
+  // Both holder and source selectors abandon the current adjustment draft.
+  function selectHolder(holder: string) {
+    setUserId(holder)
+    setCursor(undefined)
+    setOriginal(undefined)
+    setAmount('')
+    setReason('')
+    changed()
+  }
   const current = query.isError || query.isFetching ? undefined : query.data
   if (query.isPending || query.isFetching) return <p role="status">{m.loading_points()}</p>
   if (!current)
@@ -117,13 +126,8 @@ export function PointsLedger({
             disabled={mutation.isPending}
             onChange={(e) => {
               setSource(e.target.value || undefined)
-              setUserId(subject)
-              setCursor(undefined)
-              setOriginal(undefined)
               setAction('grant')
-              setAmount('')
-              setReason('')
-              changed()
+              selectHolder(subject)
             }}
           >
             <NativeSelectOption value="">{m.enterprise_direct_award()}</NativeSelectOption>
@@ -168,14 +172,7 @@ export function PointsLedger({
             className="w-full max-w-full"
             value={userId}
             disabled={mutation.isPending}
-            onChange={(e) => {
-              setUserId(e.target.value)
-              setCursor(undefined)
-              setOriginal(undefined)
-              setReason('')
-              setAmount('')
-              changed()
-            }}
+            onChange={(e) => selectHolder(e.target.value)}
           >
             {[...new Set([subject, ...current.members])].map((member) => (
               <NativeSelectOption key={member} value={member}>

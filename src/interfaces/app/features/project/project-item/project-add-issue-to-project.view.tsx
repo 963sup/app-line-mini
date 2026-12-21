@@ -1,11 +1,9 @@
-import { refreshFamilies } from '../../../query/query-refresh.model'
 import * as m from '@/interfaces/app/i18n/generated/messages.js'
 import { Button } from '@/interfaces/shadcn/components/ui/button'
 import { NativeSelect, NativeSelectOption } from '@/interfaces/shadcn/components/ui/native-select'
 import { useState } from 'react'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { projectKeys } from '../project-query-keys.model'
-import { changeProjectItem } from './project-change-project-item.model'
+import { useQuery } from '@tanstack/react-query'
+import { useProjectItemChange } from './project-change-project-item.model'
 import { projectListOptions } from '../project/project-queries.model'
 
 export function AddIssueToProject({
@@ -22,15 +20,11 @@ export function AddIssueToProject({
   const [open, setOpen] = useState(false)
   const [owner, setOwner] = useState(ownerId)
   const [projectId, setProjectId] = useState('')
-  const client = useQueryClient()
   const projects = useQuery({
     ...projectListOptions(subject, owner, { summaryOnly: true }),
     enabled: open,
   })
-  const add = useMutation({
-    mutationFn: () => changeProjectItem({ action: 'add', projectId, issueId }),
-    onSuccess: () => refreshFamilies(client, [projectKeys.ownerScope(subject)]),
-  })
+  const add = useProjectItemChange(subject, owner)
   const choices = projects.isSuccess && projects.data.canManage ? projects.data.projects : []
   if (!open)
     return (
@@ -42,7 +36,7 @@ export function AddIssueToProject({
     <form
       onSubmit={(event) => {
         event.preventDefault()
-        if (projectId && !add.isPending) add.mutate()
+        if (projectId && !add.isPending) add.mutate({ action: 'add', projectId, issueId })
       }}
     >
       <label>

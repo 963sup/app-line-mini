@@ -83,11 +83,6 @@ export {
   notifyLineGroupOfIssueClosure,
 } from '../application/repository-line-group-issue-closed.handler.ts'
 export { isRepositoryEligibleForGroupDelivery as eligibleForGroupDelivery } from '../domain/repository-delivery-group-delivery.policy.ts'
-export {
-  canReceiveIssueMention,
-  receiveIssueMention,
-} from '../application/repository-receive-issue-mention.handler.ts'
-export { receiveCollaborationEvent } from '../application/repository-receive-collaboration.handler.ts'
 export { suggestSteps } from '../application/repository-suggest-steps.query.ts'
 
 export {

@@ -40,7 +40,8 @@ function FieldForm({ scope, onSaved }: { scope: ProjectScope; onSaved: () => voi
   const [options, setOptions] = useState('')
   const [defaultOptionId, setDefaultOptionId] = useState('')
   const [periods, setPeriods] = useState<ProjectField['options']>([])
-  const mutation = useProjectEdit<FieldAction>(scope, run, () => onSaved())
+  const mutation = useProjectEdit<FieldAction>(scope, run, onSaved)
+  const selectable = kind === 'single-select' || kind === 'status'
   const choices = options
     .split(',')
     .map((entry) => entry.trim())
@@ -60,7 +61,7 @@ function FieldForm({ scope, onSaved }: { scope: ProjectScope; onSaved: () => voi
             name: name.trim(),
             kind: kind === 'status' ? 'single-select' : kind,
             ...(kind === 'status' ? { role: 'status' as const } : {}),
-            ...((kind === 'status' || kind === 'single-select') &&
+            ...(selectable &&
             defaultOptionId &&
             choices.some((option) => option.id === defaultOptionId)
               ? { defaultOptionId }
@@ -68,7 +69,7 @@ function FieldForm({ scope, onSaved }: { scope: ProjectScope; onSaved: () => voi
             options:
               kind === 'iteration'
                 ? periods.map((p) => ({ ...p, name: p.name.trim() }))
-                : kind === 'single-select' || kind === 'status'
+                : selectable
                   ? choices
                   : [],
           },
@@ -116,28 +117,28 @@ function FieldForm({ scope, onSaved }: { scope: ProjectScope; onSaved: () => voi
           <NativeSelectOption value="iteration">Iteration</NativeSelectOption>
         </NativeSelect>
       </label>
-      {(kind === 'single-select' || kind === 'status') && (
-        <label>
-          {m.comma_separated_options()}
-          <Input
-            required
+      {selectable && (
+        <>
+          <label>
+            {m.comma_separated_options()}
+            <Input
+              required
+              disabled={mutation.isPending}
+              value={options}
+              onChange={(event) => {
+                setOptions(event.target.value)
+                setDefaultOptionId('')
+              }}
+              placeholder="Todo, In progress, Done"
+            />
+          </label>
+          <DefaultOption
+            options={choices}
+            value={defaultOptionId}
+            onChange={setDefaultOptionId}
             disabled={mutation.isPending}
-            value={options}
-            onChange={(event) => {
-              setOptions(event.target.value)
-              setDefaultOptionId('')
-            }}
-            placeholder="Todo, In progress, Done"
           />
-        </label>
-      )}
-      {(kind === 'single-select' || kind === 'status') && (
-        <DefaultOption
-          options={choices}
-          value={defaultOptionId}
-          onChange={setDefaultOptionId}
-          disabled={mutation.isPending}
-        />
+        </>
       )}
       {kind === 'iteration' && (
         <PeriodFields periods={periods} setPeriods={setPeriods} disabled={mutation.isPending} />
@@ -336,14 +337,15 @@ function FieldDefinitionForm({
     .map((option) => option.id)
   const [version] = useState(field.version)
   const [confirm, setConfirm] = useState(false)
-  const mutation = useProjectEdit<FieldAction>(scope, run, () => onSaved())
+  const mutation = useProjectEdit<FieldAction>(scope, run, onSaved)
   const target = { projectId: scope.projectId, fieldId: field.id, expectedVersion: version }
+  const disabled = mutation.isPending || confirm
   return (
     <form
       className="grid gap-2"
       onSubmit={(event) => {
         event.preventDefault()
-        if (mutation.isPending || confirm) return
+        if (disabled) return
         mutation.mutate({
           action: 'update',
           ...target,
@@ -364,16 +366,12 @@ function FieldDefinitionForm({
           required
           maxLength={128}
           value={name}
-          disabled={mutation.isPending || confirm}
+          disabled={disabled}
           onChange={(event) => setName(event.target.value)}
         />
       </label>
       {field.kind === 'iteration' && (
-        <PeriodFields
-          periods={options}
-          setPeriods={setOptions}
-          disabled={mutation.isPending || confirm}
-        />
+        <PeriodFields periods={options} setPeriods={setOptions} disabled={disabled} />
       )}
       {field.kind !== 'iteration' &&
         options.map((option, index) => (
@@ -384,7 +382,7 @@ function FieldDefinitionForm({
                 required
                 maxLength={128}
                 value={option.name}
-                disabled={mutation.isPending || confirm}
+                disabled={disabled}
                 onChange={(event) =>
                   setOptions(
                     options.map((entry) =>
@@ -397,7 +395,7 @@ function FieldDefinitionForm({
             <Button
               type="button"
               variant="outline"
-              disabled={mutation.isPending || confirm || options.length <= 1}
+              disabled={disabled || options.length <= 1}
               onClick={() => {
                 setOptions(options.filter((entry) => entry.id !== option.id))
                 if (defaultOptionId === option.id) setDefaultOptionId('')
@@ -412,7 +410,7 @@ function FieldDefinitionForm({
           options={options}
           value={defaultOptionId}
           onChange={setDefaultOptionId}
-          disabled={mutation.isPending || confirm}
+          disabled={disabled}
         />
       )}
       {removed.length > 0 && <p role="status">{m.removed_options_warning()}</p>}
@@ -420,13 +418,13 @@ function FieldDefinitionForm({
         <Button
           type="button"
           variant="outline"
-          disabled={mutation.isPending || confirm || options.length >= 50}
+          disabled={disabled || options.length >= 50}
           onClick={() => setOptions([...options, { id: crypto.randomUUID(), name: '' }])}
         >
           {m.add_field_option()}
         </Button>
       )}
-      <Button type="submit" disabled={mutation.isPending || confirm || !name.trim()}>
+      <Button type="submit" disabled={disabled || !name.trim()}>
         {m.save_field()}
       </Button>
       <Button
@@ -512,7 +510,7 @@ function ValueForm({
 }) {
   const [value, setValue] = useState(String(current?.value ?? ''))
   const [version] = useState(current?.version ?? 0)
-  const mutation = useProjectEdit<FieldAction>(scope, run, () => onSaved())
+  const mutation = useProjectEdit<FieldAction>(scope, run, onSaved)
   return (
     <form
       className="grid gap-2"

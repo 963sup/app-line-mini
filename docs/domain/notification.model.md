@@ -55,7 +55,7 @@ Direct references: [prepare-conversation-operation.ts](../../src/contexts/commun
 
 ## Notification / inbox · Collaboration inbox
 
-`receiveCollaboration` handles one page at a time. Arrows show where the cursor goes after a stage is exhausted.
+`receiveCollaborationEvent` handles one page at a time. Arrows show where the cursor goes after a stage is exhausted.
 
 - Collaboration event (issue.edited or issue.assigned) → watchers: Repository-level watchers; Collaboration event (other) → direct: direct candidates, up to 20 per page; direct: direct candidates, up to 20 per page → participants: existing participants.
 - participants: existing participants → subscribed: resource subscribers; subscribed: resource subscribers → watchers: Repository-level watchers; watchers: Repository-level watchers → No next-page cursor.

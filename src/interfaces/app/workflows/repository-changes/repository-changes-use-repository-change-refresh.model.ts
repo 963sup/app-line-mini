@@ -1,5 +1,4 @@
 import { viewerQueries } from '../../query/query-policy.model.ts'
-import type { QueryClient } from '@tanstack/react-query'
 import { useQueryClient } from '@tanstack/react-query'
 import { browseScope } from '../../features/repository/repository-query-keys.model.ts'
 import {
@@ -9,14 +8,6 @@ import {
 } from '../../query/query-refresh.model.ts'
 import { projectKeys } from '../../features/project/project-query-keys.model.ts'
 import { resourceDirectoryScope } from '../../features/account/account-query-keys.model.ts'
-
-/** Both owners can change, but the selected viewer's projections alone are revalidated. */
-function refreshAfterRepositoryTransfer(client: QueryClient, subject: string) {
-  return refreshMatching(
-    client,
-    viewerQueries(subject, (operation) => operation.startsWith('account.')),
-  )
-}
 
 export function useRepositoryChangeRefresh(subject: string) {
   const client = useQueryClient()
@@ -29,6 +20,11 @@ export function useRepositoryChangeRefresh(subject: string) {
         refreshSources(client, [browseScope(subject)]),
       ])
     },
-    refreshAfterTransfer: () => refreshAfterRepositoryTransfer(client, subject),
+    // Both owners can change, but only the selected viewer's projections are revalidated.
+    refreshAfterTransfer: () =>
+      refreshMatching(
+        client,
+        viewerQueries(subject, (operation) => operation.startsWith('account.')),
+      ),
   }
 }

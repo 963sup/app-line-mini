@@ -1,4 +1,3 @@
-import type { OwnershipFacts } from '../../../../../../governance/contracts/organization-public.api.ts'
 import type { TransactionScope } from '../../../../../../../core/transaction/transaction-scope.core.ts'
 import { firestoreTransaction } from '../../../../../../../infrastructure/integrations/firebase-admin/firestore/firebase-admin-transaction-scope.server.ts'
 import { readSnapshots } from '../../../../../../../infrastructure/integrations/firebase-admin/firestore/firebase-admin-query-documents.server.ts'
@@ -137,7 +136,10 @@ export async function readPublicProfileLabels(scope: TransactionScope, ids: Read
 export function readFirestoreProfile(
   db: Firestore,
   subject: string,
-  readOrganization: (scope: TransactionScope, id: string) => Promise<OwnershipFacts | undefined>,
+  readOrganization: (
+    scope: TransactionScope,
+    id: string,
+  ) => Promise<{ members: ReadonlyArray<string> } | undefined>,
 ): ProfileRead {
   return async (id, tab) => {
     if (!isValidProfileUid(subject) || !isValidProfileUid(id)) return undefined

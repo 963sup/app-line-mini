@@ -255,6 +255,17 @@ function createContentBlock(value: ContentBlock['value']): ContentBlock {
   return { id: crypto.randomUUID(), value }
 }
 
+/** Focus a draft text occurrence after the inserted row has rendered. */
+function focusDraft(id: string) {
+  requestAnimationFrame(() => {
+    const field = document.getElementById('draft-' + id)
+    if (field instanceof HTMLTextAreaElement) {
+      field.focus()
+      field.setSelectionRange(0, 0)
+    }
+  })
+}
+
 /** Edit ordered occurrences locally. One explicit submit makes one versioned document change. */
 export function BlockEditor({
   focusId,
@@ -340,13 +351,7 @@ export function BlockEditor({
     if (focus !== after) next.splice(at + 1, 0, focus)
     onChange(next)
     setMention(undefined)
-    requestAnimationFrame(() => {
-      const field = document.getElementById('draft-' + focus.id)
-      if (field instanceof HTMLTextAreaElement) {
-        field.focus()
-        field.setSelectionRange(0, 0)
-      }
-    })
+    focusDraft(focus.id)
   }
   const [insert, setInsert] = useState<'issue' | 'file' | 'object'>()
   const [kind, setKind] = useState('document')
@@ -354,6 +359,9 @@ export function BlockEditor({
   const [owner, setOwner] = useState('')
   const [revision, setRevision] = useState('')
   const [address, setAddress] = useState('')
+  function update(id: string, patch: Partial<Pick<ContentBlock, 'value' | 'labelIds' | 'issues'>>) {
+    onChange(rows.map((row) => (row.id === id ? { ...row, ...patch } : row)))
+  }
   function append(value: ContentBlock['value']) {
     onChange([...rows, createContentBlock(value)])
     setInsert(undefined)
@@ -460,11 +468,7 @@ export function BlockEditor({
                   value={value}
                   onChange={(event) => {
                     detect(id, event.currentTarget)
-                    onChange(
-                      rows.map((row) =>
-                        row.id === id ? { ...row, value: event.target.value } : row,
-                      ),
-                    )
+                    update(id, { value: event.target.value })
                   }}
                   onKeyDown={(event) => {
                     if (isComposing(event.nativeEvent)) return
@@ -506,42 +510,20 @@ export function BlockEditor({
                       next,
                       ...rows.slice(i + 1),
                     ])
-                    requestAnimationFrame(() => {
-                      const field = document.getElementById('draft-' + next.id)
-                      if (field instanceof HTMLTextAreaElement) {
-                        field.focus()
-                        field.setSelectionRange(0, 0)
-                      }
-                    })
+                    focusDraft(next.id)
                   }}
                 />
                 <BlockLabels
                   labels={slots.labels}
                   ids={rows[i]?.labelIds}
                   edit={(labelIds) =>
-                    onChange(
-                      rows.map((row) =>
-                        row.id === id
-                          ? { ...row, labelIds: labelIds.length ? labelIds : undefined }
-                          : row,
-                      ),
-                    )
+                    update(id, { labelIds: labelIds.length ? labelIds : undefined })
                   }
                 />
                 <IssueLinks
                   repositoryId={repositoryId}
                   issues={issues}
-                  onChange={(next) =>
-                    onChange(
-                      rows.map((row) =>
-                        row.id !== id
-                          ? row
-                          : next.length
-                            ? { ...row, issues: next }
-                            : { ...row, issues: undefined },
-                      ),
-                    )
-                  }
+                  onChange={(next) => update(id, { issues: next.length ? next : undefined })}
                 />
                 {mention?.id === id && (
                   <div

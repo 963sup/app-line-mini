@@ -67,6 +67,15 @@ export function PublicProfile({
     return <ReadFailure message={failureText(query.error)} onRetry={() => void query.refetch()} />
   if (!query.data) return <p>{m.user_not_found()}</p>
   const { profile, following, people } = query.data
+  const followButton = (id: string, follows: boolean) =>
+    id !== subject && (
+      <Button
+        disabled={change.isPending}
+        onClick={() => change.mutate({ profileId: id, following: !follows })}
+      >
+        {follows ? m.unfollow() : m.follow()}
+      </Button>
+    )
   return (
     <section
       aria-label={!renderTab && tab ? m.following_list() : m.public_profile()}
@@ -94,14 +103,7 @@ export function PublicProfile({
         </p>
       ) : null}
       {profile.bio && renderTab && <p>{profile.bio}</p>}
-      {profileId !== subject && (
-        <Button
-          disabled={change.isPending}
-          onClick={() => change.mutate({ profileId, following: !following })}
-        >
-          {following ? m.unfollow() : m.follow()}
-        </Button>
-      )}
+      {followButton(profileId, following)}
       {renderTab && (
         <nav aria-label={m.trace_relationships()} className="flex gap-3">
           {renderTab('following')}
@@ -124,14 +126,7 @@ export function PublicProfile({
                   <small>{[p.company, p.location].filter(Boolean).join(' · ')}</small>
                 )}
                 {p.bio && <p>{p.bio}</p>}
-                {p.id !== subject && (
-                  <Button
-                    disabled={change.isPending}
-                    onClick={() => change.mutate({ profileId: p.id, following: !p.viewerFollows })}
-                  >
-                    {p.viewerFollows ? m.unfollow() : m.follow()}
-                  </Button>
-                )}
+                {followButton(p.id, p.viewerFollows)}
               </li>
             ))}
           </ul>

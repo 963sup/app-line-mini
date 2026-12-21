@@ -1,21 +1,23 @@
-import type { RepositoryEvent } from '../contracts/repository-public.api.ts'
+import type { RepositoryEvent } from '../../collaboration/contracts/repository-public.api.ts'
 import type { TransactionScope } from '../../../core/transaction/transaction-scope.core.ts'
-import { applyCollaboration } from '../../communication/contracts/notification-public.api.ts'
+import { applyCollaboration } from '../domain/notification-inbox-collaboration.service.ts'
 import type {
   CollaborationCandidate,
-  CollaborationDependencies,
   CollaborationFact,
-} from '../../communication/contracts/notification-public.api.ts'
+} from '../domain/notification-inbox-collaboration.service.ts'
+import type { CollaborationDependencies } from '../ports/outbound/notification-collaboration.out-port.ts'
 
 /** The durable consumer task advances one bounded page together with all effects in that page.
  * Direct reasons take precedence over participation, existing subscriptions and Watch.
  */
-export async function receiveCollaboration(
+export async function receiveCollaborationEvent(
   scope: TransactionScope,
-  fact: CollaborationFact,
+  event: RepositoryEvent,
   dependencies: CollaborationDependencies,
   cursor?: string,
 ): Promise<string | undefined> {
+  const fact = collaborationFact(event)
+  if (!fact) return
   const watchOnly = fact.type === 'issue.edited' || fact.type === 'issue.assigned'
   const [phase, position] = cursor?.split(':', 2) ?? [watchOnly ? 'watchers' : 'direct', '0']
   let candidates: Array<CollaborationCandidate>, next: string | undefined
@@ -58,7 +60,11 @@ export async function receiveCollaboration(
           c.recipientId !== fact.actorId && !fact.excludedRecipientIds?.includes(c.recipientId),
       )
       .map(async (candidate) => {
-        if (!(await dependencies.canRead(scope, fact, candidate.recipientId))) return
+        if (
+          !(await dependencies.exists(scope, candidate.recipientId)) ||
+          !(await dependencies.visible(scope, fact, candidate.recipientId))
+        )
+          return
         const current = await dependencies.read(scope, fact, candidate.recipientId)
         const state = applyCollaboration(current, fact, candidate.reason)
         return state && state !== current
@@ -109,30 +115,4 @@ function collaborationFact(event: RepositoryEvent): CollaborationFact | undefine
               excludedRecipientIds: [event.recipientId],
             }
           : undefined
-}
-
-type Sources = Omit<CollaborationDependencies, 'canRead'> & {
-  exists: (scope: TransactionScope, recipient: string) => Promise<boolean>
-  visible: (scope: TransactionScope, fact: CollaborationFact, recipient: string) => Promise<unknown>
-}
-
-/** Verify both account existence and current resource visibility on every page and retry. */
-export function receiveCollaborationEvent(
-  scope: TransactionScope,
-  event: RepositoryEvent,
-  sources: Sources,
-  cursor?: string,
-) {
-  const fact = collaborationFact(event)
-  if (!fact) return Promise.resolve(undefined)
-  return receiveCollaboration(
-    scope,
-    fact,
-    {
-      ...sources,
-      canRead: async (unit, source, id) =>
-        (await sources.exists(unit, id)) && !!(await sources.visible(unit, source, id)),
-    },
-    cursor,
-  )
 }

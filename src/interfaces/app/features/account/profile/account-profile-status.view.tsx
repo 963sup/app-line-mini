@@ -61,6 +61,19 @@ function useActiveStatus(status?: ProfileStatus) {
   return active
 }
 
+function statusDraft(status?: ProfileStatus): Pick<ProfileStatus, 'message' | 'emoji' | 'busy'> & {
+  organizationId: string
+  expiration: ProfileStatusExpiration
+} {
+  return {
+    message: status?.message ?? '',
+    emoji: status?.emoji ?? '',
+    busy: status?.busy ?? false,
+    organizationId: status?.organizationId ?? '',
+    expiration: status?.expiresAt ? 'keep' : 'never',
+  }
+}
+
 function StatusText({ status }: { status: ProfileStatus }) {
   return (
     <>
@@ -109,23 +122,14 @@ export function ProfileStatusEditor({
 }) {
   const active = useActiveStatus(status)
   const [open, setOpen] = useState(initiallyOpen)
-  const [message, setMessage] = useState(active?.message ?? '')
-  const [emoji, setEmoji] = useState(active?.emoji ?? '')
-  const [busy, setBusy] = useState(active?.busy ?? false)
-  const [organizationId, setOrganizationId] = useState(active?.organizationId ?? '')
-  const [expiration, setExpiration] = useState<ProfileStatusExpiration>(
-    active?.expiresAt ? 'keep' : 'never',
-  )
+  const [draft, setDraft] = useState(() => statusDraft(active))
+  const updateDraft = (patch: Partial<typeof draft>) =>
+    setDraft((current) => ({ ...current, ...patch }))
+  const { message, emoji, busy, organizationId, expiration } = draft
   // A menu opens immediately; initialize the draft once the authoritative profile arrives.
   const wasReady = useRef(ready)
   useEffect(() => {
-    if (ready && !wasReady.current) {
-      setMessage(active?.message ?? '')
-      setEmoji(active?.emoji ?? '')
-      setBusy(active?.busy ?? false)
-      setOrganizationId(active?.organizationId ?? '')
-      setExpiration(active?.expiresAt ? 'keep' : 'never')
-    }
+    if (ready && !wasReady.current) setDraft(statusDraft(active))
     wasReady.current = ready
   }, [ready, active])
   const save = useMutation({
@@ -149,11 +153,7 @@ export function ProfileStatusEditor({
         if (save.isPending) return
         if (next) {
           save.reset()
-          setMessage(active?.message ?? '')
-          setEmoji(active?.emoji ?? '')
-          setBusy(active?.busy ?? false)
-          setOrganizationId(active?.organizationId ?? '')
-          setExpiration(active?.expiresAt ? 'keep' : 'never')
+          setDraft(statusDraft(active))
         }
         setOpen(next)
         if (!next) onDismiss?.()
@@ -207,11 +207,8 @@ export function ProfileStatusEditor({
                 save.mutate({
                   action: 'set-status',
                   expectedSubject: subject,
-                  message,
-                  emoji,
-                  busy,
+                  ...draft,
                   organizationId: organizationId || null,
-                  expiration,
                 })
             }}
           >
@@ -224,7 +221,7 @@ export function ProfileStatusEditor({
                   <NativeSelect
                     aria-label="Status emoji"
                     value={emoji}
-                    onChange={(event) => setEmoji(event.target.value)}
+                    onChange={(event) => updateDraft({ emoji: event.target.value })}
                   >
                     <NativeSelectOption value="">☺</NativeSelectOption>
                     {Array.from(
@@ -246,9 +243,11 @@ export function ProfileStatusEditor({
                     aria-describedby="profile-status-remaining"
                     value={message}
                     onChange={(event) =>
-                      setMessage(
-                        Array.from(event.target.value).slice(0, profileStatusLimit).join(''),
-                      )
+                      updateDraft({
+                        message: Array.from(event.target.value)
+                          .slice(0, profileStatusLimit)
+                          .join(''),
+                      })
                     }
                   />
                 </div>
@@ -262,10 +261,7 @@ export function ProfileStatusEditor({
                       type="button"
                       variant="outline"
                       size="xs"
-                      onClick={() => {
-                        setEmoji(suggestion.emoji)
-                        setMessage(suggestion.message)
-                      }}
+                      onClick={() => updateDraft(suggestion)}
                     >
                       {suggestion.emoji} {suggestion.message}
                     </Button>
@@ -273,7 +269,10 @@ export function ProfileStatusEditor({
                 </div>
               </div>
               <label className="flex items-center gap-2 text-sm">
-                <Checkbox checked={busy} onCheckedChange={(checked) => setBusy(checked === true)} />
+                <Checkbox
+                  checked={busy}
+                  onCheckedChange={(checked) => updateDraft({ busy: checked === true })}
+                />
                 Busy
               </label>
               <label className="grid gap-1.5 text-sm font-medium">
@@ -283,7 +282,7 @@ export function ProfileStatusEditor({
                   value={expiration}
                   onChange={(event) => {
                     if (isProfileStatusExpiration(event.target.value))
-                      setExpiration(event.target.value)
+                      updateDraft({ expiration: event.target.value })
                   }}
                 >
                   {active?.expiresAt && (
@@ -301,7 +300,7 @@ export function ProfileStatusEditor({
                 <NativeSelect
                   className="w-full"
                   value={organizationId}
-                  onChange={(event) => setOrganizationId(event.target.value)}
+                  onChange={(event) => updateDraft({ organizationId: event.target.value })}
                 >
                   <NativeSelectOption value="">Everyone</NativeSelectOption>
                   {unavailable && (

@@ -10,11 +10,11 @@ import {
   CardHeader,
   CardTitle,
 } from '../../../shadcn/components/ui/card'
-import {
-  actionKinds,
-  bounds,
+import { actionKinds } from '../../../../infrastructure/integrations/line/messaging/rich-menu/line-grid.protocol'
+import type {
+  CompiledMenu,
+  Tile,
 } from '../../../../infrastructure/integrations/line/messaging/rich-menu/line-grid.protocol'
-import type { Tile } from '../../../../infrastructure/integrations/line/messaging/rich-menu/line-grid.protocol'
 
 /** Uses the registry control surface for editing; the actual LINE artwork is independent. */
 export function RichMenuTileFields({
@@ -23,13 +23,13 @@ export function RichMenuTileFields({
   edit,
   area,
 }: {
-  area?: ReturnType<typeof bounds>
+  area: CompiledMenu['panels'][number]['bounds']
   tile: Tile
   index: number
   edit: (change: Partial<Tile>) => void
 }) {
   const iconOptions = useId()
-  const { x, y, width, height } = area ?? bounds(index)
+  const { x, y, width, height } = area
   return (
     <Card className="min-w-0">
       <CardHeader>

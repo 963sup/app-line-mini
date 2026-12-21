@@ -10,7 +10,7 @@ Repository owns Issues, Pull Requests, Discussions and their committed collabora
 
 | User action                      | Source of truth                                                                        | Independent check                                                                                    |
 | -------------------------------- | -------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| Mark a collaboration thread Done | [Repository inbox](../../domain/repository.model.md#model-23)           | The underlying Issue can remain open.                                                                |
+| Mark a collaboration thread Done | [Notification inbox](../../domain/repository.model.md#model-23)           | The underlying Issue can remain open.                                                                |
 | Read an announcement             | [IAM.Account receipt](../../domain/iam.invariants.md#ports-4)                     | The source still decides whether the reader may see that revision.                                   |
 | Confirm a group candidate        | [Channel.Conversation](../../domain/channel.invariants.md#ports)              | A read flag cannot confirm a candidate. Recheck the source version and reviewer before accepting it. |
 | Deliver an Issue closure notice  | [Repository group delivery](../../domain/repository.model.md#scope-34) | A personal read receipt cannot authorize delivery to a group.                                        |

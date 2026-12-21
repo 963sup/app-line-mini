@@ -23,7 +23,6 @@ import * as movement from 'lucide-react/icons/map-pin'
 import * as profile from 'lucide-react/icons/user-round'
 import * as booking from 'lucide-react/icons/calendar-check'
 import type { LucideIconData } from 'lucide-react/types'
-import { bounds } from './line-grid.protocol.ts'
 import type { CompiledMenu, Tile } from './line-grid.protocol.ts'
 
 /** Shared icon registry for editor previews and production PNG rendering. */
@@ -55,10 +54,6 @@ export const icons = {
 
 export function isMenuIcon(value: string): value is keyof typeof icons {
   return Object.hasOwn(icons, value)
-}
-
-export function TileArtwork({ tile, index }: { tile: Tile; index: number }) {
-  return h(PanelArtwork, { tile, ...bounds(index) })
 }
 
 export function PanelArtwork({

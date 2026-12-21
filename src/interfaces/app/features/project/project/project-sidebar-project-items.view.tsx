@@ -1,10 +1,8 @@
-import { refreshFamilies } from '../../../query/query-refresh.model'
 import * as m from '@/interfaces/app/i18n/generated/messages.js'
 import { Button } from '@/interfaces/shadcn/components/ui/button'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { changeProjectItem } from '../project-item/project-change-project-item.model'
+import { useQuery } from '@tanstack/react-query'
+import { useProjectItemChange } from '../project-item/project-change-project-item.model'
 import { projectListOptions } from './project-queries.model'
-import { projectKeys } from '../project-query-keys.model'
 import type { ProjectListEntry } from '../../../../../contexts/collaboration/contracts/project-client.api.ts'
 import { failureText } from '@/interfaces/app/feedback/feedback-failure-text.model'
 
@@ -41,13 +39,7 @@ export default function ProjectDisclosureContents({
 }
 
 function ProjectContents({ project, subject, ownerId, canManage }: Props) {
-  const client = useQueryClient()
-  const listKey = projectKeys.list(subject, ownerId)
-  const removal = useMutation({
-    mutationFn: (fields: { projectId: string; itemId: string }) =>
-      changeProjectItem({ action: 'remove', ...fields }),
-    onSuccess: () => refreshFamilies(client, [listKey]),
-  })
+  const removal = useProjectItemChange(subject, ownerId)
   return (
     <>
       {project.repositories.length > 0 && (
@@ -78,6 +70,7 @@ function ProjectContents({ project, subject, ownerId, canManage }: Props) {
                       disabled={removal.isPending}
                       onClick={() =>
                         removal.mutate({
+                          action: 'remove',
                           projectId: project.id,
                           itemId: item.id,
                         })

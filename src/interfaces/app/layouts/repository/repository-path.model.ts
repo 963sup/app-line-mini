@@ -29,6 +29,13 @@ export function isRepositoryTab(section: string): section is keyof typeof reposi
   return Object.hasOwn(repositoryTabs, section)
 }
 
+function isContentTab(section: string) {
+  return (
+    isRepositoryTab(section) &&
+    repositoryTabs[section].startsWith('/repositories/$ownerId/$repositoryId/content/')
+  )
+}
+
 export function repositoryDetail(section: string, value: string) {
   if (
     section === 'wiki' &&
@@ -136,14 +143,7 @@ export function repositoryLinkMask(scope: Scope, { pathname, search, hash }: Loc
   if (!top || child === '' || last === '' || extra !== undefined) return
   if (top === 'content') {
     if (!child) return repositoryLocation(scope, 'documents', undefined, search, hash).mask
-    if (
-      child !== 'slots' &&
-      child !== 'documents' &&
-      child !== 'files' &&
-      child !== 'commits' &&
-      child !== 'branches'
-    )
-      return
+    if (!isContentTab(child)) return
     if (last !== undefined && (child !== 'files' || !repositoryDetail(child, last))) return
     return repositoryLocation(scope, child, last, search, hash).mask
   }
@@ -155,15 +155,7 @@ export function repositoryLinkMask(scope: Scope, { pathname, search, hash }: Loc
     repositoryDetail(top, last)
   )
     return repositoryLocation(scope, 'actions', last, search, hash).mask
-  if (
-    last !== undefined ||
-    top === 'slots' ||
-    top === 'documents' ||
-    top === 'files' ||
-    top === 'commits' ||
-    top === 'branches'
-  )
-    return
+  if (last !== undefined || isContentTab(top)) return
   if (child) {
     if (
       (top === 'actions' && child !== 'activity') ||

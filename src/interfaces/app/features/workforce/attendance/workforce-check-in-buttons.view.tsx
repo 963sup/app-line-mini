@@ -121,14 +121,11 @@ function AuthorizedCheckIn({
     return intent ? <p role="alert">{m.human_denied()}</p> : null
   const current = data.current
   const activeElsewhere = data.activeElsewhere
-  const disabled =
-    archived ||
-    change.isPending ||
+  const stale =
     data.archived ||
-    query.isFetching ||
-    retry !== undefined ||
     (expectedGeneration !== undefined && expectedGeneration !== data.ownerGeneration) ||
     (expectedSessionId !== undefined && expectedSessionId !== current?.id)
+  const disabled = archived || stale || change.isPending || query.isFetching || retry !== undefined
   const locationErrors = {
     'location-required': m.check_in_location_required(),
     'outside-geofence': m.check_in_outside_geofence(),
@@ -205,12 +202,7 @@ function AuthorizedCheckIn({
           </>
         )}
       {intent && <p className="text-sm">{m.check_in_location_notice()}</p>}
-      {intent &&
-        (data.archived ||
-          (expectedGeneration !== undefined && expectedGeneration !== data.ownerGeneration) ||
-          (expectedSessionId !== undefined && expectedSessionId !== current?.id)) && (
-          <p role="alert">{m.human_conflict()}</p>
-        )}
+      {intent && stale && <p role="alert">{m.human_conflict()}</p>}
       <ActiveSession elsewhere={activeElsewhere} checkedInAt={current?.checkedInAt} />
       {change.isError && (
         <p role="alert" className="text-sm">

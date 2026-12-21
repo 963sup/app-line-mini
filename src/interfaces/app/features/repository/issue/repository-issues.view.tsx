@@ -546,55 +546,54 @@ function IssueDetail({
       <section aria-label={m.issue_comment()}>
         <Participants author={issue.createdBy} actors={issue.participants ?? []} />
         <ol aria-label={m.issue_timeline()} className="grid gap-2 border-s ps-3">
-          {timeline.map((entry) => (
-            <li
-              key={entry.kind + ':' + entry.id}
-              className={entry.kind === 'comment' ? 'ui-panel grid gap-1' : 'grid gap-1 px-3 py-2'}
-            >
-              <p className="flex flex-wrap gap-2 text-xs text-muted-foreground">
-                <span>
-                  {entry.kind === 'comment' ? m.author() : m.actor()}：
-                  {entry.actorId || m.unknown()}
-                </span>
-                {entry.at === undefined ? (
-                  <span>{m.unknown_time()}</span>
+          {timeline.map((entry) => {
+            const c = entry.kind === 'comment' ? entry.comment : undefined
+            const visibleComment = c && !c.deleted
+            const target = { issueNumber: issue.number, commentId: entry.id }
+            const versionTarget = { ...target, expectedVersion: c?.version ?? 1 }
+            return (
+              <li
+                key={entry.kind + ':' + entry.id}
+                className={
+                  entry.kind === 'comment' ? 'ui-panel grid gap-1' : 'grid gap-1 px-3 py-2'
+                }
+              >
+                <p className="flex flex-wrap gap-2 text-xs text-muted-foreground">
+                  <span>
+                    {entry.kind === 'comment' ? m.author() : m.actor()}：
+                    {entry.actorId || m.unknown()}
+                  </span>
+                  {entry.at === undefined ? (
+                    <span>{m.unknown_time()}</span>
+                  ) : (
+                    <time dateTime={new Date(entry.at).toISOString()}>
+                      {formatDateTime(entry.at)}
+                    </time>
+                  )}
+                </p>
+                {c?.deleted ? (
+                  <p className="text-muted-foreground">
+                    {c.moderated ? m.comment_removed_by_moderator() : m.comment_deleted()}
+                  </p>
+                ) : entry.kind === 'comment' ? (
+                  <RepositoryMarkdown label={m.issue_comment_body()} content={entry.body} />
                 ) : (
-                  <time dateTime={new Date(entry.at).toISOString()}>
-                    {formatDateTime(entry.at)}
-                  </time>
+                  <p className="whitespace-pre-wrap break-words">
+                    {describeIssueTimeline(entry.event)}
+                  </p>
                 )}
-              </p>
-              {entry.kind === 'comment' && entry.comment.deleted ? (
-                <p className="text-muted-foreground">
-                  {entry.comment.moderated ? m.comment_removed_by_moderator() : m.comment_deleted()}
-                </p>
-              ) : entry.kind === 'comment' ? (
-                <RepositoryMarkdown label={m.issue_comment_body()} content={entry.body} />
-              ) : (
-                <p className="whitespace-pre-wrap break-words">
-                  {describeIssueTimeline(entry.event)}
-                </p>
-              )}
-              {entry.kind === 'comment' &&
-                !entry.comment.deleted &&
-                entry.comment.updatedAt !== undefined && (
+                {visibleComment && c.updatedAt !== undefined && (
                   <span className="text-xs text-muted-foreground">{m.edited()}</span>
                 )}
-              {entry.kind === 'comment' && !entry.comment.deleted && (
-                <CommentHistory version={entry.comment.version} history={entry.comment.history} />
-              )}
-              {entry.kind === 'comment' && entry.comment.deleted && entry.comment.deletedBy && (
-                <span className="text-xs text-muted-foreground">
-                  {m.removed_by()}
-                  {entry.comment.deletedBy}
-                </span>
-              )}
-              {entry.kind === 'comment' &&
-                !archived &&
-                canWrite &&
-                !entry.comment.deleted &&
-                entry.comment.authorId !== subject && (
-                  <Collapsible key={'moderate:' + entry.id + ':' + (entry.comment.version ?? 1)}>
+                {visibleComment && <CommentHistory version={c.version} history={c.history} />}
+                {c?.deleted && c.deletedBy && (
+                  <span className="text-xs text-muted-foreground">
+                    {m.removed_by()}
+                    {c.deletedBy}
+                  </span>
+                )}
+                {visibleComment && !archived && canWrite && c.authorId !== subject && (
+                  <Collapsible key={'moderate:' + entry.id + ':' + (c.version ?? 1)}>
                     <CollapsibleTrigger
                       render={<Button type="button" variant="outline" size="sm" />}
                     >
@@ -610,9 +609,7 @@ function IssueDetail({
                         onClick={() =>
                           change.mutate({
                             action: 'moderate-comment',
-                            issueNumber: issue.number,
-                            commentId: entry.id,
-                            expectedVersion: entry.comment.version ?? 1,
+                            ...versionTarget,
                           })
                         }
                       >
@@ -621,33 +618,26 @@ function IssueDetail({
                     </CollapsibleContent>
                   </Collapsible>
                 )}
-              {entry.kind === 'comment' && !entry.comment.deleted && (
-                <CommentReactions
-                  reactions={entry.comment.reactions}
-                  writable={!archived}
-                  pending={change.isPending}
-                  operationIds={{
-                    add: 'repository.issueCommentReaction.add',
-                    remove: 'repository.issueCommentReaction.remove',
-                  }}
-                  onChange={(reaction, remove) =>
-                    change.mutate({
-                      action: remove ? 'remove-reaction' : 'add-reaction',
-                      issueNumber: issue.number,
-                      commentId: entry.id,
-                      reaction,
-                    })
-                  }
-                />
-              )}
-              {entry.kind === 'comment' &&
-                !archived &&
-                !entry.comment.deleted &&
-                entry.comment.authorId === subject && (
-                  <Collapsible
-                    key={entry.id + ':' + (entry.comment.version ?? 1)}
-                    className="grid gap-2"
-                  >
+                {visibleComment && (
+                  <CommentReactions
+                    reactions={c.reactions}
+                    writable={!archived}
+                    pending={change.isPending}
+                    operationIds={{
+                      add: 'repository.issueCommentReaction.add',
+                      remove: 'repository.issueCommentReaction.remove',
+                    }}
+                    onChange={(reaction, remove) =>
+                      change.mutate({
+                        action: remove ? 'remove-reaction' : 'add-reaction',
+                        ...target,
+                        reaction,
+                      })
+                    }
+                  />
+                )}
+                {visibleComment && !archived && c.authorId === subject && (
+                  <Collapsible key={entry.id + ':' + (c.version ?? 1)} className="grid gap-2">
                     <CollapsibleTrigger
                       render={<Button type="button" variant="outline" size="sm" />}
                     >
@@ -660,9 +650,7 @@ function IssueDetail({
                           event.preventDefault()
                           change.mutate({
                             action: 'edit-comment',
-                            issueNumber: issue.number,
-                            commentId: entry.id,
-                            expectedVersion: entry.comment.version ?? 1,
+                            ...versionTarget,
                             body: formText(new FormData(event.currentTarget).get('body')),
                           })
                         }}
@@ -670,7 +658,7 @@ function IssueDetail({
                         <MarkdownField
                           label={m.edit_issue_comment_content()}
                           name="body"
-                          defaultValue={entry.body}
+                          defaultValue={c.body}
                           disabled={change.isPending}
                           renderMentionPicker={renderMentionPicker}
                         />
@@ -693,9 +681,7 @@ function IssueDetail({
                         onClick={() =>
                           change.mutate({
                             action: 'delete-comment',
-                            issueNumber: issue.number,
-                            commentId: entry.id,
-                            expectedVersion: entry.comment.version ?? 1,
+                            ...versionTarget,
                           })
                         }
                       >
@@ -704,8 +690,9 @@ function IssueDetail({
                     </CollapsibleContent>
                   </Collapsible>
                 )}
-            </li>
-          ))}
+              </li>
+            )
+          })}
         </ol>
         {!archived && (
           <>

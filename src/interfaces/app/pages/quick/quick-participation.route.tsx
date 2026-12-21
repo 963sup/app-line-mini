@@ -1,7 +1,6 @@
-import { Link, createFileRoute, notFound, useNavigate } from '@tanstack/react-router'
+import { Link, createFileRoute, notFound } from '@tanstack/react-router'
 import { useState } from 'react'
 import * as m from '@/interfaces/app/i18n/generated/messages.js'
-import { Button } from '@/interfaces/shadcn/components/ui/button'
 import { useMiniAppContext } from '../../layouts/mini-app/mini-app-context.model'
 import { CheckoutTime } from '../../features/workforce/attendance/workforce-attendance.entry'
 import {
@@ -9,7 +8,7 @@ import {
   participationIntents,
 } from '../../features/workforce/quick/workforce-quick.entry'
 import type { QuickParticipationIntent } from '../../features/workforce/quick/workforce-quick.entry'
-import { returnToLine } from '../../features/iam/launch/iam-launch.entry'
+import { QuickReturn } from './quick-return.view'
 
 export const Route = createFileRoute('/_mini-app/quick/participation')({
   validateSearch: (raw): { action?: QuickParticipationIntent; repositoryId?: string } => ({
@@ -52,7 +51,6 @@ function ParticipationPage({
     sessionId?: string
     origin?: { ownerId: string; repositoryId: string; sessionId: string }
   }>()
-  const navigate = useNavigate()
   const titles = {
     'check-in': m.check_in,
     'check-out': m.check_out,
@@ -118,14 +116,7 @@ function ParticipationPage({
           onConfirmed={setConfirmed}
         />
       )}
-      <Button
-        variant="outline"
-        onClick={() => {
-          if (!returnToLine()) void navigate({ to: '/home' })
-        }}
-      >
-        {m.quick_return()}
-      </Button>
+      <QuickReturn />
     </section>
   )
 }

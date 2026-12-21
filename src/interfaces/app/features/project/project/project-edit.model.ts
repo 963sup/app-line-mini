@@ -9,7 +9,7 @@ import type { ProjectScope } from '../project-query-keys.model'
 export function useProjectEdit<T extends { projectId: string }>(
   scope: ProjectScope,
   write: (request: { data: T & { subject: string } }) => Promise<{ status: string }>,
-  afterRefresh: (command: T) => void,
+  afterRefresh?: (command: T) => void,
 ) {
   const cache = useQueryClient()
   return useMutation({
@@ -19,7 +19,7 @@ export function useProjectEdit<T extends { projectId: string }>(
     },
     onSuccess: async (_, command) => {
       await refreshFamilies(cache, [projectKeys.list(scope.subject, scope.ownerId)])
-      afterRefresh(command)
+      afterRefresh?.(command)
     },
   })
 }

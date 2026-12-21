@@ -24,11 +24,12 @@ export interface CollaborationDependencies {
     fact: CollaborationFact,
     cursor?: string,
   ) => Promise<CandidatePage>
-  canRead: (
+  exists: (scope: TransactionScope, recipientId: string) => Promise<boolean>
+  visible: (
     scope: TransactionScope,
     fact: CollaborationFact,
     recipientId: string,
-  ) => Promise<boolean>
+  ) => Promise<unknown>
   read: (
     scope: TransactionScope,
     fact: CollaborationFact,

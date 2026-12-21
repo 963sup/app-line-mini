@@ -1,11 +1,11 @@
-import { Link, createFileRoute, useNavigate } from '@tanstack/react-router'
+import { Link, createFileRoute } from '@tanstack/react-router'
 import { useState } from 'react'
 import * as m from '@/interfaces/app/i18n/generated/messages.js'
 import { Button } from '@/interfaces/shadcn/components/ui/button'
 import { useMiniAppContext } from '../../layouts/mini-app/mini-app-context.model'
 import { RepositoryOperationScope } from '../../workflows/repository/repository-public.entry'
 import { IssueCreateForm } from '../../features/repository/issue/repository-issue.entry'
-import { returnToLine } from '../../features/iam/launch/iam-launch.entry'
+import { QuickReturn } from './quick-return.view'
 
 export const Route = createFileRoute('/_mini-app/quick/report')({ component: Page })
 function Page() {
@@ -20,7 +20,6 @@ function Report({ session }: { session: NonNullable<ReturnType<typeof useMiniApp
     repositoryId: string
     number: number
   }>()
-  const navigate = useNavigate()
   const subject = session.account.id
   return (
     <section className="grid gap-4">
@@ -66,14 +65,7 @@ function Report({ session }: { session: NonNullable<ReturnType<typeof useMiniApp
           }
         />
       )}
-      <Button
-        variant="outline"
-        onClick={() => {
-          if (!returnToLine()) void navigate({ to: '/home' })
-        }}
-      >
-        {m.quick_return()}
-      </Button>
+      <QuickReturn />
     </section>
   )
 }
