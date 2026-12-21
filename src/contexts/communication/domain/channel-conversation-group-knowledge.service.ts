@@ -1,7 +1,6 @@
 import type { Conversation, ConversationSummary } from './channel-conversation.aggregate.ts'
 import { resolveReviewEvidence } from './channel-conversation.aggregate.ts'
 import type { Candidate } from './channel-conversation-candidate.entity.ts'
-import { usableKnowledge } from './channel-conversation-knowledge-state.service.ts'
 
 /** Keep the existing editable review envelope. Reserved titles never publish as notices. */
 export function proposal(c: Candidate) {
@@ -36,7 +35,7 @@ export function groupKnowledge(record: Conversation) {
     if (e.kind === 'alias')
       for (const alias of record.policy.aliases ?? [])
         if (alias.alias === e.key) values.add(alias.term)
-    return usableKnowledge(e.c.status === 'confirmed', true, values.size)
+    return e.c.status === 'confirmed' && values.size === 1
   })
 }
 

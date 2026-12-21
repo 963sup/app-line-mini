@@ -13,8 +13,10 @@ export {
   contributionSummaryForActor,
   repositoryContributors,
 } from './contribution/repository-read-contributions.server.ts'
-export { manageDiscussionsForActor } from './discussion/repository-manage-discussions.server.ts'
-export { readDiscussionsForActor } from './discussion/repository-read-discussions.server.ts'
+export {
+  manageDiscussionsForActor,
+  readDiscussionsForActor,
+} from './discussion/repository-discussions.server.ts'
 export { readSourceInsightsForActor } from './insights/repository-read-source-insights.server.ts'
 export { recognizeIssueTemplateForActor } from './issue/repository-recognize-issue-template.server.ts'
 export { performFollowUp } from './issue/repository-follow-up.server.ts'
@@ -29,14 +31,14 @@ export {
 } from './repository/repository-classifications.server.ts'
 export { readLocationForActor } from './location/repository-read-location.server.ts'
 export { readPulseForActor } from './pulse/repository-read-pulse.server.ts'
-export { manageRepositoryForActor } from './repository/repository-manage-repository.server.ts'
-export { readPublicRepositorySummary } from './repository/repository-read-public-container.server.ts'
 export {
+  manageRepositoryForActor,
+  readPublicRepositorySummary,
   createRepository,
   listRepositoriesForActor,
+  setRepositoryVisibilityForActor,
+  transferRepositoryForActor,
 } from './repository/repository-repositories.server.ts'
-export { setRepositoryVisibilityForActor } from './repository/repository-set-visibility.server.ts'
-export { transferRepositoryForActor } from './repository/repository-transfer-repository.server.ts'
 export {
   readPopularRepositoryProjectionForActor,
   readRepositoryRowsProjectionForActor,
@@ -53,14 +55,15 @@ export {
   readVersionControlForActor,
   readVersionResourceForActor,
 } from './version-control/repository-read-version-control.server.ts'
-export { readWikiForActor } from './wiki/repository-read-wiki.server.ts'
-export { renameWikiForActor, reviseWikiForActor } from './wiki/repository-wiki-writes.server.ts'
+export {
+  readWikiForActor,
+  renameWikiForActor,
+  reviseWikiForActor,
+} from './wiki/repository-wiki.server.ts'
 
 export { browseResourcesForActor } from './browse/repository-browse-resources.server.ts'
 
-export { readInboxForActor } from './inbox/repository-read-inbox.server.ts'
-
-export { setNoticeStateForActor } from './inbox/repository-set-notice-state.server.ts'
+export { readInboxForActor, setNoticeStateForActor } from './inbox/repository-inbox.server.ts'
 
 export { repositorySubscriptionForActor } from './subscription/repository-subscription.server.ts'
 export { suggestStepsForActor } from './version-control/repository-suggest-steps.server.ts'

@@ -1,15 +1,27 @@
-import type { Principal } from '../../account/account-principal.server.ts'
+import type { Principal } from '../../../../core/identity/identity-principal.core.ts'
 import { adminFirestore } from '../../../../infrastructure/integrations/firebase-admin/firestore/firebase-admin-firestore.server.ts'
 import {
   readResourceOwnerAccess,
   resolveResourceWriteOwner,
 } from '../../iam/iam-resource-owner-access.server.ts'
 import {
+  authorizeRepositoryTransfer,
   createRepositoryForActor,
   listRepositories,
+  manageRepository,
+  readPublicRepositorySummary as readSummary,
   repositoryCreationOwner,
 } from '../../../../contexts/collaboration/contracts/repository-application.api.ts'
 import { firestoreRepositories } from '../../../dependencies/repository/firestore/repository-main.server.ts'
+import { isOrganizationId } from '../../../../contexts/governance/contracts/organization-public.api.ts'
+import type { manageRepositoryContract } from '../../../../contexts/collaboration/contracts/repository-manage-repository.contract.ts'
+import type {
+  Locator,
+  TransferIntent,
+} from '../../../../contexts/collaboration/contracts/repository-application.api.ts'
+import { commitOwnerVisibility } from '../../../../contexts/governance/contracts/organization-application.api.ts'
+import type { VisibilityChange } from '../../../../contexts/collaboration/contracts/repository-public.api.ts'
+import type * as v from 'valibot'
 
 /** Bind the owner check and allocate one identity and timestamp per intent. */
 export async function createRepository(
@@ -44,4 +56,39 @@ export function listRepositoriesForActor(
     list: (owner, subject, team, id, organizationMap) =>
       firestoreRepositories(adminFirestore()).list(owner, subject, team, id, organizationMap),
   })
+}
+
+type Management = v.InferOutput<typeof manageRepositoryContract.input>
+
+/** Supply owner resolution and the source store. */
+export function manageRepositoryForActor({ subject }: Principal, command: Management) {
+  return manageRepository(subject, command, {
+    isOrganizationId,
+    resolveOwner: resolveResourceWriteOwner,
+    store: () => firestoreRepositories(adminFirestore()),
+  })
+}
+
+export function readPublicRepositorySummary(input: Locator) {
+  const store = firestoreRepositories(adminFirestore())
+  return readSummary(input, ({ id }) => store.publicSummarySource(id))
+}
+
+export async function setRepositoryVisibilityForActor(actor: Principal, input: VisibilityChange) {
+  return commitOwnerVisibility(
+    actor.subject,
+    input,
+    resolveResourceWriteOwner,
+    firestoreRepositories(adminFirestore()).setVisibility,
+  )
+}
+
+export async function transferRepositoryForActor(actor: Principal, intent: TransferIntent) {
+  return authorizeRepositoryTransfer(
+    actor.subject,
+    intent,
+    resolveResourceWriteOwner,
+    (request, source, destination) =>
+      firestoreRepositories(adminFirestore()).transfer(request, source, destination),
+  )
 }

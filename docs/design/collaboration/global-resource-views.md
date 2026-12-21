@@ -71,7 +71,7 @@ flowchart TD
     Directory --> Repository["Repository · scanRepositoryResources"]
 ```
 
-[Query wiring](../../../src/bootstrap/operations/account/all/account-list-global-resources.server.ts) verifies viewer and injects source read capabilities. [Pagination wiring](../../../src/bootstrap/operations/account/all/account-directory-page.server.ts) selects source scanners by resource type and supplies them through public application contracts to Account directory pagination. Full-text index is planned later.
+[Query wiring](../../../src/bootstrap/operations/account/all/account-list-global-resources.server.ts) verifies viewer and injects source read capabilities. The same composition selects source scanners by resource type and supplies them through public application contracts to Account directory pagination. Full-text index is planned later.
 
 Cross-context query wiring resides in `bootstrap/operations`, event subscriptions in `bootstrap/events`, cross-context dependency providers in `bootstrap/dependencies`. Source persistence follows architecture matrix in corresponding Context Adapter; external SDK wrappers in `infrastructure/integrations/<platform>`. UI depends on public client contracts; private indexes and Admin SDK remain server-side.
 

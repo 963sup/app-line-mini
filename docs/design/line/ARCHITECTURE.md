@@ -101,7 +101,7 @@ Manual recovery and Webhook redelivery share the source processing function. Man
 
 ## Daily digests and unresolved reminders
 
-[Schedule scanning](../../../src/contexts/communication/application/channel-enqueue-due-digests.command.ts) fixes cutoff at current invocation start. Firestore uses a single-field index to query only due groups, at most 20 positions per page; stop at an empty page and scan no more than three pages per run. Unprocessed periods retain cursor, resuming each original period even across days. [Schedule entry and delivery quotas](../../development/integrations/line/conversation.md#部署與排程)
+[Schedule scanning](../../../src/contexts/communication/application/channel-scheduled-digest.command.ts) fixes cutoff at current invocation start. Firestore uses a single-field index to query only due groups, at most 20 positions per page; stop at an empty page and scan no more than three pages per run. Unprocessed periods retain cursor, resuming each original period even across days. [Schedule entry and delivery quotas](../../development/integrations/line/conversation.md#部署與排程)
 
 <a id="diagram-03"></a>
 

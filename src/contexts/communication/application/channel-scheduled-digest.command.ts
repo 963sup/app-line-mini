@@ -1,6 +1,5 @@
 import type { UnitOfWork } from '../../../core/transaction/transaction-unit-of-work.core.ts'
 import type { TransactionScope } from '../../../core/transaction/transaction-scope.core.ts'
-import { enqueueDueDigests } from './channel-enqueue-due-digests.command.ts'
 import { digestDay, dueDigestItems } from '../contracts/notification-public.api.ts'
 import type { Tool } from '../domain/channel-confirmed-item-confirmed-tools.service.ts'
 import type { Conversation, ConversationSummary } from '../domain/channel-conversation.aggregate.ts'
@@ -172,6 +171,21 @@ type DigestPermission = (
   record: Conversation,
   now: number,
 ) => Promise<boolean>
+
+/** Each period is independently committed; the persistent cursor carries remaining work. */
+async function enqueueDueDigests<TLocation>(
+  cutoff: number,
+  due: (cutoff: number, limit: number) => Promise<Array<TLocation>>,
+  commit: (location: TLocation, cutoff: number) => Promise<boolean>,
+) {
+  let queued = 0
+  for (let page = 0; page < 3; page++) {
+    const locations = await due(cutoff, 20)
+    if (!locations.length) break
+    for (const location of locations) if (await commit(location, cutoff)) queued++
+  }
+  return queued
+}
 
 /** A page is only a discovery hint. Resolve and authorize each due period inside its own fresh attempt. */
 export function scheduleDueConversations(ports: {

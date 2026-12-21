@@ -199,13 +199,13 @@ Account 保持成員名冊、直接 Owner、Team、企業歸附及連結的唯�
 
 ### 核心詞義與易混淆概念
 
-| 詞彙 | 適用語意 |
-| --- | --- |
-| Identity 身分 | 識別持續存在的主體，不以可變名稱比對。 |
-| Principal 主體 | 本次請求代表誰。 |
-| Membership 成員關係 | 具有作用域及有效期的隸屬事實。 |
-| Grant 授予 | 具來源與範圍的權限依據。 |
-| Eligibility 資格 | 指定主體、操作、資源與時點的判定結果。 |
+| 詞彙                | 適用語意                               |
+| ------------------- | -------------------------------------- |
+| Identity 身分       | 識別持續存在的主體，不以可變名稱比對。 |
+| Principal 主體      | 本次請求代表誰。                       |
+| Membership 成員關係 | 具有作用域及有效期的隸屬事實。         |
+| Grant 授予          | 具來源與範圍的權限依據。               |
+| Eligibility 資格    | 指定主體、操作、資源與時點的判定結果。 |
 
 ### 用語對照與操作語境
 
@@ -253,12 +253,12 @@ Repository Owner 是 ownerId 指向的使用者或組織。組織 Owner 是對�
 
 綁定 revision 識別一版渠道設定，Webhook 事件識別用來去重交互。政策、來源及審核版次由[對話模組](resource.model.md#language)定義。
 
-| 詞彙 | 意義 |
-| --- | --- |
-| Resource Scope | 資源類型與穩定 ID 的組合。 |
-| Group Binding | LINE 群組與資源的關係，涵蓋啟用狀態、能力生效時間及版本。 |
-| Capability | 介面對指定資源型別可提供的操作或通知能力。 |
-| 群組查核憑據 | 已驗簽群組事件所建立、供同一帳戶一次使用的限時證明。 |
+| 詞彙           | 意義                                                      |
+| -------------- | --------------------------------------------------------- |
+| Resource Scope | 資源類型與穩定 ID 的組合。                                |
+| Group Binding  | LINE 群組與資源的關係，涵蓋啟用狀態、能力生效時間及版本。 |
+| Capability     | 介面對指定資源型別可提供的操作或通知能力。                |
+| 群組查核憑據   | 已驗簽群組事件所建立、供同一帳戶一次使用的限時證明。      |
 
 Conversation Scope 是聊天來源，Interaction Surface 是呈現介面，Interaction Trigger 是觸發動作，Transport Adapter 是協定邊界。業務能力與資源範圍依來源操作定義。`check-in-out` 是簽到簽退渠道能力；`check-in`、`check-out` 是具名意圖，正式場次及位置由 Repository Activity 決定。
 
@@ -274,16 +274,16 @@ Conversation Scope 是聊天來源，Interaction Surface 是呈現介面，Inter
 
 ### Relationship · 通用語言
 
-| 語意 | 定義 |
-| --- | --- |
-| Membership 成員資格 | 當前名冊中的直接資格或依來源連結推導的有效資格 |
-| Ownership 所有權 | 明確歸屬與直接 Owner 指派；有效 Owner 必須同時符合直接名冊 |
-| Access 存取 | 帳戶、團隊與 Owner 名稱空間的進入資格 |
-| Role 角色 | 具名角色值及來源指派，不等於某個 Action 的准許 |
-| Permission 權限 | 依名冊、作用域與有效世代推導角色及其來源 |
-| Affiliation 歸屬分類 | 組織的企業歸附、來源 Team 連結；不轉移所有權 |
-| Invitation 邀請 | 有期限、發行 attempt 和來源世代的待核銷意圖 |
-| Hierarchy 階層 | 同一組織內的團隊父子關係與授權繼承路徑 |
+| 語意                 | 定義                                                       |
+| -------------------- | ---------------------------------------------------------- |
+| Membership 成員資格  | 當前名冊中的直接資格或依來源連結推導的有效資格             |
+| Ownership 所有權     | 明確歸屬與直接 Owner 指派；有效 Owner 必須同時符合直接名冊 |
+| Access 存取          | 帳戶、團隊與 Owner 名稱空間的進入資格                      |
+| Role 角色            | 具名角色值及來源指派，不等於某個 Action 的准許             |
+| Permission 權限      | 依名冊、作用域與有效世代推導角色及其來源                   |
+| Affiliation 歸屬分類 | 組織的企業歸附、來源 Team 連結；不轉移所有權               |
+| Invitation 邀請      | 有期限、發行 attempt 和來源世代的待核銷意圖                |
+| Hierarchy 階層       | 同一組織內的團隊父子關係與授權繼承路徑                     |
 
 關係的兩端使用既有來源識別。未建立的政策不從詞彙推導；見[模型](#model)。
 
@@ -293,11 +293,11 @@ Conversation Scope 是聊天來源，Interaction Surface 是呈現介面，Inter
 
 ### 能力與一致性邊界
 
-| 能力 | 模型依據 | 不變量與驗收條件 |
-| --- | --- | --- |
-| Organization 名冊 | 擁有者與版本 | 異動後保留有效 Owner，拒絕過期版本 |
-| Relationship 關係 | 主體、方向、範圍 | 純判定不自行寫入名冊 |
-| Access 邀請 | 發行識別與歸屬世代 | 核銷與授予共同成立，過期證據不能重新生效 |
+| 能力              | 模型依據           | 不變量與驗收條件                         |
+| ----------------- | ------------------ | ---------------------------------------- |
+| Organization 名冊 | 擁有者與版本       | 異動後保留有效 Owner，拒絕過期版本       |
+| Relationship 關係 | 主體、方向、範圍   | 純判定不自行寫入名冊                     |
+| Access 邀請       | 發行識別與歸屬世代 | 核銷與授予共同成立，過期證據不能重新生效 |
 
 以下依[章程](#scope)區分來源與衍生結果。驗證時固定身分及版本，分別比較成功、拒絕和重送後的狀態。
 
@@ -351,7 +351,7 @@ IAM 管理發行、到期、收件人及單次核銷。帳戶加入依直接名�
 ### 資格與授權寫入的分工
 
 - **authorization** 由 IAM 提供無狀態 Domain Service。Repository Role 及其來源是此次決策值；名冊、Team 世代、庫歸屬與封存狀態來自本次來源讀取。查權不產生可延用的授權事件。
-- **membership** 的增減成員指令直接呼叫組織所有權服務。移除直接 Owner 由 Account 的 remove 負責。IAM 不組裝替代名冊。[成員可見性](../../src/contexts/governance/application/organization-change-owner-eligibility.command.ts) · [交易組裝](../../src/bootstrap/operations/iam/membership/iam-change-owner-eligibility.server.ts)
+- **membership** 的增減成員指令直接呼叫組織所有權服務。移除直接 Owner 由 Account 的 remove 負責。IAM 不組裝替代名冊。[成員可見性](../../src/contexts/governance/application/organization-change-owner-eligibility.command.ts) · [交易組裝](../../src/bootstrap/operations/iam/membership/iam-membership.server.ts)
 - **存取邀請與核銷**的根是 AccessInvitation。目標 Scope 和 Attempt 定位一次發行，逾期是依時間判斷的狀態。Invitation 定義邀請純模型；IAM 管理邀請紀錄與核銷生命週期。Repository 持有具名摘要讀權與個人直接角色，Account 持有成員事實。核銷、寫入資格及記錄結果共用交易；獨立提交 accepted 會使拒絕與成功紀錄矛盾。
 
 **Repository 角色與優先順序。** Relationship 的[角色值](../../src/contexts/governance/domain/iam-authorization-role.vo.ts)供[授權評估](../../src/contexts/governance/domain/iam-authorization-permission.policy.ts)與公開驗證使用。[Repository 角色接點](../../src/contexts/collaboration/contracts/repository-role.schema.ts)由[授權輸入](../../src/contexts/collaboration/contracts/repository-manage-access-input.schema.ts)和[寫入 Port](../../src/contexts/collaboration/ports/outbound/repository-manage-access.out-port.ts)共用。
@@ -378,11 +378,11 @@ IAM 管理發行、到期、收件人及單次核銷。帳戶加入依直接名�
 
 IAM 以可拒絕的決策劃分三個模組。關係是描述角色來源的詞彙。目錄查詢、Session 投影和憑證格式均無需另立治理根。
 
-| L4 | 決策與證據 | 一致性及限制 |
-| --- | --- | --- |
-| Identity | [綁定](../../src/contexts/governance/domain/iam-identity-line-binding.entity.ts)核對主識別與替代入口。[工作階段用例](../../src/contexts/governance/application/iam-session-identity.service.ts)讀取當前帳戶。 | 登入、續用和全部撤銷各自重查。雙憑證須同一 UID。Cookie 格式與外部撤銷留在技術端。 |
-| Authorization | [有效角色](../../src/contexts/governance/domain/iam-authorization-permission.policy.ts)以目前名冊、來源和世代計算可用資格。 | 同一快照內評估獨立來源。公開摘要與移交重設由 [Repository](../../src/contexts/collaboration/domain/repository-access.policy.ts) 決定。 |
-| Invitation | [邀請](../../src/contexts/governance/domain/iam-invitation.aggregate.ts)定位目標、發行次別、核銷資格及結果。 | [清單](../../src/contexts/governance/application/iam-read-invitations.query.ts)只在單次讀取共用同帳戶事實。接受時重新判定，來源寫入與核銷共同提交。 |
+| L4            | 決策與證據                                                                                                                                                                                                    | 一致性及限制                                                                                                                                        |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Identity      | [綁定](../../src/contexts/governance/domain/iam-identity-line-binding.entity.ts)核對主識別與替代入口。[工作階段用例](../../src/contexts/governance/application/iam-session-identity.service.ts)讀取當前帳戶。 | 登入、續用和全部撤銷各自重查。雙憑證須同一 UID。Cookie 格式與外部撤銷留在技術端。                                                                   |
+| Authorization | [有效角色](../../src/contexts/governance/domain/iam-authorization-permission.policy.ts)以目前名冊、來源和世代計算可用資格。                                                                                   | 同一快照內評估獨立來源。公開摘要與移交重設由 [Repository](../../src/contexts/collaboration/domain/repository-access.policy.ts) 決定。               |
+| Invitation    | [邀請](../../src/contexts/governance/domain/iam-invitation.aggregate.ts)定位目標、發行次別、核銷資格及結果。                                                                                                  | [清單](../../src/contexts/governance/application/iam-read-invitations.query.ts)只在單次讀取共用同帳戶事實。接受時重新判定，來源寫入與核銷共同提交。 |
 
 帳戶、團隊和公開名稱的決策查 [Organization](organization.model.md#model)。個人展示和追蹤查 [Social](social.model.md#model)，端點與私訊同意分別查 [Channel](channel.model.md#model) 及 [Notification](notification.model.md#model)。
 
@@ -420,16 +420,16 @@ User、Enterprise、Organization 與 Team 的群組設定沿用 Account 的識�
 
 Relationship 判定治理關係與有效角色。它不擁有來源文件、資料集合或命令交易；以下來源仍各自擁有事實和可提交的狀態。
 
-| 語意 | 純模型／規則 | 來源與一致性邊界 |
-| --- | --- | --- |
-| Membership | [membership](../../src/contexts/governance/domain/organization-membership.aggregate.ts) | Account 版本化名冊與 Team；IAM 委派操作 |
-| Ownership | [ownership](../../src/contexts/governance/domain/organization-ownership.policy.ts)、[名稱空間](../../src/contexts/governance/domain/organization-account-governance-namespace.vo.ts) | Account 版本、直接 Owner 與最後有效 Owner；各資源來源保存當前 Owner |
-| Access | [Account](../../src/contexts/governance/domain/organization-account-access-account.policy.ts)、[帳戶與團隊入口](../../src/contexts/governance/domain/organization-membership-access-directory.policy.ts)、[Owner namespace](../../src/contexts/governance/domain/organization-ownership-access-owner.policy.ts) | IAM／來源用例以當前可信 Principal 和來源快照決策 |
-| Role | [role](../../src/contexts/governance/domain/iam-authorization-role.vo.ts) | Account 基礎權限與 Repository 直接／Team 角色指派 |
-| Permission | [permission](../../src/contexts/governance/domain/iam-authorization-permission.policy.ts) | 當前角色、Owner、企業資格及團隊世代。操作由 [Repository](../../src/contexts/collaboration/domain/repository-access.policy.ts) 決定 |
-| Affiliation | [affiliation](../../src/contexts/governance/domain/organization-structure-affiliation.policy.ts) | Organization 版本及 Enterprise 端資格；解除歸附清理連結 |
-| Invitation | [invitation](../../src/contexts/governance/domain/iam-invitation.aggregate.ts) | IAM attempt、世代與期限；核銷和來源 Grant 同一交易 |
-| Hierarchy | [Team](../../src/contexts/governance/domain/organization-structure-hierarchy.policy.ts) | Account 版本化 Team 與同組織父團隊 |
+| 語意        | 純模型／規則                                                                                                                                                                                                                                                                                                    | 來源與一致性邊界                                                                                                                   |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Membership  | [membership](../../src/contexts/governance/domain/organization-membership.aggregate.ts)                                                                                                                                                                                                                         | Account 版本化名冊與 Team；IAM 委派操作                                                                                            |
+| Ownership   | [ownership](../../src/contexts/governance/domain/organization-ownership.policy.ts)、[名稱空間](../../src/contexts/governance/domain/organization-account-governance-namespace.vo.ts)                                                                                                                            | Account 版本、直接 Owner 與最後有效 Owner；各資源來源保存當前 Owner                                                                |
+| Access      | [Account](../../src/contexts/governance/domain/organization-account-access-account.policy.ts)、[帳戶與團隊入口](../../src/contexts/governance/domain/organization-membership-access-directory.policy.ts)、[Owner namespace](../../src/contexts/governance/domain/organization-ownership-access-owner.policy.ts) | IAM／來源用例以當前可信 Principal 和來源快照決策                                                                                   |
+| Role        | [role](../../src/contexts/governance/domain/iam-authorization-role.vo.ts)                                                                                                                                                                                                                                       | Account 基礎權限與 Repository 直接／Team 角色指派                                                                                  |
+| Permission  | [permission](../../src/contexts/governance/domain/iam-authorization-permission.policy.ts)                                                                                                                                                                                                                       | 當前角色、Owner、企業資格及團隊世代。操作由 [Repository](../../src/contexts/collaboration/domain/repository-access.policy.ts) 決定 |
+| Affiliation | [affiliation](../../src/contexts/governance/domain/organization-structure-affiliation.policy.ts)                                                                                                                                                                                                                | Organization 版本及 Enterprise 端資格；解除歸附清理連結                                                                            |
+| Invitation  | [invitation](../../src/contexts/governance/domain/iam-invitation.aggregate.ts)                                                                                                                                                                                                                                  | IAM attempt、世代與期限；核銷和來源 Grant 同一交易                                                                                 |
+| Hierarchy   | [Team](../../src/contexts/governance/domain/organization-structure-hierarchy.policy.ts)                                                                                                                                                                                                                         | Account 版本化 Team 與同組織父團隊                                                                                                 |
 
 #### 不變量
 

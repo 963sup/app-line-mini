@@ -19,21 +19,13 @@ export async function readStarsForActor(
   )
 }
 
-function readPopularRepositoriesForActor(actor: Principal, input: { ownerId: string }) {
-  return popularRepositories(adminFirestore(), actor.subject, input.ownerId)
-}
-
-function readRepositoryRowsForActor(actor: Principal, input: { ownerId: string }) {
-  return repositoryRows(adminFirestore(), actor.subject, input.ownerId)
-}
-
 export async function readPopularRepositoryProjectionForActor(
   actor: Principal,
   input: { ownerId: string },
 ) {
   return {
     status: 'ok' as const,
-    repositories: await readPopularRepositoriesForActor(actor, input),
+    repositories: await popularRepositories(adminFirestore(), actor.subject, input.ownerId),
   }
 }
 
@@ -41,5 +33,8 @@ export async function readRepositoryRowsProjectionForActor(
   actor: Principal,
   input: { ownerId: string },
 ) {
-  return { status: 'ok' as const, repositories: await readRepositoryRowsForActor(actor, input) }
+  return {
+    status: 'ok' as const,
+    repositories: await repositoryRows(adminFirestore(), actor.subject, input.ownerId),
+  }
 }

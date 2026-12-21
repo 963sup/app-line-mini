@@ -151,7 +151,7 @@ Issue detail 依當前 Owner、Repository ID 及庫內編號在來源讀取交�
 
 [管理命令](../../src/contexts/collaboration/application/repository-manage-repository.command.ts)依[消費端能力](../../src/contexts/collaboration/ports/outbound/repository-manage-repository.out-port.ts)驗證操作目標、取得 IAM 的當前寫入資格及版本。更名、封存、解除封存與刪除要求 Owner。刪庫遇保留的檔案、公告或財務事實即停止。在同一交易嘗試讀完全部依賴後，才解除專案連結與訂閱。[目錄](../../src/contexts/collaboration/application/repository-list-repositories.query.ts)在帳戶入口不可用時仍查單庫直接授權，不得據此建立新庫。
 
-地址與描述更新經 [Repository 用例](../../src/contexts/collaboration/application/repository-update-repository-metadata.command.ts) 判定。請求指定的 Owner 必須與來源一致，操作者須具 Maintain 資格。封存或交易條件失效回傳衝突。新設定表單固定 governanceVersion；寫入交易核對 expectedVersion 與當前權限。既有未帶版本客戶端維持相容。[Bootstrap 接線](../../src/bootstrap/operations/repository/repository/repository-manage-repository.server.ts)
+地址與描述更新經 [Repository 用例](../../src/contexts/collaboration/application/repository-update-repository-metadata.command.ts) 判定。請求指定的 Owner 必須與來源一致，操作者須具 Maintain 資格。封存或交易條件失效回傳衝突。新設定表單固定 governanceVersion；寫入交易核對 expectedVersion 與當前權限。既有未帶版本客戶端維持相容。[Bootstrap 接線](../../src/bootstrap/operations/repository/repository/repository-repositories.server.ts)
 
 ### 資料版本控制
 

@@ -26,11 +26,11 @@
 
 群聊契約由 Channel 持有。Repository 負責來源授權與公告採納。
 
-| 能力與用例 | 操作者、資源、授權及狀態效果 | 模型／用例、入口或 Port | Adapter／組裝與驗收 |
-| --- | --- | --- | --- |
-| 收集、候選、把關及 Tools | 政策管理者按來源用途授權；編輯、確認與拒絕重驗候選版次及證據，舊世代停用與收回後的確認不得生效。 | [prepare-conversation-operation](../../src/contexts/communication/application/channel-prepare-conversation-operation.command.ts) · [契約](../../src/contexts/communication/contracts/channel-conversation-input.schema.ts) | [接線](../../src/contexts/communication/adapters/outbound/persistence/channel/firestore/channel-conversation.server.ts)|
-| 摘要、附件解析與問答 | 政策允許才能讀取及解析證據。模型與 LINE I/O 在交易外，回答交付前查原文、引用及授權。 | [summarize-conversation](../../src/contexts/communication/application/channel-summarize-conversation.command.ts) · [契約](../../src/contexts/communication/ports/outbound/channel-summary-provider.out-port.ts) | [接線](../../src/bootstrap/operations/line-messaging/line-messaging-line-conversation.server.ts)|
-| 每日私訊與結案 | 政策主體為本人設定或取消；系統工作依訂閱世代、窗口與當前來源選取未結事項。重送辨識同次派送。 | [scheduled-digest](../../src/contexts/communication/application/channel-scheduled-digest.command.ts) · [契約](../../src/contexts/communication/contracts/channel-conversation-input.schema.ts) | [接線](../../src/bootstrap/operations/line-messaging/line-messaging-conversation-digest.server.ts)|
+| 能力與用例               | 操作者、資源、授權及狀態效果                                                                     | 模型／用例、入口或 Port                                                                                                                                                                                                    | Adapter／組裝與驗收                                                                                                     |
+| ------------------------ | ------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| 收集、候選、把關及 Tools | 政策管理者按來源用途授權；編輯、確認與拒絕重驗候選版次及證據，舊世代停用與收回後的確認不得生效。 | [prepare-conversation-operation](../../src/contexts/communication/application/channel-prepare-conversation-operation.command.ts) · [契約](../../src/contexts/communication/contracts/channel-conversation-input.schema.ts) | [接線](../../src/contexts/communication/adapters/outbound/persistence/channel/firestore/channel-conversation.server.ts) |
+| 摘要、附件解析與問答     | 政策允許才能讀取及解析證據。模型與 LINE I/O 在交易外，回答交付前查原文、引用及授權。             | [summarize-conversation](../../src/contexts/communication/application/channel-summarize-conversation.command.ts) · [契約](../../src/contexts/communication/ports/outbound/channel-summary-provider.out-port.ts)            | [接線](../../src/bootstrap/operations/line-messaging/line-messaging-line-conversation.server.ts)                        |
+| 每日私訊與結案           | 政策主體為本人設定或取消；系統工作依訂閱世代、窗口與當前來源選取未結事項。重送辨識同次派送。     | [scheduled-digest](../../src/contexts/communication/application/channel-scheduled-digest.command.ts) · [契約](../../src/contexts/communication/contracts/channel-conversation-input.schema.ts)                             | [接線](../../src/bootstrap/operations/line-messaging/line-messaging-conversation-digest.server.ts)                      |
 
 LINE 輸入以簽章及 isSelf 提及識別 Bot，先解析既有指令，剩餘不超過 300 字的問題沿用 conversation-ask。私訊交付重用 ConversationResponsePorts 與既有 Outbox，引用包含時間與原文片段。
 
@@ -76,13 +76,13 @@ conversation-query 的 history 可帶 query 搜尋，不與 before 併用。先�
 
 #### 群聊摘要
 
-[分批入列](../../src/contexts/communication/application/channel-enqueue-due-digests.command.ts)限制每次掃描量。[未結事項](../../src/contexts/communication/domain/notification-daily-digest-digest-items.service.ts)只依提交時已授權的項目、時段及政策時區篩選。Channel 的會話快照保管原文、摘要訂閱及游標，Notification 裁決摘要時段及項目，Bootstrap 在同一交易建立派送工作並推進游標。
+[分批入列](../../src/contexts/communication/application/channel-scheduled-digest.command.ts)限制每次掃描量。[未結事項](../../src/contexts/communication/domain/notification-daily-digest-digest-items.service.ts)只依提交時已授權的項目、時段及政策時區篩選。Channel 的會話快照保管原文、摘要訂閱及游標，Notification 裁決摘要時段及項目，Bootstrap 在同一交易建立派送工作並推進游標。
 
 #### 渠道綁定與交互
 
-| 能力與用例 | 操作者、資源、授權及狀態效果 | 模型／用例、入口或 Port | Adapter／組裝與驗收 |
-| --- | --- | --- | --- |
-| 管理群組綁定 | 具來源管理權的操作者用已驗簽事件產生的查核憑據選定資源、群組及能力。能力起點與綁定版本限制舊事件。 | [manage-line-group](../../src/contexts/communication/application/channel-manage-line-group.command.ts) · [契約](../../src/contexts/communication/contracts/channel-group-binding-input.schema.ts) | [接線](../../src/contexts/communication/adapters/outbound/persistence/channel/firestore/channel-line-group-bindings.server.ts)|
+| 能力與用例   | 操作者、資源、授權及狀態效果                                                                       | 模型／用例、入口或 Port                                                                                                                                                                           | Adapter／組裝與驗收                                                                                                            |
+| ------------ | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| 管理群組綁定 | 具來源管理權的操作者用已驗簽事件產生的查核憑據選定資源、群組及能力。能力起點與綁定版本限制舊事件。 | [manage-line-group](../../src/contexts/communication/application/channel-manage-line-group.command.ts) · [契約](../../src/contexts/communication/contracts/channel-group-binding-input.schema.ts) | [接線](../../src/contexts/communication/adapters/outbound/persistence/channel/firestore/channel-line-group-bindings.server.ts) |
 
 [群組證據](../../src/contexts/communication/domain/channel-group-binding-group-evidence.vo.ts)只接受較新的觀測，重送不得重開已核銷的憑據或回退離群時間。有效綁定查核供對話模組取得當前群組及在席。Repository 群組派送需要綁定識別、能力時點及在席證據，Group Binding 持有綁定設定及操作者。[狀態轉換](../../src/contexts/communication/domain/channel-group-binding-resource-group.aggregate.ts)決定有效變更，無變更時不更新版本或記錄。啟用、停用與能力窗口由[入口測試](../../tests/properties/properties-line-operations.test.ts)驗證。群組管理作用域查詢提供管理資格與資源世代。入口沿用群組設定與已驗簽 Webhook。[綁定查核](../../src/contexts/communication/application/channel-find-present-group-binding.query.ts)
 

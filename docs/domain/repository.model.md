@@ -48,7 +48,7 @@ Issue 資源 API 使用 Owner、來源庫 ID 及庫內編號定位。Owner 與�
 - 建立、改名後核對清單。改名保留庫 ID，重載仍見新名稱。
 - 刪除空庫後，清單與原 ID 的 Issue 查詢均找不到該庫。
 
-建庫、首次提交、空庫刪除與建立請求重送依[容器生命週期與意圖](#scope-25)判定。Project 的建立入口以操作者、選用的 Organization 與請求 ID 對帳，同一請求可重讀先前建立的專案。兩者的資源識別與重送結果屬現有契約。[Repository 建立入口](../../src/bootstrap/operations/repository/repository/repository-repositories.server.ts) · [名稱交易](../../src/bootstrap/dependencies/repository/firestore/repository-main.server.ts) · [Project 建立入口](../../src/bootstrap/operations/project/project/project-create-project.server.ts)
+建庫、首次提交、空庫刪除與建立請求重送依[容器生命週期與意圖](#scope-25)判定。Project 的建立入口以操作者、選用的 Organization 與請求 ID 對帳，同一請求可重讀先前建立的專案。兩者的資源識別與重送結果屬現有契約。[Repository 建立入口](../../src/bootstrap/operations/repository/repository/repository-repositories.server.ts) · [名稱交易](../../src/bootstrap/dependencies/repository/firestore/repository-main.server.ts) · [Project 建立入口](../../src/bootstrap/operations/project/project/project-container.server.ts)
 
 #### Issue 操作與工序模板
 
@@ -64,7 +64,7 @@ Repository Access 的現有 HTTP 契約在同一入口處理 `inspect`、預設�
 
 #### 摘要可見性與所有權移轉
 
-[設定摘要可見性](../../src/bootstrap/operations/repository/repository/repository-set-visibility.server.ts)後，訪客可從容器網址或[公開查詢](../../src/contexts/collaboration/application/repository-read-public-container.query.ts)讀取標題。頁面與 HTTP API 共用此查詢。查詢依來源可見性只回傳標題，未公開與查無資料共用同一結果。來源內容、收錄及成員資料維持原有授權。
+[設定摘要可見性](../../src/bootstrap/operations/repository/repository/repository-repositories.server.ts)後，訪客可從容器網址或[公開查詢](../../src/contexts/collaboration/application/repository-read-public-container.query.ts)讀取標題。頁面與 HTTP API 共用此查詢。查詢依來源可見性只回傳標題，未公開與查無資料共用同一結果。來源內容、收錄及成員資料維持原有授權。
 
 Repository item addressing is published by [Repository](../../src/contexts/collaboration/contracts/repository-public.api.ts). Current owner, repository, item collection and positive decimal safe-integer number (no leading zeros) identify a route, not stable identity or authorization. Transfers return current locations; source reads/writes reevaluate access. Issue and Discussion retain detail paths; Pull Request retains its list query and fragment. App navigation passes unencoded route params to the router, not extra notification/search content.
 

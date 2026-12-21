@@ -1,5 +1,4 @@
 import { currentVector, vectorKey } from './channel-vector-state.adapter.ts'
-import { needsIndex } from './channel-index-state.adapter.ts'
 import { embedding, evidenceTerms, similarity } from './channel-embedding.adapter.ts'
 import type {
   Conversation,
@@ -282,18 +281,11 @@ function evidenceStore(
           processAttachmentContent: media,
           includeMediaInAnswers: media,
         })
-        if (
-          !row ||
-          !needsIndex(
-            true,
-            doc.get('expiresAt')?.toMillis(),
-            now,
-            row.version,
-            doc.get('indexedVersion'),
-            doc.get('indexFormat'),
-          )
-        )
-          continue
+        if (!row) continue
+        const expires = doc.get('expiresAt')?.toMillis()
+        const indexed = doc.get('indexedVersion')
+        const format = doc.get('indexFormat')
+        if (!(expires > now && (indexed !== row.version || format !== 1))) continue
         active().update(doc.ref, {
           terms: keys(policyId, row.text),
           indexedVersion: row.version,

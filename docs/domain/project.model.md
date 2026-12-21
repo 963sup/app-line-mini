@@ -78,7 +78,7 @@ Settings 的改名與永久刪除表單共用既有管理用例與 HTTP 入口�
 
 關閉與重開保存項目、編號和設定。側欄預設顯示開啟中的專案，有關閉紀錄時可切換清單。兩個操作均帶 expectedVersion，提交處比對生命週期版本與當下 Owner 版本。舊版本重送拒絕寫入，重新讀取後可確認狀態。
 
-[設定摘要可見性](../../src/bootstrap/operations/project/project/project-set-visibility.server.ts)後，訪客可從容器網址或[公開查詢](../../src/contexts/collaboration/application/project-read-public-container.query.ts)讀取標題。頁面與 HTTP API 共用此查詢。查詢依來源可見性只回傳標題，未公開與查無資料共用同一結果。來源內容、收錄及成員資料維持原有授權。
+[設定摘要可見性](../../src/bootstrap/operations/project/project/project-container.server.ts)後，訪客可從容器網址或[公開查詢](../../src/contexts/collaboration/application/project-read-public-container.query.ts)讀取標題。頁面與 HTTP API 共用此查詢。查詢依來源可見性只回傳標題，未公開與查無資料共用同一結果。來源內容、收錄及成員資料維持原有授權。
 
 #### 專案項目、已儲存視圖與來源庫關聯
 

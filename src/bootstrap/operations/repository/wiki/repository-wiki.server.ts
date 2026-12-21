@@ -3,6 +3,7 @@ import { adminFirestore } from '../../../../infrastructure/integrations/firebase
 import { resolveRepositoryOperationScope } from '../repository-access.server.ts'
 import {
   commitRepositoryWrite,
+  readWiki,
   renameWiki,
   withRepositoryAccess,
 } from '../../../../contexts/collaboration/contracts/repository-application.api.ts'
@@ -11,6 +12,15 @@ import type {
   PathChange,
   WikiEdit,
 } from '../../../../contexts/collaboration/contracts/repository-application.api.ts'
+
+export function readWikiForActor(
+  actor: Principal,
+  intent: { subject: string; repositoryId: string } & { slug?: string; version?: number },
+) {
+  return withRepositoryAccess(resolveRepositoryOperationScope(actor, intent), (access) =>
+    readWiki(firestoreWiki(adminFirestore(), access.scope).reader, intent.slug, intent.version),
+  )
+}
 
 export function reviseWikiForActor(
   actor: Principal,
