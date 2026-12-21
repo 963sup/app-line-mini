@@ -3,6 +3,16 @@ import { expenseClaimContract } from '../../../../../contexts/operations/contrac
 
 export type ExpenseClaimInput = v.InferOutput<typeof expenseClaimContract.input>
 
+export type ExpenseClaimSuccess<TAction extends ExpenseClaimInput['action']> = Extract<
+  v.InferOutput<(typeof expenseClaimContract.actions)[TAction]['output']>,
+  { status: 'ok' }
+>
+
+/** Match the response shape to the source operation already validated below. */
+export function operateExpenseClaim<TCommand extends ExpenseClaimInput>(
+  command: TCommand,
+  signal?: AbortSignal,
+): Promise<ExpenseClaimSuccess<TCommand['action']>>
 export async function operateExpenseClaim(command: ExpenseClaimInput, signal?: AbortSignal) {
   const input = v.parse(expenseClaimContract.input, command)
   const response = await fetch(expenseClaimContract.http.path, {

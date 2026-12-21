@@ -1,5 +1,6 @@
 import { isValidBranchName } from './repository-version-control-branch.entity.ts'
 import type { Branch } from './repository-version-control-branch.entity.ts'
+import { branchAt } from './repository-version-control-history.service.ts'
 
 /** Old names remain retired because cross-repository PR endpoints use immutable names. */
 type Directory = { branches: Array<Branch>; defaultBranch: string; retiredBranches?: Array<string> }
@@ -12,8 +13,8 @@ export function changeBranchDirectory<T extends Directory>(
   state: T,
   intent: Intent,
 ): T | undefined {
-  const current = state.branches.find((b) => b.name === intent.branch)
-  if (!current || current.headCommitId !== intent.expectedHeadCommitId) return
+  const current = branchAt(state, intent.branch, intent.expectedHeadCommitId)
+  if (!current) return
   const retired = state.retiredBranches ?? []
   if (intent.action === 'set-default-branch') {
     if (state.defaultBranch === current.name) return

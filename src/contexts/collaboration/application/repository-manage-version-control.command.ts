@@ -1,10 +1,11 @@
 import { permitsProtectedPull, pullSource } from './repository-pull-access.service.ts'
 import { withinVersionLimits } from '../domain/repository-version-control-limits.specification.ts'
 import {
+  branchAt,
   branchOf,
-  combineHistory,
   hasOnlyDataEntries,
   historyOf,
+  importHistory,
 } from '../domain/repository-version-control-history.service.ts'
 import { canAdvanceVersion } from '../../../core/resource/resource-version.core.ts'
 import type { RepositoryMetadata } from '../domain/repository-metadata.vo.ts'
@@ -15,10 +16,7 @@ import { createTag } from '../domain/repository-version-control-tag.entity.ts'
 import { createBranch } from '../domain/repository-version-control-branch.entity.ts'
 import { compareCommits, createCommit } from '../domain/repository-version-control-commit.entity.ts'
 import { applyReviewIntent, pullVersion } from '../domain/repository-review.policy.ts'
-import {
-  createMergeCommit,
-  previewMerge,
-} from '../domain/repository-version-control-merge.service.ts'
+import { mergeIntoBranch } from '../domain/repository-version-control-merge.service.ts'
 import { createFork } from '../domain/repository-version-control-fork.service.ts'
 import {
   closePullRequest,
@@ -222,11 +220,10 @@ export async function manageVersionControl(
       const metadata = access.metadata ?? emptyMetadata
       if (!metadata.isTemplate || metadata.version !== input.expectedVersion || !state)
         return { status: 'conflict' }
-      const currentSource = branchOf(state, state.defaultBranch)
+      const currentSource = branchAt(state, state.defaultBranch, input.expectedHeadCommitId)
       const head = currentSource && state.commits.find((c) => c.id === currentSource.headCommitId)
       const name = repositoryName(input.name)
-      if (!head || head.id !== input.expectedHeadCommitId || !name || !hasOnlyDataEntries([head]))
-        return { status: 'invalid' }
+      if (!head || !name || !hasOnlyDataEntries([head])) return { status: 'invalid' }
       const commit = createCommit(
         {
           id: facts.id,
@@ -326,21 +323,11 @@ export async function manageVersionControl(
       // A read grant does not authorize a separately retained copy.
       if (!allowed?.owner || !allowed.canRead || allowed.archived) return { status: 'forbidden' }
       const currentSource = await tx.state(upstream)
-      const branch = branchOf(state, input.branch)
-      const head = currentSource && branchOf(currentSource, input.upstreamBranch)
-      if (
-        !currentSource ||
-        !head ||
-        !branch ||
-        branch.protected ||
-        head.headCommitId !== input.expectedUpstreamHeadCommitId ||
-        branch.headCommitId !== input.expectedHeadCommitId
-      )
-        return { status: 'conflict' }
-      const incoming = historyOf(currentSource, head.headCommitId)
-      if (!incoming || !hasOnlyDataEntries(incoming)) return { status: 'invalid' }
-      const commits = combineHistory(state.commits, incoming)
-      if (!commits) return { status: 'conflict' }
+      const branch = branchAt(state, input.branch, input.expectedHeadCommitId)
+      const head = branchAt(currentSource, input.upstreamBranch, input.expectedUpstreamHeadCommitId)
+      if (!currentSource || !head || !branch || branch.protected) return { status: 'conflict' }
+      const commits = importHistory(state, currentSource, head.headCommitId)
+      if (typeof commits === 'string') return { status: commits }
       const next = push(
         branch,
         input.expectedHeadCommitId,
@@ -354,14 +341,10 @@ export async function manageVersionControl(
           )
         : { status: 'conflict' }
     }
-    const replaceBranch = (branch: (typeof state.branches)[number]) =>
-      state.branches.map((current) => (current.name === branch.name ? branch : current))
-
     if (input.action === 'create-branch' || input.action === 'fork') {
       const name = input.action === 'create-branch' ? input.sourceBranch : input.branch
-      const branch = branchOf(state, name)
-      if (!branch || branch.headCommitId !== input.expectedHeadCommitId)
-        return { status: 'conflict' }
+      const branch = branchAt(state, name, input.expectedHeadCommitId)
+      if (!branch) return { status: 'conflict' }
       const history = historyOf(state, branch.headCommitId)
       const head = history?.at(-1)
       if (!history || !head || !hasOnlyDataEntries(history)) return { status: 'invalid' }
@@ -412,15 +395,9 @@ export async function manageVersionControl(
     }
     if (input.action === 'create-pull') {
       if (!sourceState || !sourceAccess) return { status: 'not-found' }
-      const base = branchOf(state, input.baseBranch)
-      const head = branchOf(sourceState, input.headBranch)
-      if (
-        !base ||
-        !head ||
-        base.headCommitId !== input.expectedBaseCommitId ||
-        head.headCommitId !== input.expectedHeadCommitId
-      )
-        return { status: 'conflict' }
+      const base = branchAt(state, input.baseBranch, input.expectedBaseCommitId)
+      const head = branchAt(sourceState, input.headBranch, input.expectedHeadCommitId)
+      if (!base || !head) return { status: 'conflict' }
       if (!historyOf(state, base.headCommitId) || !historyOf(sourceState, head.headCommitId))
         return { status: 'invalid' }
       const request = createPullRequest(
@@ -456,16 +433,10 @@ export async function manageVersionControl(
     const version = pullVersion(request)
     if ('expectedRevision' in input ? (input.expectedRevision ?? 1) !== version : version !== 1)
       return { status: 'conflict' }
+    const replacePull = (next: typeof request) =>
+      state.pulls.map((p) => (p === stored ? { ...stored, request: next } : p))
     const updatePull = (next: typeof request) =>
-      save(
-        [
-          {
-            ...state,
-            pulls: state.pulls.map((p) => (p === stored ? { ...stored, request: next } : p)),
-          },
-        ],
-        { status: 'ok', number: request.number },
-      )
+      save([{ ...state, pulls: replacePull(next) }], { status: 'ok', number: request.number })
     if (input.action === 'update-pull-branch') {
       if (request.state !== 'open' || !source.approved) return { status: 'conflict' }
       const same = request.head.repositoryId === state.repositoryId
@@ -477,45 +448,25 @@ export async function manageVersionControl(
         (!same && (!access.owner || !headAccess.owner))
       )
         return { status: 'forbidden' }
-      const base = branchOf(state, request.base.name)
-      const head = branchOf(source.state, request.head.name)
-      if (
-        !base ||
-        !head ||
-        head.protected ||
-        base.headCommitId !== input.expectedBaseCommitId ||
-        head.headCommitId !== input.expectedHeadCommitId
-      )
-        return { status: 'conflict' }
-      const incoming = historyOf(state, base.headCommitId)
-      if (!incoming || !hasOnlyDataEntries(incoming)) return { status: 'invalid' }
-      const commits = combineHistory(source.state.commits, incoming)
-      if (!commits) return { status: 'conflict' }
+      const base = branchAt(state, request.base.name, input.expectedBaseCommitId)
+      const head = branchAt(source.state, request.head.name, input.expectedHeadCommitId)
+      if (!base || !head || head.protected) return { status: 'conflict' }
+      const commits = importHistory(source.state, state, base.headCommitId)
+      if (typeof commits === 'string') return { status: commits }
       const map = new Map(commits.map((c) => [c.id, c]))
-      const ours = map.get(head.headCommitId),
-        theirs = map.get(base.headCommitId)
-      if (!ours || !theirs) return { status: 'invalid' }
-      const plan = previewMerge(map, ours, theirs)
-      if (!plan || (plan.kind === 'merge' && plan.conflicts.length)) return { status: 'conflict' }
-      const merged =
-        plan.kind === 'fast-forward'
-          ? plan.head
-          : createMergeCommit(map, ours, theirs, {
-              id: facts.id,
-              repositoryId: source.state.repositoryId,
-              authorId: subject,
-              committedAt: facts.at,
-              message: 'Update pull request branch #' + request.number,
-            })
+      if (!map.has(head.headCommitId) || !map.has(base.headCommitId)) return { status: 'invalid' }
+      // Unlike accepting a proposal, updating an already synchronized branch is not a new transition.
+      if (head.headCommitId === base.headCommitId) return { status: 'conflict' }
+      const merged = mergeIntoBranch(head, base.headCommitId, map, {
+        id: facts.id,
+        repositoryId: source.state.repositoryId,
+        authorId: subject,
+        committedAt: facts.at,
+        message: 'Update pull request branch #' + request.number,
+      })
       if (!merged) return { status: 'conflict' }
-      const history = map.has(merged.id) ? commits : [...commits, merged]
-      const branch = push(
-        head,
-        head.headCommitId,
-        merged.id,
-        new Map(history.map((c) => [c.id, c])),
-      )
-      if (!branch) return { status: 'conflict' }
+      const { branch, commit } = merged
+      const history = commit ? [...commits, commit] : commits
       const updatedSource = {
         ...source.state,
         commits: history,
@@ -526,14 +477,12 @@ export async function manageVersionControl(
         ...request,
         revision: version + 1,
         base: { ...request.base, headCommitId: base.headCommitId },
-        head: { ...request.head, headCommitId: merged.id },
+        head: { ...request.head, headCommitId: branch.headCommitId },
       }
-      const pulls = state.pulls.map((p) =>
-        p === stored ? { ...stored, request: updatedRequest } : p,
-      )
+      const pulls = replacePull(updatedRequest)
       return save(same ? [{ ...updatedSource, pulls }] : [{ ...state, pulls }, updatedSource], {
         status: 'ok',
-        commitId: merged.id,
+        commitId: branch.headCommitId,
         number: request.number,
       })
     }
@@ -541,16 +490,9 @@ export async function manageVersionControl(
       if (request.state !== (input.action === 'reopen-pull' ? 'closed' : 'open'))
         return { status: 'conflict' }
       if (!source.approved) return { status: 'forbidden' }
-      const base = branchOf(state, request.base.name),
-        head = branchOf(source.state, request.head.name)
-      if (
-        !base ||
-        !head ||
-        base.headCommitId !== input.expectedBaseCommitId ||
-        head.headCommitId !== input.expectedHeadCommitId ||
-        base.headCommitId === head.headCommitId
-      )
-        return { status: 'conflict' }
+      const base = branchAt(state, request.base.name, input.expectedBaseCommitId)
+      const head = branchAt(source.state, request.head.name, input.expectedHeadCommitId)
+      if (!base || !head || base.headCommitId === head.headCommitId) return { status: 'conflict' }
       if (!canAdvanceVersion(version)) return { status: 'conflict' }
       const { state: oldState, ...rest } = request
       // Reopening keeps the original numbered identity and immutable review/comment facts.
@@ -587,8 +529,8 @@ export async function manageVersionControl(
         return { status: 'forbidden' }
       if (
         input.action === 'submit-review' &&
-        (branchOf(state, request.base.name)?.headCommitId !== request.base.headCommitId ||
-          branchOf(source.state, request.head.name)?.headCommitId !== request.head.headCommitId)
+        (!branchAt(state, request.base.name, request.base.headCommitId) ||
+          !branchAt(source.state, request.head.name, request.head.headCommitId))
       )
         return { status: 'conflict' }
       if (input.action === 'comment-pull' && input.resourceId) {
@@ -610,37 +552,16 @@ export async function manageVersionControl(
     }
     if (input.action === 'close-pull') {
       const closed = closePullRequest(request, subject, facts.at)
-      return closed
-        ? save(
-            [
-              {
-                ...state,
-                pulls: state.pulls.map((pull) =>
-                  pull === stored ? { ...stored, request: closed } : pull,
-                ),
-              },
-            ],
-            { status: 'ok', number: closed.number },
-          )
-        : { status: 'conflict' }
+      return closed ? updatePull(closed) : { status: 'conflict' }
     }
-    const base = branchOf(state, request.base.name)
-    const head = branchOf(source.state, request.head.name)
-    if (
-      !base ||
-      !head ||
-      request.state !== 'open' ||
-      base.headCommitId !== request.base.headCommitId ||
-      head.headCommitId !== request.head.headCommitId
-    )
-      return { status: 'conflict' }
+    const base = branchAt(state, request.base.name, request.base.headCommitId)
+    const head = branchAt(source.state, request.head.name, request.head.headCommitId)
+    if (!base || !head || request.state !== 'open') return { status: 'conflict' }
     if (base.protected) {
       if (!(await permitsProtectedPull(tx, request))) return { status: 'forbidden' }
     }
-    const incoming = historyOf(source.state, head.headCommitId)
-    if (!incoming || !hasOnlyDataEntries(incoming)) return { status: 'invalid' }
-    const commits = combineHistory(state.commits, incoming)
-    if (!commits) return { status: 'conflict' }
+    const commits = importHistory(state, source.state, head.headCommitId)
+    if (typeof commits === 'string') return { status: commits }
     const merged = mergePullRequest(
       request,
       base,
@@ -656,10 +577,8 @@ export async function manageVersionControl(
         {
           ...state,
           commits: merged.commit ? [...commits, merged.commit] : commits,
-          branches: replaceBranch(merged.branch),
-          pulls: state.pulls.map((pull) =>
-            pull === stored ? { ...stored, request: merged.pullRequest } : pull,
-          ),
+          branches: state.branches.map((b) => (b.name === merged.branch.name ? merged.branch : b)),
+          pulls: replacePull(merged.pullRequest),
         },
       ],
       { status: 'ok', commitId: merged.branch.headCommitId, number: request.number },

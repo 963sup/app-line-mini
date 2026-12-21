@@ -143,7 +143,7 @@ Issue detail 依當前 Owner、Repository ID 及庫內編號在來源讀取交�
 
 [來源協作契約](../../src/bootstrap/operations/repository/repository-collaboration.server.ts)提供具授權 Repository 快照、固定 File Revision、來源 Issue 結果及建立能力。渠道範圍查詢提供來源事實，由各消費者決定相應資格。
 
-討論、標籤、里程碑、Wiki 與 Issue 證據共用[庫範圍查詢](../../src/contexts/collaboration/application/repository-read-operation-scope.query.ts)。身分不符即拒絕，沒有讀權與不存在同樣回傳 `not-found`。成功後才綁定讀寫能力，交易仍須重驗角色與歸屬世代。Issue 連結與解除證據都在該次交易由 [Resource.Information](../../src/contexts/operations/application/resource-resolve-reference.query.ts)核對固定版次、檔案與庫。清單、詳情及關聯圖使用相同的 [pinnedRevision](../../src/contexts/operations/adapters/outbound/persistence/resource/firestore/resource-file-references.server.ts) 查詢。歷史關係與原版次的檔案識別不相符時略過該證據，讀取不得改寫歷史列。
+討論、標籤、里程碑、Wiki 與 Issue 證據共用[庫範圍查詢](../../src/contexts/collaboration/application/repository-read-operation-scope.query.ts)。身分不符即拒絕，沒有讀權與不存在同樣回傳 `not-found`。成功後才綁定讀寫能力，交易仍須重驗角色與歸屬世代。Issue 連結與解除證據都在該次交易由 [Resource.Information](../../src/contexts/operations/adapters/outbound/persistence/resource/firestore/resource-file-references.server.ts)核對固定版次、檔案與庫。清單、詳情及關聯圖使用相同的 [pinnedRevision](../../src/contexts/operations/adapters/outbound/persistence/resource/firestore/resource-file-references.server.ts) 查詢。歷史關係與原版次的檔案識別不相符時略過該證據，讀取不得改寫歷史列。
 
 角色欄位依 [IAM 角色契約](../../src/contexts/governance/contracts/iam-public.api.ts) 驗證。Repository 的[角色接點](../../src/contexts/collaboration/contracts/repository-role.schema.ts)供授權輸入與寫入 Port 共用，[直接角色規則](../../src/contexts/collaboration/domain/repository-grants.policy.ts)以 permitsDirectRole 經 [Application 契約](../../src/contexts/collaboration/contracts/repository-application.api.ts)提供 IAM。個人庫只接受 write，組織庫接受已驗證的角色。Repository 在核銷交易重驗來源資格與版本並提交指派。
 

@@ -798,9 +798,11 @@ checks evidence read counts and results for managers and ordinary readers across
 
 ### 固定引用判定
 
-[pinReference](../../src/contexts/operations/domain/resource-information-reference.vo.ts) 只擷取來源 Context、治理作用域、資產識別、版次、作業識別與用途。內容與權限留在來源。呼叫端另驗作業端資格，Repository 保存引用。
+[固定引用](../../src/contexts/operations/domain/resource-information-asset.vo.ts) 以 fileId、revisionId 指向不可變版次。呼叫端另驗作業端資格與保存用途；Issue 證據由 Repository 保存，Expense 與 Knowledge 持有自己的關聯。內容與權限留在來源。
 
-每次使用時，呼叫端向來源查詢指定版次及目前使用者的讀權，再以 canUseReference 比對。缺少版次、跨來源或作用域、資產不符及撤權均拒絕。來源發布新版後，舊引用仍指向原版。驗證識別與讀權。[來源介面](resource.invariants.md#ports-5)已接入庫內檔案與 Issue 證據，歸屬世代由交易中的 Repository 授權快照核對。版次識別採 revisionId，顯示版號 version 不作引用鍵。
+每次使用時，呼叫端在已授權交易內以[唯一版本查核](../../src/contexts/operations/adapters/outbound/persistence/resource/firestore/resource-file-references.server.ts)核對庫、資產與版次識別。缺少識別、跨來源或作用域、資產不符及撤權均拒絕；相符但空白或非字串的歷史識別亦不得成為證據。來源發布新版後，舊引用仍指向原版。歸屬世代由交易中的 Repository 授權快照核對。版次識別採 revisionId，顯示版號 version 不作引用鍵。發布重送則依庫及主體的請求鍵讀收據，不以檔案識別篩除不符的收據。
+
+舊 SourceVersion、WorkReference、pinReference、confirmedReference 與 resolveReference 只在 Issue 查核內建立再丟棄的中間模型，另有測試直接使用，並未成為其它來源的業務契約。現有來源固定為 Information 的 fileRevisions、作用域為已授權 Repository、用途為 Issue 的 link/unlink；保留 RES-REF-01 對真實資料路徑的辨識、來源、授權與只寫入引用識別的驗證，不再為尚未存在的任意來源或用途建立模型。
 
 ### 資訊引用與產出
 
@@ -815,11 +817,11 @@ checks evidence read counts and results for managers and ordinary readers across
 | 語意 | 權威純模型 | 來源責任 |
 | --- | --- | --- |
 | 檔案、固定版次、寫入正規化、重送及摘要 | [file.ts](../../src/contexts/operations/domain/resource-information-file.aggregate.ts) | Resource.Information 保存原檔與修訂、發布交易 |
-| 固定引用識別 | [asset.ts](../../src/contexts/operations/domain/resource-information-asset.vo.ts)、[reference.ts](../../src/contexts/operations/domain/resource-information-reference.vo.ts) | Resource.Information 提供當前檔案來源事實，Repository 保留工作證據關聯 |
+| 固定引用識別 | [asset.ts](../../src/contexts/operations/domain/resource-information-asset.vo.ts) | Resource.Information 提供當前檔案來源事實，Repository 保留工作證據關聯 |
 | 擷取來源選取及固定檔案／版次雙欄位去重 | [extraction-sources.ts](../../src/contexts/operations/domain/resource-information-extraction-sources.service.ts) | Resource.Information 具名擷取用例核對來源資格 |
 | 知識草稿、驗證、發布、撤回 | [knowledge-entry.ts](../../src/contexts/operations/domain/resource-information-knowledge-entry.aggregate.ts) | Resource.Information 檢查當前治理資格、證據及歸屬世代，提交變更 |
 
-沿用 [Information 檔案與知識契約](resource.invariants.md#ports)；原檔、集合名稱、Operation ID、引用中的既有 Content 來源標記及授權語意維持相容；集合所有權已移交 Resource。驗證、發布和撤回是不同合法轉移；不能因為已有固定引用就授予讀權。
+沿用 [Information 檔案與知識契約](resource.invariants.md#ports)；原檔、集合名稱、Operation ID、固定引用識別欄位及授權語意維持相容；集合所有權已移交 Resource。驗證、發布和撤回是不同合法轉移；不能因為已有固定引用就授予讀權。
 
 ### 從檔案衍生工項
 

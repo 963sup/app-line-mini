@@ -1,8 +1,7 @@
 import { hasBranchHead } from './repository-version-control-branch.entity.ts'
 import type { Branch, CommittedBranch } from './repository-version-control-branch.entity.ts'
 import type { Commit } from './repository-version-control-commit.entity.ts'
-import { createMergeCommit } from './repository-version-control-merge.service.ts'
-import { push } from './repository-version-control-push.service.ts'
+import { mergeIntoBranch } from './repository-version-control-merge.service.ts'
 
 export type Review = Readonly<{
   id: string
@@ -145,31 +144,21 @@ export function mergePullRequest(
   )
     return undefined
 
-  let branch = push(base, request.base.headCommitId, request.head.headCommitId, commits)
-  let commit: Commit | undefined
-  if (!branch && merge) {
-    const b = commits.get(base.headCommitId),
-      h = commits.get(head.headCommitId)
-    if (b && h)
-      commit = createMergeCommit(commits, b, h, {
-        ...merge,
-        repositoryId: base.repositoryId,
-        authorId: actorId,
-        committedAt: at,
-      })
-    if (commit)
-      branch = push(base, base.headCommitId, commit.id, new Map([...commits, [commit.id, commit]]))
-  }
-  if (!branch) return undefined
+  const advanced = mergeIntoBranch(
+    base,
+    head.headCommitId,
+    commits,
+    merge && { ...merge, repositoryId: base.repositoryId, authorId: actorId, committedAt: at },
+  )
+  if (!advanced) return
   return {
-    branch,
-    ...(commit ? { commit } : {}),
+    ...advanced,
     pullRequest: Object.freeze({
       ...request,
       state: 'merged' as const,
       mergedBy: actorId,
       mergedAt: at,
-      mergeCommitId: branch.headCommitId,
+      mergeCommitId: advanced.branch.headCommitId,
     }),
   }
 }

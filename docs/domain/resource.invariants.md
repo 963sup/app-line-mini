@@ -90,7 +90,7 @@
 | 入口 | 來源與輸出 |
 | --- | --- |
 | [readFiles](../../src/contexts/operations/application/resource-read-files.query.ts) | 已綁定觀看者和儲存庫的清冊來源，回傳授權摘要或不可見 |
-| [resolveReference](../../src/contexts/operations/application/resource-resolve-reference.query.ts) | 作業引用與交易內的固定版次查詢，回傳核對後的引用或不可見。來源異常向上傳遞，未確認時不得寫入 |
+| [contentFileRevisionExists](../../src/contexts/operations/adapters/outbound/persistence/resource/firestore/resource-file-references.server.ts) | 所屬作業交易授權後核對指定資產與版次，只回傳證據成立與否。來源異常向上傳遞，未確認時不得寫入 |
 
 ### 財務純契約
 

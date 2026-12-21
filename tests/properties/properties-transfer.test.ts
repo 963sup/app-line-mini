@@ -1,6 +1,7 @@
 import { expect, it, vi } from 'vitest'
 import { evaluateIssueAchievement } from '../../src/contexts/engagement/application/recognition-evaluate-issue-achievement.command.ts'
 import { discussionAnnouncementRead } from '../../src/contexts/communication/application/notification-mark-announcement-read.command.ts'
+import { applyThreadOccurrence } from '../../src/contexts/communication/domain/notification-inbox-thread.aggregate.ts'
 import { advanceSourceReminder } from '../../src/contexts/communication/domain/notification-reminder-source-reminder.entity.ts'
 import { decideDigestSubscription } from '../../src/contexts/communication/domain/notification-daily-digest-digest-subscription.entity.ts'
 import { decideRequest } from '../../src/contexts/operations/domain/workforce-review-request-review.policy.ts'
@@ -89,4 +90,42 @@ it('separates requester and reviewer even when the requester manages the source'
   expect(decideRequest(request, 'approveLeave', { subject: 'a', canReview: true }, 2)).toEqual({
     status: 'forbidden',
   })
+})
+
+it('keeps notification streams independent while sharing the recipient subscription window', () => {
+  const watch = applyThreadOccurrence(undefined, {
+    stream: 'collaborationRevision',
+    revision: 8,
+    occurredAt: 12,
+    reason: 'watch',
+  })!
+  expect(watch).toMatchObject({ version: 0, collaborationRevision: 8, resourceSubscribed: false })
+  const saved = { ...watch, saved: true, read: true, done: true, subscribedSince: 10 }
+  for (const stream of ['version', 'mentionRevision', 'collaborationRevision'] as const) {
+    const event = { stream, revision: 9, occurredAt: 9, reason: 'review' } as const
+    expect(applyThreadOccurrence(saved, event)).toBe(saved)
+    const muted = { ...saved, subscribed: false }
+    expect(applyThreadOccurrence(muted, { ...event, occurredAt: 13 })).toBe(muted)
+  }
+  const mention = applyThreadOccurrence(saved, {
+    stream: 'mentionRevision',
+    revision: 1,
+    occurredAt: 11,
+  })!
+  expect(mention).toMatchObject({
+    version: 0,
+    mentionRevision: 1,
+    collaborationRevision: 8,
+    reason: 'watch',
+    resourceSubscribed: true,
+    occurredAt: 12,
+    saved: true,
+    read: false,
+    done: false,
+  })
+  const event = { stream: 'version', revision: 1, occurredAt: 13 } as const
+  const assigned = applyThreadOccurrence(mention, event)!
+  expect(assigned).toMatchObject({ reason: 'assignment', version: 1, mentionRevision: 1 })
+  expect(applyThreadOccurrence(assigned, event)).toBe(assigned)
+  expect(applyThreadOccurrence(undefined, event)).not.toHaveProperty('reason')
 })

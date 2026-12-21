@@ -1,3 +1,4 @@
+export { matchesFileRevision } from '../domain/resource-information-asset.vo.ts'
 export type { ReadFiles } from '../ports/outbound/resource-read-files.out-port.ts'
 export type { WriteFile } from '../ports/outbound/resource-write-file.out-port.ts'
 export type {

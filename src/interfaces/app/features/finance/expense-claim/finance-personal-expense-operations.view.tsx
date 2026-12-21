@@ -54,7 +54,7 @@ function PersonalExpenseReview({
         ...command,
       }),
   })
-  const record = review.data && 'record' in review.data ? review.data.record : undefined
+  const record = review.data?.record
   return (
     <form
       className="grid gap-2"

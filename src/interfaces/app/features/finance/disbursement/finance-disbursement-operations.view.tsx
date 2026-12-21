@@ -36,13 +36,11 @@ function FinancialAction({
   target,
   action,
   evidencePicker,
-  onReconcile,
 }: {
   subject: string
   target: BudgetScope
   action: Action
   evidencePicker?: ReactNode
-  onReconcile?: () => Promise<void>
 }) {
   const [after, setAfter] = useState<string>()
   const [recordId, setRecordId] = useState('')
@@ -92,7 +90,7 @@ function FinancialAction({
   const selected = records.find((record) => record.id === recordId)
 
   const [inputError, setInputError] = useState(false)
-  const mutation = useDisbursementMutation(subject, onReconcile)
+  const mutation = useDisbursementMutation(subject)
   if (action === 'submit' && (!target.repositoryId || !target.organizationId))
     return <p>{m.member_claim_evidence_required()}</p>
   const result = mutation.data && 'record' in mutation.data ? mutation.data.record : undefined
@@ -387,14 +385,12 @@ export function DisbursementOperations({
   actions,
   initialAction,
   evidencePicker,
-  onReconcile,
 }: {
   subject: string
   target: BudgetScope
   actions: ReadonlyArray<Action>
   initialAction?: Action
   evidencePicker?: ReactNode
-  onReconcile?: () => Promise<void>
 }) {
   const [action, select] = useState<Action | undefined>(
     initialAction && actions.includes(initialAction) ? initialAction : undefined,
@@ -422,7 +418,6 @@ export function DisbursementOperations({
           target={target}
           action={action}
           evidencePicker={action === 'submit' ? evidencePicker : undefined}
-          onReconcile={onReconcile}
         />
       )}
     </section>

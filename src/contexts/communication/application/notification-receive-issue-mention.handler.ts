@@ -1,5 +1,5 @@
 import type { TransactionScope } from '../../../core/transaction/transaction-scope.core.ts'
-import { applyMention } from '../domain/notification-inbox-thread.aggregate.ts'
+import { applyThreadOccurrence } from '../domain/notification-inbox-thread.aggregate.ts'
 import type {
   IssueMentionDependencies,
   IssueMentionFact,
@@ -22,7 +22,11 @@ export async function receiveIssueMention(
       )
       if (sources.get(event.issueId)?.repositoryId !== event.repositoryId) return
       const current = await dependencies.readThread(scope, event, recipientId)
-      const state = applyMention(current, event)
+      const state = applyThreadOccurrence(current, {
+        stream: 'mentionRevision',
+        revision: event.contentRevision,
+        occurredAt: event.occurredAt,
+      })
       if (state && state !== current) return { recipientId, state }
     }),
   )

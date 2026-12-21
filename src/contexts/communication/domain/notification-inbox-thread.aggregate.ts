@@ -25,23 +25,41 @@ export type ThreadState = VersionedOccurrence &
     reason?: 'assignment' | CollaborationReason
   }>
 
-export function applyAssignment(
+type ThreadOccurrence = {
+  occurredAt: number
+  revision: number
+} & (
+  | { stream: 'version' }
+  | { stream: 'mentionRevision' }
+  | { stream: 'collaborationRevision'; reason: CollaborationReason }
+)
+
+/** The subscription cutoff and unread transition belong to the recipient's single thread.
+ * Revisions remain independent per source stream; legacy assignments retain their absent reason. */
+export function applyThreadOccurrence(
   current: ThreadState | undefined,
-  event: VersionedOccurrence,
-): ThreadState {
+  event: ThreadOccurrence,
+): ThreadState | undefined {
+  const { stream, revision, occurredAt } = event
+  if (current && (current.subscribed === false || occurredAt < (current.subscribedSince ?? 0)))
+    return current
   if (
-    current &&
-    (current.subscribed === false || event.occurredAt < (current.subscribedSince ?? 0))
+    stream === 'version'
+      ? current && isSupersededVersion(current.version, revision)
+      : isSupersededVersion(current?.[stream] ?? 0, revision)
   )
     return current
-  if (current && isSupersededVersion(current.version, event.version)) return current
+  const reason =
+    stream === 'version' ? 'assignment' : stream === 'mentionRevision' ? 'mention' : event.reason
   return {
     ...current,
-    ...event,
-    resourceSubscribed: true,
-    occurredAt: Math.max(current?.occurredAt ?? 0, event.occurredAt),
-    ...(current?.reason && {
-      reason: event.occurredAt >= current.occurredAt ? ('assignment' as const) : current.reason,
+    version: current?.version ?? 0,
+    [stream]: revision,
+    resourceSubscribed: reason !== 'watch' || current?.resourceSubscribed === true,
+    occurredAt: Math.max(current?.occurredAt ?? 0, occurredAt),
+    ...((stream !== 'version' || current?.reason) && {
+      reason:
+        !current || occurredAt >= current.occurredAt ? reason : (current.reason ?? 'assignment'),
     }),
     subscribed: true,
     read: false,
@@ -68,32 +86,4 @@ export function changeThreadFlags(
       ...(resourceSubscribed === false ? { resourceSubscribed: true } : {}),
     }
   return { [field]: value }
-}
-
-/** Apply a content-stream occurrence without comparing its revision to the assignment stream. */
-export function applyMention(
-  current: ThreadState | undefined,
-  event: { contentRevision: number; occurredAt: number },
-): ThreadState | undefined {
-  if (
-    current &&
-    (current.subscribed === false || event.occurredAt < (current.subscribedSince ?? 0))
-  )
-    return current
-  if ((current?.mentionRevision ?? 0) >= event.contentRevision) return current
-  return {
-    ...current,
-    version: current?.version ?? 0,
-    mentionRevision: event.contentRevision,
-    resourceSubscribed: true,
-    occurredAt: Math.max(current?.occurredAt ?? 0, event.occurredAt),
-    reason:
-      !current || event.occurredAt >= current.occurredAt
-        ? 'mention'
-        : (current.reason ?? 'assignment'),
-    subscribed: true,
-    read: false,
-    saved: current?.saved ?? false,
-    done: false,
-  }
 }

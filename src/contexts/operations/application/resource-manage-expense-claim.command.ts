@@ -8,9 +8,13 @@ import type { ExpenseClaimStore } from '../ports/outbound/resource-expense-claim
 import { expenseClaimAccess, readExpenseClaim } from './resource-expense-claim-access.service.ts'
 import type { ExpenseClaimAccess } from './resource-expense-claim-access.service.ts'
 
+export type MajorSubmission = Omit<Extract<ExpenseClaimCommand, { action: 'submit' }>, 'amount'> & {
+  amount: string
+}
+
 /** Authorization facts and the versioned record must come from the same transaction. */
 export async function manageExpenseClaim(
-  command: ExpenseClaimCommand,
+  command: ExpenseClaimCommand | MajorSubmission,
   access: ExpenseClaimAccess,
   store: ExpenseClaimStore,
   evidenceExists: (reference: ExpenseClaim['evidence']) => Promise<boolean>,
@@ -18,6 +22,16 @@ export async function manageExpenseClaim(
   const { canManage, subject } = access
   const { canRead, canWrite } = expenseClaimAccess(access)
   if (!canRead) return { status: 'forbidden' } as const
+  // The direct entry accepts major units; all state decisions use normalized minor units.
+  if (command.action === 'submit') {
+    let amount = command.amount
+    if (typeof amount === 'string') {
+      const converted = expenseMinorUnits(amount, command.currency)
+      if (converted === undefined) return { status: 'invalid' } as const
+      amount = converted
+    }
+    command = { ...command, amount }
+  }
   const current = await store.read()
   if (current === null) return { status: 'not-found' } as const
   if (command.action === 'read') {
@@ -40,17 +54,4 @@ export async function manageExpenseClaim(
   if (next !== current) store.save(next)
 
   return { status: 'ok', record: next } as const
-}
-
-/** Convert a major-unit submission after checking membership, preserving direct-entry refusal order. */
-export function submitExpenseClaim(
-  command: Omit<Extract<ExpenseClaimCommand, { action: 'submit' }>, 'amount'> & { amount: string },
-  access: ExpenseClaimAccess,
-  store: ExpenseClaimStore,
-  evidenceExists: (reference: ExpenseClaim['evidence']) => Promise<boolean>,
-) {
-  if (!expenseClaimAccess(access).canRead) return { status: 'forbidden' } as const
-  const amount = expenseMinorUnits(command.amount, command.currency)
-  if (amount === undefined) return { status: 'invalid' } as const
-  return manageExpenseClaim({ ...command, amount }, access, store, evidenceExists)
 }

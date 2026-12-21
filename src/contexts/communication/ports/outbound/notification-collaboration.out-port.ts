@@ -1,9 +1,24 @@
 import type { TransactionScope } from '../../../../core/transaction/transaction-scope.core.ts'
 import type {
-  CollaborationCandidate,
-  CollaborationFact,
-} from '../../domain/notification-inbox-collaboration.service.ts'
-import type { ThreadState } from '../../domain/notification-inbox-thread.aggregate.ts'
+  CollaborationReason,
+  ThreadState,
+} from '../../domain/notification-inbox-thread.aggregate.ts'
+import type { WatchKind } from '../../domain/notification-subscription-repository-watch.aggregate.ts'
+
+export type CollaborationFact = {
+  type: string
+  repositoryId: string
+  resourceKind: WatchKind
+  resourceId: string
+  actorId: string
+  occurredAt: number
+  collaborationRevision: number
+  mentionedUserIds: ReadonlyArray<string>
+  participantIds: ReadonlyArray<string>
+  reviewRequestedId?: string
+  excludedRecipientIds?: ReadonlyArray<string>
+}
+export type CollaborationCandidate = { recipientId: string; reason: CollaborationReason }
 
 export type CandidatePage = { candidates: Array<CollaborationCandidate>; next?: string }
 

@@ -11,19 +11,17 @@ import { NativeSelect, NativeSelectOption } from '@/interfaces/shadcn/components
 import { useState } from 'react'
 import type { SubmitEvent } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import type * as v from 'valibot'
-import type { expenseClaimContract } from '../../../../../contexts/operations/contracts/resource-expense-claim-expense-claim.contract'
 import { Button } from '../../../../shadcn/components/ui/button'
 import { Input } from '../../../../shadcn/components/ui/input'
 import { failureText } from '../../../feedback/feedback-failure-text.model'
 import { operateExpenseClaim } from './finance-operate-expense-claim.model'
-import type { ExpenseClaimInput } from './finance-operate-expense-claim.model'
+import type { ExpenseClaimInput, ExpenseClaimSuccess } from './finance-operate-expense-claim.model'
 
-type PersonalExpenseCommand = Extract<ExpenseClaimInput, { expectedSubject: string }>
-type Overview = Extract<
-  v.InferOutput<typeof expenseClaimContract.actions.personal.output>,
-  { status: 'ok' }
+type PersonalExpenseCommand = Extract<
+  ExpenseClaimInput,
+  { action: 'createDraft' | 'updateDraft' | 'attachReceipt' | 'submitPersonal' }
 >
+type Overview = ExpenseClaimSuccess<'personal'>
 
 async function encodeReceipt(
   file: File,
@@ -54,14 +52,8 @@ export function UserExpenses({
   const overview = visibleResult(
     useQuery({
       queryKey,
-      queryFn: async ({ signal }) => {
-        const result = await operateExpenseClaim(
-          { action: 'personal', expectedSubject: subject },
-          signal,
-        )
-        if (!('drafts' in result)) throw new Error('Missing expense claims')
-        return result
-      },
+      queryFn: ({ signal }) =>
+        operateExpenseClaim({ action: 'personal', expectedSubject: subject }, signal),
     }),
   )
   const write = useMutation({

@@ -1,10 +1,9 @@
 import { proposal } from './channel-conversation-group-knowledge.service.ts'
+import { resolveReviewEvidence } from './channel-conversation.aggregate.ts'
 import type { Conversation } from './channel-conversation.aggregate.ts'
 import { conversationItem } from './channel-conversation-item.entity.ts'
 import type { ConversationItem } from './channel-conversation-item.entity.ts'
 import type { CandidateFields } from './channel-conversation-candidate.entity.ts'
-
-import { hasReviewEvidence } from './channel-conversation-review-candidates.policy.ts'
 
 export type Tool = {
   id: string
@@ -60,7 +59,7 @@ export function confirmedTools(record: Conversation): Array<Tool> {
     if (
       proposal(c) ||
       c.status !== 'confirmed' ||
-      !hasReviewEvidence(record, c) ||
+      !resolveReviewEvidence(record, c) ||
       !c.sources.every((id) => times.has(id))
     )
       continue

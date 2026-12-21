@@ -6,6 +6,7 @@ import type {
   VersionState,
 } from '../../src/contexts/collaboration/domain/repository-version-state.aggregate.ts'
 import type {
+  VersionCommand,
   VersionReader,
   VersionReceipt,
 } from '../../src/contexts/collaboration/ports/outbound/repository-store.out-port.ts'
@@ -79,7 +80,7 @@ const fork: VersionState = {
   pulls: [],
 }
 
-function attempt() {
+function attempt(ownsBoth = false, baseState = current) {
   const facts = { canWriteBase: true, canReadHead: true, authorOwns: true, generation: 5 }
   const reader: VersionReader = {
     access: (id, actor) =>
@@ -89,22 +90,27 @@ function attempt() {
         archived: false,
         canRead: id !== 'fork' || actor !== 'reviewer' || facts.canReadHead,
         canWrite:
-          id === 'base' && (actor === 'manager' || (actor === 'reviewer' && facts.canWriteBase)),
-        owner: id === 'fork' && actor === 'author' && facts.authorOwns,
+          (ownsBoth && actor === 'manager') ||
+          (id === 'base' && (actor === 'manager' || (actor === 'reviewer' && facts.canWriteBase))),
+        owner:
+          (ownsBoth && actor === 'manager') ||
+          (id === 'fork' && actor === 'author' && facts.authorOwns),
       }),
-    state: (id) => Promise.resolve(id === 'base' ? current : fork),
+    state: (id) => Promise.resolve(id === 'base' ? baseState : fork),
     forks: () => Promise.resolve([]),
   }
-  const save = vi.fn(() => Promise.resolve(true))
+  const save = vi.fn((_plan: unknown) => Promise.resolve(true))
   const view = () => readVersionControl(scope.subject, scope, { read: (work) => work(reader) }, 5)
-  const merge = (receipt?: VersionReceipt) =>
+  const mutate = (command: VersionCommand, receipt?: VersionReceipt) =>
     manageVersionControl(
       scope.subject,
-      { ...scope, action: 'merge-pull', number: 1, requestId: 'request' },
+      command,
       { write: (work) => work({ ...reader, receipt: () => Promise.resolve(receipt), save }) },
       { id: 'merge', at: 5, fingerprint: 'intent' },
     )
-  return { facts, save, view, merge }
+  const merge = (receipt?: VersionReceipt) =>
+    mutate({ ...scope, action: 'merge-pull', number: 1, requestId: 'request' }, receipt)
+  return { facts, save, view, merge, mutate }
 }
 
 it('projects a qualified review and commits the protected merge, receipt and event together', async () => {
@@ -149,4 +155,51 @@ it('hides a returned fork and refuses to disclose a receipt from the previous ge
   expect(await view()).toMatchObject({ status: 'ok', pulls: [] })
   expect(await merge(receipt)).toEqual({ status: 'forbidden' })
   expect(save).not.toHaveBeenCalled()
+})
+
+it('updates the independently owned source and pins both pull heads with the same atomic receipt', async () => {
+  const advanced = {
+    ...current,
+    branches: [{ ...current.branches[0], headCommitId: 'c' }],
+    commits: [first, { ...first, id: 'c', parentId: 'a', committedAt: 3 }],
+  }
+  const { mutate, save } = attempt(true, advanced)
+  const input = {
+    ...scope,
+    action: 'update-pull-branch' as const,
+    number: 1,
+    requestId: 'request',
+    expectedRevision: 1,
+    expectedHeadCommitId: 'b',
+  }
+  expect(await mutate({ ...input, expectedBaseCommitId: 'a' })).toEqual({ status: 'conflict' })
+  expect(save).not.toHaveBeenCalled()
+  const result = { status: 'ok', number: 1, commitId: 'merge' }
+  expect(await mutate({ ...input, expectedBaseCommitId: 'c' })).toEqual(result)
+  expect(save).toHaveBeenCalledOnce()
+  expect(save.mock.lastCall?.[0]).toMatchObject({
+    states: [
+      {
+        repositoryId: 'base',
+        branches: advanced.branches,
+        pulls: [
+          {
+            request: {
+              revision: 2,
+              base: { ...base, headCommitId: 'c' },
+              head: { ...head, headCommitId: 'merge' },
+            },
+          },
+        ],
+      },
+      {
+        repositoryId: 'fork',
+        branches: [{ headCommitId: 'merge' }],
+        commits: expect.arrayContaining([
+          expect.objectContaining({ id: 'merge', parentIds: ['b', 'c'] }),
+        ]),
+      },
+    ],
+    receipt: { ownerId: scope.ownerId, ownerGeneration: 2, fingerprint: 'intent', result },
+  })
 })

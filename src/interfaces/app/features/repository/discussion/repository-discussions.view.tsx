@@ -22,12 +22,7 @@ import {
 import { ChevronDownIcon, Search } from 'lucide-react'
 import { MarkdownField } from '../repository-markdown-field.view'
 import { RepositoryMarkdown } from '../repository-markdown.view'
-import {
-  CommentHistory,
-  CommentReactions,
-  EditComment,
-  ModerateComment,
-} from '../repository-comment-controls.view'
+import { CommentContent } from '../repository-comment-controls.view'
 import { NativeSelect, NativeSelectOption } from '@/interfaces/shadcn/components/ui/native-select'
 import { failureText } from '@/interfaces/app/feedback/feedback-failure-text.model'
 import { useId, useRef, useState } from 'react'
@@ -212,10 +207,8 @@ export function RepositoryDiscussions({
   /** 呈現單筆留言及答案操作，頂層與回覆都沿用相同來源權限。 */
   function commentContent(c: Comment) {
     if (!detail) return null
-    const commentTarget = { discussionId: detail.id, commentId: c.id }
-    const versionTarget = { ...commentTarget, expectedVersion: c.version ?? 1 }
     const isAnswer = detail.answerId === c.id
-    const canChangeComment = !detail.closed && !c.deleted && !isAnswer
+    const canChangeComment = !detail.closed && !isAnswer
     return (
       <>
         <p className="flex flex-wrap gap-2 text-xs text-muted-foreground">
@@ -231,60 +224,16 @@ export function RepositoryDiscussions({
             </time>
           )}
         </p>
-        {c.deleted ? (
-          <p className="text-muted-foreground">
-            {c.moderated ? m.comment_removed_by_moderator() : m.comment_deleted()}
-          </p>
-        ) : (
-          <RepositoryMarkdown label={m.discussion_comment_body()} content={c.body} />
-        )}
-        {!c.deleted && <CommentHistory version={c.version} history={c.history} />}
-        {c.deleted && c.deletedBy && (
-          <span className="text-xs text-muted-foreground">
-            {m.removed_by()}
-            {c.deletedBy}
-          </span>
-        )}
-        {canChangeComment && canManage && c.authorId !== scope.subject && (
-          <ModerateComment
-            key={'moderate:' + c.id + ':' + (c.version ?? 1)}
-            kind="discussion"
-            pending={save.isPending}
-            confirm={() => save.mutate({ action: 'moderate-comment', ...versionTarget })}
-          />
-        )}
-        {!c.deleted && (
-          <CommentReactions
-            reactions={c.reactions}
-            writable={!archived && !detail.closed}
-            pending={save.isPending}
-            operationIds={{
-              add: 'repository.discussionCommentReaction.add',
-              remove: 'repository.discussionCommentReaction.remove',
-            }}
-            onChange={(reaction, remove) =>
-              save.mutate({
-                action: remove ? 'remove-reaction' : 'add-reaction',
-                ...commentTarget,
-                reaction,
-              })
-            }
-          />
-        )}
-        {!c.deleted && c.updatedAt !== undefined && (
-          <span className="text-xs text-muted-foreground">{m.edited()}</span>
-        )}
-        {!archived && canChangeComment && c.authorId === scope.subject && (
-          <EditComment
-            key={c.id + ':' + (c.version ?? 1)}
-            kind="discussion"
-            body={c.body}
-            pending={save.isPending}
-            renderMentionPicker={renderMentionPicker}
-            save={(body) => save.mutate({ action: 'edit-comment', ...versionTarget, body })}
-            remove={() => save.mutate({ action: 'delete-comment', ...versionTarget })}
-          />
-        )}
+        <CommentContent
+          kind="discussion"
+          comment={c}
+          editable={!archived && canChangeComment && c.authorId === scope.subject}
+          moderatable={canChangeComment && canManage && c.authorId !== scope.subject}
+          reactionsWritable={!archived && !detail.closed}
+          pending={save.isPending}
+          renderMentionPicker={renderMentionPicker}
+          change={(command) => save.mutate({ ...command, discussionId: detail.id })}
+        />
         {isAnswer && <strong>{m.accepted_answer()}</strong>}
         {detail.question && canManage && !c.deleted && (
           <Button

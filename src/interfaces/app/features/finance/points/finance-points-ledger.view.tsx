@@ -1,5 +1,5 @@
-import { refreshFamilies } from '../../query/query-refresh.model'
-import { PointsBalance, TransactionList } from './points-statement.view'
+import { refreshFamilies } from '../../../query/query-refresh.model'
+import { PointsBalance, TransactionList } from './finance-points-statement.view'
 import * as m from '@/interfaces/app/i18n/generated/messages.js'
 import { NativeSelect, NativeSelectOption } from '@/interfaces/shadcn/components/ui/native-select'
 import { useState } from 'react'
@@ -8,9 +8,9 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Button } from '@/interfaces/shadcn/components/ui/button'
 import { Input } from '@/interfaces/shadcn/components/ui/input'
 import { failureText } from '@/interfaces/app/feedback/feedback-failure-text.model'
-import type { PointsInput } from '../../../../contexts/operations/contracts/resource-points-points.contract'
-import { pointsScope } from './points-query-keys.model'
-import { run } from '../../../../contexts/operations/adapters/inbound/functions/resource/financial/points/points.functions'
+import type { PointsInput } from '../../../../../contexts/operations/contracts/resource-points-points.contract'
+import { pointsScope } from '../finance-query-keys.model'
+import { run } from '../../../../../contexts/operations/adapters/inbound/functions/resource/financial/points/points.functions'
 
 type AdjustmentDraft = { amount: string; reason: string; original?: string; requestId: string }
 

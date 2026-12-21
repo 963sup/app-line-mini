@@ -1,11 +1,11 @@
 import type { RepositoryEvent } from '../../collaboration/contracts/repository-public.api.ts'
 import type { TransactionScope } from '../../../core/transaction/transaction-scope.core.ts'
-import { applyCollaboration } from '../domain/notification-inbox-collaboration.service.ts'
+import { applyThreadOccurrence } from '../domain/notification-inbox-thread.aggregate.ts'
 import type {
   CollaborationCandidate,
+  CollaborationDependencies,
   CollaborationFact,
-} from '../domain/notification-inbox-collaboration.service.ts'
-import type { CollaborationDependencies } from '../ports/outbound/notification-collaboration.out-port.ts'
+} from '../ports/outbound/notification-collaboration.out-port.ts'
 
 /** The durable consumer task advances one bounded page together with all effects in that page.
  * Direct reasons take precedence over participation, existing subscriptions and Watch.
@@ -66,7 +66,12 @@ export async function receiveCollaborationEvent(
         )
           return
         const current = await dependencies.read(scope, fact, candidate.recipientId)
-        const state = applyCollaboration(current, fact, candidate.reason)
+        const state = applyThreadOccurrence(current, {
+          stream: 'collaborationRevision',
+          revision: fact.collaborationRevision,
+          occurredAt: fact.occurredAt,
+          reason: candidate.reason,
+        })
         return state && state !== current
           ? { recipientId: candidate.recipientId, state }
           : undefined

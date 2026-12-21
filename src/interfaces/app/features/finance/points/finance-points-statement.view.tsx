@@ -3,7 +3,7 @@ import * as m from '@/interfaces/app/i18n/generated/messages.js'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { Button } from '@/interfaces/shadcn/components/ui/button'
-import type { run } from '../../../../contexts/operations/adapters/inbound/functions/resource/financial/points/points.functions'
+import type { run } from '../../../../../contexts/operations/adapters/inbound/functions/resource/financial/points/points.functions'
 
 type Ledger = Extract<Awaited<ReturnType<typeof run>>, { transactions: unknown }>
 type Transaction = Ledger['transactions'][number]

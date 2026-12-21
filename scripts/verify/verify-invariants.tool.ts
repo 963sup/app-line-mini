@@ -165,7 +165,6 @@ const applicationFeatures: Record<string, string> = {
   'resource-manage-expense-claim.command.ts': 'financial',
   'resource-manage-points.command.ts': 'financial',
   'resource-write-file.command.ts': 'information',
-  'resource-resolve-reference.query.ts': 'information',
   'resource-read-files.query.ts': 'information',
   'resource-extract-work-items.query.ts': 'information',
   'resource-manage-knowledge-entry.command.ts': 'information',

@@ -2,7 +2,7 @@
   "tests": {
     "tests/oracles/resource/resource-extraction.oracle.test.ts": 18,
     "tests/oracles/resource/resource-file-read.oracle.test.ts": 14,
-    "tests/oracles/resource/resource-reference.oracle.test.ts": 14,
+    "tests/oracles/resource/resource-reference.oracle.test.ts": 25,
     "tests/oracles/resource/resource-file-revision.oracle.test.ts": 24,
     "tests/oracles/resource/resource-file-publication.oracle.test.ts": 14,
     "tests/oracles/resource/resource-knowledge.oracle.test.ts": 47,
@@ -55,12 +55,10 @@
     "tests/oracles/social/social-profile-edit.oracle.test.ts": 10
   },
   "sources": {
-    "src/contexts/operations/domain/resource-information-asset.vo.ts": { "minKilled": 2, "maxGaps": 0, "maxUnowned": 0 },
+    "src/contexts/operations/domain/resource-information-asset.vo.ts": { "minKilled": 15, "maxGaps": 0, "maxUnowned": 0 },
     "src/contexts/operations/domain/resource-information-extraction-sources.service.ts": { "minKilled": 10, "maxGaps": 0, "maxUnowned": 0 },
     "src/contexts/operations/application/resource-extract-work-items.query.ts": { "minKilled": 70, "maxGaps": 0, "maxUnowned": 0 },
     "src/contexts/operations/application/resource-read-files.query.ts": { "minKilled": 40, "maxGaps": 0, "maxUnowned": 0 },
-    "src/contexts/operations/application/resource-resolve-reference.query.ts": { "minKilled": 25, "maxGaps": 0, "maxUnowned": 0 },
-    "src/contexts/operations/domain/resource-information-reference.vo.ts": { "minKilled": 32, "maxGaps": 0, "maxUnowned": 0 },
     "src/contexts/operations/domain/resource-information-file.aggregate.ts": { "minKilled": 59, "maxGaps": 0, "maxUnowned": 0 },
     "src/contexts/operations/application/resource-write-file.command.ts": { "minKilled": 49, "maxGaps": 0, "maxUnowned": 0 },
     "src/contexts/operations/domain/resource-information-knowledge-entry.aggregate.ts": { "minKilled": 106, "maxGaps": 0, "maxUnowned": 0 },

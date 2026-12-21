@@ -6,6 +6,8 @@ import {
   snapshotEntryKey,
 } from './repository-version-control-commit.entity.ts'
 import type { Commit, SnapshotEntry } from './repository-version-control-commit.entity.ts'
+import type { CommittedBranch } from './repository-version-control-branch.entity.ts'
+import { push } from './repository-version-control-push.service.ts'
 
 /** Refuse ambiguous criss-cross merge bases in the minimal resource-level strategy. */
 function findMergeBase(
@@ -86,6 +88,29 @@ export function createMergeCommit(
     base,
     head,
   )
+}
+
+/** Advance either pull endpoint using the same fast-forward/three-way-merge transition. */
+export function mergeIntoBranch(
+  branch: CommittedBranch,
+  target: string,
+  commits: ReadonlyMap<string, Commit>,
+  merge?: Parameters<typeof createMergeCommit>[3],
+) {
+  const next = push(branch, branch.headCommitId, target, commits)
+  if (next) return { branch: next }
+  const base = commits.get(branch.headCommitId),
+    head = commits.get(target)
+  if (!base || !head || !merge) return
+  const commit = createMergeCommit(commits, base, head, merge)
+  if (!commit) return
+  const advanced = push(
+    branch,
+    branch.headCommitId,
+    commit.id,
+    new Map([...commits, [commit.id, commit]]),
+  )
+  if (advanced) return { branch: advanced, commit }
 }
 
 /** Identity consistency includes ordered parents and immutable payload. */

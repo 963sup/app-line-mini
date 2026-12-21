@@ -30,10 +30,10 @@ export {
 } from '../domain/repository-actions-workflows.aggregate.ts'
 export { commentReactionKinds } from '../domain/repository-comment-reactions.vo.ts'
 export type {
-  CommentReaction,
+  CommentReactionChange,
   CommentReactionKind,
 } from '../domain/repository-comment-reactions.vo.ts'
-export type { CommentRevision } from '../domain/repository-comment-history.entity.ts'
+export type { CommentChange, CommentRevision } from '../domain/repository-comment-history.entity.ts'
 export type {
   VersionCommand,
   VersionScope,

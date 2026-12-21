@@ -29,6 +29,7 @@ export {
 export {
   permitsConversationPolicy,
   activeConversationBinding,
+  authorizedConversation,
 } from '../application/channel-permits-conversation-policy.query.ts'
 
 export {

@@ -46,14 +46,8 @@ export function RepositoryExpenseClaims({
       infiniteQueryOptions({
         queryKey: expenseClaimListKey(scope),
         initialPageParam: null as string | null,
-        queryFn: async ({ pageParam, signal }) => {
-          const result = await operateExpenseClaim(
-            { ...scope, action: 'list', cursor: pageParam ?? undefined },
-            signal,
-          )
-          if (!('rows' in result)) throw new Error('Missing expense claim list')
-          return result
-        },
+        queryFn: ({ pageParam, signal }) =>
+          operateExpenseClaim({ ...scope, action: 'list', cursor: pageParam ?? undefined }, signal),
         getNextPageParam: (page) => page.nextCursor ?? undefined,
       }),
     ),

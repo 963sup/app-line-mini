@@ -1120,7 +1120,7 @@
     {
       "file": "tests/properties/properties-financial.test.ts",
       "title": "expense replay preserves pinned evidence and only independently approved minor units enter the summary",
-      "digest": "e195ceeebddc697f051b6ea56b9da26cb8f5ce0a27a5b0c40645458345aadf12",
+      "digest": "f07d9f6c66fa1cb2ad3ce73b9998df414d850251c810a28547ec3380a6f1b72f",
       "observations": {
         "finance/expense-claim/submit": "固定證據重播不重寫，換版拒絕",
         "finance/expense-claim/approve": "自審、無證據及失去成員資格拒絕",

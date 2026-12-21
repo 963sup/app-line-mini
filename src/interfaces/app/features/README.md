@@ -17,7 +17,7 @@ flowchart LR
     Root["Named Feature"]
     Root --> N1["Account / IAM · Identity and eligibility"]
     Root --> N2["Repository / Project · Resources and collaboration"]
-    Root --> N3["Content / Finance / Points / Resource · Source capabilities"]
+    Root --> N3["Content / Financial / Resource · Source capabilities"]
     Root --> N4["Conversation / Interaction · Group interactions"]
     Root --> N5["Rich Menu / Geolocation · Platform capabilities"]
     Root --> N6["Public Feature APIs · UI, hooks, query keys and mutations"]
@@ -44,8 +44,8 @@ For example, Issue interaction belongs to [repository/issue](repository/issue/re
 ## UI Responsibilities in the Check-out Journey
 
 - [Repository](repository/repository-public.entry.ts) check-in, check-out, and current session share one eligibility read. Activity uses the same session data to display a list or selected detail.
-- [Finance](finance/) separates budget summaries, rate settings, and mutation history. Review operations select cases from the same query, present evidence, and submit decisions. Personal progress, history, and approvals load independently as needed.
-- [Points](points/points-public.entry.ts) displays balances and transactions from confirmed ledger results and queries the associated check-out only when a particular transaction is expanded. The [Notification Inbox](notification/notification-inbox.entry.ts) groups by date or repository; single and bulk flags share the same source mutation. Repository Watch and global Watch lists share the source capability with contributor refresh composed by the Repository workflow. The inbox page composes check-out progress separately.
+- [Finance](finance/) separates budget summaries, rate settings, and mutation history. Review operations select cases from the same query, present evidence, and submit decisions. Financial mutations own their related budget, disbursement, and Points rereads; workflows select scope and compose capabilities. Personal progress, history, and approvals load independently as needed.
+- [Points](finance/points/finance-points.entry.ts) displays balances and transactions from confirmed ledger results and queries the associated check-out only when a particular transaction is expanded. The [Notification Inbox](notification/notification-inbox.entry.ts) groups by date or repository; single and bulk flags share the same source mutation. Repository Watch and global Watch lists share the source capability with contributor refresh composed by the Repository workflow. The inbox page composes check-out progress separately.
 
 [UI Acceptance](../../../../docs/development/verification/ui-architecture.md)
 

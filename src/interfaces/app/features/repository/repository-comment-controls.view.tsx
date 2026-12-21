@@ -8,9 +8,11 @@ import {
 } from '@/interfaces/shadcn/components/ui/collapsible'
 import { commentReactionKinds } from '../../../../contexts/collaboration/contracts/repository-client.api'
 import type {
-  CommentReaction,
+  CommentChange,
+  CommentReactionChange,
   CommentReactionKind,
   CommentRevision,
+  Issue,
 } from '../../../../contexts/collaboration/contracts/repository-client.api'
 import { RepositoryMarkdown } from './repository-markdown.view'
 import { MarkdownField } from './repository-markdown-field.view'
@@ -18,7 +20,7 @@ import { formText } from '@/interfaces/shadcn/lib/form-text'
 import type { ComponentProps } from 'react'
 
 /** Show actual previous versions; older unrecorded or expired revisions are explicitly unknown. */
-export function CommentHistory({
+function CommentHistory({
   version = 1,
   history = [],
 }: {
@@ -64,6 +66,7 @@ export function CommentHistory({
 
 const copy = {
   issue: {
+    comment: m.issue_comment_body,
     edit: m.edit_delete_issue_comment,
     body: m.edit_issue_comment_content,
     save: m.save_issue_comment,
@@ -73,9 +76,12 @@ const copy = {
       update: 'repository.issueComment.update',
       remove: 'repository.issueComment.delete',
       moderate: 'repository.issueComment.moderate',
+      add: 'repository.issueCommentReaction.add',
+      removeReaction: 'repository.issueCommentReaction.remove',
     },
   },
   discussion: {
+    comment: m.discussion_comment_body,
     edit: m.edit_delete_discussion_comment,
     body: m.edit_discussion_comment,
     save: m.save_discussion_comment,
@@ -85,102 +91,10 @@ const copy = {
       update: 'repository.discussionComment.update',
       remove: 'repository.discussionComment.delete',
       moderate: 'repository.discussionComment.moderate',
+      add: 'repository.discussionCommentReaction.add',
+      removeReaction: 'repository.discussionCommentReaction.remove',
     },
   },
-}
-
-/** Presentation only; source-specific permissions and versioned commands stay with each caller. */
-export function ModerateComment({
-  kind,
-  pending,
-  confirm,
-}: {
-  kind: keyof typeof copy
-  pending: boolean
-  confirm: () => void
-}) {
-  const text = copy[kind]
-  return (
-    <Collapsible>
-      <CollapsibleTrigger render={<Button type="button" variant="outline" size="sm" />}>
-        {m.manage_comments()}
-      </CollapsibleTrigger>
-      <CollapsibleContent>
-        <Button
-          size="sm"
-          type="button"
-          variant="destructive"
-          disabled={pending}
-          data-operation-id={text.operations.moderate}
-          onClick={confirm}
-        >
-          {text.moderate()}
-        </Button>
-      </CollapsibleContent>
-    </Collapsible>
-  )
-}
-
-/** Keep an uncontrolled draft scoped by the caller's comment ID and committed version. */
-export function EditComment({
-  kind,
-  body,
-  pending,
-  renderMentionPicker,
-  save,
-  remove,
-}: {
-  kind: keyof typeof copy
-  body: string
-  pending: boolean
-  renderMentionPicker?: ComponentProps<typeof MarkdownField>['renderMentionPicker']
-  save: (body: string) => void
-  remove: () => void
-}) {
-  const text = copy[kind]
-  return (
-    <Collapsible className="grid gap-2">
-      <CollapsibleTrigger render={<Button type="button" variant="outline" size="sm" />}>
-        {text.edit()}
-      </CollapsibleTrigger>
-      <CollapsibleContent className="grid gap-2">
-        <form
-          className="grid gap-2"
-          onSubmit={(event) => {
-            event.preventDefault()
-            save(formText(new FormData(event.currentTarget).get('body')))
-          }}
-        >
-          <MarkdownField
-            label={text.body()}
-            name="body"
-            defaultValue={body}
-            disabled={pending}
-            renderMentionPicker={renderMentionPicker}
-          />
-          <Button
-            size="sm"
-            variant="default"
-            type="submit"
-            disabled={pending}
-            data-operation-id={text.operations.update}
-          >
-            {text.save()}
-          </Button>
-        </form>
-        <Button
-          size="sm"
-          type="button"
-          variant="destructive"
-          disabled={pending}
-          data-operation-id={text.operations.remove}
-          onClick={remove}
-        >
-          {text.remove()}
-        </Button>
-      </CollapsibleContent>
-    </Collapsible>
-  )
 }
 
 const labels: Record<CommentReactionKind, () => string> = {
@@ -194,45 +108,153 @@ const labels: Record<CommentReactionKind, () => string> = {
   eyes: m.label_watch,
 }
 
-/** Shared presentation only; callers bind their source-specific operations and permissions. */
-export function CommentReactions({
-  reactions,
-  writable,
+/** One presentation for the shared Repository Comment lifecycle.
+ * Issue and Discussion still supply their distinct source capabilities and bind their own target.
+ */
+export function CommentContent({
+  kind,
+  comment,
+  editable,
+  moderatable,
+  reactionsWritable,
   pending,
-  operationIds,
-  onChange,
+  renderMentionPicker,
+  change,
 }: {
-  reactions?: Array<CommentReaction>
-  writable: boolean
+  kind: keyof typeof copy
+  comment: Omit<NonNullable<Issue['comments']>[number], 'authorId' | 'createdAt'>
+  editable: boolean
+  moderatable: boolean
+  reactionsWritable: boolean
   pending: boolean
-  operationIds: { add: string; remove: string }
-  onChange: (kind: CommentReactionKind, remove: boolean) => void
+  renderMentionPicker?: ComponentProps<typeof MarkdownField>['renderMentionPicker']
+  change: (command: CommentChange | CommentReactionChange) => void
 }) {
-  const current = new Map(reactions?.map((item) => [item.kind, item]))
+  const { id, body, deleted, moderated, deletedBy, version, history, reactions, updatedAt } =
+    comment
+  if (deleted)
+    return (
+      <>
+        <p className="text-muted-foreground">
+          {moderated ? m.comment_removed_by_moderator() : m.comment_deleted()}
+        </p>
+        {deletedBy && (
+          <span className="text-xs text-muted-foreground">
+            {m.removed_by()}
+            {deletedBy}
+          </span>
+        )}
+      </>
+    )
+  const target = { commentId: id, expectedVersion: version ?? 1 }
+  const key = id + ':' + target.expectedVersion
+  const text = copy[kind]
+  const reactionByKind = new Map(reactions?.map((item) => [item.kind, item]))
+  const edited = updatedAt !== undefined && (
+    <span className="text-xs text-muted-foreground">{m.edited()}</span>
+  )
   return (
-    <div role="group" aria-label={m.comment_reactions()} className="flex flex-wrap gap-1">
-      {commentReactionKinds
-        .filter((kind) => writable || current.has(kind))
-        .map((kind) => {
-          const item = current.get(kind)
-          const label = labels[kind]()
-          const selected = item?.viewerHasReacted ?? false
-          return (
+    <>
+      <RepositoryMarkdown label={text.comment()} content={body} />
+      {kind === 'issue' && edited}
+      <CommentHistory version={version} history={history} />
+      {moderatable && (
+        <Collapsible key={'moderate:' + key}>
+          <CollapsibleTrigger render={<Button type="button" variant="outline" size="sm" />}>
+            {m.manage_comments()}
+          </CollapsibleTrigger>
+          <CollapsibleContent>
             <Button
-              key={kind}
-              type="button"
-              variant="outline"
               size="sm"
-              aria-label={label + ' ' + (item?.count ?? 0)}
-              aria-pressed={selected}
-              disabled={!writable || pending}
-              data-operation-id={selected ? operationIds.remove : operationIds.add}
-              onClick={() => onChange(kind, selected)}
+              type="button"
+              variant="destructive"
+              disabled={pending}
+              data-operation-id={text.operations.moderate}
+              onClick={() => change({ action: 'moderate-comment', ...target })}
             >
-              {label.split(' ')[0]} {item?.count ?? 0}
+              {text.moderate()}
             </Button>
-          )
-        })}
-    </div>
+          </CollapsibleContent>
+        </Collapsible>
+      )}
+      <div role="group" aria-label={m.comment_reactions()} className="flex flex-wrap gap-1">
+        {commentReactionKinds
+          .filter((reaction) => reactionsWritable || reactionByKind.has(reaction))
+          .map((reaction) => {
+            const item = reactionByKind.get(reaction)
+            const label = labels[reaction]()
+            const selected = item?.viewerHasReacted ?? false
+            return (
+              <Button
+                key={reaction}
+                type="button"
+                variant="outline"
+                size="sm"
+                aria-label={label + ' ' + (item?.count ?? 0)}
+                aria-pressed={selected}
+                disabled={!reactionsWritable || pending}
+                data-operation-id={selected ? text.operations.removeReaction : text.operations.add}
+                onClick={() =>
+                  change({
+                    action: selected ? 'remove-reaction' : 'add-reaction',
+                    commentId: id,
+                    reaction,
+                  })
+                }
+              >
+                {label.split(' ')[0]} {item?.count ?? 0}
+              </Button>
+            )
+          })}
+      </div>
+      {kind === 'discussion' && edited}
+      {editable && (
+        <Collapsible key={key} className="grid gap-2">
+          <CollapsibleTrigger render={<Button type="button" variant="outline" size="sm" />}>
+            {text.edit()}
+          </CollapsibleTrigger>
+          <CollapsibleContent className="grid gap-2">
+            <form
+              className="grid gap-2"
+              onSubmit={(event) => {
+                event.preventDefault()
+                change({
+                  action: 'edit-comment',
+                  ...target,
+                  body: formText(new FormData(event.currentTarget).get('body')),
+                })
+              }}
+            >
+              <MarkdownField
+                label={text.body()}
+                name="body"
+                defaultValue={body}
+                disabled={pending}
+                renderMentionPicker={renderMentionPicker}
+              />
+              <Button
+                size="sm"
+                variant="default"
+                type="submit"
+                disabled={pending}
+                data-operation-id={text.operations.update}
+              >
+                {text.save()}
+              </Button>
+            </form>
+            <Button
+              size="sm"
+              type="button"
+              variant="destructive"
+              disabled={pending}
+              data-operation-id={text.operations.remove}
+              onClick={() => change({ action: 'delete-comment', ...target })}
+            >
+              {text.remove()}
+            </Button>
+          </CollapsibleContent>
+        </Collapsible>
+      )}
+    </>
   )
 }

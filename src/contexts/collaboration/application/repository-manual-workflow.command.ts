@@ -1,7 +1,8 @@
 import { canAdvanceVersion } from '../../../core/resource/resource-version.core.ts'
 import {
   finishRun,
-  inventorySnapshot,
+  inventoryOutcome,
+  matchesWorkflowOwner,
   nextWorkflowDay,
   queueRun,
   retryRun,
@@ -18,6 +19,7 @@ import type {
   WorkflowTransaction,
 } from '../ports/outbound/repository-manual-workflow.out-port.ts'
 import type { VersionScope } from '../ports/outbound/repository-store.out-port.ts'
+import { branchAt, branchOf } from '../domain/repository-version-control-history.service.ts'
 
 export async function manageManualWorkflow(
   subject: string,
@@ -49,7 +51,6 @@ export async function manageManualWorkflow(
       result,
     })
     if (input.action === 'configureTriggers') {
-      if (!access.owner) return { status: 'forbidden' }
       const current = await tx.configuration()
       if (
         (current?.version ?? 0) !== input.expectedVersion ||
@@ -73,12 +74,10 @@ export async function manageManualWorkflow(
       return result
     }
     if (input.action === 'enable' || input.action === 'disable') {
-      if (!access.owner) return { status: 'forbidden' }
       const result = { status: 'ok' } as const
       const config = await tx.configuration()
       const enabled = input.action === 'enable'
-      const current =
-        config?.ownerId === access.ownerId && config.ownerGeneration === access.ownerGeneration
+      const current = config !== undefined && matchesWorkflowOwner(config, access)
       const changed = enabled !== access.enabled && current
       if (changed && !canAdvanceVersion(config.version)) return { status: 'conflict' }
       tx.save({
@@ -99,9 +98,8 @@ export async function manageManualWorkflow(
     if (input.action === 'dispatch') {
       if (!access.enabled) return { status: 'forbidden' }
       const state = await tx.state()
-      const branch = state?.branches.find((b) => b.name === input.branch)
-      if (!branch || branch.headCommitId !== input.expectedHeadCommitId)
-        return { status: 'conflict' }
+      const branch = branchAt(state, input.branch, input.expectedHeadCommitId)
+      if (!branch) return { status: 'conflict' }
       if (await tx.run(facts.id)) return { status: 'conflict' }
       run = queueRun({
         id: facts.id,
@@ -117,8 +115,7 @@ export async function manageManualWorkflow(
       const existing = await tx.run(input.runId)
       if (!existing) return { status: 'not-found' }
       if (
-        existing.ownerId !== access.ownerId ||
-        existing.ownerGeneration !== access.ownerGeneration ||
+        !matchesWorkflowOwner(existing, access) ||
         existing.attempts.at(-1)?.number !== input.expectedAttempt
       )
         return { status: 'conflict' }
@@ -175,8 +172,7 @@ export async function executeManualWorkflow(
       !(await currentAutomaticGrant(tx, run, original)) ||
       original.archived ||
       !original.enabled ||
-      original.ownerId !== run.ownerId ||
-      original.ownerGeneration !== run.ownerGeneration ||
+      !matchesWorkflowOwner(original, run) ||
       requester.ownerGeneration !== run.ownerGeneration
     ) {
       next = finishRun(run, attempt.number, startedAt, {
@@ -185,16 +181,8 @@ export async function executeManualWorkflow(
       })
     } else {
       const state = await tx.state()
-      const artifact = state && inventorySnapshot(state.commits, run.trigger.commitId)
-      const completedAt = Math.max(clock(), startedAt)
-      next = finishRun(
-        run,
-        attempt.number,
-        completedAt,
-        artifact
-          ? { conclusion: 'success', startedAt, artifact }
-          : { conclusion: 'failure', startedAt, log: 'Pinned snapshot is missing or invalid' },
-      )
+      const outcome = inventoryOutcome(state?.commits, run.trigger.commitId, startedAt)
+      next = finishRun(run, attempt.number, Math.max(clock(), startedAt), outcome)
     }
     if (!next) return false
     tx.save({ run: next, queue: 'remove' })
@@ -208,8 +196,7 @@ export async function readManualWorkflow(subject: string, ownerId: string, store
     const access = await tx.access(subject)
     if (!access || access.ownerId !== ownerId) return { status: 'not-found' } as const
     const config = await tx.configuration()
-    const current =
-      config?.ownerId === access.ownerId && config.ownerGeneration === access.ownerGeneration
+    const current = config !== undefined && matchesWorkflowOwner(config, access)
     return {
       status: 'ok',
       triggers: {
@@ -275,8 +262,7 @@ async function currentAutomaticGrant(
     !!config &&
     !!access?.owner &&
     config.actorId === run.trigger.actorId &&
-    config.ownerId === run.ownerId &&
-    config.ownerGeneration === run.ownerGeneration &&
+    matchesWorkflowOwner(config, run) &&
     config.version === run.trigger.configurationVersion &&
     (run.trigger.type === 'schedule' ? config.daily : config.issueClosed)
   )
@@ -323,11 +309,7 @@ export async function triggerAutomaticWorkflow(
       }
     }
     const access = await tx.access(config.actorId)
-    const grant =
-      access?.owner &&
-      access.canWrite &&
-      access.ownerId === config.ownerId &&
-      access.ownerGeneration === config.ownerGeneration
+    const grant = access?.owner && access.canWrite && matchesWorkflowOwner(config, access)
     if (!grant || access.archived || !access.enabled) {
       if (advance) tx.save({ configuration: grant ? advance : { ...advance, nextAt: null } })
       return false
@@ -342,7 +324,7 @@ export async function triggerAutomaticWorkflow(
       return false
     }
     const state = await tx.state()
-    const branch = state?.branches.find((b) => b.name === state.defaultBranch)
+    const branch = state && branchOf(state, state.defaultBranch)
     if (!branch?.headCommitId) {
       if (advance) tx.save({ configuration: advance })
       return false
@@ -361,18 +343,11 @@ export async function triggerAutomaticWorkflow(
     if (!run) return false
     // This fixed, bounded job needs no deferred side effect. Its outcome and occurrence receipt
     // commit with the source delivery acknowledgement or due-slot advance.
-    const artifact = inventorySnapshot(state!.commits, branch.headCommitId)
     const completed = finishRun(
       run,
       1,
       occurrence.now,
-      artifact
-        ? { conclusion: 'success', startedAt: occurrence.now, artifact }
-        : {
-            conclusion: 'failure',
-            startedAt: occurrence.now,
-            log: 'Pinned snapshot is missing or invalid',
-          },
+      inventoryOutcome(state?.commits, branch.headCommitId, occurrence.now),
     )
     if (!completed) return false
     tx.save({ run: completed, ...(advance && { configuration: advance }) })

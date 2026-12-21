@@ -4,6 +4,9 @@ export const budgetQueryScope = (subject: string) => ['finance.budget', subject]
 export const disbursementQueryScope = (subject: string) =>
   ['finance.disbursement', subject] as const
 
+/** Scope all Points cache entries by verified actor, then issuer and organization. */
+export const pointsScope = (subject: string) => ['points.account.read', subject] as const
+
 /** Personal projection shared by the source reader, its writers and access changes. */
 export const userExpenseClaimsKey = (subject: string) =>
   ['finance.user-expense-claims', subject] as const

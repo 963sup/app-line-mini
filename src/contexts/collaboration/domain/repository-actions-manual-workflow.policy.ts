@@ -65,6 +65,11 @@ export type ManualRun = Readonly<{
   attempts: ReadonlyArray<WorkflowAttempt>
   conclusion: 'success' | 'failure' | 'cancelled' | null
 }>
+/** A workflow's durable configuration, attempts, and receipts belong to the same ownership era. */
+type WorkflowOwner = Pick<ManualRun, 'ownerId' | 'ownerGeneration'>
+export function matchesWorkflowOwner(record: WorkflowOwner, owner: WorkflowOwner) {
+  return record.ownerId === owner.ownerId && record.ownerGeneration === owner.ownerGeneration
+}
 export function queueRun(input: {
   id: string
   repositoryId: string
@@ -155,6 +160,18 @@ export function finishRun(
     conclusion: outcome.conclusion,
   }
 }
+/** Scheduled and queued executions report the same outcome for the same pinned snapshot. */
+export function inventoryOutcome(
+  commits: ReadonlyArray<Commit> | undefined,
+  id: string,
+  startedAt: number,
+) {
+  const artifact = commits && inventorySnapshot(commits, id)
+  return artifact
+    ? { conclusion: 'success' as const, startedAt, artifact }
+    : { conclusion: 'failure' as const, startedAt, log: 'Pinned snapshot is missing or invalid' }
+}
+
 /** The only public workflow reads a pinned immutable snapshot and produces real inventory data. */
 export function inventorySnapshot(
   commits: ReadonlyArray<Commit>,

@@ -1,7 +1,5 @@
-import { refreshFamilies } from '../../query/query-refresh.model'
 import * as m from '@/interfaces/app/i18n/generated/messages.js'
 import { Suspense, lazy, useId, useState } from 'react'
-import { useQueryClient } from '@tanstack/react-query'
 import { Button } from '@/interfaces/shadcn/components/ui/button'
 import { Input } from '@/interfaces/shadcn/components/ui/input'
 import { NativeSelect, NativeSelectOption } from '@/interfaces/shadcn/components/ui/native-select'
@@ -9,8 +7,6 @@ import type { AccountDirectoryEntry } from '../../../../contexts/governance/cont
 
 import { DisbursementOperations } from '../../features/finance/disbursement/finance-disbursement.entry'
 import type { BudgetScope } from '../../../../contexts/operations/contracts/resource-client.api'
-import { budgetQueryScope } from '../../features/finance/finance-query-keys.model'
-import { pointsScope } from '../../features/points/points-query-keys.model'
 
 const RepositoryOperationScope = lazy(async () => ({
   default: (await import('../repository/repository-public.entry')).RepositoryOperationScope,
@@ -46,7 +42,6 @@ export function FinancialOperationsWorkspace({
   const [pickRepo, setPickRepo] = useState(false)
   const [ledgerView, setLedgerView] = useState<'budget' | 'records'>()
   const [target, setTarget] = useState<BudgetScope>()
-  const cache = useQueryClient()
   const optionId = useId()
   const organization = accounts.find(
     (account) => account.id === organizationId && account.kind === 'Organization',
@@ -206,12 +201,7 @@ export function FinancialOperationsWorkspace({
           key={JSON.stringify([subject, target, mode])}
         >
           {budgetActions.length > 0 && (
-            <BudgetOperations
-              subject={subject}
-              target={target}
-              actions={budgetActions}
-              onReconcile={() => refreshFamilies(cache, [pointsScope(subject)])}
-            />
+            <BudgetOperations subject={subject} target={target} actions={budgetActions} />
           )}
           {requestActions.length > 0 && (
             <DisbursementOperations
@@ -220,9 +210,6 @@ export function FinancialOperationsWorkspace({
               actions={requestActions}
               initialAction={
                 mode === 'review-and-reward' && target.organizationId ? 'approve' : undefined
-              }
-              onReconcile={() =>
-                refreshFamilies(cache, [pointsScope(subject), budgetQueryScope(subject)])
               }
               evidencePicker={
                 target.repositoryId && target.organizationId ? (

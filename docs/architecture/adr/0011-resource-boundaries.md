@@ -92,7 +92,7 @@ flowchart TD
 | Physical 延後 Inventory／Custody | 無正式入口或消費者的寫入鏈已退役，保留歷史 physicalInventory 集合與驗證過的預約候選 | 不以資料表推定有效產品能力；待簽收、領還或異動需求成立再建來源承諾 |
 | Reservation 延後 | [提案](../../../src/contexts/operations/domain/resource-physical-reservation.entity.ts)核對設備、範圍、可用窗口與重播，仍需原子重驗佔用 | 可共用純半開區間語意。現有提案不保證兩個並行請求只能成功一個。排班不得成為設備鎖 |
 | Information 留內部，File 管 Revision | [版本發布](../../../src/contexts/operations/application/resource-write-file.command.ts)先暫存不可變物件，再依預期版本提交中繼資料。結果未知保留物件 | 版次是歷史值，拆出版本服務會增加懸空引用。Repository 分支合併有不同語意，不合併兩種版本 |
-| Evidence 歸引用端，來源核實版本 | [引用查核](../../../src/contexts/operations/application/resource-resolve-reference.query.ts)在 Issue 交易內檢查庫、檔案及版次。引用關係屬業務端 | 固定引用不攜帶永久授權。避免建立通用 Evidence 寫入者，防止撤權後沿舊引用讀取 |
+| Evidence 歸引用端，來源核實版本 | [引用查核](../../../src/contexts/operations/adapters/outbound/persistence/resource/firestore/resource-file-references.server.ts)在 Issue 交易內檢查庫、檔案及版次。引用關係屬業務端 | 固定引用不攜帶永久授權。避免建立通用 Evidence 寫入者，防止撤權後沿舊引用讀取 |
 | Knowledge 留 Information 內部 | [條目](../../../src/contexts/operations/application/resource-manage-knowledge-entry.command.ts)核對管理權、封存、世代與證據。草稿、驗證、發布、撤回依版次轉換 | 公告可合法發布而知識證據已失效。獨立知識審訂體系或跨庫責任出現再評估升格 |
 | Content 按事實分流 | 公告歸 Repository，讀取狀態歸相應讀取流程，檔案與知識仍歸 Resource。Content 組裝及導覽不授權 | 不新增全域內容聚合。先校對展示、發布及證據的拒絕點，避免移動入口時誤移權限 |
 | Intangible 僅分類，推論容量收斂 Channel | [預留](../../../src/contexts/communication/domain/channel-conversation-daily-budget.vo.ts)唯一消費者為[對話](../../../src/contexts/communication/application/channel-daily-budget.command.ts)；同一交易檢查授權及原日額度 | 取消 Resource 契約與寫權標示；未改路徑、單位、演算法、重驗或原日結算。獨立 Usage 待共同帳期與跨通道授權需求成立 |
@@ -113,7 +113,7 @@ flowchart TD
 | 財務工作區 → budget、disbursement、points RPC | operateBudget、operateDisbursement、operatePoints → Budget、撥付實體、PointsAccount、PointsProgram | Budget、Disbursement、Points dependencies 綁同一 scope，financeBudgets、financeDisbursements、pointsAccounts、pointsTransactions | 回傳收據，對帳查原交易。付款結果未知不得盲目再發 |
 | 個人、Repository、對話 → claims | managePersonalExpense 相關草稿流程、manageExpenseClaim → ExpenseClaim | ExpenseClaimStore、草稿與憑證 adapter，由 Finance 組裝至 financeExpenseClaims | 查詢、申報、批准分權，刷新本人進度、庫列表與摘要 |
 | 檔案頁 → read、write、extract | publishFileRevision、readFiles、extract-work-items → FileRevision | WriteFile、ReadFiles 經 Content/file 組裝至 files、fileRevisions 及物件儲存 | 固定來源供引用，抽取結果不可取代正式 Issue |
-| Issue 證據、Knowledge HTTP → entries | resolveIssueEvidence、operateKnowledgeEntry → Reference、KnowledgeEntry | ReadRevision、KnowledgeEntryDependencies，由 repository-issue-evidence 和 content-knowledge-entry 組裝至 issueEvidence、knowledgeEntries | 連結及發布各自查權。尚未確認所有知識命令均有 UI |
+| Issue 證據、Knowledge HTTP → entries | contentFileRevisionExists、operateKnowledgeEntry → FixedFileReference、KnowledgeEntry | 固定版次查詢、KnowledgeEntryDependencies，由 repository-issue-evidence 和 content-knowledge-entry 組裝至 issueEvidence、knowledgeEntries | 連結及發布各自查權。尚未確認所有知識命令均有 UI |
 | 公告頁 → announcement | repository-manage-announcement → Announcement | Content 組裝至 repository-announcement、contentAnnouncements | 公告受眾與閱讀狀態各自查核 |
 | 設備預約提案（未啟用） | proposeReservation 產生候選 | 無正式寫入 Port 或入口；歷史 physicalInventory 集合保留 | 不宣稱具備原子預約或使用者能力 |
 | 群組、對話 → webhook 或助手 | channel-check-assistant、dailyBudget → 綁定版本與 reserveDailySpend | DailySpend → conversationSpend，LINE 組裝，lineConversationSpend 以目的地、群組、日期索引 | 模型回報後在原日結算。對話確認再交目的端授權 |

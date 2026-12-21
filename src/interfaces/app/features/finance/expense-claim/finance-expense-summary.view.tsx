@@ -30,8 +30,7 @@ export function ExpenseSummary({ scope }: { scope: ExpenseClaimScope }) {
         signal,
       ),
   })
-  const totals =
-    !query.isError && query.data && 'totals' in query.data ? query.data.totals : undefined
+  const totals = !query.isError ? query.data?.totals : undefined
   return (
     <section aria-label={m.approved_expense_summary()} className="ui-panel grid gap-3">
       <p>{m.approved_expense_summary_scope()}</p>

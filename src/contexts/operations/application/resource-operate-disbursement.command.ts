@@ -253,37 +253,40 @@ export function operateDisbursement(
     const budgetStore = deps.store(scope)
     const budget = await budgetStore.read(identity)
     if (!matchesBudget(budget, identity)) return conflict
-    // A grant and an approval differ in eligibility and version, never in posting order.
-    // Every dependency below belongs to this attempt. A rejected write must escape the callback.
-    const postGrant = async (record: Disbursement, amount: number, write: 'create' | 'save') => {
-      const next = changeConsumption(budget, amount)
+    // Grant, approval and reversal differ in eligibility, not in the atomic settlement sequence.
+    // Every dependency belongs to this attempt; a rejected write must escape the callback.
+    const settle = async (
+      record: Disbursement,
+      amount: number,
+      write: 'create' | 'save',
+      reversal?: { transactionId: string; reason: string },
+    ) => {
+      const next = changeConsumption(budget, reversal ? -amount : amount)
       if (!next) return conflict
+      const movement = reversal
+        ? { action: 'reverse' as const, ...reversal }
+        : { action: 'grant' as const, amount, reason: record.reason, requestId: record.id }
       const receipt = await deps.movePoints(
         scope,
         actor,
         record.id,
-        {
-          ...target,
-          action: 'grant',
-          userId: record.beneficiaryId,
-          amount,
-          reason: record.reason,
-          requestId: record.id,
-        },
+        { ...target, userId: record.beneficiaryId, ...movement },
         now,
       )
       if (receipt.status !== 'ok') return receipt
-      const executed = {
-        ...record,
-        state: 'executed' as const,
-        amount,
-        decidedBy: actor,
-        decidedAt: now,
-        transactionId: receipt.transactionId,
-      }
+      const settled = reversal
+        ? { ...record, reversalId: receipt.transactionId }
+        : {
+            ...record,
+            state: 'executed' as const,
+            amount,
+            decidedBy: actor,
+            decidedAt: now,
+            transactionId: receipt.transactionId,
+          }
       await budgetStore.save(next)
-      await store[write](executed)
-      return output(executed)
+      await store[write](settled)
+      return output(settled)
     }
     if (action === 'submit' || action === 'grant') {
       if (action === 'grant' && !manager) return forbidden
@@ -309,7 +312,7 @@ export function operateDisbursement(
         await store.create(record)
         return output(record)
       }
-      return postGrant(record, record.amount, 'create')
+      return settle(record, record.amount, 'create')
     }
     if (!current) return missing
     if (action === 'reverse') {
@@ -321,26 +324,10 @@ export function operateDisbursement(
       const proof = await reconcileReceipt(current, actor, scope, deps)
       if (proof.status !== 'ok') return proof
       if (proof.reconciliation !== 'matched') return conflict
-      const next = changeConsumption(budget, -decision.amount)
-      if (!next) return conflict
-      const receipt = await deps.movePoints(
-        scope,
-        actor,
-        current.id,
-        {
-          ...target,
-          action: 'reverse',
-          userId: current.beneficiaryId,
-          transactionId: decision.transactionId,
-          reason: input.reason,
-        },
-        now,
-      )
-      if (receipt.status !== 'ok') return receipt
-      const reversed = { ...decision.record, reversalId: receipt.transactionId }
-      await budgetStore.save(next)
-      await store.save(reversed)
-      return output(reversed)
+      return settle(decision.record, decision.amount, 'save', {
+        transactionId: decision.transactionId,
+        reason: input.reason,
+      })
     }
     if (!manager) return forbidden
     const decision = planDisbursementReview(current, actor, input, now)
@@ -366,7 +353,7 @@ export function operateDisbursement(
       !(await deps.evidenceExists(scope, repositoryId, current.evidence))
     )
       return invalid
-    return postGrant(decided, amount, 'save')
+    return settle(decided, amount, 'save')
   })
 }
 

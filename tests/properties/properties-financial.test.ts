@@ -1,8 +1,5 @@
 import { expect, test } from 'vitest'
-import {
-  manageExpenseClaim,
-  submitExpenseClaim,
-} from '../../src/contexts/operations/application/resource-manage-expense-claim.command.ts'
+import { manageExpenseClaim } from '../../src/contexts/operations/application/resource-manage-expense-claim.command.ts'
 import { summarizeApprovedClaims } from '../../src/contexts/operations/application/resource-summarize-approved-claims.query.ts'
 import type { ExpenseClaim } from '../../src/contexts/operations/contracts/resource-public.api.ts'
 import {
@@ -33,13 +30,13 @@ test('expense replay preserves pinned evidence and only independently approved m
   const access = { subject: 'u', organizationMember: true, canManage: true, archived: false }
   const evidence = () => Promise.resolve(true)
   for (const amount of ['12.34', '12.34'])
-    expect((await submitExpenseClaim({ ...submit, amount }, access, store, evidence)).status).toBe(
+    expect((await manageExpenseClaim({ ...submit, amount }, access, store, evidence)).status).toBe(
       'ok',
     )
   expect(writes).toBe(1)
   expect(
     (
-      await submitExpenseClaim(
+      await manageExpenseClaim(
         { ...submit, evidence: { ...submit.evidence, revisionId: 'two' } },
         access,
         store,

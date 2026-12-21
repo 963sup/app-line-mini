@@ -1,7 +1,10 @@
 import { CheckoutUpdates } from '../resource-checkout-updates-content.view'
 import * as m from '@/interfaces/app/i18n/generated/messages.js'
 import { NativeSelect, NativeSelectOption } from '@/interfaces/shadcn/components/ui/native-select'
-import { PointsLedger, usePointsWallets } from '../../../../features/points/points-public.entry'
+import {
+  PointsLedger,
+  usePointsWallets,
+} from '../../../../features/finance/points/finance-points.entry'
 import { failureText } from '@/interfaces/app/feedback/feedback-failure-text.model'
 import type { AccountDirectoryEntry } from '../../../../../../contexts/governance/contracts/organization-client.api'
 

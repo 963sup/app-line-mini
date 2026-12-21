@@ -4,16 +4,14 @@ import type {
   ExpenseClaimReference,
 } from '../contracts/resource-public.api.ts'
 import type { ExpenseClaimStore } from '../ports/outbound/resource-expense-claim-store.out-port.ts'
-import { manageExpenseClaim, submitExpenseClaim } from './resource-manage-expense-claim.command.ts'
+import { manageExpenseClaim } from './resource-manage-expense-claim.command.ts'
+import type { MajorSubmission } from './resource-manage-expense-claim.command.ts'
 import { summarizeApprovedClaims } from './resource-summarize-approved-claims.query.ts'
 import { readExpenseClaims } from './resource-read-expense-claims.query.ts'
 import { expenseClaimRepositoryAccess } from './resource-expense-claim-access.service.ts'
 
 type Location = { ownerId: string; repositoryId: string }
 type Repository = Parameters<typeof expenseClaimRepositoryAccess>[0] & { ownerGeneration: number }
-export type MajorSubmission = Omit<Extract<ExpenseClaimCommand, { action: 'submit' }>, 'amount'> & {
-  amount: string
-}
 
 /** All capabilities refer to one attempt. Never consult a claim or evidence across an owner change. */
 export function repositoryExpenses(
@@ -45,21 +43,6 @@ export function repositoryExpenses(
     if (!scope) return { status: 'not-found' } as const
     const { access, ownerGeneration, evidenceExists } = scope
     const store = ports.store({ repositoryId, ownerId, id }, ownerGeneration)
-    if (command.action === 'submit') {
-      if (typeof command.amount === 'string')
-        return submitExpenseClaim(
-          { ...command, amount: command.amount },
-          access,
-          store,
-          evidenceExists,
-        )
-      return manageExpenseClaim(
-        { ...command, amount: command.amount },
-        access,
-        store,
-        evidenceExists,
-      )
-    }
     return manageExpenseClaim(command, access, store, evidenceExists)
   }
 

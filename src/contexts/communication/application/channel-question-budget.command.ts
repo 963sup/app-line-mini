@@ -1,3 +1,4 @@
+import { authorizedConversation } from './channel-permits-conversation-policy.query.ts'
 import { recordQuestionUsage } from '../domain/channel-conversation.aggregate.ts'
 import type { Conversation } from '../domain/channel-conversation.aggregate.ts'
 import type { TransactionScope } from '../../../core/transaction/transaction-scope.core.ts'
@@ -22,15 +23,12 @@ export function questionBudget(
   const account = (characters: number, first: boolean) =>
     ports.unit.run(async (scope) => {
       const store = ports.store(scope)
-      const current = await store.read()
-      if (
-        !current ||
-        current.policy.id !== prepared.policy.id ||
-        current.revision !== prepared.revision ||
-        current.policy.subject !== subject ||
-        !(await ports.permitted(scope, current))
+      const current = await authorizedConversation(
+        await store.read(),
+        { policyId: prepared.policy.id, revision: prepared.revision, subject },
+        (record) => ports.permitted(scope, record),
       )
-        return false
+      if (!current) return false
       const next = recordQuestionUsage(current, characters, first)
       if (!next) return false
       store.save(next)

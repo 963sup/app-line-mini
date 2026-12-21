@@ -89,12 +89,55 @@ export async function prepareConversationOperation(
     return { status: 'ok' } as const
   }
   if (!record || !(await ports.permitted(record))) return { status: 'not-found' } as const
-  if (action === 'conversation-reindex') {
-    if (
-      subject !== record.policy.subject ||
-      input.policyId !== record.policy.id ||
-      !ports.evidence.reindex
+  if (action === 'conversation-digest-settings' || action === 'conversation-set-digest') {
+    const decision = decideDigestSubscription(record, subject, input, ports.now())
+    if ('record' in decision && decision.record) {
+      ports.save(decision.record)
+      return { status: 'ok' } as const
+    }
+    return decision
+  }
+  if (action === 'conversation-delete-message') {
+    const now = ports.now()
+    const { next } = await collectConversationBatch(
+      record,
+      [{ kind: 'remove', id: input.messageId, at: now }],
+      now,
+      ports.evidence,
     )
+    if (next !== record) ports.save(next)
+    if (next.extractionPending?.length) return { status: 'recompute', record: next } as const
+    return { status: 'ok' } as const
+  }
+  if (action === 'conversation-query' && !input.history)
+    return {
+      status: 'ok',
+      summary: record.summary,
+      policyId: record.policy.id,
+      ...(record.policy.processAttachmentContent && {
+        media: record.messages.flatMap((m) =>
+          m.parsed
+            ? [
+                {
+                  id: m.id,
+                  attachment: m.attachment,
+                  state: m.parsed.state,
+                  ...(m.parsed.state === 'blocked' && { status: m.parsed.status }),
+                },
+              ]
+            : [],
+        ),
+      }),
+      collected: record.messages.length,
+      covered: record.summary?.covered.length ?? 0,
+    } as const
+  if (action === 'conversation-summary')
+    return { status: 'ready', record, answer: undefined } as const
+  // Remaining capabilities use the policy owner's private or confirmed evidence.
+  if (action === 'conversation-private-search' || subject !== record.policy.subject)
+    return { status: 'forbidden' } as const
+  if (action === 'conversation-reindex') {
+    if (input.policyId !== record.policy.id || !ports.evidence.reindex)
       return { status: 'forbidden' } as const
     return {
       status: 'ok',
@@ -107,14 +150,11 @@ export async function prepareConversationOperation(
     } as const
   }
   if (action === 'conversation-note') {
-    if (subject !== record.policy.subject || input.policyId !== record.policy.id)
-      return { status: 'forbidden' } as const
+    if (input.policyId !== record.policy.id) return { status: 'forbidden' } as const
     ports.save(noteChange(record, input.text))
     return { status: 'ok' } as const
   }
-  if (action === 'conversation-private-search') return { status: 'forbidden' } as const
   if (action === 'conversation-query' && input.history) {
-    if (subject !== record.policy.subject) return { status: 'forbidden' } as const
     const { policyId, before, limit = 20 } = input.history
     if (policyId !== record.policy.id) return { status: 'conflict' } as const
     if (input.history.query) {
@@ -145,14 +185,6 @@ export async function prepareConversationOperation(
       ...(rows.length > limit && last && 'position' in last && { before: last.position }),
     } as const
   }
-  if (action === 'conversation-digest-settings' || action === 'conversation-set-digest') {
-    const decision = decideDigestSubscription(record, subject, input, ports.now())
-    if ('record' in decision && decision.record) {
-      ports.save(decision.record)
-      return { status: 'ok' } as const
-    }
-    return decision
-  }
   if (
     action === 'conversation-complete-item' ||
     action === 'conversation-submit-expense' ||
@@ -160,7 +192,6 @@ export async function prepareConversationOperation(
     action === 'conversation-cancel-arrangement' ||
     action === 'conversation-withdraw-announcement'
   ) {
-    if (record.policy.subject !== subject) return { status: 'forbidden' } as const
     const item = confirmedTools(record).find(
       (row) =>
         row.origin === input.origin &&
@@ -189,7 +220,6 @@ export async function prepareConversationOperation(
     return { status: 'conflict' } as const
   }
   if (action === 'conversation-retry') {
-    if (record.policy.subject !== subject) return { status: 'forbidden' } as const
     if (record.policy.id !== input.policyId) return { status: 'conflict' } as const
     if (record.messages.some((m) => m.parsed?.state === 'blocked')) {
       const next = {
@@ -206,20 +236,7 @@ export async function prepareConversationOperation(
       ? ({ status: 'retry', record } as const)
       : ({ status: 'ok' } as const)
   }
-  if (action === 'conversation-delete-message') {
-    const now = ports.now()
-    const { next } = await collectConversationBatch(
-      record,
-      [{ kind: 'remove', id: input.messageId, at: now }],
-      now,
-      ports.evidence,
-    )
-    if (next !== record) ports.save(next)
-    if (next.extractionPending?.length) return { status: 'recompute', record: next } as const
-    return { status: 'ok' } as const
-  }
   if (action === 'conversation-review-candidate') {
-    if (record.policy.subject !== subject) return { status: 'forbidden' } as const
     const result = decideCandidate(record, input)
     if (result.status === 'ok' && input.decision === 'confirm') {
       const confirmed = result.record ?? record
@@ -240,7 +257,6 @@ export async function prepareConversationOperation(
   }
   if (action === 'conversation-confirm') {
     const message = record.messages.find((row) => row.id === input.messageId)
-    if (record.policy.subject !== subject) return { status: 'forbidden' } as const
     if (
       !message?.review ||
       message.at !== input.sourceVersion ||
@@ -267,30 +283,7 @@ export async function prepareConversationOperation(
     if (confirmed !== record) ports.save(confirmed)
     return { status: 'ok' } as const
   }
-  if (action === 'conversation-query')
-    return {
-      status: 'ok',
-      summary: record.summary,
-      policyId: record.policy.id,
-      ...(record.policy.processAttachmentContent && {
-        media: record.messages.flatMap((m) =>
-          m.parsed
-            ? [
-                {
-                  id: m.id,
-                  attachment: m.attachment,
-                  state: m.parsed.state,
-                  ...(m.parsed.state === 'blocked' && { status: m.parsed.status }),
-                },
-              ]
-            : [],
-        ),
-      }),
-      collected: record.messages.length,
-      covered: record.summary?.covered.length ?? 0,
-    } as const
   if (action === 'conversation-ask') {
-    if (subject !== record.policy.subject) return { status: 'forbidden' } as const
     const expanded = expandQuestion(record, input.question)
     const sources = await answerSources(record, ports.evidence, expanded)
     return { status: 'ready', record, answer: { ...sources, expanded } } as const

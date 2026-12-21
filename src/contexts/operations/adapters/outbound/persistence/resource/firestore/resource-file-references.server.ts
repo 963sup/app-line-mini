@@ -1,5 +1,6 @@
 import type { TransactionScope } from '../../../../../../../core/transaction/transaction-scope.core.ts'
 import { firestoreTransaction } from '../../../../../../../infrastructure/integrations/firebase-admin/firestore/firebase-admin-transaction-scope.server.ts'
+import { matchesFileRevision } from '../../../../../contracts/resource-persistence.api.ts'
 import type { FileRevision } from '../../../../../contracts/resource-persistence.api.ts'
 
 /** Resolve immutable evidence in the same snapshot as the caller's source authorization. */
@@ -20,12 +21,13 @@ export async function readFileRevision(
   scope: TransactionScope,
   repositoryId: string,
   revisionId: string,
+  pin?: { fileId: string },
 ) {
   const { db, transaction } = firestoreTransaction(scope)
   const result = (await transaction.get(db.collection('fileRevisions').doc(revisionId))).data() as
     | Revision
     | undefined
-  return result?.repositoryId === repositoryId ? result : undefined
+  return matchesFileRevision(repositoryId, revisionId, result, pin) ? result : undefined
 }
 
 /** A pinned reference must also identify the file within this repository. */
@@ -35,8 +37,7 @@ export async function pinnedRevision(
   fileId: string,
   revisionId: string,
 ) {
-  const result = await readFileRevision(scope, repositoryId, revisionId)
-  return result?.fileId === fileId ? result : undefined
+  return readFileRevision(scope, repositoryId, revisionId, { fileId })
 }
 
 /** Any retained file or revision prevents container deletion. */

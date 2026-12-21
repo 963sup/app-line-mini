@@ -51,8 +51,8 @@ export async function readVersionControl(
             request.state === 'open' &&
             !request.draft &&
             permitted &&
-            branchOf(state, request.base.name)?.headCommitId === base.id &&
-            branchOf(source.state, request.head.name)?.headCommitId === head.id &&
+            baseBranch?.headCommitId === base.id &&
+            headBranch?.headCommitId === head.id &&
             Boolean(plan && (plan.kind === 'fast-forward' || !plan.conflicts.length)),
         })
       }

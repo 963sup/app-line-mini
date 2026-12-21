@@ -7,7 +7,7 @@ import {
   DropdownMenuTrigger,
 } from '@/interfaces/shadcn/components/ui/dropdown-menu'
 import { Building2, Coins, History } from 'lucide-react'
-import { usePersonalPoints } from '../../features/points/personal-points/points-personal-points.entry'
+import { usePersonalPoints } from '../../features/finance/points/finance-personal-points.entry'
 import { AddressObserver } from '../../features/account/address-links/account-address-links.entry'
 import { Suspense, lazy, useState } from 'react'
 import type { ReactNode } from 'react'

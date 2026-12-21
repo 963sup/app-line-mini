@@ -20,6 +20,7 @@ import { firestoreFiles } from '../../dependencies/content/firestore/content-fil
 import {
   activeConversationBinding,
   authorizeAttachmentArchive,
+  authorizedConversation,
   checkAssistant,
   collectAuthorizedBatch,
   conversationSourceStore,
@@ -192,17 +193,15 @@ export function conversationBudget(
     now: Date.now,
     limit: Number(serverEnv('CONVERSATION_DAILY_MICRO_USD') ?? 500000),
     store: (scope) => conversationSpend(scope, destination, groupId),
-    authorized: async (scope) => {
-      const live = await scopedConversation(scope, destination, groupId).read()
-      return (
-        !!live &&
-        live.policy.id === policyId &&
-        (!prepared ||
-          (live.revision === prepared.revision &&
-            live.policy.subject === prepared.policy.subject)) &&
-        (await conversationPermitted(scope, groupId, live))
-      )
-    },
+    authorized: async (scope) =>
+      !!(await authorizedConversation(
+        await scopedConversation(scope, destination, groupId).read(),
+        {
+          policyId,
+          ...(prepared && { revision: prepared.revision, subject: prepared.policy.subject }),
+        },
+        (live) => conversationPermitted(scope, groupId, live),
+      )),
   })
 }
 

@@ -1,3 +1,4 @@
+import { authorizedConversation } from './channel-permits-conversation-policy.query.ts'
 import { questionBudget } from './channel-question-budget.command.ts'
 import { citeAlias } from '../domain/channel-conversation-group-knowledge.service.ts'
 import type {
@@ -68,16 +69,15 @@ export async function operateConversation(
     if (!semantic) return { status: 'invalid' } as const
     const authorized = async (scope: TransactionScope) => {
       const store = ports.store(scope)
-      const record = await store.read()
-      if (
-        !record?.policy.semantic ||
-        record.policy.resource.id !== input.resource.id ||
-        record.policy.id !== input.policyId ||
-        record.policy.subject !== subject ||
-        !(await ports.permitted(scope, record))
+      const record = await authorizedConversation(
+        await store.read(),
+        { policyId: input.policyId, subject },
+        (candidate) =>
+          candidate.policy.semantic && candidate.policy.resource.id === input.resource.id
+            ? ports.permitted(scope, candidate)
+            : Promise.resolve(false),
       )
-        return
-      return { record, evidence: store.evidence }
+      if (record) return { record, evidence: store.evidence }
     }
     const batch = await ports.snapshot(async (scope) => {
       const state = await authorized(scope)
@@ -173,14 +173,12 @@ export async function operateConversation(
       const ids = await semantic.nearest(record.policy.id, vector)
       const extra = await ports.snapshot(async (scope) => {
         const store = ports.store(scope)
-        const live = await store.read()
-        if (
-          !live ||
-          live.policy.id !== record.policy.id ||
-          live.revision !== record.revision ||
-          !(await ports.permitted(scope, live))
+        const live = await authorizedConversation(
+          await store.read(),
+          { policyId: record.policy.id, revision: record.revision },
+          (candidate) => ports.permitted(scope, candidate),
         )
-          return []
+        if (!live) return []
         const rows = await store.evidence.load(
           record.policy.id,
           ids.map((x) => x.id),

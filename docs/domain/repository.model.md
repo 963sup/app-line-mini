@@ -655,7 +655,7 @@ Pull Request 可提出分歧版本。下圖比較同一組分歧 HEAD 的兩種�
 - 唯一合併基準 → 目標 HEAD；唯一合併基準 → 來源 HEAD；目標 HEAD （第一父）→ Merge：推進目標，PR 已合併。
 - 來源 HEAD （第二父）→ Merge：推進目標，PR 已合併；來源 HEAD （第一父）→ Update source branch：推進來源，重新固定 PR；目標 HEAD （第二父）→ Update source branch：推進來源，重新固定 PR。
 
-[資料級三方合併](../../src/contexts/collaboration/domain/repository-version-control-merge.service.ts)要求唯一的最佳共同祖先，按邏輯資源比對。只有無衝突的分歧合併才建立雙父 Commit。快轉沿用既有提交。同一文件衝突、合併基準有歧義或預期 HEAD 過期時拒絕。
+[資料級三方合併](../../src/contexts/collaboration/domain/repository-version-control-merge.service.ts)是 Pull 合併及更新來源分支的同一快轉／合併轉移；唯一最佳共同祖先且資源沒有衝突才建立雙父 Commit。快轉沿用既有提交。[歷史決策](../../src/contexts/collaboration/domain/repository-version-control-history.service.ts)統一核對已提交分支 HEAD、可達資料歷史與來源 Commit 識別；輸入歷史不完整回傳 invalid，識別衝突回傳 conflict。同步 Fork 仍只接受快轉。
 
 [更新來源分支](../../src/contexts/collaboration/application/repository-manage-version-control.command.ts)在同一交易併入目標變更並重新固定 PR。跨庫須兩端 Owner 及寫權，受保護的來源分支拒絕直接更新。
 
@@ -732,15 +732,15 @@ Repository Subscription 的鍵是 UID 與 Repository ID；首次關注或改變�
 
 ### 收件匣服務與旗標轉移
 
-inbox 的 ThreadState 包含訂閱窗口及旗標值，applyAssignment 是依來源版本更新根的純轉移。delivery 的 isRepositoryEligibleForGroupDelivery（契約名 eligibleForGroupDelivery）只判斷來源庫條件，應以「庫可供群組派送」解讀；Notification 持有完整派送資格，並依 Channel 的綁定世代、能力及在席重驗。保留這兩層政策，避免其他呼叫者把單一布林當作可立即推播。Watch 沿用自己的配對與交易。來源事件由 Repository 發布，LINE 接受狀態由技術 Adapter 回報。
+inbox 的 ThreadState 包含訂閱窗口及旗標值；applyThreadOccurrence 依各來源版本更新同一聚合根。delivery 的 isRepositoryEligibleForGroupDelivery（契約名 eligibleForGroupDelivery）只判斷來源庫條件，應以「庫可供群組派送」解讀；Notification 持有完整派送資格，並依 Channel 的綁定世代、能力及在席重驗。保留這兩層政策，避免其他呼叫者把單一布林當作可立即推播。Watch 沿用自己的配對與交易。來源事件由 Repository 發布，LINE 接受狀態由技術 Adapter 回報。
 
-[Thread 模組](../../src/contexts/communication/domain/notification-inbox-thread.aggregate.ts)同時定義來源指派與人工旗標的轉移。從停收恢復訂閱，或將僅因 Watch 收到的通知串改為訂閱個別資源時，以操作時間設定接收起點。重送已生效的訂閱或變更已讀、已儲存、已處理狀態都不移動起點。舊資料缺少 subscribed 時保留既有解讀。
+[Thread 模組](../../src/contexts/communication/domain/notification-inbox-thread.aggregate.ts)同時定義指派、內文提及、協作及人工旗標的轉移。從停收恢復訂閱，或將僅因 Watch 收到的通知串改為訂閱個別資源時，以操作時間設定接收起點。重送已生效的訂閱或變更已讀、已儲存、已處理狀態都不移動起點。舊資料缺少 subscribed 時保留既有解讀。
 
 同一收件者與 Issue 的 Thread 共用旗標；version 保留原指派游標，mentionRevision 是內容提及的獨立游標。無指派的新提及串使用 version 0。reason 表示最近已知發生時間的來源原因，同時間以接受次序決定；不同序列的有效較早事件仍可將通知串設為未讀、未處理，不倒退排序時間。
 
 #### 協作轉移
 
-[協作轉移](../../src/contexts/communication/domain/notification-inbox-collaboration.service.ts) 使用來源資源的 collaborationRevision，不比較指派 version 或 mentionRevision。同一協作序列只接受較新 occurrence；直接原因優先於參與、訂閱及 Watch。resourceSubscribed 明確區別僅由 Watch 觸發的 Thread 與資源訂閱；前者不因收到通知而擴大日後資格。跨頁消費以待投遞工作游標持久化，不另建 Queue。
+[協作轉移](../../src/contexts/communication/domain/notification-inbox-thread.aggregate.ts) 使用來源資源的 collaborationRevision，不比較指派 version 或 mentionRevision。同一協作序列只接受較新 occurrence；直接原因優先於參與、訂閱及 Watch。resourceSubscribed 明確區別僅由 Watch 觸發的 Thread 與資源訂閱；前者不因收到通知而擴大日後資格。跨頁消費以待投遞工作游標持久化，不另建 Queue。
 
 ### 工序候選與歷史建議
 
@@ -1067,7 +1067,7 @@ Retain existing public Workflow catalog policies. The source observer records De
 
 ### Minimal Executable Slice
 
-[manual-workflow.ts](../../src/contexts/collaboration/domain/repository-actions-manual-workflow.policy.ts) defines fixed snapshots, Runs, and bounded Attempts; [Application Flow](../../src/contexts/collaboration/application/repository-manual-workflow.command.ts) handles authorization, queuing, completion, cancellation, and reruns. Run/Attempt is the sole result source; Job/Step/Log/Artifact present actual results rather than maintaining separate work states. Each Run has at most 10 Attempts; reruns use the original Commit rather than the latest HEAD. The public catalog includes only snapshot-inventory; internal source subscriptions remain unavailable for external execution. See [API Inventory](../../src/interfaces/routes/api/README.md) and [Operation Inventory](../development/operations.md) for entry points and operation IDs.
+[manual-workflow.ts](../../src/contexts/collaboration/domain/repository-actions-manual-workflow.policy.ts) defines fixed snapshots, Runs, and bounded Attempts; [Application Flow](../../src/contexts/collaboration/application/repository-manual-workflow.command.ts) handles authorization, queuing, completion, cancellation, and reruns. Run/Attempt is the sole result source; Job/Step/Log/Artifact present actual results rather than maintaining separate work states. Queued and automatic execution share the pinned inventory outcome and ownership-generation comparison, without merging their distinct execution and acknowledgment transactions. Each Run has at most 10 Attempts; reruns use the original Commit rather than the latest HEAD. The public catalog includes only snapshot-inventory; internal source subscriptions remain unavailable for external execution. See [API Inventory](../../src/interfaces/routes/api/README.md) and [Operation Inventory](../development/operations.md) for entry points and operation IDs.
 
 ### Automatic Triggers
 

@@ -13,7 +13,7 @@ import { failureText } from '../../../feedback/feedback-failure-text.model'
 import { budgetContract } from '../../../../../contexts/operations/contracts/resource-budget-budget.contract'
 import type { BudgetInput } from '../../../../../contexts/operations/contracts/resource-budget-budget.contract'
 import { run } from '../../../../../contexts/operations/adapters/inbound/functions/resource/financial/budget/budget.functions'
-import { budgetQueryScope } from '../finance-query-keys.model'
+import { budgetQueryScope, pointsScope } from '../finance-query-keys.model'
 
 type Action = BudgetInput['action']
 const labels: Record<Action, () => string> = {
@@ -29,7 +29,7 @@ const labels: Record<Action, () => string> = {
 }
 
 /** Read and known rejection do not refresh; an unconfirmed write must reconcile. */
-function useBudgetMutation(subject: string, onReconcile?: () => Promise<void>) {
+function useBudgetMutation(subject: string) {
   const cache = useQueryClient()
   return useMutation({
     networkMode: 'always',
@@ -43,7 +43,7 @@ function useBudgetMutation(subject: string, onReconcile?: () => Promise<void>) {
       )
         return
       await refreshFamilies(cache, [budgetQueryScope(subject)])
-      await onReconcile?.()
+      await refreshFamilies(cache, [pointsScope(subject)])
     },
   })
 }
@@ -84,12 +84,10 @@ function BudgetAction({
   subject,
   target,
   action,
-  onReconcile,
 }: {
   subject: string
   target: BudgetScope
   action: Exclude<Action, 'list' | 'readHistorical' | 'recover'>
-  onReconcile?: () => Promise<void>
 }) {
   const configuring = action === 'setCheckoutRate'
 
@@ -116,7 +114,7 @@ function BudgetAction({
     enabled: validScope && childOnly,
   })
   const [inputError, setInputError] = useState(false)
-  const mutation = useBudgetMutation(subject, onReconcile)
+  const mutation = useBudgetMutation(subject)
   const budget = current.data && 'budget' in current.data ? current.data.budget : undefined
   const generation =
     budget ?? (current.data && 'affiliationVersion' in current.data ? current.data : undefined)
@@ -257,12 +255,10 @@ function BudgetList({
   subject,
   target,
   action,
-  onReconcile,
 }: {
   subject: string
   target: BudgetScope
   action: 'list' | 'readHistorical' | 'recover'
-  onReconcile?: () => Promise<void>
 }) {
   const [started, setStarted] = useState(false)
   const [oldParent, setOldParent] = useState(false)
@@ -323,7 +319,7 @@ function BudgetList({
       (row) => !target.repositoryId || row.budget.repositoryId === target.repositoryId,
     ) ?? []
   const selected = rows.find((row) => rowKey(row) === selectedKey)
-  const mutation = useBudgetMutation(subject, onReconcile)
+  const mutation = useBudgetMutation(subject)
   const historical = action !== 'list'
   function changePage(next?: string) {
     setAfter(next)
@@ -560,15 +556,13 @@ export function BudgetOperations({
   subject,
   target,
   actions,
-  onReconcile,
 }: {
   subject: string
   target: BudgetScope
   actions: ReadonlyArray<Action>
-  onReconcile?: () => Promise<void>
 }) {
   const [action, select] = useState<Action>()
-  const scope = { subject, target, onReconcile }
+  const scope = { subject, target }
   return (
     <section className="grid min-w-0 gap-3" aria-label={m.budget_operations()}>
       <div role="group" aria-label={m.budget_named_operations()} className="flex flex-wrap gap-2">

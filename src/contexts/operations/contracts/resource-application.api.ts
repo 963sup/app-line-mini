@@ -1,4 +1,3 @@
-export { resolveIssueEvidence } from '../application/resource-resolve-reference.query.ts'
 export {
   writeFile,
   publishFileRevision,
@@ -41,7 +40,5 @@ export {
 } from '../application/resource-operate-points.command.ts'
 export type { PointsDependencies } from '../ports/outbound/resource-points-dependencies.out-port.ts'
 
-export {
-  repositoryExpenses,
-  type MajorSubmission,
-} from '../application/resource-repository-expenses.service.ts'
+export { repositoryExpenses } from '../application/resource-repository-expenses.service.ts'
+export type { MajorSubmission } from '../application/resource-manage-expense-claim.command.ts'

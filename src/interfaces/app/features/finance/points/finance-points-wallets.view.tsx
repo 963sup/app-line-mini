@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
-import { run } from '../../../../contexts/operations/adapters/inbound/functions/resource/financial/points/points.functions'
-import { pointsScope } from './points-query-keys.model'
+import { run } from '../../../../../contexts/operations/adapters/inbound/functions/resource/financial/points/points.functions'
+import { pointsScope } from '../finance-query-keys.model'
 
 /** The personal page owns discovery. The header only observes its result for the default issuer. */
 export function usePointsWallets(subject: string, mode: 'load' | 'observe' | 'off') {

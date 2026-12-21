@@ -36,7 +36,7 @@ Endpoint、Group Binding、Presence、Conversation、Confirmed Item
 
 #### 交談、證據與後續效果
 
-[Conversation](../../src/contexts/communication/domain/channel-conversation.aggregate.ts)是有界的群組政策快照。政策世代是所有來源及候選的共同一致性邊界，訊息與候選各自有穩定 ID，引用須指回當代有效來源。文字與附件授權分開；下載及推論在交易外。回寫核對版本、收回與政策。明確標記的[工具事項](../../src/contexts/communication/domain/channel-conversation-item.entity.ts)與模型提出的[候選](../../src/contexts/communication/domain/channel-conversation-candidate.entity.ts)各自解析。人工決定保護候選版本，Tools 從各筆已確認且證據仍有效的項目推導；無關新訊息不應遮蔽其他項目。[候選轉移](../../src/contexts/communication/domain/channel-conversation-review-candidates.policy.ts) · [事項投影](../../src/contexts/communication/domain/channel-confirmed-item-confirmed-tools.service.ts)
+[Conversation](../../src/contexts/communication/domain/channel-conversation.aggregate.ts)是有界的群組政策快照。政策世代是所有來源及候選的共同一致性邊界，訊息與候選各自有穩定 ID，引用須指回當代有效來源。文字與附件授權分開；下載及推論在交易外。回寫以[同一政策授權查核](../../src/contexts/communication/application/channel-permits-conversation-policy.query.ts)依各用途核對版次、主體及有效綁定；預留、結算、摘要與檢索各自保留原提交點。明確標記的[工具事項](../../src/contexts/communication/domain/channel-conversation-item.entity.ts)與模型提出的[候選](../../src/contexts/communication/domain/channel-conversation-candidate.entity.ts)各自解析。人工決定保護候選版本，Tools 從各筆已確認且證據仍有效的項目推導；無關新訊息不應遮蔽其他項目。[候選轉移](../../src/contexts/communication/domain/channel-conversation-review-candidates.policy.ts) · [事項投影](../../src/contexts/communication/domain/channel-confirmed-item-confirmed-tools.service.ts)
 
 摘要與候選擷取共用政策授權的來源，分別驗證引用與待處理證據。模型格式錯誤或服務失敗不等於空結果，不可據此清除待處理工作。候選的作者序號只在政策快照內有效。
 
@@ -56,11 +56,11 @@ Endpoint、Group Binding、Presence、Conversation、Confirmed Item
 
 #### 交談快照內的模組邊界
 
-| 模組決定 | 所有者與判斷 | 不能拆開的提交或重驗 |
-| --- | --- | --- |
-| conversation 內分出來源與審核 | 以政策世代區隔快照，訊息及 Candidate 為根內實體。CandidateFields 是欄位值，抽取提案經領域規則比對、去重、產生版本。ConversationEvent 是渠道輸入的紀錄形狀，提交後的對外整合事件另需具名契約。 | 收回或編輯使依賴的來源失效；人工決定與來源版本共同核對。外部解析不可持有交易。 |
-| 區分事項讀取與完成命令 | [confirmed-tools](../../src/contexts/communication/domain/channel-confirmed-item-confirmed-tools.service.ts) 依有效來源投影已確認事項。[移交命令](../../src/contexts/communication/application/channel-prepare-conversation-operation.command.ts)核對該訊息或候選的版本。 | 指定來源、世代、版本及類型才能將結案命令交給 Project 或本域的提醒用例。重送由目的域保留首次完成時間。 |
-| 摘要時段歸入摘要訂閱 | [每日摘要時段](../../src/contexts/communication/domain/notification-daily-digest-digest-window.vo.ts)供訂閱決策與排程用例共用。摘要從同一份已確認事項投影選取到期項目。 | 訂閱版次、游標與本期工作需一致；派送前還要重驗接收者及來源。游標、技術租約、已確認候選是三種狀態。 |
+| 模組決定                      | 所有者與判斷                                                                                                                                                                                                                                                              | 不能拆開的提交或重驗                                                                                  |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| conversation 內分出來源與審核 | 以政策世代區隔快照，訊息及 Candidate 為根內實體。CandidateFields 是欄位值，抽取提案經領域規則比對、去重、產生版本。ConversationEvent 是渠道輸入的紀錄形狀，提交後的對外整合事件另需具名契約。                                                                             | 收回或編輯使依賴的來源失效；人工決定與來源版本共同核對。外部解析不可持有交易。                        |
+| 區分事項讀取與完成命令        | [confirmed-tools](../../src/contexts/communication/domain/channel-confirmed-item-confirmed-tools.service.ts) 依有效來源投影已確認事項。[移交命令](../../src/contexts/communication/application/channel-prepare-conversation-operation.command.ts)核對該訊息或候選的版本。 | 指定來源、世代、版本及類型才能將結案命令交給 Project 或本域的提醒用例。重送由目的域保留首次完成時間。 |
+| 摘要時段歸入摘要訂閱          | [每日摘要時段](../../src/contexts/communication/domain/notification-daily-digest-digest-window.vo.ts)供訂閱決策與排程用例共用。摘要從同一份已確認事項投影選取到期項目。                                                                                                   | 訂閱版次、游標與本期工作需一致；派送前還要重驗接收者及來源。游標、技術租約、已確認候選是三種狀態。    |
 
 即時回答攜帶推論時的 Conversation 版次。私訊保留後若主體、綁定、政策或版次改變，停止發送。已接受的相同事件重送不再生成或派送。
 
@@ -114,13 +114,13 @@ Channel 持有[群組每日推論預算](../../src/contexts/communication/domain
 
 A signed self mention opens a MINI App route scoped to a group. Neither a URL nor LINE group membership is an authorization grant. The authenticated subject and current resource scope are read again in the transaction. The group directory lists eligible resources only. The management directory uses binding management permissions. The work directory uses repository read permission or project owner management. Recheck current ownership generation, active binding, Bot presence, delivery revision and work version before a write.
 
-| Action | Repository requirement | Transition |
-| --- | --- | --- |
-| 查詢進度 | Read | Read the current record |
-| 填報進度 | Write | Start or update a report at 0–100%, or start a new cycle after acceptance |
-| 交付 | Write | Reported at 100% → delivered |
-| 質檢 | Maintain | Delivered → checked, or return to reporting |
-| 驗收 | Admin | Checked → accepted, or return to reporting |
+| Action   | Repository requirement | Transition                                                                |
+| -------- | ---------------------- | ------------------------------------------------------------------------- |
+| 查詢進度 | Read                   | Read the current record                                                   |
+| 填報進度 | Write                  | Start or update a report at 0–100%, or start a new cycle after acceptance |
+| 交付     | Write                  | Reported at 100% → delivered                                              |
+| 質檢     | Maintain               | Delivered → checked, or return to reporting                               |
+| 驗收     | Admin                  | Checked → accepted, or return to reporting                                |
 
 Project work uses the current project management authority. One active binding holds one current report. The current note and actor change at each step. The append-only binding change record keeps the actor, time, action and submitted values. Unbinding removes the current record. A new pairing must start fresh. Group replies must never contain work notes or resource lists.
 

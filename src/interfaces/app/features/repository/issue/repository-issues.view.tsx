@@ -14,12 +14,7 @@ import {
 import { NativeSelect, NativeSelectOption } from '@/interfaces/shadcn/components/ui/native-select'
 import { MarkdownField } from '../repository-markdown-field.view'
 import { RepositoryMarkdown } from '../repository-markdown.view'
-import {
-  CommentHistory,
-  CommentReactions,
-  EditComment,
-  ModerateComment,
-} from '../repository-comment-controls.view'
+import { CommentContent } from '../repository-comment-controls.view'
 import { Pencil, Search } from 'lucide-react'
 import { Input } from '@/interfaces/shadcn/components/ui/input'
 import { useForm, useSelector } from '@tanstack/react-form'
@@ -547,9 +542,6 @@ function IssueDetail({
         <ol aria-label={m.issue_timeline()} className="grid gap-2 border-s ps-3">
           {timeline.map((entry) => {
             const c = entry.kind === 'comment' ? entry.comment : undefined
-            const visibleComment = c && !c.deleted
-            const target = { issueNumber: issue.number, commentId: entry.id }
-            const versionTarget = { ...target, expectedVersion: c?.version ?? 1 }
             return (
               <li
                 key={entry.kind + ':' + entry.id}
@@ -570,65 +562,23 @@ function IssueDetail({
                     </time>
                   )}
                 </p>
-                {c?.deleted ? (
-                  <p className="text-muted-foreground">
-                    {c.moderated ? m.comment_removed_by_moderator() : m.comment_deleted()}
-                  </p>
-                ) : entry.kind === 'comment' ? (
-                  <RepositoryMarkdown label={m.issue_comment_body()} content={entry.body} />
-                ) : (
-                  <p className="whitespace-pre-wrap break-words">
-                    {describeIssueTimeline(entry.event)}
-                  </p>
-                )}
-                {visibleComment && c.updatedAt !== undefined && (
-                  <span className="text-xs text-muted-foreground">{m.edited()}</span>
-                )}
-                {visibleComment && <CommentHistory version={c.version} history={c.history} />}
-                {c?.deleted && c.deletedBy && (
-                  <span className="text-xs text-muted-foreground">
-                    {m.removed_by()}
-                    {c.deletedBy}
-                  </span>
-                )}
-                {visibleComment && !archived && canWrite && c.authorId !== subject && (
-                  <ModerateComment
-                    key={'moderate:' + entry.id + ':' + (c.version ?? 1)}
+                {c ? (
+                  <CommentContent
                     kind="issue"
-                    pending={change.isPending}
-                    confirm={() => change.mutate({ action: 'moderate-comment', ...versionTarget })}
-                  />
-                )}
-                {visibleComment && (
-                  <CommentReactions
-                    reactions={c.reactions}
-                    writable={!archived}
-                    pending={change.isPending}
-                    operationIds={{
-                      add: 'repository.issueCommentReaction.add',
-                      remove: 'repository.issueCommentReaction.remove',
-                    }}
-                    onChange={(reaction, remove) =>
-                      change.mutate({
-                        action: remove ? 'remove-reaction' : 'add-reaction',
-                        ...target,
-                        reaction,
-                      })
-                    }
-                  />
-                )}
-                {visibleComment && !archived && c.authorId === subject && (
-                  <EditComment
-                    key={entry.id + ':' + (c.version ?? 1)}
-                    kind="issue"
-                    body={c.body}
+                    comment={c}
+                    editable={!archived && c.authorId === subject}
+                    moderatable={!archived && canWrite && c.authorId !== subject}
+                    reactionsWritable={!archived}
                     pending={change.isPending}
                     renderMentionPicker={renderMentionPicker}
-                    save={(body) =>
-                      change.mutate({ action: 'edit-comment', ...versionTarget, body })
-                    }
-                    remove={() => change.mutate({ action: 'delete-comment', ...versionTarget })}
+                    change={(command) => change.mutate({ ...command, issueNumber: issue.number })}
                   />
+                ) : (
+                  entry.kind === 'event' && (
+                    <p className="whitespace-pre-wrap break-words">
+                      {describeIssueTimeline(entry.event)}
+                    </p>
+                  )
                 )}
               </li>
             )

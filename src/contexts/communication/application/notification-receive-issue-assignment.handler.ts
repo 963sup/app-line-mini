@@ -1,5 +1,5 @@
 import type { TransactionScope } from '../../../core/transaction/transaction-scope.core.ts'
-import { applyAssignment } from '../domain/notification-inbox-thread.aggregate.ts'
+import { applyThreadOccurrence } from '../domain/notification-inbox-thread.aggregate.ts'
 import type { ThreadAssignment } from '../domain/notification-inbox-thread.aggregate.ts'
 import type { IssueAssignmentDependencies } from '../ports/outbound/notification-issue-assignment.out-port.ts'
 
@@ -22,6 +22,6 @@ export async function receiveIssueAssignment(
   const source = await ports.readVisibleIssueSource(scope, issueId, recipientId)
   if (source?.repositoryId !== repositoryId) return
   const current = await ports.readThread(scope, event, recipientId)
-  const next = applyAssignment(current, { version, occurredAt })
-  if (next !== current) await ports.saveThread(scope, event, recipientId, next)
+  const next = applyThreadOccurrence(current, { stream: 'version', revision: version, occurredAt })
+  if (next && next !== current) await ports.saveThread(scope, event, recipientId, next)
 }

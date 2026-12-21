@@ -22,18 +22,19 @@ export async function permitsConversationPolicy(
   return binding !== undefined && binding.revision === policy.bindingRevision
 }
 
-/** Processing follows a fixed policy generation. Personal projections follow the current
- * policy owner. Both must recheck the live binding and expiry in the caller's snapshot. */
+/** Processing follows a fixed policy generation; personal projections follow its owner.
+ * Paid work and provider results may pin both identities and the prepared source revision.
+ * Always recheck binding and expiry in the caller's snapshot. */
 export async function authorizedConversation(
   record: Conversation | undefined,
-  expected: { policyId: string } | { subject: string },
+  expected: ({ policyId: string } | { subject: string }) & { revision?: number },
   permitted: (current: Conversation) => Promise<boolean>,
 ) {
-  if (!record) return
   if (
-    'policyId' in expected
-      ? record.policy.id !== expected.policyId
-      : record.policy.subject !== expected.subject
+    !record ||
+    ('policyId' in expected && record.policy.id !== expected.policyId) ||
+    ('subject' in expected && record.policy.subject !== expected.subject) ||
+    ('revision' in expected && record.revision !== expected.revision)
   )
     return
   if (await permitted(record)) return record

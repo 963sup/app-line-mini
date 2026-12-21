@@ -60,7 +60,7 @@ Direct references: [prepare-conversation-operation.ts](../../src/contexts/commun
 - Collaboration event (issue.edited or issue.assigned) → watchers: Repository-level watchers; Collaboration event (other) → direct: direct candidates, up to 20 per page; direct: direct candidates, up to 20 per page → participants: existing participants.
 - participants: existing participants → subscribed: resource subscribers; subscribed: resource subscribers → watchers: Repository-level watchers; watchers: Repository-level watchers → No next-page cursor.
 
-Participant and resource subscription stages of `*.created` pass through an empty page, avoiding counting later activity in creation events. Deduplicate recipients per page, exclude actor and explicit exclusions, reauthorize each reader, and write only changed notification threads. New Issue mentions have a separate entry point.
+Participant and resource subscription stages of `*.created` pass through an empty page, avoiding counting later activity in creation events. Deduplicate recipients per page, exclude actor and explicit exclusions, reauthorize each reader, and write only changed notification threads. Assignment, mention and collaboration keep separate authorization entry points and revision streams, but share [one recipient Thread transition](../../src/contexts/communication/domain/notification-inbox-thread.aggregate.ts): mute and subscription cutoff, monotonic occurrence time, unread/done reset and saved preservation. Watch alone does not confer resource subscription. Legacy assignments keep their absent reason.
 
 通知管理提供本人關注的儲存庫與有效的資源訂閱。標為已處理後仍可管理該通知串的訂閱。自訂篩選與預設排序、分組依登入帳戶保存在目前瀏覽器，套用時重新經過來源授權查詢。[通知中心](../../src/interfaces/app/features/notification/notification-center.view.tsx)
 

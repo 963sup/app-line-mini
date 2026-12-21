@@ -11,8 +11,10 @@ export type {
 } from '../domain/notification-inbox-thread.aggregate.ts'
 export { changeThreadFlags } from '../domain/notification-inbox-thread.aggregate.ts'
 
-export type { CollaborationFact } from '../domain/notification-inbox-collaboration.service.ts'
-export type { CandidatePage } from '../ports/outbound/notification-collaboration.out-port.ts'
+export type {
+  CollaborationFact,
+  CandidatePage,
+} from '../ports/outbound/notification-collaboration.out-port.ts'
 export {
   watchesActivity,
   watchKinds,

@@ -1,27 +1,18 @@
 import { expect, test } from 'vitest'
-import {
-  confirmedReference,
-  pinReference,
-} from '../../src/contexts/operations/domain/resource-information-reference.vo.ts'
+import { matchesFileRevision } from '../../src/contexts/operations/domain/resource-information-asset.vo.ts'
 import { proposeReservation } from '../../src/contexts/operations/domain/resource-physical-reservation.entity.ts'
 
 const scope = { kind: 'Repository', id: 'r' } as const
-const source = { source: 'Content', scope, assetId: 'a', revision: '1' } as const
+const source = { repositoryId: 'r', fileId: 'a' }
 
-test('a pin cannot carry access across revocation, replacement or scope changes', () => {
-  expect(pinReference(source, 'w', 'review', false)).toBeUndefined()
-  const pin = pinReference(source, 'w', 'review', true)
-  expect(pin).toEqual({ ...source, workId: 'w', purpose: 'review' })
-  if (!pin) throw new Error('expected a readable pin')
-  expect(confirmedReference(pin, source)).toEqual(pin)
-  for (const current of [
-    undefined,
-    { ...source, revision: '2' },
-    { ...source, assetId: 'b' },
-    { ...source, scope: { ...scope, id: 's' } },
-  ]) {
-    expect(confirmedReference(pin, current)).toBeUndefined()
+test('a pin cannot obtain evidence from another file or scope, or from an unavailable source', () => {
+  expect(matchesFileRevision('r', '1', source, { fileId: 'a' })).toBe(true)
+  for (const current of [undefined, { ...source, fileId: 'b' }, { ...source, repositoryId: 's' }]) {
+    expect(matchesFileRevision('r', '1', current, { fileId: 'a' })).toBe(false)
   }
+  // Receipt detection must still find a same-repository key regardless of its original file.
+  expect(matchesFileRevision('r', '1', source)).toBe(true)
+  expect(matchesFileRevision('r', '1', source, { fileId: 'b' })).toBe(false)
 })
 
 const prior = { subject: 'u', requestId: 'k', workId: 'w', from: 3, until: 5 }

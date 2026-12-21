@@ -1,3 +1,4 @@
+import { authorizedConversation } from './channel-permits-conversation-policy.query.ts'
 import type { Conversation, ConversationSummary } from '../domain/channel-conversation.aggregate.ts'
 import type { SummaryProvider } from '../ports/outbound/channel-summary-provider.out-port.ts'
 
@@ -66,21 +67,19 @@ export async function commitConversationSummary(
     save: (record: Conversation) => void
   },
 ) {
-  if (
-    !current ||
-    current.revision !== prepared.revision ||
-    current.policy.id !== prepared.policy.id ||
-    !(await ports.permitted(current)) ||
-    !(await ports.actorHasBinding())
+  const record = await authorizedConversation(
+    current,
+    { policyId: prepared.policy.id, revision: prepared.revision },
+    ports.permitted,
   )
-    return { status: 'conflict' } as const
+  if (!record || !(await ports.actorHasBinding())) return { status: 'conflict' } as const
   if (!isQuestion && summary && summary !== prepared.summary)
-    ports.save({ ...current, summary, revision: current.revision + 1 })
+    ports.save({ ...record, summary, revision: record.revision + 1 })
   return {
     status: 'ok',
     summary,
-    policyId: current.policy.id,
-    collected: current.messages.length,
+    policyId: record.policy.id,
+    collected: record.messages.length,
     covered: summary?.covered.length ?? 0,
   } as const
 }
