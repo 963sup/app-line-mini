@@ -1,3 +1,4 @@
+import { commitAuthorized } from '../../../core/operation/operation-authorized-write.core.ts'
 import type {
   EvidenceReference,
   WriteEvidenceReference,
@@ -8,9 +9,7 @@ export async function manageIssueEvidence(
   canManage: boolean,
   write: WriteEvidenceReference,
 ) {
-  if (!canManage) return { status: 'forbidden' } as const
-  const { action, issueId, fileId, revisionId } = intent
-  return (await write({ action, issueId, fileId, revisionId }))
-    ? ({ status: 'ok' } as const)
-    : ({ status: 'conflict' } as const)
+  return commitAuthorized(intent, canManage, ({ action, issueId, fileId, revisionId }) =>
+    write({ action, issueId, fileId, revisionId }),
+  )
 }

@@ -1,3 +1,4 @@
+import type { RepositoryItemLocation } from '../domain/repository-item-location.vo.ts'
 import type { CheckInOutEvent } from '../../operations/contracts/workforce-public.api.ts'
 
 import type { AttemptObservation } from '../domain/repository-actions-delivery-attempt.entity.ts'
@@ -134,4 +135,22 @@ export type LineGroupClosure = LineGroupDelivery & {
   number: number
 }
 
-export { repositoryPath } from '../../../core/resource/resource-location.core.ts'
+export {
+  parseResourceNumber,
+  type RepositoryItemLocation,
+} from '../domain/repository-item-location.vo.ts'
+
+/** Encoded root for non-router transports and matching an already encoded pathname. */
+export function repositoryPath({
+  ownerId,
+  repositoryId,
+}: Pick<RepositoryItemLocation, 'ownerId' | 'repositoryId'>) {
+  return '/repositories/' + encodeURIComponent(ownerId) + '/' + encodeURIComponent(repositoryId)
+}
+
+export {
+  visibilityInput,
+  visibilityOutput,
+  type VisibilityChange,
+} from './repository-visibility.schema.ts'
+export type { SetVisibility } from '../ports/outbound/repository-manage-repository.out-port.ts'

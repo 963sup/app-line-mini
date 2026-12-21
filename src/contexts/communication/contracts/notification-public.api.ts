@@ -1,5 +1,5 @@
 import type { CollaborationReason } from '../domain/notification-inbox-thread.aggregate.ts'
-import type { RepositoryItemLocation } from '../../../core/resource/resource-location.core.ts'
+import type { RepositoryItemLocation } from '../../collaboration/contracts/repository-public.api.ts'
 import type { CursorContinuation, CursorInput } from '../../../core/query/query-cursor.core.ts'
 import type { InboxCursor, InboxFilter, InboxSort } from './notification-inbox-cursor.schema.ts'
 

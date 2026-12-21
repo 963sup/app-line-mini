@@ -2,7 +2,7 @@ import './check-context-exports.tool.ts'
 import { validModulePath } from './check-naming.tool.ts'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { syntax } from '../operation/operation-contracts.tool.ts'
 
 const retired = new Set([
@@ -19,6 +19,25 @@ const files = execFileSync(
   ['ls-files', '--cached', '--others', '--exclude-standard', '-z'],
   { encoding: 'utf8' },
 ).split('\0')
+const coreWhitelist = new Set(
+  [
+    ...readFileSync('src/core/README.md', 'utf8')
+      .split('## Public Entry Points\n')[1]
+      .split('\n## ')[0]
+      .matchAll(/\]\(([^)]+\.core\.ts)\)/g),
+  ].map((match) => 'src/core/' + match[1]),
+)
+assert.deepEqual(
+  [
+    ...new Set(
+      files.filter(
+        (file) => file.startsWith('src/core/') && /\.[cm]?[jt]sx?$/i.test(file) && existsSync(file),
+      ),
+    ),
+  ].sort(),
+  [...coreWhitelist].sort(),
+  'Core admission whitelist differs from actual modules',
+)
 for (const file of files) {
   if (!file || !existsSync(file)) continue
   if (/\.[cm]?[jt]sx?$/i.test(file) && !validModulePath(file))

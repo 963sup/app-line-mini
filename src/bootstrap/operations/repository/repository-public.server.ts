@@ -21,11 +21,13 @@ export { performFollowUp } from './issue/repository-follow-up.server.ts'
 export { listIssuesForActor } from './issue/repository-list-issues.server.ts'
 export { manageIssueEvidenceForActor } from './issue/repository-manage-issue-evidence.server.ts'
 export { manageIssueRelationsForActor } from './issue/repository-manage-issue-relations.server.ts'
-export { manageLabelsForActor } from './label/repository-manage-labels.server.ts'
-export { readLabelsForActor } from './label/repository-read-labels.server.ts'
+export {
+  manageLabelsForActor,
+  manageMilestonesForActor,
+  readLabelsForActor,
+  readMilestonesForActor,
+} from './repository/repository-classifications.server.ts'
 export { readLocationForActor } from './location/repository-read-location.server.ts'
-export { manageMilestonesForActor } from './milestone/repository-manage-milestones.server.ts'
-export { readMilestonesForActor } from './milestone/repository-read-milestones.server.ts'
 export { readPulseForActor } from './pulse/repository-read-pulse.server.ts'
 export { manageRepositoryForActor } from './repository/repository-manage-repository.server.ts'
 export { readPublicRepositorySummary } from './repository/repository-read-public-container.server.ts'
@@ -52,8 +54,7 @@ export {
   readVersionResourceForActor,
 } from './version-control/repository-read-version-control.server.ts'
 export { readWikiForActor } from './wiki/repository-read-wiki.server.ts'
-export { renameWikiForActor } from './wiki/repository-rename-wiki.server.ts'
-export { reviseWikiForActor } from './wiki/repository-revise-wiki.server.ts'
+export { renameWikiForActor, reviseWikiForActor } from './wiki/repository-wiki-writes.server.ts'
 
 export { browseResourcesForActor } from './browse/repository-browse-resources.server.ts'
 

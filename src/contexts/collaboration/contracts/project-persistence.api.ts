@@ -11,7 +11,7 @@ export type {
   ProjectListEntry,
   ProjectListSelection,
 } from '../ports/outbound/project-list-my-projects.out-port.ts'
-export type { SetVisibility } from '../../../core/authorization/authorization-visibility.core.ts'
+export type { SetVisibility } from './repository-public.api.ts'
 export type { WriteRepositoryLink } from '../ports/outbound/project-manage-repository-links.out-port.ts'
 export type { ProjectViewSummary } from '../domain/project-tracking-project-view.entity.ts'
 export { canLinkRepository, sharesProjectOwner } from '../domain/project-repository-link.vo.ts'

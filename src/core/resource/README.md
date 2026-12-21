@@ -14,7 +14,7 @@ flowchart LR
     Root --> N1["ref.ts / scope.ts · stable identity and scope"]
     Root --> N3["input.ts · input contracts"]
     Root --> N4["version.ts · safe versions"]
-    Root --> N5["location.ts · shared resource locations"]
+    Root --> N5["location.ts · shared ASCII slug grammar"]
 ```
 
 Implementation: [ref.ts](resource-ref.core.ts) · [scope.ts](resource-scope.core.ts) · [input.ts](resource-input.core.ts) · [version.ts](resource-version.core.ts) · [location.ts](resource-location.core.ts).

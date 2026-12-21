@@ -64,7 +64,9 @@ Repository Access 的現有 HTTP 契約在同一入口處理 `inspect`、預設�
 
 #### 摘要可見性與所有權移轉
 
-[設定摘要可見性](../../src/core/authorization/authorization-visibility.core.ts)後，訪客可從容器網址或[公開查詢](../../src/contexts/collaboration/application/repository-read-public-container.query.ts)讀取標題。頁面與 HTTP API 共用此查詢。查詢依來源可見性只回傳標題，未公開與查無資料共用同一結果。來源內容、收錄及成員資料維持原有授權。
+[設定摘要可見性](../../src/bootstrap/operations/repository/repository/repository-set-visibility.server.ts)後，訪客可從容器網址或[公開查詢](../../src/contexts/collaboration/application/repository-read-public-container.query.ts)讀取標題。頁面與 HTTP API 共用此查詢。查詢依來源可見性只回傳標題，未公開與查無資料共用同一結果。來源內容、收錄及成員資料維持原有授權。
+
+Repository item addressing is published by [Repository](../../src/contexts/collaboration/contracts/repository-public.api.ts). Current owner, repository, item collection and positive decimal safe-integer number (no leading zeros) identify a route, not stable identity or authorization. Transfers return current locations; source reads/writes reevaluate access. Issue and Discussion retain detail paths; Pull Request retains its list query and fragment. App navigation passes unencoded route params to the router, not extra notification/search content.
 
 [所有權移轉](../../src/contexts/collaboration/application/repository-transfer-repository.command.ts)要求操作者同時管理來源與目的所有者帳戶。保留來源身分、檔案版本及 Project Item，移轉後由新所有者決定是否重新公開。
 
@@ -223,13 +225,13 @@ Repository Insights 的統計圖表使用已授權的既有版本、議題事件
 
 共同目標與驗收依 [統一治理模型](../../src/contexts/domain-map.md#統一治理模型)。Repository 負責容器治理轉移，各依賴的業務處置由事實所有者決定。
 
-| 契約 | 實作邊界 | 尚待決策／限制 |
-| --- | --- | --- |
-| RG-05 | 刪除前同一交易檢查來源保留事實；Content 的公告（含撤回）、Resource.Information 的 File、Revision，Finance 的費用、預算、撥付，以及歷史行程與對話日期紀錄均阻止空庫刪除。不刪除來源歷史。Actions Run 即使沒有版本狀態也阻止刪除。 | 不從既有資料推定清除或更正授權；歷史孤立資料另行對帳，不回填。 |
-| RG-05、RG-06 | 未配對簽到不阻止封存或移轉。封存維持唯讀，解除封存後同世代、仍具資格的本人可簽退。移轉不改寫簽到、簽退或位置，舊世代指標不再可配對；其他合資格儲存庫或新世代的合法簽到可替換失效指標，保留原紀錄。新場次及收據固定當前歸屬世代；MINI App 命令帶預期世代。 | 即時撤權不變；失去資格不得操作或查閱來源。未配對可保留為歷史，不新增異常結案或補登政策。 |
-| RG-06 | 單一 governanceVersion 保護名稱、描述、地址、封存／解除、移轉及刪除的競爭；不存在欄位時為 0。新正式設定表單固定開啟時的版本；交易仍核對當前資格及來源。授權、可見性、版本內容及歸屬世代各維持其既有獨立規則。 | 舊 API 未帶 expectedVersion 仍維持原契約，無法辨識其畫面過期；強制所有呼叫者帶版本需另行相容決策。 |
-| RG-07 | 帶 requestId 的建立交易以 Actor + requestId 定位收據，內容摘要固定 Owner 與正規化名稱；收據、名稱保留與容器一起提交。相同意圖及原歸屬且仍有管理權時返回現行 ID／名稱；不同內容、撤權、刪除或移轉（含移回）拒絕。收據在刪除後保留，防止復活。 | 未帶 requestId 時不建立收據，也不追認同一意圖，同名重送若名稱仍被占用則回傳 `conflict`；表單在同一開啟期間以同名重試沿用 ID，不保證跨重新載入。收據不授權、不保存明文姓名或名稱，也不設可導致復活的 TTL。 |
-| RG-08 | LINE 簽到簽退以一次共用 UnitOfWork、同一來源資格快照及綁定世代判斷；活動、收據、事件、群組紀錄和回覆工作同筆提交，提交後才投遞。 | 未核定的補登或更正、已承諾行程／財務案件的封存或移轉續辦規則不由容器自行決定。 |
+| 契約         | 實作邊界                                                                                                                                                                                                                                                  | 尚待決策／限制                                                                                                                                                                                            |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| RG-05        | 刪除前同一交易檢查來源保留事實；Content 的公告（含撤回）、Resource.Information 的 File、Revision，Finance 的費用、預算、撥付，以及歷史行程與對話日期紀錄均阻止空庫刪除。不刪除來源歷史。Actions Run 即使沒有版本狀態也阻止刪除。                          | 不從既有資料推定清除或更正授權；歷史孤立資料另行對帳，不回填。                                                                                                                                            |
+| RG-05、RG-06 | 未配對簽到不阻止封存或移轉。封存維持唯讀，解除封存後同世代、仍具資格的本人可簽退。移轉不改寫簽到、簽退或位置，舊世代指標不再可配對；其他合資格儲存庫或新世代的合法簽到可替換失效指標，保留原紀錄。新場次及收據固定當前歸屬世代；MINI App 命令帶預期世代。 | 即時撤權不變；失去資格不得操作或查閱來源。未配對可保留為歷史，不新增異常結案或補登政策。                                                                                                                  |
+| RG-06        | 單一 governanceVersion 保護名稱、描述、地址、封存／解除、移轉及刪除的競爭；不存在欄位時為 0。新正式設定表單固定開啟時的版本；交易仍核對當前資格及來源。授權、可見性、版本內容及歸屬世代各維持其既有獨立規則。                                             | 舊 API 未帶 expectedVersion 仍維持原契約，無法辨識其畫面過期；強制所有呼叫者帶版本需另行相容決策。                                                                                                        |
+| RG-07        | 帶 requestId 的建立交易以 Actor + requestId 定位收據，內容摘要固定 Owner 與正規化名稱；收據、名稱保留與容器一起提交。相同意圖及原歸屬且仍有管理權時返回現行 ID／名稱；不同內容、撤權、刪除或移轉（含移回）拒絕。收據在刪除後保留，防止復活。              | 未帶 requestId 時不建立收據，也不追認同一意圖，同名重送若名稱仍被占用則回傳 `conflict`；表單在同一開啟期間以同名重試沿用 ID，不保證跨重新載入。收據不授權、不保存明文姓名或名稱，也不設可導致復活的 TTL。 |
+| RG-08        | LINE 簽到簽退以一次共用 UnitOfWork、同一來源資格快照及綁定世代判斷；活動、收據、事件、群組紀錄和回覆工作同筆提交，提交後才投遞。                                                                                                                          | 未核定的補登或更正、已承諾行程／財務案件的封存或移轉續辦規則不由容器自行決定。                                                                                                                            |
 
 #### 簽到簽退與重送
 
@@ -311,11 +313,11 @@ Issue 關閉的群組通知只派給明確綁定、公開且未封存的來源�
 
 #### 協作事件與主動入匣
 
-| 來源 | 已接通的事件 |
-| --- | --- |
-| Issue | 建立、留言、指派、本文修訂、關閉、重開 |
-| Pull Request | 建立、審查請求、審查提交、留言、合併 |
-| Discussion | 建立、留言／回覆、採納答案 |
+| 來源         | 已接通的事件                           |
+| ------------ | -------------------------------------- |
+| Issue        | 建立、留言、指派、本文修訂、關閉、重開 |
+| Pull Request | 建立、審查請求、審查提交、留言、合併   |
+| Discussion   | 建立、留言／回覆、採納答案             |
 
 來源交易提交事件與待投遞工作，不在來源交易內寫入大量通知。Repository 收件匣按直接理由、既有參與、資源訂閱、Watch 分頁收件者；同頁最多 20 個候選，去除操作者及相同來源 occurrence 的重複效果。指派沿用既有指派政策；Issue 修訂提及與指派的既有直接消費者不重複入匣。參與依事件當時的作者、指派、可辨識的既有留言／審查事實，不包含瀏覽與收藏。每頁重驗帳戶、來源讀權與訂閱窗口；PR 需兩端可讀。頁游標及通知效果同筆消費交易提交；中斷從已提交游標恢復。未送達工作由現有排程重試，不回填歷史事件。PR 本文提及尚未接入；Ignore、Release、個人外部推播不在此範圍。
 
@@ -385,13 +387,13 @@ Tools 的協作公告直接使用 Repository Discussion 的公告分類及版本
 
 ### 核心詞義與易混淆概念
 
-| 詞彙 | 適用語意 |
-| --- | --- |
-| Issue 工作 | 可獨立追蹤及關閉的來源事實。 |
-| Action 意圖 | 要求來源裁決的操作。 |
-| Activity 活動 | 可供授權讀者觀測的成立結果。 |
-| Run 執行 | 流程的一次執行，仍須取得各來源結果。 |
-| Announcement 公告 | 經來源採納、可獨立撤回的發布內容。 |
+| 詞彙              | 適用語意                             |
+| ----------------- | ------------------------------------ |
+| Issue 工作        | 可獨立追蹤及關閉的來源事實。         |
+| Action 意圖       | 要求來源裁決的操作。                 |
+| Activity 活動     | 可供授權讀者觀測的成立結果。         |
+| Run 執行          | 流程的一次執行，仍須取得各來源結果。 |
+| Announcement 公告 | 經來源採納、可獨立撤回的發布內容。   |
 
 ### 用語對照與操作語境
 
@@ -438,17 +440,17 @@ Workflow Trigger 是 Workflow 的啟動條件（手動、每日時間槽或具�
 
 Thread 的 version 對應來源指派版本。subscribedSince 記錄恢復訂閱或由僅關注轉為個別訂閱的接收起點。Watch 的 since 則屬一對 User 與 Repository。Read、Saved 與 Done 可分別設定。
 
-| 詞彙 | 在此上下文的意義 |
-| --- | --- |
-| Assignment | Repository 記錄的指派變更，包含來源 Issue、版本與接收者。 |
-| Notification | 特定接收者因來源事件而取得的收件匣項目。來源通知在既有讀取契約以 `AssignmentNotice` 表示，接收者設定的狀態以 `NoticeState` 表示。 |
-| Thread | 同一收件者、儲存庫及具種類的來源資源通知歷程，以穩定 Thread ID 進行單筆與批次操作。 |
-| Subject、Reason | 來源資源與接收原因：指派、提及、參與、資源訂閱、Watch、審查請求。 |
-| Read（已讀） | 接收者的閱讀標記，可手動設定，不授予來源讀權。 |
-| Saved（已儲存） | 在「已儲存」檢視保留通知串，與處理狀態獨立。 |
-| Done（已處理） | 將通知串移出收件匣，保留閱讀、儲存與訂閱狀態，不改變來源工作事項。 |
-| Watch | 使用者針對 Repository 的關注設定。 |
-| Subscription | 使用者針對特定資源的訂閱關係。 |
+| 詞彙            | 在此上下文的意義                                                                                                                  |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Assignment      | Repository 記錄的指派變更，包含來源 Issue、版本與接收者。                                                                         |
+| Notification    | 特定接收者因來源事件而取得的收件匣項目。來源通知在既有讀取契約以 `AssignmentNotice` 表示，接收者設定的狀態以 `NoticeState` 表示。 |
+| Thread          | 同一收件者、儲存庫及具種類的來源資源通知歷程，以穩定 Thread ID 進行單筆與批次操作。                                               |
+| Subject、Reason | 來源資源與接收原因：指派、提及、參與、資源訂閱、Watch、審查請求。                                                                 |
+| Read（已讀）    | 接收者的閱讀標記，可手動設定，不授予來源讀權。                                                                                    |
+| Saved（已儲存） | 在「已儲存」檢視保留通知串，與處理狀態獨立。                                                                                      |
+| Done（已處理）  | 將通知串移出收件匣，保留閱讀、儲存與訂閱狀態，不改變來源工作事項。                                                                |
+| Watch           | 使用者針對 Repository 的關注設定。                                                                                                |
+| Subscription    | 使用者針對特定資源的訂閱關係。                                                                                                    |
 
 資料歸屬、已接通的原因與驗收入口見 [Context](#scope)。
 
@@ -464,14 +466,14 @@ Mention 是來源內容新增的有效提及原因，收件匣獨立決定接收
 
 Action 是請求，Activity 是已接受並提交的事實。下表使用領域名稱，傳輸字串以 [契約](../../src/contexts/operations/contracts/workforce-activity.schema.ts) 為準。
 
-| 意圖 | 成立事實 | 語意 | 狀態 |
-| --- | --- | --- | --- |
-| `CheckIn` | `CheckedIn` | 簽到 | `check-in` → `activity.checked-in` |
-| `CheckOut` | `CheckedOut` | 簽退 | `check-out` → `activity.checked-out` |
-| `StartTravel` | `TravelStarted` | 開始移動 | 候選 |
-| `EndTravel` | `TravelEnded` | 結束移動 | 候選 |
-| `StartBreak` | `BreakStarted` | 開始休息 | 候選 |
-| `EndBreak` | `BreakEnded` | 結束休息 | 候選 |
+| 意圖          | 成立事實        | 語意     | 狀態                                 |
+| ------------- | --------------- | -------- | ------------------------------------ |
+| `CheckIn`     | `CheckedIn`     | 簽到     | `check-in` → `activity.checked-in`   |
+| `CheckOut`    | `CheckedOut`    | 簽退     | `check-out` → `activity.checked-out` |
+| `StartTravel` | `TravelStarted` | 開始移動 | 候選                                 |
+| `EndTravel`   | `TravelEnded`   | 結束移動 | 候選                                 |
+| `StartBreak`  | `BreakStarted`  | 開始休息 | 候選                                 |
+| `EndBreak`    | `BreakEnded`    | 結束休息 | 候選                                 |
 
 上述移動與休息為舊提案的候選名稱。現行操作見 [Human](resource.invariants.md#ports-5)，不發出上述候選事件。拒絕不產生成功事實，命中既有收據不再發出事件。
 
@@ -507,11 +509,11 @@ Action 是請求，Activity 是已接受並提交的事實。下表使用領域�
 
 #### 知識條目
 
-| 詞彙 | 語意 |
-| --- | --- |
-| 主張 Claim | 需維持可核對的一段固定陳述。 |
-| 驗證 Verification | 有權 Owner 對固定主張與其證據的明示決定。 |
-| 發布 Publication | 允許有完整來源讀權的人查閱仍具有效證據的主張。 |
+| 詞彙              | 語意                                           |
+| ----------------- | ---------------------------------------------- |
+| 主張 Claim        | 需維持可核對的一段固定陳述。                   |
+| 驗證 Verification | 有權 Owner 對固定主張與其證據的明示決定。      |
+| 發布 Publication  | 允許有完整來源讀權的人查閱仍具有效證據的主張。 |
 
 ### Issue 指派與參與
 
@@ -523,13 +525,13 @@ Action 是請求，Activity 是已接受並提交的事實。下表使用領域�
 
 ### 能力與一致性邊界
 
-| 能力 | 模型依據 | 不變量與驗收條件 |
-| --- | --- | --- |
-| Repository 歸屬 | 穩定識別與 Owner 世代 | 移轉後重新授權，庫內編號只在原範圍解析 |
-| Issue 工作 | 工作狀態與內容版次 | 修改內容不重寫工作生命週期 |
-| Issue relation graph 關係 | 兩端、方向與圖版本 | 同時驗證端點及圖限制 |
-| Content 公告 | 來源引用與公告版本 | 撤回停止披露，保留識別 |
-| Actions 流程 | Run 與 Attempt | 重試不替來源建立第二次效果 |
+| 能力                      | 模型依據              | 不變量與驗收條件                       |
+| ------------------------- | --------------------- | -------------------------------------- |
+| Repository 歸屬           | 穩定識別與 Owner 世代 | 移轉後重新授權，庫內編號只在原範圍解析 |
+| Issue 工作                | 工作狀態與內容版次    | 修改內容不重寫工作生命週期             |
+| Issue relation graph 關係 | 兩端、方向與圖版本    | 同時驗證端點及圖限制                   |
+| Content 公告              | 來源引用與公告版本    | 撤回停止披露，保留識別                 |
+| Actions 流程              | Run 與 Attempt        | 重試不替來源建立第二次效果             |
 
 以下依[章程](#scope)區分來源與衍生結果。驗證時固定身分及版本，分別比較成功、拒絕和重送後的狀態。
 
@@ -548,13 +550,13 @@ The approved Internal visibility laws are REPO-VIS-01–05. The current domain p
 
 [治理轉移](../../src/contexts/collaboration/domain/repository-governance.policy.ts)保留庫 ID。建立時明寫 ownerGeneration、governanceVersion 與 accessVersion 為 0。讀取完整授權文件時，三者都必須為非負安全整數。缺欄位不代表初始版本。移轉同時更新歸屬世代、治理版本、存取版本與可見性版本，清除舊團隊、直接角色及摘要讀者，並退回私人。重送須重驗兩端與收據世代。封存後仍可隱藏，不能重新公開。可見性零版沒有前版，立即重送須有同值的後繼版本。
 
-| 模組與一致性邊界 | 不變量及可觀察轉移 |
-| --- | --- |
-| [Issue](#domain-issue-cases)、[討論](../../src/contexts/collaboration/domain/repository-discussion.aggregate.ts) | Issue 起始 version 1，依預期版本指派、關閉或重開。留言採請求識別。Discussion 的分類決定能否採納答案；由討論建立 Issue 要保留來源與原留言。 |
-| [Label](../../src/contexts/collaboration/domain/repository-label.entity.ts)、[Milestone](../../src/contexts/collaboration/domain/repository-milestone.entity.ts)、[工作關係](../../src/contexts/collaboration/domain/repository-issue-relation-graph-issue-relations.service.ts) | 標籤、里程碑指派限同庫；一個 Issue 同時最多有一個里程碑。Issue 父子與阻擋關係可跨庫，異動須檢查兩端及同種關係圖的循環。 |
-| [Wiki](../../src/contexts/collaboration/domain/repository-wiki.aggregate.ts) | Wiki 的穩定頁面身分與可變 slug、內容版次分開。 |
-| [活動](../../src/contexts/operations/domain/workforce-attendance-participation.aggregate.ts)、[圍籬](../../src/contexts/operations/domain/workforce-attendance-check-geofence.specification.ts) | [活動資格](../../src/contexts/operations/domain/workforce-attendance-check-in-access.policy.ts)核對個人庫本人或組織成員資格、庫讀權與當前 Owner。同一 User 跨庫、跨 Owner 最多一筆有效可配對簽到；全域指標在同一交易重驗來源資格及世代。簽到／簽退、指標、收據與事件同時提交，晚到指令不得結束較新的場次。來源授權成立後，同一意圖可在封存後重讀既有成功收據。新收據比對完整意圖指紋及歸屬世代，不決定容器生命週期；封存阻止新異動，未配對簽到不阻止封存或移轉；來源封存、撤權或移轉後，其他合資格庫的新簽到可替換指標而不改寫歷史；未被替換的同世代指標可於資格恢復後配對。[簽到簽退收據](../../src/contexts/operations/domain/workforce-attendance-check-in-receipt.vo.ts) |
-| 星標、[貢獻](../../src/contexts/collaboration/domain/repository-insights-period.vo.ts)、[Pulse](#domain-insights-pulse)、[Actions](#domain-actions-cases) | 星標是 User–Repository 關係。貢獻、參與者、期間活動及 Run 用量由各自有權的來源推導；訂閱和收件匣在 Repository 收件匣。 |
+| 模組與一致性邊界                                                                                                                                                                                                                                                                 | 不變量及可觀察轉移                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Issue](#domain-issue-cases)、[討論](../../src/contexts/collaboration/domain/repository-discussion.aggregate.ts)                                                                                                                                                                 | Issue 起始 version 1，依預期版本指派、關閉或重開。留言採請求識別。Discussion 的分類決定能否採納答案；由討論建立 Issue 要保留來源與原留言。                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| [Label](../../src/contexts/collaboration/domain/repository-label.entity.ts)、[Milestone](../../src/contexts/collaboration/domain/repository-milestone.entity.ts)、[工作關係](../../src/contexts/collaboration/domain/repository-issue-relation-graph-issue-relations.service.ts) | 標籤、里程碑指派限同庫；一個 Issue 同時最多有一個里程碑。Issue 父子與阻擋關係可跨庫，異動須檢查兩端及同種關係圖的循環。                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| [Wiki](../../src/contexts/collaboration/domain/repository-wiki.aggregate.ts)                                                                                                                                                                                                     | Wiki 的穩定頁面身分與可變 slug、內容版次分開。                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| [活動](../../src/contexts/operations/domain/workforce-attendance-participation.aggregate.ts)、[圍籬](../../src/contexts/operations/domain/workforce-attendance-check-geofence.specification.ts)                                                                                  | [活動資格](../../src/contexts/operations/domain/workforce-attendance-check-in-access.policy.ts)核對個人庫本人或組織成員資格、庫讀權與當前 Owner。同一 User 跨庫、跨 Owner 最多一筆有效可配對簽到；全域指標在同一交易重驗來源資格及世代。簽到／簽退、指標、收據與事件同時提交，晚到指令不得結束較新的場次。來源授權成立後，同一意圖可在封存後重讀既有成功收據。新收據比對完整意圖指紋及歸屬世代，不決定容器生命週期；封存阻止新異動，未配對簽到不阻止封存或移轉；來源封存、撤權或移轉後，其他合資格庫的新簽到可替換指標而不改寫歷史；未被替換的同世代指標可於資格恢復後配對。[簽到簽退收據](../../src/contexts/operations/domain/workforce-attendance-check-in-receipt.vo.ts) |
+| 星標、[貢獻](../../src/contexts/collaboration/domain/repository-insights-period.vo.ts)、[Pulse](#domain-insights-pulse)、[Actions](#domain-actions-cases)                                                                                                                        | 星標是 User–Repository 關係。貢獻、參與者、期間活動及 Run 用量由各自有權的來源推導；訂閱和收件匣在 Repository 收件匣。                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 
 <a id="model-4"></a>
 
@@ -576,17 +578,17 @@ The approved Internal visibility laws are REPO-VIS-01–05. The current domain p
 
 ### 模組裁定
 
-| 現行模組 | 模型角色與設計決定 | 決定交易邊界的反例 |
-| --- | --- | --- |
-| repository、庫授權 | Repository 根治理歸屬、名稱、封存與直接授權。地址為值；有效角色由 IAM 評估。 | 移轉後用舊 Owner 或舊授權寫入必須失敗。容器版本無法取代每筆 Issue 的版本。 |
-| issue | Issue 根保留留言、指派、關閉理由與來源版本。提及解析為純規則。 | 關閉父項只改變該 Issue 的狀態。 |
-| issue-relation-graph | 父子與阻擋關係都依同種關係的全圖檢查循環；父子關係另受唯一父項、深度與廣度限制。 | 改掛父項時，原邊、新邊及按關係種類共用的圖版本一起提交。即使兩端分屬不同庫，也要阻止第二個父項和循環。[規則](../../src/contexts/collaboration/domain/repository-issue-relation-graph-issue-relations.service.ts) · [交易](../../src/bootstrap/operations/repository/issue/repository-manage-issue-relations.server.ts) |
-| discussion | Discussion 根管理留言、回覆與答案引用。Category 決定可用格式，採納及關閉分別轉移。 | 回覆既有回覆或選取另一討論的留言不能建立合法關係。轉成 Issue 保留來源身分。 |
-| label、milestone | 保留兩種可獨立維護的分類資源。Label 的正規化名稱、顏色和 Milestone 的期限是值。指派是資源間關係。 | 同一 Issue 可有兩個 Label；第二個 Milestone 必須取代原指派。不可用同一個多選模型表示兩者。 |
-| wiki、Resource.Information File（外部來源） | Repository 的 Wiki Page 維護頁面與修訂；Resource.Information 的 File 根維護可被引用的固定 Revision。Repository 持有 Issue 證據關係，頁面按穩定 ID 改名。 | File 新增一版仍可核對舊版，Wiki 改 slug 仍是原頁。兩者各自處理版本競爭。 |
-| activity | CheckInSession 記錄簽到與可選配對的簽退。位置及精度是值；資格、圍籬及可配對世代是政策。ActiveCheckIn 以全域 User 為唯一一致性鍵，和接受的 CheckInSession、收據及事件原子提交，不推導工時或出勤義務。 | 晚到的群組簽退不可配對之後才成立的簽到；封存、移轉與撤權可使指標失效，但不得推定物理離開或偽造歷史；來源有效性與配對決策由 [Workforce](../../src/contexts/operations/domain/workforce-attendance-participation.aggregate.ts) 裁定。 |
-| pulse、contribution | 同域讀取分組。Pulse 計來源事件，Contribution 依個人及期間取來源活動，兩者沒有獨立寫入根。 | 同一 Issue 關閉兩次時，Pulse 的關閉次數與相異 Issue 數應可不同。[時窗](../../src/contexts/collaboration/domain/repository-insights-pulse.service.ts) · [彙總](../../src/contexts/collaboration/application/repository-read-pulse.query.ts) |
-| actions、星標 | Actions 維護庫內流程語意與具名 Run 查詢；星標為 User–Repository 關係，私人清單屬該使用者。兩者分別保留。 | 內部成就 Run 不因有資料即可手動觸發。重送星標不增加第二筆關係。[Actions](#domain-actions-cases)|
+| 現行模組                                    | 模型角色與設計決定                                                                                                                                                                                   | 決定交易邊界的反例                                                                                                                                                                                                                                                                                                     |
+| ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| repository、庫授權                          | Repository 根治理歸屬、名稱、封存與直接授權。地址為值；有效角色由 IAM 評估。                                                                                                                         | 移轉後用舊 Owner 或舊授權寫入必須失敗。容器版本無法取代每筆 Issue 的版本。                                                                                                                                                                                                                                             |
+| issue                                       | Issue 根保留留言、指派、關閉理由與來源版本。提及解析為純規則。                                                                                                                                       | 關閉父項只改變該 Issue 的狀態。                                                                                                                                                                                                                                                                                        |
+| issue-relation-graph                        | 父子與阻擋關係都依同種關係的全圖檢查循環；父子關係另受唯一父項、深度與廣度限制。                                                                                                                     | 改掛父項時，原邊、新邊及按關係種類共用的圖版本一起提交。即使兩端分屬不同庫，也要阻止第二個父項和循環。[規則](../../src/contexts/collaboration/domain/repository-issue-relation-graph-issue-relations.service.ts) · [交易](../../src/bootstrap/operations/repository/issue/repository-manage-issue-relations.server.ts) |
+| discussion                                  | Discussion 根管理留言、回覆與答案引用。Category 決定可用格式，採納及關閉分別轉移。                                                                                                                   | 回覆既有回覆或選取另一討論的留言不能建立合法關係。轉成 Issue 保留來源身分。                                                                                                                                                                                                                                            |
+| label、milestone                            | 保留兩種可獨立維護的分類資源。Label 的正規化名稱、顏色和 Milestone 的期限是值。指派是資源間關係。                                                                                                    | 同一 Issue 可有兩個 Label；第二個 Milestone 必須取代原指派。不可用同一個多選模型表示兩者。                                                                                                                                                                                                                             |
+| wiki、Resource.Information File（外部來源） | Repository 的 Wiki Page 維護頁面與修訂；Resource.Information 的 File 根維護可被引用的固定 Revision。Repository 持有 Issue 證據關係，頁面按穩定 ID 改名。                                             | File 新增一版仍可核對舊版，Wiki 改 slug 仍是原頁。兩者各自處理版本競爭。                                                                                                                                                                                                                                               |
+| activity                                    | CheckInSession 記錄簽到與可選配對的簽退。位置及精度是值；資格、圍籬及可配對世代是政策。ActiveCheckIn 以全域 User 為唯一一致性鍵，和接受的 CheckInSession、收據及事件原子提交，不推導工時或出勤義務。 | 晚到的群組簽退不可配對之後才成立的簽到；封存、移轉與撤權可使指標失效，但不得推定物理離開或偽造歷史；來源有效性與配對決策由 [Workforce](../../src/contexts/operations/domain/workforce-attendance-participation.aggregate.ts) 裁定。                                                                                    |
+| pulse、contribution                         | 同域讀取分組。Pulse 計來源事件，Contribution 依個人及期間取來源活動，兩者沒有獨立寫入根。                                                                                                            | 同一 Issue 關閉兩次時，Pulse 的關閉次數與相異 Issue 數應可不同。[時窗](../../src/contexts/collaboration/domain/repository-insights-pulse.service.ts) · [彙總](../../src/contexts/collaboration/application/repository-read-pulse.query.ts)                                                                             |
+| actions、星標                               | Actions 維護庫內流程語意與具名 Run 查詢；星標為 User–Repository 關係，私人清單屬該使用者。兩者分別保留。                                                                                             | 內部成就 Run 不因有資料即可手動觸發。重送星標不增加第二筆關係。[Actions](#domain-actions-cases)                                                                                                                                                                                                                        |
 
 #### Activity 收據與事件訂閱
 
@@ -628,13 +630,13 @@ Repository 群組操作沿用當前歸屬世代、活動授權及通知政策；
 
 本切片交付正式操作、交易持久化與 Repository Content 與版本專用頁面。版本範圍為獨立的 Data documents；File／Wiki 保持既有來源、固定版次及授權，不作為獨立 Snapshot 項目。Issue、Discussion、IAM、活動、檔案證據與其他即時狀態不隨 Branch 或 Fork 回滾、複製或合併。
 
-| 模組 | 事實與不變量 |
-| --- | --- |
-| [commits](../../src/contexts/collaboration/domain/repository-version-control-commit.entity.ts) | Commit 固定作者、時間、來源庫、根庫、有序父提交（零、一或二）與內容版次引用。Snapshot 的 kind + resourceId 是譜系內穩定的邏輯鍵；sourceRepositoryId + revisionId 定位來源不可變內容。禁止重複鍵與跨譜系父提交。Data entry 另保留不可變文字；Compare 推導新增、修改與移除，不產生第二份可編輯狀態。 |
-| [branches](../../src/contexts/collaboration/domain/repository-version-control-branch.entity.ts) | Branch 是庫內唯一命名的分支；初始 main 的 HEAD 為 null，首次提交後指向不可變 Commit，不持有另一份資料；名稱先採簡單 ASCII 路徑段。 |
-| [fork](../../src/contexts/collaboration/domain/repository-version-control-fork.service.ts) | Fork 保留新庫、直接父庫、根庫及來源 Commit，初始 Branch 沿用來源指標。當前來源 Owner 且可寫者才能衍生至自己的私人庫；建立 Repository、名稱保留、譜系及來源分支歷史在同一交易完成。 |
-| [pull](../../src/contexts/collaboration/domain/repository-review-pull-request.aggregate.ts) | Pull Request 屬於目標庫，固定兩端名稱與 HEAD；同譜系才可提出。[提案狀態](#model-14)與草稿屬性分開判定。Review 與文件留言保留所見 HEAD。Merge 與目標 HEAD 變更是同一候選轉移；來源指標不變。 |
-| [push](../../src/contexts/collaboration/domain/repository-version-control-push.service.ts) | 比對 Expected HEAD 並驗證完整 DAG 祖先鏈；缺失、循環、倒退與分歧拒絕。只支援 fast-forward，無 force push。 |
+| 模組                                                                                            | 事實與不變量                                                                                                                                                                                                                                                                                       |
+| ----------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [commits](../../src/contexts/collaboration/domain/repository-version-control-commit.entity.ts)  | Commit 固定作者、時間、來源庫、根庫、有序父提交（零、一或二）與內容版次引用。Snapshot 的 kind + resourceId 是譜系內穩定的邏輯鍵；sourceRepositoryId + revisionId 定位來源不可變內容。禁止重複鍵與跨譜系父提交。Data entry 另保留不可變文字；Compare 推導新增、修改與移除，不產生第二份可編輯狀態。 |
+| [branches](../../src/contexts/collaboration/domain/repository-version-control-branch.entity.ts) | Branch 是庫內唯一命名的分支；初始 main 的 HEAD 為 null，首次提交後指向不可變 Commit，不持有另一份資料；名稱先採簡單 ASCII 路徑段。                                                                                                                                                                 |
+| [fork](../../src/contexts/collaboration/domain/repository-version-control-fork.service.ts)      | Fork 保留新庫、直接父庫、根庫及來源 Commit，初始 Branch 沿用來源指標。當前來源 Owner 且可寫者才能衍生至自己的私人庫；建立 Repository、名稱保留、譜系及來源分支歷史在同一交易完成。                                                                                                                 |
+| [pull](../../src/contexts/collaboration/domain/repository-review-pull-request.aggregate.ts)     | Pull Request 屬於目標庫，固定兩端名稱與 HEAD；同譜系才可提出。[提案狀態](#model-14)與草稿屬性分開判定。Review 與文件留言保留所見 HEAD。Merge 與目標 HEAD 變更是同一候選轉移；來源指標不變。                                                                                                        |
+| [push](../../src/contexts/collaboration/domain/repository-version-control-push.service.ts)      | 比對 Expected HEAD 並驗證完整 DAG 祖先鏈；缺失、循環、倒退與分歧拒絕。只支援 fast-forward，無 force push。                                                                                                                                                                                         |
 
 <a id="model-14"></a>
 
@@ -750,15 +752,15 @@ AI 原文工序候選是特定提交文字的暫時摘錄，沒有 Issue 身分�
 
 ### 定位與活動的目標歸屬
 
-| 現有欄位或模型 | 語意 | 目標責任 | 遷移要求 |
-| --- | --- | --- | --- |
-| `address` | 地址 | Repository.Location | 保留舊座標字串 |
-| `addressCenter` | 中心座標 | Repository.Location | 優先解析，不猜測 |
-| `addressRadiusMeters` | 圍欄半徑 | Repository.Geofence | 保留庫設定原鍵，單位公尺 |
-| `checkGeofence()` | 空間與精度判定 | Workforce.Attendance | 沿用 [Workforce](../../src/contexts/operations/domain/workforce-attendance-check-geofence.specification.ts) 判定，保留錯誤碼 |
-| `checkInLocation` | 簽到定位證據 | Workforce.Attendance | 保存當次快照 |
-| `checkOutLocation` | 簽退定位證據 | Workforce.Attendance | 不覆寫簽到快照 |
-| `ActiveCheckIn` | 全域唯一有效簽到指標 | Workforce.Attendance | 以 User 為鍵，跨庫與 Owner |
+| 現有欄位或模型        | 語意                 | 目標責任             | 遷移要求                                                                                                                     |
+| --------------------- | -------------------- | -------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `address`             | 地址                 | Repository.Location  | 保留舊座標字串                                                                                                               |
+| `addressCenter`       | 中心座標             | Repository.Location  | 優先解析，不猜測                                                                                                             |
+| `addressRadiusMeters` | 圍欄半徑             | Repository.Geofence  | 保留庫設定原鍵，單位公尺                                                                                                     |
+| `checkGeofence()`     | 空間與精度判定       | Workforce.Attendance | 沿用 [Workforce](../../src/contexts/operations/domain/workforce-attendance-check-geofence.specification.ts) 判定，保留錯誤碼 |
+| `checkInLocation`     | 簽到定位證據         | Workforce.Attendance | 保存當次快照                                                                                                                 |
+| `checkOutLocation`    | 簽退定位證據         | Workforce.Attendance | 不覆寫簽到快照                                                                                                               |
+| `ActiveCheckIn`       | 全域唯一有效簽到指標 | Workforce.Attendance | 以 User 為鍵，跨庫與 Owner                                                                                                   |
 
 此處分配規則責任，儲存鍵不改名。`Repository.Action` 表達操作意圖，不保存成功狀態。詳見 [關聯與交易](#domain-activity-cases-2)。
 
@@ -860,16 +862,16 @@ The personal inbox retains its complete-result contract. Account and candidate r
 
 First read [Responsibilities and Fields](#model-28), [Operation Terminology](#language-4), and [Implementation Sequence](#cases-8). Target designs in diagrams do not imply production activation.
 
-| Question | Entry Point | Diagram |
-| --- | --- | --- |
-| How do sources and storage connect? | [Current Deployment](#cases-4) | architecture-beta |
-| How are rules divided? | [Module Design](#cases-8) | classDiagram |
-| Who provides the center point? | [Location](#domain-location-cases) | flowchart |
-| When is location rejected? | [Geofence](#domain-geofence-cases-3) | flowchart |
-| How does a request become a fact? | [Action](#domain-action-cases-4) | sequenceDiagram |
-| Which state transitions are valid? | [Activity](#domain-activity-cases-5) | stateDiagram-v2 |
-| Which records change together? | [Activity Model](#domain-activity-cases-2) | erDiagram |
-| How is automation distinguished? | [Actions](#domain-actions-cases) | [Workflow Separation](#domain-actions-cases-11) |
+| Question                            | Entry Point                                | Diagram                                         |
+| ----------------------------------- | ------------------------------------------ | ----------------------------------------------- |
+| How do sources and storage connect? | [Current Deployment](#cases-4)             | architecture-beta                               |
+| How are rules divided?              | [Module Design](#cases-8)                  | classDiagram                                    |
+| Who provides the center point?      | [Location](#domain-location-cases)         | flowchart                                       |
+| When is location rejected?          | [Geofence](#domain-geofence-cases-3)       | flowchart                                       |
+| How does a request become a fact?   | [Action](#domain-action-cases-4)           | sequenceDiagram                                 |
+| Which state transitions are valid?  | [Activity](#domain-activity-cases-5)       | stateDiagram-v2                                 |
+| Which records change together?      | [Activity Model](#domain-activity-cases-2) | erDiagram                                       |
+| How is automation distinguished?    | [Actions](#domain-actions-cases)           | [Workflow Separation](#domain-actions-cases-11) |
 
 <a id="cases-4"></a>
 
@@ -926,15 +928,15 @@ Source stops disclosing → Revalidate required evidence; Revalidate required ev
 
 #### Cross-layer Acceptance
 
-| Synthetic Case | Expected Observable Result |
-| --- | --- |
-| Same person checks in concurrently at two available repositories | At most one pairable session, with no new success event on failing side |
-| Authorization remains valid, retry same receipt, intent, and generation | Return existing success without repeated commit |
-| Different fingerprint for same fingerprinted receipt, or different receipt generation | Receipt decision conflict, old data unchanged |
-| Geofence enabled but no usable distance | location-required; no new session or success receipt |
-| Attempt to pair old session after source transfer | New generation cannot check out an old session |
-| Read lists or coordinates after revocation | Recheck read access without leaking protected evidence |
-| New check-out with enterprise affiliation | Verify generation, time, required pending deliveries, and absence of coordinates in events |
+| Synthetic Case                                                                        | Expected Observable Result                                                                 |
+| ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| Same person checks in concurrently at two available repositories                      | At most one pairable session, with no new success event on failing side                    |
+| Authorization remains valid, retry same receipt, intent, and generation               | Return existing success without repeated commit                                            |
+| Different fingerprint for same fingerprinted receipt, or different receipt generation | Receipt decision conflict, old data unchanged                                              |
+| Geofence enabled but no usable distance                                               | location-required; no new session or success receipt                                       |
+| Attempt to pair old session after source transfer                                     | New generation cannot check out an old session                                             |
+| Read lists or coordinates after revocation                                            | Recheck read access without leaking protected evidence                                     |
+| New check-out with enterprise affiliation                                             | Verify generation, time, required pending deliveries, and absence of coordinates in events |
 
 Verify transaction concurrency and authorization separately using [Integration Entry Points](repository.invariants.md#ports) and emulators.
 
@@ -1302,7 +1304,7 @@ Same creator opens Issues across Repositories, attributed by server creation tim
 
 Four closure events for same Issue, window includes from and excludes until (one millisecond before from, until) → Exclude; Four closure events for same Issue, window includes from and excludes until (from, one millisecond before until) → Count two events, one Issue after deduplication.
 
- cover source returning one extra event on each side.
+cover source returning one extra event on each side.
 
 <a id="domain-issue-relation-graph-cases"></a>
 
@@ -1366,7 +1368,7 @@ Successful CloseIssue on IssueDetail produces IssueClosed; successful ReopenIssu
 
 ## repository / label · Labels
 
-Direct references: [manage-labels.ts](../../src/contexts/collaboration/application/repository-manage-metadata.command.ts), [read-labels.ts](../../src/contexts/collaboration/ports/outbound/repository-read-labels.out-port.ts).
+Direct references: [manage-labels.ts](../../src/contexts/collaboration/contracts/repository-application.api.ts), [read-labels.ts](../../src/contexts/collaboration/ports/outbound/repository-read-labels.out-port.ts).
 
 Two Repositories have same-name labels, target is R1 Issue (specify valid R1 label) → Create relationship in R1; Two Repositories have same-name labels, target is R1 Issue (specify R2 label) → Reject; no relationship or timeline write.
 

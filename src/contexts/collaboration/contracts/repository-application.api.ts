@@ -8,14 +8,11 @@ export { manageIssueEvidence } from '../application/repository-manage-issue-evid
 export { changeIssueRelation } from '../application/repository-manage-issue-relations.command.ts'
 
 export { operateIssue } from '../application/repository-manage-issue.command.ts'
-export { manageLabels } from '../application/repository-manage-metadata.command.ts'
-export { manageMilestones } from '../application/repository-manage-metadata.command.ts'
-export { setOwnedVisibility as changeRepositoryVisibility } from '../../../core/authorization/authorization-visibility.core.ts'
+export { commitAuthorized as commitRepositoryWrite } from '../../../core/operation/operation-authorized-write.core.ts'
 export { authorizeRepositoryTransfer } from '../application/repository-transfer-repository.command.ts'
 
 export { setStar, updateStarList } from '../application/repository-set-star.command.ts'
 export { renameWiki } from '../application/repository-rename-wiki.command.ts'
-export { reviseWiki } from '../application/repository-revise-wiki.command.ts'
 export type { NamedAccessCommand } from '../ports/outbound/repository-named-access.out-port.ts'
 export type { DiscussionCommand } from '../domain/repository-discussion.aggregate.ts'
 
@@ -23,7 +20,6 @@ export type { EvidenceReference } from '../ports/outbound/repository-manage-issu
 export type { RelationIntent } from '../ports/outbound/repository-manage-issue-relations.out-port.ts'
 export type { LabelWrite } from '../ports/outbound/repository-metadata.out-port.ts'
 export type { MilestoneWrite } from '../ports/outbound/repository-metadata.out-port.ts'
-export type { VisibilityChange } from '../../../core/resource/resource-input.core.ts'
 export type { TransferIntent } from '../ports/outbound/repository-transfer-repository.out-port.ts'
 export type { PathChange } from '../ports/outbound/repository-rename-wiki.out-port.ts'
 export type { WikiEdit } from '../ports/outbound/repository-revise-wiki.out-port.ts'

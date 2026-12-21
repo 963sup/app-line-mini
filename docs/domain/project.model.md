@@ -42,15 +42,15 @@ Issue 仍歸 Repository。[用例](../../src/contexts/collaboration/application/
 
 ### 實作基準與目標模型
 
-| 概念 | 所有權、一致性與操作 | 目前交付 |
-| --- | --- | --- |
-| Project | User 或 Organization 擁有的協作容器。Owner 內編號、建立意圖與名稱由 Project 維護。關閉可重開；刪除清除專案自有內容。 | 建立、查詢、改名、關閉、重開與刪除。刪除紀錄保留已核發編號。Owner 可公開或撤銷容器標題，來源資料另循來源權限。逐專案角色待開發。 |
-| Project Item 與 Draft Issue | Item 是收錄身分。Draft Issue 是尚無來源 Repository 的專案內容。轉正需 Project 管理權及目的庫建立 Issue 資格。建立 Issue 與繫結原 Item 在同一交易完成，保留 Item 身分、排序與欄位值。解除收錄後重送原轉正命令不會重建收錄。 | [建立草稿](../../src/contexts/collaboration/application/project-create-draft-issue.command.ts)、草稿查詢、Issue 收錄與解除。[原子轉正](../../src/contexts/collaboration/application/project-convert-draft-issue.command.ts)保留 Item 身分。原草稿建立資料只用於辨識重送；清單在單次查詢中解析當前來源。[Item 封存與還原](../../src/contexts/collaboration/application/project-manage-tracking.command.ts)只改變專案呈現，草稿支援內容版本化編輯與退役。 |
-| Repository Link | 專案與同 Owner 庫的導覽關係。Item 可跨 Owner 收錄。解除導覽、解除收錄各有獨立效果。 | Repository 的 Projects 頁籤可連結、解除及重讀。參見[導覽連結契約](../../src/contexts/collaboration/application/project-manage-repository-links.command.ts)。 |
-| Field、Field Value、Iteration | Field 是專案欄位定義，Value 是 Item 對該 Field 的型別化取值。同專案限定、單選選項歸屬、Iteration 所屬欄位與值寫入一併驗證。Iteration 設定維護時段，調整顯示名稱保留識別。 | Text、Number、Date、Single select 欄位及項目值已接入持久化、交易、RPC 與 Table，待 CI 驗收。欄位改名、增加／更名選項及刪除已接線；隔離 Emulator 與正式瀏覽器流程已驗收；選項及週期明示移除、單選預設值已接線。Iteration 已提供明確起訖日期、非重疊週期、穩定 ID 與項目引用；可依起始日及持續天數產生三個週期，仍由來源定義驗證非重疊。來源標題、編號、結案原因及有效 Milestone（含期限）從授權來源查詢投影；Project Date Field 與來源 Milestone 各自保有原始事實。 |
-| View、Filter、Sort、Group | View 保存版型與查詢設定。篩選、排序、分組是設定值。Table、Board、Roadmap、Matrix 消費同一組獲授權的項目。刪除 View 僅清除該視圖設定。 | [已儲存表格視圖](../../src/contexts/collaboration/application/project-manage-tracking.command.ts)支援名稱、標題篩選及排序。Board 已支援單選或 Iteration 欄位分組及欄位值移動；Roadmap 已提供來源期限或 Project Date／Iteration 欄位設定與未安排區。Matrix 已支援工項對齊、統計與逐格檢視。 |
-| Status、Workflow | Status 是單選規劃欄位。Workflow 是專案的事件、條件與具名動作設定。事件重送須有相同效果，執行時驗證現行權限。狀態同步的 Owner 與選項條件見 [Item 規則](#domain-planning-project-item)。 | 新建 Project 原子建立 Status 單選規劃欄位；既有 Project 可明確新增，最多一個有效 Status，不自動重分類舊欄位；不寫入 Issue 結案狀態。Workflow 與同步規則待開發。Repository Actions 有獨立的執行模型。 |
-| Insights | 圖表設定歸 Project，統計從有權讀取的項目導出。歷史趨勢須有帶時間的事實來源，並於讀取時套用可見範圍。 | 尚無圖表設定、歷史資料或正式報表。 |
+| 概念                          | 所有權、一致性與操作                                                                                                                                                                                                       | 目前交付                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Project                       | User 或 Organization 擁有的協作容器。Owner 內編號、建立意圖與名稱由 Project 維護。關閉可重開；刪除清除專案自有內容。                                                                                                       | 建立、查詢、改名、關閉、重開與刪除。刪除紀錄保留已核發編號。Owner 可公開或撤銷容器標題，來源資料另循來源權限。逐專案角色待開發。                                                                                                                                                                                                                                                                                                                                   |
+| Project Item 與 Draft Issue   | Item 是收錄身分。Draft Issue 是尚無來源 Repository 的專案內容。轉正需 Project 管理權及目的庫建立 Issue 資格。建立 Issue 與繫結原 Item 在同一交易完成，保留 Item 身分、排序與欄位值。解除收錄後重送原轉正命令不會重建收錄。 | [建立草稿](../../src/contexts/collaboration/application/project-create-draft-issue.command.ts)、草稿查詢、Issue 收錄與解除。[原子轉正](../../src/contexts/collaboration/application/project-convert-draft-issue.command.ts)保留 Item 身分。原草稿建立資料只用於辨識重送；清單在單次查詢中解析當前來源。[Item 封存與還原](../../src/contexts/collaboration/application/project-access.service.ts)只改變專案呈現，草稿支援內容版本化編輯與退役。                     |
+| Repository Link               | 專案與同 Owner 庫的導覽關係。Item 可跨 Owner 收錄。解除導覽、解除收錄各有獨立效果。                                                                                                                                        | Repository 的 Projects 頁籤可連結、解除及重讀。參見[導覽連結契約](../../src/contexts/collaboration/application/project-manage-repository-links.command.ts)。                                                                                                                                                                                                                                                                                                       |
+| Field、Field Value、Iteration | Field 是專案欄位定義，Value 是 Item 對該 Field 的型別化取值。同專案限定、單選選項歸屬、Iteration 所屬欄位與值寫入一併驗證。Iteration 設定維護時段，調整顯示名稱保留識別。                                                  | Text、Number、Date、Single select 欄位及項目值已接入持久化、交易、RPC 與 Table，待 CI 驗收。欄位改名、增加／更名選項及刪除已接線；隔離 Emulator 與正式瀏覽器流程已驗收；選項及週期明示移除、單選預設值已接線。Iteration 已提供明確起訖日期、非重疊週期、穩定 ID 與項目引用；可依起始日及持續天數產生三個週期，仍由來源定義驗證非重疊。來源標題、編號、結案原因及有效 Milestone（含期限）從授權來源查詢投影；Project Date Field 與來源 Milestone 各自保有原始事實。 |
+| View、Filter、Sort、Group     | View 保存版型與查詢設定。篩選、排序、分組是設定值。Table、Board、Roadmap、Matrix 消費同一組獲授權的項目。刪除 View 僅清除該視圖設定。                                                                                      | [已儲存表格視圖](../../src/contexts/collaboration/application/project-access.service.ts)支援名稱、標題篩選及排序。Board 已支援單選或 Iteration 欄位分組及欄位值移動；Roadmap 已提供來源期限或 Project Date／Iteration 欄位設定與未安排區。Matrix 已支援工項對齊、統計與逐格檢視。                                                                                                                                                                                  |
+| Status、Workflow              | Status 是單選規劃欄位。Workflow 是專案的事件、條件與具名動作設定。事件重送須有相同效果，執行時驗證現行權限。狀態同步的 Owner 與選項條件見 [Item 規則](#domain-planning-project-item)。                                     | 新建 Project 原子建立 Status 單選規劃欄位；既有 Project 可明確新增，最多一個有效 Status，不自動重分類舊欄位；不寫入 Issue 結案狀態。Workflow 與同步規則待開發。Repository Actions 有獨立的執行模型。                                                                                                                                                                                                                                                               |
+| Insights                      | 圖表設定歸 Project，統計從有權讀取的項目導出。歷史趨勢須有帶時間的事實來源，並於讀取時套用可見範圍。                                                                                                                       | 尚無圖表設定、歷史資料或正式報表。                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 
 公開 UI 型別 [Project](../../src/interfaces/app/features/project/project-public.entry.ts) 沿用讀取 Port 的 [ProjectListEntry](../../src/contexts/collaboration/ports/outbound/project-list-my-projects.out-port.ts)，描述清單讀取投影，包含可見收錄、導覽及視圖摘要。領域詞彙 Project 表示具有穩定識別、所有者及生命週期的專案容器。Issue 標題出現在結果中，持久化收錄僅保存引用。[Firestore Adapter](../../src/contexts/collaboration/adapters/outbound/persistence/project/firestore/project-main.server.ts)依[來源契約](project.invariants.md#ports)執行條件讀寫。定義欄位與視圖時，各自維護設定版本；欄位刪除與值寫入競爭時，提交結果必須排除失效引用。
 
@@ -62,13 +62,13 @@ GitHub 的 ProjectV2、ProjectV2Item、DraftIssue 與各類 FieldValue 支持分
 
 Project 容器以 `/projects/$ownerId/$projectNumber` 定位，名稱可變更。Layout 使用 Session 身分及 Owner 範圍共用清單 Query Options。頁首只呈現清單授權後取得的名稱。所有項目以預設 Table 呈現，與已儲存 Table 共用表格實作；標題篩選與詳情面板分別用 URL 的 filter 與 item 保存。來源 Issue 連結使用授權查詢取得的來源 Owner、Repository 與庫內編號。
 
-| 入口 | Project UI 與後續操作契約 |
-| --- | --- |
+| 入口               | Project UI 與後續操作契約                                                                                                                                                                                                                                 |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 容器首頁與視圖頁籤 | 首頁以 Table 列出可見項目，包含空表格及底部草稿入口。以 View ID 建立頁籤並導向 views/$viewId；新增視圖位於共用頁籤列。解析範圍限定所屬 Project；缺少已授權定義時顯示找不到視圖。已儲存視圖可切換 Table、Board、Roadmap 與 Matrix，共用同一組已授權 Item。 |
-| View Toolbar | 首頁可篩選標題。已儲存視圖可設定版型、標題篩選與排序。Board 可依單選或 Iteration 欄位分組，Roadmap 可設定排程來源。Slice 待交付。 |
-| Item Detail | 使用收錄 ID 開啟詳情，來源 Issue 可回原庫。收錄與解除沿用既有契約與入口。草稿建立後以 Item ID 開啟。轉正後同一 URL 可定位到來源 Issue。 |
-| Insights | 固定頁面預留授權後的圖表與統計。 |
-| Settings | 現階段限可管理的操作者。Field、Iteration、Workflow、成員與 Repository 連結將使用設定區的清單與操作表單，逐項接入正式契約。 |
+| View Toolbar       | 首頁可篩選標題。已儲存視圖可設定版型、標題篩選與排序。Board 可依單選或 Iteration 欄位分組，Roadmap 可設定排程來源。Slice 待交付。                                                                                                                         |
+| Item Detail        | 使用收錄 ID 開啟詳情，來源 Issue 可回原庫。收錄與解除沿用既有契約與入口。草稿建立後以 Item ID 開啟。轉正後同一 URL 可定位到來源 Issue。                                                                                                                   |
+| Insights           | 固定頁面預留授權後的圖表與統計。                                                                                                                                                                                                                          |
+| Settings           | 現階段限可管理的操作者。Field、Iteration、Workflow、成員與 Repository 連結將使用設定區的清單與操作表單，逐項接入正式契約。                                                                                                                                |
 
 實作入口見 [Layout Route](../../src/interfaces/app/layouts/project/project-main.route.tsx) 與[清單實作](../../src/contexts/collaboration/application/project-list-my-projects.query.ts)。視圖版型及操作規則由[視圖規則](../../src/interfaces/app/features/project/views/README.md) 維護。
 
@@ -78,7 +78,7 @@ Settings 的改名與永久刪除表單共用既有管理用例與 HTTP 入口�
 
 關閉與重開保存項目、編號和設定。側欄預設顯示開啟中的專案，有關閉紀錄時可切換清單。兩個操作均帶 expectedVersion，提交處比對生命週期版本與當下 Owner 版本。舊版本重送拒絕寫入，重新讀取後可確認狀態。
 
-[設定摘要可見性](../../src/core/authorization/authorization-visibility.core.ts)後，訪客可從容器網址或[公開查詢](../../src/contexts/collaboration/application/project-read-public-container.query.ts)讀取標題。頁面與 HTTP API 共用此查詢。查詢依來源可見性只回傳標題，未公開與查無資料共用同一結果。來源內容、收錄及成員資料維持原有授權。
+[設定摘要可見性](../../src/bootstrap/operations/project/project/project-set-visibility.server.ts)後，訪客可從容器網址或[公開查詢](../../src/contexts/collaboration/application/project-read-public-container.query.ts)讀取標題。頁面與 HTTP API 共用此查詢。查詢依來源可見性只回傳標題，未公開與查無資料共用同一結果。來源內容、收錄及成員資料維持原有授權。
 
 #### 專案項目、已儲存視圖與來源庫關聯
 
@@ -133,13 +133,13 @@ Board 與 Table 共用已授權 Item 及欄位值；Board 設定引用同一 Pro
 
 ### 核心詞義與易混淆概念
 
-| 詞彙 | 適用語意 |
-| --- | --- |
-| Inclusion 收錄 | 專案與來源間的關係。 |
-| Item 專案項目 | 在專案內持續識別，轉正時仍保留。 |
-| Draft 草稿 | 未引用正式工作前的自有內容。 |
-| Field 欄位 | 專案定義的資料維度，值屬於項目。 |
-| View 視圖 | 同一組可見項目的呈現規則。 |
+| 詞彙           | 適用語意                         |
+| -------------- | -------------------------------- |
+| Inclusion 收錄 | 專案與來源間的關係。             |
+| Item 專案項目  | 在專案內持續識別，轉正時仍保留。 |
+| Draft 草稿     | 未引用正式工作前的自有內容。     |
+| Field 欄位     | 專案定義的資料維度，值屬於項目。 |
+| View 視圖      | 同一組可見項目的呈現規則。       |
 
 ### 用語對照與操作語境
 
@@ -172,12 +172,12 @@ Status 是具有 `status` 角色的 Project 單選欄位，描述 Item 在該專
 
 ### 能力與一致性邊界
 
-| 能力 | 模型依據 | 不變量與驗收條件 |
-| --- | --- | --- |
-| Project 規劃 | Owner、專案識別與版本 | 關閉容器不關閉工作 |
-| Item 收錄 | 項目識別與來源引用 | 解除收錄保留來源，跨專案的值獨立 |
-| Draft 轉正 | 草稿內容與目的 Issue | 同次建立並替換引用，保留欄位及封存狀態 |
-| View 投影 | 讀者與當前來源資格 | 計數和內容採相同可見範圍 |
+| 能力         | 模型依據              | 不變量與驗收條件                       |
+| ------------ | --------------------- | -------------------------------------- |
+| Project 規劃 | Owner、專案識別與版本 | 關閉容器不關閉工作                     |
+| Item 收錄    | 項目識別與來源引用    | 解除收錄保留來源，跨專案的值獨立       |
+| Draft 轉正   | 草稿內容與目的 Issue  | 同次建立並替換引用，保留欄位及封存狀態 |
+| View 投影    | 讀者與當前來源資格    | 計數和內容採相同可見範圍               |
 
 以下依[章程](#scope)區分來源與衍生結果。驗證時固定身分及版本，分別比較成功、拒絕和重送後的狀態。
 
@@ -304,7 +304,7 @@ Verify Item identity and source reference after converting draft to Issue.
 
 Convert draft to Issue: check inclusion and target (first conversion) → Draft → Linked, retain Item identity, order, and field values; Convert draft to Issue: check inclusion and target (already references same Issue) → Plan replay; destination still must confirm; Convert draft to Issue: check inclusion and target (different Issue or inclusion absent) → reject; do not change source reference.
 
- covers changing to different Issue, Owner transfer, destination Repository mismatch, source rejection, and revocation across pages. Replay only checks source; allow creation and binding only on first conversion.
+covers changing to different Issue, Owner transfer, destination Repository mismatch, source rejection, and revocation across pages. Replay only checks source; allow creation and binding only on first conversion.
 
 <a id="domain-planning-task"></a>
 
@@ -332,7 +332,7 @@ Recheck after linking or transfer → Repository exists and is not archived?; Re
 
 ## project / project-field · Project fields
 
-Direct references: [list-my-projects.ts](../../src/contexts/collaboration/ports/outbound/project-list-my-projects.out-port.ts), [manage-fields.ts](../../src/contexts/collaboration/application/project-manage-tracking.command.ts).
+Direct references: [list-my-projects.ts](../../src/contexts/collaboration/ports/outbound/project-list-my-projects.out-port.ts), [manage-fields.ts](../../src/contexts/collaboration/application/project-access.service.ts).
 
 - Verify Project ownership of field and value (string 3) → Reject write; Numeric field (projection) → Field definition exists?; Field definition exists? (No) → Omit value.
 - Field definition exists? (Definition exists but value invalid) → Project as null.
@@ -345,7 +345,7 @@ Direct references: [list-my-projects.ts](../../src/contexts/collaboration/ports/
 
 ## project / project-view · Saved views
 
-Direct references: [list-my-projects.ts](../../src/contexts/collaboration/ports/outbound/project-list-my-projects.out-port.ts), [manage-views.ts](../../src/contexts/collaboration/application/project-manage-tracking.command.ts).
+Direct references: [list-my-projects.ts](../../src/contexts/collaboration/ports/outbound/project-list-my-projects.out-port.ts), [manage-views.ts](../../src/contexts/collaboration/application/project-access.service.ts).
 
 Three authorized records, preserving source order and set → Filter by title fragment; Filter by title fragment (matches ignoring case) → List matching Items in original order; Filter by title fragment (no match) → Return empty set; List matching Items in original order & return empty set (clear criteria) → Three authorized records with source order and set preserved.
 

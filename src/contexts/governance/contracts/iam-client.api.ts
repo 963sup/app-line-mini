@@ -13,4 +13,4 @@ export {
 export type { ResourceScope } from '../../../core/resource/resource-scope.core.ts'
 
 export type { GlobalResource, ResourceView } from './iam-all-resources.schema.ts'
-export { compareByTitle, type TitledResource } from '../../../core/query/query-title.core.ts'
+export { compareByTitle, type TitledResource } from './organization-public.api.ts'

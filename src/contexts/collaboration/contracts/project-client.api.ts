@@ -1,4 +1,4 @@
-export { parseResourceNumber } from '../../../core/resource/resource-location.core.ts'
+export { parseResourceNumber } from './repository-public.api.ts'
 export type { ViewAction } from '../ports/outbound/project-tracking.out-port.ts'
 export type {
   DraftProjectItem,

@@ -1,4 +1,4 @@
-import { parseResourceNumber } from '../../../core/resource/resource-location.core.ts'
+import { parseResourceNumber } from './repository-public.api.ts'
 import * as v from 'valibot'
 import type { OperationContract } from '../../../core/operation/operation-contract.core.ts'
 import { resourceFieldSchema } from '../../../core/resource/resource-input.core.ts'

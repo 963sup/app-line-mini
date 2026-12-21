@@ -4,11 +4,9 @@ import { readResourceOwnerAccess } from '../../iam/iam-resource-owner-access.ser
 import { firestoreProjects } from '../../../dependencies/project/firestore/project-main.server.ts'
 import {
   applyProjectEdit,
+  commitProjectWrite,
   createDraftIssue,
   manageDraft,
-  manageFields,
-  manageViews,
-  setItemArchived,
 } from '../../../../contexts/collaboration/contracts/project-application.api.ts'
 import type {
   DraftChange,
@@ -29,7 +27,7 @@ export function manageFieldsForActor(
   input: FieldAction & { subject: string },
 ) {
   const { store, sources } = projectEditSources()
-  return applyProjectEdit(subject, input, sources, manageFields, (owner) =>
+  return applyProjectEdit(subject, input, sources, commitProjectWrite<FieldAction>, (owner) =>
     store.writeField(subject, owner),
   )
 }
@@ -40,7 +38,9 @@ export function manageViewsForActor(
   input: ViewAction & { subject: string },
 ) {
   const { store, sources } = projectEditSources()
-  return applyProjectEdit(subject, input, sources, manageViews, (owner) => store.writeView(owner))
+  return applyProjectEdit(subject, input, sources, commitProjectWrite<ViewAction>, (owner) =>
+    store.writeView(owner),
+  )
 }
 
 /** Bind archive changes to the actor and the authorized owner. */
@@ -49,7 +49,7 @@ export function setItemArchivedForActor(
   input: ItemArchiveIntent & { subject: string },
 ) {
   const { store, sources } = projectEditSources()
-  return applyProjectEdit(subject, input, sources, setItemArchived, (owner) =>
+  return applyProjectEdit(subject, input, sources, commitProjectWrite<ItemArchiveIntent>, (owner) =>
     store.writeItemArchive(subject, owner),
   )
 }

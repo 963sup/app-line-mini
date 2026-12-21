@@ -37,6 +37,7 @@ export { slugTarget, type AddressTarget } from '../domain/organization-username-
 export { type SearchScope } from '../application/organization-search-directory.query.ts'
 export { readAddressSummary } from '../application/organization-read-public-summary.query.ts'
 export {
+  commitOwnerVisibility,
   readResourceOwnerAccess,
   resolveResourceWriteOwner,
 } from '../application/organization-ownership.service.ts'

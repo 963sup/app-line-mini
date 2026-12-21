@@ -20,7 +20,7 @@ export type { SaveLabel } from '../ports/outbound/repository-metadata.out-port.t
 export type { Label, ReadLabels } from '../ports/outbound/repository-read-labels.out-port.ts'
 export type { SaveMilestone } from '../ports/outbound/repository-metadata.out-port.ts'
 export type { ReadMilestones } from '../ports/outbound/repository-read-milestones.out-port.ts'
-export type { SetVisibility } from '../../../core/authorization/authorization-visibility.core.ts'
+export type { SetVisibility } from './repository-public.api.ts'
 export type { Transfer } from '../ports/outbound/repository-transfer-repository.out-port.ts'
 export type { StarReader } from '../ports/outbound/repository-read-stars.out-port.ts'
 export type { SetStar } from '../ports/outbound/repository-set-star.out-port.ts'

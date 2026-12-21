@@ -1,3 +1,4 @@
+import type { VisibilityChange } from '../../contracts/repository-visibility.schema.ts'
 import type { AdditionalSite } from '../../domain/repository-location-address.vo.ts'
 
 export type ResolveWriteOwner = (
@@ -59,3 +60,8 @@ export type RepositoryManagement = {
     expectedVersion?: number,
   ) => Promise<boolean>
 }
+
+export type SetVisibility = (
+  change: VisibilityChange,
+  ownerVersion: number | null,
+) => Promise<boolean>

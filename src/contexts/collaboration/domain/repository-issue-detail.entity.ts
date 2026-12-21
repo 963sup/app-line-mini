@@ -1,5 +1,5 @@
 import type { BlockSource } from './repository-version-control-issue-source.service.ts'
-import type { RepositoryItemLocation } from '../../../core/resource/resource-location.core.ts'
+import type { RepositoryItemLocation } from './repository-item-location.vo.ts'
 import type { CommentRevision } from './repository-comment-history.entity.ts'
 import type { CommentReaction } from './repository-comment-reactions.vo.ts'
 import type { CloseReason, IssueContentRevision } from './repository-issue.aggregate.ts'

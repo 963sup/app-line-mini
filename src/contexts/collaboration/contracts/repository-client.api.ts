@@ -1,10 +1,10 @@
 export { permitsDirectRole } from '../domain/repository-grants.policy.ts'
+export { parseSlug } from '../../../core/resource/resource-location.core.ts'
 export {
   parseResourceNumber,
-  parseSlug,
   repositoryPath,
   type RepositoryItemLocation,
-} from '../../../core/resource/resource-location.core.ts'
+} from './repository-public.api.ts'
 export type { ManageIssueCommand } from '../ports/inbound/repository-manage-issue.in-port.ts'
 export type { NamedAccessCommand } from '../ports/outbound/repository-named-access.out-port.ts'
 export type { DiscussionCommand } from '../domain/repository-discussion.aggregate.ts'

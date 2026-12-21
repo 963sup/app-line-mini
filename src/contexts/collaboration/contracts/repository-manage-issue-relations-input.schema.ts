@@ -1,4 +1,4 @@
-import { parseResourceNumber } from '../../../core/resource/resource-location.core.ts'
+import { parseResourceNumber } from './repository-public.api.ts'
 import { resourceFields } from '../../../core/resource/resource-input.core.ts'
 
 export function parseManageIssueRelationsInput(input: unknown) {

@@ -1,3 +1,4 @@
+import { commitAuthorized } from '../../../core/operation/operation-authorized-write.core.ts'
 import { canManageAccount } from '../domain/organization-account-governance-access.policy.ts'
 import type { OwnershipFacts, OwnershipSnapshot } from '../domain/organization-ownership.policy.ts'
 import { governedAccountKind } from '../domain/organization-account-governance-namespace.vo.ts'
@@ -277,6 +278,19 @@ export async function resolveResourceWriteOwner(
   return access?.canManage && access.ownerVersion !== null
     ? { id: access.ownerId, version: access.ownerVersion }
     : undefined
+}
+
+/** Authorize the existing owner-bound container visibility operations. The source retains its writer and commit guard. */
+export async function commitOwnerVisibility<T extends { subject: string; ownerId: string }>(
+  subject: string,
+  input: T,
+  resolve: (subject: string, organizationId?: string) => Promise<{ version?: number } | undefined>,
+  write: (change: T, ownerVersion: number | null) => Promise<boolean>,
+) {
+  const owner = await resolve(subject, input.ownerId === subject ? undefined : input.ownerId)
+  return commitAuthorized(input, subject === input.subject && !!owner, (change) =>
+    write(change, owner?.version ?? null),
+  )
 }
 
 /** Recheck the exact authorized roster version before consulting owned resources. */

@@ -26,7 +26,7 @@ import {
 } from '../../src/contexts/collaboration/domain/repository-actions-appointment.aggregate.ts'
 import { summarizeReactions } from '../../src/contexts/collaboration/domain/repository-comment-reactions.vo.ts'
 import { commitAuthorized } from '../../src/core/operation/operation-authorized-write.core.ts'
-import { setOwnedVisibility } from '../../src/core/authorization/authorization-visibility.core.ts'
+import { commitOwnerVisibility } from '../../src/contexts/governance/application/organization-ownership.service.ts'
 
 test('reject generic, effectful and empty domain decisions and concrete stores', () => {
   const path = 'src/contexts/governance/domain/organization-team.'
@@ -189,18 +189,31 @@ test('write denials have no effects and version conflicts stay distinct', async 
   const write = vi.fn(() => Promise.resolve(false))
   const input = { id: 'r', subject: 's', ownerId: 'o', visible: true, version: 1 }
   expect(await commitAuthorized(input, false, write)).toEqual({ status: 'forbidden' })
-  expect(
-    await setOwnedVisibility('z', input, () => Promise.resolve({ version: 2 }), write),
-  ).toEqual({
+  write.mockClear()
+  const resolve = vi.fn((_subject: string, _organizationId?: string) =>
+    Promise.resolve({ version: 2 }),
+  )
+  expect(await commitOwnerVisibility('z', input, resolve, write)).toEqual({
     status: 'forbidden',
   })
   expect(write).not.toHaveBeenCalled()
-  expect(
-    await setOwnedVisibility('s', input, () => Promise.resolve({ version: 2 }), write),
-  ).toEqual({
+  expect(await commitOwnerVisibility('s', input, () => Promise.resolve(undefined), write)).toEqual({
+    status: 'forbidden',
+  })
+  expect(write).not.toHaveBeenCalled()
+  expect(await commitOwnerVisibility('s', input, resolve, write)).toEqual({
     status: 'conflict',
   })
   expect(write).toHaveBeenCalledExactlyOnceWith(input, 2)
+  expect(resolve).toHaveBeenLastCalledWith('s', 'o')
+  const personal = { ...input, ownerId: 's' }
+  const personalResolve = vi.fn(() => Promise.resolve({}))
+  const accepted = vi.fn(() => Promise.resolve(true))
+  expect(await commitOwnerVisibility('s', personal, personalResolve, accepted)).toEqual({
+    status: 'ok',
+  })
+  expect(personalResolve).toHaveBeenCalledExactlyOnceWith('s', undefined)
+  expect(accepted).toHaveBeenCalledExactlyOnceWith(personal, null)
 })
 
 test('history combination requires matching snapshots and respects the branch budget', () => {
