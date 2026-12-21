@@ -1,5 +1,6 @@
 {
   "profiles": [
+    {"id": "organization-work-time", "reviewOwner": "workforce/working-time", "purpose": "組織班表、政策及加班管理", "risk": "P0", "challenge": "驗證現任 Owner、成員與版本，禁止自審", "intents": ["workforce/time/organization-time/read", "workforce/time/organization-time/publish", "workforce/time/organization-time/review"]},
     {
       "id": "session-identity",
       "reviewOwner": "iam/identity",
@@ -356,7 +357,7 @@
     },
     {
       "id": "participation-repository",
-      "reviewOwner": "repository/repository",
+      "reviewOwner": "workforce/attendance",
       "purpose": "參與查詢與個人場次",
       "risk": "P0",
       "challenge": "來源資格和本人範圍同時有效，列表與統計一致",
@@ -999,6 +1000,141 @@
     }
   ],
   "cases": [
+    {
+      "file": "tests/e2e/e2e-information.spec.ts",
+      "title": "the browser refreshes files after losing the upload response and reuses the same intent",
+      "digest": "1b86a7fa9fc84e0b0332adb1f47f0b8d2a051ce5da117b891481e0e4d08fd1e6",
+      "observations": {
+        "content/file/write-file/create": "瀏覽器在真實 multipart 回應遺失後僅手動重送，原收據仍只有一份物件",
+        "content/file/read-files/list": "首次回應遺失後清單出現新檔，尚未重送",
+        "content/file/read-files/history": "重送後進入檔案頁，原版次下載連結可見"
+      }
+    },
+    {
+      "file": "tests/e2e/e2e-information.spec.ts",
+      "title": "the same actor and request in two repositories cannot cross-resolve identical filenames",
+      "digest": "b3e64208b7d09577070100eb9f832eb1e1c678603b86adeae77d22117adb2132",
+      "observations": {
+        "content/file/write-file/create": "同一帳號在兩個庫使用相同鍵與相同檔名，得到獨立版次",
+        "content/file.download": "兩個庫各自下載正確內容，互換來源庫拒絕",
+        "content/knowledge-entry/draft": "同一帳號有兩個庫的寫權仍不可跨庫採用固定證據"
+      }
+    },
+    {
+      "file": "tests/e2e/e2e-information.spec.ts",
+      "title": "lost publication acknowledgement and competing revisions retain only committed objects",
+      "digest": "3d0b8f3cdcea1831c3e7e6206af782f43f2916c7c5a7607ad61e1d48a497096b",
+      "observations": {
+        "content/file/write-file/create": "拒絕錯誤主體，已提交卻失去回應後以原意圖重送，只保留已引用物件",
+        "content/file/write-file/revise": "同版並行僅一筆成功，異檔同鍵衝突，物件清冊與歷史一致",
+        "content/file.download": "逐一下載舊版與新版本並比對實際內容"
+      }
+    },
+    {
+      "file": "tests/e2e/e2e-information.spec.ts",
+      "title": "pinned knowledge follows current access and a revoked in-flight writer leaves no revision",
+      "digest": "914668adfee549db97d4165a38ca74bf14e01a081ec8bba9c2da228350b28f32",
+      "observations": {
+        "content/file/write-file/revise": "暫存後撤銷寫權，交易拒絕，物件與版本不增加",
+        "content/knowledge-entry/draft": "錯誤檔案配對無法建稿，原證據建稿成功",
+        "content/knowledge-entry/verify": "草稿非管理者不可見，管理者驗證後才可發布",
+        "content/knowledge-entry/publish": "新版上傳後發布仍保留原證據",
+        "content/knowledge-entry/read": "撤權前後比較同一條目，另一位有效讀者仍可讀",
+        "content/knowledge-entry/withdraw": "撤回後管理者也無法讀取，檔案仍留存",
+        "content/file.download": "撤權前可讀指定舊版，撤權後不可下載"
+      }
+    },
+    {
+      "file": "tests/e2e/e2e-information.spec.ts",
+      "title": "issue list and detail keep the linked edition and omit a mismatched historical file",
+      "digest": "ad201d21647c171ef9f34546c5643ec92fdfde1197cd0508500a2848a9ecd177",
+      "observations": {
+        "repository/issue/manage-issue-evidence/link": "固定首版且拒絕錯配，拒絕後仍可在相同鍵建立測試資料",
+        "repository/issue.detail": "詳情只回原本固定證據，忽略錯配版本且不修復歷史列",
+        "repository/issue.list": "清單仍保留舊版且排除錯配列"
+      }
+    },
+    {
+      "file": "tests/properties/properties-knowledge.test.ts",
+      "title": "rechecks source authority, generation and the pinned evidence on each publication attempt",
+      "digest": "7935fbfe6bd03f862ad6db31868ce929300c182554fe73d7c9f7967f2fb6fef4",
+      "observations": {
+        "content/knowledge-entry/publish": "重試時撤權、降權、跨世代或證據失效不產生新寫入"
+      }
+    },
+    {
+      "file": "tests/properties/properties-knowledge.test.ts",
+      "title": "discloses only the public knowledge fields and stops disclosing a published claim when its fixed evidence expires",
+      "digest": "4ff47d6118ad20a2f53d25f7dcc1c39ee0fa33dde7bdee467ffa04d8374c0c0b",
+      "observations": {
+        "content/knowledge-entry/read": "HTTP 契約過濾內部資料，失去固定證據後不回傳內容"
+      }
+    },
+    {
+      "file": "tests/e2e/e2e-line-management.spec.ts",
+      "title": "project binding needs a fresh group mention and cannot reuse consumed proof",
+      "digest": "3d3dd34a60781230e162f17fc8e0cd260e8fa4135b0d5d64a78f6e5f750b5f1a",
+      "observations": {
+        "interaction/groupBinding/http": "專案綁定後由畫面填報並經 HTTP 重讀，跳階與重送交付衝突，完成質檢及驗收，解綁後工作不可見"
+      }
+    },
+    {
+      "file": "tests/properties/properties-line-work.test.ts",
+      "title": "rereads repository grants and binding generation before revealing a name or recording work",
+      "digest": "9659c939d4e884d3542a99abfd0d0f459b9d5df16a98bf27af7c4cf542b53ac6",
+      "observations": {
+        "interaction/groupBinding/http": "Repository 工作來源拒絕撤權、舊世代、缺席與舊版次。通過時同一嘗試暫存工作與異動紀錄"
+      }
+    },
+    {
+      "file": "tests/e2e/e2e-financial-settlement.spec.ts",
+      "title": "checkout approval and compensation are atomic across retries and concurrent delivery",
+      "digest": "f565fd80f7e68c4f119b5af583b2ca02e2d7e5e7d577f3c47978edf509264914",
+      "observations": {
+        "finance/disbursement/approve": "同一場次雙重投遞與並行批准只入帳一次，舊世代、無權及提交前失敗不扣款",
+        "finance/disbursement/reverse": "收據不符拒絕，並行沖銷只有一筆退還，異意圖衝突",
+        "finance/disbursement/reconcile": "本人核對原發放與沖銷交易",
+        "finance/budget/create": "同鍵同意圖重放，改額衝突",
+        "finance/budget/allocate": "建立兩級配置後按庫消耗",
+        "points/points/grant": "治理啟用後禁止直接發放"
+      }
+    },
+    {
+      "file": "tests/e2e/e2e-financial-settlement.spec.ts",
+      "title": "competing rewards cannot consume the same remaining capacity",
+      "digest": "b918de4a7b2f09b4a02cb19e2e5ec4424d8fa768e9d7a4f5c7eefb8db508513e",
+      "observations": {
+        "finance/disbursement/grant": "兩筆各七十點競爭一百額度，只有一筆成立，異額重送衝突"
+      }
+    },
+    {
+      "file": "tests/e2e/e2e-financial-settlement.spec.ts",
+      "title": "fixed claim evidence survives replay and rejection without awarding points",
+      "digest": "9d677997922405932053a62dcf68e02cd84d12c53cd5389d8692e69722434a17",
+      "observations": {
+        "finance/disbursement/submit": "同一憑證重送，換版衝突",
+        "finance/disbursement/reject": "拒絕後不能重新核准",
+        "finance/disbursement/withdraw": "只有本人可撤回，重送不入帳"
+      }
+    },
+    {
+      "file": "tests/properties/properties-financial.test.ts",
+      "title": "expense replay preserves pinned evidence and only independently approved minor units enter the summary",
+      "digest": "e195ceeebddc697f051b6ea56b9da26cb8f5ce0a27a5b0c40645458345aadf12",
+      "observations": {
+        "finance/expense-claim/submit": "固定證據重播不重寫，換版拒絕",
+        "finance/expense-claim/approve": "自審、無證據及失去成員資格拒絕",
+        "finance/expense-claim/summarize": "重複引用只計一次，不可讀紀錄不計"
+      }
+    },
+    {
+      "file": "tests/e2e/e2e-finance-replay.spec.ts",
+      "title": "retrying a reward after the HTTP response is lost spends the budget once",
+      "digest": "6d744303276e3589f8eca9fd53b260f1d386b5ca9f297b7349a1a4363e03c2f3",
+      "observations": {
+        "finance/disbursement/grant": "瀏覽器丟失回應後使用原意圖重送，預算與餘額只增加一次"
+      }
+    },
     {
       "file": "tests/e2e/e2e-enterprise-admission.spec.ts",
       "title": "enterprise admission across separate owners and atomic transfer",

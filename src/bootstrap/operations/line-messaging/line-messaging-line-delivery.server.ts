@@ -1,5 +1,5 @@
 import { conversationTransactions } from '../../dependencies/repository/firestore/repository-conversation.server.ts'
-import { maySendPrivateActivity } from '../repository/repository-line-private-activity.server.ts'
+import { maySendPrivateActivity } from '../workforce/workforce-line-private-activity.server.ts'
 import { maySendTrial } from './line-messaging-line-review.server.ts'
 import { resolveConversationDigest } from './line-messaging-conversation-digest.server.ts'
 import { mayDeliverLineGroup } from '../repository/repository-line-group-delivery.server.ts'

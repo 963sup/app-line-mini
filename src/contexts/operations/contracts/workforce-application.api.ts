@@ -23,3 +23,12 @@ export { operateParticipation } from '../application/workforce-operate-participa
 
 export { cachedCalendar } from '../application/workforce-calendar-cache.command.ts'
 export { readSchedule } from '../application/workforce-schedule.query.ts'
+export { organizationObservations } from '../application/workforce-working-time.query.ts'
+export {
+  manageOrganizationTime,
+  operateOrganizationTime,
+} from '../application/workforce-organization-time.command.ts'
+export {
+  stagePrivateActivityResult,
+  authorizePrivateActivity,
+} from '../application/workforce-private-activity.handler.ts'

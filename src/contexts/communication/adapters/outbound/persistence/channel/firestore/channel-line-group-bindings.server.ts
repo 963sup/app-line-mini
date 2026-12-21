@@ -14,6 +14,7 @@ import type { Firestore, Transaction } from 'firebase-admin/firestore'
 import type {
   GroupBinding,
   GroupBindingSettings,
+  GroupListing,
 } from '../../../../../contracts/channel-persistence.api.ts'
 import type { ResourceScope } from '../../../../../../../core/resource/resource-scope.core.ts'
 
@@ -115,9 +116,9 @@ export function lineGroupBindings(db: Firestore) {
   }
 }
 /** Bind settings and candidate reads to the current attempt only. */
-export function bindingSettingsInScope(scope: TransactionScope): GroupBindingSettings & {
-  forGroup: (groupId: string) => Promise<Array<GroupBinding>>
-} {
+export function bindingSettingsInScope(
+  scope: TransactionScope,
+): GroupBindingSettings & GroupListing {
   const { db, transaction } = firestoreTransaction(scope)
   const store = lineGroupBindings(db)
   return {

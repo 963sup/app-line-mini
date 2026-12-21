@@ -1,3 +1,8 @@
+import {
+  announcementSource,
+  readAnnouncementPublication,
+} from './repository-announcement-source.service.ts'
+import type { AnnouncementReadPorts } from './repository-announcement-source.service.ts'
 import { decideAnnouncement } from '../domain/repository-content-announcement.aggregate.ts'
 import type {
   AnnouncementCommand,
@@ -20,36 +25,12 @@ export async function manageAnnouncement(
     : ({ status: 'ok' } as const)
 }
 
-type RepositoryReader = (id: string) => Promise<
-  | {
-      ownerId: string
-      ownerGeneration: number
-      archived: boolean
-      ownerAccess?: { canManage: boolean }
-    }
-  | undefined
->
-export type AnnouncementPorts = {
-  repository: RepositoryReader
+type AnnouncementPorts = {
+  repository: AnnouncementReadPorts['repository']
   store: (target: AnnouncementReference, generation: number) => AnnouncementStore
 }
 
-/** A repository transfer invalidates the previous owner's references. Only the live generation may be read or written. */
-export async function announcementSource(
-  { ownerId, repositoryId }: Pick<AnnouncementReference, 'ownerId' | 'repositoryId'>,
-  read: RepositoryReader,
-) {
-  const repository = await read(repositoryId)
-  if (!repository || repository.ownerId !== ownerId) return
-  return {
-    location: { ownerId, repositoryId, ownerGeneration: repository.ownerGeneration },
-    access: {
-      canManage: repository.ownerAccess?.canManage === true,
-      archived: repository.archived,
-    },
-  }
-}
-
+/** Resolve the current source before any read or change in this attempt. */
 export async function operateAnnouncement(command: AnnouncementCommand, ports: AnnouncementPorts) {
   const source = await announcementSource(command, ports.repository)
   if (!source) return { status: 'not-found' } as const
@@ -60,13 +41,13 @@ export async function operateAnnouncement(command: AnnouncementCommand, ports: A
   )
 }
 
-/** IAM owns versioned receipts. Resolve the source generation once, then re-read publication in that same attempt. */
+/** Notification checks the displayed version before recording a receipt. Resolve the source generation once, then re-read publication in that same attempt. */
 export async function acknowledgeAnnouncement<TResult>(
   target: AnnouncementReference & { version: number },
-  ports: AnnouncementPorts,
+  ports: AnnouncementReadPorts,
   mark: (
     version: number,
-    read: () => ReturnType<typeof manageAnnouncement>,
+    read: () => ReturnType<typeof readAnnouncementPublication>,
     generation: number,
   ) => Promise<TResult>,
 ) {
@@ -76,8 +57,8 @@ export async function acknowledgeAnnouncement<TResult>(
   return mark(
     target.version,
     () =>
-      manageAnnouncement(
-        { ...target, action: 'read' },
+      readAnnouncementPublication(
+        target,
         { canManage: false, archived: source.access.archived },
         ports.store(target, ownerGeneration),
       ),

@@ -2,6 +2,8 @@
 
 [Decision identity, authority and evidence](adr/0006-semantic-evidence.md)
 
+[資源決策、交易與驗證邊界提案](adr/0011-resource-boundaries.md)
+
 <a id="diagram-01"></a>
 
 ```mermaid

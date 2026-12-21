@@ -1,9 +1,8 @@
-import { HumanPanel } from '../../features/resource/human/resource-human.entry'
 import { createFileRoute } from '@tanstack/react-router'
 import { CheckoutUpdates } from '../resource/financial/resource-checkout-updates-content.view'
 import { isOrganizationId } from '../../../../contexts/governance/contracts/organization-client.api'
 
-import { RepositoryActivity } from '../../features/repository/repository-public.entry'
+import { RepositoryActivity } from '../../features/workforce/attendance/workforce-attendance.entry'
 import { useRepositoryPageContext } from '../../layouts/repository/repository-context.model'
 
 function RepositoryActivityPage() {
@@ -13,12 +12,6 @@ function RepositoryActivityPage() {
     <RepositoryActivity
       key={ownerId + '/' + repositoryId + '/' + (session ?? '')}
       sessionId={session}
-      renderParticipation={(generation, sessions) => (
-        <HumanPanel
-          key={JSON.stringify([subject, ownerId, repositoryId, generation])}
-          {...{ subject, ownerId, repositoryId, generation, sessions }}
-        />
-      )}
       renderReviews={
         isOrganizationId(ownerId)
           ? (ids) => (

@@ -7,8 +7,6 @@ export const views = {
   timeline: 'timeline',
   discussions: 'discussions',
   contributors: 'contributors',
-  participation: 'participation',
-  activity: 'activity',
   workflow: 'workflow',
   runs: 'runs',
   usage: 'usage',

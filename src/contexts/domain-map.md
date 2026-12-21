@@ -239,7 +239,7 @@ Team 與 Repository 的治理語意由當前父資源或所有者解析，沿用
 | ----------------------------------------- | -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
 | Owner 容器歸屬                            | Repository／Project 保存各自當前歸屬；Account 保存名稱空間與成員           | 列出指定 Owner 的資源。Owner 範圍、有效成員與個別資源讀權分開檢查；移轉後重驗當前歸屬。                   |
 | Repository 容納 Issue／Discussion         | Repository                                                                 | 庫內路由與跨庫候選查詢。僅有庫摘要讀權時只揭露核准的庫摘要。                                              |
-| Repository 容納 Resource.Information File | Resource.Information 持有檔案與固定版次；Repository 提供來源歸屬及當前讀權 | Finance 與知識條目依用途驗證固定版次；引用維持原始資料所有權。                                            |
+| Repository 容納 Resource.Information File | Resource.Information 持有檔案與固定版次；Repository 提供來源歸屬及當前讀權 | Issue、Financial、Knowledge 依用途驗證固定版次。已發布的引用保留原版識別，每次使用重新查核。                                            |
 | Project Item 收錄 Issue                   | Project 持有 Item 與收錄；Repository 持有 Issue                            | 可跨 Owner。查看 Item 依 Project；呈現來源欄位與開啟 Issue 依 Repository。解除或封存使用 Project 的狀態。 |
 | Project 連結 Repository                   | Project 持有導覽 Link                                                      | 同 Owner 的導覽，目標摘要與內容仍依 Repository 當前讀權。                                                 |
 | Membership、直接角色與團隊授權            | Account 持名冊與 Team；Repository 持庫直接角色等來源事實；IAM 評估有效資格 | 產生候選範圍及來源資格。Summary Grant 僅可揭露摘要，Team 存取使用有效世代。                               |
@@ -252,6 +252,14 @@ Team 與 Repository 的治理語意由當前父資源或所有者解析，沿用
 資源查詢透過上述來源契約解析、篩選或聚合；索引保存必要的派生引用即可。新增關係時先定義所有者、生命週期、兩端的資料揭露與操作資格，再按具名映射接線。
 
 ## Context Map（上下文關係）
+
+### Information 的供需邊界
+
+[供需圖](../../docs/development/refactoring.md#diagram-information-boundaries)呈現業務事實及用途。跨域依賴透過 Bootstrap 組裝，固定引用和知識驗證沿用呼叫端的交易。[發布與回復](../../docs/domain/resource.invariants.md#ports-8)
+
+群組別名及規則只在對話來源有效時參與回答。公告的群組採納與一般發布分開保存，Notification 只對收件人仍有權閱讀的公告記錄已讀。知識條目要求獨立的草稿、驗證、發布與撤回。
+
+### 交易與來源協作
 
 [單次預約](collaboration/application/repository-appointment.command.ts)由 Repository 判定到期、歸屬世代及終態。Project 判定待辦可寫性，於同一 Scope 建立待辦。私訊由 Resource 提供參與事實，IAM 提供當前綁定及同意，Repository 重驗原收件人，LINE 只負責技術送達。
 
@@ -278,7 +286,7 @@ Team 與 Repository 的治理語意由當前父資源或所有者解析，沿用
 | Organization、Repository、Project          | [全域資源檢視](../../docs/design/collaboration/global-resource-views.md) | Account 提供候選 Owner。Repository 提供公開瀏覽與直接授權摘要，並與 Project 各自核對讀權。IAM 目錄用例依類別選擇來源，Bootstrap 注入查詢，App 負責顯示排序。                                          |
 | Repository、Project                        | Notification                                                             | 來源提供有權讀取的 Milestone 或 Item Date Field。Notification 同交易重驗來源、判斷 UTC 期限並更新個人訂閱與應用內收據。[期限接線](../bootstrap/operations/account/reminder/account-source-reminder.server.ts) |
 | Project（候選協作）                        | 通知（候選）                                                             | 啟動 Project 事件通知前須核定事件與消費者；涉及來源項目時須重驗讀權。現行指派與關閉通知的來源是 Repository                                                                                            |
-| Channel.Conversation                       | Project、Resource.Financial                                              | 確認與採納共用交易。來源提供政策世代與版本，Project 裁定待辦，Finance 裁定費用草稿，公告由 Content 自行裁定。[採納接線](../bootstrap/operations/line-messaging/line-messaging-conversation-tools.server.ts)          |
+| Channel.Conversation                       | Project、Resource.Financial                                              | 確認與採納共用交易。來源提供政策世代與版本，Project 裁定待辦，Financial 裁定費用草稿，受限公告由 Repository.Content 裁定。[採納接線](../bootstrap/operations/line-messaging/line-messaging-conversation-tools.server.ts)          |
 | Project                                    | Channel.Conversation                                                     | 摘要提交時重讀有權查看的目的域狀態，Notification 核對訂閱並依群組政策時區選取未結項目。[摘要接線](../bootstrap/operations/line-messaging/line-messaging-conversation-digest.server.ts)                               |
 | Channel.Conversation                       | Notifications／Tools 畫面                                                | 具名入口依當前有效來源呈現審核、事項與摘要設定。                                                                                                                                                      |
 | IAM、Repository                            | Resource                                                                 | 同一來源讀取取得 Repository 歸屬世代、完整讀權與有效 Owner 資格。Resource.Financial 與 Resource.Information 的知識條目模組依各自用途驗證固定 File Revision。                                          |
@@ -346,7 +354,7 @@ Team 與 Repository 的治理語意由當前父資源或所有者解析，沿用
   - 否則：駁回
     - Finance → Finance：保存決策，不入帳
 
-[Activity 參與投影](collaboration/application/repository-project-human-activity.query.ts)僅取 Human 已授權的紀錄欄位。庫存移交與版次發布仍由 Physical、Information 持有。未建立對應 Activity 消費者前，作業引用不能推導異動成功。
+[Activity 參與投影](operations/application/workforce-project-human-activity.query.ts)僅取 Human 已授權的紀錄欄位。庫存移交與版次發布仍由 Physical、Information 持有。未建立對應 Activity 消費者前，作業引用不能推導異動成功。
 
 Activity、收件匣、本人 Points 帳本共用本人查詢。Finance 提供進度與決策，Repository 逐次授權原始時段。[使用者操作](../../docs/domain/resource.invariants.md#domain-financial-governance) · [Actions](../../docs/domain/repository.model.md#domain-actions-cases) · [Activity](../../docs/domain/repository.model.md#scope-20) · [Finance](../../docs/domain/resource.invariants.md#domain-financial-governance) · [Points](../../docs/domain/resource.model.md#domain-financial-points-scope) · [費率與試算](../../docs/domain/resource.invariants.md#domain-financial-governance)
 

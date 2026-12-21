@@ -22,7 +22,10 @@ export {
   type GroupBinding,
 } from '../domain/channel-group-binding-resource-group.aggregate.ts'
 
-export type { GroupBindingSettings } from '../ports/outbound/channel-group-binding-settings.out-port.ts'
+export type {
+  GroupBindingSettings,
+  GroupListing,
+} from '../ports/outbound/channel-group-binding-settings.out-port.ts'
 export type { ChatLink } from '../domain/channel-endpoint-chat-link.aggregate.ts'
 export type { ChatLinkStore } from '../ports/outbound/channel-chat-link.out-port.ts'
 export type { CreationSession } from '../domain/channel-conversation-creation.policy.ts'

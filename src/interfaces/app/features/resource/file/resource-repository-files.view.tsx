@@ -1,4 +1,3 @@
-import { refreshFamilies } from '../../../query/query-refresh.model'
 import { ReadFailure } from '@/interfaces/app/feedback/feedback-read-failure.view'
 import { formText } from '@/interfaces/shadcn/lib/form-text'
 import {
@@ -27,36 +26,17 @@ import { NativeSelect, NativeSelectOption } from '@/interfaces/shadcn/components
 import { failureText } from '@/interfaces/app/feedback/feedback-failure-text.model'
 import { useId, useRef, useState } from 'react'
 import type { ReactNode, SubmitEvent } from 'react'
-import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Button } from '../../../../shadcn/components/ui/button'
 import { Input } from '../../../../shadcn/components/ui/input'
-import { run as readFiles } from '../../../../../contexts/operations/adapters/inbound/functions/resource/information/file/read-files.functions'
-import { run as writeFile } from '../../../../../contexts/operations/adapters/inbound/functions/resource/information/file/write-file.functions'
 import { Checkbox } from '@/interfaces/shadcn/components/ui/checkbox'
+import { useFilePublication, useFileQuery } from './resource-file-query.model'
+import type { Scope } from './resource-file-query.model'
 import { FileExtraction } from './resource-file-extraction.view'
 import type { ExtractionTarget, Picker } from './resource-file-extraction.view'
 import {
   maxExtractionSources,
   maxFileBytes,
 } from '../../../../../contexts/operations/contracts/resource-client.api.ts'
-
-type Scope = { subject: string; repositoryId: string }
-
-const fileScope = ({ subject, repositoryId }: Scope) =>
-  ['repository.files', subject, repositoryId] as const
-
-/** Shared file summary and immutable revision queries within the active repository. */
-function fileOptions(scope: Scope, fileId?: string) {
-  return queryOptions({
-    queryKey: [...fileScope(scope), fileId ?? null],
-    queryFn: async ({ signal }) => {
-      const result = await readFiles({ data: { ...scope, fileId }, signal })
-      if (result.status === 'not-found') return null
-      if (result.status !== 'ok') throw result
-      return result
-    },
-  })
-}
 
 /** Expose only authorized, current file summaries. A reference pins the selected revision. */
 export function RepositoryDocumentTargets({
@@ -68,7 +48,7 @@ export function RepositoryDocumentTargets({
     targets: Array<{ fileId: string; id: string; title: string; version: number }>,
   ) => ReactNode
 }) {
-  const list = useQuery(fileOptions(scope))
+  const list = useFileQuery(scope)
   return children(list.isSuccess ? (list.data?.files ?? []) : [])
 }
 
@@ -109,7 +89,7 @@ function EarlierRevisions({
   picker: Picker
 }) {
   const [open, setOpen] = useState(false)
-  const history = useQuery({ ...fileOptions(scope, fileId), enabled: open })
+  const history = useFileQuery(scope, fileId, open)
   return (
     <Collapsible open={open} onOpenChange={setOpen} className="w-full">
       <CollapsibleTrigger render={<Button variant="ghost" size="sm" />}>
@@ -149,7 +129,7 @@ export function RepositoryFileWorkspace({
   renderFile: (id: string, title: string) => ReactNode
 }) {
   const [open, setOpen] = useState(false)
-  const list = useQuery(fileOptions(scope))
+  const list = useFileQuery(scope)
   const targets = list.isSuccess ? (list.data?.files ?? []) : []
   const upload = canWrite && (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -242,7 +222,7 @@ export function RepositoryFiles({
   revisionId?: string
   renderRevisionLink?: (id: string) => ReactNode
 }) {
-  const query = useQuery(fileOptions(scope, fileId))
+  const query = useFileQuery(scope, fileId)
   if (query.isPending) return <p role="status">{m.loading_files()}</p>
   if (query.isError)
     return <ReadFailure message={failureText(query.error)} onRetry={() => void query.refetch()} />
@@ -306,17 +286,10 @@ function FileForm({
   current?: { fileId: string; version: number }
   onCreated?: () => void
 }) {
-  const client = useQueryClient()
   const fieldId = useId()
   const [fileError, setFileError] = useState<string>()
   const last = useRef<{ file: File; title: string; id: string } | null>(null)
-  const mutation = useMutation({
-    mutationFn: async (data: FormData) => {
-      const result = await writeFile({ data })
-      if (result.status !== 'ok') throw result
-    },
-    onSuccess: () => refreshFamilies(client, [fileScope(scope)]),
-  })
+  const mutation = useFilePublication(scope)
 
   function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -336,7 +309,6 @@ function FileForm({
       last.current = { file: selected, title, id: crypto.randomUUID() }
     data.set('action', current ? 'revise' : 'create')
     data.set('requestId', last.current.id)
-    data.set('repositoryId', scope.repositoryId)
     if (current) {
       data.set('fileId', current.fileId)
       data.set('expectedVersion', String(current.version))
@@ -404,7 +376,7 @@ function FileForm({
 
 /** Only observe the file list mounted by the Content screen. Never persist titles in a commit. */
 export function RepositoryFileLabel({ scope, fileId }: { scope: Scope; fileId: string }) {
-  const list = useQuery({ ...fileOptions(scope), enabled: false })
+  const list = useFileQuery(scope, undefined, false)
   const title = list.isSuccess
     ? list.data?.files?.find((file) => file.fileId === fileId)?.title
     : undefined
@@ -420,8 +392,10 @@ export function RepositoryEvidencePicker({
   onPick?: (fileId: string, revisionId: string) => void
 }) {
   const [fileId, setFileId] = useState('')
-  const list = useQuery(fileOptions(scope))
-  const history = useQuery({ ...fileOptions(scope, fileId), enabled: !!fileId })
+  const list = useFileQuery(scope)
+  const available = list.data?.files?.some((file) => file.fileId === fileId) ?? false
+  const history = useFileQuery(scope, fileId, available)
+  const revisions = available ? history.data?.revisions : undefined
   return (
     <>
       <label className="grid gap-1">
@@ -454,10 +428,10 @@ export function RepositoryEvidencePicker({
           }
           required
           defaultValue=""
-          disabled={!history.data?.revisions?.length}
+          disabled={!revisions?.length}
         >
           <NativeSelectOption value="">{m.select_version()}</NativeSelectOption>
-          {history.data?.revisions?.map((version) => (
+          {revisions?.map((version) => (
             <NativeSelectOption key={version.id} value={version.id}>
               {m.version()} {version.version}
             </NativeSelectOption>
@@ -465,7 +439,7 @@ export function RepositoryEvidencePicker({
         </NativeSelect>
       </label>
       {(list.isError || history.isError) && (
-        <p role="alert">{String(list.error ?? history.error)}</p>
+        <p role="alert">{failureText(list.error ?? history.error)}</p>
       )}
     </>
   )

@@ -230,6 +230,16 @@ retainContracts('iam', 'account', {
 retainContracts('social', 'account', {
   'follow/set-follow': { '': 'account.profile.setFollow' },
 })
+retainContracts('workforce', 'repository', {
+  'activity/list-eligible': { '': 'repository.activity.listEligible' },
+  'activity/read-own-active': { '': 'repository.activity.readOwnActive' },
+  'activity/repository-activity': {
+    checkIn: 'repository.activity.checkIn',
+    checkOut: 'repository.activity.checkOut',
+    list: 'repository.activity.list',
+    participation: 'repository.activity.participation',
+  },
+})
 retainContracts('workforce', 'resource', {
   'human/human': {
     approveCorrection: 'resource.human.approveCorrection',
@@ -604,7 +614,6 @@ export function adapterDirectory(context: string, capability: string) {
     return 'iam'
   if (context === 'notification' && ['inbox', 'subscription'].includes(capability))
     return 'repository'
-  if (context === 'workforce' && capability === 'human') return 'resource'
   if (
     (context === 'notification' && ['reminder', 'read-receipt'].includes(capability)) ||
     (context === 'social' && capability === 'follow') ||

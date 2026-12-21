@@ -2,22 +2,17 @@ import { lazy } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import { useMiniAppContext } from '../../layouts/mini-app/mini-app-context.model'
 
+import {
+  LineWork,
+  workActions,
+} from '../../features/interaction/group-binding/interaction-line-work.entry'
+
 const HomeContent = lazy(() => import('./global-home-content.view'))
 
 const Management = lazy(() => import('./global-line-management.view'))
-const workActions = [
-  'bindings',
-  'unbind',
-  'progress',
-  'report',
-  'deliver',
-  'check',
-  'accept',
-] as const
 function isWork(value: ManagementAction): value is (typeof workActions)[number] {
   return workActions.some((v) => v === value)
 }
-const Work = lazy(() => import('./global-line-work.view'))
 const actions = [
   ...workActions,
   'new-enterprise',
@@ -49,7 +44,7 @@ function RoutePage() {
 
   if (line && isWork(line))
     return groupId ? (
-      <Work
+      <LineWork
         key={JSON.stringify([session.account.id, line, groupId])}
         action={line}
         subject={session.account.id}

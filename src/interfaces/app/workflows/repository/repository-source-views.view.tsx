@@ -63,7 +63,7 @@ export function RepositoryCalendarSources({
   )
 }
 
-/** Repository publishes announcements and Account tracks the viewer's receipts. */
+/** Repository publishes announcements and Notification tracks the viewer's receipts. */
 export function RepositoryDiscussionAnnouncements({ scope }: { scope: RepositorySourceTarget }) {
   const [number, setNumber] = useState<number>()
   return (

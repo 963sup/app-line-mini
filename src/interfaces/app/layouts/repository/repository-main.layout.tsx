@@ -1,3 +1,4 @@
+import { RepositoryCheckInButtons } from '../../features/workforce/attendance/workforce-attendance.entry'
 import type { TrafficSection } from '../../../../contexts/collaboration/contracts/repository-client.api.ts'
 import { CheckoutUpdates } from '../../features/finance/disbursement/finance-disbursement.entry'
 import { isOrganizationId } from '../../../../contexts/governance/contracts/organization-client.api'
@@ -6,7 +7,6 @@ import { settingsPanels } from './repository-settings-panels.model'
 import { GitBranch, History } from 'lucide-react'
 import { useNavigate } from '@tanstack/react-router'
 import {
-  RepositoryCheckInButtons,
   RepositoryProvider,
   RepositoryRefresh,
   RepositoryStar,

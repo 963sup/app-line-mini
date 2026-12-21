@@ -6,6 +6,9 @@
 
 ## 決策條件
 
+- **MUST** 工時以組織與成員為界，逐庫比對當前組織及所有權世代後才彙總。組織 Owner 不得自審，個人庫不得提供組織工時。見 [HUMAN-ORG-01](../oracles/workforce/organization-time.md)。重複觀測與重複扣除不改變時長。每日有效工時等於正常工時與加班候選之和，每毫秒至多消耗一次週期額度。見 [HUMAN-WORK-01](../oracles/workforce/working-time.md)。
+- **MUST NOT** 缺少班表或政策時套用預設上限、推定整段加班或自動產生應付款。
+
 - **MUST** 出勤、移動及成對觀察、班表、假別與更正。人力指派不構成出勤，觀察期間不自動變為核定工時。
 - **MUST NOT** 從快取、路徑或外部識別推定有效資格。
 - **SHOULD** 驗證過期世代、跨庫雙簽、重複請假、逆序時間、審核失敗後不得部分成立。
@@ -18,15 +21,17 @@
 
 ### Human 參與配對
 
-[Repository Activity](../../src/contexts/collaboration/contracts/repository-activity-repository-activity.contract.ts) 沿用原操作 ID，輸入輸出依 [Human 契約](../../src/contexts/operations/contracts/workforce-participation-schemas.schema.ts)。[群組命令](../../src/contexts/operations/application/workforce-group-check-in.command.ts)與 MINI App 共用[寫入用例](../../src/contexts/operations/application/workforce-record-participation.command.ts)。
+[Repository Activity](../../src/contexts/operations/contracts/workforce-activity-repository-activity.contract.ts) 沿用原操作 ID，輸入輸出依 [Human 契約](../../src/contexts/operations/contracts/workforce-participation-schemas.schema.ts)。[群組命令](../../src/contexts/operations/application/workforce-group-check-in.command.ts)與 MINI App 共用[寫入用例](../../src/contexts/operations/application/workforce-record-participation.command.ts)。
 
 [直接操作](../../src/contexts/operations/application/workforce-operate-participation.command.ts)先核對可選的預期身分，錯配時讀寫均不開交易。每次嘗試重驗參與資格。唯讀查詢不建寫入介面。寫入時，只有明示要求本人通知、預期身分相符且指定歸屬世代的新事件可附加通知意圖。當前授權與預期世代通過後先核對收據。新操作依序核對封存、圍籬及有效配對。透過[交易內的讀寫介面](../../src/contexts/operations/ports/outbound/workforce-participation.out-port.ts)共同提交場次、指標、收據、事件和必要待送工作。
 
-[查詢](../../src/contexts/operations/application/workforce-read-participation.query.ts)限制個人與管理者可見範圍，收據連結僅能取本人場次。參與日曆依台北時間彙整。見及。
+[查詢](../../src/contexts/operations/application/workforce-read-participation.query.ts)限制個人與管理者可見範圍，收據連結僅能取本人場次。參與日曆依台北時間彙整。查詢鍵與請求的預期身分都取自檢視者，受查成員只用於篩選。
+
+[組織工時](../../src/contexts/operations/application/workforce-organization-time.command.ts)每次重試重新核對組織、管理者和成員。只有交易成功且未排班的查詢才在交易外取得預設日曆，失敗回傳空版次，已排定期間保留指定版次。發布或審核後，依原請求檢視者及組織刷新工時與跨庫出勤，衝突或結果不明也重讀，不自動重送。[交易與日曆](../../tests/properties/properties-workforce-time.test.ts) · [查詢隔離](../../tests/properties/properties-query-boundary.test.ts)
 
 #### 本人有效場次查詢
 
-`repository.activity.readOwnActive` 經 [Repository RPC](../../src/contexts/collaboration/adapters/inbound/functions/repository/activity/read-own-active.functions.ts) 與 [公開契約](../../src/contexts/collaboration/contracts/repository-activity-read-own-active.contract.ts) 取得已驗證本人身分。輸入為空物件，不接受任意主體或作用域。Human 用例透過 Bootstrap 注入的查詢介面，在同一唯讀交易讀取 ActiveCheckIn、當前參與資格、Owner 世代及場次，且不修改指標、收據或事件。
+`repository.activity.readOwnActive` 經 [Repository RPC](../../src/contexts/operations/adapters/inbound/functions/workforce/activity/read-own-active.functions.ts) 與 [公開契約](../../src/contexts/operations/contracts/workforce-activity-read-own-active.contract.ts) 取得已驗證本人身分。輸入為空物件，不接受任意主體或作用域。Human 用例透過 Bootstrap 注入的查詢介面，在同一唯讀交易讀取 ActiveCheckIn、當前參與資格、Owner 世代及場次，且不修改指標、收據或事件。
 
 | 結果 | 語意 |
 | --- | --- |
@@ -40,11 +45,11 @@
 
 #### 本人可參與作業探索
 
-`repository.activity.listEligible` 經 [RPC](../../src/contexts/collaboration/adapters/inbound/functions/repository/activity/list-eligible.functions.ts) 與 [契約](../../src/contexts/collaboration/contracts/repository-activity-list-eligible.contract.ts) 從可信本人身分，在同一唯讀快照探索個人庫及現行組織成員庫。沿用來源可見清單，再以既有 Human 參與資格排除無完整讀權、非成員及封存庫。只回傳 ownerId、repositoryId、name、ownerGeneration、canManage（本人審批資格），空清單代表沒有合資格候選。定位及有效配對仍在原簽到交易判定；候選不是寫入授權或保留。
+`repository.activity.listEligible` 經 [RPC](../../src/contexts/operations/adapters/inbound/functions/workforce/activity/list-eligible.functions.ts) 與 [契約](../../src/contexts/operations/contracts/workforce-activity-list-eligible.contract.ts) 從可信本人身分，在同一唯讀快照探索個人庫及現行組織成員庫。沿用來源可見清單，再以既有 Human 參與資格排除無完整讀權、非成員及封存庫。只回傳 ownerId、repositoryId、name、ownerGeneration、canManage（本人審批資格），空清單代表沒有合資格候選。定位及有效配對仍在原簽到交易判定；候選不是寫入授權或保留。
 
 ### 人力操作
 
-[Resource RPC](../../src/contexts/operations/adapters/inbound/functions/resource/human/human.functions.ts)使用[具名契約](../../src/contexts/operations/contracts/workforce-human-human.contract.ts)。[Repository.Action](../../src/bootstrap/operations/repository/actions/repository-human-action.server.ts)調用 Human，[Repository.Activity](../../src/contexts/collaboration/application/repository-project-human-activity.query.ts)依申請時間由新到舊映射授權結果，不另存副本。從打卡紀錄展開「人力參與與申請」。時間欄依裝置時區輸入，傳送 Unix 毫秒。LINE 仍僅支援既有打卡。
+[Resource RPC](../../src/contexts/operations/adapters/inbound/functions/workforce/human/human.functions.ts)使用[具名契約](../../src/contexts/operations/contracts/workforce-human-human.contract.ts)。[Repository.Action](../../src/bootstrap/operations/workforce/workforce-human.server.ts)調用 Human，[Repository.Activity](../../src/contexts/operations/application/workforce-project-human-activity.query.ts)依申請時間由新到舊映射授權結果，不另存副本。從打卡紀錄展開「人力參與與申請」。時間欄依裝置時區輸入，傳送 Unix 毫秒。LINE 仍僅支援既有打卡。
 
 | resource.human 操作 | 輸入與結果 |
 | --- | --- |

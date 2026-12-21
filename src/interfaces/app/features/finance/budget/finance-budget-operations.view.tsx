@@ -51,6 +51,8 @@ function useBudgetMutation(subject: string, onReconcile?: () => Promise<void>) {
   const cache = useQueryClient()
   return useMutation({
     networkMode: 'always',
+    retry: false,
+    gcTime: 0,
     mutationFn: (data: BudgetInput) => run({ data }),
     onSettled: async (result, error, input) => {
       if (
@@ -121,12 +123,14 @@ function BudgetAction({
   const base = { expectedSubject: subject, ...target }
   const current = useQuery({
     queryKey: [...budgetQueryScope(subject), target, configuring],
-    queryFn: () => run({ data: { ...base, action: 'read', rateHistory: configuring } }),
+    queryFn: ({ signal }) =>
+      run({ signal, data: { ...base, action: 'read', rateHistory: configuring } }),
     enabled: validScope,
   })
   const parentQuery = useQuery({
     queryKey: [...budgetQueryScope(subject), parent],
-    queryFn: () => run({ data: { expectedSubject: subject, ...parent, action: 'read' } }),
+    queryFn: ({ signal }) =>
+      run({ signal, data: { expectedSubject: subject, ...parent, action: 'read' } }),
     enabled: validScope && childOnly,
   })
   const [inputError, setInputError] = useState(false)
@@ -305,8 +309,9 @@ function BudgetList({
       rootAfter ?? null,
     ],
     enabled: !!target.organizationId && oldParent,
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       run({
+        signal,
         data: {
           expectedSubject: subject,
           enterpriseId: target.enterpriseId,
@@ -325,8 +330,8 @@ function BudgetList({
       after ?? null,
     ],
     enabled: started && (!oldParent || generation !== undefined),
-    queryFn: () =>
-      run({ data: { ...base, action: 'list', affiliationVersion: generation, after } }),
+    queryFn: ({ signal }) =>
+      run({ signal, data: { ...base, action: 'list', affiliationVersion: generation, after } }),
   })
   const result =
     query.data && 'records' in query.data && !query.isFetching && !query.isError

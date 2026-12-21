@@ -1,8 +1,8 @@
 import { advanceWork } from '../domain/channel-group-binding-group-work.policy.ts'
 import type { WorkChange } from '../domain/channel-group-binding-group-work.policy.ts'
 import type { ResourceScope } from '../../../core/resource/resource-scope.core.ts'
-import { bindingSettingsTarget } from './channel-resolve-line-resource.query.ts'
-import type { resolveLineResource } from './channel-resolve-line-resource.query.ts'
+import { bindingSettingsTarget, workScope } from './channel-resolve-line-resource.query.ts'
+import type { GroupSources } from './channel-resolve-line-resource.query.ts'
 import {
   changeBinding,
   matchesBindingScope,
@@ -28,8 +28,7 @@ export async function manageGroupSettings(
   subject: string,
   command: GroupSettingsCommand | GroupWorkCommand,
   settings: GroupBindingSettings,
-  sources: {
-    resolve: (resource: ResourceScope, subject: string) => ReturnType<typeof resolveLineResource>
+  sources: GroupSources & {
     canEnableGroupCheckIn: (facts: { organizationOwned: boolean; archived: boolean }) => boolean
     eligibleForGroupDelivery: (facts: {
       ownerId: string
@@ -41,7 +40,10 @@ export async function manageGroupSettings(
   },
 ) {
   const { resource } = command.data
-  const resolved = await sources.resolve(resource, subject)
+  const resolved =
+    command.kind === 'work'
+      ? await workScope(sources, resource, subject, command.data.change)
+      : await sources.resolve(resource, subject)
   if (resolved.status !== 'ok') return resolved
   const facts = resolved.target
   const target = bindingSettingsTarget(resource.kind, facts, {

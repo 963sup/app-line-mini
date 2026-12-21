@@ -1,16 +1,19 @@
 import type { CheckInOutEvent } from '../contracts/workforce-public.api.ts'
 import type { TransactionScope } from '../../../core/transaction/transaction-scope.core.ts'
 import { checkoutEstimate, matchesBudget } from '../contracts/resource-public.api.ts'
-import type { DisbursementDependencies } from '../ports/outbound/resource-disbursement-dependencies.out-port.ts'
+import type {
+  DisbursementDependencies,
+  DisbursementStore,
+} from '../ports/outbound/resource-disbursement-dependencies.out-port.ts'
 
 /** Consume a committed checkout in the delivery transaction. Ineligible scopes have no financial effect. */
 export async function receiveCheckout(
   scope: TransactionScope,
   event: CheckInOutEvent,
-  deps: Pick<
-    DisbursementDependencies,
-    'ownership' | 'isMember' | 'repository' | 'store' | 'disbursements'
-  >,
+  deps: Pick<DisbursementDependencies, 'ownership' | 'isMember' | 'repository'> & {
+    store: (scope: TransactionScope) => Pick<ReturnType<DisbursementDependencies['store']>, 'read'>
+    disbursements: (scope: TransactionScope) => Pick<DisbursementStore, 'read' | 'create'>
+  },
 ) {
   if (event.type !== 'activity.checked-out' || !event.checkout) return
   const { actorId, repositoryId, ownerId: organizationId, sessionId: id } = event

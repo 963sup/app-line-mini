@@ -31,7 +31,6 @@ Named operations and public states of source Features → Workflow step-by-step 
 | [repository](repository/repository-public.entry.ts)                     | Repository selection and operation scope                                                          |
 | [repository-changes](repository-changes/repository-changes-public.entry.ts)     | Cache coordination after repository changes                                                       |
 | [confirmed-work](confirmed-work/confirmed-work-public.entry.ts)             | Coordination of confirmed work and source operations                                              |
-| [quick-participation](quick-participation/quick-participation-public.entry.ts)   | Select check-in, check-out, and leave targets according to current sessions and available sources |
 | [account-selection](account-selection/account-selection-public.entry.ts)       | Account selection and resource query refresh                                                      |
 
 The formal approval page opens the pending review list immediately after selecting an organization. Clear the previous draft when switching cases, operations, or scope; approval and points issuance must still be committed together by the server. Two-Person Acceptance · Operation Switching Acceptance

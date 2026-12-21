@@ -4,7 +4,10 @@ import type { FenceObservation } from '../../domain/workforce-attendance-check-g
 import type {
   Access,
   ActivityScope,
+  CalendarEdition,
   CheckInOutEvent,
+  HumanRecord,
+  WorkPeriod,
 } from '../../contracts/workforce-public.api.ts'
 import type {
   ActiveCheckIn,
@@ -21,6 +24,7 @@ export type ParticipationSource = {
 }
 type Filter = { member?: string; from?: number; until?: number }
 export type ParticipationQuery = ParticipationSource & {
+  evidence?: () => Promise<WorkEvidence>
   list: (filter: Filter, limit: number) => Promise<Array<CheckInSession>>
   observations: (filter: Filter) => Promise<Array<Pick<CheckInSession, 'subject' | 'checkedInAt'>>>
 }
@@ -36,4 +40,15 @@ export type ParticipationCommand = ParticipationSource & {
     event: CheckInOutEvent,
     receipt: { ownerGeneration: number; fingerprint: string },
   ) => Promise<void>
+}
+
+export type Observation = Pick<
+  CheckInSession,
+  'subject' | 'ownerGeneration' | 'checkedInAt' | 'checkedOutAt' | 'id'
+>
+export type WorkEvidence = {
+  periods: Array<WorkPeriod>
+  calendar: (version: string) => Promise<CalendarEdition | undefined>
+  records: () => Promise<Array<HumanRecord>>
+  sessions: () => Promise<Array<Observation>>
 }

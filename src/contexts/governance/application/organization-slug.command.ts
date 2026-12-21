@@ -9,7 +9,7 @@ import {
 } from '../domain/organization-account-governed-account.entity.ts'
 import { isAccountMember } from '../domain/organization-membership.aggregate.ts'
 import { mayManageOwners } from '../domain/organization-ownership.policy.ts'
-import type { UsernameStore } from '../ports/outbound/organization-username-store.out-port.ts'
+import type { UsernameReader } from '../ports/outbound/organization-username-store.out-port.ts'
 import { readUsername, resolveUsername } from './organization-read-username.query.ts'
 import { teamAddressGeneration } from '../domain/organization-username-address-access.policy.ts'
 import { slugTarget } from '../domain/organization-username-address.vo.ts'
@@ -109,7 +109,7 @@ export const enterpriseNames = {
 } as const
 
 type AccountSlugSources = {
-  names: UsernameStore
+  names: UsernameReader
   store: SlugStore
   readAccount: (ownerId: string) => Promise<AccountOwnershipFacts | undefined>
   permission: (

@@ -33,7 +33,6 @@ type ConversationPorts = {
     evidence: Preparation['evidence']
     permitted: (record: Conversation) => Promise<boolean>
   }
-  account?: (record: Conversation, characters: number, charge: boolean) => Promise<boolean>
   snapshot: UnitOfWork['run']
   unit: UnitOfWork
   store: (scope: TransactionScope) => Pick<Preparation, 'save' | 'revoke' | 'evidence'> & {
@@ -165,9 +164,7 @@ export async function operateConversation(
   let context = answer?.record ?? record
   const question = action === 'conversation-ask'
   const reviewed = answer ? confirmedAnswer(record, answer.expanded) : undefined
-  const charge = questionBudget(
-    (size) => ports.account?.(record, size, true) ?? Promise.resolve(true),
-  )
+  const charge = questionBudget(subject, record, ports)
   const semanticQuestion = record.policy.semantic && semantic ? answer?.expanded : undefined
   if (answer && semanticQuestion && !reviewed && semantic) {
     await charge(semanticQuestion.length)
@@ -215,23 +212,7 @@ export async function operateConversation(
       context,
       async (payload) => {
         if (!question) return ports.provide(payload, record)
-        const size = JSON.stringify(payload).length
-        await charge(size)
-        if (semanticQuestion) {
-          const valid = ports.account
-            ? await ports.account(record, size, false)
-            : await ports.snapshot(async (scope) => {
-                const live = await ports.store(scope).read()
-                return (
-                  !!live &&
-                  live.policy.id === record.policy.id &&
-                  live.revision === record.revision &&
-                  live.policy.subject === subject &&
-                  (await ports.permitted(scope, live))
-                )
-              })
-          if (!valid) throw Error('問答授權已失效')
-        }
+        await charge(JSON.stringify(payload).length)
         return ports.provide(payload, record)
       },
       answer?.expanded,

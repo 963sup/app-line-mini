@@ -41,6 +41,14 @@ On the resource Page, use `LineGroupNotifications` from the Interaction Feature 
 
 [Feature entry point](../../../../src/interfaces/app/features/interaction/interaction-public.entry.ts) · [Input contract](../../../../src/contexts/communication/contracts/channel-group-binding-input.schema.ts) · [HTTP endpoint](../../../../src/interfaces/routes/api/line/group-notifications/route.ts)
 
+<a id="work-preview"></a>
+
+### Group work preview and revocation
+
+The [work feature](../../../../src/interfaces/app/features/interaction/group-binding/interaction-line-work.view.tsx) selects by resource identity from the current list. It reads stage eligibility through the Channel client contract. The [Channel use case](../../../domain/channel.invariants.md) rechecks authority and binding state before committing. Progress at 99 percent cannot be delivered. Even a complete report cannot be delivered after write access is revoked.
+
+Keep the viewer, group and action in list keys and the full resource in work keys. After a binding change, refresh the original actor’s settings, lists and detail. On revocation cancel the read and discard disabled observers’ results. Do not queue writes for reconnect. Verify [cache behavior](../../../../tests/properties/properties-query-boundary.test.ts) and the [Project journey](../../../../tests/e2e/e2e-line-management.spec.ts).
+
 <a id="group-workflow"></a>
 
 ## Group Workflow
@@ -50,7 +58,7 @@ On the resource Page, use `LineGroupNotifications` from the Interaction Feature 
 ### Registering capabilities and domain operations
 
 1. Register a stable ID, display name, and resource type in the Account group capability registry. The [messaging Adapter](../../../../src/contexts/communication/adapters/inbound/line/line-group-command.adapter.ts) parses LINE command text into commands for the source domain, such as `GroupCheckInIntent` in Repository. Resource availability follows source state and existing domain rules. [Capability registration](../../../../src/contexts/communication/domain/channel-group-binding-capabilities.vo.ts) · [Settings resource resolution](../../../../src/bootstrap/operations/line-messaging/line-messaging-line-resource-scope.server.ts)
-2. Wire source authorization and the Operation in Bootstrap, passing in the verified actor and resolved resource. The source use case manages state transitions and events. Complete cross-domain writes within the same TransactionScope. [Group interaction operations](../../../../src/bootstrap/operations/line-messaging/line-messaging-line-group-interaction.server.ts) · [Repository activity](../../../../src/bootstrap/operations/repository/repository-activity.server.ts)
+2. Wire source authorization and the Operation in Bootstrap, passing in the verified actor and resolved resource. The source use case manages state transitions and events. Complete cross-domain writes within the same TransactionScope. [Group interaction operations](../../../../src/bootstrap/operations/line-messaging/line-messaging-line-group-interaction.server.ts) · [Repository activity](../../../../src/bootstrap/operations/workforce/workforce-activity.server.ts)
 3. After the existing signature check, the webhook processes group messages that mention the bot. The interaction first checks the originating group’s binding and current permissions, then delegates execution to the source use case. Replay the same LINE event to test redelivery and verify the outcome against source data and interaction records. [Webhook composition](../../../../src/bootstrap/operations/line-messaging/line-messaging-line-webhook.server.ts) · [Group event parsing](../../../../src/contexts/communication/adapters/inbound/line/line-group-events.adapter.ts)
    <a id="使用者操作"></a>
 

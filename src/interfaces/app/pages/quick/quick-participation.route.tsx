@@ -3,25 +3,18 @@ import { useState } from 'react'
 import * as m from '@/interfaces/app/i18n/generated/messages.js'
 import { Button } from '@/interfaces/shadcn/components/ui/button'
 import { useMiniAppContext } from '../../layouts/mini-app/mini-app-context.model'
-import { QuickParticipation } from '../../workflows/quick-participation/quick-participation-public.entry'
-import type { QuickParticipationIntent } from '../../workflows/quick-participation/quick-participation-public.entry'
+import { CheckoutTime } from '../../features/workforce/attendance/workforce-attendance.entry'
+import {
+  QuickParticipation,
+  participationIntents,
+} from '../../features/workforce/quick/workforce-quick.entry'
+import type { QuickParticipationIntent } from '../../features/workforce/quick/workforce-quick.entry'
 import { returnToLine } from '../../features/iam/launch/iam-launch.entry'
 
-const intents = [
-  'check-in',
-  'check-out',
-  'movement',
-  'cancel-movement',
-  'break',
-  'leave',
-  'correction',
-  'review',
-  'history',
-] as const
 export const Route = createFileRoute('/_mini-app/quick/participation')({
   validateSearch: (raw): { action?: QuickParticipationIntent; repositoryId?: string } => ({
     repositoryId: typeof raw.repositoryId === 'string' ? raw.repositoryId : undefined,
-    action: intents.find((intent) => intent === raw.action),
+    action: participationIntents.find((intent) => intent === raw.action),
   }),
   beforeLoad: ({ search }) => {
     if (!search.action) throw notFound()
@@ -56,7 +49,8 @@ function ParticipationPage({
     ownerId: string
     repositoryId: string
     name: string
-    origin?: { ownerId: string; repositoryId: string }
+    sessionId?: string
+    origin?: { ownerId: string; repositoryId: string; sessionId: string }
   }>()
   const navigate = useNavigate()
   const titles = {
@@ -80,6 +74,19 @@ function ParticipationPage({
             {intent === 'cancel-movement' ? m.move_cancelled() : m.operation_completed()} ·{' '}
             {confirmed.name}
           </p>
+          {confirmed.origin ? (
+            <CheckoutTime subject={subject} {...confirmed.origin} />
+          ) : (
+            intent === 'check-out' &&
+            confirmed.sessionId && (
+              <CheckoutTime
+                subject={subject}
+                ownerId={confirmed.ownerId}
+                repositoryId={confirmed.repositoryId}
+                sessionId={confirmed.sessionId}
+              />
+            )
+          )}
           {confirmed.origin && (
             <>
               <Link to="/quick/participation" search={{ action: 'check-in' }}>

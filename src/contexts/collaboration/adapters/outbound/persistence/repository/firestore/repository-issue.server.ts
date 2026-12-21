@@ -59,9 +59,11 @@ import {
 } from './repository-comment-reactions.server.ts'
 import { readIssueTimeline, recordIssueTimeline } from './repository-issue-timeline.server.ts'
 
-type FileRevisionProvider = (
+/** Read the exact file and immutable revision in the authorized Issue snapshot. */
+type PinnedRevisionProvider = (
   scope: TransactionScope,
   repositoryId: string,
+  fileId: string,
   revisionId: string,
 ) => Promise<{ fileId: string; title: string; version: number } | undefined>
 type ClassificationProvider = (
@@ -93,7 +95,7 @@ const createIntentHash = (
 export function firestoreIssues(
   firestoreRepositories: RepositoryProvider,
   accountUserExists: AccountExists,
-  fileRevision: FileRevisionProvider,
+  pinnedRevision: PinnedRevisionProvider,
   readableMentions: ReadableMentions,
   firestoreClassifications: ClassificationProvider,
   defaultEvents: Pick<RepositoryEventBus<TransactionScope>, 'publish'>,
@@ -456,8 +458,13 @@ export function firestoreIssues(
               issue = result.get(id)
             if (!issue || issue.repositoryId !== proof.get('repositoryId')) continue
             const revisionId = String(proof.get('revisionId'))
-            const revision = await fileRevision(scope, issue.repositoryId, revisionId)
-            if (revision && revision.fileId === proof.get('fileId'))
+            const revision = await pinnedRevision(
+              scope,
+              issue.repositoryId,
+              proof.get('fileId'),
+              revisionId,
+            )
+            if (revision)
               graph.get(id)?.evidence.push({
                 fileId: revision.fileId,
                 revisionId,
@@ -817,7 +824,7 @@ export function firestoreIssues(
             const local = results.get(entry.get('issueId'))
             if (!local) continue
             const revisionId = String(entry.get('revisionId'))
-            const revision = await fileRevision(atomic, scope.id, revisionId)
+            const revision = await pinnedRevision(atomic, scope.id, entry.get('fileId'), revisionId)
             if (revision)
               (local.evidence ??= []).push({
                 revisionId,

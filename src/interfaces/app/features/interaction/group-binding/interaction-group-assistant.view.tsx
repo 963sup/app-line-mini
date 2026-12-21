@@ -1,3 +1,4 @@
+import { groupMutationPolicy, groupRequest } from './interaction-group-request.model'
 import { useEffect, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Button } from '@/interfaces/shadcn/components/ui/button'
@@ -42,20 +43,21 @@ function explain(error: unknown) {
 export default function GroupAssistant({ subject, groupId, repositoryId, pending }: Props) {
   const client = useQueryClient()
   const key = ['interaction.assistant', subject, repositoryId, groupId]
-  async function send(payload: object, signal?: AbortSignal) {
-    const res = await fetch('/api/line/group-notifications', {
-      method: 'POST',
-      signal,
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({
+  function send(
+    payload:
+      | { action: 'conversation-settings' | 'conversation-check-assistant' }
+      | (Change & { destination: string }),
+    signal?: AbortSignal,
+  ) {
+    return groupRequest(
+      subject,
+      {
         ...payload,
         resource: { kind: 'Repository', id: repositoryId },
         groupId,
-        expectedSubject: subject,
-      }),
-    })
-    if (!res.ok) throw res
-    return res
+      },
+      signal,
+    )
   }
   const status = useQuery({
     queryKey: key,
@@ -66,9 +68,7 @@ export default function GroupAssistant({ subject, groupId, repositoryId, pending
   })
   const data = status.data
   const check = useMutation({
-    retry: false,
-    gcTime: 0,
-    networkMode: 'always',
+    ...groupMutationPolicy,
     onError: async (error) => {
       if (error instanceof Response && (error.status === 403 || error.status === 401))
         await status.refetch()
@@ -80,8 +80,7 @@ export default function GroupAssistant({ subject, groupId, repositoryId, pending
     },
   })
   const change = useMutation({
-    retry: false,
-    gcTime: 0,
+    ...groupMutationPolicy,
     mutationFn: async (input: Change) => {
       if (!data) throw Error(m.assistant_group_conflict())
       await send({ ...input, destination: data.destination })

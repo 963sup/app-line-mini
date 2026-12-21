@@ -1,4 +1,11 @@
 [
+  ["file.authorized-read", "resource/information", "application", ["RES-READ-01"], ["content/file.download", "content/file/read-files/list", "content/file/read-files/history"], ["tests/e2e/e2e-information.spec.ts#lost publication acknowledgement and competing revisions retain only committed objects", "tests/properties/properties-file-query.test.ts#does not expose file titles or fixed versions retained after a rejected refresh", "tests/e2e/e2e-information.spec.ts#the browser refreshes files after losing the upload response and reuses the same intent", "tests/e2e/e2e-information.spec.ts#the same actor and request in two repositories cannot cross-resolve identical filenames"]],
+  ["extraction.active-writer", "resource/information", "application", ["RES-EXT-01"], ["content/file/extract-work-items"], []],
+  ["file.immutable-receipt", "resource/information", "domain", ["RES-REV-01"], ["content/file/write-file/create", "content/file/write-file/revise"], ["tests/e2e/e2e-information.spec.ts#lost publication acknowledgement and competing revisions retain only committed objects"]],
+  ["file.staged-publication", "resource/information", "application", ["RES-PUB-01"], ["content/file/write-file/create", "content/file/write-file/revise"], ["tests/e2e/e2e-information.spec.ts#lost publication acknowledgement and competing revisions retain only committed objects", "tests/e2e/e2e-information.spec.ts#pinned knowledge follows current access and a revoked in-flight writer leaves no revision", "tests/e2e/e2e-information.spec.ts#the browser refreshes files after losing the upload response and reuses the same intent", "tests/e2e/e2e-information.spec.ts#the same actor and request in two repositories cannot cross-resolve identical filenames"]],
+  ["reference.current-source", "resource/information", "domain", ["RES-REF-01"], ["repository/issue/manage-issue-evidence/link", "repository/issue/manage-issue-evidence/unlink"], ["tests/e2e/e2e-information.spec.ts#issue list and detail keep the linked edition and omit a mismatched historical file"]],
+  ["knowledge.fixed-evidence", "resource/information", "application", ["RES-KNOW-01"], ["content/knowledge-entry/read", "content/knowledge-entry/draft", "content/knowledge-entry/verify", "content/knowledge-entry/publish", "content/knowledge-entry/withdraw"], ["tests/e2e/e2e-information.spec.ts#pinned knowledge follows current access and a revoked in-flight writer leaves no revision", "tests/properties/properties-knowledge.test.ts#rechecks source authority, generation and the pinned evidence on each publication attempt", "tests/properties/properties-knowledge.test.ts#discloses only the public knowledge fields and stops disclosing a published claim when its fixed evidence expires"]],
+  ["disbursement.receipt-match", "resource/financial", "domain", ["RES-RCP-01"], ["finance/disbursement/reconcile", "finance/disbursement/reverse"], ["tests/e2e/e2e-financial-settlement.spec.ts#checkout approval and compensation are atomic across retries and concurrent delivery"]],
   [
     "preference.subject-locale",
     "preference/localization",
@@ -184,6 +191,7 @@
     [],
     []
   ],
+  ["group.work-transition", "channel/group-binding", "domain", ["WORK-GROUP-01"], ["interaction/groupBinding/http"], ["tests/e2e/e2e-line-management.spec.ts#project binding needs a fresh group mention and cannot reuse consumed proof", "tests/properties/properties-line-work.test.ts#rereads repository grants and binding generation before revealing a name or recording work"]],
   ["group.unbound-silence", "contexts/communication/adapters/inbound", "technical", ["LINE-GROUP-01"], [], []],
   ["group.effective-actions", "channel/group-binding", "authorization", ["LINE-GROUP-02"], [], []],
   ["group.reply-revalidation", "infrastructure/integrations", "technical", ["LINE-GROUP-03"], [], []],
@@ -448,6 +456,7 @@
       "finance/expense-claim/reject"
     ],
     [
+      "tests/properties/properties-financial.test.ts#expense replay preserves pinned evidence and only independently approved minor units enter the summary",
       "tests/e2e/e2e-business.spec.ts#a member submits evidence and only an independent manager can approve"
     ]
   ],
@@ -526,7 +535,9 @@
     []
   ],
   ["schedule.day-segments", "workforce/scheduling", "domain", ["HUMAN-SCHEDULE-01"], [], []],
+  ["time.organization-scope", "workforce/working-time", "authorization", ["HUMAN-ORG-01"], ["workforce/time/organization-time/read", "workforce/time/organization-time/publish", "workforce/time/organization-time/review"], []],
   ["time.interval-union", "workforce/working-time", "domain", ["HUMAN-TIME-01"], [], []],
+  ["time.checkout-candidates", "workforce/working-time", "domain", ["HUMAN-WORK-01"], ["repository/activity/repository-activity/list"], ["tests/properties/properties-workforce-time.test.ts#own receipt replays through the public list schema without exposing the plan", "tests/e2e/e2e-working-time.spec.ts#organization owner publishes a schedule shared by two repositories and personal checkout stays separate"]],
   [
     "username.address-access",
     "organization/username",

@@ -95,7 +95,7 @@ export {
 } from '../application/repository-receive-issue-mention.handler.ts'
 export { receiveCollaborationEvent } from '../application/repository-receive-collaboration.handler.ts'
 export { suggestSteps } from '../application/repository-suggest-steps.query.ts'
-export { projectHumanActivity } from '../application/repository-project-human-activity.query.ts'
+
 export {
   acknowledgeAnnouncement,
   operateAnnouncement,
@@ -123,10 +123,5 @@ export {
   readRepositoryOperationScope,
   withRepositoryAccess,
 } from '../application/repository-read-operation-scope.query.ts'
-
-export {
-  stagePrivateActivityResult,
-  authorizePrivateActivity,
-} from '../application/repository-private-activity.handler.ts'
 
 export { previewIssueTemplate } from '../application/repository-preview-issue-template.query.ts'

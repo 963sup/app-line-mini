@@ -167,7 +167,7 @@ Wiki 儲存原始文字。讀取目前或歷史版本與編輯預覽使用同一
 
 [群組打卡](../../src/contexts/operations/application/workforce-group-check-in.command.ts)依綁定、啟用時間、在席與當前來源授權選出唯一儲存庫。依 LINE destination 和 event ID 去重，拒絕也留下結果。活動變更、事件、[收據](../../src/contexts/operations/adapters/outbound/persistence/workforce/firestore/workforce-group-check-in.server.ts)與待回覆工作共同提交，重送不再執行。
 
-所有儲存庫在名稱旁提供 Actions 的手動簽到與簽退，從「自動化 → 打卡紀錄」查閱場次。[Human](resource.invariants.md#ports-3)判定資格與重送，Activity 在同一交易保存紀錄。個人庫（含 Fork）限本人，組織庫限具完整庫讀權的現行成員。Fork 依自己的歸屬與場次判定，同庫分支共用場次。個人庫不啟用組織的簽退審核或 LINE 群組打卡。查詢未完成或拒絕時不顯示操作。簽到記錄伺服器時間與可用位置，簽退配對同一筆簽到；未配對紀錄是已成立事實，不是未履行的出勤或工時義務。紀錄、配對指標、重送收據及事件在同一交易提交。`participation` 查詢按 Owner、目前授權及日期範圍，去重取得參與者，並按臺北簽到日期彙總活動日曆。[活動入口](../../src/contexts/collaboration/adapters/inbound/functions/repository/activity/repository-activity.functions.ts)
+所有儲存庫在名稱旁提供 Actions 的手動簽到與簽退，從「自動化 → 打卡紀錄」查閱場次。[Human](resource.invariants.md#ports-3)判定資格與重送，Activity 在同一交易保存紀錄。個人庫（含 Fork）限本人，組織庫限具完整庫讀權的現行成員。Fork 依自己的歸屬與場次判定，同庫分支共用場次。個人庫不啟用組織的簽退審核或 LINE 群組打卡。查詢未完成或拒絕時不顯示操作。簽到記錄伺服器時間與可用位置，簽退配對同一筆簽到；未配對紀錄是已成立事實，不是未履行的出勤或工時義務。紀錄、配對指標、重送收據及事件在同一交易提交。`participation` 查詢按 Owner、目前授權及日期範圍，去重取得參與者，並按臺北簽到日期彙總活動日曆。[活動入口](../../src/contexts/operations/adapters/inbound/functions/workforce/activity/repository-activity.functions.ts)
 
 有讀權的組織成員可在啟用能力的 LINE 群組為本人打卡。群組入口與 MINI App 共用來源授權、圍籬、活動交易及事件。群組簽退以操作者的進行中場次為目標，延遲抵達的指令不可簽退在指令之後建立的場次。[LINE 接入](../../src/bootstrap/operations/line-messaging/line-messaging-line-group-interaction.server.ts)
 
@@ -594,7 +594,7 @@ The approved Internal visibility laws are REPO-VIS-01–05. The current domain p
 
 [Wiki 版本收據](../../src/contexts/collaboration/domain/repository-wiki.aggregate.ts)比對作者及內容，首次建立另比對初始路徑。更名比對原路徑與目標路徑。[熱門排序](../../src/contexts/collaboration/domain/repository-star.service.ts)只消費允許揭露的計數，隱藏值保持空值，依星數、名稱及識別穩定取前六筆。
 
-[Activity 收據](../../src/contexts/operations/domain/workforce-attendance-check-in-receipt.vo.ts)以動作、指定場次、群組請求時間和定位觀測值辨識重送，另核對歸屬世代。未帶指紋的歷史收據沿用原動作與指定場次比對。持久層負責既有編碼與交易。MINI App 的[正式入口](../../src/contexts/collaboration/adapters/inbound/functions/repository/activity/repository-activity.functions.ts)與 [LINE 群組](../../src/bootstrap/operations/line-messaging/line-messaging-line-group-interaction.server.ts)共用[活動寫入](../../src/contexts/collaboration/adapters/outbound/persistence/repository/firestore/repository-activity.server.ts)。簽退收據不代表 Workflow Run、跨庫後續工作或發點成功。
+[Activity 收據](../../src/contexts/operations/domain/workforce-attendance-check-in-receipt.vo.ts)以動作、指定場次、群組請求時間和定位觀測值辨識重送，另核對歸屬世代。未帶指紋的歷史收據沿用原動作與指定場次比對。持久層負責既有編碼與交易。MINI App 的[正式入口](../../src/contexts/operations/adapters/inbound/functions/workforce/activity/repository-activity.functions.ts)與 [LINE 群組](../../src/bootstrap/operations/line-messaging/line-messaging-line-group-interaction.server.ts)共用[活動寫入](../../src/contexts/operations/adapters/outbound/persistence/workforce/firestore/workforce-attendance.server.ts)。簽退收據不代表 Workflow Run、跨庫後續工作或發點成功。
 
 [公開事件](../../src/contexts/collaboration/contracts/repository-public.api.ts)包括 issue.assigned、issue.closed、activity.checked-in 及 activity.checked-out。公開事件契約和實際訂閱名單分開維護：個人成就、庫內 Actions 與群組通知各自消費關閉事實，彼此不必等待對方的結果。其餘表列查詢和狀態寫入依各自的 Operation 驗收。[簽到簽退事件](../../src/contexts/operations/contracts/workforce-activity.schema.ts) · [訂閱名單](../../src/bootstrap/events/bootstrap-repository-event-bus.server.ts)
 
@@ -942,7 +942,7 @@ Verify transaction concurrency and authorization separately using [Integration E
 
 #### User Journey and Delivery Scope
 
-The person initiates check-in/check-out from MINI App or a bound group. The diagram below focuses on [Activity Transaction](../../src/contexts/collaboration/adapters/outbound/persistence/repository/firestore/repository-activity.server.ts) decision order.
+The person initiates check-in/check-out from MINI App or a bound group. The diagram below focuses on [Activity Transaction](../../src/contexts/operations/adapters/outbound/persistence/workforce/firestore/workforce-attendance.server.ts) decision order.
 
 - Current eligibility and specified expected generation pass? (No) → Reject or conflict; Current eligibility and specified expected generation pass? (Yes) → Existing receipt?; Existing receipt? (Yes) → Reconcile without duplicate writes.
 - Existing receipt? (No) → Repository archived?; Repository archived? (Yes) → Reject or conflict; Repository archived? (No) → Geofence decision.
@@ -1129,7 +1129,7 @@ Logical entity diagram; fields are domain projections, not SQL table definitions
 - SESSION 1 to 0..1 ACTIVE_CHECK_IN : referenced_by; SESSION 1 to 0..1 LOCATION_EVIDENCE : checkInLocation; SESSION 1 to 0..1 LOCATION_EVIDENCE : checkOutLocation.
 - SESSION：string id、string subject、number checkedInAt、number checkedOutAt、number ownerGeneration；ACTIVE_CHECK_IN：string userId PK、string ownerId、string repositoryId、string sessionId、number ownerGeneration；LOCATION_EVIDENCE：number latitude、number longitude、number accuracy、number capturedAt。
 
-[Transaction](../../src/contexts/collaboration/adapters/outbound/persistence/repository/firestore/repository-activity.server.ts) simultaneously creates or updates the session, sets or deletes the pointer, and creates receipts, events, and required pending deliveries. Coordinates must not be included in [Public Events](../../src/contexts/operations/contracts/workforce-activity.schema.ts).
+[Transaction](../../src/contexts/operations/adapters/outbound/persistence/workforce/firestore/workforce-attendance.server.ts) simultaneously creates or updates the session, sets or deletes the pointer, and creates receipts, events, and required pending deliveries. Coordinates must not be included in [Public Events](../../src/contexts/operations/contracts/workforce-activity.schema.ts).
 
 Personal activity preserves established times, location evidence, and historical sessions; globally, at most one check-in is eligible for pairing. See the Charter for applicable subjects and delivery stages.
 

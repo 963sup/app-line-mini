@@ -1,3 +1,4 @@
+import { groupKeys, groupMutationPolicy, groupRequest } from './interaction-group-request.model'
 import { refreshFamilies } from '../../../query/query-refresh.model'
 import * as m from '@/interfaces/app/i18n/generated/messages.js'
 import { Input } from '@/interfaces/shadcn/components/ui/input'
@@ -17,18 +18,10 @@ import type { ResourceScope } from '@/contexts/governance/contracts/iam-client.a
 
 const Assistant = lazy(() => import('./interaction-group-assistant.view'))
 
+type BindingMutation = Exclude<LineBindingInput, { action: 'inspect' }>
+
 function bindingQueryKey(subject: string, resource: ResourceScope) {
   return ['interaction.line-group', subject, resource.kind, resource.id]
-}
-
-async function groupSettings(input: LineBindingInput, subject: string) {
-  const response = await fetch('/api/line/group-notifications', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ ...input, expectedSubject: subject }),
-  })
-  if (!response.ok) throw response
-  return response
 }
 
 export function LineGroupNotifications({
@@ -48,14 +41,19 @@ export function LineGroupNotifications({
   const queryClient = useQueryClient()
   const settings = useQuery({
     queryKey: [...bindingQueryKey(subject, resource), repositoryStatus],
-    queryFn: async (): Promise<LineBindingSettings> =>
-      (await groupSettings({ action: 'inspect', resource }, subject)).json(),
+    queryFn: async ({ signal }): Promise<LineBindingSettings> =>
+      (await groupRequest(subject, { action: 'inspect', resource }, signal)).json(),
   })
   const change = useMutation({
-    mutationFn: (input: LineBindingInput) => groupSettings(input, subject),
+    ...groupMutationPolicy,
+    mutationFn: (input: BindingMutation) => groupRequest(subject, input),
     async onSettled(_, error, input) {
       if (!initialGroupId && !error && input.action === 'bind') setGroupId('')
-      await refreshFamilies(queryClient, [bindingQueryKey(subject, input.resource)])
+      await refreshFamilies(queryClient, [
+        bindingQueryKey(subject, input.resource),
+        groupKeys.resources(subject, input.groupId),
+        groupKeys.work(subject, input.groupId, input.resource),
+      ])
     },
   })
   const groups =
@@ -133,7 +131,7 @@ function GroupSettings({
   available: Array<LineCapability>
   resource: ResourceScope
   pending: boolean
-  onChange: (input: LineBindingInput) => void
+  onChange: (input: BindingMutation) => void
 }) {
   const { groupId } = group
   const [open, setOpen] = useState(false)

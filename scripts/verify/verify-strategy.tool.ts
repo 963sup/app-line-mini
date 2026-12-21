@@ -1,3 +1,4 @@
+import { checkContextImports } from './verify-diagram-catalog.tool.ts'
 import { createHash } from 'node:crypto'
 import { compareTrace, traceDecisions } from './verify-decisions.tool.ts'
 import { obligations } from './verify-obligations.tool.ts'
@@ -21,7 +22,10 @@ import { inventory } from './verify-oracle-catalog.tool.ts'
 const read = (file: string) => readFileSync(file, 'utf8')
 
 const graph: {
-  modules: Array<{ source: string; dependencies: Array<{ resolved: string }> }>
+  modules: Array<{
+    source: string
+    dependencies: Array<{ resolved: string; dependencyTypes: Array<string> }>
+  }>
   summary: { error: number }
 } = JSON.parse(
   execFileSync(
@@ -31,18 +35,26 @@ const graph: {
   ),
 )
 assert.equal(graph.summary.error, 0)
+const valueImports = new Map<string, boolean>()
 const mapping: Record<string, Array<string>> = {}
 for (const { source, dependencies } of graph.modules) {
   const owner = ownerOf(source)
   if (!owner) continue
   const edges = new Set<string>()
-  for (const { resolved } of dependencies) {
+  for (const { resolved, dependencyTypes } of dependencies) {
     const target = ownerOf(resolved)
-    if (target && target !== owner) edges.add(target)
+    if (!target || target === owner) continue
+    edges.add(target)
+    const pair = owner + ' -> ' + target
+    valueImports.set(
+      pair,
+      valueImports.get(pair) === true || !dependencyTypes.includes('type-only'),
+    )
   }
   if (edges.size) mapping[source.slice('src/contexts/'.length)] = [...edges].sort()
 }
 assert.deepEqual(mapping, JSON.parse(read('src/contexts/context-mapping.json')))
+checkContextImports(read('docs/development/architecture.md'), valueImports)
 const collections = new Map<string, string>()
 const registry: Record<string, Array<string>> = JSON.parse(read('src/contexts/collections.json'))
 assert.deepEqual(Object.keys(registry).sort(), activeOwners, 'Collection registry owner mismatch')

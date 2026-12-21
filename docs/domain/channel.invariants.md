@@ -44,7 +44,7 @@ conversation-ask 沿用 SummaryProvider 的問題分支，提供者須傳回各�
 
 Evidence Store 的 lookup 以最多 20 個政策雜湊詞補查 60 筆，原始證據覆寫時一併更新。未回填的舊資料及截斷查詢不能保證完整。
 
-conversation-note 以 text 覆寫本人私註，空字串清空。conversation-private-search 傳入 policyId、query、groups（最多三組 groupId 與 policyId），一次快照核對全部政策。問答預設每政策最多 100 次推論嘗試，首次付費呼叫前以交易預扣一次，失敗不退額。語意查詢預扣時計入展開後的問題長度，生成前再驗權並累加序列化輸入字元數，降級不再扣次。字元數不能直接換算為計費 token。
+conversation-note 以 text 覆寫本人私註，空字串清空。conversation-private-search 傳入 policyId、query、groups（最多三組 groupId 與 policyId），一次快照核對全部政策。由 [questionBudget](../../src/contexts/communication/application/channel-question-budget.command.ts) 在每次交易重讀政策、版次、主體與授權，[recordQuestionUsage](../../src/contexts/communication/domain/channel-conversation.aggregate.ts) 裁決計數。見[問答扣次與失敗測試](../../tests/properties/properties-conversation-accounting.test.ts)。問答預設每政策最多 100 次推論嘗試，首次付費呼叫前以交易預扣一次，失敗不退額。語意查詢預扣時計入展開後的問題長度，生成前再驗權並累加序列化輸入字元數，降級不再扣次。字元數不能直接換算為計費 token。
 
 conversation-reindex 傳入 policyId，以下一個 before 續跑，無 before 即完成。搜尋補查最多三頁，每頁 60 筆。
 
@@ -108,6 +108,8 @@ The private check-in preference stores the selected link generation. Rebinding d
 - **MUST NOT** Let the persistence layer independently determine pending-confirmation eligibility, reuse invalid summaries, or call the model within a retried transaction.
 
 ## Group binding
+
+群組工作沿用綁定的版次與在席證據。[查詢](../../src/contexts/communication/application/channel-resolve-line-resource.query.ts)先驗資格及資源世代再讀名稱。Project 沿用管理權。Repository 的讀、填報與交付、質檢與退回、驗收分別要求可讀、寫入、維護、管理存取，封存後只讀。[命令](../../src/contexts/communication/application/channel-manage-line-group.command.ts)在同一交易檢查有效綁定、工作版本和輸入，成功才同時暫存工作與異動紀錄。退回回到填報，保留進度。詳見[階段與權限法則](../oracles/channel/group-work.md)及[拒絕與回讀案例](../../tests/properties/properties-line-work.test.ts)。
 
 - **MUST** Check pairing at the source decision time, including Bot departure and redelivery. Verify that rebinding never restores the old capability window.
 - **MUST NOT** Infer a person's identity or resource authority from group presence. See the [verification cases](channel.model.md#domain-group-binding-cases) and [domain model](iam.model.md#model).

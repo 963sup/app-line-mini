@@ -14,7 +14,7 @@ import type {
   WriteFile,
 } from '../../../../../contracts/resource-persistence.api.ts'
 
-import { pinnedRevision } from './resource-file-references.server.ts'
+import { pinnedRevision, readFileRevision } from './resource-file-references.server.ts'
 import type { Revision } from './resource-file-references.server.ts'
 
 import type { RepositoryAccessTarget as RepositoryScope } from '../../../../../../collaboration/contracts/repository-public.api.ts'
@@ -88,7 +88,8 @@ export function firestoreFiles(firestoreRepositories: ContentRepositoryAccess, d
           const version = fileRevisionVersion(command)
           if (version === undefined) return undefined
           const receipt = { fileId, revisionId, version }
-          const previous = await pinnedRevision(atomic, repositoryId, fileId, revisionId)
+          // The request key belongs to the actor and repository, across all files.
+          const previous = await readFileRevision(atomic, repositoryId, revisionId)
           const decision = filePublication(previous, command, version, repository.archived)
           if (decision.action === 'conflict') return undefined
           if (decision.action === 'replay') return { ...receipt, path: decision.path }

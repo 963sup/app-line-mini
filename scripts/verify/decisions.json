@@ -1,5 +1,8 @@
 {
   "facts": [
+    ["file-head", "resource/information", "同一檔案的當前版次和標題", "files", "src/contexts/operations/adapters/outbound/persistence/resource/firestore/resource-files.server.ts#firestoreFiles"],
+    ["file-revision", "resource/information", "不可變版次、原始物件及請求收據", "fileRevisions", "src/contexts/operations/adapters/outbound/persistence/resource/firestore/resource-files.server.ts#firestoreFiles"],
+    ["knowledge-entry", "resource/information", "綁定來源世代的主張、證據及發布狀態", "knowledgeEntries", "src/contexts/operations/adapters/outbound/persistence/resource/firestore/resource-knowledge-entry.server.ts#knowledgeEntryStore"],
     ["current-profile", "organization/account", "工作階段所指的個人帳戶仍存在", "users", "src/contexts/governance/adapters/outbound/persistence/iam/firestore/iam-line-identity.server.ts#readIdentityProfile"],
     ["line-binding", "iam/identity", "主入口帳戶及替代入口間的身分一致性", "lineIdentities", "src/contexts/governance/adapters/outbound/persistence/iam/firestore/iam-line-identity.server.ts#readRegisteredLineBinding"],
     ["identity-deletion", "iam/identity", "隨帳戶移除共同提交的外部身分刪除工作", "accountIdentityDeletions", "src/contexts/governance/adapters/outbound/persistence/iam/firestore/iam-identity-deletions.server.ts#enqueueIdentityDeletion"],
@@ -42,9 +45,17 @@
     ["participation", "workforce/attendance", "參與紀錄與有效區間", "humanParticipation", "src/contexts/operations/adapters/outbound/persistence/workforce/firestore/workforce-human.server.ts#humanRecords"],
     ["journey", "workforce/movement", "移動識別、起始時刻及兩端世代"],
     ["leave", "workforce/leave", "請假主體、請求識別與期間"],
+    ["work-period", "workforce/working-time", "組織成員週期政策與版本化班表", "humanParticipation", "src/contexts/operations/adapters/outbound/persistence/workforce/firestore/workforce-working-time.server.ts#workPeriods"],
     ["schedule", "workforce/scheduling", "班段、工作日性質與調移約定"]
   ],
   "decisions": [
+    ["read-file", "目前授權能否看見指定檔案摘要、版次或原始內容？", "read", ["principal", "repository", "file-head", "file-revision"], ["file.authorized-read"]],
+    ["preview-extraction", "同一歸屬世代和寫權能否持續到整批預覽釋出？", "policy", ["principal", "repository", "file-revision"], ["extraction.active-writer"]],
+    ["publish-file", "目前主體是否能以這個請求和預期版次提交或重放？", "commit", ["repository", "principal", "grant", "file-head", "file-revision"], ["file.immutable-receipt"]],
+    ["retain-upload", "本次物件已確定未被採用，還是提交結果仍未知？", "protocol", ["principal", "repository", "file-revision"], ["file.staged-publication"]],
+    ["resolve-issue-proof", "同一次作業授權中是否存在指定檔案的原版次？", "read", ["repository", "issue", "file-revision"], ["reference.current-source"]],
+    ["read-knowledge", "這個讀者現在是否仍可看見有固定證據的主張？", "read", ["principal", "repository", "knowledge-entry", "file-revision"], ["knowledge.fixed-evidence"], ["content/knowledge-entry/read"]],
+    ["advance-knowledge", "主張是否可依目前管理資格、證據及版本變更狀態？", "commit", ["principal", "repository", "knowledge-entry", "file-revision"], ["knowledge.fixed-evidence"], ["content/knowledge-entry/draft", "content/knowledge-entry/verify", "content/knowledge-entry/publish", "content/knowledge-entry/withdraw"]],
     ["exchange-registered-subject", "此已驗證 LINE 來源目前能換取哪個綁定帳戶的憑證？", "protocol", ["principal", "line-binding", "current-profile"], ["identity.verified-exchange"]],
     ["resume-session", "已驗證主體能否依仍存在的帳戶恢復工作階段？", "policy", ["principal", "current-profile"], ["session.live-subject"], ["account/session.create"]],
     ["revoke-sessions", "誰能以相符憑證要求全域撤銷？", "policy", ["principal", "current-profile"], ["session.live-subject"], ["account/session.end"]],
@@ -69,6 +80,7 @@
     ["deliver-privately", "此刻是否有受同意及有效綁定支持的目的地？", "policy", ["principal", "private-consent", "endpoint"], ["subscription.private-delivery"]],
     ["choose-locale", "能否為此主體設定介面語言？", "change", ["principal", "locale"], ["preference.subject-locale"]],
     ["observe-endpoint", "端點觀測是否仍有效？", "policy", ["endpoint"], ["endpoint.fresh-observation"]],
+    ["advance-group-work", "工作階段、進度和目前資源權限是否允許這一步？", "policy", ["group", "principal", "grant"], ["group.work-transition"]],
     ["route-group-command", "沒有有效授權時是否只接受原生標註的綁定請求？", "protocol", ["event", "group"], ["group.unbound-silence"]],
     ["resolve-group-actions", "事件當下此主體可使用哪些群組操作？", "policy", ["principal", "group", "event", "grant"], ["group.effective-actions"]],
     ["send-group-reply", "送出前授權及回覆憑證是否仍有效，結果不明時如何處理？", "protocol", ["event", "group"], ["group.reply-revalidation"]],
@@ -128,6 +140,7 @@
     ["inspect-expense", "本人或管理者能否查看申報及憑證？", "read", ["principal", "membership", "expense"], ["expense.independent-approval"], ["finance/expense-claim/read"]],
     ["review-expense", "誰可提交或獨立裁決申報？", "commit", ["principal", "membership", "expense"], ["expense.independent-approval"], ["finance/expense-claim/approve", "finance/expense-claim/approvePersonal", "finance/expense-claim/reject", "finance/expense-claim/rejectPersonal", "finance/expense-claim/submit", "finance/expense-claim/submitPersonal"]],
     ["post-points", "點數可否入帳或沖銷一次？", "commit", ["points", "principal"], ["points.bounded-balance"]],
+    ["match-financial-receipt", "指定的發放與沖銷是否屬於同一財務意圖且金額相抵？", "policy", ["points", "principal"], ["disbursement.receipt-match"]],
     ["bookmark-sponsor", "是否允許新增或移除贊助頁收藏？", "change", ["sponsor"], ["bookmark.published-sponsor"]],
     ["follow-profile", "是否可以追蹤此主體？", "policy", ["principal", "follow"], ["follow.distinct-subject"]],
     ["select-calendar", "應使用指定或最新假日版本？", "read", ["calendar"], ["calendar.revision-cache"]],
@@ -136,6 +149,8 @@
     ["request-leave", "請假資料能否進入待審？", "change", ["principal", "leave"], ["leave.request-identity"]],
     ["match-journey", "此操作是否符合原趟次？", "policy", ["journey"], ["movement.endpoint-pair"]],
     ["resolve-shift", "班段與調移如何決定當日工作區間？", "compute", ["schedule", "calendar"], ["schedule.day-segments"]],
+    ["manage-work-time", "能否管理該組織成員的班表與加班？", "compute", ["account", "work-period", "participation"], ["time.organization-scope"]],
+    ["assess-checkout", "簽退當日有哪些正常工時與加班候選？", "compute", ["work-period", "participation", "schedule", "calendar"], ["time.checkout-candidates"]],
     ["measure-participation", "有效區間合併後可計多少時間？", "compute", ["participation"], ["time.interval-union"]]
   ]
 }

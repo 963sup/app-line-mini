@@ -161,7 +161,7 @@ For user actions and refusal cases, see the [group guide](GROUP_GUIDE.md). Verif
 
 Resource.Human defines `GroupCheckInIntent` and `GroupCheckInResult`. Even if binding lookup returns another group's candidates incorrectly, the use case checks event group first and then presence and participation eligibility. Event time gates the capability window. The subsequent confirmation independently checks the active session. LINE Adapter converts group results to text; MINI App returns business results per source Operation with its own login and request contract.
 
-[Webhook and action specification](https://developers.line.biz/en/reference/messaging-api/) · [LINE event entry point](../../../src/bootstrap/operations/line-messaging/line-messaging-line-webhook.server.ts) · [Repository activity](../../../src/bootstrap/operations/repository/repository-activity.server.ts)
+[Webhook and action specification](https://developers.line.biz/en/reference/messaging-api/) · [LINE event entry point](../../../src/bootstrap/operations/line-messaging/line-messaging-line-webhook.server.ts) · [Repository activity](../../../src/bootstrap/operations/workforce/workforce-activity.server.ts)
 
 Group command results and message bodies are distinct data. Conversation determines scope, processing and deletion under [group message governance contract](SECURITY.md). A manual opt-in summary entry exists; chat history browsing is not provided.
 

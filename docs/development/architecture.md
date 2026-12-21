@@ -22,7 +22,7 @@ The system is a modular monolith. DDD defines Contexts by business language and 
 
 ### Governance scope and business capabilities
 
-[Governance scope](../../src/contexts/domain-map.md#resource-scope-與-business-capability) identifies resources and ownership. [Source charters](../../src/contexts/README.md#領域文件閱讀索引) define business semantics and delivery scope. Account owns accounts, memberships, and direct Owners. Relationship provides pure models for relationships, roles, and permissions. IAM coordinates eligibility decisions and invitation redemption. The source Context then determines permitted transitions or disclosures using current resources and policies. Check both ends of cross-resource relationships separately.
+[Governance scope](../../src/contexts/domain-map.md#resource-scope-與-business-capability) identifies resources and ownership. [Source charters](../../src/contexts/README.md#領域文件閱讀索引) define business semantics and delivery scope. Organization owns accounts, memberships and direct Owners. IAM coordinates eligibility decisions and invitation redemption. The source Context then determines permitted transitions or disclosures using current resources and policies. Check both ends of cross-resource relationships separately.
 
 For example, a Project Item represents inclusion and a Repository Issue represents work. Converting a draft preserves the Item ID. Issue creation and the inclusion update must succeed together. Each side maintains its own rules and coordinates through the same transaction. [Conversion contract](../../src/contexts/collaboration/contracts/project-item-convert-draft-issue.contract.ts) · [Transaction example](#共同交易)
 
@@ -201,14 +201,24 @@ This section defines dependency boundaries. [Dependency rules](../../.dependency
 
 ### Responsibilities and verification
 
-The [four-Context decision](../architecture/adr/0001-context-boundaries.md) defines ownership. The [overview](#整體依賴圖) and [direct import graph](#context-內部構件與跨域協作) describe the current implementation, which architecture checks compare against source code. The [allowlist matrix](#跨邊界依賴矩陣) and [dependency-cruiser](../../.dependency-cruiser.mjs) constrain dependency direction. Private module, entry point, and cycle checks also apply within a layer. An allowed but unused direction does not justify a new dependency.
+Use the [active strategy](../../src/contexts/strategy.json) and [decision procedure](../architecture/adr/0003-strategic-boundaries.md) for ownership. The [original four-Context decision](../architecture/adr/0001-context-boundaries.md) is historical. The [overview](#整體依賴圖) and [direct import graph](#context-內部構件與跨域協作) describe the current implementation, which architecture checks compare against source code. The [allowlist matrix](#跨邊界依賴矩陣) and [dependency-cruiser](../../.dependency-cruiser.mjs) constrain dependency direction. Private module, entry point, and cycle checks also apply within a layer. An allowed but unused direction does not justify a new dependency.
 
 | Source and capabilities                                                                              | Aggregates and atomic commits                                                                                                             | Consumers and rejection conditions                                                                                                                 | Authoritative data and implementation                                                                                                              |
 | ---------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [IAM](../domain/iam.invariants.md#ports) accounts, relationships, eligibility                          | Account rosters, direct Owners, and versions. Invitation redemption and authorization take effect together.                               | The other three Contexts recheck current eligibility and reject account mismatches and revoked identities.                                         | [Collections](../../src/contexts/collections.json) · [Persistence](../../src/contexts/governance/adapters/outbound/persistence/iam/firestore)               |
-| [Repository](../domain/repository.invariants.md#ports) collaboration and announcements                 | Repositories and Issues have separate lifecycles. Commit source changes and required pending events together.                             | Project rereads visible Issues. Receipt and redelivery depend on current read access, version, and withdrawal status.                              | [Collections](../../src/contexts/collections.json) · [Persistence](../../src/contexts/collaboration/adapters/outbound/persistence/repository/firestore) |
-| [Project](../domain/project.invariants.md#ports) planning and inclusion                                | Project manages fields and Item manages values. Conversion commits the link, Issue, and Item together.                                    | Reads must check the source. Removing an inclusion preserves the source. Concurrent conversions create only one Issue.                             | [Collections](../../src/contexts/collections.json) · [Persistence](../../src/contexts/collaboration/adapters/outbound/persistence/project/firestore)       |
-| [Resource](../domain/resource.invariants.md#ports) Human, Financial, Physical, Information, Intangible | Separate participation, budget ledgers, inventory, pinned revisions and conversation evidence. Equipment reservation remains a candidate. | Recheck binding and evidence version before using conversation results. Expenses and receipts roll back together. References grant no read access. | [Collections](../../src/contexts/collections.json) · [Persistence](../../src/contexts/operations/adapters/outbound/persistence/resource/firestore)     |
+| [Organization](../domain/organization.invariants.md) · account, roster, teams, address | Maintain direct owners, generations and membership. Reserve names with the change receipt. | Resolve aliases against live owners. Team membership alone cannot grant Repository visibility. | accounts, accountSlugs, accountUsernames |
+| [IAM](../domain/iam.invariants.md) · identity and eligibility | Verify identity, invitation and target on redemption. | A valid session cannot revive removed rights. | accessInvitations and identity bindings |
+| [Repository](../domain/repository.invariants.md) · workplace, collaboration and publication | Commit source changes and required events together. | Check both sides of a pull, reviewer grants, publication generation and visibility. | Repository source and version stores |
+| [Project](../domain/project.invariants.md) · planning and inclusion | Convert draft, link and Issue in one transaction. | Visible source Issue required. Removing inclusion preserves source. | projects, projectTasks, projectRepositoryLinks |
+| [Gist](../domain/gist.invariants.md) · personal snippets | Preserve publication identity and version. | Deleted references do not expose content. | accountGistLibraries |
+| [Workforce](../domain/workforce.invariants.md) · attendance, intervals, schedule and review | Commit session, active pointer, receipt and required event atomically. | Organization time spans eligible workplaces for one member. Recheck authority and day before review. | activeCheckIns, humanParticipation, holidayCalendars, lineGroupInteractions |
+| [Resource](../domain/resource.invariants.md) · Financial, Physical, Information, Intangible | Keep point posting, disbursement and budget consumption together. Expense claims, inventory and fixed revisions have separate transitions. | Reject stale evidence or generation. A checkout can create a proposal only. | financeBudgets, pointsTransactions, physicalInventory, fileRevisions, knowledgeEntries, lineConversationSpend |
+| [Social](../domain/social.invariants.md) · profiles and relationships | Govern follow intent and profile disclosure. | Recheck visible subject before projection. | accountFollows and profile fields |
+| [Recognition](../domain/recognition.invariants.md) · achievements | Award once on eligible completion. | Event redelivery cannot duplicate a badge. | Award through the existing achievement adapter |
+| [Channel](../domain/channel.invariants.md) · endpoints, group work, conversation | Verify active binding generation, step rights and version before committing work and audit. | Recheck policy before each paid call. A binding does not grant repository access. | lineGroupBindings, lineGroupBindingChanges, lineConversations |
+| [Notification](../domain/notification.invariants.md) · receipts and delivery intent | Check displayed publication version before marking read. | Withdrawn publications and revocations invalidate pending disclosure. | notificationThreads, repositorySubscriptions, sourceReminderSubscriptions |
+| [Preference](../domain/preference.invariants.md) · locale | Verify subject and supported locale before writing. | The injected writer changes a field only. | Existing users field, no dedicated root |
+
+Use the [collection registry](../../src/contexts/collections.json) for full root ownership and the [vertical audit](refactoring.md#phase-25) for call and cache boundaries.
 
 **Execution and data flow** — LINE, Telegram, or a browser sends protocol data. An Inbound Adapter verifies signatures, parses and maps identity evidence, and invokes Application through a wired Inbound Port. Domain determines valid transitions from source facts. Application calls the consumer’s Outbound Port, whose technical implementation returns facts or results. Imports point from implementations to contracts. Returning data grants no reverse import rights. Check production entry points separately to determine whether a channel is enabled.
 
@@ -255,7 +265,7 @@ Transport uses [`bootstrap/index.server.ts`](../../src/bootstrap/bootstrap-publi
 
 Use the [handover register](../../src/contexts/responsibility-transfer.md) to distinguish collection stewardship from legacy Adapter locations.
 
-Other contract files support internal contract composition. External modules use the entry points above. For example, Repository exports check-in and check-out types through `index.ts`.
+Other contract files support internal contract composition. External modules use the entry points above. For example, Workforce publishes the attendance event through [workforce-public.api.ts](../../src/contexts/operations/contracts/workforce-public.api.ts).
 
 <a id="bridgeinbound-port-與-outbound-port"></a>
 
@@ -330,17 +340,31 @@ The [Context Map](../../src/contexts/domain-map.md#context-map上下文關係) d
 
 ```mermaid
 flowchart TD
-  Repository -->|Relationship, role, and account contracts| IAM
-  Repository -->|Public activity and information contracts| Resource
-  Resource -->|Group bindings| IAM
-  Project --> IAM
-  Project -->|Issue read contract| Repository
+  Project --> Repository
+  Project --> Organization
+  Repository --> IAM
+  Repository --> Organization
+  Repository --> Workforce
+  Repository --> Channel
+  Repository --> Notification
+  IAM --> Organization
+  IAM --> Preference
+  IAM --> Social
+  Social --> Organization
+  Workforce --> Channel
+  Workforce --> Organization
+  Channel --> Organization
+  Channel --> Resource
+  Channel --> Notification
+  Resource -.->|Checkout event type| Workforce
 ```
 
-Architecture checks group direct imports by Context and compare every node and directed edge with the graph above. Each line contains one Context name or one direct import edge, optionally labeled with its purpose after the arrow. Repository Content uses Resource’s pinned revision types. [Resource.Financial](../domain/resource.model.md#domain-financial-model) now groups budgets, expense reconciliation, and the Points ledger while preserving their respective authorizations, ledger invariants, and original transactions. Repository publishes check-out facts. A named event use case in Resource.Financial consumes them, and Bootstrap injects the original Finance transaction dependencies. Project obtains Issue closure reasons and visible source fields from public Repository contracts. Project retains control over inclusion, archiving, and views. See the graph above for runtime wiring of draft conversion.
+The strategy check compares registered consumer files with resolved imports and checks this diagram by owner pair. Keep one directed edge per line. An optional label can describe the capability. Gist and Recognition have no direct peer edges in that registry. Bootstrap also wires injected capabilities outside this graph. A solid edge includes at least one value import. The dashed edge carries only [the event type](../../src/contexts/operations/application/resource-receive-checkout.handler.ts). Grouping by owner therefore closes a static Channel → Resource → Workforce → Channel loop. It does not create a value-import cycle or a second writer.
+
+[Workforce](../domain/workforce.invariants.md) commits checkout and the pending event. The Resource handler rechecks membership, ownership and budget generations in a separate delivery transaction. Approval or grant is a distinct command. Project obtains Issue closure reasons and visible source fields from Repository contracts.
 
 - Direct cross-Context imports must use an approved public contract and be registered per consumer in the [static dependency map](../../src/contexts/context-mapping.json). Remove the registration with the last reference. A graph edge grants no permission to other files.
-- Check for cycles at both module and Context levels. Relationship in IAM provides pure models. Account uses them directly within IAM, while Repository accesses them through IAM’s public contracts. Repository.Content governs announcements. Resource.Intangible governs conversation evidence, confirmation and digests. Preserve compatibility with existing account.* and content.* operation identifiers and transport paths.
+- Check cycles at module and Context levels separately. Repository governs announcements. Channel governs conversation evidence and confirmation. Resource owns inference capacity and fixed file revisions. Notification owns subscription and read intent. Preserve existing operation identifiers and wire paths.
 - Never access another Context’s private Domain, Application, Port implementations, or data collections directly. Check runtime callbacks and event delivery separately for feedback loops, partial success, and redelivery. The static graph cannot establish these properties.
 
 <a id="領域模組"></a>

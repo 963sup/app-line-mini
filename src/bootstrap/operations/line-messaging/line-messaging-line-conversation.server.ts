@@ -242,27 +242,6 @@ export async function operateConversation(
   const { unit } = transactions
   const budget = (record: Conversation) =>
     conversationBudget(unit, destination, groupId, record.policy.id, record)
-  const account = (prepared: Conversation, characters: number, charge: boolean) =>
-    unit.run(async (scope) => {
-      const store = scopedConversation(scope, destination, groupId)
-      const current = await store.read()
-      if (
-        !current ||
-        current.policy.id !== prepared.policy.id ||
-        current.revision !== prepared.revision ||
-        current.policy.subject !== subject ||
-        !(await conversationPermitted(scope, groupId, current))
-      )
-        return false
-      const calls = current.questionCalls ?? 0
-      if (charge && calls >= (current.policy.questionLimit ?? 100)) return false
-      store.save({
-        ...current,
-        questionCalls: calls + Number(charge),
-        questionCharacters: (current.questionCharacters ?? 0) + characters,
-      })
-      return true
-    })
   return operate(subject, input, {
     ...transactions,
     store: (scope) => scopedConversation(scope, destination, groupId),
@@ -283,7 +262,6 @@ export async function operateConversation(
       ...scopedConversation(scope, destination, id),
       permitted: (record) => conversationPermitted(scope, id, record),
     }),
-    account,
     retry: (policyId) => processLineConversationSources(destination, groupId, policyId, db),
     recompute: (policyId) =>
       extractPendingCandidates(

@@ -9,6 +9,7 @@
 - [endpoint](channel/endpoint.md) · [Oracle](../../tests/oracles/channel/channel-endpoint.oracle.test.ts) · CH-END-01
 - [group-binding](channel/group-binding.md) · [Oracle](../../tests/oracles/channel/channel-group-binding.oracle.test.ts) · BIND-01
 - [group-recording](channel/group-recording.md) · [Oracle](../../tests/oracles/channel/channel-group-recording.oracle.test.ts) · GROUP-RECORD-01
+- [group-work](channel/group-work.md) · [Oracle](../../tests/oracles/channel/channel-group-work.oracle.test.ts) · WORK-GROUP-01
 - [private-creation](channel/private-creation.md) · [Oracle](../../tests/oracles/channel/channel-private-creation.oracle.test.ts) · DM-CREATE-01
 
 ## gist
@@ -89,7 +90,14 @@
 - [budget](resource/budget.md) · [Oracle](../../tests/oracles/resource/resource-budget.oracle.test.ts) · RES-BUD-01
 - [daily-spend](resource/daily-spend.md) · [Oracle](../../tests/oracles/resource/resource-daily-spend.oracle.test.ts) · RES-CAP-01
 - [expense-claim](resource/expense-claim.md) · [Oracle](../../tests/oracles/resource/resource-expense-claim.oracle.test.ts) · RES-EXP-01
+- [extraction](resource/extraction.md) · [Oracle](../../tests/oracles/resource/resource-extraction.oracle.test.ts) · RES-EXT-01
+- [file-publication](resource/file-publication.md) · [Oracle](../../tests/oracles/resource/resource-file-publication.oracle.test.ts) · RES-PUB-01
+- [file-read](resource/file-read.md) · [Oracle](../../tests/oracles/resource/resource-file-read.oracle.test.ts) · RES-READ-01
+- [file-revision](resource/file-revision.md) · [Oracle](../../tests/oracles/resource/resource-file-revision.oracle.test.ts) · RES-REV-01
+- [knowledge](resource/knowledge.md) · [Oracle](../../tests/oracles/resource/resource-knowledge.oracle.test.ts) · RES-KNOW-01
 - [points](resource/points.md) · [Oracle](../../tests/oracles/resource/resource-points.oracle.test.ts) · RES-PTS-01
+- [receipt](resource/receipt.md) · [Oracle](../../tests/oracles/resource/resource-receipt.oracle.test.ts) · RES-RCP-01
+- [reference](resource/reference.md) · [Oracle](../../tests/oracles/resource/resource-reference.oracle.test.ts) · RES-REF-01
 
 ## social
 
@@ -104,5 +112,7 @@
 - [geofence](workforce/geofence.md) · [Oracle](../../tests/oracles/workforce/workforce-geofence.oracle.test.ts) · SITE-FENCE-01, ATT-LOC-01
 - [leave](workforce/leave.md) · [Oracle](../../tests/oracles/workforce/workforce-leave.oracle.test.ts) · WFL-01
 - [movement](workforce/movement.md) · [Oracle](../../tests/oracles/workforce/workforce-movement.oracle.test.ts) · ATT-MOVE-01
+- [organization-time](workforce/organization-time.md) · [Oracle](../../tests/oracles/workforce/workforce-organization-time.oracle.test.ts) · HUMAN-ORG-01
 - [schedule](workforce/schedule.md) · [Oracle](../../tests/oracles/workforce/workforce-schedule.oracle.test.ts) · HUMAN-SCHEDULE-01
 - [time-interval](workforce/time-interval.md) · [Oracle](../../tests/oracles/workforce/workforce-time-interval.oracle.test.ts) · HUMAN-TIME-01
+- [working-time](workforce/working-time.md) · [Oracle](../../tests/oracles/workforce/workforce-working-time.oracle.test.ts) · HUMAN-WORK-01

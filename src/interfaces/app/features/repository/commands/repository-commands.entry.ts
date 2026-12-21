@@ -1,5 +1,5 @@
 import type { QueryClient } from '@tanstack/react-query'
-import type { RepositoryScope } from '../repository-scope.model'
+import type { RepositoryScope } from '../../../query/query-repository-scope.model'
 import type { IssueCommand } from './repository-write-issue.model'
 import { refreshIssue } from '../issue/repository-refresh-issue.model'
 
@@ -53,7 +53,6 @@ export type RepositoryCommand =
   | 'access.grant'
   | 'access.team'
   | 'workflow.change'
-  | 'activity.record'
   | 'appointment.change'
   | 'discussion.receipt'
   | 'discussion.write'

@@ -13,3 +13,5 @@
 ## Workforce adapters
 
 The [private LINE menu](../communication/adapters/inbound/line/line-command-help.adapter.ts) opens attendance routes. [Calendar integration](adapters/outbound/integrations/integrations-taiwan-calendar.server.ts) maps provider results for the scheduling use case.
+
+- [Personal notifications](adapters/outbound/messaging/line/messaging-line-private-activity.server.ts) encode/decode receipts and push content. See [source handler](application/workforce-private-activity.handler.ts) for recipient and replay conditions.

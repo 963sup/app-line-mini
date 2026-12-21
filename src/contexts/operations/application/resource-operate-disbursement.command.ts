@@ -1,4 +1,8 @@
 import {
+  isIndependentReviewer,
+  matchesDisbursementIntent,
+} from '../domain/resource-financial-disbursement.entity.ts'
+import {
   changeConsumption,
   isPositivePoints,
   matchesBudget,
@@ -207,9 +211,7 @@ export function operateDisbursement(
           row.organizationId !== organizationId ||
           row.affiliationVersion !== affiliationVersion ||
           row.state !== 'pending' ||
-          row.beneficiaryId === actor ||
-          row.submittedBy === actor ||
-          (row.kind !== 'claim' && row.kind !== 'checkout')
+          !isIndependentReviewer(row, actor)
         )
           continue
         if (!sources.has(id)) sources.set(id, await deps.repository(scope, id, actor))
@@ -251,24 +253,44 @@ export function operateDisbursement(
     const budgetStore = deps.store(scope)
     const budget = await budgetStore.read(identity)
     if (!matchesBudget(budget, identity)) return conflict
+    // A grant and an approval differ in eligibility and version, never in posting order.
+    // Every dependency below belongs to this attempt. A rejected write must escape the callback.
+    const postGrant = async (record: Disbursement, amount: number, write: 'create' | 'save') => {
+      const next = changeConsumption(budget, amount)
+      if (!next) return conflict
+      const receipt = await deps.movePoints(
+        scope,
+        actor,
+        record.id,
+        {
+          ...target,
+          action: 'grant',
+          userId: record.beneficiaryId,
+          amount,
+          reason: record.reason,
+          requestId: record.id,
+        },
+        now,
+      )
+      if (receipt.status !== 'ok') return receipt
+      const executed = {
+        ...record,
+        state: 'executed' as const,
+        amount,
+        decidedBy: actor,
+        decidedAt: now,
+        transactionId: receipt.transactionId,
+      }
+      await budgetStore.save(next)
+      await store[write](executed)
+      return output(executed)
+    }
     if (action === 'submit' || action === 'grant') {
       if (action === 'grant' && !manager) return forbidden
       if (!isPositivePoints(input.amount) || !validDisbursementReason(input.reason)) return invalid
       const beneficiaryId = action === 'submit' ? actor : input.beneficiaryId
       if (action === 'submit' && !(await deps.evidenceExists(scope, repositoryId!, input.evidence)))
         return invalid
-      if (current) {
-        return current.kind === (action === 'submit' ? 'claim' : 'reward') &&
-          current.submittedBy === actor &&
-          current.beneficiaryId === beneficiaryId &&
-          current.amount === input.amount &&
-          current.reason === input.reason &&
-          (action === 'grant' ||
-            (current.evidence?.fileId === input.evidence.fileId &&
-              current.evidence.revisionId === input.evidence.revisionId))
-          ? output(current)
-          : conflict
-      }
       const record = {
         ...identity,
         id: input.id,
@@ -282,37 +304,12 @@ export function operateDisbursement(
         version: 1,
         submittedAt: now,
       } satisfies Disbursement
+      if (current) return matchesDisbursementIntent(current, record) ? output(current) : conflict
       if (action === 'submit') {
         await store.create(record)
         return output(record)
       }
-      const next = changeConsumption(budget, record.amount)
-      if (!next) return conflict
-      const receipt = await deps.movePoints(
-        scope,
-        actor,
-        record.id,
-        {
-          ...target,
-          action: 'grant',
-          userId: beneficiaryId,
-          amount: record.amount,
-          reason: record.reason,
-          requestId: record.id,
-        },
-        now,
-      )
-      if (receipt.status !== 'ok') return receipt
-      const executed = {
-        ...record,
-        state: 'executed' as const,
-        decidedBy: actor,
-        decidedAt: now,
-        transactionId: receipt.transactionId,
-      }
-      await budgetStore.save(next)
-      await store.create(executed)
-      return output(executed)
+      return postGrant(record, record.amount, 'create')
     }
     if (!current) return missing
     if (action === 'reverse') {
@@ -369,27 +366,7 @@ export function operateDisbursement(
       !(await deps.evidenceExists(scope, repositoryId, current.evidence))
     )
       return invalid
-    const next = changeConsumption(budget, amount)
-    if (!next) return conflict
-    const receipt = await deps.movePoints(
-      scope,
-      actor,
-      current.id,
-      {
-        ...target,
-        action: 'grant',
-        userId: current.beneficiaryId,
-        amount,
-        reason: current.reason,
-        requestId: current.id,
-      },
-      now,
-    )
-    if (receipt.status !== 'ok') return receipt
-    const executed = { ...decided, transactionId: receipt.transactionId }
-    await budgetStore.save(next)
-    await store.save(executed)
-    return output(executed)
+    return postGrant(decided, amount, 'save')
   })
 }
 

@@ -1,0 +1,362 @@
+import { randomUUID } from 'node:crypto'
+import { expect, test } from '@playwright/test'
+import type { Page } from '@playwright/test'
+import '../../mocks/firebase/firebase-require-emulators.mock.ts'
+import { adminFirestore } from '../../src/infrastructure/integrations/firebase-admin/firestore/firebase-admin-firestore.server.ts'
+import { firebaseServerEnvironment } from '../../src/infrastructure/integrations/firebase-admin/firebase-admin-environment.server.ts'
+import {
+  discardObject,
+  stageRepositoryFile,
+} from '../../src/infrastructure/integrations/firebase-admin/storage/firebase-admin-objects.server.ts'
+import { firestoreFiles } from '../../src/bootstrap/dependencies/content/firestore/content-files.server.ts'
+import { firestoreRepositoryScope } from '../../src/bootstrap/operations/repository/repository-access.server.ts'
+import { writeFileForActor } from '../../src/bootstrap/operations/content/file/content-write-file.server.ts'
+import { parseWriteFileInput } from '../../src/contexts/operations/contracts/resource-write-file-input.schema.ts'
+import { publishRepositoryFile } from '../../src/contexts/operations/contracts/resource-application.api.ts'
+import { api, login } from './e2e-actors.fixture'
+
+async function workspace(page: Page) {
+  const ownerId = await login(page, 'Local owner')
+  await page.goto('about:blank')
+  const created = await api(page, '/api/repository', {
+    ownerId,
+    name: 'info-' + randomUUID().slice(0, 8),
+    requestId: randomUUID(),
+  })
+  expect(created.code).toBe(200)
+  const repositoryId: string = created.body.repository.id
+  const upload = (text: string, fields: Record<string, string>) => {
+    const data = new FormData()
+    for (const [key, value] of Object.entries({
+      repositoryId,
+      requestId: randomUUID(),
+      expectedSubject: ownerId,
+      ...fields,
+    }))
+      data.set(key, value)
+    data.set('file', new File([text], 'evidence.txt'))
+    return writeFileForActor({ subject: ownerId }, parseWriteFileInput(data))
+  }
+  return {
+    ownerId,
+    repositoryId,
+    upload,
+    reader: firestoreFiles(adminFirestore()).reader(repositoryId, ownerId),
+  }
+}
+
+// Inspect the actual per-repository bucket prefix. A revision count cannot detect a leaked upload.
+async function objects(repositoryId: string) {
+  const env = firebaseServerEnvironment()
+  if (env.mode !== 'emulator') throw Error('Storage emulator required')
+  const url = new URL('http://' + env.storage + '/storage/v1/b/' + env.bucket + '/o')
+  url.searchParams.set('prefix', 'repositories/' + repositoryId + '/revisions/')
+  const response = await fetch(url, {
+    headers: { authorization: 'Bearer owner' },
+    redirect: 'error',
+  })
+  expect(response.status).toBe(200)
+  const result: { items?: Array<{ name: string }>; nextPageToken?: string } = await response.json()
+  expect(result.nextPageToken).toBeUndefined()
+  return (result.items ?? []).map((item) => item.name).sort()
+}
+
+function download(page: Page, repositoryId: string, fileId: string, revisionId: string) {
+  return page.request.get(
+    '/api/repository/files/download?' + new URLSearchParams({ repositoryId, fileId, revisionId }),
+  )
+}
+
+test('lost publication acknowledgement and competing revisions retain only committed objects', async ({
+  page,
+}) => {
+  const { ownerId, repositoryId, upload, reader } = await workspace(page)
+  const create = { action: 'create', title: 'Proof', requestId: randomUUID() } as const
+  expect(await upload('original', { ...create, expectedSubject: randomUUID() })).toEqual({
+    status: 'forbidden',
+  })
+  expect(await reader.list()).toEqual([])
+  expect(await objects(repositoryId)).toEqual([])
+  const subject = ownerId
+  await expect(
+    publishRepositoryFile(create, {
+      access: () => firestoreRepositoryScope(subject, repositoryId),
+      stage: () => stageRepositoryFile(repositoryId, new File(['original'], 'evidence.txt')),
+      writer: (target) => async (command) => {
+        const receipt = await firestoreFiles(adminFirestore()).writer({
+          ...target,
+          subject,
+          repositoryId,
+        })(command)
+        expect(receipt).toBeDefined()
+        throw Error('acknowledgement lost after commit')
+      },
+      discard: discardObject,
+    }),
+  ).rejects.toThrow('acknowledgement lost after commit')
+  const committed = await objects(repositoryId)
+  expect(committed).toHaveLength(1)
+  const first = await upload('original', create)
+  if (first.status !== 'ok') throw Error(first.status)
+  expect(first.version).toBe(1)
+  expect(await upload('changed', create)).toEqual({ status: 'conflict' })
+  expect(await objects(repositoryId)).toEqual(committed)
+  const second = await upload('other', { action: 'create', title: 'Second' })
+  if (second.status !== 'ok') throw Error(second.status)
+  const attempts = ['red', 'blue'].map((text) => ({
+    text,
+    fields: {
+      action: 'revise',
+      fileId: first.fileId,
+      expectedVersion: '1',
+      requestId: randomUUID(),
+    },
+  }))
+  const results = await Promise.all(attempts.map(({ text, fields }) => upload(text, fields)))
+  expect(results.map((r) => r.status).sort()).toEqual(['conflict', 'ok'])
+  const index = results.findIndex((r) => r.status === 'ok')
+  const winner = results[index]
+  if (winner.status !== 'ok') throw Error(winner.status)
+  const { text, fields } = attempts[index]
+  expect(await upload(text, fields)).toEqual(winner)
+  expect(await upload(text, { ...fields, fileId: second.fileId })).toEqual({ status: 'conflict' })
+  const history = await reader.history(first.fileId)
+  const other = await reader.history(second.fileId)
+  expect(history).toMatchObject([
+    { id: winner.revisionId, version: 2 },
+    { id: first.revisionId, version: 1 },
+  ])
+  expect(other).toMatchObject([{ id: second.revisionId, version: 1 }])
+  expect(await objects(repositoryId)).toEqual(
+    [...history, ...other].map((r) => r.file?.path ?? '').sort(),
+  )
+  for (const [id, bytes] of [
+    [first.revisionId, 'original'],
+    [winner.revisionId, text],
+  ]) {
+    const response = await download(page, repositoryId, first.fileId, id)
+    expect(response.status()).toBe(200)
+    expect(await response.text()).toBe(bytes)
+  }
+})
+
+test('pinned knowledge follows current access and a revoked in-flight writer leaves no revision', async ({
+  page,
+  browser,
+}) => {
+  const { ownerId, repositoryId, upload, reader } = await workspace(page)
+  const peer = await browser.newPage()
+  try {
+    const uid = await login(peer, 'Local developer')
+    const changeRole = (version: number, role: 'write' | null) =>
+      api(page, '/api/repository/manage-access', {
+        action: 'set-role',
+        ownerId,
+        repositoryId,
+        uid,
+        role,
+        version,
+      })
+    expect((await changeRole(0, 'write')).code).toBe(200)
+    const first = await upload('original', { action: 'create', title: 'Source' })
+    if (first.status !== 'ok') throw Error(first.status)
+    const { fileId, revisionId } = first
+    const evidence = { fileId, revisionId }
+    const scope = { ownerId, repositoryId, id: randomUUID() }
+    const knowledge = (actor: Page, input: object) =>
+      api(actor, '/api/knowledge/entries', { ...scope, ...input })
+    const draft = { action: 'draft', title: 'Finding', claim: 'First edition', evidence }
+    expect(
+      await knowledge(page, { ...draft, evidence: { fileId: randomUUID(), revisionId } }),
+    ).toMatchObject({ code: 400, body: { status: 'invalid' } })
+    expect(await knowledge(page, draft)).toMatchObject({
+      code: 200,
+      body: { record: { version: 1, evidence } },
+    })
+    const read = { action: 'read' }
+    expect((await knowledge(peer, read)).code).toBe(404)
+    expect((await knowledge(page, { action: 'verify', version: 1 })).code).toBe(200)
+    expect(
+      await upload('replacement', { action: 'revise', fileId, expectedVersion: '1' }),
+    ).toMatchObject({ status: 'ok', version: 2 })
+    expect((await knowledge(page, { action: 'publish', version: 2 })).code).toBe(200)
+    const published = { code: 200, body: { record: { state: 'published', version: 3, evidence } } }
+    expect(await knowledge(peer, read)).toMatchObject(published)
+    const pinned = await download(peer, repositoryId, fileId, revisionId)
+    expect(pinned.status()).toBe(200)
+    expect(await pinned.text()).toBe('original')
+    const before = await objects(repositoryId)
+    const denied = await publishRepositoryFile(
+      { action: 'revise', fileId, requestId: randomUUID(), expectedVersion: 2 },
+      {
+        access: () => firestoreRepositoryScope(uid, repositoryId),
+        stage: async () => {
+          const object = await stageRepositoryFile(
+            repositoryId,
+            new File(['rejected'], 'evidence.txt'),
+          )
+          expect((await changeRole(1, null)).code).toBe(200)
+          return object
+        },
+        writer: (target) =>
+          firestoreFiles(adminFirestore()).writer({ ...target, subject: uid, repositoryId }),
+        discard: discardObject,
+      },
+    )
+    expect(denied).toEqual({ status: 'conflict' })
+    expect(await objects(repositoryId)).toEqual(before)
+    expect(await reader.history(fileId)).toMatchObject([{ version: 2 }, { version: 1 }])
+    expect(await knowledge(peer, read)).toEqual({ code: 404, body: { status: 'not-found' } })
+    expect((await download(peer, repositoryId, fileId, revisionId)).status()).toBe(404)
+    expect(await knowledge(page, read)).toMatchObject(published)
+    expect((await knowledge(page, { action: 'withdraw', version: 3 })).code).toBe(200)
+    expect((await knowledge(page, read)).code).toBe(404)
+    expect(await objects(repositoryId)).toEqual(before)
+  } finally {
+    await peer.close()
+  }
+})
+
+test('issue list and detail keep the linked edition and omit a mismatched historical file', async ({
+  page,
+}) => {
+  const { manageIssueEvidenceForActor } =
+    await import('../../src/bootstrap/operations/repository/issue/repository-manage-issue-evidence.server.ts')
+  const { stableTupleKey } =
+    await import('../../src/infrastructure/persistence/firestore/firestore-stable-tuple-key.server.ts')
+  const { ownerId, repositoryId, upload } = await workspace(page)
+  const path = '/api/repositories/' + ownerId + '/' + repositoryId + '/issues'
+  const created = await api(page, path, { title: 'Review evidence', requestId: randomUUID() })
+  expect(created.code).toBe(201)
+  const issueId: string = created.body.issue.id
+  const original = await upload('pinned', { action: 'create', title: 'Record' })
+  const other = await upload('unrelated', { action: 'create', title: 'Other' })
+  if (original.status !== 'ok' || other.status !== 'ok') throw Error('Expected two uploaded files')
+  const link = (fileId: string, revisionId: string) =>
+    manageIssueEvidenceForActor(
+      { subject: ownerId },
+      {
+        subject: ownerId,
+        action: 'link',
+        repositoryId,
+        issueId,
+        fileId,
+        revisionId,
+      },
+    )
+  expect(await link(original.fileId, original.revisionId)).toEqual({ status: 'ok' })
+  const latest = await upload('new edition', {
+    action: 'revise',
+    fileId: original.fileId,
+    expectedVersion: '1',
+  })
+  if (latest.status !== 'ok') throw Error(latest.status)
+  expect(await link(other.fileId, latest.revisionId)).toEqual({ status: 'conflict' })
+
+  // Only the historical mismatch bypasses the writer. The real document key proves the refusal wrote nothing.
+  const row = { repositoryId, issueId, fileId: other.fileId, revisionId: latest.revisionId }
+  const malformed = adminFirestore()
+    .collection('issueEvidence')
+    .doc(stableTupleKey([issueId, latest.revisionId]))
+  await malformed.create(row)
+  const evidence = [
+    { fileId: original.fileId, revisionId: original.revisionId, version: 1, title: 'Record' },
+  ]
+  for (const endpoint of [path, path + '/' + created.body.issue.number]) {
+    expect(await api(page, endpoint)).toMatchObject({
+      code: 200,
+      body: { issues: [{ id: issueId, evidence }] },
+    })
+  }
+  expect((await malformed.get()).data()).toEqual(row)
+})
+
+test('the browser refreshes files after losing the upload response and reuses the same intent', async ({
+  page,
+}) => {
+  const { ownerId, repositoryId, reader } = await workspace(page)
+  const title = 'Evidence-' + randomUUID()
+  await page.goto('/repositories/' + ownerId + '/' + repositoryId + '/content/files')
+  await page.getByRole('button', { name: /^(Upload file|新增檔案)$/ }).click()
+  const dialog = page.getByRole('dialog').filter({ has: page.locator('input[name="file"]') })
+  await dialog.locator('input[name="title"]').fill(title)
+  await dialog
+    .locator('input[name="file"]')
+    .setInputFiles({ name: 'proof.txt', mimeType: 'text/plain', buffer: Buffer.from('retained') })
+  // Make exactly one real multipart response unavailable to the client after the server replies.
+  let attempts = 0
+  await page.route('**/*', async (route) => {
+    const request = route.request()
+    if (
+      request.method() === 'POST' &&
+      request.headers()['content-type']?.startsWith('multipart/form-data')
+    ) {
+      attempts++
+      if (attempts === 1) {
+        const response = await route.fetch()
+        expect(response.ok()).toBe(true)
+        await route.abort('failed')
+        return
+      }
+    }
+    await route.continue()
+  })
+  const send = dialog.locator('button[type="submit"]')
+  await send.click()
+  const link = page.getByText(title, { exact: true })
+  await expect(link).toBeAttached()
+  await expect(send).toBeEnabled()
+  expect(attempts).toBe(1)
+  const retained = await objects(repositoryId)
+  expect(retained).toHaveLength(1)
+  await send.click()
+  await expect(dialog).toBeHidden()
+  expect(attempts).toBe(2)
+  await expect(link).toBeVisible()
+  const files = await reader.list()
+  expect(files).toMatchObject([{ title, version: 1 }])
+  expect(await objects(repositoryId)).toEqual(retained)
+  await link.click()
+  await expect(
+    page
+      .locator('a[download],a[href*="/api/repository/files/download?"]')
+      .filter({ hasText: 'proof.txt' }),
+  ).toBeVisible()
+})
+
+test('the same actor and request in two repositories cannot cross-resolve identical filenames', async ({
+  page,
+}) => {
+  const { ownerId, repositoryId, upload } = await workspace(page)
+  const other = await api(page, '/api/repository', {
+    ownerId,
+    name: 'other-' + randomUUID().slice(0, 8),
+    requestId: randomUUID(),
+  })
+  expect(other.code).toBe(200)
+  const secondId: string = other.body.repository.id
+  const request = { action: 'create', title: 'Same title', requestId: randomUUID() }
+  const first = await upload('one', request)
+  const second = await upload('two', { ...request, repositoryId: secondId })
+  if (first.status !== 'ok' || second.status !== 'ok') throw Error('Expected separate receipts')
+  expect(first.fileId).not.toBe(second.fileId)
+  expect(await (await download(page, repositoryId, first.fileId, first.revisionId)).text()).toBe(
+    'one',
+  )
+  expect(await (await download(page, secondId, second.fileId, second.revisionId)).text()).toBe(
+    'two',
+  )
+  expect((await download(page, secondId, first.fileId, first.revisionId)).status()).toBe(404)
+  expect((await download(page, repositoryId, second.fileId, second.revisionId)).status()).toBe(404)
+  expect(
+    await api(page, '/api/knowledge/entries', {
+      ownerId,
+      repositoryId: secondId,
+      id: randomUUID(),
+      action: 'draft',
+      title: 'Finding',
+      claim: 'Wrong repository',
+      evidence: { fileId: first.fileId, revisionId: first.revisionId },
+    }),
+  ).toMatchObject({ code: 400, body: { status: 'invalid' } })
+})

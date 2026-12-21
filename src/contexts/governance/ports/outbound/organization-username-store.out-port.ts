@@ -18,6 +18,12 @@ export interface UsernameStore {
   record: (subject: string, requestId: string, receipt: UsernameReceipt) => void
 }
 
+/**
+ * Resolve a username within the caller's snapshot. Receipt history and mutations
+ * are reserved for the command that claims a name.
+ */
+export type UsernameReader = Pick<UsernameStore, 'account' | 'binding'>
+
 /** Read only the distinct canonical and requested keys. Preserve null versus an unread key. */
 export async function usernameBindings(
   store: Pick<UsernameStore, 'binding'>,

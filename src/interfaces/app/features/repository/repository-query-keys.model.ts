@@ -1,4 +1,4 @@
-import { activeParticipationKey } from '../../query/query-active-participation.model'
+import { attendanceKey } from '../../query/query-repository-scope.model'
 import type { QueryFilters } from '@tanstack/react-query'
 import type { InboxFilter } from '../../../../contexts/collaboration/contracts/repository-client.api'
 import type { NoticeState } from '../../../../contexts/communication/contracts/notification-client.api'
@@ -31,11 +31,7 @@ export const repositoryKeys = {
   },
   access: (subject: string, organizationId: string) =>
     ['repository.access', subject, organizationId] as const,
-  activity: (subject: string, ownerId: string) =>
-    ['repository.activity', subject, ownerId] as const,
-  activeParticipation: activeParticipationKey,
-  eligibleParticipation: (subject: string) =>
-    ['repository.activity.listEligible', subject] as const,
+  activity: attendanceKey,
   actions: (subject: string, ownerId: string) => ['repository.actions', subject, ownerId] as const,
   insightScope,
   insight: (

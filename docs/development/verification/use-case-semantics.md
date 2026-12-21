@@ -33,7 +33,7 @@ flowchart TD
 
 ## Risks still requiring evidence
 
-- Storage and Firestore share no atomic transaction. When a File commit outcome is unknown or object cleanup fails, demonstrate durable reconciliation, safe orphan cleanup, and handling of real service failures. Before cleanup, prove that no committed pinned revision references the object.
+- Storage and Firestore share no atomic transaction. The [emulator histories](../../../tests/e2e/e2e-information.spec.ts) observe retained bytes after a committed write loses its acknowledgement. [Generated attempts](../../../tests/properties/properties-file-publication.test.ts) also cover unknown outcomes before commit and failed cleanup. Durable reconciliation, safe orphan collection and live provider failures remain open. Before cleanup, prove that no committed pinned revision references the object.
 - For Auth cleanup and follow-up Actions, commit recoverable facts before handling side effects. Obtain separate evidence for production platform behavior in LINE, Auth, Firebase App Check, Security Rules, and other relevant services.
 - Replay LINE digest, group, and personal notifications after revocation and binding generation changes. Verify that none reach new recipients. Compare rejection and rollback outcomes across administration, compatibility entry points, and scheduling. Manually inspect callbacks that lost type information and technical query conditions for independent eligibility, ordering, or retry policies.
 - Establish dynamic branch coverage for each named Action from current test sources and execution results. Inventory counts alone cannot establish test coverage.

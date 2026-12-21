@@ -10,8 +10,6 @@
   "collaboration/contracts/project-list-my-projects.contract.ts": ["organization", "repository"],
   "collaboration/contracts/project-manage-project.contract.ts": ["organization"],
   "collaboration/contracts/repository-access-manage-access.contract.ts": ["organization"],
-  "collaboration/contracts/repository-activity-repository-activity.contract.ts": ["workforce"],
-  "collaboration/contracts/repository-activity.schema.ts": ["workforce"],
   "collaboration/contracts/repository-client.api.ts": ["notification"],
   "collaboration/contracts/repository-digest-subscription-digest-subscription.contract.ts": ["channel"],
   "collaboration/contracts/repository-manage-access-input.schema.ts": ["organization"],

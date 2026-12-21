@@ -5,11 +5,11 @@ import {
 import { matchesRequiredSubject } from '../../../core/authorization/authorization-expected-subject.core.ts'
 import type { UnitOfWork } from '../../../core/transaction/transaction-unit-of-work.core.ts'
 import type { TransactionScope } from '../../../core/transaction/transaction-scope.core.ts'
-import type { AnnouncementPorts } from './repository-manage-announcement.command.ts'
 import {
   announcementSource,
-  operateAnnouncement,
-} from './repository-manage-announcement.command.ts'
+  readAnnouncementPublication,
+} from './repository-announcement-source.service.ts'
+import type { AnnouncementReadPorts } from './repository-announcement-source.service.ts'
 import type {
   Announcement,
   AnnouncementReference,
@@ -108,10 +108,16 @@ export async function readAnnouncementInbox(
 /** Do not disclose which of the requested references are unavailable. */
 export async function readVisibleAnnouncementFeed(
   references: ReadonlyArray<AnnouncementReference>,
-  ports: AnnouncementPorts,
+  ports: AnnouncementReadPorts,
 ) {
   const entries = await readAnnouncementFeed(references, async (reference) => {
-    const result = await operateAnnouncement({ ...reference, action: 'read' }, ports)
+    const source = await announcementSource(reference, ports.repository)
+    if (!source) return
+    const result = await readAnnouncementPublication(
+      reference,
+      source.access,
+      ports.store(reference, source.location.ownerGeneration),
+    )
     if (result.status === 'ok') return result.record
   })
   return { status: 'ok', entries } as const
@@ -122,7 +128,10 @@ export async function readAnnouncementList(
   input: { subject: string; ownerId: string; repositoryId: string; cursor?: string },
   ports: {
     snapshot: UnitOfWork['run']
-    repository: (scope: TransactionScope, id: string) => ReturnType<AnnouncementPorts['repository']>
+    repository: (
+      scope: TransactionScope,
+      id: string,
+    ) => ReturnType<AnnouncementReadPorts['repository']>
     page: (
       scope: TransactionScope,
       source: Source,

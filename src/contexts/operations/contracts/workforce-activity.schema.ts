@@ -1,3 +1,4 @@
+import type { WorkingTime } from './workforce-working-time.schema.ts'
 import type {
   ActivityLocation,
   CheckInSession,
@@ -70,6 +71,7 @@ export type ActivityResult =
       canManage: boolean
       current: CheckInSession | null | undefined
       activeElsewhere: boolean
+      workingTime?: WorkingTime
       sessions: Array<CheckInSession>
     }
 

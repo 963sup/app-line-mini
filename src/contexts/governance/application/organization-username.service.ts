@@ -7,7 +7,7 @@ import type { UsernameStore } from '../ports/outbound/organization-username-stor
 export async function managedUsername(
   subject: string,
   target: UsernameTarget,
-  store: UsernameStore,
+  store: Pick<UsernameStore, 'account'>,
   mayManage?: (subject: string, facts: OwnershipFacts) => boolean,
 ) {
   if (target.kind === 'User' && target.id !== subject) return

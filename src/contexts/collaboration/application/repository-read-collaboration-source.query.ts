@@ -31,7 +31,7 @@ export async function readVisibleCollaborationSource(
       id: string,
       subject: string,
     ) => Promise<{ ownerId: string; name: string } | undefined>
-    versions: (scope: TransactionScope) => VersionReader
+    versions: (scope: TransactionScope) => Pick<VersionReader, 'access' | 'state'>
   },
 ) {
   if (kind === 'issue') {

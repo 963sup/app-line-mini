@@ -13,6 +13,7 @@ export { isAccountMember } from '../domain/organization-membership.aggregate.ts'
 export { mayManageOwners } from '../domain/organization-ownership.policy.ts'
 
 export type { AccountDirectory } from '../ports/outbound/organization-list-my-accounts.out-port.ts'
+export { teamMentionCandidates } from '../application/organization-team-mentions.query.ts'
 export { visibleTeams } from '../application/organization-visible-teams.query.ts'
 export type { OwnershipRequest } from '../ports/inbound/organization-manage-owners.in-port.ts'
 export { manageOwners } from '../application/organization-manage-owners.command.ts'

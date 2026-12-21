@@ -88,6 +88,32 @@ export function planDisbursementWithdrawal(
   } as const
 }
 
+// Scope, generation and request ID have already been checked by the caller.
+// A settled claim can replay its original submission without repeating the movement.
+export function matchesDisbursementIntent(current: Disbursement, request: Disbursement) {
+  return (
+    current.kind === request.kind &&
+    current.submittedBy === request.submittedBy &&
+    current.beneficiaryId === request.beneficiaryId &&
+    current.amount === request.amount &&
+    current.reason === request.reason &&
+    (request.kind === 'reward' ||
+      (request.kind === 'claim' &&
+        !!request.evidence &&
+        current.evidence?.fileId === request.evidence.fileId &&
+        current.evidence.revisionId === request.evidence.revisionId))
+  )
+}
+
+/** Listing and review use the same independence test, including a replay of a closed decision. */
+export function isIndependentReviewer(current: Disbursement, actor: string) {
+  return (
+    (current.kind === 'checkout' || current.kind === 'claim') &&
+    current.submittedBy !== actor &&
+    current.beneficiaryId !== actor
+  )
+}
+
 /** Plan a review; an executed plan is not a fact until the source commits its Points receipt. */
 export function planDisbursementReview(
   current: Disbursement,
@@ -95,12 +121,7 @@ export function planDisbursementReview(
   input: { action: 'approve' | 'reject'; version: number; amount?: number },
   now: number,
 ) {
-  if (
-    (current.kind !== 'checkout' && current.kind !== 'claim') ||
-    current.submittedBy === actor ||
-    current.beneficiaryId === actor
-  )
-    return { status: 'forbidden' } as const
+  if (!isIndependentReviewer(current, actor)) return { status: 'forbidden' } as const
   const amount = input.action === 'approve' ? approvalAmount(current, input.amount) : current.amount
   if (amount === undefined) return { status: 'invalid' } as const
   const state: Disbursement['state'] = input.action === 'approve' ? 'executed' : 'rejected'

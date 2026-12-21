@@ -18,7 +18,6 @@ export {
   selectIssueView,
   type IssueView,
 } from '../domain/repository-issue-select-issue-view.service.ts'
-export type { ActivityInput, ActivityLocation } from './repository-activity.schema.ts'
 export type { LabelTarget } from '../domain/repository-label.entity.ts'
 export { maximumAdditionalSites } from '../domain/repository-location-address.vo.ts'
 export type { Issue, IssueEvidence, IssueRelation, WorkflowId } from './repository-public.api.ts'

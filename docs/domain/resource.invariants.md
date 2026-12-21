@@ -23,7 +23,7 @@
 - **MUST** Keep [Human capacity](resource.model.md#domain-human-model) separate from participation eligibility, global pairing, movement, breaks, corrections and leave in Workforce; consume Account identity/roster and IAM eligibility. Participation is not staffing availability, approved hours or payment eligibility.
 - **MUST** Keep [Financial](resource.model.md#domain-financial-model) capacity, allocation, consumption, intent, expense, receipt and Points ledger models, use cases, contracts and collection ownership in Resource; Bootstrap binds authorized transaction Ports. Preserve published Finance and Points Operation IDs, immutable enterprise ledger entries and transaction boundaries. Reject organization-only issuers.
 - **MUST** For [Physical](resource.model.md#domain-physical-model), distinguish reusable assets, consumables and space. Exclusive reservations require availability checks and atomic source commitment; candidate policy cannot authorize a reservation.
-- **MUST** Keep [Information](resource.model.md#domain-information-model) file/revision, extraction, knowledge lifecycle and fixed-reference models and use cases here. Resource owns their source Operation contracts, files, immutable revisions, knowledge publication and retention. Repository.Content owns announcements. Repository retains work references and decides whether to adopt evidence supplied by Intangible. Build inventories from authorized summaries and resolve the exact source, scope, asset and revision under the caller's current authorization.
+- **MUST** Keep [Information](resource.model.md#domain-information-model) file/revision, extraction, knowledge lifecycle and fixed-reference models and use cases here. Resource owns their source Operation contracts, files, immutable revisions, knowledge publication and retention. Repository.Content owns announcements. Repository retains work references and decides whether to adopt evidence supplied by Information or a confirmed Channel source. Build inventories from authorized summaries and resolve the exact source, scope, asset and revision under the caller's current authorization.
 - **MUST NOT** Create a second content store, substitute a latest revision for a pinned one, or infer read access from references.
 
 - **MUST** Keep resource decisions and their evidence with the owning dimension. Map participation from Human, review or ledger results from Financial, custody movements from Physical and revision or publication facts from Information only when authorized. Preserve Repository work observations and references. For each Activity mapping, specify the source operation, stable fact and work identities, current reader, permitted fields and replay behavior in [Ports](#ports). Test denial and replay through both ends. Require an actual consumer before adding a mapping.
@@ -109,7 +109,7 @@
 | 預算、支用及簽退審核 | [operateBudget](../../src/contexts/operations/application/resource-operate-budget.command.ts)、[operateDisbursement](../../src/contexts/operations/application/resource-operate-disbursement.command.ts)、[receiveCheckout](../../src/contexts/operations/application/resource-receive-checkout.handler.ts) | Finance Operation、原 Finance 集合、Points 同交易 |
 | 費用申報、草稿、查詢與彙總 | [庫內申報與彙總](../../src/contexts/operations/application/resource-repository-expenses.service.ts)、[個人](../../src/contexts/operations/application/resource-manage-personal-expense.command.ts)、[群聊](../../src/contexts/operations/application/resource-manage-conversation-expense.command.ts)、[Port](../../src/contexts/operations/ports/outbound/resource-expense-claim-store.out-port.ts) | 原 Finance Operation 與授權、固定證據及資料 Adapter |
 | 檔案發布、歷史及擷取 | [publishRepositoryFile](../../src/contexts/operations/application/resource-write-file.command.ts)、[readFiles](../../src/contexts/operations/application/resource-read-files.query.ts)、[extractWorkItems](../../src/contexts/operations/application/resource-extract-work-items.query.ts) | 原 Content Operation、Storage 及 Firestore |
-| 知識生命週期 | [operateKnowledgeEntry](../../src/contexts/operations/application/resource-manage-knowledge-entry.command.ts)、[Knowledge Port](../../src/contexts/operations/ports/outbound/resource-knowledge-entry-store.out-port.ts) | Content 來源權限、固定證據及原交易 |
+| 知識生命週期 | [operateKnowledgeEntry](../../src/contexts/operations/application/resource-manage-knowledge-entry.command.ts)、[Knowledge Port](../../src/contexts/operations/ports/outbound/resource-knowledge-entry-store.out-port.ts) | Repository 來源權限、固定證據及原交易 |
 
 Bootstrap 由 [Resource application 契約](../../src/contexts/operations/contracts/resource-application.api.ts) 組裝上述用例；Infrastructure 經 [Resource persistence 契約](../../src/contexts/operations/contracts/resource-persistence.api.ts) 實作 Port。保留原 Operation ID、集合與歷史資料，無新授權或資料移轉。
 
@@ -119,7 +119,16 @@ Bootstrap 由 [Resource application 契約](../../src/contexts/operations/contra
 
 Resource.Information 持有檔案和不可變修訂。讀取及寫入由來源 Repository 的現行資格決定，下載按固定版次解析實體物件。跨域消費者在原有交易內經 Resource.Information 查核版本。Issue 證據關係仍由 Repository 寫入。[領域契約](resource.model.md#domain-information-file-cases) · [Content 版本查核](../../src/bootstrap/operations/content/file/content-read-file-reference.server.ts)。
 
-上傳前驗管理資格，發布交易重驗來源並套用[版次政策](../../src/contexts/operations/domain/resource-information-file.aggregate.ts)。封存後僅允許內容相符的舊收據重送。明確失敗或重送僅清理本次未採用的物件，提交結果不明時保留。
+上傳前以工作階段辨識主體。表單提供 expectedSubject 時必須相符，既有省略此欄的請求沿用工作階段。Repository 的 writeRole 同時約束預檢與提交。發布交易重驗歸屬及世代，依[版次政策](../../src/contexts/operations/domain/resource-information-file.aggregate.ts)辨識舊收據，再檢查新寫入所需的未封存狀態與目前版次。舊收據即使在更新或封存後也必須重驗權限。
+
+| 暫存與提交結果 | [發布用例](../../src/contexts/operations/application/resource-write-file.command.ts)的處理 |
+|---|---|
+| 尚未上傳或上傳未確認 | 不提交中繼資料。上傳回應遺失可能留下物件 |
+| 採用本次物件 | 同交易建立 fileRevisions、更新 files，保留該物件 |
+| 明確拒絕、未採用或重放另一路徑 | 只清除本次新路徑。清除失敗傳回錯誤，保留原收據 |
+| 提交拋錯，結果未知 | 不刪除。重查清單與歷史，可按原意圖同鍵重送。重送不處置早先結果未知的物件 |
+
+Storage 使用唯一物件路徑與建立前置條件。Firestore 交易只涵蓋來源事實及中繼資料。清理前必須證明沒有已提交的固定版次引用，也沒有仍可能提交的寫入。禁止依時間或目前檔頭單獨判定孤兒。[整合案例](../../tests/e2e/e2e-information.spec.ts)比對實際儲存清冊及舊版位元組。
 
 擷取前逐檔解析授權版次，驗大小、SHA-256 與 PDF 檔頭。Information 在預檢、每次辨識前及回傳前重驗同一歸屬世代與寫權。[擷取 Adapter](../../src/contexts/engagement/adapters/outbound/integrations/integrations-work-item-extraction.server.ts)處理期限、完整性、模型欄位及安全錯誤映射。每檔最多 200 列，僅供預覽，待使用者確認後由 Repository 提交分支。
 
@@ -129,7 +138,7 @@ Resource.Information 持有檔案和不可變修訂。讀取及寫入由來源 R
 
 ### 知識條目
 
-既有 `POST /api/knowledge/entries` 保留 `knowledge.knowledgeEntry.*` 的 read、draft、verify、publish、withdraw 五個 Operation ID。`operateKnowledgeEntry` 在同一 UnitOfWork 讀取來源權限、歸屬世代、條目與證據。Bootstrap 注入 Repository 查詢、File 版次查詢與交易執行器。實體集合沿用 `knowledgeEntries`，文件鍵與儲存欄位不變。
+既有 `POST /api/knowledge/entries` 保留 `knowledge.knowledgeEntry.*` 的 read、draft、verify、publish、withdraw 五個 Operation ID。`operateKnowledgeEntry` 在同一 UnitOfWork 讀取來源權限、歸屬世代、條目與證據。Bootstrap 注入 Repository 查詢、File 版次查詢與交易執行器。實體集合沿用 `knowledgeEntries`，文件鍵與儲存欄位不變。可見結果與草稿重送均須重驗固定證據。證據失效使讀取不可見、建稿與驗證或發布失敗。具管理資格者仍可依現行版次撤回已發布主張。撤回只改條目狀態，保留檔案與歷史證據。[授權與回應測試](../../tests/properties/properties-knowledge.test.ts)
 
 <a id="domain-rules"></a>
 
@@ -265,7 +274,7 @@ Finance 交易的 financeIntentId 接受既有 UUID 或來源固定的 64 位十
 
 核對當前組織與來源資格 → 組織費用申報；組織費用申報 （submit）→ 具完整來源讀權的組織成員；組織費用申報 （approve 或 reject）→ 同組織另一位直接 Owner 獨立人工核銷；組織費用申報 （read）→ 申請人或有效 Owner；申請人或有效 Owner → Tools 清單與單筆共用 Finance 資格及固定收據查核。
 
-費用交易 Store 與同一交易中可重讀的 Content File Revision。Bootstrap 組裝來源 Adapter，由 Repository 與 IAM 在同一交易提供來源權限與所有者資格。Finance 的具名應用契約將其轉成費用申請及核銷資格，供 HTTP、直接 Tools 與群聊草稿共用。
+費用交易 Store 與同一交易中可重讀的 Resource.Information File Revision。Bootstrap 組裝來源 Adapter，由 Repository 與 IAM 在同一交易提供來源權限與所有者資格。Finance 的具名應用契約將其轉成費用申請及核銷資格，供 HTTP、直接 Tools 與群聊草稿共用。
 
 [庫內費用用例](../../src/contexts/operations/application/resource-repository-expenses.service.ts)先核對歸屬再以目前世代綁定 Store。[資格判斷](../../src/contexts/operations/application/resource-expense-claim-access.service.ts)與[清單投影](../../src/contexts/operations/application/resource-read-expense-claims.query.ts)共用單筆揭露規則。[核准費用彙總](resource.model.md#domain-financial-model-6)逐筆依同一資格重讀。
 
@@ -303,6 +312,16 @@ Finance 交易的 financeIntentId 接受既有 UUID 或來源固定的 64 位十
 建立請款與直接獎勵時，從授權範圍的 list 或 recipients 取得 affiliationVersion 及 ownerGeneration，隨意圖固定傳入。無對應層級用 0。缺少世代的舊用戶端須重新載入後選定範圍，世代不符回傳衝突，不得自動改用新預算。
 
 [簽退審核](#domain-financial-governance) 由 `finance-checkout` 將 Repository 的公開事件交給[簽退接收用例](../../src/contexts/operations/application/resource-receive-checkout.handler.ts)，待審建立與投遞確認同交易。既有 list / read 回傳 checkout 的場次區間，history 不帶區間。approve 僅對 checkout 要求 amount，一般請款不得改量。駁回沿用 reject，沖銷沿用 reverse。送審與直接獎勵仍只接受 UUID。
+
+### 撥付、交易與重送
+
+[撥付用例](../../src/contexts/operations/application/resource-operate-disbursement.command.ts)在同一筆交易重讀主體、組織隸屬、庫的所有權世代、預算及意圖。直接獎勵建立新紀錄，批准更新既有版本。兩者都經同一個過帳步驟。先判斷可用額度，再委託 Points 暫存帳戶與不可變交易，最後寫入預算及帶有交易識別的撥付。任一寫入拋錯都應中止整筆提交。簽退接收端只能讀預算與查建意圖，不能過帳。一般費用核銷的核准不觸發這條發點路徑。
+
+[獨立審查及重送判定](../../src/contexts/operations/domain/resource-financial-disbursement.entity.ts)要求待審清單與命令對提交人、受益人採相同排除規則。已授權且同世代的申請重送須比對原申請人、受益人、種類、金額、原因及固定憑證，回傳原紀錄當下的狀態。不同意圖不得用原鍵重新發點。結果未知時，介面保留原始變數供使用者重送，禁止自動換鍵。撥付寫入成功或回應不明時重查本人撥付投影，可能過帳時再由工作區協調預算、點數查詢刷新。
+
+[RES-RCP-01](../oracles/resource/receipt.md) 保護已授權的指定交易投影。核對發行者及持有人後，交易識別、組織及財務意圖必須符合。沖銷需證明原授予額相符，補償交易必須使用不同識別、明確指回原交易、且數量等額反向。失敗不得返還預算。舊收據按原識別讀取，不以現行帳戶餘額推算。
+
+[交易競爭與失敗注入](../../tests/e2e/e2e-financial-settlement.spec.ts) 使用模擬身分及場域事實，驗證 Firestore 交易與帳本。另見[瀏覽器遺失回應](../../tests/e2e/e2e-finance-replay.spec.ts)與[核銷及容量性質](../../tests/properties/properties-financial.test.ts)。
 
 [費率設定](../../src/contexts/operations/contracts/resource-budget-budget.contract.ts) 帶入當前庫預算版本、歸附與歸屬世代、requestId 和 rate（points、intervalMinutes，或 null 停用）。相同操作者與意圖重送回傳原版本，不同意圖或過期版本衝突。只有當前預算 read 回傳 checkoutRate，父層清單及歷史回收不揭露。簽退案件 read / list 包含固定試算，history 不含費率明細。
 

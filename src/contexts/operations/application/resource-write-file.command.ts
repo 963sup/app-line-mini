@@ -15,9 +15,11 @@ export async function writeFile(command: FileWrite, canManage: boolean, write: W
  * Acknowledged denial/replay permits cleanup of only this attempt's object.
  * A thrown commit has unknown outcome: retain the object, since a committed revision may reference it.
  */
-export async function publishFileRevision(
+export async function publishFileRevision<
+  TResult extends Awaited<ReturnType<typeof writeFile>> | undefined,
+>(
   stage: () => Promise<FileWrite['file']>,
-  commit: (file: FileWrite['file']) => Promise<Awaited<ReturnType<typeof writeFile>> | undefined>,
+  commit: (file: FileWrite['file']) => Promise<TResult>,
   discard: (path: string) => Promise<unknown>,
 ) {
   const file = await stage()
@@ -54,7 +56,6 @@ export async function publishRepositoryFile(
     (file) => writeFile({ ...command, file }, access.canManage, ports.writer(access)),
     ports.discard,
   )
-  if (!result) return { status: 'conflict' } as const
   if (result.status !== 'ok') return result
   const { fileId, revisionId, version } = result
   return { status: 'ok', fileId, revisionId, version } as const

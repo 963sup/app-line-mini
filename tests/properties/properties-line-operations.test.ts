@@ -12,7 +12,7 @@ import { decideDigestSubscription } from '../../src/contexts/communication/domai
 import type { Conversation } from '../../src/contexts/communication/domain/channel-conversation.aggregate.ts'
 import { run as bindingHandler } from '../../src/contexts/communication/adapters/inbound/functions/iam/ownership/manage-group-binding.functions.ts'
 import { run as digestHandler } from '../../src/contexts/collaboration/adapters/inbound/functions/repository/digest-subscription/digest-subscription.functions.ts'
-import { repositoryActivity } from '../../src/contexts/collaboration/adapters/inbound/functions/repository/activity/repository-activity.functions.ts'
+import { repositoryActivity } from '../../src/contexts/operations/adapters/inbound/functions/workforce/activity/repository-activity.functions.ts'
 import { groupNotificationSettings } from '../../src/contexts/communication/adapters/inbound/http/line/group-notifications/group-notifications.http.server.ts'
 
 // Capture the actual server validator and handler without a browser or network.
@@ -59,7 +59,7 @@ vi.mock(
 vi.mock('../../src/bootstrap/operations/line-messaging/line-messaging-public.server.ts', () => ({
   operateGroupSettings: (actor: string, cmd: GroupSettingsCommand) => state.settings(actor, cmd),
 }))
-vi.mock('../../src/bootstrap/operations/repository/repository-public.server.ts', () => ({
+vi.mock('../../src/bootstrap/operations/workforce/workforce-public.server.ts', () => ({
   performActivity: (
     { subject }: { subject: string },
     data: Parameters<typeof operateParticipation>[1],

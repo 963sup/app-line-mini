@@ -1,4 +1,4 @@
-import { resourceFields } from '../../../core/resource/resource-input.core.ts'
+import { expectedActor, resourceFields } from '../../../core/resource/resource-input.core.ts'
 import { maxFileBytes } from './resource-public.api.ts'
 
 export function parseWriteFileInput(data: unknown) {
@@ -18,8 +18,10 @@ export function parseWriteFileInput(data: unknown) {
     'requestId',
     'action',
   ])
+  const binding = expectedActor(input)
   if (action === 'create')
     return {
+      ...binding,
       action: 'create' as const,
       repositoryId,
       requestId,
@@ -36,5 +38,13 @@ export function parseWriteFileInput(data: unknown) {
     throw new Error('請提供有效的檔案版本')
   const { fileId } = resourceFields(input, ['fileId'])
   if (!/^[a-f0-9]{64}$/.test(fileId)) throw new Error('無效的檔案識別')
-  return { action: 'revise' as const, repositoryId, requestId, file, fileId, expectedVersion }
+  return {
+    ...binding,
+    action: 'revise' as const,
+    repositoryId,
+    requestId,
+    file,
+    fileId,
+    expectedVersion,
+  }
 }

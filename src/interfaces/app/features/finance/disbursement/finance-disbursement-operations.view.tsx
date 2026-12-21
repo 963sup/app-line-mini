@@ -1,5 +1,5 @@
 import type { BudgetScope } from '../../../../../contexts/operations/contracts/resource-client.api'
-import { refreshFamilies } from '../../../query/query-refresh.model'
+import { useDisbursementMutation } from './finance-disbursement-mutation.model'
 import { formText } from '@/interfaces/shadcn/lib/form-text'
 import {
   CheckoutSummary,
@@ -11,7 +11,7 @@ import * as m from '@/interfaces/app/i18n/generated/messages.js'
 import * as v from 'valibot'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { Button } from '@/interfaces/shadcn/components/ui/button'
 import { Input } from '@/interfaces/shadcn/components/ui/input'
 import { NativeSelect, NativeSelectOption } from '@/interfaces/shadcn/components/ui/native-select'
@@ -68,7 +68,6 @@ function FinancialAction({
   evidencePicker?: ReactNode
   onReconcile?: () => Promise<void>
 }) {
-  const cache = useQueryClient()
   const [after, setAfter] = useState<string>()
   const [recordId, setRecordId] = useState('')
   const [recipientId, setRecipientId] = useState('')
@@ -79,7 +78,8 @@ function FinancialAction({
   const needsRecord = decision || action === 'read' || action === 'reconcile'
   const roster = useQuery({
     queryKey: [...disbursementQueryScope(subject), 'recipients', target, recipientAfter ?? null],
-    queryFn: () => run({ data: { ...base, action: 'recipients', after: recipientAfter } }),
+    queryFn: ({ signal }) =>
+      run({ signal, data: { ...base, action: 'recipients', after: recipientAfter } }),
     enabled: action === 'grant' || action === 'recipients',
   })
   const recipients =
@@ -90,7 +90,8 @@ function FinancialAction({
   const summary = action === 'list' && !!target.repositoryId
   const list = useQuery({
     queryKey: [...disbursementQueryScope(subject), target, pendingOnly, summary, after ?? null],
-    queryFn: () => run({ data: { ...base, action: 'list', after, pendingOnly, summary } }),
+    queryFn: ({ signal }) =>
+      run({ signal, data: { ...base, action: 'list', after, pendingOnly, summary } }),
     enabled:
       action === 'list' ||
       needsRecord ||
@@ -114,19 +115,7 @@ function FinancialAction({
   const selected = records.find((record) => record.id === recordId)
 
   const [inputError, setInputError] = useState(false)
-  const mutation = useMutation({
-    networkMode: 'always',
-    mutationFn: (data: DisbursementInput) => run({ data }),
-    onSettled: async (result, error, input) => {
-      if (
-        ['read', 'reconcile', 'list', 'recipients', 'history'].includes(input.action) ||
-        (!error && result?.status !== 'ok')
-      )
-        return
-      await refreshFamilies(cache, [disbursementQueryScope(subject)])
-      await onReconcile?.()
-    },
-  })
+  const mutation = useDisbursementMutation(subject, onReconcile)
   if (action === 'submit' && (!target.repositoryId || !target.organizationId))
     return <p>{m.member_claim_evidence_required()}</p>
   const result = mutation.data && 'record' in mutation.data ? mutation.data.record : undefined

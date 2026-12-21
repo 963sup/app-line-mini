@@ -1,5 +1,5 @@
 import { Participants } from '../repository-participants.view'
-import type { RepositoryScope } from '../repository-scope.model'
+import type { RepositoryScope } from '../../../query/query-repository-scope.model'
 import { refreshDiscussion } from './repository-refresh-discussion.model'
 import { ReadFailure } from '@/interfaces/app/feedback/feedback-read-failure.view'
 import { refreshFamilies } from '../../../query/query-refresh.model'

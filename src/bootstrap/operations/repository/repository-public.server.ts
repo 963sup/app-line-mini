@@ -1,17 +1,13 @@
 /** Named repository operations shared by transport adapters. Keep deferred entry points separate. */
 export { manageAccessForActor } from './access/repository-manage-access.server.ts'
-export { repositoryHumanActionForActor } from './actions/repository-human-action.server.ts'
+
 export { readRepositoryActionRuns } from './actions/repository-action-runs.server.ts'
 export {
   manageManualWorkflowForActor,
   readManualWorkflowForActor,
 } from './actions/repository-manual-workflow.server.ts'
 export { readActionsUsageForActor } from './actions/repository-read-actions-usage.server.ts'
-export {
-  performActivity,
-  listEligibleRepositoryActivities,
-  readOwnRepositoryActivity,
-} from './repository-activity.server.ts'
+
 export {
   contributionDetailsForActor,
   contributionSummaryForActor,

@@ -34,19 +34,23 @@ export function prepareFileWrite(command: FileWrite): FileWrite | undefined {
 /** Create starts at one; a real revision must have a representable successor. */
 export function fileRevisionVersion(command: FileWrite) {
   if (command.action === 'create') return 1
-  return canAdvanceVersion(command.expectedVersion) ? command.expectedVersion + 1 : undefined
+  return command.expectedVersion >= 1 && canAdvanceVersion(command.expectedVersion)
+    ? command.expectedVersion + 1
+    : undefined
 }
 
-/** The caller has resolved the pinned revision within the authorized file and repository. */
+/** Match the immutable receipt in the authorized repository, even if the request names another file. */
 export function replayedFilePath(
-  previous: Pick<FileRevision, 'version' | 'file' | 'title'>,
+  previous: Pick<FileRevision, 'fileId' | 'version' | 'file' | 'title'>,
   command: FileWrite,
   version: number,
 ) {
   return previous.version === version &&
     previous.file?.sha256 === command.file.sha256 &&
     previous.file.name === command.file.name &&
-    (command.action !== 'create' || previous.title === command.title)
+    (command.action === 'create'
+      ? previous.title === command.title
+      : previous.fileId === command.fileId)
     ? previous.file.path
     : undefined
 }
@@ -65,7 +69,7 @@ export function nextFileTitle(
 
 /** A confirmed replay survives archival. An inconsistent receipt may never fall through to creation. */
 export function filePublication(
-  previous: Pick<FileRevision, 'version' | 'file' | 'title'> | undefined,
+  previous: Pick<FileRevision, 'fileId' | 'version' | 'file' | 'title'> | undefined,
   command: FileWrite,
   version: number,
   archived: boolean,

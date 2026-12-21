@@ -1,4 +1,4 @@
-import { enqueuePrivateActivity } from '../operations/repository/repository-line-private-activity.server.ts'
+import { enqueuePrivateActivity } from '../operations/workforce/workforce-line-private-activity.server.ts'
 import { receiveRepositoryCheckout } from '../operations/finance/finance-disbursement.server.ts'
 import { triggerIssueClosureWorkflow } from '../dependencies/repository/firestore/repository-manual-workflow.server.ts'
 import {

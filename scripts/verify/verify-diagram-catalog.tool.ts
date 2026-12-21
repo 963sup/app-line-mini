@@ -251,6 +251,27 @@ function readSources(root: string) {
   return files
 }
 
+/** Validate the direct import view only. Runtime flows have different edges. */
+export function checkContextImports(markdown: string, valueImports: ReadonlyMap<string, boolean>) {
+  const location = 'docs/development/architecture.md'
+  const views = scanDiagramDocument(location, markdown).diagrams.filter(
+    (d) => d.anchor === 'diagram-08',
+  )
+  assert.equal(views.length, 1, location + ' needs one direct Context import view')
+  const [header, ...lines] = views[0].code.trim().split(/\r?\n/)
+  assert.equal(header.trim(), 'flowchart TD')
+  const observed = lines
+    .filter((line) => line.trim())
+    .map((line) => {
+      const edge = /^([A-Za-z]+)\s+(-->|-\.->)(?:\|[^|]+\|)?\s+([A-Za-z]+)$/.exec(line.trim())
+      assert(edge, 'Expected one Context import per line: ' + line)
+      return [edge[1].toLowerCase() + ' -> ' + edge[3].toLowerCase(), edge[2] === '-->'] as const
+    })
+  const pairs = new Map(observed)
+  assert.equal(pairs.size, observed.length, location + '#diagram-08 repeats an import')
+  assert.deepEqual(pairs, valueImports, location + '#diagram-08 differs from direct imports')
+}
+
 /** Read-only in architecture verification. A stale index fails instead of granting authority to a copy. */
 export function checkDiagramCatalog(
   root: string,

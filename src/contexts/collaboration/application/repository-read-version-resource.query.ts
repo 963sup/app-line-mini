@@ -83,10 +83,11 @@ export function projectVersionResource(view: VersionView, query: VersionResource
   }
 }
 
+/** Project a single resource from the same authorized workspace snapshot. */
 export async function readVersionResource(
   input: VersionScope,
   query: VersionResource,
-  store: VersionStore,
+  store: Pick<VersionStore, 'read'>,
 ) {
   const view = await readVersionControl(input.subject, input, store)
   return view.status === 'ok' ? projectVersionResource(view, query) : view

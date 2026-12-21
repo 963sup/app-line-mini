@@ -102,7 +102,7 @@
 | 討論與答案 | 有來源資格者在指定分類發文／回覆；採納必須是該討論可用的答案。轉 Issue 時重送只對應一次建立。 | [manage-discussions](../../src/contexts/collaboration/application/repository-manage-discussions.command.ts) · [契約](../../src/contexts/collaboration/contracts/repository-manage-discussions-input.schema.ts) | [接線](../../src/bootstrap/dependencies/repository/firestore/repository-discussions.server.ts)|
 | Wiki 修訂與重新命名 | 管理者對授權庫中的穩定頁面提交內容或名稱，過期修訂須重讀。 | [revise-wiki](../../src/contexts/collaboration/application/repository-revise-wiki.command.ts) · [契約](../../src/contexts/collaboration/contracts/repository-wiki-revise-wiki.contract.ts) | [接線](../../src/bootstrap/dependencies/repository/firestore/repository-wiki.server.ts)|
 | 星標及私人清單 | 登入者設定本人與可讀庫的唯一關係；相同意圖重送後星數維持一致。 | [set-star](../../src/contexts/collaboration/application/repository-set-star.command.ts) · [契約](../../src/contexts/collaboration/ports/outbound/repository-set-star.out-port.ts) | [接線](../../src/bootstrap/dependencies/repository/firestore/repository-stars.server.ts)|
-| 活動與物理圍籬 | 個人庫擁有者或有讀權的組織成員為本人簽到簽退。全域 User 指標、場次、收據與事件一起提交；撤權後限制紀錄與座標讀取。 | [check-out](../../src/contexts/operations/domain/workforce-attendance-participation.aggregate.ts) · [契約](../../src/contexts/operations/contracts/workforce-activity.schema.ts) | [接線](../../src/contexts/collaboration/adapters/outbound/persistence/repository/firestore/repository-activity.server.ts)|
+| 活動與物理圍籬 | 個人庫擁有者或有讀權的組織成員為本人簽到簽退。全域 User 指標、場次、收據與事件一起提交；撤權後限制紀錄與座標讀取。 | [check-out](../../src/contexts/operations/domain/workforce-attendance-participation.aggregate.ts) · [契約](../../src/contexts/operations/contracts/workforce-activity.schema.ts) | [接線](../../src/contexts/operations/adapters/outbound/persistence/workforce/firestore/workforce-attendance.server.ts)|
 | 活動洞察與貢獻 | 觀看者按當下庫讀權及期間取得來源統計；缺少來源建立資料的 Issue 不納入個人貢獻。 | [period](../../src/contexts/collaboration/domain/repository-insights-period.vo.ts) · [契約](../../src/contexts/collaboration/adapters/inbound/functions/repository/contribution/read-contributions.functions.ts) | [接線](../../src/bootstrap/dependencies/repository/firestore/repository-contributions.server.ts)|
 | Actions、Run 與用量 | 讀者查當前可見庫及 Workflow 目錄，用例傳入公開 Workflow 清單與七天區間，Adapter 在同一讀取交易驗權與計數；查詢無狀態寫入。 | [read-action-runs](../../src/contexts/collaboration/application/repository-read-action-runs.query.ts) · [契約](../../src/contexts/collaboration/contracts/repository-actions-read-actions-usage.contract.ts) | [接線](../../src/bootstrap/dependencies/repository/firestore/repository-action-run.server.ts)|
 
@@ -127,7 +127,7 @@
 
 有 required subject 的討論、分類、Wiki 及 Issue 證據入口共用[來源作用域接線](../../src/bootstrap/operations/repository/repository-access.server.ts)，由可信 Actor 解析庫 ID、Owner、資格版本及歸屬世代；具名用例仍決定動作，Adapter 在來源交易重驗。Issue 證據以同一觀測世代寫入，避免移轉後又回到原 Owner 時接受舊意圖。
 
-[本人通知](../../src/contexts/collaboration/application/repository-private-activity.handler.ts)先驗證事件與私訊意圖，派送前以同一份快照重查來源、原收件人及同意時間，再檢查有效帳號及 Bot。[預約](../../src/contexts/collaboration/application/repository-appointment.command.ts)使用同次 Scope 呼叫 Project。明確拒絕寫入終態，未知結果回滾並保留待處理紀錄。
+[本人通知](../../src/contexts/operations/application/workforce-private-activity.handler.ts)先驗證事件與私訊意圖，派送前以同一份快照重查來源、原收件人及同意時間，再檢查有效帳號及 Bot。[預約](../../src/contexts/collaboration/application/repository-appointment.command.ts)使用同次 Scope 呼叫 Project。明確拒絕寫入終態，未知結果回滾並保留待處理紀錄。
 
 Issue detail 依當前 Owner、Repository ID 及庫內編號在來源讀取交易定位；證據及關係按該 Issue ID 縮小查詢，不再把完整 Issue 清單傳至 Bootstrap 過濾。清單投影、歷史、跨庫關係及來源讀權維持原契約。
 
@@ -143,7 +143,7 @@ Issue detail 依當前 Owner、Repository ID 及庫內編號在來源讀取交�
 
 [來源協作契約](../../src/bootstrap/operations/repository/repository-collaboration.server.ts)提供具授權 Repository 快照、固定 File Revision、來源 Issue 結果及建立能力。渠道範圍查詢提供來源事實，由各消費者決定相應資格。
 
-討論、標籤、里程碑、Wiki 與 Issue 證據共用[庫範圍查詢](../../src/contexts/collaboration/application/repository-read-operation-scope.query.ts)。身分不符即拒絕，沒有讀權與不存在同樣回傳 `not-found`。成功後才綁定讀寫能力，交易仍須重驗角色與歸屬世代。Issue 連結與解除證據都在該次交易由 [Resource.Information](../../src/contexts/operations/application/resource-resolve-reference.query.ts)核對固定版次、檔案與庫。
+討論、標籤、里程碑、Wiki 與 Issue 證據共用[庫範圍查詢](../../src/contexts/collaboration/application/repository-read-operation-scope.query.ts)。身分不符即拒絕，沒有讀權與不存在同樣回傳 `not-found`。成功後才綁定讀寫能力，交易仍須重驗角色與歸屬世代。Issue 連結與解除證據都在該次交易由 [Resource.Information](../../src/contexts/operations/application/resource-resolve-reference.query.ts)核對固定版次、檔案與庫。清單、詳情及關聯圖使用相同的 [pinnedRevision](../../src/contexts/operations/adapters/outbound/persistence/resource/firestore/resource-file-references.server.ts) 查詢。歷史關係與原版次的檔案識別不相符時略過該證據，讀取不得改寫歷史列。
 
 角色欄位依 [IAM 角色契約](../../src/contexts/governance/contracts/iam-public.api.ts) 驗證。Repository 的[角色接點](../../src/contexts/collaboration/contracts/repository-role.schema.ts)供授權輸入與寫入 Port 共用，[直接角色規則](../../src/contexts/collaboration/domain/repository-grants.policy.ts)以 permitsDirectRole 經 [Application 契約](../../src/contexts/collaboration/contracts/repository-application.api.ts)提供 IAM。個人庫只接受 write，組織庫接受已驗證的角色。Repository 在核銷交易重驗來源資格與版本並提交指派。
 
@@ -210,7 +210,7 @@ Inbox、未讀篩選與 Dashboard 使用同一讀取操作。讀取、計數及�
 
 ### 活動操作追蹤
 
-從 [ActivityInput](../../src/contexts/operations/contracts/workforce-activity.schema.ts) 或 [群組命令](../../src/contexts/operations/application/workforce-group-check-in.command.ts) 追至 [Firestore 交易](../../src/contexts/collaboration/adapters/outbound/persistence/repository/firestore/repository-activity.server.ts)。先核對本人、庫與世代，再核對收據、設定及配對。讀取與寫入分別授權。
+從 [ActivityInput](../../src/contexts/operations/contracts/workforce-activity.schema.ts) 或 [群組命令](../../src/contexts/operations/application/workforce-group-check-in.command.ts) 追至 [Firestore 交易](../../src/contexts/operations/adapters/outbound/persistence/workforce/firestore/workforce-attendance.server.ts)。先核對本人、庫與世代，再核對收據、設定及配對。讀取與寫入分別授權。
 
 分別驗證全域指標、定位證據、延遲及重送。缺少案例時按 [驗收矩陣](repository.model.md#cases-6) 補測。新增意圖前先定義具名輸入、結果、錯誤、可見性及訂閱者，禁止沿用 Workflow Run 作為活動收據。
 
@@ -284,7 +284,7 @@ Inbox、未讀篩選與 Dashboard 使用同一讀取操作。讀取、計數及�
 
 ## Text announcements
 
-- **MUST** Verify the announcement source using the current Owner and generation. Only published versions that remain authorized may be displayed or passed to IAM to record read state.
+- **MUST** Verify the announcement source using the current Owner and generation. Only published versions that remain authorized may be displayed or passed to Notification to record read state.
 - **MUST NOT** Substitute list discovery, read receipts, or prior management rights for the current source check.
 
 ## Group delivery eligibility

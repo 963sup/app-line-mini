@@ -2,7 +2,7 @@ import { branchOf, combineHistory } from '../domain/repository-version-control-h
 import { emptyMetadata } from '../domain/repository-metadata.vo.ts'
 import { compareCommits } from '../domain/repository-version-control-commit.entity.ts'
 import { previewMerge } from '../domain/repository-version-control-merge.service.ts'
-import { permitsProtectedPull, pullSource } from './repository-manage-version-control.command.ts'
+import { permitsProtectedPull, pullSource } from './repository-pull-access.service.ts'
 import type {
   PullView,
   VersionFailure,
@@ -16,7 +16,7 @@ import type {
 export async function readVersionControl(
   subject: string,
   input: VersionScope,
-  store: VersionStore,
+  store: Pick<VersionStore, 'read'>,
   now = Date.now(),
 ): Promise<VersionView | VersionFailure> {
   if (subject !== input.subject) return { status: 'forbidden' }
@@ -83,7 +83,7 @@ export async function readVersionControl(
 
 /** Minimal source read for inbox; both endpoints and retained snapshots must still be readable. */
 export async function readPullNotificationSource(
-  tx: VersionReader,
+  tx: Pick<VersionReader, 'access' | 'state'>,
   repositoryId: string,
   resourceId: string,
   subject: string,

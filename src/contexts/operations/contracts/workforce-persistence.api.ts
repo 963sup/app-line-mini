@@ -42,3 +42,4 @@ export type ParticipationHandlers = {
 export type { HumanRecords } from '../ports/outbound/workforce-human-records.out-port.ts'
 export type { ActiveCheckIn } from '../domain/workforce-attendance-participation.aggregate.ts'
 export type { CalendarCache } from '../ports/outbound/workforce-calendar-cache.out-port.ts'
+export { workPeriodSchema } from './workforce-working-time.schema.ts'

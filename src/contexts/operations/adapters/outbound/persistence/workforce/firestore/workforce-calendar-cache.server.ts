@@ -30,7 +30,7 @@ const editionSchema = v.object({
   ),
 })
 
-function checked(data: unknown, version: string) {
+export function checkedCalendar(data: unknown, version: string) {
   const edition = v.parse(editionSchema, data)
   const { events } = edition
   if (
@@ -53,10 +53,10 @@ export function firestoreTaiwanCalendar(db: Firestore): CalendarCache {
     },
     async snapshot(version) {
       const doc = await snapshots.doc(v.parse(versionId, version)).get()
-      return doc.exists ? checked(doc.data(), version) : undefined
+      return doc.exists ? checkedCalendar(doc.data(), version) : undefined
     },
     async publish(revision, edition, refreshedAt) {
-      const value = checked(edition, edition.version)
+      const value = checkedCalendar(edition, edition.version)
       const ref = snapshots.doc(value.version)
       return runFirestoreTransaction(db, async (tx) => {
         const doc = await tx.get(head)
@@ -65,7 +65,7 @@ export function firestoreTaiwanCalendar(db: Firestore): CalendarCache {
         if (current && current.revision !== revision) return current.version
         if (!current && revision !== 0) throw new Error('Calendar pointer disappeared')
         const prior = await tx.get(ref)
-        if (prior.exists) checked(prior.data(), value.version)
+        if (prior.exists) checkedCalendar(prior.data(), value.version)
         else tx.create(ref, value)
         tx.set(
           head,

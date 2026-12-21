@@ -20,7 +20,7 @@ export type ObserveVisit = VersionScope & {
 }
 type InsightAccess = { ownerId: string; canMaintain: boolean }
 export type InsightReader = {
-  versions: VersionReader
+  versions: Pick<VersionReader, 'access' | 'state'>
   /** Newest candidates through the same observation time as the community chart. Older history informs first participation. */
   issueActivity: (
     id: string,

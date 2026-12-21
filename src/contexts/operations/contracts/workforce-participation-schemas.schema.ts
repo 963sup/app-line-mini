@@ -1,3 +1,4 @@
+import { workingTimeSchema } from './workforce-working-time.schema.ts'
 import * as v from 'valibot'
 import { resourceFieldSchema } from '../../../core/resource/resource-input.core.ts'
 import { isOrganizationId } from '../../governance/contracts/organization-public.api.ts'
@@ -59,6 +60,7 @@ const listOutput = v.union([
     canManage: v.boolean(),
     current: v.union([v.nullable(session), v.undefined()]),
     activeElsewhere: v.boolean(),
+    workingTime: v.optional(workingTimeSchema),
     sessions: v.array(session),
   }),
   failure,

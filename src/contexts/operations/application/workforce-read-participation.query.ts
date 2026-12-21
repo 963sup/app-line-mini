@@ -1,3 +1,4 @@
+import { readWorkingTime } from './workforce-working-time.query.ts'
 import type { Access, ActivityInput, CheckInSession } from '../contracts/workforce-public.api.ts'
 import type { ParticipationQuery } from '../ports/outbound/workforce-participation.out-port.ts'
 import { activeParticipation } from './workforce-active-participation.query.ts'
@@ -50,7 +51,17 @@ export async function readParticipation(
   } else {
     rows.push(...(await source.list(filter, 50)))
   }
+  const receipt = input.sessionId ? rows[0] : undefined
+  const workingTime =
+    receipt &&
+    receipt.checkedOutAt !== undefined &&
+    receipt.ownerGeneration === access.ownerGeneration &&
+    input.ownerId !== subject &&
+    source.evidence
+      ? await readWorkingTime(receipt, await source.evidence())
+      : undefined
   return {
+    ...(workingTime && { workingTime }),
     status: 'ok',
     archived: access.archived,
     ownerGeneration: access.ownerGeneration,

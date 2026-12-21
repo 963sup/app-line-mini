@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { useMutation } from '@tanstack/react-query'
+import { useFileCommand } from './resource-file-query.model'
 import * as m from '@/interfaces/app/i18n/generated/messages.js'
 import { Button } from '@/interfaces/shadcn/components/ui/button'
 import { Input } from '@/interfaces/shadcn/components/ui/input'
@@ -73,9 +73,7 @@ export function FileExtraction({
   const [selected, setSelected] = useState<Array<SelectedFile>>([])
   const [preview, setPreview] = useState<Preview>()
   const sources = selected.map(({ fileId, revisionId }) => ({ fileId, revisionId }))
-  const recognition = useMutation({
-    gcTime: 0,
-    retry: false,
+  const recognition = useFileCommand('file.extract', {
     mutationFn: async (base: string | null) => {
       const result = await extract({ data: { ...scope, sources } })
       if (result.status !== 'ok') {

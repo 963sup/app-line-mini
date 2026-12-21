@@ -10,3 +10,4 @@ export type {
   LineBindingSettings,
 } from '../ports/inbound/channel-group-settings.in-port.ts'
 export type { GroupWork, WorkChange } from '../domain/channel-group-binding-group-work.policy.ts'
+export { canAdvanceWork } from '../domain/channel-group-binding-group-work.policy.ts'

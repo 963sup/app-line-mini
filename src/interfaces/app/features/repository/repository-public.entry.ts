@@ -41,8 +41,6 @@ export { IssueTemplateLibrary } from './issue-template/repository-issue-template
 export { RepositoryPulse } from './pulse/repository-pulse.view'
 export { RepositoryPeople } from './access/repository-people.view'
 export { RepositoryAccessSettings } from './access/repository-access.view'
-export { RepositoryCheckInButtons } from './actions/repository-check-in-buttons.view'
-export { RepositoryActivity } from './actions/repository-activity.view'
 
 export { ActionsUsage } from './actions/repository-actions-usage.view'
 

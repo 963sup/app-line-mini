@@ -1,33 +1,25 @@
-import { refreshFamilies } from '../../../query/query-refresh.model'
+import { useDisbursementMutation } from './finance-disbursement-mutation.model'
 import { reviewLabel } from './finance-review-status.view'
 import { formatDateTime } from '@/interfaces/app/i18n/i18n-formatting.model'
 import * as m from '@/interfaces/app/i18n/generated/messages.js'
 import { useState } from 'react'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { Button } from '@/interfaces/shadcn/components/ui/button'
 import { failureText } from '../../../feedback/feedback-failure-text.model'
-import type { DisbursementInput } from '../../../../../contexts/operations/contracts/resource-disbursement-disbursement.contract'
 import { run } from '../../../../../contexts/operations/adapters/inbound/functions/resource/financial/disbursement/disbursement.functions'
 import { disbursementQueryScope } from '../finance-query-keys.model'
 
 /** The holder can read and close their own old unpaid intent without regaining source authority. */
 export function PersonalFinancialHistory({ subject }: { subject: string }) {
-  const cache = useQueryClient()
   const [open, setOpen] = useState(false)
   const [after, setAfter] = useState<string>()
   const query = useQuery({
     queryKey: [...disbursementQueryScope(subject), 'history', after ?? null],
-    queryFn: () => run({ data: { expectedSubject: subject, action: 'history', after } }),
+    queryFn: ({ signal }) =>
+      run({ signal, data: { expectedSubject: subject, action: 'history', after } }),
     enabled: open,
   })
-  const mutation = useMutation({
-    networkMode: 'always',
-    mutationFn: (data: DisbursementInput) => run({ data }),
-    onSettled: async (result, error) => {
-      if (error || result?.status === 'ok')
-        await refreshFamilies(cache, [disbursementQueryScope(subject)])
-    },
-  })
+  const mutation = useDisbursementMutation(subject)
   const records =
     query.data && 'records' in query.data && !query.isFetching && !query.isError
       ? query.data

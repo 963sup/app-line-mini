@@ -1,3 +1,4 @@
+import { OrganizationTime } from '../../../features/workforce/human/workforce-human.entry'
 import { renderRosterIdentity } from '../../../layouts/mini-app/mini-app-resource-navigation.view'
 import { PersonPicker } from '../../../features/account/resources/account-resources.entry'
 import * as m from '@/interfaces/app/i18n/generated/messages.js'
@@ -101,7 +102,14 @@ export function OrganizationSettingsPage({
           {settingLabels[setting]()}
         </h2>
         {setting === 'general' ? (
-          general
+          <>
+            {general}
+            <OrganizationTime
+              key={JSON.stringify([id, subject])}
+              organizationId={id}
+              subject={subject}
+            />
+          </>
         ) : setting === 'integrations' ? (
           integrations
         ) : setting === 'role-management' ? (

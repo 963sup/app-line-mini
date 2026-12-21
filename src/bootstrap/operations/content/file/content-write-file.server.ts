@@ -1,3 +1,4 @@
+import { matchesExpectedSubject } from '../../../../core/authorization/authorization-expected-subject.core.ts'
 import type { Principal } from '../../../../core/identity/identity-principal.core.ts'
 import { adminFirestore } from '../../../../infrastructure/integrations/firebase-admin/firestore/firebase-admin-firestore.server.ts'
 import { firestoreRepositoryScope } from '../../repository/repository-access.server.ts'
@@ -14,8 +15,9 @@ export async function writeFileForActor(
   { subject }: Principal,
   command: ReturnType<typeof parseWriteFileInput>,
 ) {
+  const { repositoryId, file, expectedSubject, ...intent } = command
+  if (!matchesExpectedSubject(subject, expectedSubject)) return { status: 'forbidden' } as const
   const db = adminFirestore()
-  const { repositoryId, file, ...intent } = command
   return publishRepositoryFile(intent, {
     access: () => firestoreRepositoryScope(subject, repositoryId),
     stage: () => stageRepositoryFile(repositoryId, file),

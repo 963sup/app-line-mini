@@ -5,18 +5,18 @@ import { usernameTarget } from '../domain/organization-username.aggregate.ts'
 import { parseUsername, resolveName } from '../../../core/resource/resource-namespace.core.ts'
 import type { UsernameTarget } from '../domain/organization-username.aggregate.ts'
 import type { OwnershipFacts } from '../domain/organization-ownership.policy.ts'
-import type { UsernameStore } from '../ports/outbound/organization-username-store.out-port.ts'
+import type { UsernameReader } from '../ports/outbound/organization-username-store.out-port.ts'
 import { managedUsername } from './organization-username.service.ts'
 import { usernameBindings } from '../ports/outbound/organization-username-store.out-port.ts'
 
-async function aliasTarget(requested: string, store: UsernameStore) {
+async function aliasTarget(requested: string, store: Pick<UsernameReader, 'binding'>) {
   const name = parseUsername(requested)
   if (name) return store.binding(name)
 }
 
 /** Verify canonical and requested keys together. A stable-id lookup has no pre-read binding. */
 async function verifiedName(
-  store: UsernameStore,
+  store: Pick<UsernameReader, 'binding'>,
   target: UsernameTarget,
   name: string,
   alias?: string,
@@ -35,7 +35,7 @@ async function verifiedName(
 export async function readUsername(
   subject: string,
   lookup: UsernameTarget | string,
-  store: UsernameStore,
+  store: UsernameReader,
   mayManage?: (subject: string, facts: OwnershipFacts) => boolean,
 ) {
   const missing = { status: 'not-found' } as const
@@ -64,7 +64,7 @@ export async function readUsername(
 export async function resolveUsername(
   subject: string,
   requested: string,
-  store: UsernameStore,
+  store: UsernameReader,
   canReadProfile?: (subject: string) => boolean,
   isMember?: (subject: string, facts: OwnershipFacts) => boolean,
 ) {
@@ -87,7 +87,7 @@ export async function resolveUsername(
 }
 
 /** Internal lookup only. Project a title only after checking the requested resource in the same snapshot. */
-export async function boundUsername(requested: string, store: UsernameStore) {
+export async function boundUsername(requested: string, store: UsernameReader) {
   const target = await aliasTarget(requested, store)
   if (!target) return
   const current = (await store.account(target))?.current.name
@@ -101,7 +101,7 @@ export async function lookupManagedUsername(
   subject: string,
   lookup: UsernameTarget | string,
   snapshot: UnitOfWork['run'],
-  names: (scope: TransactionScope) => UsernameStore,
+  names: (scope: TransactionScope) => UsernameReader,
 ) {
   const target = typeof lookup === 'string' ? lookup : usernameTarget(lookup)
   if (!target) return { status: 'not-found' } as const

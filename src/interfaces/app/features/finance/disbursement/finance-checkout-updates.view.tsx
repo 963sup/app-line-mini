@@ -29,8 +29,9 @@ export function CheckoutUpdates({
 }) {
   const query = useQuery({
     queryKey: [...disbursementQueryScope(subject), 'checkouts', ids ?? null, immediate],
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       run({
+        signal,
         data: {
           action: 'history',
           expectedSubject: subject,

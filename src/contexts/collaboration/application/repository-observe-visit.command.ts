@@ -8,7 +8,7 @@ import type {
 export function observeVisit(
   subject: string,
   input: ObserveVisit,
-  store: InsightStore,
+  store: Pick<InsightStore, 'observe'>,
   now: number,
 ) {
   if (subject !== input.subject) return Promise.resolve({ status: 'forbidden' } as const)

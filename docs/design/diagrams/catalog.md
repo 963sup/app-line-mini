@@ -8,7 +8,7 @@ Embedded diagrams use document paths and fixed anchors; standalone .mmd files us
 
 Managed source directories: 29 README overviews; subordinate documents retain only rules, specifications, source links and acceptance.
 
-Total: 129 diagrams (126 embedded, 3 standalone).
+Total: 135 diagrams (132 embedded, 3 standalone).
 
 | Source | Owning document/context | Section | Diagram type |
 | --- | --- | --- | --- |
@@ -25,6 +25,8 @@ Total: 129 diagrams (126 embedded, 3 standalone).
 | [diagram-01](../../architecture/COMPONENTS.md#diagram-01) | [docs/architecture/COMPONENTS.md](../../architecture/COMPONENTS.md) | Compatibility checks | flowchart |
 | [diagram-01](../../architecture/README.md#diagram-01) | [docs/architecture/README.md](../../architecture/README.md) | DDD × Hexagonal Architecture · V3 | flowchart |
 | [diagram-01](../../architecture/TRACEABILITY.md#diagram-01) | [docs/architecture/TRACEABILITY.md](../../architecture/TRACEABILITY.md) | DDD design review index · 45 items | mindmap |
+| [diagram-as-is](../../architecture/adr/0011-resource-boundaries.md#diagram-as-is) | [docs/architecture/adr/0011-resource-boundaries.md](../../architecture/adr/0011-resource-boundaries.md) | As-Is · 決策依賴 | flowchart |
+| [diagram-to-be](../../architecture/adr/0011-resource-boundaries.md#diagram-to-be) | [docs/architecture/adr/0011-resource-boundaries.md](../../architecture/adr/0011-resource-boundaries.md) | To-Be · 決策與資料流 | flowchart |
 | [diagram-01](../collaboration/global-resource-views.md#diagram-01) | [docs/design/collaboration/global-resource-views.md](../collaboration/global-resource-views.md) | 2. Static dependencies | flowchart |
 | [diagram-02](../collaboration/global-resource-views.md#diagram-02) | [docs/design/collaboration/global-resource-views.md](../collaboration/global-resource-views.md) | Requests and events | flowchart |
 | [diagram-01](../collaboration/notification-threads.md#diagram-01) | [docs/design/collaboration/notification-threads.md](../collaboration/notification-threads.md) | Assignment and personal state | flowchart |
@@ -86,6 +88,10 @@ Total: 129 diagrams (126 embedded, 3 standalone).
 | [diagram-02](../../development/operations/development.md#diagram-02) | [docs/development/operations/development.md](../../development/operations/development.md) | Developing an Operation | flowchart |
 | [diagram-03](../../development/operations/transport.md#diagram-03) | [docs/development/operations/transport.md](../../development/operations/transport.md) | Transport selection and responsibilities | flowchart |
 | [diagram-04](../../development/operations/transport.md#diagram-04) | [docs/development/operations/transport.md](../../development/operations/transport.md) | Transport selection and responsibilities | flowchart |
+| [diagram-phase-25-before](../../development/refactoring.md#diagram-phase-25-before) | [docs/development/refactoring.md](../../development/refactoring.md) | As-Is before the changes | flowchart |
+| [diagram-phase-25-after](../../development/refactoring.md#diagram-phase-25-after) | [docs/development/refactoring.md](../../development/refactoring.md) | To-Be applied to the selected flows | flowchart |
+| [diagram-information-boundaries](../../development/refactoring.md#diagram-information-boundaries) | [docs/development/refactoring.md](../../development/refactoring.md) | Phase 3 · Information | flowchart |
+| [diagram-information-recovery](../../development/refactoring.md#diagram-information-recovery) | [docs/development/refactoring.md](../../development/refactoring.md) | Recovery boundary | flowchart |
 | [diagram-01](../../development/stack/shadcn.md#diagram-01) | [docs/development/stack/shadcn.md](../../development/stack/shadcn.md) | Component composition requirements for consumers | flowchart |
 | [diagram-01](../../development/stack/tanstack.md#diagram-01) | [docs/development/stack/tanstack.md](../../development/stack/tanstack.md) | Intent | flowchart |
 | [diagram-02](../../development/stack/tanstack.md#diagram-02) | [docs/development/stack/tanstack.md](../../development/stack/tanstack.md) | Native data flow and lifecycle | flowchart |

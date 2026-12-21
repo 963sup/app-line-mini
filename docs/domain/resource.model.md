@@ -195,13 +195,13 @@ Transaction exceptions roll back the complete write. Independent consumers handl
 
 #### Data Authority
 
-[Workforce Collection Inventory](../../src/contexts/collections.json) registers humanParticipation for movement, breaks, attendance correction, and leave. New operations share [Source Authorization](../../src/bootstrap/operations/repository/actions/repository-human-action.server.ts) with [Repository.Action](../../src/contexts/operations/application/workforce-eligible-participation.query.ts) and Activity, rechecking eligibility in the same transaction. [Human Use Cases](../../src/contexts/operations/application/workforce-manage-human.command.ts) coordinate reads and writes; leave and attendance correction share [Review and Withdrawal Rules](../../src/contexts/operations/domain/workforce-review-request-review.policy.ts). Workforce determines participation transitions and owns the global activeCheckIns pointer; existing Activity observations and events retain the [Repository Inventory](../../src/contexts/collections.json) and original transaction. This division does not authorize other Contexts to read or write collections directly. See [Data Design](#design-2) for identities, generations, and historical retention.
+[Workforce Collection Inventory](../../src/contexts/collections.json) registers humanParticipation for movement, breaks, attendance correction, and leave. New operations share [Source Authorization](../../src/bootstrap/operations/workforce/workforce-human.server.ts) with [Repository.Action](../../src/contexts/operations/application/workforce-eligible-participation.query.ts) and Activity, rechecking eligibility in the same transaction. [Human Use Cases](../../src/contexts/operations/application/workforce-manage-human.command.ts) coordinate reads and writes; leave and attendance correction share [Review and Withdrawal Rules](../../src/contexts/operations/domain/workforce-review-request-review.policy.ts). Workforce determines participation transitions and owns the global activeCheckIns pointer; existing Activity observations and events retain the [Repository Inventory](../../src/contexts/collections.json) and original transaction. This division does not authorize other Contexts to read or write collections directly. See [Data Design](#design-2) for identities, generations, and historical retention.
 
 <a id="cases-4"></a>
 
 #### Current Operations
 
-The following use `repository.activity.` as a common prefix. Field types and formats follow [Public Operations](../../src/contexts/collaboration/contracts/repository-activity-repository-activity.contract.ts) and [Input and Output Validation](../../src/contexts/operations/contracts/workforce-participation-schemas.schema.ts). Self is obtained from trusted identity, and operation scope includes `ownerId` and `repositoryId`.
+The following use `repository.activity.` as a common prefix. Field types and formats follow [Public Operations](../../src/contexts/operations/contracts/workforce-activity-repository-activity.contract.ts) and [Input and Output Validation](../../src/contexts/operations/contracts/workforce-participation-schemas.schema.ts). Self is obtained from trusted identity, and operation scope includes `ownerId` and `repositoryId`.
 
 | Operation | Key Inputs | Observable Result after Success |
 | --- | --- | --- |
@@ -322,7 +322,7 @@ The above are traceable test entry points. Candidate capabilities have no delive
 | Human | 人員參照、技能、需求時段、人數、具名配置、實際場次 | 本人簽到不證明已排班。個人班表依指定日曆版本投影，配置與發布權責待定。現行請假與參與紀錄不推定工時 |
 | Financial | 預算作用域與世代、單位、額度、用途、預留或釋放結果、交易參照 | 預算可支用量與帳本餘額可能不同。沿用 [Finance](#domain-financial-model-7) 與 [Points](#domain-financial-points-model)，避免雙重扣減 |
 | Physical | 設備識別、治理範圍、可用時段、預約識別、作業參照 | 排他競爭以同設備與重疊時段判定。耗材按數量處理，無法直接套用設備預約 |
-| Information | 來源、資產識別、固定版次、用途及作業引用 | 版本可固定，讀權會改變。內容與修訂沿用 [Content](repository.model.md#scope) 或 [Repository](repository.model.md#scope) |
+| Information | 來源、資產識別、固定版次、用途及作業引用 | 版本可固定，讀權會改變。檔案版次歸 Information，分支提交與 Wiki 修訂歸 [Repository](repository.model.md#scope) |
 
 ### 啟用條件
 
@@ -493,7 +493,7 @@ Repository 保存作業意圖及來源結果的引用。預算額度、財務核
 
 可讀清單的 canReview 僅限待核銷、另一位有權 Owner、庫未封存且版次可安全遞增。核准或拒絕即結案，固定原額與收據。提交、讀取、核准均重查收據，失效仍可由有權審核人拒絕。封存庫禁止變更。
 
-Content 持有群聊確認與來源資料。Finance 持有待補證據草稿與正式申報，Resource.Information 持有固定收據版次。結算、換匯、總帳、保存協議及更正流程待另案。
+Channel 持有群聊確認與來源資料。Finance 持有待補證據草稿與正式申報，Resource.Information 持有固定收據版次。結算、換匯、總帳、保存協議及更正流程待另案。
 
 Resource.Financial 從當前來源快照判斷組織資格，並固定申請的 Repository 歸屬世代。相同來源收據可被不同命令引用，各命令只在自己的核銷範圍建立事實。
 
@@ -754,15 +754,15 @@ Same revision may be referenced by multiple documents and Issues → Fixed fileI
 
 - Original file bytes are stored in Cloud Storage for Firebase; Firestore stores Repository, File, Revision, filename, size, and object location. Publish revision only after original file write succeeds; reverify source Repository read permission for download.
 
-- Only effective source Owner may upload files to an active Repository to create files or append immutable revisions. Append carries expected revision; replay returns the same revision. Inputs and boundaries follow [write contract](../../src/contexts/operations/application/resource-write-file.command.ts) and [query contract](../../src/contexts/operations/application/resource-read-files.query.ts).
+- File publication checks the [current Repository write role](../../src/contexts/collaboration/domain/repository-grants.policy.ts) before staging and inside the transaction. An active Repository permits new writes. Archive permits only an authorized exact replay. Knowledge changes use the separate Owner decision. Inputs and boundaries follow [write contract](../../src/contexts/operations/application/resource-write-file.command.ts) and [query contract](../../src/contexts/operations/application/resource-read-files.query.ts).
 
 Issue details evidence selection, fixed revisions, and removal follow [reference contract](../../src/contexts/collaboration/application/repository-manage-issue-evidence.command.ts).
 
 Direct references: [commands/file/write-file.ts](../../src/contexts/operations/application/resource-write-file.command.ts), [read-files.ts](../../src/contexts/operations/ports/outbound/resource-read-files.out-port.ts), [ports/out/file/write-file.ts](../../src/contexts/operations/ports/outbound/resource-write-file.out-port.ts).
 
-One File has zero or more Revisions → Logical key of fixed revision: fileId + revisionId; Logical key of fixed revision: fileId + revisionId (specify v1 then add v2) → Read only v1, original reference unchanged; Logical key of fixed revision: fileId + revisionId (reselect same file and revision) → Reject.
+A published File starts at version 1. Its head can advance while a reference still names the original file and revision. A revision request names an existing file and a positive expected version with a representable successor. Two contenders against one head can produce at most one new version.
 
- checks that existing references still point to the selected revision after source update.
+A request key is scoped to the Repository and actor across all files. Resolve that receipt before checking the head. The original edition, filename, digest and creation title or revision target must agree. A replay returns the stored path internally. The caller receives only the identifiers and version. A different file using that key conflicts even when both files have the same title, bytes and version. [Recovery and retention](resource.invariants.md#ports-8)
 
 <a id="domain-information-knowledge-entry-design"></a>
 
@@ -790,7 +790,7 @@ Draft (skip verification and publish directly) → Reject; Draft (valid fixed ev
 
 | 領域概念 | 業務事實 |
 | --- | --- |
-| 來源內容 | Resource.Information 維護原檔及知識；Content 與 Repository 依各自契約維護群聊、公告、作業及協作證據。 |
+| 來源內容 | Resource.Information 維護原檔及知識；Channel 維護群聊與確認，Repository 維護公告、作業及協作證據。 |
 | 固定版次 | 來源可識別的特定版本。作業若引用指定版次，來源後續更新不會改寫原引用。 |
 | 作業引用 | Repository 保存的來源識別及適用版次，例如維修工項引用一版手冊，或審核引用簽到紀錄。 |
 
@@ -838,7 +838,7 @@ Draft (skip verification and publish directly) → Reject; Draft (valid fixed ev
 
 ### 知識條目
 
-Resource.Information 的 [knowledge-entry](#domain-information-model-6) 模組管理有固定證據的知識主張。來源 Repository 的個人本人或組織直接 Owner 可撰寫、明示驗證、發布及撤回。[揭露政策](../../src/contexts/operations/domain/resource-information-knowledge-entry.aggregate.ts)限制草稿與已驗證但未發布的條目僅 Owner 可讀。[用例](../../src/contexts/operations/application/resource-manage-knowledge-entry.command.ts)在同一交易核對來源資格與歸屬世代，通過狀態判定後才讀固定證據。發布後仍須具備來源完整讀權，且同庫的固定檔案版次有效。撤回或證據失效後停止披露。
+Resource.Information 的 [knowledge-entry](#domain-information-model-6) 模組管理有固定證據的知識主張。來源 Repository 的個人本人或組織直接 Owner 可撰寫、明示驗證、發布及撤回。[揭露政策](../../src/contexts/operations/domain/resource-information-knowledge-access.policy.ts)限制草稿與已驗證但未發布的條目僅 Owner 可讀。[用例](../../src/contexts/operations/application/resource-manage-knowledge-entry.command.ts)在同一交易核對來源資格與歸屬世代，通過狀態判定後才讀固定證據。發布後仍須具備來源完整讀權，且同庫的固定檔案版次有效。撤回或證據失效後停止披露。
 
 檔案、群聊摘要、Wiki 修訂和 AI 建議各自保留原有生命週期，均不能代替驗證決定。擴展主張類型、審閱職務、受眾、驗證效期、分類、更正、留存或發布通知，須先核定具名用例。[操作契約](resource.invariants.md#ports-9) · [候選設計](#domain-information-knowledge-entry-design)
 

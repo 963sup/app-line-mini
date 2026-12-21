@@ -1,3 +1,4 @@
+import { checkContextImports } from '../../scripts/verify/verify-diagram-catalog.tool.ts'
 import { expect, test } from 'vitest'
 import { auditDocs, inventory, verifyLinks } from '../../scripts/check/check-docs.tool.ts'
 
@@ -94,4 +95,35 @@ test('require direct LINE guide links and scope the filename exceptions to their
   expect(errors).toContain('invalid name docs/DM_GUIDE.md')
   expect(errors).not.toContain('invalid name docs/design/line/DM_GUIDE.md')
   expect(errors).not.toContain(hub + ' must link docs/design/line/DM_GUIDE.md')
+})
+
+test('the direct Context diagram preserves direction, uniqueness and type-only edges', () => {
+  const check = (line: string) =>
+    checkContextImports(
+      [
+        '# Direct imports',
+        '',
+        '<a id="diagram-08"></a>',
+        '',
+        '~~~mermaid',
+        'flowchart TD',
+        'Workforce --> Channel',
+        line,
+        '~~~',
+      ].join('\n'),
+      new Map([
+        ['workforce -> channel', true],
+        ['resource -> workforce', false],
+      ]),
+    )
+  expect(() => check('Resource -.->|Event| Workforce')).not.toThrow()
+  for (const wrong of [
+    '',
+    'Workforce -.-> Resource',
+    'Resource --> Workforce',
+    'Resource -.-> Workforce\nResource -.-> Workforce',
+    'Resource -.-> Workforce\nChannel --> IAM',
+  ]) {
+    expect(() => check(wrong)).toThrow()
+  }
 })

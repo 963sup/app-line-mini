@@ -8,6 +8,10 @@
 
 ## 責任與邊界
 
+Workforce 持有工作日曆、班表、出勤場次、休息與移動、請假與補卡、工時政策及加班審核。Organization 提供成員資格和治理權。Repository 提供場域、位置、權限與所有權世代，刪除前仍檢查歷史紀錄。既有 repository.activity 與 resource.human 操作識別、場次與收據路徑保留。
+
+[組裝入口](../../src/bootstrap/operations/workforce/workforce-time.server.ts) 在授權成功後才為未排班日期查詢日曆預設版次。外部下載在可重試的交易之外執行。無法取得有效預設版次時仍可手動指定已保存的版本。既有班表固定使用發布時選定的版本。
+
 出勤、移動及成對觀察、班表、假別與更正。人力指派不構成出勤，觀察期間不自動變為核定工時。
 
 <a id="language"></a>
@@ -105,6 +109,28 @@ Human 根據 Activity 提供的授權結果、歸屬世代及場次檢查指標�
 | 管理者核准其他人的申請 | approved |
 | 管理者拒絕其他人的申請 | rejected |
 | 本人撤回 | cancelled |
+
+### 簽退工時候選
+
+組織現任成員開啟本人已簽退的組織庫單一場次時，`repository.activity.list` 在授權快照內附加 `workingTime`。一般清單、管理者查閱他人、未簽退及舊所有權世代不附加摘要。簽退交易、事件、Finance 點數估值及核准流程均不改變。摘要按目前可見更正重算，截止點固定為原簽退時刻。畫面顯示台北當地日累計，毫秒運算後才截為整分鐘。
+
+組織 Owner 在組織設定的一般頁面管理成員班表、正常工時上限與休息政策。[組織管理用例](../../src/contexts/operations/application/workforce-organization-time.command.ts) 以現行組織名冊核對操作者及成員。個人儲存庫只保留打卡與本人出勤查詢，不讀政策、不參與組織累計。班表及政策以組織與成員為界。不同組織的同一人各自累計。
+
+[週期契約](../../src/contexts/operations/contracts/workforce-working-time.schema.ts) 儲存在 `humanParticipation/{scope}/workforceMembers/{member}/periods/{firstDate}`。scope 和 member 分別以 stableTupleKey 計算 ['organization', organizationId] 和 [subject]。首日是台北日期，採連續且不重疊的日期集合。首次發布須明列休息政策、上限及可驗證的台灣日曆版本。日曆快取沒有最新版本時，可輸入已封存的版本識別。既有單庫政策保留原處且不自動套用，組織 Owner 須確認後另行發布。每次變更比對原版本，在同一交易保留版本歷史。
+
+台北當日結束後，Owner 可對其他現任成員的正數加班候選做整日核准或拒絕。組織、成員、日期、正常與候選時數、週期累計和來源版本綁定決策識別。送出時重算並檢查識別。相同決定重送不重寫，相反決定拒絕。重新排班或更正使識別變動時保留舊決定，新的候選另行審核。決定不會觸發薪資、點數或補休。
+
+| 欄位 | 意義 |
+| --- | --- |
+| plan | 既有 Schedule，含本人、班表版本、台灣日曆版本、連續日期與已確認假日。跨午夜班次按當地日分段 |
+| policyVersion | 排班來源給定的政策版本 |
+| attendanceRule | closed-sessions 明確指定已關閉場次作為試算依據 |
+| breakRule | deduct-closed 只扣重疊的已結束休息，paid 不扣 |
+| dailyLimitMs、periodLimitMs | 非負整數毫秒，週期從第一個明列日期開始。門檻由來源設定 |
+
+[本人查詢](../../src/contexts/operations/application/workforce-working-time.query.ts) 先套用已核准補卡，指定原場次時替換，未指定時加入。移動、請假及未排班空檔不自動扣除。從週期首日起彙總該組織目前擁有的儲存庫，含封存庫。逐庫比對所有權世代，排除移轉前的觀測。跨庫只傳回合計，無須授予其他庫的原始紀錄或定位讀權。跨期於新週期歸零，只呈現本次場次涵蓋的日期。缺少班表回傳 missing-plan，日期重疊、日曆缺失、待補假、重複核准替換或未結束的應扣休息回傳 incomplete。兩種狀態均只顯示本次經過時間。讀取上限為每組織 500 個儲存庫、每成員 100 份週期，每庫每人 5000 筆場次及 5000 筆人力紀錄，超出上限拒絕不完整查詢。
+
+[每日分類](../../src/contexts/operations/domain/workforce-working-time-assessment.service.ts) 合併出勤、扣除指定休息，再依時間先後消耗每日和週期額度。兩個額度內且落在有效班段的部分歸正常工時，其餘列一次加班候選。休息日、例假與適用假日保留日別。此政策只供試算，未裁定法定加班、薪資或補休。
 
 ### 時段運算
 

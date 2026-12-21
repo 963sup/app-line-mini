@@ -96,7 +96,7 @@ The previous test inventory and Node selector were retired. Check the current pa
 
 ## Strategy inventory
 
-From the repository root run `pnpm check:strategy` after dependency preparation. This read-only check resolves active roots, validates cross-owner graph entries, checks duplicate collection claims and joins operation evidence. It fails on mismatches. Use `pnpm check:contracts` for transport and public ID validation. Static declarations do not prove runtime writes.
+From the repository root run `pnpm check:strategy` after dependency preparation. This read-only check resolves active roots, validates cross-owner graph entries and [the Context diagram](../docs/development/architecture.md#diagram-08) including type-only edges, checks duplicate collection claims and joins operation evidence. It fails on mismatches. Use `pnpm check:contracts` for transport and public ID validation. Static declarations do not prove runtime writes.
 
 Capture `node scripts/verify/verify-strategy.tool.ts --list > /tmp/before.json` before a move. After the move run `node scripts/verify/verify-strategy.tool.ts --compare=/tmp/before.json --list > /tmp/after.json`. Compare mapping, modules and collection paths separately with jq and diff. Contract metadata, operation identities, Current evidence retention, prior Law ownership, invariant text, calibration factories and enumerated calibration floors are checked automatically. Review intentional differences before rebasing.
 

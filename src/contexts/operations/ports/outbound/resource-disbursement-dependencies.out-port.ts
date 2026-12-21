@@ -6,7 +6,7 @@ import type {
   FixedEvidence,
 } from '../../contracts/resource-public.api.ts'
 import type { TransactionScope } from '../../../../core/transaction/transaction-scope.core.ts'
-import type { BudgetDependencies } from './resource-budget-dependencies.out-port.ts'
+import type { BudgetDependencies, BudgetStore } from './resource-budget-dependencies.out-port.ts'
 
 export interface DisbursementStore {
   read: (enterpriseId: string, id: string) => Promise<Disbursement | undefined>
@@ -50,7 +50,12 @@ type Movement = {
   | { action: 'reverse'; transactionId: string }
 )
 
-export interface DisbursementDependencies extends BudgetDependencies {
+export interface DisbursementDependencies extends Pick<
+  BudgetDependencies,
+  'unitOfWork' | 'userExists' | 'ownership' | 'repository' | 'mayManage'
+> {
+  /** Settlement cannot resize allocations or create budget command receipts. */
+  store: (scope: TransactionScope) => Pick<BudgetStore, 'read' | 'save'>
   disbursements: (scope: TransactionScope) => DisbursementStore
   isMember: (actor: string, ownership?: Parameters<BudgetDependencies['mayManage']>[1]) => boolean
   evidenceExists: (

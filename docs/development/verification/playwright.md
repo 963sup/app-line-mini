@@ -45,15 +45,18 @@ The columns enumerate the operations exercised. A dash means this suite makes no
 | Teams / membership        | Create team, add user                       | Grant and revoke team membership           | Unauthorized add, stale add                              | Delete team and remove member                                        |
 | Enterprise team grants    | Link and list an enterprise team            | Grant write and create an issue            | Stale grant rejected after unlink                        | Relink restores base read only                                       |
 | Repository                | Create and list private repository          | Versioned write role, reject stale version | Three browser contexts, repeated creation, denied writes | Revoke and reread through a new login                                |
+| Workforce | Owner publishes an organization schedule | Checkout in two repositories | Direct and quick checkout share the same policy | Personal checkout omits organization totals |
 | Issues                    | Create and list                             | Close and reopen, stale reopen             | Concurrent same request ID and denied creation           | Reread one issue after rejection                                     |
 | Discussions               | Create category and thread                  | —                                          | —                                                        | Reread thread after leaving page                                     |
 | Projects / tasks          | Create private project and personal task    | Complete task                              | Project request replay and separate actor list           | Reload completed task                                                |
+| [File and revision](../../../tests/e2e/e2e-information.spec.ts) | Browser multipart upload and HTTP download | Competing appends, same request in separate repositories | Stale actor, cross-repository references and in-flight role loss | Drop the first browser response, observe refresh before manual retry and compare actual Storage paths with retained revisions |
+| Knowledge and evidence | Pin the first edition and publish after revision | Verify and withdraw | Deny a peer after revocation and suppress mismatched historical Issue links | Reread through HTTP, preserve earlier revisions and the original historical row |
 | Version control           | Initialize and push text                    | Reject stale head, push new revision       | Unauthorized read and push, request replay               | Read old and new content by reference                                |
 | Notifications             | Assign issue and reload inbox               | Reject stale reassignment                  | Only one matching notice                                 | After revocation the inbox is empty and hides the title              |
 | Finance                   | Create personal draft and list              | Update and reject stale revision           | Mismatched actor denied                                  | Verify unchanged value and other actor isolation                     |
 | Approval                  | Attach PNG, submit and reread               | Missing evidence and stale rejection       | Member cannot self-approve                               | Same submission replays, manager approval persists and removes draft |
 
-Remaining product checks include discussion moderation, project removal, notification read and archive actions, repository attachment uploads and disbursement settlement. Do not infer these from a successful draft or inbox render.
+Remaining product checks include discussion moderation, project removal, notification read and archive actions, live LINE attachment delivery and production settlement. Do not infer these from a successful draft or inbox render.
 
 ### Access and delivery boundaries
 

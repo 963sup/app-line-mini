@@ -1,3 +1,4 @@
+import { permitsProtectedPull, pullSource } from './repository-pull-access.service.ts'
 import { withinVersionLimits } from '../domain/repository-version-control-limits.specification.ts'
 import {
   branchOf,
@@ -13,11 +14,7 @@ import { changeBranchDirectory } from '../domain/repository-version-control-life
 import { createTag } from '../domain/repository-version-control-tag.entity.ts'
 import { createBranch } from '../domain/repository-version-control-branch.entity.ts'
 import { compareCommits, createCommit } from '../domain/repository-version-control-commit.entity.ts'
-import {
-  applyReviewIntent,
-  currentDecisions,
-  pullVersion,
-} from '../domain/repository-review.policy.ts'
+import { applyReviewIntent, pullVersion } from '../domain/repository-review.policy.ts'
 import {
   createMergeCommit,
   previewMerge,
@@ -33,7 +30,6 @@ import type { StoredPull, VersionState } from '../domain/repository-version-stat
 import type {
   VersionAccess,
   VersionCommand,
-  VersionReader,
   VersionResult,
   VersionStore,
   VersionSuccess,
@@ -50,36 +46,11 @@ import {
   isUnbornVersionHistory,
 } from '../domain/repository-version-state.aggregate.ts'
 
-/** A source owner must still authorize an independent copy when the target accepts a cross-repository pull. */
-export async function pullSource(
-  reader: VersionReader,
-  subject: string,
-  base: VersionAccess,
-  stored: StoredPull,
-) {
-  const { request } = stored
-  const access = await reader.access(request.head.repositoryId, subject)
-  if (!access?.canRead) return
-  if (
-    base.ownerId !== stored.baseOwnerId ||
-    base.ownerGeneration !== stored.baseGeneration ||
-    access.ownerId !== stored.headOwnerId ||
-    access.ownerGeneration !== stored.headGeneration
-  )
-    return
-  const state = await reader.state(request.head.repositoryId)
-  if (!state) return
-  const approved =
-    request.head.repositoryId === request.base.repositoryId ||
-    (await reader.access(request.head.repositoryId, request.authorId))?.owner === true
-  return { state, approved }
-}
-
 /** Apply one named intent and save its full transition plus receipt in the native transaction. */
 export async function manageVersionControl(
   subject: string,
   input: VersionCommand,
-  store: VersionStore,
+  store: Pick<VersionStore, 'write'>,
   facts: { id: string; at: number; fingerprint: string },
 ): Promise<VersionResult> {
   if (input.subject !== subject) return { status: 'forbidden' }
@@ -694,20 +665,4 @@ export async function manageVersionControl(
       { status: 'ok', commitId: merged.branch.headCommitId, number: request.number },
     )
   })
-}
-
-/** Evaluate the exact same review policy in a source transaction and the read projection. */
-export async function permitsProtectedPull(reader: VersionReader, request: StoredPull['request']) {
-  const decisions = await Promise.all(
-    currentDecisions(request).map(async (review) => ({
-      review,
-      allowed:
-        (await reader.access(request.base.repositoryId, review.actorId))?.canWrite &&
-        (await reader.access(request.head.repositoryId, review.actorId))?.canRead,
-    })),
-  )
-  return (
-    decisions.some(({ review, allowed }) => allowed && review.verdict === 'approved') &&
-    !decisions.some(({ review, allowed }) => allowed && review.verdict === 'changes-requested')
-  )
 }

@@ -3,6 +3,8 @@ import { parse } from 'valibot'
 import {
   manageTeams,
   mentionedTeamMembers,
+  slugTarget,
+  teamMentionCandidates,
   teamMentionKeys,
   visibleTeams,
 } from '../../src/contexts/governance/contracts/organization-application.api.ts'
@@ -194,4 +196,84 @@ it('caps enterprise rosters without preventing removal', () => {
       },
     ).status,
   ).toBe('invalid')
+})
+
+it('requires a current canonical slug, matching team incarnation and live actor membership', async () => {
+  const teamId = child.id.slice(org.length + 1)
+  const local = JSON.stringify(['Organization', org, 'Team', 'web'])
+  const target = JSON.stringify(['Organization', org, 'Team', teamId, child.incarnation])
+  expect(
+    slugTarget(
+      { owner: { kind: 'Organization', id: org }, collection: 'Team' },
+      { id: teamId, generation: child.incarnation },
+    ),
+  ).toEqual({ kind: 'Team', id: target })
+  const stale = JSON.stringify(['Organization', org, 'Team', teamId, 'old'])
+  let generation = child.incarnation
+  let name = 'web'
+  const sources = vi.fn(() => ({
+    read: () => Promise.resolve(state),
+    accounts: () =>
+      Promise.resolve(new Map([[JSON.stringify(['Organization', org]), { name: 'acme' }]])),
+    slugs: {
+      binding: (key: string) => Promise.resolve(key === local ? { id: teamId, generation } : null),
+      current: (key: string) =>
+        Promise.resolve(key === target || key === stale ? { name, version: 1 } : undefined),
+    },
+  }))
+  const mention = (actor: string) =>
+    teamMentionCandidates(org, actor, '@acme/Web @acme/web', sources)
+  expect(await teamMentionCandidates(ent, 'owner', '@acme/web', sources)).toEqual([])
+  expect(sources).not.toHaveBeenCalled()
+  expect(await mention('owner')).toEqual(['c', 'u'])
+  expect(await mention('c')).toEqual(['u'])
+  expect(await mention('outsider')).toEqual([])
+  name = 'renamed'
+  expect(await mention('owner')).toEqual([])
+  name = 'web'
+  generation = 'old'
+  expect(await mention('owner')).toEqual([])
+})
+
+it('limits enterprise mentions to linked teams in the current organization', async () => {
+  const id = child.id.slice(org.length + 1)
+  const team = {
+    name: child.name,
+    visible: true as const,
+    incarnation: child.incarnation,
+    id: ent + '/' + id,
+    ownerAccountId: ent,
+    members: ['remote', 'removed'],
+  }
+  const enterprise = {
+    ...state,
+    id: ent,
+    kind: 'Enterprise' as const,
+    teams: [team],
+    members: ['remote'],
+  }
+  const local = { ...state, enterpriseId: ent, linkedTeams: [team.id] }
+  const query = () =>
+    teamMentionCandidates(org, 'owner', '@/ent:web', () => ({
+      read: (owner) =>
+        Promise.resolve(owner === org ? local : owner === ent ? enterprise : undefined),
+      accounts: () => Promise.resolve(new Map()),
+      slugs: {
+        binding: (key) =>
+          Promise.resolve(
+            key === JSON.stringify(['Enterprise', ent, 'Team', 'web'])
+              ? { id, generation: team.incarnation }
+              : null,
+          ),
+        current: (key) =>
+          Promise.resolve(
+            key === JSON.stringify(['Enterprise', ent, 'Team', id, team.incarnation])
+              ? { name: 'web', version: 1 }
+              : undefined,
+          ),
+      },
+    }))
+  expect(await query()).toEqual(['remote'])
+  local.linkedTeams = []
+  expect(await query()).toEqual([])
 })

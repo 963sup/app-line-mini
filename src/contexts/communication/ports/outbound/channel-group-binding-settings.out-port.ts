@@ -40,3 +40,8 @@ export type GroupBindingSettings = {
   update: (binding: GroupBinding, renewDeliveryRevision: boolean) => void
   remove: (resource: ResourceScope, groupId: string) => void
 }
+
+/** Enumerate candidates and verify presence without granting any binding mutation. */
+export type GroupListing = Pick<GroupBindingSettings, 'isPresent'> & {
+  forGroup: (groupId: string) => Promise<Array<GroupBinding>>
+}

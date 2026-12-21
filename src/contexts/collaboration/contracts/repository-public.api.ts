@@ -1,4 +1,4 @@
-import type { CheckInOutEvent } from './repository-activity.schema.ts'
+import type { CheckInOutEvent } from '../../operations/contracts/workforce-public.api.ts'
 
 import type { AttemptObservation } from '../domain/repository-actions-delivery-attempt.entity.ts'
 
@@ -96,11 +96,7 @@ export {
 } from '../domain/repository-actions-automations.service.ts'
 
 export type { WorkflowId, WorkflowRun } from '../domain/repository-actions-workflows.aggregate.ts'
-export type {
-  CheckInOutEvent,
-  ActivityInput,
-  CheckInSession,
-} from './repository-activity.schema.ts'
+export type { CheckInOutEvent } from '../../operations/contracts/workforce-public.api.ts'
 
 export type RepositoryEvent =
   | IssueAssigned
@@ -125,7 +121,6 @@ export type RepositoryEventSubscription<TScope> = EventSubscription<TScope, Repo
 }
 
 export type { CollaborationEvent } from '../domain/repository-collaboration-event.event.ts'
-export type { HumanRecord } from '../../operations/contracts/workforce-public.api.ts'
 
 export type LineGroupDelivery = {
   repositoryId: string

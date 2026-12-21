@@ -2,7 +2,7 @@ import type { VersionScope } from '../ports/outbound/repository-store.out-port.t
 import type { InsightStore } from '../ports/outbound/repository-read-insights.out-port.ts'
 import { trafficWindow } from '../domain/repository-insights-traffic.service.ts'
 import { dailyTraffic, summarizeTraffic } from './repository-traffic.query.ts'
-import { pullSource } from './repository-manage-version-control.command.ts'
+import { pullSource } from './repository-pull-access.service.ts'
 import {
   communityActivity,
   summarizeDiscussionContributions,
@@ -18,7 +18,7 @@ import {
 export async function readSourceInsights(
   subject: string,
   input: VersionScope & { section: 'community' | 'traffic' | 'dependency' | 'actions' },
-  store: InsightStore,
+  store: Pick<InsightStore, 'read'>,
   now: number,
 ) {
   if (subject !== input.subject) return { status: 'forbidden' } as const

@@ -6,8 +6,8 @@ import { refreshMatching } from '../../query/query-refresh.model'
 import { Button } from '@/interfaces/shadcn/components/ui/button'
 import * as m from '@/interfaces/app/i18n/generated/messages.js'
 import { formatDateTime } from '@/interfaces/app/i18n/i18n-formatting.model'
-import { RepositoryScopeContext } from './repository-scope.model'
-import type { RepositoryScope } from './repository-scope.model'
+import { RepositoryScopeContext } from '../../query/query-repository-scope.model'
+import type { RepositoryScope } from '../../query/query-repository-scope.model'
 import { useRepository } from './repository-use-repository.model'
 
 /** Unmount drafts, pending selections and observers together when the resource changes. */

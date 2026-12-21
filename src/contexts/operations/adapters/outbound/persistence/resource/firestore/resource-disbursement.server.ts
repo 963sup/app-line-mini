@@ -15,6 +15,7 @@ export function firestoreDisbursements(scope: TransactionScope): DisbursementSto
   const collection = db.collection('financeDisbursements')
   const ref = (enterpriseId: string, id: string) =>
     collection.doc(stableTupleKey([enterpriseId, id]))
+  const document = (record: Disbursement) => ({ ...record, scopeKey: budgetKey(record) })
   return {
     async read(enterpriseId, id) {
       return (await transaction.get(ref(enterpriseId, id))).data() as Disbursement | undefined
@@ -82,16 +83,10 @@ export function firestoreDisbursements(scope: TransactionScope): DisbursementSto
       return { records: documents.map((doc) => doc.data() as Disbursement), nextCursor }
     },
     create(record) {
-      transaction.create(ref(record.enterpriseId, record.id), {
-        ...record,
-        scopeKey: budgetKey(record),
-      })
+      transaction.create(ref(record.enterpriseId, record.id), document(record))
     },
     save(record) {
-      transaction.set(ref(record.enterpriseId, record.id), {
-        ...record,
-        scopeKey: budgetKey(record),
-      })
+      transaction.set(ref(record.enterpriseId, record.id), document(record))
     },
   }
 }

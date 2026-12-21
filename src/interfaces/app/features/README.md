@@ -48,3 +48,7 @@ For example, Issue interaction belongs to [repository/issue](repository/issue/re
 - [Points](points/points-public.entry.ts) displays balances and transactions from confirmed ledger results and queries the associated check-out only when a particular transaction is expanded. The [Repository Inbox](repository/inbox/repository-inbox.entry.ts) groups by date or repository, and each notification manages its own status mutation. The inbox page composes check-out progress separately.
 
 [UI Acceptance](../../../../docs/development/verification/ui-architecture.md)
+
+## Workforce
+
+[快速打卡與申請](workforce/quick/workforce-quick.entry.ts)、[出勤與工時](workforce/attendance/workforce-attendance.entry.ts)、[班表、請假與審核](workforce/human/workforce-human.entry.ts)共用場域身分與查詢隔離。

@@ -164,6 +164,12 @@ const applicationFeatures: Record<string, string> = {
   'resource-expense-claim-access.service.ts': 'financial',
   'resource-manage-expense-claim.command.ts': 'financial',
   'resource-manage-points.command.ts': 'financial',
+  'resource-write-file.command.ts': 'information',
+  'resource-resolve-reference.query.ts': 'information',
+  'resource-read-files.query.ts': 'information',
+  'resource-list-information.query.ts': 'information',
+  'resource-extract-work-items.query.ts': 'information',
+  'resource-manage-knowledge-entry.command.ts': 'information',
 }
 export function sourceFeature(file: string) {
   const owner = ownerOf(file)

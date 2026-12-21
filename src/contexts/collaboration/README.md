@@ -20,5 +20,4 @@ Repository 的完整目錄列提供寫入、擁有者設定、存取管理與維
 
 ## Adapter entry points
 
-- [Personal notifications](adapters/outbound/messaging/line/messaging-line-private-activity.server.ts) encode/decode receipts and push content. See [source handler](application/repository-private-activity.handler.ts) for recipient and replay conditions.
 - [Issue closure notifications](adapters/outbound/messaging/line/messaging-line-issue-closure.server.ts) convert Repository-approved targets into bilingual messages and redelivery identities.

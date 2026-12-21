@@ -10,7 +10,7 @@ import {
   conversationPermitted,
 } from './line-messaging-line-conversation.server.ts'
 import { humanRecords } from '../../../contexts/operations/adapters/outbound/persistence/workforce/firestore/workforce-human.server.ts'
-import { readActivitySession } from '../../../contexts/collaboration/adapters/outbound/persistence/repository/firestore/repository-activity.server.ts'
+import { readActivitySession } from '../../../contexts/operations/adapters/outbound/persistence/workforce/firestore/workforce-attendance.server.ts'
 import { attendanceSource } from '../../../contexts/communication/adapters/outbound/persistence/persistence-group-sources.adapter.ts'
 import { scopedGroupReceipt } from '../../../contexts/operations/adapters/outbound/persistence/workforce/firestore/workforce-group-check-in.server.ts'
 import {
@@ -30,7 +30,7 @@ import type { LineGroupMessage } from '../../../contexts/communication/adapters/
 import { stageGroupReply } from '../../../infrastructure/persistence/messaging/messaging-line-inbox.server.ts'
 import { lineGroupBindingAccess } from '../account/account-line-group-bindings.server.ts'
 import { principalForLineAccount } from '../account/account-principal.server.ts'
-import { authorizeRepositoryCheckIn } from '../repository/repository-activity.server.ts'
+import { authorizeRepositoryCheckIn } from '../workforce/workforce-activity.server.ts'
 
 export async function handleLineGroupInteraction(
   message: LineGroupMessage,

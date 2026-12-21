@@ -56,7 +56,11 @@ export {
   identifyLinkedGroup,
 } from '../application/channel-manage-line-group.command.ts'
 
-export { resolveLineResourceFromFacts } from '../application/channel-resolve-line-resource.query.ts'
+export {
+  listGroupResources,
+  resolveLineResourceFromFacts,
+  type GroupSources,
+} from '../application/channel-resolve-line-resource.query.ts'
 export { findPresentGroupBinding } from '../application/channel-find-present-group-binding.query.ts'
 
 export {

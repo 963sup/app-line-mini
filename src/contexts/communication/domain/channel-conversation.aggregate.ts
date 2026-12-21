@@ -139,6 +139,17 @@ export type Conversation = Readonly<{
   summary: ConversationSummary | null
 }>
 
+/** Charge once per question attempt. Follow-up generation contributes characters only. */
+export function recordQuestionUsage(current: Conversation, characters: number, first: boolean) {
+  const calls = current.questionCalls ?? 0
+  if (first && calls >= (current.policy.questionLimit ?? 100)) return
+  return {
+    ...current,
+    questionCalls: calls + Number(first),
+    questionCharacters: (current.questionCharacters ?? 0) + characters,
+  }
+}
+
 /** 訊息快照與摘要共同更新，避免刪除或被排除的內容繼續出現在摘要。 */
 function collectMessage(state: Conversation, event: ConversationEvent, now: number) {
   const { policy, messages } = state

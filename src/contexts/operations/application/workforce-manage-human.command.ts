@@ -1,3 +1,4 @@
+import { projectHumanActivity } from './workforce-project-human-activity.query.ts'
 import { matchesMovement } from '../domain/workforce-movement.entity.ts'
 import {
   decideRequest,
@@ -148,7 +149,6 @@ export async function operateHuman(
     access: () => Promise<Access | undefined>
     records: () => HumanRecords
     isOrganization: (id: string) => boolean
-    project: (rows: ReadonlyArray<HumanRecord>) => Array<HumanRecord>
     now: () => number
   },
 ) {
@@ -163,7 +163,7 @@ export async function operateHuman(
     ports.now(),
   )
   if (!('rows' in result) || !result.rows) return result
-  return { ...result, rows: ports.project(result.rows) }
+  return { ...result, rows: projectHumanActivity(result.rows) }
 }
 
 /** The group event receipt and interval update share the same transaction. */

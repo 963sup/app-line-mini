@@ -84,7 +84,10 @@ export function disbursementDependencies(unitOfWork?: UnitOfWork): DisbursementD
   const budget = budgetDependencies(unitOfWork)
   const points = pointsDependencies(budget.unitOfWork)
   return {
-    ...budget,
+    ...accountFacts,
+    unitOfWork: budget.unitOfWork,
+    store: budget.store,
+    repository: budget.repository,
     disbursements: firestoreDisbursements,
     isMember: isAccountMember,
     memberLabels: accountPublicProfileLabels,
