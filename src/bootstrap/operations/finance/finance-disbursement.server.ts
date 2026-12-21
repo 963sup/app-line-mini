@@ -4,18 +4,13 @@ import {
   operateDisbursement,
   receiveCheckout,
 } from '../../../contexts/operations/contracts/resource-application.api.ts'
-import type { DisbursementDependencies } from '../../../contexts/operations/contracts/resource-application.api.ts'
 import type { DisbursementInput } from '../../../contexts/operations/contracts/resource-disbursement-disbursement.contract.ts'
 import { disbursementDependencies } from '../../dependencies/resource/resource-financial.server.ts'
 
-export function disbursementForActor(
-  { subject }: Principal,
-  input: DisbursementInput,
-  deps?: DisbursementDependencies,
-) {
+export function disbursementForActor({ subject }: Principal, input: DisbursementInput) {
   if (!matchesRequiredSubject(subject, input.expectedSubject))
     return Promise.resolve({ status: 'forbidden' } as const)
-  return operateDisbursement(subject, input, deps ?? disbursementDependencies(), Date.now())
+  return operateDisbursement(subject, input, disbursementDependencies(), Date.now())
 }
 
 /** Use the delivery scope so acknowledgment and creation cannot diverge. */

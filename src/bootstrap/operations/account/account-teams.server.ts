@@ -5,11 +5,7 @@ import type { TeamManagement } from '../../../contexts/governance/contracts/orga
 
 export function platformTeams(): Promise<TeamManagement> {
   return Promise.try(() => {
-    const store = firestoreOwnership(adminFirestore())
-    return {
-      read: store.read.bind(store),
-      save: store.save.bind(store),
-      removeTeam: store.removeTeam.bind(store),
-    }
+    const { read, save, removeTeam } = firestoreOwnership(adminFirestore())
+    return { read, save, removeTeam }
   })
 }

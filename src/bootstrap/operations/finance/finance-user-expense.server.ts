@@ -29,14 +29,14 @@ export function performUserExpense({ subject }: Principal, input: Input, db = ad
     snapshot: (work) => readFirestoreSnapshot(db, work),
     unitOfWork: firestoreUnitOfWork(db),
     reader: (scope) => ({
-      memberships: (userId) => readAccountMembershipsInScope(scope, userId),
-      expenses: (userId) => listUserExpenses(scope, userId),
+      memberships: readAccountMembershipsInScope.bind(undefined, scope),
+      expenses: listUserExpenses.bind(undefined, scope),
     }),
     writer: (scope, id) => ({
-      stores: (userId, expenseId) => userExpense(scope, userId, expenseId),
-      evidenceExists: (userId, reference) => expenseReceiptExists(scope, userId, reference),
+      stores: userExpense.bind(undefined, scope),
+      evidenceExists: expenseReceiptExists.bind(undefined, scope),
       payerAccess: (payerId) => readResourceOwnerAccess(subject, payerId, scope),
-      prepareReceipt: (receipt) => prepareExpenseReceipt(scope, subject, id, receipt),
+      prepareReceipt: prepareExpenseReceipt.bind(undefined, scope, subject, id),
     }),
   })
 }

@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto'
+import { stableTupleKey } from '../../../../infrastructure/persistence/firestore/firestore-stable-tuple-key.server.ts'
 import type { Principal } from '../../../../core/identity/identity-principal.core.ts'
 import { submitManualWorkflow } from '../../../../contexts/collaboration/contracts/repository-application.api.ts'
 import type {
@@ -19,9 +20,7 @@ export function manageManualWorkflowForActor(actor: Principal, input: WorkflowCo
     input,
     store,
     {
-      id: createHash('sha256')
-        .update(JSON.stringify([input.repositoryId, actor.subject, input.requestId]))
-        .digest('hex'),
+      id: stableTupleKey([input.repositoryId, actor.subject, input.requestId]),
       at: Date.now(),
       fingerprint: createHash('sha256').update(JSON.stringify(input)).digest('hex'),
     },

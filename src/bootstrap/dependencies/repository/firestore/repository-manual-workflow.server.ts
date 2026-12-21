@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto'
+import { stableTupleKey } from '../../../../infrastructure/persistence/firestore/firestore-stable-tuple-key.server.ts'
 import type { TransactionScope } from '../../../../core/transaction/transaction-scope.core.ts'
 import { snapshotWorkflow } from '../../../../contexts/collaboration/contracts/repository-public.api.ts'
 import type { IssueClosed } from '../../../../contexts/collaboration/contracts/repository-public.api.ts'
@@ -35,9 +35,7 @@ export function retryManualWorkflows(db: Firestore) {
 }
 
 const occurrenceId = (repositoryId: string, key: string) =>
-  createHash('sha256')
-    .update(JSON.stringify([repositoryId, snapshotWorkflow, key]))
-    .digest('hex')
+  stableTupleKey([repositoryId, snapshotWorkflow, key])
 
 /** The immutable event is handled under the same transaction as its delivery acknowledgement. */
 export function triggerIssueClosureWorkflow(scope: TransactionScope, event: IssueClosed) {

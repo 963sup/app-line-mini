@@ -26,16 +26,14 @@ import {
   privateActivityPush,
 } from '../../../contexts/operations/adapters/outbound/messaging/line/messaging-line-private-activity.server.ts'
 
-const sources = {
-  access: repositoryActivityAccess,
-  destination: readPrivateLineDestination.bind(null, chatLinks),
-}
-
 export function enqueuePrivateActivity(scope: TransactionScope, event: CheckInOutEvent) {
   return stagePrivateActivityResult(
     scope,
     event,
-    { ...sources, destination: readActivityDestination.bind(null, chatLinks) },
+    {
+      access: repositoryActivityAccess,
+      destination: readActivityDestination.bind(null, chatLinks),
+    },
     (binding) =>
       routeActivity(event, binding, {
         telegram: (job) => queueTelegramActivity(scope, job),
@@ -55,7 +53,8 @@ export function maySendPrivateActivity(
   to: string,
 ) {
   return authorizePrivateActivity(decodePrivateActivityGuard(guard), to, {
-    ...sources,
+    access: repositoryActivityAccess,
+    destination: readPrivateLineDestination.bind(null, chatLinks),
     snapshot: (read) => readFirestoreSnapshot(db, read),
     event: readActivityEvent,
     enabled: isFirebaseUserEnabled,

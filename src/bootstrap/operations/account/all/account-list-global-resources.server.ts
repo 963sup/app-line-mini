@@ -12,28 +12,19 @@ import {
   readRepositorySummaryPage,
 } from '../../repository/repository-collaboration.server.ts'
 
-type Sources = Omit<Parameters<typeof listDirectoryPage>[1], 'scan'> &
-  Parameters<typeof scanRepositoryResources>[2] &
-  Parameters<typeof scanProjects>[2]
-
-function listGlobalResources(input: ResourcePageInput, sources: Sources) {
-  return listDirectoryPage(input, {
-    ...sources,
-    scan: {
-      projects: (window) => scanProjects(input.subject, window, sources),
-      repository: (kind, window) => scanRepositoryResources({ ...input, kind }, window, sources),
-    },
-  })
-}
-
 export async function listGlobalResourcesForActor(actor: Principal, input: ResourcePageInput) {
   if (!matchesRequiredSubject(actor.subject, input.subject)) return { status: 'forbidden' } as const
-  return listGlobalResources(input, {
+  return listDirectoryPage(input, {
     memberships: readAccountMemberships,
-    projects: readProjectList,
-    repositories: readRepositorySummaryPage,
     directlyGrantedRepositories: readDirectRepositoryList,
-    content: readRepositoryContentPage,
     onUnavailable: (error) => console.error('Directory source read failed', error),
+    scan: {
+      projects: (window) => scanProjects(input.subject, window, { projects: readProjectList }),
+      repository: (kind, window) =>
+        scanRepositoryResources({ ...input, kind }, window, {
+          repositories: readRepositorySummaryPage,
+          content: readRepositoryContentPage,
+        }),
+    },
   })
 }

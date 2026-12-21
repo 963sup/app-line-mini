@@ -127,24 +127,6 @@ export async function setGroupRecording(
   })
 }
 
-async function collectBatch(
-  destination: string,
-  groupId: string,
-  events: Array<ConversationEvent>,
-  unit: ReturnType<typeof firestoreUnitOfWork>,
-) {
-  return unit.run(async (scope) => {
-    const store = scopedConversation(scope, destination, groupId)
-
-    return collectAuthorizedBatch(
-      events,
-      store,
-      (record) => conversationPermitted(scope, groupId, record),
-      Date.now,
-    )
-  })
-}
-
 /** 同批的收回與收集先提交，供應商故障也不能阻止同批後續來源的失效。 */
 export async function collectConversationEvents(
   destination: string,
@@ -152,7 +134,15 @@ export async function collectConversationEvents(
   db = adminFirestore(),
 ) {
   return prepareConversationBatches(events, {
-    collect: (groupId, batch) => collectBatch(destination, groupId, batch, firestoreUnitOfWork(db)),
+    collect: (groupId, batch) =>
+      firestoreUnitOfWork(db).run((scope) =>
+        collectAuthorizedBatch(
+          batch,
+          scopedConversation(scope, destination, groupId),
+          (record) => conversationPermitted(scope, groupId, record),
+          Date.now,
+        ),
+      ),
     archive: (groupId, archivePolicyId, event) =>
       archiveLineAttachment(
         {

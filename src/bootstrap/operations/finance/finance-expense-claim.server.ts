@@ -22,8 +22,8 @@ import { readRepositorySummary } from '../repository/repository-collaboration.se
 function claims(scope: TransactionScope, subject: string) {
   return repositoryExpenses(subject, {
     repository: (id) => readRepositorySummary(scope, id, subject),
-    store: (ref, generation) => expenseClaimStore(scope, ref, generation),
-    list: (ref, cursor) => listExpenseClaims(scope, ref, cursor),
+    store: expenseClaimStore.bind(undefined, scope),
+    list: listExpenseClaims.bind(undefined, scope),
     evidence: (id, ref) => contentFileRevisionExists(scope, id, ref.fileId, ref.revisionId),
   })
 }

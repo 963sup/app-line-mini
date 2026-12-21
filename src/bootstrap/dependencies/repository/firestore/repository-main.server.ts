@@ -16,7 +16,7 @@ import {
   repositoryWatchers,
 } from '../../../operations/repository/repository-remove-repository-subscriptions.server.ts'
 import { repositoryHasFinancialFacts } from '../../../../contexts/operations/adapters/outbound/persistence/resource/firestore/resource-expense-claim.server.ts'
-import { prepareProjectRepositoryUnlink } from '../../../operations/project/project-repository-links.server.ts'
+import { prepareRepositoryUnlink as prepareProjectRepositoryUnlink } from '../../../../contexts/collaboration/adapters/outbound/persistence/project/firestore/project-repository-links.server.ts'
 
 export type { RepositoryScope } from '../../../../contexts/collaboration/adapters/outbound/persistence/repository/firestore/repository-main.server.ts'
 

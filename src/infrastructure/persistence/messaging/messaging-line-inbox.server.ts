@@ -2,7 +2,8 @@ import { adminFirestore } from '../../integrations/firebase-admin/firestore/fire
 import type { TransactionScope } from '../../../core/transaction/transaction-scope.core.ts'
 import { firestoreTransaction } from '../../integrations/firebase-admin/firestore/firebase-admin-transaction-scope.server.ts'
 import { runFirestoreTransaction } from '../../integrations/firebase-admin/firestore/firebase-admin-native-transaction.server.ts'
-import { createHash, randomUUID } from 'node:crypto'
+import { randomUUID } from 'node:crypto'
+import { stableTupleKey } from '../firestore/firestore-stable-tuple-key.server.ts'
 import type { Firestore, Transaction } from 'firebase-admin/firestore'
 import type {
   GroupReplyScope,
@@ -62,11 +63,7 @@ export function openInbox(db: Firestore = adminFirestore()) {
   const records = db.collection('lineJobs')
   const outbox = deliveryOutbox(db)
   const eventRef = (destination: string, eventId: string) =>
-    records.doc(
-      createHash('sha256')
-        .update(JSON.stringify([destination, eventId]))
-        .digest('hex'),
-    )
+    records.doc(stableTupleKey([destination, eventId]))
 
   /** 到期後即喪失提交資格，即使下一位消費者尚未領取。每次交易重試重新查時。 */
   async function withLease(

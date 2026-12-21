@@ -5,8 +5,8 @@ import {
   receiveIssueMention,
 } from '../../../contexts/collaboration/contracts/repository-application.api.ts'
 import {
-  readIssueThread,
-  saveIssueThread,
+  readNotificationThread,
+  saveNotificationThread,
 } from '../../../contexts/communication/adapters/outbound/persistence/notification/firestore/notification-thread.server.ts'
 import { readVisibleIssueSources } from './repository-collaboration.server.ts'
 import { accountUserExists } from '../account/account-collaboration.server.ts'
@@ -15,7 +15,7 @@ import { accountUserExists } from '../account/account-collaboration.server.ts'
 export function receiveIssueEdited(scope: TransactionScope, event: IssueEdited) {
   return receiveIssueMention(scope, event, {
     canRead: canReceiveIssueMention.bind(undefined, accountUserExists, readVisibleIssueSources),
-    readThread: readIssueThread,
-    saveThread: saveIssueThread,
+    readThread: readNotificationThread,
+    saveThread: saveNotificationThread,
   })
 }

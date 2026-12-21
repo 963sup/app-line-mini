@@ -21,27 +21,18 @@ import { deliveryRetryKey } from '../../../infrastructure/integrations/line/mess
 
 /** Saves the eligible closure notification in the event handler's transaction. */
 export function enqueueGroupIssueClosure(scope: TransactionScope, event: IssueClosed) {
-  return notifyLineGroupOfIssueClosure(
-    event,
-    {
-      ...deliverySources(scope),
-      repository: (id) => readRepositoryScopeState(scope, id),
-    },
-    (notification) =>
-      stageIssueClosure(notification, {
-        miniAppUrl,
-        lineMessage,
-        deliveryRetryKey,
-        stage: (key, request, guard) => stageScopedPush(scope, key, request, guard),
-      }),
+  return notifyLineGroupOfIssueClosure(event, deliverySources(scope), (notification) =>
+    stageIssueClosure(notification, {
+      miniAppUrl,
+      lineMessage,
+      deliveryRetryKey,
+      stage: (key, request, guard) => stageScopedPush(scope, key, request, guard),
+    }),
   )
 }
 
 export function mayDeliverLineGroup(scope: TransactionScope, input: LineGroupDelivery) {
-  return mayDeliverLineGroupNotification(input, {
-    ...deliverySources(scope),
-    repository: (id) => readRepositoryScopeState(scope, id),
-  })
+  return mayDeliverLineGroupNotification(input, deliverySources(scope))
 }
 
 function deliverySources(scope: TransactionScope) {
@@ -50,5 +41,6 @@ function deliverySources(scope: TransactionScope) {
     bindings: async (resource: ResourceScope) =>
       (await store.bindings(resource)).map(notificationSource),
     isPresent: store.isPresent,
+    repository: (id: string) => readRepositoryScopeState(scope, id),
   }
 }

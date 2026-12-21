@@ -9,7 +9,8 @@ import {
   canConsumeGroupLookup,
   presentSinceLookup,
 } from '../../../../../contracts/channel-persistence.api.ts'
-import { createHash, randomUUID } from 'node:crypto'
+import { randomUUID } from 'node:crypto'
+import { stableTupleKey } from '../../../../../../../infrastructure/persistence/firestore/firestore-stable-tuple-key.server.ts'
 import type { Firestore, Transaction } from 'firebase-admin/firestore'
 import type {
   GroupBinding,
@@ -18,15 +19,13 @@ import type {
 } from '../../../../../contracts/channel-persistence.api.ts'
 import type { ResourceScope } from '../../../../../../../core/resource/resource-scope.core.ts'
 
-const hash = (value: string) => createHash('sha256').update(value).digest('hex')
-
 export function lineGroupBindings(db: Firestore) {
   const records = db.collection('lineGroupBindings')
   const departures = db.collection('lineGroupDepartures')
   const bindingRef = (resource: ResourceScope, groupId: string) =>
-    records.doc(hash(JSON.stringify([resourceRefKey(resource), groupId])))
+    records.doc(stableTupleKey([resourceRefKey(resource), groupId]))
   const lookup = (subject: string, groupId: string) =>
-    db.collection('lineGroupLookups').doc(hash(JSON.stringify([subject, groupId])))
+    db.collection('lineGroupLookups').doc(stableTupleKey([subject, groupId]))
 
   async function isPresent(
     { groupId, capturedAt }: Pick<GroupBinding, 'groupId' | 'capturedAt'>,

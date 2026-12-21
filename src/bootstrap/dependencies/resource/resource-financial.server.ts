@@ -80,14 +80,15 @@ export function pointsDependencies(
 }
 
 /** Budget, decision and ledger movement retain one Unit of Work. */
-export function disbursementDependencies(unitOfWork?: UnitOfWork): DisbursementDependencies {
-  const budget = budgetDependencies(unitOfWork)
-  const points = pointsDependencies(budget.unitOfWork)
+export function disbursementDependencies(
+  unitOfWork: UnitOfWork = firestoreUnitOfWork(),
+): DisbursementDependencies {
+  const points = pointsDependencies(unitOfWork)
   return {
     ...accountFacts,
-    unitOfWork: budget.unitOfWork,
-    store: budget.store,
-    repository: budget.repository,
+    unitOfWork,
+    store: firestoreBudget,
+    repository: readRepositorySummary,
     disbursements: firestoreDisbursements,
     isMember: isAccountMember,
     memberLabels: accountPublicProfileLabels,

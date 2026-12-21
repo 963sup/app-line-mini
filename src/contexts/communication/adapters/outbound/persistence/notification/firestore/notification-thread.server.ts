@@ -8,82 +8,55 @@ import type {
   ThreadState,
 } from '../../../../../contracts/notification-persistence.api.ts'
 
-function threadId(repositoryId: string, issueId: string, recipientId: string) {
-  return stableTupleKey(['notification.thread', repositoryId, issueId, recipientId])
+type ThreadSource =
+  | Pick<ThreadAssignment, 'repositoryId' | 'issueId'>
+  | Pick<CollaborationFact, 'repositoryId' | 'resourceKind' | 'resourceId'>
+
+function threadReference(scope: TransactionScope, source: ThreadSource, recipientId: string) {
+  const { db, transaction } = firestoreTransaction(scope)
+  const { repositoryId } = source
+  const { resourceKind, resourceId } =
+    'resourceKind' in source
+      ? source
+      : { resourceKind: 'issue' as const, resourceId: source.issueId }
+  const issue = resourceKind === 'issue'
+  const key = stableTupleKey([
+    'notification.thread',
+    ...(issue ? [] : [resourceKind]),
+    repositoryId,
+    resourceId,
+    recipientId,
+  ])
+  return {
+    transaction,
+    ref: db.collection('notificationThreads').doc(key),
+    fields: {
+      repositoryId,
+      ...(issue ? { issueId: resourceId } : { resourceKind, resourceId }),
+      recipientId,
+    },
+  }
 }
 
-/** Assignments and mentions share one stable personal Issue thread. */
-export async function readIssueThread(
+/** Assignments, mentions and collaboration share the same source/recipient Thread. */
+export async function readNotificationThread(
   scope: TransactionScope,
-  event: Pick<ThreadAssignment, 'repositoryId' | 'issueId'>,
+  source: ThreadSource,
   recipientId: string,
 ) {
-  const { db, transaction } = firestoreTransaction(scope)
-  const ref = db
-    .collection('notificationThreads')
-    .doc(threadId(event.repositoryId, event.issueId, recipientId))
+  const { transaction, ref } = threadReference(scope, source, recipientId)
   return (await transaction.get(ref)).data() as ThreadState | undefined
 }
 
 /** Stage the consumer effect; the event bus acknowledges it in the same transaction. */
-export function saveIssueThread(
+export function saveNotificationThread(
   scope: TransactionScope,
-  event: Pick<ThreadAssignment, 'repositoryId' | 'issueId'>,
+  source: ThreadSource,
   recipientId: string,
   state: ThreadState,
 ) {
-  const { db, transaction } = firestoreTransaction(scope)
-  const ref = db
-    .collection('notificationThreads')
-    .doc(threadId(event.repositoryId, event.issueId, recipientId))
-  transaction.set(
-    ref,
-    { repositoryId: event.repositoryId, issueId: event.issueId, recipientId, ...state },
-    { merge: true },
-  )
-}
-
-function collaborationRef(scope: TransactionScope, fact: CollaborationFact, recipientId: string) {
-  const { db, transaction } = firestoreTransaction(scope)
-  const id =
-    fact.resourceKind === 'issue'
-      ? threadId(fact.repositoryId, fact.resourceId, recipientId)
-      : stableTupleKey([
-          'notification.thread',
-          fact.resourceKind,
-          fact.repositoryId,
-          fact.resourceId,
-          recipientId,
-        ])
-  return { transaction, ref: db.collection('notificationThreads').doc(id) }
-}
-export async function readCollaborationThread(
-  scope: TransactionScope,
-  fact: CollaborationFact,
-  recipientId: string,
-) {
-  const { transaction, ref } = collaborationRef(scope, fact, recipientId)
-  return (await transaction.get(ref)).data() as ThreadState | undefined
-}
-export function saveCollaborationThread(
-  scope: TransactionScope,
-  fact: CollaborationFact,
-  recipientId: string,
-  state: ThreadState,
-) {
-  const { transaction, ref } = collaborationRef(scope, fact, recipientId)
-  transaction.set(
-    ref,
-    {
-      repositoryId: fact.repositoryId,
-      ...(fact.resourceKind === 'issue'
-        ? { issueId: fact.resourceId }
-        : { resourceKind: fact.resourceKind, resourceId: fact.resourceId }),
-      recipientId,
-      ...state,
-    },
-    { merge: true },
-  )
+  const { transaction, ref, fields } = threadReference(scope, source, recipientId)
+  transaction.set(ref, { ...fields, ...state }, { merge: true })
 }
 /** Scan explicit resource subscriptions in bounded pages. */
 export async function subscribedCandidatePage(

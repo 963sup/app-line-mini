@@ -2,8 +2,8 @@ import type { TransactionScope } from '../../../core/transaction/transaction-sco
 import type { RepositoryEvent } from '../../../contexts/collaboration/contracts/repository-public.api.ts'
 import { receiveCollaborationEvent } from '../../../contexts/collaboration/contracts/repository-application.api.ts'
 import {
-  readCollaborationThread,
-  saveCollaborationThread,
+  readNotificationThread,
+  saveNotificationThread,
   subscribedCandidatePage,
 } from '../../../contexts/communication/adapters/outbound/persistence/notification/firestore/notification-thread.server.ts'
 import { watchCandidatePage } from '../../../contexts/communication/adapters/outbound/persistence/notification/firestore/notification-subscription.server.ts'
@@ -43,8 +43,8 @@ export function receiveRepositoryCollaboration(
         ),
       subscribed: subscribedCandidatePage,
       watchers: watchCandidatePage,
-      read: readCollaborationThread,
-      save: saveCollaborationThread,
+      read: readNotificationThread,
+      save: saveNotificationThread,
     },
     cursor,
   )

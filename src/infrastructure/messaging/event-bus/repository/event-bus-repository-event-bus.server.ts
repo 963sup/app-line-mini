@@ -79,12 +79,7 @@ export function firestoreEventBus(
           else if ('resourceKind' in event)
             throw Error('Collaboration events require a paged consumer')
           else if (
-            event.type !== 'issue.edited' &&
-            subscriber.type !== 'issue.edited' &&
-            event.type !== 'issue.assigned' &&
-            subscriber.type !== 'issue.assigned' &&
-            event.type !== 'issue.closed' &&
-            subscriber.type !== 'issue.closed' &&
+            (event.type === 'activity.checked-in' || event.type === 'activity.checked-out') &&
             (subscriber.type === 'activity.checked-in' ||
               subscriber.type === 'activity.checked-out')
           )

@@ -46,7 +46,7 @@ const repositoryEventSubscribers: Array<RepositoryEventSubscription<TransactionS
     ...repositorySubscriptions.line,
     handle: enqueueGroupIssueClosure,
   },
-] satisfies Array<RepositoryEventSubscription<TransactionScope>>
+]
 
 export function repositoryEventBus() {
   return repositoryEvents(repositoryEventSubscribers)

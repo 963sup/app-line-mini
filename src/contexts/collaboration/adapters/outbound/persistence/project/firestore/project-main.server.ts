@@ -220,9 +220,8 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
   }
 
   function change<T>(
-    ownerId: string,
+    { ownerId, ownerVersion }: { ownerId: string; ownerVersion?: number | null },
     id: string,
-    version: number | undefined,
     write: (
       transaction: Transaction,
       atomic: TransactionScope,
@@ -236,7 +235,7 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
       if (
         !project ||
         project.ownerId !== ownerId ||
-        !(await matchesResourceOwnerSnapshot(atomic, ownerId, version))
+        !(await matchesResourceOwnerSnapshot(atomic, ownerId, ownerVersion ?? undefined))
       )
         return false as const
       return write(transaction, atomic, project)
@@ -390,7 +389,7 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
     },
     create,
     rename(this: void, ownerId: string, id: string, title: string, ownerVersion?: number) {
-      return change(ownerId, id, ownerVersion, (transaction) =>
+      return change({ ownerId, ownerVersion }, id, (transaction) =>
         Promise.try(() => {
           transaction.update(projects.doc(id), { title })
           return true
@@ -405,7 +404,7 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
       version: number,
       ownerVersion?: number,
     ) {
-      return change(ownerId, id, ownerVersion, (transaction, _atomic, project) =>
+      return change({ ownerId, ownerVersion }, id, (transaction, _atomic, project) =>
         Promise.try(() => {
           const lifecycle = changeProjectLifecycle(project.lifecycle, closed, version)
           if (!lifecycle) return false
@@ -415,7 +414,7 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
       )
     },
     remove(this: void, ownerId: string, id: string, ownerVersion?: number) {
-      return change(ownerId, id, ownerVersion, async (transaction) => {
+      return change({ ownerId, ownerVersion }, id, async (transaction) => {
         const ref = projects.doc(id)
         const children = await Promise.all([
           transaction.get(ref.collection('items')),
@@ -437,55 +436,43 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
         const project = projects.doc(projectId)
         const reference = project.collection('items').doc(id)
         const receipt = project.collection('draftReceipts').doc(id)
-        const created = await change(
-          scope.ownerId,
-          projectId,
-          scope.ownerVersion ?? undefined,
-          async (transaction) => {
-            const current = await transaction.get(receipt)
-            if (current.exists) {
-              const item = (await transaction.get(reference)).data() as
-                | StoredProjectItem
-                | undefined
-              return replaysDraftCreation(current.get('title'), title, item)
-            }
-            const fieldValues = initialFieldValues(
-              fieldRows(await queryDocuments(transaction, project.collection('fields'))),
-            )
-            transaction.create(reference, {
-              kind: 'draft',
-              title,
-              ...(fieldValues.length && { fieldValues }),
-            } satisfies StoredProjectItem)
-            transaction.create(receipt, { title })
-            return true
-          },
-        )
+        const created = await change(scope, projectId, async (transaction) => {
+          const current = await transaction.get(receipt)
+          if (current.exists) {
+            const item = (await transaction.get(reference)).data() as StoredProjectItem | undefined
+            return replaysDraftCreation(current.get('title'), title, item)
+          }
+          const fieldValues = initialFieldValues(
+            fieldRows(await queryDocuments(transaction, project.collection('fields'))),
+          )
+          transaction.create(reference, {
+            kind: 'draft',
+            title,
+            ...(fieldValues.length && { fieldValues }),
+          } satisfies StoredProjectItem)
+          transaction.create(receipt, { title })
+          return true
+        })
         return created ? id : undefined
       }
     },
     writeDraft(scope: Scope): DraftWriter {
       return (command) =>
-        change(
-          scope.ownerId,
-          command.projectId,
-          scope.ownerVersion ?? undefined,
-          async (transaction) => {
-            const ref = projects.doc(command.projectId).collection('items').doc(command.itemId)
-            const item = (await transaction.get(ref)).data() as StoredProjectItem | undefined
-            const next = reviseDraft(item, command)
-            if (!next) return false
-            if (next === item) return true
-            if (next.deleted) transaction.set(ref, next)
-            else
-              transaction.update(ref, {
-                title: next.title,
-                body: next.body,
-                contentVersion: next.contentVersion,
-              })
-            return true
-          },
-        )
+        change(scope, command.projectId, async (transaction) => {
+          const ref = projects.doc(command.projectId).collection('items').doc(command.itemId)
+          const item = (await transaction.get(ref)).data() as StoredProjectItem | undefined
+          const next = reviseDraft(item, command)
+          if (!next) return false
+          if (next === item) return true
+          if (next.deleted) transaction.set(ref, next)
+          else
+            transaction.update(ref, {
+              title: next.title,
+              body: next.body,
+              contentVersion: next.contentVersion,
+            })
+          return true
+        })
     },
     convertDraft(
       this: void,
@@ -494,150 +481,122 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
       repositoryScope: Scope,
     ): Conversion {
       return ({ projectId, itemId, repositoryId }) =>
-        change(
-          projectScope.ownerId,
-          projectId,
-          projectScope.ownerVersion ?? undefined,
-          async (transaction, atomic) => {
-            const project = projects.doc(projectId)
-            const reference = project.collection('items').doc(itemId)
-            const item = (await transaction.get(reference)).data() as StoredProjectItem | undefined
-            const scope = { ...repositoryScope, repositoryId, subject }
-            const issueId = stableTupleKey(['project-draft', projectId, itemId])
-            const link = project.collection('issueLinks').doc(issueId)
-            return applyDraftConversion(item, issueId, scope, {
-              repository: () => readRepositorySummary(atomic, repositoryId, subject),
-              issue: () => readIssueSource(atomic, issueId),
-              linked: async () => (await transaction.get(link)).exists,
-              create: (title, body) => createRepositoryIssue(atomic, scope, issueId, title, body),
-              attach(next) {
-                transaction.set(reference, next)
-                transaction.create(link, { itemId })
-              },
-            })
-          },
-        )
+        change(projectScope, projectId, async (transaction, atomic) => {
+          const project = projects.doc(projectId)
+          const reference = project.collection('items').doc(itemId)
+          const item = (await transaction.get(reference)).data() as StoredProjectItem | undefined
+          const scope = { ...repositoryScope, repositoryId, subject }
+          const issueId = stableTupleKey(['project-draft', projectId, itemId])
+          const link = project.collection('issueLinks').doc(issueId)
+          return applyDraftConversion(item, issueId, scope, {
+            repository: () => readRepositorySummary(atomic, repositoryId, subject),
+            issue: () => readIssueSource(atomic, issueId),
+            linked: async () => (await transaction.get(link)).exists,
+            create: (title, body) => createRepositoryIssue(atomic, scope, issueId, title, body),
+            attach(next) {
+              transaction.set(reference, next)
+              transaction.create(link, { itemId })
+            },
+          })
+        })
     },
     writeField(subject: string, scope: Scope): FieldWriter {
       return (command) =>
-        change(
-          scope.ownerId,
-          command.projectId,
-          scope.ownerVersion ?? undefined,
-          async (transaction, atomic) => {
-            const project = projects.doc(command.projectId)
-            const fields = project.collection('fields')
-            const definitions = async () =>
-              (await queryDocuments(transaction, fields)).map((doc) => ({
-                id: doc.id,
-                name: String(doc.get('name')),
-                retired: doc.get('retired'),
-                role: doc.get('role'),
-              }))
-            if (command.action === 'create') {
-              if (!validProjectField(command.field)) return false
-              const reference = fields.doc(command.field.id)
-              const existing = (await transaction.get(reference)).data() as
-                | ProjectFieldDefinition
-                | undefined
-              if (existing) return replaysFieldCreation(existing, command.field)
-              if (!mayDefineProjectField(await definitions(), command.field)) return false
-              transaction.create(reference, { ...command.field, version: 1 })
-              return true
-            }
-            if (command.action === 'update' || command.action === 'delete') {
-              const reference = fields.doc(command.fieldId)
-              const current = storedField(await transaction.get(reference))
-              if (!current) return false
-              const next = changeFieldDefinition(current, command)
-              if (!next) return false
-              if (next === current) return true
-              if (command.action === 'delete') {
-                const views = await queryDocuments(transaction, project.collection('views'))
-                if (views.some((view) => viewUsesField(view.data() as StoredView, command.fieldId)))
-                  return false
-              }
-              if (
-                command.action === 'update' &&
-                !mayDefineProjectField(await definitions(), next, command.fieldId)
-              )
+        change(scope, command.projectId, async (transaction, atomic) => {
+          const project = projects.doc(command.projectId)
+          const fields = project.collection('fields')
+          const definitions = async () =>
+            (await queryDocuments(transaction, fields)).map((doc) => ({
+              id: doc.id,
+              name: String(doc.get('name')),
+              retired: doc.get('retired'),
+              role: doc.get('role'),
+            }))
+          if (command.action === 'create') {
+            if (!validProjectField(command.field)) return false
+            const reference = fields.doc(command.field.id)
+            const existing = (await transaction.get(reference)).data() as
+              | ProjectFieldDefinition
+              | undefined
+            if (existing) return replaysFieldCreation(existing, command.field)
+            if (!mayDefineProjectField(await definitions(), command.field)) return false
+            transaction.create(reference, { ...command.field, version: 1 })
+            return true
+          }
+          if (command.action === 'update' || command.action === 'delete') {
+            const reference = fields.doc(command.fieldId)
+            const current = storedField(await transaction.get(reference))
+            if (!current) return false
+            const next = changeFieldDefinition(current, command)
+            if (!next) return false
+            if (next === current) return true
+            if (command.action === 'delete') {
+              const views = await queryDocuments(transaction, project.collection('views'))
+              if (views.some((view) => viewUsesField(view.data() as StoredView, command.fieldId)))
                 return false
-              transaction.set(reference, next)
-              return true
             }
-            const itemRef = project.collection('items').doc(command.itemId)
-            const [fieldSnapshot, itemSnapshot] = await readSnapshots(transaction, [
-              fields.doc(command.fieldId),
-              itemRef,
-            ])
-            return commitItemEdit(transaction, atomic, subject, itemSnapshot, {
-              field: storedField(fieldSnapshot),
-              fieldId: command.fieldId,
-              value: command.value,
-              expectedVersion: command.expectedVersion,
-            })
-          },
-        )
+            if (
+              command.action === 'update' &&
+              !mayDefineProjectField(await definitions(), next, command.fieldId)
+            )
+              return false
+            transaction.set(reference, next)
+            return true
+          }
+          const itemRef = project.collection('items').doc(command.itemId)
+          const [fieldSnapshot, itemSnapshot] = await readSnapshots(transaction, [
+            fields.doc(command.fieldId),
+            itemRef,
+          ])
+          return commitItemEdit(transaction, atomic, subject, itemSnapshot, {
+            field: storedField(fieldSnapshot),
+            fieldId: command.fieldId,
+            value: command.value,
+            expectedVersion: command.expectedVersion,
+          })
+        })
     },
     writeView(scope: Scope): ViewWriter {
       return (command) =>
-        change(
-          scope.ownerId,
-          command.projectId,
-          scope.ownerVersion ?? undefined,
-          async (transaction) => {
-            const reference = projects
-              .doc(command.projectId)
-              .collection('views')
-              .doc(command.viewId)
-            const current = (await transaction.get(reference)).data() as StoredView | undefined
-            const plan = planProjectView(current, command)
-            if (!plan) return false
-            for (const { id, kinds } of plan.fields) {
-              const doc = await transaction.get(
-                projects.doc(command.projectId).collection('fields').doc(id),
-              )
-              const field = storedField(doc)
-              if (!field || field.retired || !kinds.includes(field.kind)) return false
-            }
-            if (plan.action === 'create') transaction.create(reference, plan.data)
-            else if (plan.action !== 'replay') transaction.update(reference, plan.data)
-            return true
-          },
-        )
+        change(scope, command.projectId, async (transaction) => {
+          const reference = projects.doc(command.projectId).collection('views').doc(command.viewId)
+          const current = (await transaction.get(reference)).data() as StoredView | undefined
+          const plan = planProjectView(current, command)
+          if (!plan) return false
+          for (const { id, kinds } of plan.fields) {
+            const doc = await transaction.get(
+              projects.doc(command.projectId).collection('fields').doc(id),
+            )
+            const field = storedField(doc)
+            if (!field || field.retired || !kinds.includes(field.kind)) return false
+          }
+          if (plan.action === 'create') transaction.create(reference, plan.data)
+          else if (plan.action !== 'replay') transaction.update(reference, plan.data)
+          return true
+        })
     },
     writeItemArchive(subject: string, scope: Scope): SetItemArchived {
       return ({ projectId, itemId, archived }) =>
-        change(
-          scope.ownerId,
-          projectId,
-          scope.ownerVersion ?? undefined,
-          async (transaction, atomic) => {
-            const reference = projects.doc(projectId).collection('items').doc(itemId)
-            return commitItemEdit(transaction, atomic, subject, await transaction.get(reference), {
-              archived,
-            })
-          },
-        )
+        change(scope, projectId, async (transaction, atomic) => {
+          const reference = projects.doc(projectId).collection('items').doc(itemId)
+          return commitItemEdit(transaction, atomic, subject, await transaction.get(reference), {
+            archived,
+          })
+        })
     },
     writeRepositoryLink(this: void, subject: string, scope: Scope): WriteRepositoryLink {
       return ({ projectId, repositoryId, action }) =>
-        change(
-          scope.ownerId,
-          projectId,
-          scope.ownerVersion ?? undefined,
-          async (transaction, atomic) => {
-            const repository = await readRepositorySummary(atomic, repositoryId, subject)
-            if (!canLinkRepository(scope.ownerId, repository)) return false
-            const reference = links.doc(stableTupleKey([projectId, repositoryId]))
-            if (action === 'link') transaction.set(reference, { projectId, repositoryId })
-            else {
-              if (!(await transaction.get(reference)).exists) return false
-              transaction.delete(reference)
-            }
-            return true
-          },
-        )
+        change(scope, projectId, async (transaction, atomic) => {
+          const repository = await readRepositorySummary(atomic, repositoryId, subject)
+          if (!canLinkRepository(scope.ownerId, repository)) return false
+          const reference = links.doc(stableTupleKey([projectId, repositoryId]))
+          if (action === 'link') transaction.set(reference, { projectId, repositoryId })
+          else {
+            if (!(await transaction.get(reference)).exists) return false
+            transaction.delete(reference)
+          }
+          return true
+        })
     },
     issueItems(this: void, projectId: string, subject: string, scope: Scope): ManageIssueItems {
       const project = projects.doc(projectId)
@@ -645,50 +604,40 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
       const issueLinks = project.collection('issueLinks')
       return {
         async add(issueId) {
-          const result = await change(
-            scope.ownerId,
-            projectId,
-            scope.ownerVersion ?? undefined,
-            async (transaction, atomic) => {
-              const source = await readVisibleIssueSource(atomic, issueId, subject)
-              if (!source) return null
-              const link = issueLinks.doc(issueId)
-              const linked = (await transaction.get(link)).get('itemId')
-              if (typeof linked === 'string') return linked
-              const item = items.doc()
-              const fieldValues = initialFieldValues(
-                fieldRows(await queryDocuments(transaction, project.collection('fields'))),
-              )
-              transaction.create(item, {
-                kind: 'issue',
-                issueId,
-                ...(fieldValues.length && { fieldValues }),
-              } satisfies StoredProjectItem)
-              transaction.create(link, { itemId: item.id })
-              return item.id
-            },
-          )
+          const result = await change(scope, projectId, async (transaction, atomic) => {
+            const source = await readVisibleIssueSource(atomic, issueId, subject)
+            if (!source) return null
+            const link = issueLinks.doc(issueId)
+            const linked = (await transaction.get(link)).get('itemId')
+            if (typeof linked === 'string') return linked
+            const item = items.doc()
+            const fieldValues = initialFieldValues(
+              fieldRows(await queryDocuments(transaction, project.collection('fields'))),
+            )
+            transaction.create(item, {
+              kind: 'issue',
+              issueId,
+              ...(fieldValues.length && { fieldValues }),
+            } satisfies StoredProjectItem)
+            transaction.create(link, { itemId: item.id })
+            return item.id
+          })
           return result === false ? undefined : result
         },
         remove(itemId) {
-          return change(
-            scope.ownerId,
-            projectId,
-            scope.ownerVersion ?? undefined,
-            async (transaction) => {
-              const item = items.doc(itemId)
-              const current = (await transaction.get(item)).data() as StoredProjectItem | undefined
-              if (current?.kind !== 'issue') return false
-              transaction.delete(issueLinks.doc(current.issueId))
-              transaction.delete(item)
-              return true
-            },
-          )
+          return change(scope, projectId, async (transaction) => {
+            const item = items.doc(itemId)
+            const current = (await transaction.get(item)).data() as StoredProjectItem | undefined
+            if (current?.kind !== 'issue') return false
+            transaction.delete(issueLinks.doc(current.issueId))
+            transaction.delete(item)
+            return true
+          })
         },
       }
     },
     setVisibility: ((input, ownerVersion) =>
-      change(input.ownerId, input.id, ownerVersion ?? undefined, (transaction, _atomic, project) =>
+      change({ ownerId: input.ownerId, ownerVersion }, input.id, (transaction, _atomic, project) =>
         Promise.try(() => {
           const visibility = changeProjectVisibility(
             project.visibility,
