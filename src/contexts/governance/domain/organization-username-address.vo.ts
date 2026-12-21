@@ -1,5 +1,5 @@
-import { namespaceEntry } from './organization-username.aggregate.ts'
-import type { Namespace, UsernameTarget } from './organization-username.aggregate.ts'
+import { namespaceEntry } from './organization-account-addressing.aggregate.ts'
+import type { Namespace, UsernameTarget } from './organization-account-addressing.aggregate.ts'
 
 export const addressBatchLimit = 100
 export type AddressTarget =

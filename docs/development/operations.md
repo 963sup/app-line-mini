@@ -544,7 +544,7 @@ The browser reads collections or listens to individual documents under the [Fire
 
 | Source                                                                                        | Behavior                                                                                                            |
 | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| [Account access](../../src/interfaces/app/features/account/directory/account-access-signal.model.ts)           | Listen to `workspaceAccessChanges` and requery affected resources based on identity and the selected scope.         |
+| [Account access](../../src/interfaces/app/features/account/access-signal/account-access-signal.entry.ts)           | Listen to `workspaceAccessChanges` and requery affected resources based on identity and the selected scope.         |
 | [Personal achievements](../../src/interfaces/app/features/account/achievement/account-achievements.view.tsx)          | Subscribe to the current user’s `achievements` collection.                                                          |
 | [Repository directory](../../src/interfaces/app/features/repository/repository/repository-directory.view.tsx) | Revalidate personal and organization listings through named queries. Share results by identity, Owner, and filters. |
 | [Issue template source](../../src/interfaces/app/features/repository/issue-template/repository-template-source.view.tsx) | Read the user’s own templates on demand and reread them after submission.                                           |

@@ -1,3 +1,4 @@
+import { postJson } from '../../../../../infrastructure/http/request/http-json-client.browser'
 import type {
   LineBindingInput,
   WorkChange,
@@ -12,14 +13,7 @@ type GroupInput =
 
 /** Send a group request for the original actor. Only cancellable reads pass an abort signal. */
 export async function groupRequest(subject: string, input: GroupInput, signal?: AbortSignal) {
-  const response = await fetch('/api/line/group-notifications', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ ...input, expectedSubject: subject }),
-    signal,
-  })
-  if (!response.ok) throw response
-  return response
+  return postJson('/api/line/group-notifications', { ...input, expectedSubject: subject }, signal)
 }
 
 /** Match binding changes to all affected list variants and the original work detail. */

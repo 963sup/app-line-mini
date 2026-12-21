@@ -1,6 +1,6 @@
 import type { RepositoryAccessTarget } from '../contracts/repository-public.api.ts'
 import { matchesExpectedSubject } from '../../../core/authorization/authorization-expected-subject.core.ts'
-import type { ListIssues } from '../ports/outbound/repository-list-issues.out-port.ts'
+import type { Issue } from '../domain/repository-issue-detail.entity.ts'
 
 type IssueReadAccess = Omit<RepositoryAccessTarget, 'repositoryId' | 'subject'> & {
   canTriage: boolean
@@ -17,7 +17,7 @@ export async function readIssueSelection(
       id: string,
       subject: string,
       number?: number,
-    ) => ReturnType<ListIssues>
+    ) => Promise<Array<Issue>>
   },
 ) {
   const { ownerId, repositoryId, expectedSubject, detailNumber } = input

@@ -18,7 +18,7 @@
 ## Authority
 
 - 2026-12-18 使用者核准一鍵確認註冊、使用 LINE name 並自動產生公開 ID。
-- [IAM 私聊註冊](../../../docs/domain/iam.model.md#model-12)、[IAM 身分映射及唯一名稱](../../../docs/domain/iam.model.md#scope) 與 [Organization Username](../../../src/contexts/governance/domain/organization-username.aggregate.ts)。
+- [IAM 私聊註冊](../../../docs/domain/iam.model.md#model-12)、[IAM 身分映射及唯一名稱](../../../docs/domain/iam.model.md#scope) 與 [Organization Username](../../../src/contexts/governance/domain/organization-account-addressing.aggregate.ts)。
 
 ## Invariants
 
@@ -44,6 +44,7 @@
 
 沒有待決的主流程政策；LINE 名稱無法取得時不建帳，提示重新開始。
 */
+import type { UsernameStore } from '../../../src/contexts/governance/ports/outbound/organization-username-store.out-port.ts'
 import { differs, oracleProperty, pass } from '@tanstack/oracles'
 import * as fc from 'fast-check'
 import { registerLineChat } from '../../../src/contexts/governance/application/iam-register-line-chat.command.ts'
@@ -237,6 +238,21 @@ async function driver(history: History, observe: (name: string, value: unknown) 
   let taken = false,
     inTransaction = false
   const scope = { [transactionScopeBrand]: true } as const
+  const names: UsernameStore = {
+    account: () => Promise.resolve(undefined),
+    binding: () => Promise.resolve(taken ? { kind: 'Organization', id: 'other' } : null),
+    receipt: () => Promise.resolve(undefined),
+    reserve: (username, target) => {
+      if (!inTransaction) throw Error('reserve before transaction')
+      reservations.push({ username, uid: target.id })
+    },
+    update: () => {
+      throw Error('unexpected name update')
+    },
+    record: () => {
+      throw Error('unexpected name receipt')
+    },
+  }
   const store: RegistrationStore = {
     step: () => Promise.resolve(draft),
     save: (s) => {
@@ -247,21 +263,7 @@ async function driver(history: History, observe: (name: string, value: unknown) 
       identityReads++
       return Promise.resolve(identity)
     },
-    names: {
-      account: () => Promise.resolve(undefined),
-      binding: () => Promise.resolve(taken ? { kind: 'Organization', id: 'other' } : null),
-      receipt: () => Promise.resolve(undefined),
-      reserve: (username, target) => {
-        if (!inTransaction) throw Error('reserve before transaction')
-        reservations.push({ username, uid: target.id })
-      },
-      update: () => {
-        throw Error('unexpected name update')
-      },
-      record: () => {
-        throw Error('unexpected name receipt')
-      },
-    },
+    names,
     create: (uid, displayName, username) => {
       if (!inTransaction) throw Error('create before transaction')
       creates.push({ uid, displayName, username })

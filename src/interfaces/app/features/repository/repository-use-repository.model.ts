@@ -3,12 +3,36 @@ import type { QueryClient, QueryKey } from '@tanstack/react-query'
 import { scopedOperations } from '../../query/query-policy.model'
 import { useRepositoryScope } from '../../query/query-repository-scope.model'
 import type { RepositoryScope } from '../../query/query-repository-scope.model'
-import { views } from './views/repository-views.entry'
-import type { RepositoryView } from './views/repository-views.entry'
 import { commands } from './commands/repository-commands.entry'
 import type { RepositoryCommand } from './commands/repository-commands.entry'
 import { repositoryKeys } from './repository-query-keys.model'
 import { refreshSources } from '../../query/query-refresh.model'
+
+type RepositoryView =
+  | 'directory'
+  | 'overview'
+  | 'insights'
+  | 'versions'
+  | 'issues'
+  | 'timeline'
+  | 'discussions'
+  | 'contributors'
+  | 'workflow'
+  | 'runs'
+  | 'usage'
+  | 'labels'
+  | 'milestones'
+  | 'wiki'
+  | 'templates'
+  | 'receipt'
+  | 'access'
+  | 'location'
+  | 'stars'
+  | 'notifications'
+  | 'profile'
+  | 'watch'
+  | 'feed'
+  | 'browse'
 
 const { useView, usePagedView, useCommand } = scopedOperations<RepositoryView, RepositoryCommand>(
   useRepositoryScope,
@@ -20,7 +44,6 @@ export function useRepository() {
   const client = useQueryClient()
   return {
     scope,
-    views,
     sources: repositoryKeys,
     commands,
     useView,

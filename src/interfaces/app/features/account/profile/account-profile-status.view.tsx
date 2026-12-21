@@ -1,3 +1,4 @@
+import { postJson } from '../../../../../infrastructure/http/request/http-json-client.browser'
 import * as navMsg from '@/interfaces/app/i18n/generated/messages.js'
 import { useEffect, useRef, useState } from 'react'
 import type { RefObject } from 'react'
@@ -129,12 +130,7 @@ export function ProfileStatusEditor({
   }, [ready, active])
   const save = useMutation({
     mutationFn: async (command: ProfileStatusCommand) => {
-      const response = await fetch('/api/user/profile', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify(command),
-      })
-      if (!response.ok) throw response
+      await postJson('/api/user/profile', command)
     },
     onSuccess: async () => {
       await refresh()

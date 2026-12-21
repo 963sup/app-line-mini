@@ -4,35 +4,50 @@ import {
   readContributionIssues,
   readContributions,
   readRepositoryContributors,
-} from '../../../dependencies/repository/firestore/repository-contributions.server.ts'
-
-export function contributionSummary(actor: Principal, input: { profileId: string; year?: number }) {
-  return readContributions(adminFirestore(), actor.subject, input.profileId, input.year)
-}
-export function contributionDetails(
-  actor: Principal,
-  input: Parameters<typeof readContributionIssues>[2],
-) {
-  return readContributionIssues(adminFirestore(), actor.subject, input)
-}
+} from '../../../../contexts/collaboration/adapters/outbound/persistence/repository/firestore/repository-contributions.server.ts'
+import { firestoreRepositories } from '../../../dependencies/repository/firestore/repository-main.server.ts'
+import { readActiveWatchSubjects } from '../../../../contexts/communication/adapters/outbound/persistence/notification/firestore/notification-subscription.server.ts'
 
 export function repositoryContributors(
   actor: Principal,
-  input: Parameters<typeof readRepositoryContributors>[2],
+  input: Parameters<typeof readRepositoryContributors>[4],
 ) {
-  return readRepositoryContributors(adminFirestore(), actor.subject, input)
+  return readRepositoryContributors(
+    firestoreRepositories,
+    readActiveWatchSubjects,
+    adminFirestore(),
+    actor.subject,
+    input,
+  )
 }
 
 export async function contributionSummaryForActor(
   actor: Principal,
-  input: Parameters<typeof contributionSummary>[1],
+  input: { profileId: string; year?: number },
 ) {
-  return { status: 'ok' as const, ...(await contributionSummary(actor, input)) }
+  return {
+    status: 'ok' as const,
+    ...(await readContributions(
+      firestoreRepositories,
+      adminFirestore(),
+      actor.subject,
+      input.profileId,
+      input.year,
+    )),
+  }
 }
 
 export async function contributionDetailsForActor(
   actor: Principal,
-  input: Parameters<typeof contributionDetails>[1],
+  input: Parameters<typeof readContributionIssues>[3],
 ) {
-  return { status: 'ok' as const, ...(await contributionDetails(actor, input)) }
+  return {
+    status: 'ok' as const,
+    ...(await readContributionIssues(
+      firestoreRepositories,
+      adminFirestore(),
+      actor.subject,
+      input,
+    )),
+  }
 }

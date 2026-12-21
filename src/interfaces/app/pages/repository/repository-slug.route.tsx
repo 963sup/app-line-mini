@@ -1,10 +1,8 @@
 import { loadNamedTitle } from '../../features/account/public-summary/account-public-summary.entry'
 import { repositoryLocation } from '../../layouts/repository/repository-navigation-entry.view'
 import { Navigate, createFileRoute, notFound, useLocation } from '@tanstack/react-router'
-import {
-  parseSlug,
-  parseUsername,
-} from '../../../../contexts/governance/contracts/organization-client.api'
+import { parseUsername } from '../../../../contexts/governance/contracts/organization-client.api'
+import { parseSlug } from '../../../../contexts/collaboration/contracts/repository-client.api'
 import { SlugAddress } from '../iam/account/iam-slug-navigation.view'
 
 export const Route = createFileRoute('/_mini-app/$username/$slug')({

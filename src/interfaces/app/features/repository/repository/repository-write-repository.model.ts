@@ -1,3 +1,4 @@
+import { postJson } from '../../../../../infrastructure/http/request/http-json-client.browser'
 import type { RepositoryDirectoryEntry } from './repository-directory.view'
 
 export type RepositoryEdit =
@@ -25,16 +26,12 @@ type Operation =
 export async function writeRepository(ownerId: string, subject: string, operation: Operation) {
   const creating = operation.action === 'create'
   const organizationId = ownerId === subject ? undefined : ownerId
-  const response = await fetch(creating ? '/api/repository' : '/api/repository/manage', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify(
-      creating
-        ? { ownerId, name: operation.name, requestId: operation.requestId }
-        : { organizationId, ...operation },
-    ),
-  })
-  if (!response.ok) throw response
+  const response = await postJson(
+    creating ? '/api/repository' : '/api/repository/manage',
+    creating
+      ? { ownerId, name: operation.name, requestId: operation.requestId }
+      : { organizationId, ...operation },
+  )
   if (creating) {
     const result: { repository: RepositoryDirectoryEntry } = await response.json()
     return result.repository

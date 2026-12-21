@@ -1,3 +1,4 @@
+import { requestOk } from '../../../../../infrastructure/http/request/http-json-client.browser'
 import { getLocale } from '@/interfaces/app/i18n/generated/runtime.js'
 import { applyAccountLocale, applyLineLocale } from '@/interfaces/app/i18n/i18n-locale.model'
 import * as m from '@/interfaces/app/i18n/generated/messages.js'
@@ -29,11 +30,10 @@ export function resumeMiniAppLogin() {
 }
 
 async function clearPlatformSession(idToken?: string) {
-  const response = await fetch('/api/firebase-session', {
+  await requestOk('/api/firebase-session', {
     method: 'DELETE',
     headers: idToken ? { 'x-session-scope': 'all', authorization: 'Bearer ' + idToken } : undefined,
   })
-  if (!response.ok) throw response
 }
 
 export async function signOutMiniApp(allDevices = false) {

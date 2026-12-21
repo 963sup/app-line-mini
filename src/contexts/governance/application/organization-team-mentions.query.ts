@@ -1,11 +1,11 @@
 import { resourceRefKey } from '../../../core/resource/resource-ref.core.ts'
-import { namespaceEntry } from '../domain/organization-username.aggregate.ts'
+import { namespaceEntry } from '../domain/organization-account-addressing.aggregate.ts'
 import {
   mentionedTeamMembers,
   teamMentionKeys,
 } from '../domain/organization-membership-team-mentions.service.ts'
 import { slugTarget } from '../domain/organization-username-address.vo.ts'
-import type { SlugStore } from '../domain/organization-username-slug.repository.ts'
+import type { SlugStore } from '../ports/outbound/organization-slug-store.out-port.ts'
 import type { TeamManagement } from '../ports/outbound/organization-manage-teams.out-port.ts'
 
 /** Resolve current team names and roster candidates in the caller's transaction.

@@ -88,4 +88,5 @@ export function admissionCommands(
   ]
 }
 
-export { parseUsername, parseSlug } from '../domain/organization-username.aggregate.ts'
+export { parseUsername } from '../domain/organization-account-addressing.aggregate.ts'
+export { parseSlug } from '../../../core/resource/resource-location.core.ts'

@@ -1,6 +1,7 @@
 export { permitsDirectRole } from '../domain/repository-grants.policy.ts'
 export {
   parseResourceNumber,
+  parseSlug,
   repositoryPath,
   type RepositoryItemLocation,
 } from '../../../core/resource/resource-location.core.ts'

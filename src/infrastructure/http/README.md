@@ -6,11 +6,13 @@
 
 HTTP layer provides transport-neutral request limits, cancellation, responses, and Server Function middleware. Business authorization, source contracts, and URL declarations remain with Context, Bootstrap, and Routes respectively.
 
-[Bounded reads](request/http-bounded-body.server.ts) · [Upstream requests](request/http-upstream.server.ts) · [JSON contracts](response/http-json-endpoint.server.ts) · [Private responses](response/http-private-json.server.ts) · [RPC middleware](middleware/http-server-function-middleware.adapter.ts)
+[Browser JSON and native status](request/http-json-client.browser.ts) · [Bounded reads](request/http-bounded-body.server.ts) · [Upstream requests](request/http-upstream.server.ts) · [JSON contracts](response/http-json-endpoint.server.ts) · [Private responses](response/http-private-json.server.ts) · [RPC middleware](middleware/http-server-function-middleware.adapter.ts)
 
 Before adding technical capabilities, identify real consumers and place by Request, Response, or Middleware; concrete business HTTP Adapters belong in [Routes](../../interfaces/routes/api/). Named requests and response mapping for external SDKs belong in respective [platform integrations](../integrations/README.md).
 
 [Scope rules](AGENTS.md)
+
+Browser JSON/status transport is shared by Account, IAM, Repository and Channel-facing Features: one request to each caller’s app-relative path, original Response on HTTP rejection, optional caller cancellation, no automatic retry. Contract-specific rejection mapping, scope, mutation intent, and cache invalidation remain with the caller. Server provider I/O does not use this client.
 
 ## Provider HTTP
 

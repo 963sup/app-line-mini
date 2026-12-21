@@ -44,3 +44,12 @@ export function CheckoutReviewStatus({
     </span>
   )
 }
+
+/** Localized outcome from the authoritative reconciliation result. */
+export function reconciliationLabel(state: 'matched' | 'mismatch' | 'not-executed') {
+  return {
+    matched: m.original_transaction_consistent,
+    mismatch: m.source_transaction_mismatch,
+    'not-executed': m.no_executed_transactions,
+  }[state]()
+}

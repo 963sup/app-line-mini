@@ -8,7 +8,7 @@
 
 ## 責任與邊界
 
-Organization owns User account facts, Enterprise, organization and team rosters, namespace claims, affiliation generations and direct owner assignments. IAM authenticates and evaluates grants.
+Governance owns account addressing (User and Organization root claims and owner-scoped child claims), separately from Organization rosters, affiliations and direct ownership. IAM authenticates and evaluates grants; source Contexts own the addressed resources and current access.
 
 Retain account.* and iam.member.*, iam.membership.* and iam.teamMembership.* IDs. Registration, invitation acceptance, namespace claims and account creation reuse the caller transaction. Recheck ownership at commit.
 
@@ -40,7 +40,7 @@ Account 是 User、Enterprise、Organization 三種來源模型的聯合，不�
 
 | Domain Module | Domain Model | 專屬責任與 Aggregate Boundary |
 | --- | --- | --- |
-| [username](../../src/contexts/governance/domain/organization-username.aggregate.ts) | UsernameState、UsernameReceipt | 同一交易保護現名、不可移轉的名稱綁定與請求收據 |
+| [username](../../src/contexts/governance/domain/organization-account-addressing.aggregate.ts) | UsernameState、UsernameReceipt | 同一交易保護現名、不可移轉的名稱綁定與請求收據 |
 | [account](../../src/contexts/governance/domain/organization-account-user.entity.ts) | User | 平台 UID 識別自然人；本人帳戶及註冊／移除的身分生命週期。Profile、LineBinding、Gist 等仍按原有不變量各自維護，不納入一個巨型聚合。 |
 | [account](../../src/contexts/governance/domain/organization-account-enterprise.entity.ts) | Enterprise | 每個企業 ID／version 是獨立治理根，含企業名冊、Owner、Team；企業必須由獨立 Organization 建立，不隸屬其他企業。旗下組織由其歸附事實推導，不保存第二份組織名單。 |
 | [account](../../src/contexts/governance/domain/organization-account-organization.entity.ts) | Organization、EnterpriseAffiliation | 每個組織 ID／version 是獨立治理根，含自己的名冊、Owner、Team、可選企業歸附及獨立歸附世代。庫的基礎權限設定也是組織來源事實，由 IAM 評估。 |
@@ -63,7 +63,7 @@ LINE 身分解析以主綁定決定是否已註冊，替代識別與主 UID 不�
 
 #### Username 一致性邊界
 
-[Username 目標](../../src/contexts/governance/domain/organization-username.aggregate.ts)只接受個人 UID 或組織識別。Profile 顯示名稱與 LINE 綁定不參與目標識別。遵循[名稱規格](#公開名稱與轉址規格)。`users` 或 `accounts` 的 `username` 欄位持有現名與獨立版本，缺欄位代表尚未設定、版本 0。實際改名才加一，與組織治理版本分開。每個正規化名稱只占用一個 `accountUsernames/{name}` 文件，值為固定 kind 和 ID。新增綁定只可建立，不能覆寫。讀取歷史名稱時核對目標存續、權限和現名反向綁定。刪除帳戶後保留名稱，停止解析，穩定 ID 不得重用。
+[Username 目標](../../src/contexts/governance/domain/organization-account-addressing.aggregate.ts)只接受個人 UID 或組織識別。Profile 顯示名稱與 LINE 綁定不參與目標識別。遵循[名稱規格](#公開名稱與轉址規格)。`users` 或 `accounts` 的 `username` 欄位持有現名與獨立版本，缺欄位代表尚未設定、版本 0。實際改名才加一，與組織治理版本分開。每個正規化名稱只占用一個 `accountUsernames/{name}` 文件，值為固定 kind 和 ID。新增綁定只可建立，不能覆寫。讀取歷史名稱時核對目標存續、權限和現名反向綁定。刪除帳戶後保留名稱，停止解析，穩定 ID 不得重用。
 
 `accountUsernameReceipts` 以登入者與 requestId 的穩定 tuple 雜湊為鍵，保存目標、正規化名稱、預期版本與結果版本。成功及同名確認都寫收據，同名不更新現名。完全相同的重送回傳當時結果，不回寫舊版本。後續狀態須重讀。相同請求鍵換意圖、競爭失敗或版本過期回傳 conflict。必要綁定缺失回傳 inconsistent。這些拒絕均無寫入。結果未確認時使用原鍵重送。收據及歷史綁定不設自動過期，尚無獨立事件消費者。
 
@@ -183,7 +183,7 @@ A changes name; old name reserved for A (resolve via new or old name) → Rechec
 
 ### Public Name and Redirect Specification
 
-[Organization Username](../../src/contexts/governance/domain/organization-username.aggregate.ts) owns name reservation and redirects from source snapshots. IAM initiates LINE registration using the same policy; each source retains activation and authorization for its own resources.
+[Account Addressing](../../src/contexts/governance/domain/organization-account-addressing.aggregate.ts) owns name reservation, historical bindings and redirect decisions from source snapshots in Governance (existing module ID `organization/username`), not organization membership. IAM registration reuses the same root claim; Repository and Team own their source lifetime, current access and child-name selection. Core shares only [slug segment syntax](../../src/core/resource/resource-location.core.ts); root reserved words, uniqueness, claim transactions and redirect eligibility are not Shared Kernel. HTTP routing applies the resolved destination without deciding eligibility.
 
 <a id="名稱與唯一範圍"></a>
 

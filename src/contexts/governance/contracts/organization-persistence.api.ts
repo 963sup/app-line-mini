@@ -32,8 +32,8 @@ export { canEstablishEnterprise } from '../domain/organization-account-organizat
 export type { Organization } from '../domain/organization-account-organization.entity.ts'
 export type { User } from '../domain/organization-account-user.entity.ts'
 export type { UsernameStore } from '../ports/outbound/organization-username-store.out-port.ts'
-export type { UsernameTarget } from '../domain/organization-username.aggregate.ts'
-export type { SlugStore } from '../domain/organization-username-slug.repository.ts'
+export type { UsernameTarget } from '../domain/organization-account-addressing.aggregate.ts'
+export type { SlugStore } from '../ports/outbound/organization-slug-store.out-port.ts'
 export { slugTarget, type ChildScope } from '../domain/organization-username-address.vo.ts'
 export { initialAddress } from '../domain/organization-username-address.vo.ts'
 export {
@@ -47,6 +47,6 @@ export { isEnterpriseRoster } from '../domain/organization-account-enterprise.en
 
 export {
   namespaceEntry,
-  parseSlug,
   parseUsername,
-} from '../domain/organization-username.aggregate.ts'
+} from '../domain/organization-account-addressing.aggregate.ts'
+export { parseSlug } from '../../../core/resource/resource-location.core.ts'

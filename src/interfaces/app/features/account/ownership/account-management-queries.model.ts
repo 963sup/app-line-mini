@@ -1,3 +1,4 @@
+import { postJson } from '../../../../../infrastructure/http/request/http-json-client.browser'
 import type { AffiliationRow } from '@/contexts/governance/contracts/organization-client.api'
 import { accountManagementScope } from '../account-query-keys.model'
 
@@ -5,13 +6,7 @@ export async function postAccountManagement(
   endpoint: 'manage-owners' | 'manage-teams',
   data: object,
 ) {
-  const response = await fetch('/api/account/' + endpoint, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify(data),
-  })
-  if (!response.ok) throw response
-  return response
+  return postJson('/api/account/' + endpoint, data)
 }
 
 export function ownershipOptions(subject: string, accountId: string) {

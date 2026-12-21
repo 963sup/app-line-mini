@@ -29,7 +29,7 @@ export { joinInvitedMembership } from '../application/organization-ownership.ser
 export { reviewTrial } from '../application/organization-review-trial.command.ts'
 export { type UsernameChange } from '../application/organization-change-username.command.ts'
 export { resolveUsername } from '../application/organization-read-username.query.ts'
-export type { UsernameTarget } from '../domain/organization-username.aggregate.ts'
+export type { UsernameTarget } from '../domain/organization-account-addressing.aggregate.ts'
 export { listAddresses } from '../application/organization-list-addresses.query.ts'
 
 export { slugTarget, type AddressTarget } from '../domain/organization-username-address.vo.ts'

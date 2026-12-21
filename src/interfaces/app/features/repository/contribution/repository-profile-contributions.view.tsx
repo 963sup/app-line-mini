@@ -4,10 +4,8 @@ import { Button } from '@/interfaces/shadcn/components/ui/button'
 import { NativeSelect, NativeSelectOption } from '@/interfaces/shadcn/components/ui/native-select'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import {
-  readDetails,
-  readSummary,
-} from '../../../../../contexts/collaboration/adapters/inbound/functions/repository/contribution/read-contributions.functions'
+import { readDetails } from '../../../../../contexts/collaboration/adapters/inbound/functions/repository/contribution/read-contribution-details.functions'
+import { readSummary } from '../../../../../contexts/collaboration/adapters/inbound/functions/repository/contribution/read-contribution-summary.functions'
 import { failureText } from '@/interfaces/app/feedback/feedback-failure-text.model'
 
 type Scope = { subject: string; profileId: string; year?: number }

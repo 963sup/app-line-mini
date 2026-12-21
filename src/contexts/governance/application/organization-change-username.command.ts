@@ -4,9 +4,9 @@ import {
   decideUsername,
   namespaceEntry,
   usernameTarget,
-} from '../domain/organization-username.aggregate.ts'
+} from '../domain/organization-account-addressing.aggregate.ts'
 import { matchesRequiredSubject } from '../../../core/authorization/authorization-expected-subject.core.ts'
-import type { UsernameTarget } from '../domain/organization-username.aggregate.ts'
+import type { UsernameTarget } from '../domain/organization-account-addressing.aggregate.ts'
 import type { OwnershipFacts } from '../domain/organization-ownership.policy.ts'
 import type { UsernameStore } from '../ports/outbound/organization-username-store.out-port.ts'
 import { managedUsername } from './organization-username.service.ts'

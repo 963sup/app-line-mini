@@ -7,7 +7,7 @@ import {
   namespaceEntry,
   resolveName,
   usernameTarget,
-} from '../domain/organization-username.aggregate.ts'
+} from '../domain/organization-account-addressing.aggregate.ts'
 import {
   isEnterpriseId,
   isOrganizationId,
@@ -18,8 +18,8 @@ import type { UsernameReader } from '../ports/outbound/organization-username-sto
 import { readUsername, resolveUsername } from './organization-read-username.query.ts'
 import { teamAddressGeneration } from '../domain/organization-username-address-access.policy.ts'
 import { slugTarget } from '../domain/organization-username-address.vo.ts'
-import type { Namespace } from '../domain/organization-username.aggregate.ts'
-import type { Binding, SlugStore } from '../domain/organization-username-slug.repository.ts'
+import type { Namespace } from '../domain/organization-account-addressing.aggregate.ts'
+import type { Binding, SlugStore } from '../ports/outbound/organization-slug-store.out-port.ts'
 
 type SlugInput =
   | { action: 'read'; id: string }

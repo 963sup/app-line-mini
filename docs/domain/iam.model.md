@@ -39,7 +39,7 @@ IAM 持有 accessInvitations 與歷次重發紀錄。已驗證 Principal 可查�
 
 單次連結只存憑證摘要，預覽不寫入。接受時同交易重驗受邀者、發起人現行資格、資源歸屬、移轉代次及期限，再經資料所有者契約寫入授權。連結核銷與新增直接讀者共同提交。
 
-Outside Collaborator 至少在該組織一庫有有效個人直接角色，且無有效組織成員資格（含連結企業團隊）。僅摘要讀權不列入。[伺服器入口](../../src/contexts/governance/adapters/inbound/functions/access/access-invitations.functions.ts) · [邀請用例](../../src/contexts/governance/application/iam-access-invitation.command.ts) ·
+Outside Collaborator 至少在該組織一庫有有效個人直接角色，且無有效組織成員資格（含連結企業團隊）。僅摘要讀權不列入。[伺服器入口](../../src/contexts/governance/adapters/inbound/functions/iam/invitation/read-invitations.functions.ts) · [邀請用例](../../src/contexts/governance/application/iam-access-invitation.command.ts) ·
 
 ### 成員資格、直接授權與有效權限
 
@@ -91,7 +91,7 @@ Account → LINE 身分與平台 UID 的對應；Account → 組織成員、直�
 
 Enterprise 與 Organization 更新時保留穩定帳戶 ID。刪除由有效 Owner 以當前版本執行，仍有專案、儲存庫或旗下組織時回報衝突。團隊更名維持原歸屬，仍有子團隊或組織連結時拒絕刪除。
 
-[Username](../../src/contexts/governance/domain/organization-username.aggregate.ts) 的唯一權威是 Account。個人只能管理本人名稱，組織由仍在名冊內的直接 Owner 管理。兩者競爭同一個平台名稱。每次占名、改名與重送在同一交易重查資格。LINE 私聊新註冊時一併占名。既有與推薦帳戶可從個人檔案補填或改名，組織 Owner 可從一般設定管理。未設定名稱不影響登入及既有資源識別。公開網址依登入者與目標的即時查閱資格解析，與改名授權分開。
+[Username](../../src/contexts/governance/domain/organization-account-addressing.aggregate.ts) 的唯一權威是 Account。個人只能管理本人名稱，組織由仍在名冊內的直接 Owner 管理。兩者競爭同一個平台名稱。每次占名、改名與重送在同一交易重查資格。LINE 私聊新註冊時一併占名。既有與推薦帳戶可從個人檔案補填或改名，組織 Owner 可從一般設定管理。未設定名稱不影響登入及既有資源識別。公開網址依登入者與目標的即時查閱資格解析，與改名授權分開。
 
 [公開 Profile](../../src/contexts/engagement/application/social-read-public-profile.query.ts) 向已登入的使用者提供可定位的 User ID、顯示名稱，以及本人填寫的 Bio、公司、地點與公開頭像網址。Follow 在 Account 中形成有方向的關係，寫入僅限 Session 本人；私人帳戶與來源資源沿用各自授權。
 

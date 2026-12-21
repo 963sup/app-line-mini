@@ -146,7 +146,7 @@ flowchart TD
 | [organization/membership](../../../src/contexts/governance/domain/organization-membership.aggregate.ts) | 名冊異動約束團隊與成員資格 | 6 / 6 / 6 | 3 / 2 | 移除後列舉 |
 | [organization/ownership](../../../src/contexts/governance/domain/organization-ownership-access-owner.policy.ts) | 所有權異動保留可治理主體 | 3 / 3 / 3 | 2 / 0 | 最後管理者退出 |
 | [organization/structure](../../../src/contexts/governance/domain/organization-structure-admission.policy.ts) | 企業隸屬和團隊准入有獨立條件 | 10 / 10 / 10 | 6 / 2 | 企業切換 |
-| [organization/username](../../../src/contexts/governance/domain/organization-username.aggregate.ts) | 名稱及歷史別名只指向有效世代 | 7 / 7 / 7 | 2 / 2 | 同名重建 |
+| [organization/username](../../../src/contexts/governance/domain/organization-account-addressing.aggregate.ts) | 名稱及歷史別名只指向有效世代 | 7 / 7 / 7 | 2 / 2 | 同名重建 |
 | [preference/localization](../../../src/contexts/platform/domain/preference-localization-interface-locale.vo.ts) | 語系只屬本人，不改業務日期 | 1 / 1 / 1 | 1 / 1 | 過期身分 |
 | [project/planning](../../../src/contexts/collaboration/domain/project-planning-project.aggregate.ts) | 專案及任務分別依版次接受更新 | 22 / 3 / 2 | 1 / 0 | 同時修改 |
 | [project/repository-link](../../../src/contexts/collaboration/domain/project-repository-link.vo.ts) | 連結核對雙端所有者 | 2 / 2 / 0 | 1 / 0 | 移轉後解除 |

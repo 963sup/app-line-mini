@@ -2,7 +2,7 @@ import { publicAccountTitle } from '../domain/organization-account-governance-ac
 import { accessSlug, enterpriseNames } from './organization-slug.command.ts'
 import { boundUsername } from './organization-read-username.query.ts'
 import type { UsernameReader } from '../ports/outbound/organization-username-store.out-port.ts'
-import type { SlugStore } from '../domain/organization-username-slug.repository.ts'
+import type { SlugStore } from '../ports/outbound/organization-slug-store.out-port.ts'
 import type { GovernedAccount } from '../domain/organization-account-governed-account.entity.ts'
 
 export async function readPublicAccountSummary(

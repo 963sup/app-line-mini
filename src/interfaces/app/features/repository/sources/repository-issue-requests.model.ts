@@ -1,11 +1,11 @@
+import { requestOk } from '../../../../../infrastructure/http/request/http-json-client.browser'
 import { timelineRows } from '../views/repository-issue-timeline.model'
 import { queryOptions } from '@tanstack/react-query'
 import type { Issue } from '../../../../../contexts/collaboration/contracts/repository-client.api'
 import { repositoryKeys } from '../repository-query-keys.model'
 
 export async function issueRequest<T>(path: string, init: RequestInit): Promise<T> {
-  const response = await fetch(path, init)
-  if (!response.ok) throw response
+  const response = await requestOk(path, init)
   return response.json()
 }
 

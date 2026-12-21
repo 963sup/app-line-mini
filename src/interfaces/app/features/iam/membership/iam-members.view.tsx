@@ -1,3 +1,4 @@
+import { postJson } from '../../../../../infrastructure/http/request/http-json-client.browser'
 import { LabeledSwitch } from '@/interfaces/shadcn/components/ui/labeled-switch'
 import type { ComponentType, ReactNode } from 'react'
 import * as m from '@/interfaces/app/i18n/generated/messages.js'
@@ -62,20 +63,15 @@ export function Members({
         : remove
           ? 'remove-member'
           : 'add-member'
-      const response = await fetch('/api/iam/' + endpoint, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({
-          accountId,
-          teamId,
-          role,
-          visible,
-          action: visible === undefined ? action : 'membership-visibility',
-          userId: inputUserId,
-          expectedVersion: version,
-        }),
+      await postJson('/api/iam/' + endpoint, {
+        accountId,
+        teamId,
+        role,
+        visible,
+        action: visible === undefined ? action : 'membership-visibility',
+        userId: inputUserId,
+        expectedVersion: version,
       })
-      if (!response.ok) throw response
     },
     onSuccess: () => setUserId(''),
     onSettled: () => client.invalidateQueries(),

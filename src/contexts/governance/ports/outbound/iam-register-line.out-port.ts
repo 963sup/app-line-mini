@@ -17,6 +17,6 @@ export interface RegistrationStore {
   step: () => Promise<RegistrationStep | undefined>
   save: (step: RegistrationStep) => void
   identity: () => Promise<ReturnType<typeof resolveLineBinding>>
-  names: UsernameStore
+  names: Pick<UsernameStore, 'binding' | 'reserve'>
   create: (uid: string, displayName: string, name: string) => void
 }

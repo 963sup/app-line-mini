@@ -26,12 +26,12 @@ The following illustrates the target interface. Names are supplied by the applic
 
 ```tsx
 const repository = useRepository()
-const insights = repository.useView(repository.views.insights, {
+const insights = repository.useView('insights', {
   from,
   until,
   timeZone,
 })
-const timeline = repository.useView(repository.views.timeline, { issueId })
+const timeline = repository.useView('timeline', { issueId })
 
 // Called by an explicit user action; retries reuse the original intentId.
 const close = () =>

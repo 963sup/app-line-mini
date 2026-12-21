@@ -3,7 +3,7 @@ import { useRepository } from '../repository-use-repository.model'
 import { useVersions } from '../version-control/repository-version-queries.model'
 import { contributorRows } from '../views/repository-contributors.model'
 import * as m from '@/interfaces/app/i18n/generated/messages.js'
-import { readContributors } from '../../../../../contexts/collaboration/adapters/inbound/functions/repository/contribution/read-contributions.functions'
+import { readContributors } from '../../../../../contexts/collaboration/adapters/inbound/functions/repository/contribution/read-contributors.functions'
 import { failureText } from '@/interfaces/app/feedback/feedback-failure-text.model'
 
 export function RepositoryContributors({

@@ -89,7 +89,7 @@ export {
   type RepositoryAccessFacts,
 } from '../domain/organization-structure-team-eligibility.policy.ts'
 
-export { decideUsername } from '../domain/organization-username.aggregate.ts'
+export { decideUsername } from '../domain/organization-account-addressing.aggregate.ts'
 
 export { usernameBindings } from '../ports/outbound/organization-username-store.out-port.ts'
 

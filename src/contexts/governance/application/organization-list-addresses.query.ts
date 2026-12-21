@@ -2,7 +2,7 @@ import type { UnitOfWork } from '../../../core/transaction/transaction-unit-of-w
 import type { TransactionScope } from '../../../core/transaction/transaction-scope.core.ts'
 import { resourceRefKey } from '../../../core/resource/resource-ref.core.ts'
 import type { AccountOwnershipFacts } from '../contracts/organization-public.api.ts'
-import { usernameTarget } from '../domain/organization-username.aggregate.ts'
+import { usernameTarget } from '../domain/organization-account-addressing.aggregate.ts'
 import { isOrganizationId } from '../domain/organization-account-governed-account.entity.ts'
 import {
   canResolveUsername,
@@ -14,7 +14,7 @@ import type {
   ChildScope,
   PublicAddress,
 } from '../domain/organization-username-address.vo.ts'
-import type { UsernameTarget } from '../domain/organization-username.aggregate.ts'
+import type { UsernameTarget } from '../domain/organization-account-addressing.aggregate.ts'
 
 type Child = { scope: ChildScope; id: string; generation: string }
 

@@ -4,7 +4,7 @@ import { canEnterTeam } from './organization-membership-access-directory.policy.
 import { mayManageOwners } from './organization-ownership.policy.ts'
 import { isAccountMember, maintainsTeam } from './organization-membership.aggregate.ts'
 import { canReadPublicProfile } from './organization-account-access-account.policy.ts'
-import type { UsernameTarget } from './organization-username.aggregate.ts'
+import type { UsernameTarget } from './organization-account-addressing.aggregate.ts'
 
 /** Viewing an address does not grant management rights. Consumers may still narrow access. */
 export function canResolveUsername(

@@ -1,3 +1,4 @@
+import { postJson } from '../../../../../infrastructure/http/request/http-json-client.browser'
 import { queryOptions } from '@tanstack/react-query'
 import type * as v from 'valibot'
 import type { manageAccessContract } from '../../../../../contexts/collaboration/contracts/repository-access-manage-access.contract'
@@ -15,13 +16,7 @@ export async function submitAccess<T extends AccessRequest>(
   command: T,
   signal?: AbortSignal,
 ): Promise<AccessResult<T['action']>> {
-  const response = await fetch('/api/repository/manage-access', {
-    method: 'POST',
-    signal,
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify(command),
-  })
-  if (!response.ok) throw response
+  const response = await postJson('/api/repository/manage-access', command, signal)
   return response.json()
 }
 

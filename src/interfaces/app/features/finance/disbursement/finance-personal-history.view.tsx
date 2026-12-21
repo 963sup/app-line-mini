@@ -1,5 +1,5 @@
 import { useDisbursementMutation } from './finance-disbursement-mutation.model'
-import { reviewLabel } from './finance-review-status.view'
+import { reconciliationLabel, reviewLabel } from './finance-review-status.view'
 import { formatDateTime } from '@/interfaces/app/i18n/i18n-formatting.model'
 import * as m from '@/interfaces/app/i18n/generated/messages.js'
 import { useState } from 'react'
@@ -95,15 +95,7 @@ export function PersonalFinancialHistory({ subject }: { subject: string }) {
           )}
           {records && !records.records.length && <p>{m.no_personal_financial_records()}</p>}
           {mutation.data?.status === 'ok' && 'reconciliation' in mutation.data && (
-            <p role="status">
-              {
-                {
-                  matched: m.original_transaction_consistent(),
-                  mismatch: m.source_transaction_mismatch(),
-                  'not-executed': m.no_executed_transactions(),
-                }[mutation.data.reconciliation]
-              }
-            </p>
+            <p role="status">{reconciliationLabel(mutation.data.reconciliation)}</p>
           )}
           {mutation.data?.status === 'ok' && 'record' in mutation.data && (
             <p role="status">{m.operation_completed()}</p>

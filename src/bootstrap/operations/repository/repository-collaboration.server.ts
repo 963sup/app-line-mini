@@ -4,7 +4,7 @@ import {
   prepareRepositoryAccountRemoval as prepareRemoval,
   readVisibleCollaborationSource as visibleSource,
 } from '../../../contexts/collaboration/contracts/repository-application.api.ts'
-import { firestoreRepositoryContentPage } from '../../dependencies/repository/firestore/repository-resource-page.server.ts'
+import { firestoreRepositoryContentPage } from '../../../contexts/collaboration/adapters/outbound/persistence/repository/firestore/repository-resource-page.server.ts'
 import { issueCollaboration } from '../../../contexts/collaboration/adapters/outbound/persistence/repository/firestore/repository-issue.server.ts'
 import {
   prepareDirectAccessRemoval,
@@ -122,9 +122,9 @@ export function repositoryEvents(
 }
 
 export function readRepositoryContentPage(
-  input: Parameters<typeof firestoreRepositoryContentPage>[1],
+  input: Parameters<typeof firestoreRepositoryContentPage>[2],
 ) {
-  return firestoreRepositoryContentPage(adminFirestore(), input)
+  return firestoreRepositoryContentPage(firestoreRepositories, adminFirestore(), input)
 }
 
 /** Reauthorize an inbox reference through the owning resource; no visibility granted by Thread state. */

@@ -1,3 +1,4 @@
+import { parseSlug } from '../../../core/resource/resource-location.core.ts'
 import { isOrganizationId } from './organization-account-governed-account.entity.ts'
 import { sameResourceRef } from '../../../core/resource/resource-ref.core.ts'
 import type { ResourceRef } from '../../../core/resource/resource-ref.core.ts'
@@ -108,27 +109,12 @@ const reserved: ReadonlyArray<string> = [
   'users',
 ]
 
-/** Parse one decoded public account segment. Check ASCII before folding case. */
+/** Root names add the platform limit and reservations to the shared slug grammar. */
 export function parseUsername(value: unknown): string | undefined {
-  if (
-    typeof value !== 'string' ||
-    value.length > 39 ||
-    !/^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$/.test(value)
-  )
-    return undefined
-  const name = value.toLowerCase()
-  return reserved.includes(name) ? undefined : name
-}
-
-/** Parse a new repository or team segment. Wiki paths retain their own Unicode contract. */
-export function parseSlug(value: unknown): string | undefined {
-  if (
-    typeof value !== 'string' ||
-    value.length > 100 ||
-    !/^[A-Za-z0-9]+(?:[-_][A-Za-z0-9]+)*$/.test(value)
-  )
-    return undefined
-  return value.toLowerCase()
+  const name = parseSlug(value)
+  return name && name.length <= 39 && !name.includes('_') && !reserved.includes(name)
+    ? name
+    : undefined
 }
 
 type Target = UsernameTarget | ResourceRef<'Repository' | 'Team' | 'Enterprise'>

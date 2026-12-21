@@ -1,9 +1,9 @@
-import { namespaceEntry } from '../../domain/organization-username.aggregate.ts'
+import { namespaceEntry } from '../../domain/organization-account-addressing.aggregate.ts'
 import type {
   UsernameReceipt,
   UsernameState,
   UsernameTarget,
-} from '../../domain/organization-username.aggregate.ts'
+} from '../../domain/organization-account-addressing.aggregate.ts'
 import type { OwnershipFacts } from '../../domain/organization-ownership.policy.ts'
 
 /** All reads and staged writes share one transaction attempt. Missing bindings mean confirmed vacancy. */

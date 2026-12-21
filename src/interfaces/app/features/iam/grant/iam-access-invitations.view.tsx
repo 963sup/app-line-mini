@@ -9,10 +9,8 @@ import { Badge } from '@/interfaces/shadcn/components/ui/badge'
 import { Mail } from 'lucide-react'
 import type { ComponentType, ReactNode } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import {
-  listInvitations,
-  manageInvitation,
-} from '../../../../../contexts/governance/adapters/inbound/functions/access/access-invitations.functions'
+import { listInvitations } from '../../../../../contexts/governance/adapters/inbound/functions/iam/invitation/read-invitations.functions'
+import { manageInvitation } from '../../../../../contexts/governance/adapters/inbound/functions/iam/invitation/manage-invitation.functions'
 import {
   isRepositoryRole,
   repositoryRoles,

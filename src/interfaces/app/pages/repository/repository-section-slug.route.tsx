@@ -1,8 +1,6 @@
+import { parseSlug } from '../../../../contexts/collaboration/contracts/repository-client.api'
 import { Navigate, createFileRoute, notFound } from '@tanstack/react-router'
-import {
-  parseSlug,
-  parseUsername,
-} from '../../../../contexts/governance/contracts/organization-client.api'
+import { parseUsername } from '../../../../contexts/governance/contracts/organization-client.api'
 import {
   isRepositoryTab,
   repositoryLocation,

@@ -1,3 +1,4 @@
+import { requestOk } from '../../../../../infrastructure/http/request/http-json-client.browser'
 import { workflowRoot } from './repository-workflow-root.model'
 import { useRepository } from '../repository-use-repository.model'
 import type { ManualRun } from '../../../../../contexts/collaboration/contracts/repository-client.api'
@@ -22,8 +23,7 @@ export function useWorkflowRuns(
         : workflow
           ? runs + '?' + new URLSearchParams({ workflow })
           : runs
-      const response = await fetch(path, { signal })
-      if (!response.ok) throw response
+      const response = await requestOk(path, { signal })
       return ((await response.json()) as { runs: Array<ManualRun> }).runs
     },
   })

@@ -1,3 +1,4 @@
+import { postJson } from '../../../../../infrastructure/http/request/http-json-client.browser'
 import { UsernameSettings } from '../username/account-username-settings.view'
 import * as m from '@/interfaces/app/i18n/generated/messages.js'
 import { referralShareUrl } from '../../../../../infrastructure/integrations/line/mini-app/line-sharing.protocol'
@@ -42,12 +43,12 @@ export function PersonalProfile({
   const [name, setName] = useState(account.displayName)
   const save = useMutation({
     mutationFn: async (inputName: string) => {
-      const response = await fetch('/api/user/profile', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ action: 'rename', name: inputName, bio: draftBio, ...draft }),
+      const response = await postJson('/api/user/profile', {
+        action: 'rename',
+        name: inputName,
+        bio: draftBio,
+        ...draft,
       })
-      if (!response.ok) throw response
       const result: { user: { name: string } } = await response.json()
       return result.user.name
     },

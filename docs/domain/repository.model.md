@@ -171,7 +171,7 @@ Wiki 儲存原始文字。讀取目前或歷史版本與編輯預覽使用同一
 
 有讀權的組織成員可在啟用能力的 LINE 群組為本人打卡。群組入口與 MINI App 共用來源授權、圍籬、活動交易及事件。群組簽退以操作者的進行中場次為目標，延遲抵達的指令不可簽退在指令之後建立的場次。[LINE 接入](../../src/bootstrap/operations/line-messaging/line-messaging-line-group-interaction.server.ts)
 
-Repository Contributor 依可讀來源庫內 Issue 的 createdBy 與成果數量彙總。單庫查詢在同一讀取交易核對請求指定的 Owner 與操作者的讀權，歸屬不符回傳無此資源。[查詢入口](../../src/contexts/collaboration/adapters/inbound/functions/repository/contribution/read-contributions.functions.ts)
+Repository Contributor 依可讀來源庫內 Issue 的 createdBy 與成果數量彙總。單庫查詢在同一讀取交易核對請求指定的 Owner 與操作者的讀權，歸屬不符回傳無此資源。[查詢入口](../../src/contexts/collaboration/adapters/inbound/functions/repository/contribution/read-contributors.functions.ts)
 
 Profile Contribution Graph 依相同來源的建立日期統計。具名存取管理的 collaborators 清單由 IAM 對目前 Owner、組織成員及直接授權帳戶的有效讀權推導。上述查詢均不保存名單或統計副本。
 
@@ -580,7 +580,7 @@ The approved Internal visibility laws are REPO-VIS-01–05. The current domain p
 | --- | --- | --- |
 | repository、庫授權 | Repository 根治理歸屬、名稱、封存與直接授權。地址為值；有效角色由 IAM 評估。 | 移轉後用舊 Owner 或舊授權寫入必須失敗。容器版本無法取代每筆 Issue 的版本。 |
 | issue | Issue 根保留留言、指派、關閉理由與來源版本。提及解析為純規則。 | 關閉父項只改變該 Issue 的狀態。 |
-| issue-relation-graph | 父子與阻擋關係都依同種關係的全圖檢查循環；父子關係另受唯一父項、深度與廣度限制。 | 改掛父項時，原邊、新邊及按關係種類共用的圖版本一起提交。即使兩端分屬不同庫，也要阻止第二個父項和循環。[規則](../../src/contexts/collaboration/domain/repository-issue-relation-graph-issue-relations.service.ts) · [交易](../../src/bootstrap/dependencies/repository/firestore/repository-relations.server.ts) |
+| issue-relation-graph | 父子與阻擋關係都依同種關係的全圖檢查循環；父子關係另受唯一父項、深度與廣度限制。 | 改掛父項時，原邊、新邊及按關係種類共用的圖版本一起提交。即使兩端分屬不同庫，也要阻止第二個父項和循環。[規則](../../src/contexts/collaboration/domain/repository-issue-relation-graph-issue-relations.service.ts) · [交易](../../src/bootstrap/operations/repository/issue/repository-manage-issue-relations.server.ts) |
 | discussion | Discussion 根管理留言、回覆與答案引用。Category 決定可用格式，採納及關閉分別轉移。 | 回覆既有回覆或選取另一討論的留言不能建立合法關係。轉成 Issue 保留來源身分。 |
 | label、milestone | 保留兩種可獨立維護的分類資源。Label 的正規化名稱、顏色和 Milestone 的期限是值。指派是資源間關係。 | 同一 Issue 可有兩個 Label；第二個 Milestone 必須取代原指派。不可用同一個多選模型表示兩者。 |
 | wiki、Resource.Information File（外部來源） | Repository 的 Wiki Page 維護頁面與修訂；Resource.Information 的 File 根維護可被引用的固定 Revision。Repository 持有 Issue 證據關係，頁面按穩定 ID 改名。 | File 新增一版仍可核對舊版，Wiki 改 slug 仍是原頁。兩者各自處理版本競爭。 |

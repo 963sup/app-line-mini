@@ -1,3 +1,4 @@
+import { reconciliationLabel } from './finance-review-status.view'
 import type { BudgetScope } from '../../../../../contexts/operations/contracts/resource-client.api'
 import { useDisbursementMutation } from './finance-disbursement-mutation.model'
 import { formText } from '@/interfaces/shadcn/lib/form-text'
@@ -403,15 +404,7 @@ function FinancialAction({
         </div>
       )}
       {mutation.data && 'reconciliation' in mutation.data && (
-        <p role="status">
-          {
-            {
-              matched: m.original_transaction_consistent(),
-              mismatch: m.source_transaction_mismatch(),
-              'not-executed': m.no_executed_transactions(),
-            }[mutation.data.reconciliation]
-          }
-        </p>
+        <p role="status">{reconciliationLabel(mutation.data.reconciliation)}</p>
       )}
     </section>
   )

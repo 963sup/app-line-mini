@@ -246,6 +246,8 @@ Evidence: `.data/phase5-20261221` contains per-module before/after inventory, se
 
 Baseline and candidate mutation campaigns both pass 74 Oracle files / 4914 cases / 4815 killed, zero gaps, unowned or nondeterministic; 262 properties and 29 isolated Emulator E2E cases pass. First concurrent browser run was interrupted by resource exhaustion; the independent retry passed without lowering any threshold. Typecheck, lint, domain/dependency/contract/strategy/docs, format and production build pass.
 
+Phase 5.1: [Account Addressing](../domain/organization.model.md#公開名稱與轉址規格) retains the single existing claim authority; Core shares segment syntax only. Consumer-owned Ports express actual methods (not unused return-type shims); named operations compose concrete adapters directly. Browser HTTP mechanics share one adapter; status-specific contract interpretation stays in Features. Existing operation IDs, transaction and collection paths are unchanged.
+
 <a id="尚未完成"></a>
 
 ## Outstanding work
