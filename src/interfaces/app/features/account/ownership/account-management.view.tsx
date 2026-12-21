@@ -113,6 +113,10 @@ export function AccountManagement({
   if (!inspected) return panel === 'settings' ? <p>{m.account_management_required()}</p> : null
   const version = inspected.version
   const organization = kind === 'Organization'
+  const parents = teams.filter(
+    (team) =>
+      team.visible && team.ownerAccountId === accountId && (account.data || team.maintainerVersion),
+  )
   function submit(event: SubmitEvent<HTMLFormElement>, createTeam: boolean) {
     event.preventDefault()
     const form = event.currentTarget
@@ -169,33 +173,19 @@ export function AccountManagement({
                 </NativeSelect>
               </label>
             )}
-            {organization &&
-              visibleTeam &&
-              teams.some(
-                (team) =>
-                  team.visible &&
-                  team.ownerAccountId === accountId &&
-                  (account.data || team.maintainerVersion),
-              ) && (
-                <label className="grid gap-1">
-                  {m.parent_team()} · {m.nested_visible()}
-                  <NativeSelect name="parentTeamId">
-                    <NativeSelectOption value="">{m.none()}</NativeSelectOption>
-                    {teams
-                      .filter(
-                        (team) =>
-                          team.visible &&
-                          team.ownerAccountId === accountId &&
-                          (account.data || team.maintainerVersion),
-                      )
-                      .map((team) => (
-                        <NativeSelectOption key={team.id} value={team.id}>
-                          {team.name}
-                        </NativeSelectOption>
-                      ))}
-                  </NativeSelect>
-                </label>
-              )}
+            {organization && visibleTeam && parents.length > 0 && (
+              <label className="grid gap-1">
+                {m.parent_team()} · {m.nested_visible()}
+                <NativeSelect name="parentTeamId">
+                  <NativeSelectOption value="">{m.none()}</NativeSelectOption>
+                  {parents.map((team) => (
+                    <NativeSelectOption key={team.id} value={team.id}>
+                      {team.name}
+                    </NativeSelectOption>
+                  ))}
+                </NativeSelect>
+              </label>
+            )}
             <Button type="submit" disabled={change.isPending}>
               {m.create_team()}
             </Button>

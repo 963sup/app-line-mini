@@ -4,7 +4,7 @@ import {
   resourceFieldSchema,
   resourceFields,
 } from '../../../core/resource/resource-input.core.ts'
-import { parseProfileStatus } from './iam-status-input.schema.ts'
+import { parseProfileStatus } from '../../engagement/contracts/social-public.api.ts'
 import { interfaceLocales } from '../../platform/contracts/preference-public.api.ts'
 
 function parseUserProfile(value: unknown) {

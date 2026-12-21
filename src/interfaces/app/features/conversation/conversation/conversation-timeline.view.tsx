@@ -1,7 +1,7 @@
 import * as m from '@/interfaces/app/i18n/generated/messages.js'
 import { day, expenseLabels, useConfirmedItems } from './conversation-confirmed-items.model'
 import { failureText } from '@/interfaces/app/feedback/feedback-failure-text.model'
-import { Button } from '@/interfaces/shadcn/components/ui/button'
+import { ReadFailure } from '@/interfaces/app/feedback/feedback-read-failure.view'
 
 /** Read-only chronology of confirmed conversation items visible to the signed-in subject.
  * Uses the same authorized read as tools; this is not repository activity history.
@@ -22,12 +22,7 @@ export function ConversationTimeline({ subject }: { subject: string }) {
       {query.isPending ? (
         <p role="status">{m.loading_timeline()}</p>
       ) : query.isError ? (
-        <p role="alert">
-          {failureText(query.error)}{' '}
-          <Button size="sm" variant="outline" onClick={() => void query.refetch()}>
-            {m.retry()}
-          </Button>
-        </p>
+        <ReadFailure message={failureText(query.error)} onRetry={() => void query.refetch()} />
       ) : rows.length ? (
         <ol className="grid min-w-0 gap-3 border-s ps-4">
           {rows.map((row) => (
@@ -53,7 +48,7 @@ export function ConversationTimeline({ subject }: { subject: string }) {
               {row.item.kind === 'expense' && (
                 <p className="text-xs text-muted-foreground">
                   {row.item.currency} {row.item.amount} ·{' '}
-                  {expenseLabels[row.expense?.state ?? 'awaiting-evidence']}
+                  {expenseLabels[row.expense?.state ?? 'awaiting-evidence']()}
                 </p>
               )}
             </li>

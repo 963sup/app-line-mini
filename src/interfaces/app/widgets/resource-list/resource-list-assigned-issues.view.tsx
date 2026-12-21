@@ -7,7 +7,6 @@ import type {
 } from '../../../../contexts/governance/contracts/iam-client.api'
 import { useGlobalResourcePage } from '../../features/account/resources/account-resources.entry'
 import { failureText } from '@/interfaces/app/feedback/feedback-failure-text.model'
-import { Button } from '@/interfaces/shadcn/components/ui/button'
 
 const view = { kind: 'issue', assigned: true, state: 'open' } satisfies ResourceView
 
@@ -28,12 +27,10 @@ export function AssignedIssues({
   return (
     <div className="grid gap-2">
       {coverage === 'unavailable' && (
-        <p role="alert">
-          {m.partial_sources_unavailable()}{' '}
-          <Button size="sm" variant="outline" onClick={() => void query.refetch()}>
-            {m.retry()}
-          </Button>
-        </p>
+        <ReadFailure
+          message={m.partial_sources_unavailable()}
+          onRetry={() => void query.refetch()}
+        />
       )}
       {items.length ? (
         <ul className="resource-list">
@@ -71,12 +68,10 @@ export function AssignedIssueSummary({ subject }: { subject: string }) {
   if (query.isFetching) return <p role="status">{m.loading_resources()}</p>
   if (query.isError || query.data?.coverage === 'unavailable')
     return (
-      <p role="alert">
-        {query.isError ? failureText(query.error) : m.partial_sources_unavailable()}{' '}
-        <Button size="sm" variant="outline" onClick={() => void query.refetch()}>
-          {m.retry()}
-        </Button>
-      </p>
+      <ReadFailure
+        message={query.isError ? failureText(query.error) : m.partial_sources_unavailable()}
+        onRetry={() => void query.refetch()}
+      />
     )
   if (!query.data) return null
   const { items, nextCursor, coverage } = query.data

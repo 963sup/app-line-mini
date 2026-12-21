@@ -11,9 +11,4 @@ export type PublicProfileSummary = {
   status?: ProfileStatus
 }
 
-export {
-  isProfileStatusExpiration,
-  profileStatusLimit,
-} from '../domain/social-profile-status.vo.ts'
-
-export type { ProfileStatusCommand } from '../domain/social-profile-status.vo.ts'
+export { parseProfileStatus } from './social-profile-status-input.schema.ts'

@@ -1,6 +1,5 @@
 import { RepositoryLink } from '../../../layouts/mini-app/mini-app-resource-navigation.view'
 import * as msg from '@/interfaces/app/i18n/generated/messages.js'
-import { profileRepositoryLinks } from './iam-profile-repository-navigation.view'
 import { Link, createFileRoute, notFound, redirect } from '@tanstack/react-router'
 import { isAccountId } from '../../../../../contexts/governance/contracts/organization-client.api'
 
@@ -36,7 +35,6 @@ function RoutePage() {
     <AccountProfilePage
       accountId={accountId}
       tab={search.tab}
-      overviewLinks={profileRepositoryLinks}
       gistsLink={
         <Link to="/gists" search={{ owner: accountId }}>
           {msg.gists()}

@@ -5,3 +5,4 @@ export const NotificationCenter = lazy(async () => ({
 }))
 
 export { UnreadSummary } from './repository-unread-summary.view'
+export type { NotificationFilters } from './repository-inbox-query.model'

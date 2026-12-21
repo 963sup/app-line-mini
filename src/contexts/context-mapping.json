@@ -14,8 +14,9 @@
   "collaboration/contracts/project-list-my-projects.contract.ts": ["organization", "repository"],
   "collaboration/contracts/project-manage-project.contract.ts": ["organization"],
   "collaboration/contracts/repository-access-manage-access.contract.ts": ["organization"],
-  "collaboration/contracts/repository-client.api.ts": ["notification"],
-  "collaboration/contracts/repository-digest-subscription-digest-subscription.contract.ts": ["channel"],
+  "collaboration/contracts/repository-digest-subscription-digest-subscription.contract.ts": [
+    "channel"
+  ],
   "collaboration/contracts/repository-manage-access-input.schema.ts": ["organization"],
   "collaboration/contracts/repository-manage-repository.contract.ts": ["organization"],
   "collaboration/contracts/repository-permission.schema.ts": ["iam", "organization"],
@@ -24,7 +25,10 @@
   "communication/contracts/notification-public.api.ts": ["repository"],
   "communication/contracts/channel-conversation-input.schema.ts": ["resource"],
   "communication/application/channel-operate-confirmed-tool.command.ts": ["resource"],
-  "communication/application/channel-prepare-conversation-operation.command.ts": ["notification", "resource"],
+  "communication/application/channel-prepare-conversation-operation.command.ts": [
+    "notification",
+    "resource"
+  ],
   "communication/application/channel-resolve-line-resource.query.ts": ["organization"],
   "communication/application/channel-scheduled-digest.command.ts": ["notification"],
   "engagement/application/social-manage-sponsors.command.ts": ["organization"],
@@ -32,6 +36,7 @@
   "engagement/application/social-set-follow.command.ts": ["organization"],
   "engagement/ports/outbound/social-sponsor-pages.out-port.ts": ["organization"],
   "engagement/contracts/social-sponsors-input.schema.ts": ["organization"],
+  "engagement/contracts/social-profile-status-input.schema.ts": ["organization"],
   "governance/application/iam-access-invitation.command.ts": ["organization"],
   "governance/application/iam-invitation-authority.service.ts": ["organization"],
   "governance/ports/outbound/iam-invitation-transaction.out-port.ts": ["organization"],
@@ -41,9 +46,8 @@
   "governance/ports/outbound/iam-register-line.out-port.ts": ["organization"],
   "governance/contracts/iam-client.api.ts": ["organization"],
   "governance/contracts/iam-invitation-input.schema.ts": ["organization"],
-  "governance/contracts/iam-profile-user-profile.contract.ts": ["preference"],
+  "governance/contracts/iam-profile-user-profile.contract.ts": ["preference", "social"],
   "governance/contracts/iam-public.api.ts": ["organization"],
-  "governance/contracts/iam-status-input.schema.ts": ["organization", "social"],
   "operations/application/resource-receive-checkout.handler.ts": ["workforce"],
   "operations/application/workforce-authorize-bound-check-in.query.ts": ["channel", "organization"],
   "operations/application/workforce-group-check-in.command.ts": ["channel"],

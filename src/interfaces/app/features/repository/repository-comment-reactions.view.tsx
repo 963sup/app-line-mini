@@ -6,31 +6,15 @@ import type {
   CommentReactionKind,
 } from '../../../../contexts/collaboration/contracts/repository-client.api'
 
-const labels: Record<CommentReactionKind, string> = {
-  get '+1'() {
-    return m.label_like()
-  },
-  get '-1'() {
-    return m.label_disagree()
-  },
-  get laugh() {
-    return m.label_laugh()
-  },
-  get hooray() {
-    return m.label_celebrate()
-  },
-  get confused() {
-    return m.label_confused()
-  },
-  get heart() {
-    return m.label_love()
-  },
-  get rocket() {
-    return m.label_rocket()
-  },
-  get eyes() {
-    return m.label_watch()
-  },
+const labels: Record<CommentReactionKind, () => string> = {
+  '+1': m.label_like,
+  '-1': m.label_disagree,
+  laugh: m.label_laugh,
+  hooray: m.label_celebrate,
+  confused: m.label_confused,
+  heart: m.label_love,
+  rocket: m.label_rocket,
+  eyes: m.label_watch,
 }
 
 /** Shared presentation only; callers bind their source-specific operations and permissions. */
@@ -54,6 +38,7 @@ export function CommentReactions({
         .filter((kind) => writable || current.has(kind))
         .map((kind) => {
           const item = current.get(kind)
+          const label = labels[kind]()
           const selected = item?.viewerHasReacted ?? false
           return (
             <Button
@@ -61,13 +46,13 @@ export function CommentReactions({
               type="button"
               variant="outline"
               size="sm"
-              aria-label={labels[kind] + ' ' + (item?.count ?? 0)}
+              aria-label={label + ' ' + (item?.count ?? 0)}
               aria-pressed={selected}
               disabled={!writable || pending}
               data-operation-id={selected ? operationIds.remove : operationIds.add}
               onClick={() => onChange(kind, selected)}
             >
-              {labels[kind].split(' ')[0]} {item?.count ?? 0}
+              {label.split(' ')[0]} {item?.count ?? 0}
             </Button>
           )
         })}

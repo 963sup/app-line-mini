@@ -32,6 +32,7 @@ import { Badge } from '@/interfaces/shadcn/components/ui/badge'
 import { Input } from '@/interfaces/shadcn/components/ui/input'
 import { Textarea } from '@/interfaces/shadcn/components/ui/textarea'
 import { failureText } from '@/interfaces/app/feedback/feedback-failure-text.model'
+import { ReadFailure } from '@/interfaces/app/feedback/feedback-read-failure.view'
 import {
   compareCommits,
   dataFormats,
@@ -120,12 +121,7 @@ export function RepositoryVersions({
     return (
       <>
         {presentation.renderFiles?.()}
-        <p role="alert">
-          {failureText(query.error)}{' '}
-          <Button size="sm" variant="outline" onClick={() => void query.refetch()}>
-            {m.retry()}
-          </Button>
-        </p>
+        <ReadFailure message={failureText(query.error)} onRetry={() => void query.refetch()} />
       </>
     )
   return (

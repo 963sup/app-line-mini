@@ -93,7 +93,7 @@ Enterprise 與 Organization 更新時保留穩定帳戶 ID。刪除由有效 Own
 
 [Username](../../src/contexts/governance/domain/organization-account-addressing.aggregate.ts) 的唯一權威是 Account。個人只能管理本人名稱，組織由仍在名冊內的直接 Owner 管理。兩者競爭同一個平台名稱。每次占名、改名與重送在同一交易重查資格。LINE 私聊新註冊時一併占名。既有與推薦帳戶可從個人檔案補填或改名，組織 Owner 可從一般設定管理。未設定名稱不影響登入及既有資源識別。公開網址依登入者與目標的即時查閱資格解析，與改名授權分開。
 
-[公開 Profile](../../src/contexts/engagement/application/social-read-public-profile.query.ts) 向已登入的使用者提供可定位的 User ID、顯示名稱，以及本人填寫的 Bio、公司、地點與公開頭像網址。Follow 在 Account 中形成有方向的關係，寫入僅限 Session 本人；私人帳戶與來源資源沿用各自授權。
+[公開 Profile](../../src/contexts/engagement/application/social-read-public-profile.query.ts) 向已登入的使用者提供可定位的 User ID、顯示名稱，以及本人填寫的 Bio、公司、地點與公開頭像網址。Follow 由 Social 持有有方向的關係，寫入僅限 Session 本人；私人帳戶與來源資源沿用各自授權。
 
 [本人 Profile HTTP 入口](../../src/contexts/governance/adapters/inbound/http/iam/profile/user-profile.http.server.ts) 驗證更名與刪除輸入並解析 Session。[Account 用例](../../src/contexts/engagement/application/social-change-user-profile.command.ts)依已驗證的 UID 更新或移除個人檔案，刪除需明確確認。
 

@@ -41,7 +41,7 @@
 | Generic Subdomain    | 可由通用業務能力或標準服務充分滿足的子域                                                                      |
 | Bounded Context      | 同一套語言、模型和契約成立的範圍。哪個[事實所有者](#bounded-contexts界限上下文)能拒絕這項變更？               |
 | Ubiquitous Language  | 團隊在模型、用例與測試共用的[來源詞彙](README.md#領域文件閱讀索引)。訂閱、到期與送達各代表什麼？              |
-| Domain Model         | 哪些身分、狀態與規則決定合法行為？例如[通知訂閱](../../docs/domain/repository.model.md#model)保留已讀狀態。             |
+| Domain Model         | 哪些身分、狀態與規則決定合法行為？例如[Notification Inbox](../../docs/domain/notification.model.md#model) 持有個人已讀狀態。             |
 | Aggregate Boundary   | 哪些狀態必須一起維持不變量？訂閱與其送達憑據一起更新。跨域交易也能協調多個獨立聚合。                          |
 | Domain Module        | 同一 Context 內依業務能力分組的[模型與規則](#domain-module-map)。哪些規則一起演進？                           |
 | Context Map          | 誰提供什麼事實、誰消費？[關係圖](#context-map上下文關係)以提供方指向消費方。                                  |
@@ -119,14 +119,14 @@ Calendar、Scheduling、Work、Tasks、Reminders 與 Announcements 是產品入�
 | Calendar      | Project 的 Date Field、Iteration、Roadmap View；Repository 的 Milestone | Channel.Conversation 持有已確認的對話日期                    |
 | Scheduling    | Repository Actions 的 Workflow Trigger；Project 的 Iteration            | 工作週期不是執行觸發；跨庫後續工作歸 Repository.Issue        |
 | Work / Tasks  | Project、Project Item、Draft Issue；Repository Issue 與關係圖           | Project 規劃狀態不等於 Issue 結案，收錄不移轉來源            |
-| Reminders     | Account 評估具名來源期限並管理訂閱及派送                                | 提醒意圖及已讀／送達不修改來源工作                           |
+| Reminders     | Notification 管理訂閱與送達；Repository／Project 提供授權期限                                | 提醒意圖及已讀／送達不修改來源工作                           |
 | Announcements | Repository Discussion 的公告格式為協作公告方向                          | Content 的獨立公告具版本及撤回規則，與 Discussion 關閉不等價 |
 
 Table、Board、Roadmap 是同一組已授權 Project Items 的視圖版型；Iteration 與 Status 由 Project Field 管理，不另建工作或行事曆權威副本。既有 ProjectTask 及 Content Announcement 保留至等價能力、正式入口、資料及來源權限驗收完成後，才依明確遷移決策調整所有權。Conversation 的來源證據、人工判斷與已確認事項保持原所有權。禁止為達到名詞一致而提前退役具獨立業務語意的資源。
 
 ### Tools 來源接線與退役門檻
 
-Tasks 直接選取獲授權 Project 並操作其 Item、Draft Issue 及 Field Value；Calendar 使用同一 Project 的 Date／Iteration 投影與已儲存視圖，以及當前庫的 Milestone、Actions。Announcements 以 Repository 的 announcement 分類操作原始 Discussion，包含關閉但未撤回的公告；Reminders 讀取 Account 的來源期限訂閱及實際送達收據。這些入口沿用正式來源契約，不寫入另一份行事曆、待辦或公告副本，不建立新的跨域資料所有者。
+Tasks 直接選取獲授權 Project 並操作其 Item、Draft Issue 及 Field Value；Calendar 使用同一 Project 的 Date／Iteration 投影與已儲存視圖，以及當前庫的 Milestone、Actions。Announcements 以 Repository 的 announcement 分類操作原始 Discussion，包含關閉但未撤回的公告；Reminders 讀取 Notification 的期限訂閱及實際送達收據。這些入口沿用正式來源契約，不寫入另一份行事曆、待辦或公告副本，不建立新的跨域資料所有者。
 
 | 保留模型                      | 不可直接替換的事實／保存義務                                                                                                      |
 | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
@@ -247,10 +247,10 @@ Team 與 Repository 的治理語意由當前父資源或所有者解析，沿用
 | Project Item 收錄 Issue                   | Project 持有 Item 與收錄；Repository 持有 Issue                            | 可跨 Owner。查看 Item 依 Project；呈現來源欄位與開啟 Issue 依 Repository。解除或封存使用 Project 的狀態。 |
 | Project 連結 Repository                   | Project 持有導覽 Link                                                      | 同 Owner 的導覽，目標摘要與內容仍依 Repository 當前讀權。                                                 |
 | Membership、直接角色與團隊授權            | Account 持名冊與 Team；Repository 持庫直接角色等來源事實；IAM 評估有效資格 | 產生候選範圍及來源資格。Summary Grant 僅可揭露摘要，Team 存取使用有效世代。                               |
-| Issue 指派、Repository Watch、通知串      | Repository 分別維護來源指派、Watch 與個人通知串                            | 「指派給我」、事件接收與個人通知狀態各自查詢。收到事件、訂閱或收藏皆不授予來源讀權。                      |
+| Issue 指派、Repository Watch、通知串      | Repository 持有來源指派；Notification 持有 Watch 與個人通知串                            | 「指派給我」、事件接收與個人通知狀態各自查詢。收到事件、訂閱或收藏皆不授予來源讀權。                      |
 | Issue 父子與阻擋關係                      | Repository 的 Issue relation graph                                         | 兩端來源資格及同種關係圖的不變量獨立核對；跨庫不必然跨 Context。                                          |
 | Finance 與知識條目引用 File Revision      | 引用由使用端模組持有；固定版次由 Resource.Information 持有                 | 依具名用途查固定證據；引用不授予新的來源讀權，也不改寫歷史版次。                                          |
-| LINE Group 綁定資源                       | Account 持有綁定；各來源持有資源與具名能力                                 | 核對實際資源、歸屬世代及能力資格；群組成員或 Bot 在席不授予資源讀寫權。                                   |
+| LINE Group 綁定資源                       | Channel 持有綁定；各來源持有資源與具名能力                                 | 核對實際資源、歸屬世代及能力資格；群組成員或 Bot 在席不授予資源讀寫權。                                   |
 | Fork 衍生 Repository                      | Repository 版本控制模組                                                    | 譜系記錄來源與被接受的版本；衍生資源不繼承未授予的來源權限，合法保留副本沿既有版本契約。                  |
 
 資源查詢透過上述來源契約解析、篩選或聚合；索引保存必要的派生引用即可。新增關係時先定義所有者、生命週期、兩端的資料揭露與操作資格，再按具名映射接線。
@@ -403,7 +403,8 @@ Activity、收件匣、本人 Points 帳本共用本人查詢。Finance 提供�
 
 | Context    | 可識別的業務所有權與獨立不變量                                                                                                                                                         | 判定與後續問題                                                                                             |
 | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| IAM        | 三種帳戶模型；企業與組織各自名冊、Team 及版本；User 身分與 Profile 生命週期；最後有效 Owner 不可移除。當前資格評估、邀請的版本、世代及單次核銷。治理關係語意與具名規則；無獨立資料寫入 | Account 負責名冊版本，Relationship 評估純規則，Access 協調邀請與來源授權同提交。帳戶刪除保留來源清理協作。 |
+| IAM | 身分、當前資格、邀請版本、世代及單次核銷；來源授權與核銷共同提交 | 不擁有名冊；刪除工作仍須協調各來源清理。 |
+| Organization | 三種帳戶、企業與組織名冊、Team 及版本；最後有效 Owner 不可移除 | IAM 查詢有效資格，Organization 持有名冊、世代及治理寫權。 |
 | Repository | 來源庫、Issue、Discussion、Wiki、固定提交、分支與庫內 Actions。公告及來源資格                                                                                                          | 保留；庫內版本與 Resource.Information 原檔版次仍不同模型，需另驗證分支化範圍。                             |
 | Project    | Item 身分、收錄、欄位與視圖；收錄／解除不改來源 Issue                                                                                                                                  | 保留；草稿轉正需要 Repository 來源建立與 Item 同提交。                                                     |
 | Resource   | Financial（含 Points）、Information；Physical 僅候選，Human 與 Intangible 僅投入分類                                                                         | 保留；檔案保存與知識驗證分屬不同聚合，財務與帳本不變量依共同交易驗證，Wiki 仍歸 Repository。               |

@@ -24,11 +24,6 @@ type Detail = Pick<
   | 'reversalId'
 >
 
-/** Summary across the authorized scope, independent of the current list page. */
-export function CheckoutSummary({ summary }: { summary: NonNullable<Page['checkoutSummary']> }) {
-  return <p>{m.checkout_totals(summary)}</p>
-}
-
 /** Display immutable evidence and the actual decision without triggering a write. */
 export function ReviewDetail({ record }: { record: Detail }) {
   return (

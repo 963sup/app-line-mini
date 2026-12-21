@@ -1,7 +1,7 @@
 import type { CollaborationReason } from '../domain/notification-inbox-thread.aggregate.ts'
 import type { RepositoryItemLocation } from '../../collaboration/contracts/repository-public.api.ts'
-import type { CursorContinuation, CursorInput } from '../../../core/query/query-cursor.core.ts'
-import type { InboxCursor, InboxFilter, InboxSort } from './notification-inbox-cursor.schema.ts'
+import type { CursorContinuation } from '../../../core/query/query-cursor.core.ts'
+import type { InboxCursor, InboxFilter } from './notification-inbox-cursor.schema.ts'
 
 export { decideDigestSubscription } from '../domain/notification-daily-digest-digest-subscription.entity.ts'
 export { dueDigestItems } from '../domain/notification-daily-digest-digest-items.service.ts'
@@ -33,20 +33,6 @@ export type {
 } from '../domain/notification-subscription-repository-watch.aggregate.ts'
 
 export { inboxCursorScope, isInboxCursor } from './notification-inbox-cursor.schema.ts'
-
-export type InboxGroup = 'date' | 'repository'
-
-export type NotificationPanel = 'settings' | 'watching' | 'subscriptions' | 'invitations'
-
-export type NotificationFilters = CursorInput<InboxCursor> & {
-  view?: 'saved' | 'done'
-  unread?: true
-  repository?: string
-  term?: string
-  sort?: InboxSort
-  group?: InboxGroup
-  panel?: NotificationPanel
-}
 
 export type NotificationRepository = {
   repositoryId: string

@@ -90,15 +90,3 @@ export { publicMetrics } from '../domain/repository-actions-public-metrics.servi
 export { reviewDependencies } from '../domain/repository-issue-relation-graph-dependency-insights.service.ts'
 
 export { coordinates, distanceInKm, sitePoint } from '../domain/repository-location.vo.ts'
-export type {
-  AssignmentNotice,
-  InboxCursor,
-  InboxFilter,
-  InboxGroup,
-  InboxSort,
-  InboxView,
-  NotificationFilters,
-  NotificationPanel,
-  NotificationRepository,
-} from '../../communication/contracts/notification-public.api.ts'
-export { isInboxCursor } from '../../communication/contracts/notification-public.api.ts'

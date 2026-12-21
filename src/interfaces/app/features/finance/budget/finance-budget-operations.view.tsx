@@ -16,34 +16,16 @@ import { run } from '../../../../../contexts/operations/adapters/inbound/functio
 import { budgetQueryScope } from '../finance-query-keys.model'
 
 type Action = BudgetInput['action']
-const labels: Record<Action, string> = {
-  get setCheckoutRate() {
-    return m.checkout_rate()
-  },
-  get create() {
-    return m.label_create_enterprise_budget()
-  },
-  get read() {
-    return m.label_view_budget()
-  },
-  get list() {
-    return m.label_subordinate_budgets()
-  },
-  get adjust() {
-    return m.label_adjust_enterprise_budget()
-  },
-  get allocate() {
-    return m.label_allocate_budget()
-  },
-  get reclaim() {
-    return m.label_reclaim_allocation()
-  },
-  get readHistorical() {
-    return m.label_view_historical_allocations()
-  },
-  get recover() {
-    return m.label_recover_frozen_allocation()
-  },
+const labels: Record<Action, () => string> = {
+  setCheckoutRate: m.checkout_rate,
+  create: m.label_create_enterprise_budget,
+  read: m.label_view_budget,
+  list: m.label_subordinate_budgets,
+  adjust: m.label_adjust_enterprise_budget,
+  allocate: m.label_allocate_budget,
+  reclaim: m.label_reclaim_allocation,
+  readHistorical: m.label_view_historical_allocations,
+  recover: m.label_recover_frozen_allocation,
 }
 
 /** Read and known rejection do not refresh; an unconfirmed write must reconcile. */
@@ -152,7 +134,7 @@ function BudgetAction({
     if (parsed.success) mutation.mutate(parsed.output)
   }
   return (
-    <section aria-label={labels[action]} className="ui-panel grid min-w-0 gap-3">
+    <section aria-label={labels[action]()} className="ui-panel grid min-w-0 gap-3">
       {result && 'budget' in result && (
         <BudgetSummary result={result} showRate={!!target.repositoryId} showHistory={configuring} />
       )}
@@ -266,7 +248,7 @@ function BudgetAction({
                         !generation)
                 }
               >
-                {labels[action]}
+                {labels[action]()}
               </Button>
             </form>
           )}
@@ -357,7 +339,7 @@ function BudgetList({
     mutation.reset()
   }
   return (
-    <section className="ui-panel grid min-w-0 gap-3" aria-label={labels[action]}>
+    <section className="ui-panel grid min-w-0 gap-3" aria-label={labels[action]()}>
       <p className="text-sm text-muted-foreground">{m.parent_allocation_source()}</p>
       {target.organizationId && (
         <Button
@@ -531,7 +513,7 @@ function BudgetList({
               (action === 'recover' && selected.available === 0)
             }
           >
-            {labels[action]}
+            {labels[action]()}
           </Button>
         </form>
       )}
@@ -606,7 +588,7 @@ export function BudgetOperations({
             aria-pressed={action === intent}
             onClick={() => select(intent)}
           >
-            {labels[intent]}
+            {labels[intent]()}
           </Button>
         ))}
       </div>

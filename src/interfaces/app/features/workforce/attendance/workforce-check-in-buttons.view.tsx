@@ -159,19 +159,26 @@ function AuthorizedCheckIn({
       </span>
       <div className="flex gap-1" role="group" aria-label={m.check_in_out()}>
         {(!intent || intent === 'check-in') && (
-          <CheckInButton
+          <SessionButton
+            operation="checkIn"
             disabled={disabled || activeElsewhere || Boolean(current)}
             locationNotice={locationNotice}
             onClick={() => submit('check-in')}
-          />
+          >
+            <LogIn aria-hidden="true" />
+            {m.check_in()}
+          </SessionButton>
         )}
         {(!intent || intent === 'check-out') && (
-          <CheckOutButton
-            moving={!!destination}
+          <SessionButton
+            operation="checkOut"
             disabled={disabled || activeElsewhere || !current}
             locationNotice={locationNotice}
             onClick={() => submit('check-out')}
-          />
+          >
+            <LogOut aria-hidden="true" />
+            {destination ? m.move_start() : m.check_out()}
+          </SessionButton>
         )}
         {retry && change.isError && (
           <Button
@@ -242,22 +249,6 @@ function ActiveSession({ elsewhere, checkedInAt }: { elsewhere: boolean; checked
 }
 
 type SessionControl = { disabled: boolean; locationNotice: string; onClick: () => void }
-function CheckInButton(props: SessionControl) {
-  return (
-    <SessionButton {...props} operation="checkIn">
-      <LogIn aria-hidden="true" />
-      {m.check_in()}
-    </SessionButton>
-  )
-}
-function CheckOutButton({ moving, ...props }: SessionControl & { moving: boolean }) {
-  return (
-    <SessionButton {...props} operation="checkOut">
-      <LogOut aria-hidden="true" />
-      {moving ? m.move_start() : m.check_out()}
-    </SessionButton>
-  )
-}
 function SessionButton({
   locationNotice,
   operation,

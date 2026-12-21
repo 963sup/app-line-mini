@@ -5,6 +5,7 @@ import * as msg from '@/interfaces/app/i18n/generated/messages.js'
 import { NativeSelect, NativeSelectOption } from '@/interfaces/shadcn/components/ui/native-select'
 import { refreshIssueViews } from '../issue/repository-refresh-issue.model'
 import { failureText } from '@/interfaces/app/feedback/feedback-failure-text.model'
+import { ReadFailure } from '@/interfaces/app/feedback/feedback-read-failure.view'
 import { queryOptions, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import type { ReactNode, SubmitEvent } from 'react'
@@ -63,14 +64,7 @@ export function RepositoryMilestones({
   })
   if (query.isPending) return <p role="status">{msg.loading_milestones()}</p>
   if (query.isError)
-    return (
-      <p role="alert">
-        {failureText(query.error)}{' '}
-        <Button size="sm" variant="outline" onClick={() => void query.refetch()}>
-          {msg.retry()}
-        </Button>
-      </p>
-    )
+    return <ReadFailure message={failureText(query.error)} onRetry={() => void query.refetch()} />
   const current = query.data.find((m) => m.assigned)
   const open = query.data.filter((m) => m.state === 'open')
   const shown = state === 'open' ? open : query.data.filter((m) => m.state === 'closed')

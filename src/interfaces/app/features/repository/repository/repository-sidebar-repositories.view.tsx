@@ -4,6 +4,7 @@ import type { ReactElement } from 'react'
 import { Button } from '@/interfaces/shadcn/components/ui/button'
 import { Plus } from 'lucide-react'
 import { failureText } from '@/interfaces/app/feedback/feedback-failure-text.model'
+import { ReadFailure } from '@/interfaces/app/feedback/feedback-read-failure.view'
 import { RepositoryCreateForm } from './repository-create-form.view'
 import {
   SidebarGroup,
@@ -41,14 +42,7 @@ export default function SidebarRepositories({
   return (
     <SidebarGroup aria-label={m.repository_alt()}>
       <SidebarGroupLabel render={listLink}>{m.repository_alt()}</SidebarGroupLabel>
-      {isError && (
-        <p role="alert">
-          {failureText(error)}{' '}
-          <Button size="sm" variant="outline" type="button" onClick={() => void refetch()}>
-            {m.retry()}
-          </Button>
-        </p>
-      )}
+      {isError && <ReadFailure message={failureText(error)} onRetry={() => void refetch()} />}
       <SidebarMenu>
         {data?.repositories.map((entry) => (
           <SidebarMenuItem key={entry.id}>

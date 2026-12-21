@@ -4,3 +4,12 @@ export type {
   WatchPolicy,
   WatchKind,
 } from '../domain/notification-subscription-repository-watch.aggregate.ts'
+export type {
+  AssignmentNotice,
+  InboxCursor,
+  InboxFilter,
+  InboxSort,
+  InboxView,
+  NotificationRepository,
+} from './notification-public.api.ts'
+export { isInboxCursor } from './notification-inbox-cursor.schema.ts'

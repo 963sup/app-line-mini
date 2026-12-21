@@ -1,7 +1,9 @@
 import { attendanceKey } from '../../query/query-repository-scope.model'
 import type { QueryFilters } from '@tanstack/react-query'
-import type { InboxFilter } from '../../../../contexts/collaboration/contracts/repository-client.api'
-import type { NoticeState } from '../../../../contexts/communication/contracts/notification-client.api'
+import type {
+  InboxFilter,
+  NoticeState,
+} from '../../../../contexts/communication/contracts/notification-client.api'
 import type { readSourceInsightsContract } from '../../../../contexts/collaboration/contracts/repository-insights-read-source-insights.contract'
 
 /** Only source projections have cache keys. Navigation-only tabs are excluded. */

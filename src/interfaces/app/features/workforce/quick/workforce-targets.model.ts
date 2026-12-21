@@ -1,4 +1,7 @@
 import { isOrganizationId } from '../../../../../contexts/governance/contracts/organization-client.api'
+import type { InferOutput } from 'valibot'
+import type { listEligibleContract } from '../../../../../contexts/operations/contracts/workforce-activity-list-eligible.contract'
+import type { readOwnActiveContract } from '../../../../../contexts/operations/contracts/workforce-activity-read-own-active.contract'
 
 export const participationIntents = [
   'check-in',
@@ -12,25 +15,18 @@ export const participationIntents = [
   'history',
 ] as const
 export type QuickParticipationIntent = (typeof participationIntents)[number]
-export type Candidate = {
-  ownerId: string
-  repositoryId: string
-  ownerGeneration: number
-  canManage: boolean
-  name: string
-}
+type Candidate = Extract<
+  InferOutput<typeof listEligibleContract.output>,
+  { status: 'ok' }
+>['repositories'][number]
 export type Target = Candidate & {
   sessionId?: string
   origin?: Candidate & { sessionId: string }
   movementId?: string
   arrival?: boolean
 }
-type Origin = Pick<Candidate, 'ownerId' | 'repositoryId' | 'ownerGeneration'>
-type Active =
-  | { status: 'cancel-only'; origin: Origin; movementId: string }
-  | (Origin & { status: 'moving'; origin?: Origin; movementId: string })
-  | (Origin & { status: 'ok'; sessionId: string })
-  | { status: 'none' | 'unavailable' | 'conflict' | 'forbidden' | 'unauthenticated' }
+type Active = InferOutput<typeof readOwnActiveContract.output>
+type Origin = Extract<Active, { status: 'cancel-only' }>['origin']
 
 /** Compose navigation intent from authorized projections; source commands still reauthorize. */
 export function participationTargets(

@@ -16,21 +16,11 @@ const FinancialOperationsWorkspace = lazy(async () => ({
   ).FinancialOperationsWorkspace,
 }))
 const labels = {
-  get ledger() {
-    return m.ledger()
-  },
-  get applications() {
-    return m.applications()
-  },
-  get approvals() {
-    return m.approvals()
-  },
-  get reconciliation() {
-    return m.reconciliation()
-  },
-  get budget() {
-    return m.budget()
-  },
+  ledger: m.ledger,
+  applications: m.applications,
+  approvals: m.approvals,
+  reconciliation: m.reconciliation,
+  budget: m.budget,
 } as const
 
 /** Five Finance destinations sharing the Points financial operations and existing currency workflows. */
@@ -41,8 +31,8 @@ export function FinancePage({ view }: { view: keyof typeof labels }) {
   // Do not accept a scope that would be discarded when the account directory finishes loading.
   const resolvingAccount = session.directory?.isPending || session.directory?.isPlaceholderData
   return (
-    <section aria-label={labels[view]} className="grid gap-4">
-      <h1>{labels[view]}</h1>
+    <section aria-label={labels[view]()} className="grid gap-4">
+      <h1>{labels[view]()}</h1>
       {resolvingAccount ? (
         <p role="status">{m.loading_points_finance()}</p>
       ) : (

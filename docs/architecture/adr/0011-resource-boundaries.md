@@ -19,6 +19,8 @@ L1 成果是讓人能在有效授權下使用、承諾及追溯資源，即使�
 - Engagement：Social 的公開頁或收藏不成立贊助契約；Recognition 依已完成事件及本人資料首次授予。Platform 僅私人設定；未啟動 Payroll、Sponsorship、Integration、Automation、Audit、Administration。
 - UI 僅使用來源公開純決策作預覽；實際授權仍由來源交易執行。不可用測試通過推論業務責任。既有 Operation ID、資料鍵、事件及歷史不遷移，回復須將同批實作、呼叫端、集合登記與證據一起反向套用。
 
+Phase 5.4 復核：前端消費公開契約與 Inbound Adapter；跨域頁面組合不改變最後拒絕者。六個 L2、十二個有效 L3 保留。公開 Profile 讀取及狀態輸入歸 Social，複合 Account HTTP 命令仍按來源分派；Notification 契約由 Notification 提供，頁面篩選／分組由 App 持有。Finance／Information 保持 Resource 內獨立模組，固定版次與必要共同交易不因畫面分離而轉移。未證明獨立復原及移交前不升格候選。
+
 ## 基準現況與優先性（As-Is）
 
 依 [策略登記](../../../src/contexts/strategy.json) 有六個子域、十二個已確立情境、一個規劃項及五個候選。下表的核心、支援、通用是按產品差異化提出的投資分類，與部署狀態分開。右欄同時記錄最近替代方案與拒絕理由。實體資料位置以[集合清冊](../../../src/contexts/collections.json)為準，欄位裁決以[事實及交易參與者](../../../scripts/verify/decisions.json)為準。

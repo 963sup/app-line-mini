@@ -5,8 +5,9 @@ import { renderTeamLink } from './iam-team-navigation.view'
 import { Link, createFileRoute, notFound } from '@tanstack/react-router'
 import { isTeamId } from '../../../../../contexts/governance/contracts/organization-client.api'
 
-import { teamPages } from './iam-team-sections.model'
 import { TeamPage } from './iam-team.page'
+
+const teamPages = ['members', 'repositories', 'children', 'settings'] as const
 
 export const Route = createFileRoute(
   '/_mini-app/organizations/$organizationId/teams/$teamId/{-$teamPage}',

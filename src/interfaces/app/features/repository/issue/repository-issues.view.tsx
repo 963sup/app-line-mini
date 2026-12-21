@@ -26,6 +26,7 @@ import { Input } from '@/interfaces/shadcn/components/ui/input'
 import { useForm, useSelector } from '@tanstack/react-form'
 import './repository-issues.css'
 import { failureText } from '@/interfaces/app/feedback/feedback-failure-text.model'
+import { ReadFailure } from '@/interfaces/app/feedback/feedback-read-failure.view'
 import { useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import { issueListOptions } from '../sources/repository-issue-requests.model'
@@ -99,14 +100,7 @@ export function RepositoryIssues({
   if (issueNumber !== undefined && query.error instanceof Response && query.error.status === 404)
     return <p role="status">{m.issue_unavailable()}</p>
   if (query.isError)
-    return (
-      <p role="alert">
-        {failureText(query.error)}{' '}
-        <Button size="sm" variant="outline" type="button" onClick={() => void query.refetch()}>
-          {m.retry()}
-        </Button>
-      </p>
-    )
+    return <ReadFailure message={failureText(query.error)} onRetry={() => void query.refetch()} />
   const canManage = query.data.canManage && !archived
   const actions = (issue: Issue) => (
     <div className="issue-actions">

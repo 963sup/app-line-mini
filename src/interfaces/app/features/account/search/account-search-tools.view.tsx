@@ -34,42 +34,6 @@ export type SearchOptions = Omit<SearchSettings, 'term'> & {
   onChange: (settings: SearchSettings) => void
 }
 
-const sortLabels = {
-  get 'best-match'() {
-    return m.label_best_match()
-  },
-  get 'name-asc'() {
-    return m.label_name_a_z()
-  },
-  'name-desc': '名稱 Z–A',
-}
-const kindLabels = {
-  get account() {
-    return m.label_account()
-  },
-  get organization() {
-    return m.organization()
-  },
-  get repository() {
-    return m.repository()
-  },
-  project: '專案',
-}
-const panelTitles = {
-  get save() {
-    return m.save_search()
-  },
-  get saved() {
-    return m.saved_searches()
-  },
-  get advanced() {
-    return m.advanced_search()
-  },
-  get help() {
-    return m.search_help()
-  },
-}
-
 function readSavedSearches(key: string): Array<SavedSearch> {
   const data: unknown = JSON.parse(localStorage.getItem(key) ?? '[]')
   if (!Array.isArray(data)) return []
@@ -100,6 +64,24 @@ export function SearchTools({
   term: string
   options: SearchOptions
 }) {
+  const sortLabels = {
+    'best-match': m.label_best_match(),
+    'name-asc': m.label_name_a_z(),
+    'name-desc': '名稱 Z–A',
+  }
+  const kindLabels = {
+    account: m.label_account(),
+    organization: m.organization(),
+    repository: m.repository(),
+    project: '專案',
+  }
+  const panelTitles = {
+    save: m.save_search(),
+    saved: m.saved_searches(),
+    advanced: m.advanced_search(),
+    help: m.search_help(),
+  }
+
   const storageKey = 'search.saved:' + subject
   const [saved, setSaved] = useState<Array<SavedSearch>>([])
   const [loaded, setLoaded] = useState(false)

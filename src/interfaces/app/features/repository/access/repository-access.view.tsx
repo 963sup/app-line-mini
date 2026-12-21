@@ -9,6 +9,7 @@ import {
 } from '../../../../../contexts/governance/contracts/iam-client.api'
 import type { RepositoryRole } from '../../../../../contexts/governance/contracts/iam-client.api'
 import { failureText } from '@/interfaces/app/feedback/feedback-failure-text.model'
+import { ReadFailure } from '@/interfaces/app/feedback/feedback-read-failure.view'
 import { useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { submitAccess } from './repository-named-access-query.model'
@@ -79,12 +80,10 @@ export function RepositoryAccessSettings({
       )}
       {open && settings.isPending && <p role="status">{m.loading_access_settings()}</p>}
       {open && settings.isError && (
-        <p role="alert">
-          {failureText(settings.error)}{' '}
-          <Button size="sm" variant="outline" type="button" onClick={() => void settings.refetch()}>
-            {m.retry()}
-          </Button>
-        </p>
+        <ReadFailure
+          message={failureText(settings.error)}
+          onRetry={() => void settings.refetch()}
+        />
       )}
       {open && data && (
         <>

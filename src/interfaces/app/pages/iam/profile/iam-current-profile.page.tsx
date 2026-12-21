@@ -1,7 +1,6 @@
 import { RepositoryLink } from '../../../layouts/mini-app/mini-app-resource-navigation.view'
 import { PublicAddress } from '../account/iam-public-address-navigation.view'
 import * as msg from '@/interfaces/app/i18n/generated/messages.js'
-import { profileRepositoryLinks } from './iam-profile-repository-navigation.view'
 import { Link, getRouteApi } from '@tanstack/react-router'
 import { useMiniAppContext } from '../../../layouts/mini-app/mini-app-context.model'
 
@@ -32,7 +31,6 @@ export function CurrentProfilePage() {
         }
         links={{
           renderUsername: (username) => <PublicAddress username={username} />,
-          overviewLinks: profileRepositoryLinks,
           navigation: (
             <>
               {(
@@ -140,7 +138,6 @@ export function CurrentProfilePage() {
               </Link>
             ),
           }),
-          renderRepository: profileRepositoryLinks.renderRepository,
         }}
       />
     </>

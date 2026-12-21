@@ -8,11 +8,11 @@ import type {
   InboxCursor,
   InboxSort,
   InboxView,
-  NotificationFilters,
   NotificationRepository,
-} from '../../../../../contexts/collaboration/contracts/repository-client.api'
+} from '../../../../../contexts/communication/contracts/notification-client.api'
 import { NotificationInbox } from './repository-notification-inbox.view'
 import { inboxOptions } from './repository-inbox-query.model'
+import type { NotificationFilters } from './repository-inbox-query.model'
 import {
   GroupControl,
   ManageNotifications,

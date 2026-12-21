@@ -229,6 +229,7 @@ retainContracts('iam', 'account', {
 })
 retainContracts('social', 'account', {
   'follow/set-follow': { '': 'account.profile.setFollow' },
+  'profile/read-public-profile': { '': 'account.profile.readPublic' },
 })
 retainContracts('workforce', 'repository', {
   'activity/list-eligible': { '': 'repository.activity.listEligible' },
@@ -282,7 +283,6 @@ retainContracts('channel', 'account', {
   },
 })
 retainContracts('iam', 'account', {
-  'profile/read-public-profile': { '': 'account.profile.readPublic' },
   'profile/user-profile': {
     'set-interface-locale': 'account.profile.setInterfaceLocale',
     rename: 'account.profile.update',
@@ -616,8 +616,7 @@ export function adapterDirectory(context: string, capability: string) {
     return 'repository'
   if (
     (context === 'notification' && ['reminder', 'read-receipt'].includes(capability)) ||
-    (context === 'social' && capability === 'follow') ||
-    (context === 'social' && capability === 'sponsors') ||
+    (context === 'social' && ['follow', 'sponsors', 'profile'].includes(capability)) ||
     (context === 'channel' && capability === 'ownership')
   )
     return 'iam'

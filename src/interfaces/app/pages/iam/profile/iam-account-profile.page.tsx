@@ -1,6 +1,5 @@
 import * as m from '@/interfaces/app/i18n/generated/messages.js'
 import { ProfileRepositoryOverview } from './iam-profile-repository-overview.view'
-import type { ProfileRepositoryLinks } from './iam-profile-repository-overview.view'
 import { Suspense } from 'react'
 import type { ComponentProps, ReactNode } from 'react'
 import { ProfileStars } from '../../../features/repository/profile/repository-profile.entry'
@@ -10,7 +9,6 @@ import { useMiniAppContext } from '../../../layouts/mini-app/mini-app-context.mo
 export function AccountProfilePage({
   accountId,
   tab,
-  overviewLinks,
   overviewLink,
   starsLink,
   gistsLink,
@@ -20,7 +18,6 @@ export function AccountProfilePage({
 }: {
   accountId: string
   tab?: string
-  overviewLinks: ProfileRepositoryLinks
   overviewLink: ReactNode
   starsLink: ReactNode
   gistsLink: ReactNode
@@ -42,11 +39,7 @@ export function AccountProfilePage({
         {gistsLink}
       </nav>
       {(!tab || tab === 'overview') && (
-        <ProfileRepositoryOverview
-          subject={session.account.id}
-          ownerId={accountId}
-          links={overviewLinks}
-        />
+        <ProfileRepositoryOverview subject={session.account.id} ownerId={accountId} />
       )}
       {tab === 'stars' && (
         <Suspense fallback={<p role="status">{m.loading_stars()}</p>}>

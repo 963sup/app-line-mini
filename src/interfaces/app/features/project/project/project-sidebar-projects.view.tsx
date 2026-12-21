@@ -2,6 +2,7 @@ import * as m from '@/interfaces/app/i18n/generated/messages.js'
 import { Button } from '@/interfaces/shadcn/components/ui/button'
 import { CreateProjectForm } from './project-create-project-form.view'
 import { failureText } from '@/interfaces/app/feedback/feedback-failure-text.model'
+import { ReadFailure } from '@/interfaces/app/feedback/feedback-read-failure.view'
 import { useProjectList } from './project-queries.model'
 import { Suspense, lazy, useState } from 'react'
 import type { ComponentProps, ReactElement, ReactNode } from 'react'
@@ -61,12 +62,7 @@ export function SidebarProjects({
       )}
       {status === 'pending' && <p role="status">{m.loading_projects()}</p>}
       {status === 'error' && (
-        <p role="alert">
-          {failureText(error)}{' '}
-          <Button size="sm" variant="outline" onClick={() => void refetch()}>
-            {m.retry()}
-          </Button>
-        </p>
+        <ReadFailure message={failureText(error)} onRetry={() => void refetch()} />
       )}
       {status === 'success' &&
         (projects.length ? (

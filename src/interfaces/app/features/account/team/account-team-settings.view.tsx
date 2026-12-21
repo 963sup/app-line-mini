@@ -50,6 +50,8 @@ export function TeamSettings({
   if (owner.isError) return <p role="alert">{failureText(owner.error)}</p>
   if (!owner.data && !team.maintainerVersion)
     return <p>{owner.isPending ? m.loading_permissions() : m.org_management_required()}</p>
+  const candidates =
+    team.candidates?.filter((c) => !teams.some((t) => t.id === c.id && t.maintainerVersion)) ?? []
   return (
     <>
       <TeamVisibility
@@ -60,11 +62,12 @@ export function TeamSettings({
       <form
         onSubmit={(e) => {
           e.preventDefault()
+          const fields = new FormData(e.currentTarget)
           change.mutate({
             action: 'rename',
-            notifications: new FormData(e.currentTarget).has('notifications'),
-            description: formText(new FormData(e.currentTarget).get('description')),
-            name: formText(new FormData(e.currentTarget).get('name')).trim(),
+            notifications: fields.has('notifications'),
+            description: formText(fields.get('description')),
+            name: formText(fields.get('name')).trim(),
           })
         }}
       >
@@ -121,42 +124,37 @@ export function TeamSettings({
           ))}
         </div>
       ))}
-      {!owner.data &&
-        team.candidates?.some((c) => !teams.some((t) => t.id === c.id && t.maintainerVersion)) && (
-          <form
-            onSubmit={(event) => {
-              event.preventDefault()
-              const data = new FormData(event.currentTarget)
-              const other = formText(data.get('other'))
-              const child =
-                new FormData(event.currentTarget, event.nativeEvent.submitter).get('direction') ===
-                'child'
-              change.mutate({
-                action: 'set-parent',
-                review: 'request',
-                teamId: child ? other : team.id,
-                parentTeamId: child ? team.id : other,
-              })
-            }}
-          >
-            <NativeSelect name="other" required>
-              {team.candidates
-                .filter((c) => !teams.some((t) => t.id === c.id && t.maintainerVersion))
-                .map((c) => (
-                  <NativeSelectOption key={c.id} value={c.id}>
-                    {c.name}
-                  </NativeSelectOption>
-                ))}
-            </NativeSelect>
-            <p>{m.team_request_policy()}</p>
-            <Button type="submit" name="direction" value="parent" disabled={change.isPending}>
-              {m.team_ask_parent()}
-            </Button>
-            <Button type="submit" name="direction" value="child" disabled={change.isPending}>
-              {m.team_ask_child()}
-            </Button>
-          </form>
-        )}
+      {!owner.data && candidates.length > 0 && (
+        <form
+          onSubmit={(event) => {
+            event.preventDefault()
+            const data = new FormData(event.currentTarget, event.nativeEvent.submitter)
+            const other = formText(data.get('other'))
+            const child = data.get('direction') === 'child'
+            change.mutate({
+              action: 'set-parent',
+              review: 'request',
+              teamId: child ? other : team.id,
+              parentTeamId: child ? team.id : other,
+            })
+          }}
+        >
+          <NativeSelect name="other" required>
+            {candidates.map((c) => (
+              <NativeSelectOption key={c.id} value={c.id}>
+                {c.name}
+              </NativeSelectOption>
+            ))}
+          </NativeSelect>
+          <p>{m.team_request_policy()}</p>
+          <Button type="submit" name="direction" value="parent" disabled={change.isPending}>
+            {m.team_ask_parent()}
+          </Button>
+          <Button type="submit" name="direction" value="child" disabled={change.isPending}>
+            {m.team_ask_child()}
+          </Button>
+        </form>
+      )}
       {(owner.data || team.maintainerVersion) && (team.visible || team.parentTeamId) && (
         <form
           onSubmit={(event) => {

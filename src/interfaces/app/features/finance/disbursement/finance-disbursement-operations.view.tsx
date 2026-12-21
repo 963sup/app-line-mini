@@ -2,12 +2,7 @@ import { reconciliationLabel } from './finance-review-status.view'
 import type { BudgetScope } from '../../../../../contexts/operations/contracts/resource-client.api'
 import { useDisbursementMutation } from './finance-disbursement-mutation.model'
 import { formText } from '@/interfaces/shadcn/lib/form-text'
-import {
-  CheckoutSummary,
-  RecordPicker,
-  ReviewDetail,
-  ReviewForm,
-} from './finance-disbursement-review.view'
+import { RecordPicker, ReviewDetail, ReviewForm } from './finance-disbursement-review.view'
 import * as m from '@/interfaces/app/i18n/generated/messages.js'
 import * as v from 'valibot'
 import { useState } from 'react'
@@ -23,37 +18,17 @@ import { run } from '../../../../../contexts/operations/adapters/inbound/functio
 import { disbursementQueryScope } from '../finance-query-keys.model'
 
 type Action = Exclude<DisbursementInput['action'], 'history'>
-const labels: Record<Action, string> = {
-  get submit() {
-    return m.label_submit_points_request()
-  },
-  get read() {
-    return m.label_view_request_or_reward()
-  },
-  get list() {
-    return m.financial_records()
-  },
-  get approve() {
-    return m.label_approve_and_award_points()
-  },
-  get reject() {
-    return m.label_reject_request()
-  },
-  get withdraw() {
-    return m.label_withdraw_request()
-  },
-  get grant() {
-    return m.label_award_budget_reward()
-  },
-  get recipients() {
-    return m.label_view_recipients()
-  },
-  get reverse() {
-    return m.label_reverse_and_restore_budget()
-  },
-  get reconcile() {
-    return m.label_reconcile_source_transaction()
-  },
+const labels: Record<Action, () => string> = {
+  submit: m.label_submit_points_request,
+  read: m.label_view_request_or_reward,
+  list: m.financial_records,
+  approve: m.label_approve_and_award_points,
+  reject: m.label_reject_request,
+  withdraw: m.label_withdraw_request,
+  grant: m.label_award_budget_reward,
+  recipients: m.label_view_recipients,
+  reverse: m.label_reverse_and_restore_budget,
+  reconcile: m.label_reconcile_source_transaction,
 }
 
 function FinancialAction({
@@ -126,16 +101,17 @@ function FinancialAction({
     if (parsed.success) mutation.mutate(parsed.output)
   }
   return (
-    <section aria-label={labels[action]} className="ui-panel grid min-w-0 gap-3">
+    <section aria-label={labels[action]()} className="ui-panel grid min-w-0 gap-3">
       {(action === 'list' || needsRecord) && (
         <>
           {pendingOnly && <h3>{m.label_pending_review()}</h3>}
+          {/* Summary across the authorized scope, independent of the current list page. */}
           {summary &&
             !list.isFetching &&
             !list.isError &&
             list.data &&
             'checkoutSummary' in list.data &&
-            list.data.checkoutSummary && <CheckoutSummary summary={list.data.checkoutSummary} />}
+            list.data.checkoutSummary && <p>{m.checkout_totals(list.data.checkoutSummary)}</p>}
           {list.isFetching && <p role="status">{m.loading_financial_records()}</p>}
           {list.isError && <p role="alert">{failureText(list.error)}</p>}
           {list.data && list.data.status !== 'ok' && <p role="alert">{failureText(list.data)}</p>}
@@ -260,7 +236,7 @@ function FinancialAction({
         <ReviewForm
           key={JSON.stringify([recordId, selected?.version])}
           action={action}
-          label={labels[action]}
+          label={labels[action]()}
           checkout={selected?.kind === 'checkout'}
           disabled={
             mutation.isPending ||
@@ -375,7 +351,7 @@ function FinancialAction({
                 (action === 'submit' && !evidencePicker)
               }
             >
-              {labels[action]}
+              {labels[action]()}
             </Button>
           </form>
         )
@@ -441,7 +417,7 @@ export function DisbursementOperations({
             aria-pressed={action === intent}
             onClick={() => select(intent)}
           >
-            {labels[intent]}
+            {labels[intent]()}
           </Button>
         ))}
       </div>

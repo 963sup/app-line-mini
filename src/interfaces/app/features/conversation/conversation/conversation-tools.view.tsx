@@ -25,21 +25,11 @@ const ExpenseEvidenceForm = lazy(async () => ({
 const ConversationCalendar = lazy(() => import('./conversation-calendar.view'))
 
 const labels = {
-  get tasks() {
-    return m.tasks()
-  },
-  get calendar() {
-    return m.label_calendar()
-  },
-  get announcements() {
-    return m.announcements()
-  },
-  get expenses() {
-    return m.label_group_chat_expense_claims()
-  },
-  get reminders() {
-    return m.reminders()
-  },
+  tasks: m.tasks,
+  calendar: m.label_calendar,
+  announcements: m.announcements,
+  expenses: m.label_group_chat_expense_claims,
+  reminders: m.reminders,
 } as const
 type View = keyof typeof labels
 type ToolAction =
@@ -129,7 +119,7 @@ export function ConversationTools({
         )
   return (
     <section className="grid gap-3">
-      {view === 'expenses' ? <h2>{labels[view]}</h2> : <h1>{labels[view]}</h1>}
+      {view === 'expenses' ? <h2>{labels[view]()}</h2> : <h1>{labels[view]()}</h1>}
       {children}
       {view === 'reminders' &&
         query.data?.digestGroups?.map((row) => (
@@ -288,7 +278,7 @@ export function ConversationTools({
               {row.item.kind === 'expense' && (
                 <>
                   {' · ' + row.item.currency + ' ' + row.item.amount}
-                  {' · ' + expenseLabels[row.expense?.state ?? 'awaiting-evidence']}
+                  {' · ' + expenseLabels[row.expense?.state ?? 'awaiting-evidence']()}
                   {view === 'expenses' &&
                     renderEvidencePicker &&
                     (!row.expense || row.expense.state === 'awaiting-evidence') && (

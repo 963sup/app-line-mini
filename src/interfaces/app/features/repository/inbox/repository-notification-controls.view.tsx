@@ -25,15 +25,17 @@ import {
   DropdownMenuTrigger,
 } from '@/interfaces/shadcn/components/ui/dropdown-menu'
 import type {
-  InboxGroup,
   InboxSort,
-  NotificationFilters,
-  NotificationPanel,
   NotificationRepository,
-} from '../../../../../contexts/collaboration/contracts/repository-client.api'
+} from '../../../../../contexts/communication/contracts/notification-client.api'
 import { run as setSubscription } from '../../../../../contexts/communication/adapters/inbound/functions/repository/subscription/set-subscription.functions'
 import { watchViews } from '../repository-query-keys.model'
-import { useWatchedRepositories } from './repository-inbox-query.model'
+import { inboxOptions } from './repository-inbox-query.model'
+import type {
+  InboxGroup,
+  NotificationFilters,
+  NotificationPanel,
+} from './repository-inbox-query.model'
 
 type Preset = Pick<NotificationFilters, 'repository' | 'term' | 'unread' | 'sort' | 'group'> & {
   id: string
@@ -389,7 +391,10 @@ export function WatchedRepositories({
   subject: string
   renderRepository: (repo: NotificationRepository) => ReactNode
 }) {
-  const query = useWatchedRepositories(subject)
+  const query = useRepository().useView(
+    'notifications',
+    inboxOptions(subject, { overview: 'watching' }),
+  )
   const cache = useQueryClient()
   const change = useRepository().useCommand('notifications.manage', {
     mutationFn: async (repositoryId: string) => {

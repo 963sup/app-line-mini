@@ -23,18 +23,10 @@ export type Row = {
 }
 
 export const expenseLabels = {
-  get 'awaiting-evidence'() {
-    return m.label_awaiting_evidence()
-  },
-  get pending() {
-    return m.pending_review()
-  },
-  get approved() {
-    return m.approved()
-  },
-  get rejected() {
-    return m.rejected()
-  },
+  'awaiting-evidence': m.label_awaiting_evidence,
+  pending: m.pending_review,
+  approved: m.approved,
+  rejected: m.rejected,
 } as const
 
 export function day(row: Row) {

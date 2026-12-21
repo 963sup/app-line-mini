@@ -2,7 +2,7 @@ import { CheckoutUpdates } from '../resource/financial/resource-checkout-updates
 import * as m from '@/interfaces/app/i18n/generated/messages.js'
 import { ConversationReviews } from '../../features/conversation/conversation-public.entry'
 import type { ComponentProps } from 'react'
-import type { NotificationFilters } from '../../../../contexts/collaboration/contracts/repository-client.api'
+import type { NotificationFilters } from '../../features/repository/inbox/repository-inbox.entry'
 import { AccessInvitations, RepositorySummaryInvitation } from '../../features/iam/iam-public.entry'
 import { useMiniAppContext } from '../../layouts/mini-app/mini-app-context.model'
 import { NotificationCenter } from '../../features/repository/inbox/repository-inbox.entry'

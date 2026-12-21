@@ -1,7 +1,9 @@
 import * as m from '@/interfaces/app/i18n/generated/messages.js'
 import { OwnerProjects } from '../../../features/project/owner-projects/project-owner-projects.entry'
-import { ProfileRepositoryOverview } from './iam-profile-repository-overview.view'
-import type { ProfileRepositoryLinks } from './iam-profile-repository-overview.view'
+import {
+  ProfileRepositoryOverview,
+  renderProfileRepositoryLink,
+} from './iam-profile-repository-overview.view'
 import { Suspense } from 'react'
 import type { ComponentProps, ReactNode } from 'react'
 import { LineGroupNotifications } from '../../../features/interaction/interaction-public.entry'
@@ -27,7 +29,6 @@ type ProfileProps = Pick<
 
 interface PersonalProfileNavigation {
   renderUsername: (name: string) => ReactNode
-  overviewLinks: ProfileRepositoryLinks
   navigation: ReactNode
   settings: ReactNode
   achievementsLink: ReactNode
@@ -41,7 +42,6 @@ interface PersonalProfileNavigation {
   projects: (
     ownerId: string,
   ) => Pick<ComponentProps<typeof OwnerProjects>, 'renderProject' | 'renderSettings'>
-  renderRepository: (ownerId: string, repo: { id: string; name: string }) => ReactNode
 }
 
 export default function PersonalProfilePage({
@@ -188,16 +188,12 @@ export default function PersonalProfilePage({
               <h2 className="font-semibold">{m.repositories()}</h2>
               <RepositoryRows
                 subject={account.id}
-                renderLink={(repo) => links.renderRepository(account.id, repo)}
+                renderLink={(repo) => renderProfileRepositoryLink(account.id, repo)}
               />
             </section>
           ) : (
             <>
-              <ProfileRepositoryOverview
-                subject={account.id}
-                ownerId={account.id}
-                links={links.overviewLinks}
-              />
+              <ProfileRepositoryOverview subject={account.id} ownerId={account.id} />
               {publicProfile}
             </>
           )}

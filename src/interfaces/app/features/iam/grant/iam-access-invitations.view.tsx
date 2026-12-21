@@ -25,21 +25,11 @@ import { failureText } from '@/interfaces/app/feedback/feedback-failure-text.mod
 import { invitationScope, summaryInvitationScope } from '../iam-query-keys.model'
 
 const labels = {
-  get pending() {
-    return m.label_pending_acceptance()
-  },
-  get accepted() {
-    return m.label_accepted()
-  },
-  get revoked() {
-    return m.label_revoked()
-  },
-  get expired() {
-    return m.label_expired()
-  },
-  get failed() {
-    return m.label_failed()
-  },
+  pending: m.label_pending_acceptance,
+  accepted: m.label_accepted,
+  revoked: m.label_revoked,
+  expired: m.label_expired,
+  failed: m.label_failed,
 }
 export function AccessInvitations({
   PersonPicker,
@@ -170,7 +160,7 @@ export function AccessInvitations({
                       </p>
                     )}
                     <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                      <Badge variant="outline">{labels[i.state]}</Badge>
+                      <Badge variant="outline">{labels[i.state]()}</Badge>
                       {i.state === 'pending' ? (
                         <span>
                           {m.expires_at_label()}{' '}
@@ -296,7 +286,7 @@ export function AccessInvitations({
             <li key={id}>
               {i.uid ? (renderIdentity?.(i.uid) ?? i.uid) : i.viaLink && m.share_link()} ·{' '}
               {i.ownerId}
-              {i.repositoryId && ' / ' + i.repositoryId} · {labels[i.state]} ·{' '}
+              {i.repositoryId && ' / ' + i.repositoryId} · {labels[i.state]()} ·{' '}
               {i.repositoryId && (i.role ?? m.summary_view())}
               <time dateTime={new Date(i.updatedAt).toISOString()}>
                 {formatDateTime(i.updatedAt)}

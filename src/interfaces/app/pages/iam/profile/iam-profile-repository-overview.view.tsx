@@ -1,43 +1,45 @@
 import * as m from '@/interfaces/app/i18n/generated/messages.js'
 import { Suspense } from 'react'
-import type { ComponentProps, ReactNode } from 'react'
+import { Link } from '@tanstack/react-router'
+import { RepositoryLink } from '../../../layouts/mini-app/mini-app-resource-navigation.view'
 import {
   PopularRepositories,
   ProfileContributions,
 } from '../../../features/repository/profile/repository-profile.entry'
 
-export interface ProfileRepositoryLinks {
-  viewAll: (ownerId: string) => ReactNode
-  renderRepository: (
-    ownerId: string,
-    repo: Parameters<ComponentProps<typeof PopularRepositories>['renderLink']>[0],
-  ) => ReactNode
-  renderContribution: ComponentProps<typeof ProfileContributions>['renderLink']
+export function renderProfileRepositoryLink(ownerId: string, repo: { id: string; name: string }) {
+  return <RepositoryLink params={{ ownerId, repositoryId: repo.id }}>{repo.name}</RepositoryLink>
 }
 
 export function ProfileRepositoryOverview({
   subject,
   ownerId,
-  links,
 }: {
   subject: string
   ownerId: string
-  links: ProfileRepositoryLinks
 }) {
   return (
     <>
       <PopularRepositories
         subject={subject}
         ownerId={ownerId}
-        viewAll={links.viewAll(ownerId)}
-        renderLink={(repo) => links.renderRepository(ownerId, repo)}
+        viewAll={
+          <Link to="/repositories/$ownerId" params={{ ownerId }}>
+            {m.view_all()}
+          </Link>
+        }
+        renderLink={(repo) => renderProfileRepositoryLink(ownerId, repo)}
       />
       <Suspense fallback={<p role="status">{m.loading_contributions()}</p>}>
         <ProfileContributions
           key={ownerId}
           subject={subject}
           profileId={ownerId}
-          renderLink={links.renderContribution}
+          renderLink={(issue) => (
+            <RepositoryLink section="issues" params={issue}>
+              #{issue.number} {issue.title}
+            </RepositoryLink>
+          )}
         />
       </Suspense>
     </>

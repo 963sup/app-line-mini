@@ -6,6 +6,7 @@ import type { SearchHit } from '../../../../contexts/governance/contracts/iam-cl
 import { Button } from '@/interfaces/shadcn/components/ui/button'
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from '@/interfaces/shadcn/components/ui/empty'
 import { failureText } from '@/interfaces/app/feedback/feedback-failure-text.model'
+import { ReadFailure } from '@/interfaces/app/feedback/feedback-read-failure.view'
 import { ResourceRow } from '../resource-row/resource-row-public.entry'
 
 export function BrowseResources({
@@ -41,18 +42,12 @@ export function BrowseResources({
         </ul>
       )}
       {query.isError ? (
-        <p role="alert">
-          {failureText(query.error)}{' '}
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() =>
-              void (query.isFetchNextPageError ? query.fetchNextPage() : query.refetch())
-            }
-          >
-            {m.retry()}
-          </Button>
-        </p>
+        <ReadFailure
+          message={failureText(query.error)}
+          onRetry={() =>
+            void (query.isFetchNextPageError ? query.fetchNextPage() : query.refetch())
+          }
+        />
       ) : repositories.length === 0 ? (
         <Empty>
           <EmptyHeader>

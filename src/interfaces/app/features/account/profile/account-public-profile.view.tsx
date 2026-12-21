@@ -12,7 +12,7 @@ import type {
   FollowList,
   PublicProfileSummary,
 } from '../../../../../contexts/engagement/contracts/social-client.api'
-import { run as readProfile } from '../../../../../contexts/governance/adapters/inbound/functions/iam/profile/read-public-profile.functions'
+import { run as readProfile } from '../../../../../contexts/engagement/adapters/inbound/functions/iam/profile/read-public-profile.functions'
 import { run as setFollow } from '../../../../../contexts/engagement/adapters/inbound/functions/iam/follow/set-follow.functions'
 
 const publicProfileKey = (subject: string) => [accountLookupOperations.profile, subject] as const

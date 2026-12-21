@@ -11,20 +11,6 @@ import { SidebarGroupAction } from '../../../../shadcn/components/ui/sidebar'
 
 const ProjectCreationDialog = lazy(() => import('./project-creation-dialog.view'))
 
-async function createProject(
-  ownerId: string,
-  subject: string,
-  fields: { title: string; requestId: string },
-) {
-  const organizationId = ownerId === subject ? undefined : ownerId
-  return submitCreateProject({
-    data:
-      organizationId === undefined
-        ? { ...fields, subject }
-        : { ...fields, subject, organizationId },
-  })
-}
-
 export function CreateProjectForm({
   ownerId,
   subject,
@@ -48,7 +34,12 @@ export function CreateProjectForm({
   const [open, setOpen] = useState(initialOpen)
   const creation = useMutation({
     mutationFn: (fields: { title: string; requestId: string }) =>
-      createProject(ownerId, subject, fields),
+      submitCreateProject({
+        data:
+          ownerId === subject
+            ? { ...fields, subject }
+            : { ...fields, subject, organizationId: ownerId },
+      }),
     onSuccess: async (result) => {
       if (result.status !== 'ok') return
       setOpen(false)
