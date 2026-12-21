@@ -3,7 +3,6 @@ import type { CalendarCache } from '../ports/outbound/workforce-calendar-cache.o
 import { calendarSegments } from '../domain/workforce-scheduling-calendar.service.ts'
 import type { CalendarEdition } from '../domain/workforce-scheduling-calendar.service.ts'
 import { intervalDuration } from '../domain/workforce-working-time-time-interval.vo.ts'
-import { projectParticipationCalendar } from './workforce-participation-calendar.query.ts'
 
 export async function cachedCalendar(
   observation: Readonly<{ from: number; until: number }>,
@@ -30,5 +29,5 @@ export async function cachedCalendar(
     if (version !== undefined) return { status: 'not-found' } as const
     throw new Error('Missing current calendar snapshot')
   }
-  return projectParticipationCalendar(observation, () => Promise.resolve(saved))
+  return calendarSegments(observation, saved)
 }

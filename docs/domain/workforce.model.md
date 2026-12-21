@@ -71,7 +71,7 @@ This section corresponds to [Human Operations](resource.invariants.md#ports-5). 
 
 ### 個人班表
 
-[排班模型](../../src/contexts/operations/domain/workforce-scheduling-schedule.aggregate.ts)接受單一人員及班表版本的明列日期，並綁定日曆識別與版本。[排班查詢](../../src/contexts/operations/application/workforce-schedule.query.ts)只讀指定快照，找不到回傳 not-found，不改用最新版。伺服器入口 taiwanSchedule 僅投影呼叫端提供的事實，不發布班表、不授權讀取人員紀錄。人員資格、證據真偽及適用假日由來源確認。
+[排班模型](../../src/contexts/operations/domain/workforce-scheduling-schedule.aggregate.ts)接受單一人員及班表版本的明列日期，並綁定日曆識別與版本。[排班查詢](../../src/contexts/operations/application/workforce-schedule.query.ts)只讀班表指定的台灣日曆快照。快照缺失、時區或版本不符、排班無效或仍待補假時，發布回傳 invalid，工時評估回傳 incomplete，均不改用最新版。人員資格、證據真偽及適用假日由來源確認。
 
 - 工作日須有一段以上正長度班段，採 Unix 毫秒左閉右開，允許相接，拒絕重疊。日期以快照時區為準，班段可結束於隔日零時。跨日班由來源先按當地日界分段。
 - 休息日和例假保留不同性質，均不得預排正常班段。不從星期幾推算日別。未列日期不補成休假。日期重複、超出日曆範圍或班段無效時整份回傳 invalid。

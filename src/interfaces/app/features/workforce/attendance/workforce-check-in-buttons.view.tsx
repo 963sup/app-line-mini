@@ -1,7 +1,7 @@
 import { CheckoutTime } from './workforce-working-time.view'
 import { refreshFamilies } from '../../../query/query-refresh.model'
-import { useWorkforce } from '../workforce-query-keys.model'
-import { activityListOptions } from './workforce-activity-list-query.model'
+import { useCommand, workforceKeys } from '../workforce-query-keys.model'
+import { useOwnParticipation } from './workforce-activity-list-query.model'
 import * as m from '@/interfaces/app/i18n/generated/messages.js'
 import { useQueryClient } from '@tanstack/react-query'
 import { formatDateTime } from '@/interfaces/app/i18n/i18n-formatting.model'
@@ -72,11 +72,7 @@ function AuthorizedCheckIn({
   const client = useQueryClient()
   const locationNotice = useId()
   const [retry, setRetry] = useState<Command>()
-  const { sources, useView, useCommand } = useWorkforce()
-  const query = useView(
-    'activity',
-    activityListOptions(subject, ownerId, repositoryId, { member: subject }),
-  )
+  const query = useOwnParticipation(subject, ownerId, repositoryId)
   const change = useCommand('activity.record', {
     async mutationFn(command: Command) {
       const data =
@@ -95,10 +91,9 @@ function AuthorizedCheckIn({
         result.status === 'unauthenticated'
       )
         await refreshFamilies(client, [
-          sources.activity(subject, ownerId),
-          sources.time(subject, ownerId),
-          sources.activeParticipation(subject),
-          sources.eligibleParticipation(subject),
+          ...workforceKeys.timeViews({ expectedSubject: subject, organizationId: ownerId }),
+          workforceKeys.activeParticipation(subject),
+          workforceKeys.eligibleParticipation(subject),
         ])
       if (result?.status === 'ok') onConfirmed?.()
     },

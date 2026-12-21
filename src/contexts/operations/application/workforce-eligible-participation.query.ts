@@ -1,31 +1,6 @@
 import { participationAccess } from '../domain/workforce-attendance-check-in-access.policy.ts'
 import type { Access, ActivityScope } from '../contracts/workforce-public.api.ts'
 
-/** Return only currently actionable source candidates. Authorization is bound to the actor
- * and shared read snapshot; this is discovery, not a reservation or permission to commit.
- */
-export async function eligibleParticipation(
-  candidates: ReadonlyArray<ActivityScope & { name: string }>,
-  authorize: (scope: ActivityScope) => Promise<Access | undefined>,
-) {
-  const results = await Promise.all(
-    candidates.map(async ({ ownerId, repositoryId, name }) => {
-      const access = await authorize({ ownerId, repositoryId })
-      if (!access || access.archived) return []
-      return [
-        {
-          ownerId,
-          repositoryId,
-          name,
-          ownerGeneration: access.ownerGeneration,
-          canManage: access.canManage,
-        },
-      ]
-    }),
-  )
-  return results.flat()
-}
-
 /** Reject foreign personal scopes before reading. Shared by group, personal and direct participation. */
 export async function readParticipationAccess(
   subject: string,
@@ -37,7 +12,9 @@ export async function readParticipationAccess(
   return participationAccess(subject, ownerId, await permission())
 }
 
-/** Only the actor and their current organizations can contribute candidates to this snapshot. */
+/** Discover candidates for the actor and current organizations in one snapshot.
+ * A visible repository still requires authorization here and again at commit.
+ */
 export async function listEligibleActivities(
   subject: string,
   ports: {
@@ -56,8 +33,21 @@ export async function listEligibleActivities(
       (await ports.visible(ownerId)).map(({ id, name }) => ({ ownerId, repositoryId: id, name })),
     ),
   )
-  return {
-    status: 'ok',
-    repositories: await eligibleParticipation(groups.flat(), ports.authorize),
-  } as const
+  const { authorize } = ports
+  const repositories = await Promise.all(
+    groups.flat().map(async ({ ownerId, repositoryId, name }) => {
+      const access = await authorize({ ownerId, repositoryId })
+      if (!access || access.archived) return []
+      return [
+        {
+          ownerId,
+          repositoryId,
+          name,
+          ownerGeneration: access.ownerGeneration,
+          canManage: access.canManage,
+        },
+      ]
+    }),
+  )
+  return { status: 'ok', repositories: repositories.flat() } as const
 }

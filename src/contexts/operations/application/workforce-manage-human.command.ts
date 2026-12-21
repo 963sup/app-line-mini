@@ -15,7 +15,7 @@ import {
 const forbidden = { status: 'forbidden' } as const
 const conflict = { status: 'conflict' } as const
 
-export async function manageHuman(
+async function manageHuman(
   store: HumanRecords,
   subject: string,
   input: HumanInput,

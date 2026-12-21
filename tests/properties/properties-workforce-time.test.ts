@@ -182,12 +182,21 @@ test('paid lunch, approved replacement, pending changes and incomplete evidence'
   expect(
     await readWorkingTime(anchor, { ...src, periods: [...src.periods, ...src.periods] }),
   ).toMatchObject({ status: 'incomplete' })
-  expect(
-    await readWorkingTime(anchor, { ...src, calendar: () => Promise.resolve(undefined) }),
-  ).toMatchObject({
-    status: 'incomplete',
-  })
 })
+
+test('checkout requires the pinned Taiwan calendar even when another zone has the same offset', async () => {
+  const src = evidence()
+  expect(await readWorkingTime(anchor, src)).toMatchObject({ status: 'calculated' })
+  for (const snapshot of [
+    undefined,
+    { ...edition, version: 'a'.repeat(64) },
+    { ...edition, timeZone: 'Asia/Singapore' },
+  ]) {
+    src.calendar = () => Promise.resolve(snapshot)
+    expect(await readWorkingTime(anchor, src)).toMatchObject({ status: 'incomplete' })
+  }
+})
+
 test('midnight end does not require a following day and rest day has no regular time', async () => {
   const src = evidence()
   const receipt = { ...anchor, checkedInAt: t(20), checkedOutAt: t(24) }

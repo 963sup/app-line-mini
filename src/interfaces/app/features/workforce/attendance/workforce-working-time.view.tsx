@@ -1,35 +1,24 @@
 import { isOrganizationId } from '../../../../../contexts/governance/contracts/organization-client.api'
 import * as m from '@/interfaces/app/i18n/generated/messages.js'
-import { useWorkforce } from '../workforce-query-keys.model'
+import { formatDuration } from '@/interfaces/app/i18n/i18n-formatting.model'
+import { useView } from '../workforce-query-keys.model'
 import { activityListOptions } from './workforce-activity-list-query.model'
 import type { repositoryActivity } from '../../../../../contexts/operations/adapters/inbound/functions/workforce/activity/repository-activity.functions'
 import { Button } from '../../../../shadcn/components/ui/button'
 
 type Receipt = Extract<Awaited<ReturnType<typeof repositoryActivity>>, { sessions: unknown }>
-function duration(ms: number) {
-  const minutes = Math.floor(ms / 60000)
-  return m.duration_hours_minutes({ hours: Math.floor(minutes / 60), minutes: minutes % 60 })
-}
-export function CheckoutTime(props: {
+type CheckoutProps = {
   subject: string
   ownerId: string
   repositoryId: string
   sessionId: string
-}) {
+}
+
+export function CheckoutTime(props: CheckoutProps) {
   return isOrganizationId(props.ownerId) ? <OrganizationCheckout {...props} /> : null
 }
-function OrganizationCheckout({
-  subject,
-  ownerId,
-  repositoryId,
-  sessionId,
-}: {
-  subject: string
-  ownerId: string
-  repositoryId: string
-  sessionId: string
-}) {
-  const { useView } = useWorkforce()
+
+function OrganizationCheckout({ subject, ownerId, repositoryId, sessionId }: CheckoutProps) {
   const query = useView(
     'activity',
     activityListOptions(subject, ownerId, repositoryId, {}, sessionId),
@@ -64,7 +53,7 @@ export function WorkingTimeSummary({ value }: { value: NonNullable<Receipt['work
     >
       <h3 className="font-semibold">{m.work_time_title()}</h3>
       <p>
-        {m.work_time_session()} · {duration(value.elapsedMs)}
+        {m.work_time_session()} · {formatDuration(value.elapsedMs)}
       </p>
       {value.status === 'calculated' ? (
         <>
@@ -76,18 +65,18 @@ export function WorkingTimeSummary({ value }: { value: NonNullable<Receipt['work
               </h4>
               <dl className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-1">
                 <dt>{m.work_time_observed()}</dt>
-                <dd>{duration(day.observedMs)}</dd>
+                <dd>{formatDuration(day.observedMs)}</dd>
                 <dt>{m.work_time_break()}</dt>
-                <dd>{duration(day.deductedMs)}</dd>
+                <dd>{formatDuration(day.deductedMs)}</dd>
                 <dt>{m.work_time_worked()}</dt>
-                <dd>{duration(day.workedMs)}</dd>
+                <dd>{formatDuration(day.workedMs)}</dd>
                 <dt>{m.work_time_normal()}</dt>
-                <dd>{duration(day.regularMs)}</dd>
+                <dd>{formatDuration(day.regularMs)}</dd>
                 <dt className="font-semibold">{m.work_time_candidate()}</dt>
-                <dd className="font-semibold">{duration(day.overtimeCandidateMs)}</dd>
+                <dd className="font-semibold">{formatDuration(day.overtimeCandidateMs)}</dd>
                 <dt>{m.work_time_period()}</dt>
                 <dd>
-                  {duration(day.periodWorkedMs)} / {duration(day.periodLimitMs)}
+                  {formatDuration(day.periodWorkedMs)} / {formatDuration(day.periodLimitMs)}
                 </dd>
               </dl>
             </div>

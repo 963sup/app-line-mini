@@ -84,8 +84,7 @@ function Records({
       await refreshFamilies(client, [
         queryKey,
         workforceKeys.activeParticipation(subject),
-        workforceKeys.time(subject, ownerId),
-        workforceKeys.activity(subject, ownerId),
+        ...workforceKeys.timeViews({ expectedSubject: subject, organizationId: ownerId }),
       ])
       if (result?.status === 'ok') onConfirmed?.()
     },

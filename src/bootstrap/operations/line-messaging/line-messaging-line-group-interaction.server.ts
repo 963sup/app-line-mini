@@ -30,7 +30,7 @@ import type { LineGroupMessage } from '../../../contexts/communication/adapters/
 import { stageGroupReply } from '../../../infrastructure/persistence/messaging/messaging-line-inbox.server.ts'
 import { lineGroupBindingAccess } from '../account/account-line-group-bindings.server.ts'
 import { principalForLineAccount } from '../account/account-principal.server.ts'
-import { authorizeRepositoryCheckIn } from '../workforce/workforce-activity.server.ts'
+import { repositoryActivityAccess } from '../workforce/workforce-access.server.ts'
 
 export async function handleLineGroupInteraction(
   message: LineGroupMessage,
@@ -68,7 +68,7 @@ export async function handleLineGroupInteraction(
               isPresent: (binding) => bindings.isPresent(binding),
               authorize: async (binding, actor) => {
                 const access = await authorizeBoundCheckIn(binding, () =>
-                  authorizeRepositoryCheckIn(scope, binding.resource.id, actor, binding.ownerId),
+                  repositoryActivityAccess(scope, binding.resource.id, actor, binding.ownerId),
                 )
                 const revision = revisions.get(binding.resource.id)
                 if (!access || !revision) return
@@ -138,7 +138,7 @@ export async function groupAccess({
       work: (id) => readRepositoryWorkAccess(scope, id, actor),
       attendance: async (row) =>
         !!(await authorizeBoundCheckIn(row, () =>
-          authorizeRepositoryCheckIn(scope, row.resource.id, actor, row.ownerId),
+          repositoryActivityAccess(scope, row.resource.id, actor, row.ownerId),
         )),
       conversation: async (row) => {
         const record = await (current ??= conversation.read())
@@ -188,7 +188,7 @@ export async function mayReplyToGroup({
         continue
       if (
         await authorizeBoundCheckIn(row, () =>
-          authorizeRepositoryCheckIn(scope, row.resource.id, subject, row.ownerId),
+          repositoryActivityAccess(scope, row.resource.id, subject, row.ownerId),
         )
       )
         count++

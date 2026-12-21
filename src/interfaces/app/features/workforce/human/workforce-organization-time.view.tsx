@@ -1,3 +1,4 @@
+import { formatDuration } from '@/interfaces/app/i18n/i18n-formatting.model'
 import { workforceKeys } from '../workforce-query-keys.model'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
@@ -19,10 +20,6 @@ const today = () =>
   }).format(Date.now())
 const minute = 60000
 const local = (ms: number) => new Date(ms + 8 * 3600000).toISOString()
-function duration(ms: number) {
-  const total = Math.floor(ms / minute)
-  return m.duration_hours_minutes({ hours: Math.floor(total / 60), minutes: total % 60 })
-}
 
 export function OrganizationTime({
   organizationId,
@@ -120,14 +117,14 @@ function WorkDay({ target, data }: { target: Target; data: Result }) {
       {item ? (
         <dl className="grid grid-cols-[1fr_auto] gap-2 tabular-nums">
           <dt>{m.work_time_worked()}</dt>
-          <dd>{duration(item.workedMs)}</dd>
+          <dd>{formatDuration(item.workedMs)}</dd>
           <dt>{m.work_time_normal()}</dt>
-          <dd>{duration(item.regularMs)}</dd>
+          <dd>{formatDuration(item.regularMs)}</dd>
           <dt>{m.work_time_candidate()}</dt>
-          <dd>{duration(item.overtimeCandidateMs)}</dd>
+          <dd>{formatDuration(item.overtimeCandidateMs)}</dd>
           <dt>{m.work_time_period()}</dt>
           <dd>
-            {duration(item.periodWorkedMs)} / {duration(item.periodLimitMs)}
+            {formatDuration(item.periodWorkedMs)} / {formatDuration(item.periodLimitMs)}
           </dd>
         </dl>
       ) : (

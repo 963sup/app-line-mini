@@ -2,13 +2,9 @@ import { organizationTimeContract } from '../../../../contexts/operations/contra
 import { attendanceKey, useRepositoryScope } from '../../query/query-repository-scope.model'
 import { scopedOperations } from '../../query/query-policy.model'
 
-/** Both attendance commands and the active-session view invalidate the same viewer key. */
-const activeParticipationKey = (subject: string) =>
-  ['repository.activity.readOwnActive', subject] as const
 const time = (subject: string, organizationId: string) =>
   [organizationTimeContract.actions.read.operationId, subject, organizationId] as const
 export const workforceKeys = {
-  activity: attendanceKey,
   /** The reader stays bound to the key even when a manager filters by another member. */
   activityScope(subject: string, ownerId: string, repositoryId: string) {
     return {
@@ -30,13 +26,12 @@ export const workforceKeys = {
       attendanceKey(expectedSubject, organizationId),
     ] as const
   },
-  activeParticipation: activeParticipationKey,
+  activeParticipation: (subject: string) => ['repository.activity.readOwnActive', subject] as const,
   eligibleParticipation: (subject: string) =>
     ['repository.activity.listEligible', subject] as const,
 }
-const operations = scopedOperations<'activity' | 'participation', 'activity.record'>(
-  useRepositoryScope,
-)
-export function useWorkforce() {
-  return { sources: workforceKeys, useView: operations.useView, useCommand: operations.useCommand }
-}
+/** Both hooks retain the current repository scope and the shared retry policy. */
+export const { useView, useCommand } = scopedOperations<
+  'activity' | 'participation',
+  'activity.record'
+>(useRepositoryScope)

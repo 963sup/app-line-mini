@@ -2,9 +2,7 @@ import { activeParticipationPointer } from './workforce-active-participation.ser
 import { humanRecords } from './workforce-human.server.ts'
 import { readCompleteView } from '../../../../../../../infrastructure/persistence/firestore/firestore-read-complete-view.server.ts'
 import { stableTupleKey } from '../../../../../../../infrastructure/persistence/firestore/firestore-stable-tuple-key.server.ts'
-import { runFirestoreTransaction } from '../../../../../../../infrastructure/integrations/firebase-admin/firestore/firebase-admin-native-transaction.server.ts'
 import type {
-  Access,
   ActivityScope,
   ActivityWrite,
   ParticipationCommand,
@@ -27,10 +25,6 @@ function attendance(db: Firestore, { repositoryId, ownerId }: ActivityScope) {
     .doc(ownerId)
   return { container, sessions: container.collection('activitySessions') }
 }
-type AuthorizeActivity = (
-  attempt: TransactionScope,
-  scope: ActivityScope,
-) => Promise<Access | undefined>
 
 /** Read the persisted check-in/out fact in the caller's existing snapshot.
  * Missing, mismatched or other event kinds cannot authorize private delivery.
@@ -55,7 +49,8 @@ export async function readActivityEvent(
     return event as CheckInOutEvent
 }
 
-function participationSource(
+/** Bind the actor's pointer, movement and session to the same authorization snapshot. */
+export function participationSource(
   attempt: TransactionScope,
   subject: string,
   authorize: ParticipationSource['authorize'],
@@ -68,24 +63,6 @@ function participationSource(
     authorize,
     session: (scope, id) => readActivitySession(attempt, scope, id),
   }
-}
-
-/** Reuse the actor-bound participation adapter in one read-only authorization snapshot. */
-export function readOwnActivity<T>(
-  db: Firestore,
-  authorize: AuthorizeActivity,
-  subject: string,
-  read: (source: ParticipationSource, subject: string) => Promise<T>,
-) {
-  return runFirestoreTransaction(
-    db,
-    (_, attempt) =>
-      read(
-        participationSource(attempt, subject, (target) => authorize(attempt, target)),
-        subject,
-      ),
-    { readOnly: true },
-  )
 }
 
 /** Bind session filters to the caller's authorized read-only attempt. */

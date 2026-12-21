@@ -1,5 +1,5 @@
 import { intervalDuration } from '../domain/workforce-working-time-time-interval.vo.ts'
-import { resolveSchedule } from '../domain/workforce-scheduling-schedule.aggregate.ts'
+import { readConfirmedSchedule } from './workforce-schedule.query.ts'
 import { assessWorkDay } from '../domain/workforce-working-time-assessment.service.ts'
 import type {
   Observation,
@@ -116,10 +116,8 @@ export async function assessWindow(
   }
   const days: Extract<WorkingTime, { status: 'calculated' }>['days'] = []
   for (const policy of selected) {
-    const calendar = await source.calendar(policy.plan.calendarVersion)
-    if (!calendar || calendar.timeZone !== 'Asia/Taipei') return incomplete
-    const schedule = resolveSchedule(policy.plan, calendar)
-    if (schedule.status !== 'ok' || schedule.pendingSubstitutions.length) return incomplete
+    const schedule = await readConfirmedSchedule(policy.plan, source)
+    if (!schedule) return incomplete
     let periodWorkedMs = 0
     const start = Temporal.PlainDate.from(schedule.days[0].date)
     for (const [index, day] of schedule.days.entries()) {

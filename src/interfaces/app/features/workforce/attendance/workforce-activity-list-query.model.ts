@@ -1,6 +1,6 @@
 import { queryOptions } from '@tanstack/react-query'
 import { repositoryActivity } from '../../../../../contexts/operations/adapters/inbound/functions/workforce/activity/repository-activity.functions'
-import { workforceKeys } from '../workforce-query-keys.model'
+import { useView, workforceKeys } from '../workforce-query-keys.model'
 
 /** Share a list only when viewer, repository, session and every filter match. */
 export function activityListOptions(
@@ -24,4 +24,12 @@ export function activityListOptions(
         },
       }),
   })
+}
+
+/** Check-in controls and quick actions always request the viewer's own sessions. */
+export function useOwnParticipation(subject: string, ownerId: string, repositoryId: string) {
+  return useView(
+    'activity',
+    activityListOptions(subject, ownerId, repositoryId, { member: subject }),
+  )
 }

@@ -1,4 +1,4 @@
-import { formatDateTime } from '@/interfaces/app/i18n/i18n-formatting.model'
+import { formatDateTime, formatDuration } from '@/interfaces/app/i18n/i18n-formatting.model'
 import * as m from '@/interfaces/app/i18n/generated/messages.js'
 import {
   Table,
@@ -78,10 +78,6 @@ function SessionDetail({
   subject: string
   showMember: boolean
 }) {
-  const minutes =
-    session.checkedOutAt === undefined
-      ? undefined
-      : Math.floor((session.checkedOutAt - session.checkedInAt) / 60_000)
   return (
     <TableRow>
       {showMember && (
@@ -100,12 +96,9 @@ function SessionDetail({
         {session.checkedOutAt === undefined ? '—' : <Location value={session.checkOutLocation} />}
       </TableCell>
       <TableCell>
-        {minutes === undefined
+        {session.checkedOutAt === undefined
           ? '—'
-          : m.duration_hours_minutes({
-              hours: Math.floor(minutes / 60),
-              minutes: minutes % 60,
-            })}
+          : formatDuration(session.checkedOutAt - session.checkedInAt)}
       </TableCell>
     </TableRow>
   )

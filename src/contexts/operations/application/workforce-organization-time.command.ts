@@ -1,5 +1,5 @@
 import { permitsWorkManagement } from '../domain/workforce-working-time-organization.policy.ts'
-import { resolveSchedule } from '../domain/workforce-scheduling-schedule.aggregate.ts'
+import { readConfirmedSchedule } from './workforce-schedule.query.ts'
 import type { OrganizationTimeInput, WorkPeriod } from '../contracts/workforce-public.api.ts'
 import type { TransactionScope } from '../../../core/transaction/transaction-scope.core.ts'
 import type { UnitOfWork } from '../../../core/transaction/transaction-unit-of-work.core.ts'
@@ -44,10 +44,7 @@ async function publish(
     (current && current.plan.days[0].date !== date)
   )
     return invalid
-  const calendar = await store.calendar(plan.calendarVersion)
-  if (!calendar || calendar.timeZone !== 'Asia/Taipei') return invalid
-  const resolved = resolveSchedule(plan, calendar)
-  if (resolved.status !== 'ok' || resolved.pendingSubstitutions.length) return invalid
+  if (!(await readConfirmedSchedule(plan, store))) return invalid
   const start = Temporal.PlainDate.from(date)
   const occupied = new Set(
     store.periods.filter((p) => p !== current).flatMap((p) => p.plan.days.map((day) => day.date)),

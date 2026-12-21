@@ -1,5 +1,5 @@
 import { HumanPanel } from '../human/workforce-human.entry'
-import { useWorkforce } from '../workforce-query-keys.model'
+import { useView, workforceKeys } from '../workforce-query-keys.model'
 import { formText } from '@/interfaces/shadcn/lib/form-text'
 import { activityListOptions } from './workforce-activity-list-query.model'
 import * as m from '@/interfaces/app/i18n/generated/messages.js'
@@ -28,10 +28,9 @@ export function RepositoryActivity({
 }) {
   const [filters, setFilters] = useState<{ member?: string; from?: number; until?: number }>({})
   const list = activityListOptions(subject, ownerId, repositoryId, filters, sessionId)
-  const { sources, useView } = useWorkforce()
   const query = useView('activity', list)
   const [showCalendar, setShowCalendar] = useState(false)
-  const scope = sources.activityScope(subject, ownerId, repositoryId)
+  const scope = workforceKeys.activityScope(subject, ownerId, repositoryId)
   const calendarKey = [...scope.prefix, filters, 'participation']
   const participation = useView('participation', {
     queryKey: calendarKey,
