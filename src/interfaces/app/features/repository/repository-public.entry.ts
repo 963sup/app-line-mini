@@ -9,13 +9,21 @@ export const IssueSources = lazy(async () => ({
 export const RepositoryIssues = lazy(async () => ({
   default: (await import('./issue/repository-issues.view')).RepositoryIssues,
 }))
-export {
-  RepositoryAdvancedSettings,
-  RepositoryVisibility,
-  RepositoryGeneral,
-  RepositoryAddressSettings,
-  NamedAccess,
-} from './repository/repository-settings-panel.model'
+export const RepositoryAdvancedSettings = lazy(async () => ({
+  default: (await import('./repository/repository-settings.view')).RepositoryAdvancedSettings,
+}))
+export const RepositoryGeneral = lazy(async () => ({
+  default: (await import('./repository/repository-settings.view')).RepositoryGeneral,
+}))
+export const RepositoryVisibility = lazy(async () => ({
+  default: (await import('./repository/repository-settings.view')).RepositoryVisibility,
+}))
+export const NamedAccess = lazy(async () => ({
+  default: (await import('./access/repository-named-access.view')).NamedAccess,
+}))
+export const RepositoryAddressSettings = lazy(async () => ({
+  default: (await import('./location/repository-address-settings.view')).RepositoryAddressSettings,
+}))
 export {
   useRepositoryList,
   type RepositoryDirectoryEntry,
@@ -54,6 +62,7 @@ export { RepositoryCreateForm } from './repository/repository-create-form.view'
 export const RepositoryVersionBar = lazy(async () => ({
   default: (await import('./version-control/repository-version-bar.view')).RepositoryVersionBar,
 }))
+export type { VersionPresentation } from './version-control/repository-versions.view'
 export const RepositoryVersions = lazy(async () => ({
   default: (await import('./version-control/repository-versions.view')).RepositoryVersions,
 }))

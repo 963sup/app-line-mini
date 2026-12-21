@@ -2,6 +2,7 @@ import * as m from '@/interfaces/app/i18n/generated/messages.js'
 import { Suspense, lazy } from 'react'
 import { useMiniAppContext } from '../../../layouts/mini-app/mini-app-context.model'
 import { ConfirmedWorkPage } from '../../repository/conversation/repository-confirmed-work.page'
+import { PersonalFinancialHistory } from '../../../features/finance/disbursement/finance-disbursement.entry'
 
 const FinanceWorkspace = lazy(() =>
   import('../../../workflows/financial-operations/financial-operations-public.entry').then(
@@ -15,24 +16,25 @@ const FinancialOperationsWorkspace = lazy(async () => ({
     await import('../../../workflows/financial-operations/financial-operations-public.entry')
   ).FinancialOperationsWorkspace,
 }))
-const labels = {
-  ledger: m.ledger,
-  applications: m.applications,
-  approvals: m.approvals,
-  reconciliation: m.reconciliation,
-  budget: m.budget,
+const screens = {
+  ledger: { label: m.ledger, mode: 'ledger' },
+  applications: { label: m.applications, mode: 'request' },
+  approvals: { label: m.approvals, mode: 'review-and-reward' },
+  reconciliation: { label: m.reconciliation, mode: 'reconcile' },
+  budget: { label: m.budget, mode: 'all-budget' },
 } as const
 
 /** Five Finance destinations sharing the Points financial operations and existing currency workflows. */
-export function FinancePage({ view }: { view: keyof typeof labels }) {
+export function FinancePage({ view }: { view: keyof typeof screens }) {
   const session = useMiniAppContext()
   if (!session) return <p>{m.sign_in_required()}</p>
   const subject = session.account.id
+  const { label, mode } = screens[view]
   // Do not accept a scope that would be discarded when the account directory finishes loading.
   const resolvingAccount = session.directory?.isPending || session.directory?.isPlaceholderData
   return (
-    <section aria-label={labels[view]()} className="grid gap-4">
-      <h1>{labels[view]()}</h1>
+    <section aria-label={label()} className="grid gap-4">
+      <h1>{label()}</h1>
       {resolvingAccount ? (
         <p role="status">{m.loading_points_finance()}</p>
       ) : (
@@ -44,23 +46,13 @@ export function FinancePage({ view }: { view: keyof typeof labels }) {
               session.directory?.data?.state === 'ready' ? session.directory.data.accounts : []
             }
             defaultAccount={session.selected?.id}
-            mode={
-              view === 'budget'
-                ? 'all-budget'
-                : view === 'applications'
-                  ? 'request'
-                  : view === 'approvals'
-                    ? 'review-and-reward'
-                    : view === 'reconciliation'
-                      ? 'reconcile'
-                      : 'ledger'
-            }
+            mode={mode}
           />
         </Suspense>
       )}
       {view === 'applications' && (
-        <Suspense fallback={<p role="status">{m.loading_financial_history()}</p>}>
-          <FinancialOperationsWorkspace subject={subject} accounts={[]} mode="history" />
+        <Suspense fallback={<p role="status">{m.loading_personal_history()}</p>}>
+          <PersonalFinancialHistory subject={subject} />
         </Suspense>
       )}
       {view === 'applications' ? (

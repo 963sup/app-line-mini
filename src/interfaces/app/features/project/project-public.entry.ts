@@ -9,16 +9,12 @@ export {
   RepositoryProjectLinks,
   RepositoryProjectViews,
 } from './repository-link/project-repository-project-links.view'
-export { CreateDraftIssue } from './project-item/project-create-draft-issue.view'
-export { ConvertDraftIssue } from './project-item/project-convert-draft-issue.view'
 
 export const ViewForm = lazy(async () => ({
   default: (await import('./views/project-view-form.view')).ViewForm,
 }))
-export { ItemArchiveButton } from './project-item/project-item-archive-button.view'
 export { OwnerProjects } from './project/project-owner-projects.view'
 export { useProjectRepositoryLink } from './repository-link/project-change-project-repository-link.model'
 export { CreateProjectForm } from './project/project-create-project-form.view'
-export { RemoveProjectIssue } from './project-item/project-remove-project-issue.view'
 
 export { ProjectSavedView } from './views/project-saved-view.view'

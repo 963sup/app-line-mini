@@ -184,6 +184,64 @@ function DefaultOption({
   )
 }
 
+function FieldOptionRows({
+  options,
+  setOptions,
+  disabled,
+  iteration = false,
+  onRemove,
+}: {
+  options: ProjectField['options']
+  setOptions: (options: ProjectField['options']) => void
+  disabled: boolean
+  iteration?: boolean
+  onRemove?: (id: string) => void
+}) {
+  const Group = iteration ? 'fieldset' : 'div'
+  return options.map((option, index) => {
+    const update = (patch: Partial<typeof option>) =>
+      setOptions(options.map((entry) => (entry.id === option.id ? { ...entry, ...patch } : entry)))
+    return (
+      <Group key={option.id} className={iteration ? 'grid gap-1 rounded border p-2' : 'grid gap-1'}>
+        <label>
+          {m.field_option({ number: index + 1 })}
+          <Input
+            required
+            maxLength={128}
+            value={option.name}
+            disabled={disabled}
+            onChange={(event) => update({ name: event.target.value })}
+          />
+        </label>
+        {iteration &&
+          (['startOn', 'endOn'] as const).map((key) => (
+            <label key={key}>
+              {key === 'startOn' ? m.iteration_start() : m.iteration_end()}
+              <Input
+                type="date"
+                required
+                value={option[key] ?? ''}
+                disabled={disabled}
+                onChange={(event) => update({ [key]: event.target.value })}
+              />
+            </label>
+          ))}
+        <Button
+          type="button"
+          variant="outline"
+          disabled={disabled || options.length <= 1}
+          onClick={() => {
+            setOptions(options.filter((entry) => entry.id !== option.id))
+            onRemove?.(option.id)
+          }}
+        >
+          {m.remove_field_option({ name: option.name })}
+        </Button>
+      </Group>
+    )
+  })
+}
+
 function PeriodFields({
   periods,
   setPeriods,
@@ -245,52 +303,7 @@ function PeriodFields({
           {m.generate_iterations()}
         </Button>
       </div>
-      {periods.map((period, index) => {
-        const update = (patch: Partial<typeof period>) =>
-          setPeriods(periods.map((p) => (p.id === period.id ? { ...p, ...patch } : p)))
-        return (
-          <fieldset key={period.id} className="grid gap-1 rounded border p-2">
-            <label>
-              {m.field_option({ number: index + 1 })}
-              <Input
-                required
-                maxLength={128}
-                value={period.name}
-                disabled={disabled}
-                onChange={(event) => update({ name: event.target.value })}
-              />
-            </label>
-            <label>
-              {m.iteration_start()}
-              <Input
-                type="date"
-                required
-                value={period.startOn ?? ''}
-                disabled={disabled}
-                onChange={(event) => update({ startOn: event.target.value })}
-              />
-            </label>
-            <label>
-              {m.iteration_end()}
-              <Input
-                type="date"
-                required
-                value={period.endOn ?? ''}
-                disabled={disabled}
-                onChange={(event) => update({ endOn: event.target.value })}
-              />
-            </label>
-            <Button
-              type="button"
-              variant="outline"
-              disabled={disabled || periods.length <= 1}
-              onClick={() => setPeriods(periods.filter((p) => p.id !== period.id))}
-            >
-              {m.remove_field_option({ name: period.name })}
-            </Button>
-          </fieldset>
-        )
-      })}
+      <FieldOptionRows options={periods} setOptions={setPeriods} disabled={disabled} iteration />
       <Button
         type="button"
         variant="outline"
@@ -373,38 +386,16 @@ function FieldDefinitionForm({
       {field.kind === 'iteration' && (
         <PeriodFields periods={options} setPeriods={setOptions} disabled={disabled} />
       )}
-      {field.kind !== 'iteration' &&
-        options.map((option, index) => (
-          <div key={option.id} className="grid gap-1">
-            <label>
-              {m.field_option({ number: index + 1 })}
-              <Input
-                required
-                maxLength={128}
-                value={option.name}
-                disabled={disabled}
-                onChange={(event) =>
-                  setOptions(
-                    options.map((entry) =>
-                      entry.id === option.id ? { ...entry, name: event.target.value } : entry,
-                    ),
-                  )
-                }
-              />
-            </label>
-            <Button
-              type="button"
-              variant="outline"
-              disabled={disabled || options.length <= 1}
-              onClick={() => {
-                setOptions(options.filter((entry) => entry.id !== option.id))
-                if (defaultOptionId === option.id) setDefaultOptionId('')
-              }}
-            >
-              {m.remove_field_option({ name: option.name })}
-            </Button>
-          </div>
-        ))}
+      {field.kind !== 'iteration' && (
+        <FieldOptionRows
+          options={options}
+          setOptions={setOptions}
+          disabled={disabled}
+          onRemove={(id) => {
+            if (defaultOptionId === id) setDefaultOptionId('')
+          }}
+        />
+      )}
       {field.kind === 'single-select' && (
         <DefaultOption
           options={options}

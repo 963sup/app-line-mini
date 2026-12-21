@@ -1,19 +1,27 @@
-import type { ComponentProps } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 import { RepositoryActions } from '../../../features/repository/repository-public.entry'
 import { useRepositoryPageContext } from '../../../layouts/repository/repository-context.model'
 
-export function RepositoryActionsPage({
-  workflow,
-  renderRun,
-}: Pick<ComponentProps<typeof RepositoryActions>, 'workflow' | 'renderRun'>) {
+export function RepositoryActionsPage(
+  props:
+    | Pick<ComponentProps<typeof RepositoryActions>, 'workflow' | 'renderRun'>
+    | { runId: string; backLink: ReactNode },
+) {
   const { subject, ownerId, repositoryId } = useRepositoryPageContext()
-  return (
+  const actions = (
     <RepositoryActions
       subject={subject}
       ownerId={ownerId}
       repositoryId={repositoryId}
-      workflow={workflow}
-      renderRun={renderRun}
+      {...('runId' in props ? { runId: props.runId } : props)}
     />
+  )
+  return 'runId' in props ? (
+    <>
+      {props.backLink}
+      {actions}
+    </>
+  ) : (
+    actions
   )
 }

@@ -1,4 +1,4 @@
-import { contentFileRevisionExists } from '../content/file/content-read-file-reference.server.ts'
+import { contentFileRevisionExists } from '../../../contexts/operations/adapters/outbound/persistence/resource/firestore/resource-file-references.server.ts'
 import { stableTupleKey } from '../../../infrastructure/persistence/firestore/firestore-stable-tuple-key.server.ts'
 import { manageProjectTask } from '../../../contexts/collaboration/contracts/project-application.api.ts'
 import { manageRestrictedAnnouncement } from '../../../contexts/collaboration/contracts/repository-application.api.ts'

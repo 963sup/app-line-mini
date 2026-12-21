@@ -243,10 +243,17 @@ function Active({
 function Setup({ self, busy, run }: Controls & { self?: string }) {
   const [ids, setIds] = useState('')
   const [consent, setConsent] = useState(false)
-  const [extract, setExtract] = useState(true)
-  const [metadata, setMetadata] = useState(false)
-  const [media, setMedia] = useState(false)
-  const [answers, setAnswers] = useState(false)
+  const [options, setOptions] = useState({
+    extract: true,
+    metadata: false,
+    media: false,
+    answers: false,
+  })
+  const { extract, metadata, media, answers } = options
+  function updateOptions(change: Partial<typeof options>) {
+    setConsent(false)
+    setOptions((current) => ({ ...current, ...change }))
+  }
   const authors = [...new Set(ids.split(/[\s,，]+/).filter(Boolean))]
   const valid =
     authors.length > 0 && authors.length <= 50 && authors.every((id) => /^U[0-9a-f]{32}$/i.test(id))
@@ -314,12 +321,7 @@ function Setup({ self, busy, run }: Controls & { self?: string }) {
       <label className="flex items-center gap-2">
         <Switch
           checked={extract}
-          onCheckedChange={(on) => {
-            setConsent(false)
-            setExtract(on)
-            setMedia(false)
-            setAnswers(false)
-          }}
+          onCheckedChange={(on) => updateOptions({ extract: on, media: false, answers: false })}
         />
         {m.assistant_group_extract()}
       </label>
@@ -330,37 +332,21 @@ function Setup({ self, busy, run }: Controls & { self?: string }) {
         </label>
       )}
       <label className="flex items-center gap-2">
-        <Switch
-          checked={metadata}
-          onCheckedChange={(v) => {
-            setConsent(false)
-            setMetadata(v)
-          }}
-        />
+        <Switch checked={metadata} onCheckedChange={(v) => updateOptions({ metadata: v })} />
         {m.assistant_group_metadata()}
       </label>
       {extract && (
         <label className="flex items-center gap-2">
           <Switch
             checked={media}
-            onCheckedChange={(v) => {
-              setConsent(false)
-              setMedia(v)
-              setAnswers(false)
-            }}
+            onCheckedChange={(v) => updateOptions({ media: v, answers: false })}
           />
           {m.assistant_group_media()}
         </label>
       )}
       {media && (
         <label className="flex items-center gap-2">
-          <Switch
-            checked={answers}
-            onCheckedChange={(v) => {
-              setConsent(false)
-              setAnswers(v)
-            }}
-          />
+          <Switch checked={answers} onCheckedChange={(v) => updateOptions({ answers: v })} />
           {m.assistant_group_answers()}
         </label>
       )}

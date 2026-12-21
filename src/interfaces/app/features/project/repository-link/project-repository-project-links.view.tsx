@@ -4,11 +4,10 @@ import { NativeSelect, NativeSelectOption } from '@/interfaces/shadcn/components
 import { failureText } from '@/interfaces/app/feedback/feedback-failure-text.model'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { useQuery } from '@tanstack/react-query'
 import { Input } from '../../../../shadcn/components/ui/input'
 import { Button } from '../../../../shadcn/components/ui/button'
 import { useProjectRepositoryLink } from './project-change-project-repository-link.model'
-import { projectListOptions } from '../project/project-queries.model'
+import { useProjectList } from '../project/project-queries.model'
 
 export function RepositoryProjectLinks({
   ownerId,
@@ -23,13 +22,10 @@ export function RepositoryProjectLinks({
   canEdit: boolean
   renderLink: (number: number, title: string) => ReactNode
 }) {
-  const options = projectListOptions(subject, ownerId)
-  const query = useQuery(options)
+  const query = useProjectList(subject, ownerId)
   const [selection, setSelection] = useState('')
   const [search, setSearch] = useState('')
-  const { changeLink, isPending, isError, error } = useProjectRepositoryLink(subject, ownerId, () =>
-    setSelection(''),
-  )
+  const change = useProjectRepositoryLink(subject, ownerId, () => setSelection(''))
   if (query.isPending) return <p role="status">{m.loading_projects()}</p>
   if (query.isError)
     return <ReadFailure message={failureText(query.error)} onRetry={() => void query.refetch()} />
@@ -61,8 +57,8 @@ export function RepositoryProjectLinks({
                 <Button
                   size="sm"
                   variant="outline"
-                  disabled={isPending}
-                  onClick={() => changeLink({ action: 'unlink', projectId: p.id, repositoryId })}
+                  disabled={change.isPending}
+                  onClick={() => change.mutate({ action: 'unlink', projectId: p.id, repositoryId })}
                 >
                   {m.unlink()}
                 </Button>
@@ -82,7 +78,7 @@ export function RepositoryProjectLinks({
             <form
               onSubmit={(event) => {
                 event.preventDefault()
-                if (selection) changeLink({ action: 'link', projectId: selection, repositoryId })
+                if (selection) change.mutate({ action: 'link', projectId: selection, repositoryId })
               }}
             >
               <label>
@@ -100,7 +96,12 @@ export function RepositoryProjectLinks({
                   ))}
                 </NativeSelect>
               </label>
-              <Button size="sm" variant="default" type="submit" disabled={!selection || isPending}>
+              <Button
+                size="sm"
+                variant="default"
+                type="submit"
+                disabled={!selection || change.isPending}
+              >
                 {m.link_project()}
               </Button>
             </form>
@@ -109,7 +110,7 @@ export function RepositoryProjectLinks({
           )}
         </details>
       )}
-      {isError && <p role="alert">{failureText(error)}</p>}
+      {change.isError && <p role="alert">{failureText(change.error)}</p>}
     </section>
   )
 }
@@ -125,7 +126,7 @@ export function RepositoryProjectViews({
   subject: string
   renderLink: (number: number, viewId: string, name: string) => ReactNode
 }) {
-  const query = useQuery(projectListOptions(subject, ownerId))
+  const query = useProjectList(subject, ownerId)
   if (query.isPending) return <p role="status">{m.loading_views()}</p>
   if (query.isError)
     return <ReadFailure message={failureText(query.error)} onRetry={() => void query.refetch()} />

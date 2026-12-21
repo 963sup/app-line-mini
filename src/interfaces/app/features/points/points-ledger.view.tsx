@@ -12,6 +12,10 @@ import type { PointsInput } from '../../../../contexts/operations/contracts/reso
 import { pointsScope } from './points-query-keys.model'
 import { run } from '../../../../contexts/operations/adapters/inbound/functions/resource/financial/points/points.functions'
 
+type AdjustmentDraft = { amount: string; reason: string; original?: string; requestId: string }
+
+const newDraft = (): AdjustmentDraft => ({ amount: '', reason: '', requestId: crypto.randomUUID() })
+
 /** Account identity uses the issuer; the selected source is a distinct authorization and query scope. */
 export function PointsLedger({
   subject,
@@ -34,10 +38,7 @@ export function PointsLedger({
   const [cursor, setCursor] = useState<number>()
   const [name, setName] = useState('Points')
   const [action, setAction] = useState<'grant' | 'deduct'>('grant')
-  const [amount, setAmount] = useState('')
-  const [reason, setReason] = useState('')
-  const [original, setOriginal] = useState<string>()
-  const [requestId, setRequestId] = useState(() => crypto.randomUUID())
+  const [{ amount, reason, original, requestId }, setDraft] = useState(newDraft)
   const queryClient = useQueryClient()
   const scope = { expectedSubject: subject, enterpriseId, organizationId: source }
   const key = [...pointsScope(subject), enterpriseId] as const
@@ -60,27 +61,22 @@ export function PointsLedger({
       return result
     },
     onSuccess: () => {
-      setRequestId(crypto.randomUUID())
-      setAmount('')
-      setReason('')
-      setOriginal(undefined)
+      setDraft(newDraft())
       setCursor(undefined)
     },
     onSettled: () => refreshFamilies(queryClient, [pointsScope(subject)]),
   })
   // Changing an intent starts a new receipt; retrying unchanged input reuses its key.
-  function changed() {
-    setRequestId(crypto.randomUUID())
+  function changed(patch: Partial<Omit<AdjustmentDraft, 'requestId'>> = {}) {
+    const nextRequestId = crypto.randomUUID()
+    setDraft((current) => ({ ...current, ...patch, requestId: nextRequestId }))
     mutation.reset()
   }
   // Both holder and source selectors abandon the current adjustment draft.
   function selectHolder(holder: string) {
     setUserId(holder)
     setCursor(undefined)
-    setOriginal(undefined)
-    setAmount('')
-    setReason('')
-    changed()
+    changed({ original: undefined, amount: '', reason: '' })
   }
   const current = query.isError || query.isFetching ? undefined : query.data
   if (query.isPending || query.isFetching) return <p role="status">{m.loading_points()}</p>
@@ -96,8 +92,7 @@ export function PointsLedger({
             onClick={() => {
               setUserId(subject)
               setCursor(undefined)
-              setOriginal(undefined)
-              changed()
+              changed({ original: undefined })
             }}
           >
             {m.back_my_accounts()}
@@ -273,10 +268,7 @@ export function PointsLedger({
                       required
                       value={amount}
                       disabled={mutation.isPending}
-                      onChange={(e) => {
-                        setAmount(e.target.value)
-                        changed()
-                      }}
+                      onChange={(e) => changed({ amount: e.target.value })}
                     />
                   </label>
                 </>
@@ -288,10 +280,7 @@ export function PointsLedger({
                   maxLength={512}
                   value={reason}
                   disabled={mutation.isPending}
-                  onChange={(e) => {
-                    setReason(e.target.value)
-                    changed()
-                  }}
+                  onChange={(e) => changed({ reason: e.target.value })}
                 />
               </label>
               <Button
@@ -309,10 +298,7 @@ export function PointsLedger({
                   type="button"
                   variant="outline"
                   disabled={mutation.isPending}
-                  onClick={() => {
-                    setOriginal(undefined)
-                    changed()
-                  }}
+                  onClick={() => changed({ original: undefined })}
                 >
                   {m.cancel_reversal()}
                 </Button>
@@ -327,15 +313,7 @@ export function PointsLedger({
             organizationNames={organizationNames}
             disabled={mutation.isPending}
             renderCheckout={userId === subject ? renderCheckout : undefined}
-            onReverse={
-              manage
-                ? (id) => {
-                    setOriginal(id)
-                    setReason('')
-                    changed()
-                  }
-                : undefined
-            }
+            onReverse={manage ? (id) => changed({ original: id, reason: '' }) : undefined}
           />
           <div className="flex gap-2">
             {cursor !== undefined && (

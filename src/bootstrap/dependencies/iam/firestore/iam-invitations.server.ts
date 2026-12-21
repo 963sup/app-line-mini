@@ -24,7 +24,7 @@ import {
   publishAccountAccessChange,
   readAccountOwnership,
 } from '../../../operations/account/account-collaboration.server.ts'
-import { affiliatedOrganizations } from '../../../operations/account/account-enterprise-organizations.server.ts'
+import { governedAccountIds } from '../../../../contexts/governance/adapters/outbound/persistence/organization/firestore/organization-governance.server.ts'
 
 /** Read-only views and atomic grants each bind all providers to a single attempt. */
 export function firestoreInvitations(
@@ -48,7 +48,7 @@ export function firestoreInvitations(
           {
             ...sources(scope),
             list: (field, id) => invitationRows(scope, field, id),
-            organizations: (id) => affiliatedOrganizations(scope, id),
+            organizations: (id) => governedAccountIds(scope, id),
             collaborators: (id) => repositories.repositoryDirectCollaborators(scope, id),
           },
           Date.now(),

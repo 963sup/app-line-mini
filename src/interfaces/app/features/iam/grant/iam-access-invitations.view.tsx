@@ -201,8 +201,8 @@ export function AccessInvitations({
     )
   }
   return (
-    <section aria-label={ownerId ? m.invitation_management() : m.received_invitations()}>
-      <h3>{ownerId ? m.invitation_management() : m.received_invitations()}</h3>
+    <section aria-label={m.invitation_management()}>
+      <h3>{m.invitation_management()}</h3>
       {!archived && view === 'invitations' && (
         <form
           onSubmit={(event) => {
@@ -253,7 +253,7 @@ export function AccessInvitations({
           </Button>
         </form>
       )}
-      {ownerId && repositoryId && !archived && view === 'invitations' && (
+      {repositoryId && !archived && view === 'invitations' && (
         <div>
           <p>{m.invitation_link_description()}</p>
           <Button
@@ -264,7 +264,7 @@ export function AccessInvitations({
               const token = Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('')
               mutation.mutate({
                 action: 'create-link',
-                target: { ownerId, repositoryId },
+                target: { ownerId: target.ownerId, repositoryId },
                 attempt: crypto.randomUUID(),
                 token,
               })

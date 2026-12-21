@@ -136,47 +136,43 @@ function Discovery({
 
 function Operation({ subject, intent, target, onConfirmed }: Props & { target: Target }) {
   const confirm = () => onConfirmed(target)
-  if (target.origin) {
-    const origin = target.origin
-    return (
-      <section className="grid gap-3">
-        <h2>
-          {origin.name} → {target.name}
-        </h2>
-        <p>{m.move_notice()}</p>
-        <RepositoryCheckInButtons
-          subject={subject}
-          ownerId={origin.ownerId}
-          repositoryId={origin.repositoryId}
-          archived={false}
-          intent="check-out"
-          expectedGeneration={origin.ownerGeneration}
-          expectedSessionId={origin.sessionId}
-          destination={{
-            ownerId: target.ownerId,
-            repositoryId: target.repositoryId,
-            ownerGeneration: target.ownerGeneration,
-          }}
-          onConfirmed={confirm}
-        />
-      </section>
-    )
-  }
+  const origin = target.origin
+  const source = origin ?? target
   return (
     <section className="grid gap-3">
-      <h2 className="font-semibold">{target.name}</h2>
-      <p className="text-sm break-all">{target.ownerId}</p>
-      {target.arrival && <p>{m.move_arrive()}</p>}
-      {intent === 'movement' || intent === 'check-in' || intent === 'check-out' ? (
+      {origin ? (
+        <>
+          <h2>
+            {origin.name} → {target.name}
+          </h2>
+          <p>{m.move_notice()}</p>
+        </>
+      ) : (
+        <>
+          <h2 className="font-semibold">{target.name}</h2>
+          <p className="text-sm break-all">{target.ownerId}</p>
+          {target.arrival && <p>{m.move_arrive()}</p>}
+        </>
+      )}
+      {origin || intent === 'movement' || intent === 'check-in' || intent === 'check-out' ? (
         <RepositoryCheckInButtons
           subject={subject}
-          ownerId={target.ownerId}
-          repositoryId={target.repositoryId}
+          ownerId={source.ownerId}
+          repositoryId={source.repositoryId}
           archived={false}
-          intent={intent === 'movement' ? 'check-in' : intent}
-          expectedGeneration={target.ownerGeneration}
-          expectedSessionId={target.sessionId}
-          expectedMovementId={target.movementId}
+          intent={origin || intent === 'check-out' ? 'check-out' : 'check-in'}
+          expectedGeneration={source.ownerGeneration}
+          expectedSessionId={source.sessionId}
+          expectedMovementId={origin ? undefined : target.movementId}
+          destination={
+            origin
+              ? {
+                  ownerId: target.ownerId,
+                  repositoryId: target.repositoryId,
+                  ownerGeneration: target.ownerGeneration,
+                }
+              : undefined
+          }
           onConfirmed={confirm}
         />
       ) : intent === 'review' || intent === 'cancel-movement' ? (

@@ -16,7 +16,7 @@ export function useProjectRepositoryLink(
   onCommitted?: () => void,
 ) {
   const client = useQueryClient()
-  const change = useMutation({
+  return useMutation({
     mutationFn: async (command: LinkChange) => {
       const result = await run({ data: { ...command, subject } })
       if (result.status !== 'ok') throw result
@@ -26,10 +26,4 @@ export function useProjectRepositoryLink(
       return refreshFamilies(client, [projectKeys.list(subject, ownerId)])
     },
   })
-  return {
-    changeLink: change.mutate,
-    isPending: change.isPending,
-    isError: change.isError,
-    error: change.error,
-  }
 }

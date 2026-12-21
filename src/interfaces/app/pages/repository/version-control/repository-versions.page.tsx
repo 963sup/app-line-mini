@@ -1,12 +1,10 @@
 import { renderVersionRepository } from './repository-version-navigation.view'
 import { RepositoryVersions } from '../../../features/repository/repository-public.entry'
+import type { VersionPresentation } from '../../../features/repository/repository-public.entry'
 import { useRepositoryPageContext } from '../../../layouts/repository/repository-context.model'
-import type { ComponentProps } from 'react'
 
 /** The shared feature renders one resource section; URLs and navigation remain route-owned. */
-export function VersionsPage(
-  props: Omit<ComponentProps<typeof RepositoryVersions>, 'scope' | 'renderRepository'>,
-) {
+export function VersionsPage(props: VersionPresentation) {
   const { setEditing, subject, ownerId, repositoryId } = useRepositoryPageContext()
   return (
     <RepositoryVersions

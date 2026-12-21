@@ -3,6 +3,10 @@ import { useMemo } from 'react'
 import type { ReactNode } from 'react'
 import { Search } from 'lucide-react'
 import { ManageDraft } from './project-manage-draft.view'
+import { CreateDraftIssue } from './project-create-draft-issue.view'
+import { ConvertDraftIssue } from './project-convert-draft-issue.view'
+import { ItemArchiveButton } from './project-item-archive-button.view'
+import { RemoveProjectIssue } from './project-remove-project-issue.view'
 import { ProjectTableView } from '../views/project-table.view'
 import type { ProjectScope } from '../project-query-keys.model'
 import { Input } from '../../../../shadcn/components/ui/input'
@@ -20,13 +24,12 @@ export function ProjectItems({
   onFilter,
   renderItem,
   renderSource,
-  renderDraftAction,
   archived,
-  renderArchive,
+  onCreated,
+  onRemoved,
   closeDetail,
   toolbar,
-  addItem,
-  fieldScope,
+  manageScope,
   renderDeadlines,
 }: {
   project: ProjectListEntry
@@ -36,18 +39,25 @@ export function ProjectItems({
   renderItem: (item: ProjectItem) => ReactNode
   renderSource: (item: IssueProjectItem) => ReactNode
   archived: boolean
-  renderArchive?: (id: string, archived: boolean) => ReactNode
-  renderDraftAction?: (id: string) => ReactNode
+  onCreated: (id: string) => void
+  onRemoved?: () => void
   closeDetail: ReactNode
   toolbar?: ReactNode
-  addItem?: ReactNode
-  fieldScope?: ProjectScope
+  manageScope?: ProjectScope
   renderDeadlines?: (item: ProjectItem) => ReactNode
 }) {
   const archivedItems = useMemo(() => project.archivedItems ?? [], [project.archivedItems])
   const selectedArchived = archivedItems.find((item) => item.id === itemId)
   const selected = selectedArchived ?? project.items.find((item) => item.id === itemId)
   const items = archived ? archivedItems : project.items
+  const archiveButton = selected && manageScope && (
+    <ItemArchiveButton
+      key={'archive:' + selected.id}
+      {...manageScope}
+      itemId={selected.id}
+      archived={Boolean(selectedArchived)}
+    />
+  )
   return (
     <div className="grid min-w-0 gap-3">
       <div className="flex flex-wrap items-center gap-2">
@@ -74,9 +84,14 @@ export function ProjectItems({
           items={items}
           view={{ name: archived ? '已封存項目' : '所有項目', filter, sort: 'source' }}
           renderItem={renderItem}
-          footer={addItem}
+          footer={
+            manageScope &&
+            !archived && (
+              <CreateDraftIssue key={project.id} {...manageScope} onCreated={onCreated} />
+            )
+          }
           fields={project.fields}
-          fieldScope={fieldScope}
+          fieldScope={manageScope}
           emptyText={filter ? '沒有符合的項目。' : '尚無可見項目。'}
         />
         {itemId && (
@@ -92,16 +107,35 @@ export function ProjectItems({
                 {selected.kind === 'draft' && selected.body && (
                   <p className="whitespace-pre-wrap break-words">{selected.body}</p>
                 )}
-                {selected.kind === 'draft' && fieldScope && (
+                {selected.kind === 'draft' && manageScope && (
                   <ManageDraft
                     key={selected.id + ':' + (selected.contentVersion ?? 0)}
                     item={selected}
-                    scope={fieldScope}
+                    scope={manageScope}
                   />
                 )}
                 {!selectedArchived && renderDeadlines?.(selected)}
-                {selected.kind === 'draft' && renderDraftAction?.(selected.id)}
-                {renderArchive?.(selected.id, Boolean(selectedArchived))}
+                {selected.kind === 'draft' && manageScope && (
+                  <ConvertDraftIssue
+                    key={'convert:' + selected.id}
+                    {...manageScope}
+                    itemId={selected.id}
+                  />
+                )}
+                {manageScope && onRemoved ? (
+                  <div key={'archive:' + selected.id} className="grid gap-2">
+                    {archiveButton}
+                    {selected.kind === 'issue' && (
+                      <RemoveProjectIssue
+                        {...manageScope}
+                        itemId={selected.id}
+                        onRemoved={onRemoved}
+                      />
+                    )}
+                  </div>
+                ) : (
+                  archiveButton
+                )}
               </>
             ) : (
               <p>{m.item_unavailable()}</p>

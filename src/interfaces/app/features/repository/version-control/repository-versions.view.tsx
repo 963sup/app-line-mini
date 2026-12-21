@@ -18,7 +18,7 @@ import { NativeSelect, NativeSelectOption } from '@/interfaces/shadcn/components
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useMemo, useState } from 'react'
 import type { ReactNode, SubmitEvent } from 'react'
-import { FileText, GitBranch, GitCommitHorizontal, History, Plus } from 'lucide-react'
+import { FileText, GitBranch, History, Plus } from 'lucide-react'
 import {
   Dialog,
   DialogContent,
@@ -83,7 +83,7 @@ type BlockDraft = {
   message: string
   focusId?: string
 }
-type Presentation = {
+export type VersionPresentation = {
   onEditingChange?: (editing: boolean) => void
   renderFiles?: (state?: {
     branch: string
@@ -93,12 +93,21 @@ type Presentation = {
   }) => ReactNode
   onDocumentSaved?: (branch: string, id: string) => void
   blocks?: BlockSlots
-  section: VersionSection
   selectedBranch?: string
   selectedPull?: number
   onBranchChange?: (branch: string) => void
   renderNavigation?: VersionNavigation
-}
+} & (
+  | { section: 'files'; blocks?: never }
+  | { section: 'metadata'; blocks?: never }
+  | ({
+      renderNavigation: VersionNavigation
+      onBranchChange: (branch: string) => void
+    } & (
+      | { section: 'content'; blocks: BlockSlots }
+      | { section: 'branches' | 'commits' | 'pulls' | 'fork'; blocks?: never }
+    ))
+)
 
 /** Scope changes remount the editor, so no drafts or successful results leak across actors or repositories. */
 export function RepositoryVersions({
@@ -108,7 +117,7 @@ export function RepositoryVersions({
 }: {
   scope: VersionScope
   renderRepository: RenderRepository
-} & Presentation) {
+} & VersionPresentation) {
   const query = useVersions(scope)
   if (query.isPending)
     return (
@@ -153,9 +162,9 @@ function VersionWorkspace({
   scope: VersionScope
   view: VersionView
   renderRepository: RenderRepository
-} & Presentation) {
+} & VersionPresentation) {
   const client = useQueryClient()
-  const [selected, setSelected] = useState(view.defaultBranch ?? '')
+  const [selected] = useState(view.defaultBranch ?? '')
   const branch =
     view.branches.find((item) => item.name === (selectedBranch ?? selected)) ??
     view.branches.find((item) => item.name === view.defaultBranch)
@@ -209,10 +218,7 @@ function VersionWorkspace({
       if (result.status === 'ok') {
         if (input.action === 'push' && input.format === 'blocks') setDraft(undefined)
         setMessage(m.action_submitted())
-        if (input.action === 'rename-branch') {
-          if (onBranchChange) onBranchChange(input.name)
-          else setSelected(input.name)
-        }
+        if (input.action === 'rename-branch') onBranchChange?.(input.name)
         if (result.repositoryId) {
           if (input.action === 'generate-template') setTemplateId(result.repositoryId)
           else setForkId(result.repositoryId)
@@ -246,7 +252,6 @@ function VersionWorkspace({
     submit(input)
   }
   const busy = mutation.isPending || mutation.isError
-  const isContent = section === 'content'
   const heading = sectionHeading(section)
   const status = (
     <>
@@ -325,20 +330,12 @@ function VersionWorkspace({
       </DialogContent>
     </Dialog>
   )
-  const history = head ? branchHistory(head, view.commits) : []
   const controls = (
     <div className="flex min-w-0 flex-wrap items-center gap-3" aria-label="Version navigation">
-      {renderNavigation ? (
-        renderNavigation(currentBranch)
-      ) : (
-        <span className="text-sm">
-          {view.branches.length} branches · {history.length} commits
-        </span>
-      )}
+      {renderNavigation?.(currentBranch)}
       {head && (
         <span className="break-all text-xs text-muted-foreground">HEAD {head.id.slice(0, 8)}</span>
       )}
-      {dataDialog}
     </div>
   )
   const editor = draft && blocks && writable && draft.branch === currentBranch && (
@@ -481,9 +478,6 @@ function VersionWorkspace({
     <section className="grid min-w-0 gap-4">
       <header className="grid gap-1 empty:hidden">
         {!blocks && <h2 className="text-lg font-semibold">{heading}</h2>}
-        {!blocks && isContent && (
-          <p className="text-xs text-muted-foreground">{m.versioned_data_description()}</p>
-        )}
         {view.upstream && (
           <p className="text-sm">
             Fork of{' '}
@@ -493,22 +487,15 @@ function VersionWorkspace({
       </header>
       {navigation}
       {!editor && status}
-      {isContent && (
+      {section === 'content' && blocks && (
         <article
           aria-label="Data files"
           className="resource-list grid min-w-0 divide-y overflow-hidden"
         >
-          {!blocks && (
-            <div className="flex min-w-0 flex-wrap items-center gap-2 border-b bg-muted/50 p-3 text-sm">
-              <GitCommitHorizontal className="size-4 shrink-0" aria-hidden="true" />
-              <span className="min-w-0 flex-1 break-words font-medium">{head.message}</span>
-              <span className="text-xs text-muted-foreground">{head.id.slice(0, 8)}</span>
-            </div>
-          )}
           {head.snapshot.length ? (
             <ul className="divide-y">
               {head.snapshot.map((entry) => {
-                if (blocks && entry.kind === 'data' && entry.format === 'blocks') {
+                if (entry.kind === 'data' && entry.format === 'blocks') {
                   const rows = index.documents.get(entry.resourceId)
                   if (editor && draft.existing && draft.resourceId === entry.resourceId)
                     return (
@@ -598,7 +585,7 @@ function VersionWorkspace({
                       </li>
                     )
                 }
-                if (blocks && filterId) return null
+                if (filterId) return null
                 const revision = view.commits.find((commit) => commit.id === entry.revisionId)
                 return (
                   <li
@@ -626,7 +613,7 @@ function VersionWorkspace({
                         {entry.kind === 'data' ? entry.content : entry.revisionId}
                       </pre>
                     </details>
-                    {blocks && entry.kind === 'data' && (
+                    {entry.kind === 'data' && (
                       <Backlinks
                         index={index}
                         slots={blocks}
@@ -642,12 +629,10 @@ function VersionWorkspace({
           ) : (
             <p className="p-4 text-sm text-muted-foreground">{m.no_data_documents()}</p>
           )}
-          {blocks && (
-            <div className="flex items-center gap-2 bg-muted/30 px-4 py-2 text-xs text-muted-foreground">
-              <History className="size-3.5 shrink-0" />
-              <span className="truncate">{head.message}</span>
-            </div>
-          )}
+          <div className="flex items-center gap-2 bg-muted/30 px-4 py-2 text-xs text-muted-foreground">
+            <History className="size-3.5 shrink-0" />
+            <span className="truncate">{head.message}</span>
+          </div>
         </article>
       )}
       {section === 'branches' && (
@@ -827,7 +812,7 @@ function VersionWorkspace({
           )}
         </article>
       )}
-      {(section === 'fork' || isContent) && view.upstream && view.canManage && (
+      {(section === 'fork' || section === 'content') && view.upstream && view.canManage && (
         <SyncFork scope={scope} upstream={view.upstream} branch={branch} busy={busy} send={send} />
       )}
 

@@ -2,12 +2,7 @@ import type { ComponentProps, ReactNode } from 'react'
 import { SourceReminderDisclosure } from '../../features/account/reminder/account-reminder.entry'
 import { Suspense } from 'react'
 import { useProjectPageContext } from '../../layouts/project/project-context.model'
-import {
-  ConvertDraftIssue,
-  CreateDraftIssue,
-  ItemArchiveButton,
-  ProjectItems,
-} from '../../features/project/project-public.entry'
+import { ProjectItems } from '../../features/project/project-public.entry'
 
 export function ProjectItemsPage({
   params,
@@ -33,51 +28,14 @@ export function ProjectItemsPage({
   return (
     <ProjectItems
       toolbar={archiveLink}
-      fieldScope={manage ? { subject, ownerId: params.ownerId, projectId: project.id } : undefined}
-      addItem={
-        manage && !search.archived ? (
-          <CreateDraftIssue
-            key={project.id}
-            subject={subject}
-            ownerId={params.ownerId}
-            projectId={project.id}
-            onCreated={onCreated}
-          />
-        ) : undefined
-      }
+      manageScope={manage ? { subject, ownerId: params.ownerId, projectId: project.id } : undefined}
+      onCreated={onCreated}
       archived={search.archived === true}
-      renderArchive={
-        manage
-          ? (id, archived) => (
-              <ItemArchiveButton
-                key={'archive:' + id}
-                projectId={project.id}
-                ownerId={params.ownerId}
-                subject={subject}
-                itemId={id}
-                archived={archived}
-              />
-            )
-          : undefined
-      }
       project={project}
       itemId={search.item}
       filter={search.filter ?? ''}
       onFilter={onFilter}
       renderItem={renderItem}
-      renderDraftAction={
-        manage
-          ? (id) => (
-              <ConvertDraftIssue
-                key={'convert:' + id}
-                subject={subject}
-                ownerId={params.ownerId}
-                projectId={project.id}
-                itemId={id}
-              />
-            )
-          : undefined
-      }
       renderDeadlines={(item) =>
         project.fields
           ?.filter(

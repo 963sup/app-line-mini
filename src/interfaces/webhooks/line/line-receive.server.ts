@@ -9,6 +9,15 @@ import {
 } from '../../../contexts/communication/adapters/inbound/line/line-payload.adapter.ts'
 import type { WebhookBatch } from '../../../contexts/communication/adapters/inbound/line/line-payload.adapter.ts'
 
+function privateEvents(batch: WebhookBatch): WebhookBatch {
+  return {
+    ...batch,
+    events: batch.events.filter(
+      (event) => isInputRecord(event.source) && event.source.type === 'user',
+    ),
+  }
+}
+
 /** Verify before decoding. Channel-specific jobs stay opaque to the ingress coordinator. */
 export function createLineReceiver<
   TEntry,
@@ -54,12 +63,6 @@ export function createLineReceiver<
         controls.set(index, event)
       } else payload.events.push(event)
     }
-    const privateEvents = (batch: WebhookBatch) => ({
-      ...batch,
-      events: batch.events.filter(
-        (event) => isInputRecord(event.source) && event.source.type === 'user',
-      ),
-    })
     const batch = selectEvents(privateEvents(payload), entries)
     if (!batch) return new Response(null, { status: 400 })
     if (batch.jobs.length) await accept(batch)
@@ -131,12 +134,7 @@ export async function receiveSignedEvents(
     group: (batch: WebhookBatch) => Promise<void>
   },
 ) {
-  const personal = {
-    ...batch,
-    events: batch.events.filter(
-      (event) => isInputRecord(event.source) && event.source.type === 'user',
-    ),
-  }
+  const personal = privateEvents(batch)
   if (personal.events.length) {
     await handlers.registration(personal)
     await handlers.trial(personal)

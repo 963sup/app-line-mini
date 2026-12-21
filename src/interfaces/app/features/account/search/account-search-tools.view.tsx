@@ -122,30 +122,37 @@ export function SearchTools({
     setPanel(next)
   }
 
+  function kindSelect(
+    value: SearchSettings['kind'],
+    allLabel: string,
+    select: (kind?: SearchSettings['kind']) => void,
+  ) {
+    return (
+      <label className="grid gap-1 text-sm">
+        {m.resource_type()}
+        <NativeSelect
+          value={value ?? ''}
+          onChange={(event) =>
+            select(isSearchKind(event.target.value) ? event.target.value : undefined)
+          }
+        >
+          <NativeSelectOption value="">{allLabel}</NativeSelectOption>
+          {searchKinds.map((kind) => (
+            <NativeSelectOption key={kind} value={kind}>
+              {kindLabels[kind]}
+            </NativeSelectOption>
+          ))}
+        </NativeSelect>
+      </label>
+    )
+  }
+
   return (
     <>
       <div className="flex flex-wrap items-end gap-2">
-        <label className="grid gap-1 text-sm">
-          {m.resource_type()}
-          <NativeSelect
-            value={options.kind ?? ''}
-            onChange={(event) => {
-              const kind = event.target.value
-              options.onChange({
-                term,
-                sort: options.sort,
-                kind: isSearchKind(kind) ? kind : undefined,
-              })
-            }}
-          >
-            <NativeSelectOption value="">{m.all_types()}</NativeSelectOption>
-            {searchKinds.map((kind) => (
-              <NativeSelectOption key={kind} value={kind}>
-                {kindLabels[kind]}
-              </NativeSelectOption>
-            ))}
-          </NativeSelect>
-        </label>
+        {kindSelect(options.kind, m.all_types(), (kind) =>
+          options.onChange({ term, sort: options.sort, kind }),
+        )}
         <label className="grid gap-1 text-sm">
           {m.sort()}
           <NativeSelect
@@ -247,25 +254,8 @@ export function SearchTools({
                     onChange={(event) => setDraft({ ...draft, term: event.target.value })}
                   />
                 </label>
-                {panel === 'advanced' && (
-                  <label className="grid gap-1 text-sm">
-                    {m.resource_type()}
-                    <NativeSelect
-                      value={draft.kind ?? ''}
-                      onChange={(event) => {
-                        const kind = event.target.value
-                        setDraft({ ...draft, kind: isSearchKind(kind) ? kind : undefined })
-                      }}
-                    >
-                      <NativeSelectOption value="">{m.any_type()}</NativeSelectOption>
-                      {searchKinds.map((kind) => (
-                        <NativeSelectOption key={kind} value={kind}>
-                          {kindLabels[kind]}
-                        </NativeSelectOption>
-                      ))}
-                    </NativeSelect>
-                  </label>
-                )}
+                {panel === 'advanced' &&
+                  kindSelect(draft.kind, m.any_type(), (kind) => setDraft({ ...draft, kind }))}
                 <DialogFooter>
                   <Button type="button" variant="outline" onClick={() => setPanel(null)}>
                     {m.cancel()}

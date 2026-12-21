@@ -6,7 +6,7 @@
 
 ## Directory responsibility overview
 
-Classifies and composes responsibilities, not import permissions. Pages/Layouts do not directly own business writes, Features use named transport entry points, and source Contexts own business decisions.
+App is a presentation-facing inbound Adapter: it renders and coordinates user interactions through named capabilities. Ports belong to their consumers, Bootstrap binds implementations, and source Application coordinates business transactions; UI Workflows coordinate only separately committed steps, rereads and recovery.
 
 <a id="diagram-overview"></a>
 

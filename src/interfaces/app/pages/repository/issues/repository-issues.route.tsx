@@ -4,7 +4,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { issueViews } from '../../../../../contexts/collaboration/contracts/repository-client.api'
 import type { IssueView } from '../../../../../contexts/collaboration/contracts/repository-client.api'
 import { issueLabels } from '../../../layouts/repository/repository-issue-labels.model'
-import { IssueListPage } from './repository-issues.page'
+import { IssueWorkspacePage } from './repository-issue-workspace.page'
 
 export const Route = createFileRoute('/_mini-app/repositories/$ownerId/$repositoryId/issues/')({
   validateSearch: (raw): { view?: IssueView; state?: 'closed'; q?: string } => ({
@@ -19,20 +19,20 @@ function RoutePage() {
   const { view = 'all', state, q } = Route.useSearch()
   const navigate = useRepositoryNavigate(Route.useNavigate())
   return (
-    <IssueListPage
+    <IssueWorkspacePage
       links={issueLinks(Route.useParams())}
-      view={view}
-      heading={issueLabels[view]()}
-      state={state}
-      q={q}
-      onTerm={(term) =>
-        void navigate({ search: (previous) => ({ ...previous, q: term || undefined }) })
-      }
-      onState={(closed) =>
-        void navigate({
-          search: (previous) => ({ ...previous, state: closed ? 'closed' : undefined }),
-        })
-      }
+      list={{
+        view,
+        heading: issueLabels[view](),
+        closed: state === 'closed',
+        term: q ?? '',
+        onTerm: (term) =>
+          void navigate({ search: (previous) => ({ ...previous, q: term || undefined }) }),
+        onState: (closed) =>
+          void navigate({
+            search: (previous) => ({ ...previous, state: closed ? 'closed' : undefined }),
+          }),
+      }}
     />
   )
 }

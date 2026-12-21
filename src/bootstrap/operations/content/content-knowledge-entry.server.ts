@@ -1,4 +1,4 @@
-import { contentFileRevisionExists } from './file/content-read-file-reference.server.ts'
+import { contentFileRevisionExists } from '../../../contexts/operations/adapters/outbound/persistence/resource/firestore/resource-file-references.server.ts'
 import type { Principal } from '../../../core/identity/identity-principal.core.ts'
 import { operateKnowledgeEntry } from '../../../contexts/operations/contracts/resource-application.api.ts'
 import type { KnowledgeEntryCommand } from '../../../contexts/operations/contracts/resource-application.api.ts'

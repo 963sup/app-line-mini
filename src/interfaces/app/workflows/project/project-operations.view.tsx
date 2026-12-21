@@ -5,13 +5,9 @@ import { Button } from '@/interfaces/shadcn/components/ui/button'
 import { NativeSelect, NativeSelectOption } from '@/interfaces/shadcn/components/ui/native-select'
 import { failureText } from '../../feedback/feedback-failure-text.model'
 import {
-  ConvertDraftIssue,
-  CreateDraftIssue,
   CreateProjectForm,
-  ItemArchiveButton,
   ProjectItems,
   ProjectSavedView,
-  RemoveProjectIssue,
   ViewForm,
   useProjectList,
 } from '../../features/project/project-public.entry'
@@ -143,8 +139,9 @@ export function ProjectItemOperations({ subject, ownerId, project, manage }: Pro
           {archived ? m.view_active_items() : m.view_archived_items()}
         </Button>
       }
-      fieldScope={manage ? scope : undefined}
-      addItem={manage && !archived ? <CreateDraftIssue {...scope} onCreated={setItemId} /> : null}
+      manageScope={manage ? scope : undefined}
+      onCreated={setItemId}
+      onRemoved={() => setItemId(undefined)}
       renderItem={(item) => (
         <Button variant="link" onClick={() => setItemId(item.id)}>
           {item.title}
@@ -155,29 +152,6 @@ export function ProjectItemOperations({ subject, ownerId, project, manage }: Pro
           {item.repositoryName} · #{item.number}
         </span>
       )}
-      renderDraftAction={
-        manage
-          ? (id) => <ConvertDraftIssue key={'convert:' + id} {...scope} itemId={id} />
-          : undefined
-      }
-      renderArchive={
-        manage
-          ? (id, isArchived) => (
-              <div key={'archive:' + id} className="grid gap-2">
-                <ItemArchiveButton {...scope} itemId={id} archived={isArchived} />
-                {[...project.items, ...(project.archivedItems ?? [])].some(
-                  (item) => item.id === id && item.kind === 'issue',
-                ) && (
-                  <RemoveProjectIssue
-                    {...scope}
-                    itemId={id}
-                    onRemoved={() => setItemId(undefined)}
-                  />
-                )}
-              </div>
-            )
-          : undefined
-      }
       closeDetail={
         <Button variant="outline" onClick={() => setItemId(undefined)}>
           {m.close_item_details()}

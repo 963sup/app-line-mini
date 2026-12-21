@@ -4,7 +4,7 @@ import { RepositoryLink } from '../../../layouts/mini-app/mini-app-resource-navi
 import { parseResourceNumber } from '../../../../../contexts/collaboration/contracts/repository-client.api'
 import * as m from '@/interfaces/app/i18n/generated/messages.js'
 import { createFileRoute, notFound } from '@tanstack/react-router'
-import { DiscussionDetailPage } from './repository-discussion-details.page'
+import { RepositoryDiscussionsPage } from './repository-discussions.page'
 
 export const Route = createFileRoute(
   '/_mini-app/repositories/$ownerId/$repositoryId/discussions/$discussionNumber',
@@ -23,7 +23,7 @@ function RoutePage() {
   return (
     <>
       <RepositoryItemShare section="discussions" number={number} />
-      <DiscussionDetailPage
+      <RepositoryDiscussionsPage
         renderIssue={(nextNumber) => (
           <RepositoryLink section="issues" params={{ ownerId, repositoryId, number: nextNumber }}>
             {m.view_issue_number_full({ number: nextNumber })}

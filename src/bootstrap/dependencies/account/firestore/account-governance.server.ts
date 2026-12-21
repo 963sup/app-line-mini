@@ -4,8 +4,6 @@ import { readAccountGovernance as readGovernance } from '../../../../contexts/go
 import { ownershipInScope } from '../../../../contexts/governance/adapters/outbound/persistence/organization/firestore/organization-ownership.server.ts'
 import { affiliatedOrganizations } from '../../../../contexts/governance/adapters/outbound/persistence/organization/firestore/organization-governance.server.ts'
 
-export { governedAccountIds } from '../../../../contexts/governance/adapters/outbound/persistence/organization/firestore/organization-governance.server.ts'
-
 export function readAccountGovernance(db: Firestore, subject: string, accountId: string) {
   return readFirestoreSnapshot(db, (scope) =>
     readGovernance(subject, accountId, ownershipInScope(scope).read, () =>

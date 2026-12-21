@@ -22,8 +22,12 @@ import {
 import { ChevronDownIcon, Search } from 'lucide-react'
 import { MarkdownField } from '../repository-markdown-field.view'
 import { RepositoryMarkdown } from '../repository-markdown.view'
-import { CommentHistory } from '../repository-comment-history.view'
-import { CommentReactions } from '../repository-comment-reactions.view'
+import {
+  CommentHistory,
+  CommentReactions,
+  EditComment,
+  ModerateComment,
+} from '../repository-comment-controls.view'
 import { NativeSelect, NativeSelectOption } from '@/interfaces/shadcn/components/ui/native-select'
 import { failureText } from '@/interfaces/app/feedback/feedback-failure-text.model'
 import { useId, useRef, useState } from 'react'
@@ -242,28 +246,12 @@ export function RepositoryDiscussions({
           </span>
         )}
         {canChangeComment && canManage && c.authorId !== scope.subject && (
-          <Collapsible key={'moderate:' + c.id + ':' + (c.version ?? 1)}>
-            <CollapsibleTrigger render={<Button type="button" variant="outline" size="sm" />}>
-              {m.manage_comments()}
-            </CollapsibleTrigger>
-            <CollapsibleContent>
-              <Button
-                size="sm"
-                type="button"
-                variant="destructive"
-                disabled={save.isPending}
-                data-operation-id="repository.discussionComment.moderate"
-                onClick={() =>
-                  save.mutate({
-                    action: 'moderate-comment',
-                    ...versionTarget,
-                  })
-                }
-              >
-                {m.confirm_moderate_discussion_comment()}
-              </Button>
-            </CollapsibleContent>
-          </Collapsible>
+          <ModerateComment
+            key={'moderate:' + c.id + ':' + (c.version ?? 1)}
+            kind="discussion"
+            pending={save.isPending}
+            confirm={() => save.mutate({ action: 'moderate-comment', ...versionTarget })}
+          />
         )}
         {!c.deleted && (
           <CommentReactions
@@ -287,56 +275,15 @@ export function RepositoryDiscussions({
           <span className="text-xs text-muted-foreground">{m.edited()}</span>
         )}
         {!archived && canChangeComment && c.authorId === scope.subject && (
-          <Collapsible key={c.id + ':' + (c.version ?? 1)} className="grid gap-2">
-            <CollapsibleTrigger render={<Button type="button" variant="outline" size="sm" />}>
-              {m.edit_delete_discussion_comment()}
-            </CollapsibleTrigger>
-            <CollapsibleContent className="grid gap-2">
-              <form
-                className="grid gap-2"
-                onSubmit={(event) => {
-                  event.preventDefault()
-                  save.mutate({
-                    action: 'edit-comment',
-                    ...versionTarget,
-                    body: formText(new FormData(event.currentTarget).get('body')),
-                  })
-                }}
-              >
-                <MarkdownField
-                  label={m.edit_discussion_comment()}
-                  name="body"
-                  defaultValue={c.body}
-                  disabled={save.isPending}
-                  renderMentionPicker={renderMentionPicker}
-                />
-                <Button
-                  size="sm"
-                  variant="default"
-                  type="submit"
-                  disabled={save.isPending}
-                  data-operation-id="repository.discussionComment.update"
-                >
-                  {m.save_discussion_comment()}
-                </Button>
-              </form>
-              <Button
-                size="sm"
-                type="button"
-                variant="destructive"
-                disabled={save.isPending}
-                data-operation-id="repository.discussionComment.delete"
-                onClick={() =>
-                  save.mutate({
-                    action: 'delete-comment',
-                    ...versionTarget,
-                  })
-                }
-              >
-                {m.confirm_delete_discussion_comment()}
-              </Button>
-            </CollapsibleContent>
-          </Collapsible>
+          <EditComment
+            key={c.id + ':' + (c.version ?? 1)}
+            kind="discussion"
+            body={c.body}
+            pending={save.isPending}
+            renderMentionPicker={renderMentionPicker}
+            save={(body) => save.mutate({ action: 'edit-comment', ...versionTarget, body })}
+            remove={() => save.mutate({ action: 'delete-comment', ...versionTarget })}
+          />
         )}
         {isAnswer && <strong>{m.accepted_answer()}</strong>}
         {detail.question && canManage && !c.deleted && (

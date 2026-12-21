@@ -45,38 +45,22 @@ export function AccountManagement({
   const queryKey = accountManagementScope(subject, accountId)
   const account = useQuery(ownershipOptions(subject, accountId))
   const change = useMutation({
-    mutationFn: ({
-      name: inputName,
-      description,
-      visible,
-      parentTeamId,
-      teamId,
-      expectedVersion,
-    }: {
-      name: string
-      description?: string
-      visible?: boolean
-      parentTeamId?: string
-      teamId?: string
-      expectedVersion: number
-    }) =>
-      teamId
-        ? postAccountManagement('manage-teams', {
-            action: 'create',
-            description,
-            visible,
-            accountId,
-            name: inputName,
-            teamId,
-            parentTeamId,
-            expectedVersion,
-          })
-        : postAccountManagement('manage-owners', {
-            action: 'rename',
-            accountId,
-            name: inputName,
-            expectedVersion,
-          }),
+    mutationFn: (
+      fields: { name: string; expectedVersion: number } & (
+        | { action: 'rename' }
+        | {
+            action: 'create'
+            teamId: string
+            description: string
+            visible: boolean
+            parentTeamId?: string
+          }
+      ),
+    ) =>
+      postAccountManagement(fields.action === 'create' ? 'manage-teams' : 'manage-owners', {
+        ...fields,
+        accountId,
+      }),
     onSettled: () =>
       Promise.all([
         refreshFamilies(client, [queryKey, accountDirectoryScope(subject)]),
@@ -123,16 +107,18 @@ export function AccountManagement({
     const fields = new FormData(form)
     const currentName = formText(fields.get('name')).trim()
     if (!currentName || change.isPending || !version) return
-    const parentTeamId = formText(fields.get('parentTeamId')) || undefined
+    const base = { name: currentName, expectedVersion: version }
     change.mutate(
-      {
-        name: currentName,
-        description: formText(fields.get('description')),
-        visible: !organization || fields.get('visibility') === 'visible',
-        parentTeamId,
-        expectedVersion: version,
-        teamId: createTeam ? accountId + '/' + crypto.randomUUID() : undefined,
-      },
+      createTeam
+        ? {
+            ...base,
+            action: 'create',
+            teamId: accountId + '/' + crypto.randomUUID(),
+            description: formText(fields.get('description')),
+            visible: !organization || fields.get('visibility') === 'visible',
+            parentTeamId: formText(fields.get('parentTeamId')) || undefined,
+          }
+        : { ...base, action: 'rename' },
       {
         onSuccess: () => {
           if (createTeam) {

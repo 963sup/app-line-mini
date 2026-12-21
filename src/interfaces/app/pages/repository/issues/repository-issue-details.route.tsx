@@ -2,7 +2,7 @@ import { RepositoryItemShare } from '../repository-item-navigation.view'
 import { parseResourceNumber } from '../../../../../contexts/collaboration/contracts/repository-client.api'
 import { issueLinks } from './repository-issue-navigation.view'
 import { createFileRoute, notFound } from '@tanstack/react-router'
-import { IssueDetailPage } from './repository-issue-details.page'
+import { IssueWorkspacePage } from './repository-issue-workspace.page'
 
 export const Route = createFileRoute(
   '/_mini-app/repositories/$ownerId/$repositoryId/issues/$issueNumber',
@@ -19,7 +19,7 @@ function RoutePage() {
   return (
     <>
       <RepositoryItemShare section="issues" number={issueNumber} />
-      <IssueDetailPage links={issueLinks(Route.useParams())} issueNumber={issueNumber} />
+      <IssueWorkspacePage links={issueLinks(Route.useParams())} issueNumber={issueNumber} />
     </>
   )
 }

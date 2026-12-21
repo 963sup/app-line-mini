@@ -27,8 +27,8 @@ import {
   readAccountMembershipsInScope,
   readAccountOwnership,
 } from '../../operations/account/account-collaboration.server.ts'
-import { affiliatedOrganizations } from '../../operations/account/account-enterprise-organizations.server.ts'
-import { contentFileRevisionExists } from '../../operations/content/file/content-read-file-reference.server.ts'
+import { governedAccountIds } from '../../../contexts/governance/adapters/outbound/persistence/organization/firestore/organization-governance.server.ts'
+import { contentFileRevisionExists } from '../../../contexts/operations/adapters/outbound/persistence/resource/firestore/resource-file-references.server.ts'
 import {
   readRepositoryScopeState,
   readRepositorySummary,
@@ -74,7 +74,7 @@ export function pointsDependencies(
     store: firestorePoints,
     listWallets: listPointWallets,
     memberships: readAccountMembershipsInScope,
-    organizations: affiliatedOrganizations,
+    organizations: governedAccountIds,
     isMember: isAccountMember,
   }
 }

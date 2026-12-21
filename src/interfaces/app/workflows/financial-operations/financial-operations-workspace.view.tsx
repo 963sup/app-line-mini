@@ -7,10 +7,7 @@ import { Input } from '@/interfaces/shadcn/components/ui/input'
 import { NativeSelect, NativeSelectOption } from '@/interfaces/shadcn/components/ui/native-select'
 import type { AccountDirectoryEntry } from '../../../../contexts/governance/contracts/organization-client.api'
 
-import {
-  DisbursementOperations,
-  PersonalFinancialHistory,
-} from '../../features/finance/disbursement/finance-disbursement.entry'
+import { DisbursementOperations } from '../../features/finance/disbursement/finance-disbursement.entry'
 import type { BudgetScope } from '../../../../contexts/operations/contracts/resource-client.api'
 import { budgetQueryScope } from '../../features/finance/finance-query-keys.model'
 import { pointsScope } from '../../features/points/points-query-keys.model'
@@ -25,13 +22,7 @@ const EvidencePicker = lazy(async () => ({
   default: (await import('../../features/resource/file/resource-file.entry'))
     .RepositoryEvidencePicker,
 }))
-export type FinancialMode =
-  | 'history'
-  | 'request'
-  | 'review-and-reward'
-  | 'ledger'
-  | 'reconcile'
-  | 'all-budget'
+type FinancialMode = 'request' | 'review-and-reward' | 'ledger' | 'reconcile' | 'all-budget'
 
 /** Scope selection does not grant authority. The approvals journey opens the queue after scope selection. */
 export function FinancialOperationsWorkspace({
@@ -46,13 +37,12 @@ export function FinancialOperationsWorkspace({
   mode: FinancialMode
 }) {
   const initial = accounts.find((account) => account.id === defaultAccount)
-  const [enterpriseId, setEnterprise] = useState(
-    initial?.kind === 'Enterprise' ? initial.id : (initial?.enterpriseId ?? ''),
-  )
-  const [organizationId, setOrganization] = useState(
-    initial?.kind === 'Organization' ? initial.id : '',
-  )
-  const [repositoryId, setRepository] = useState('')
+  const [draft, setDraft] = useState({
+    enterpriseId: initial?.kind === 'Enterprise' ? initial.id : (initial?.enterpriseId ?? ''),
+    organizationId: initial?.kind === 'Organization' ? initial.id : '',
+    repositoryId: '',
+  })
+  const { enterpriseId, organizationId, repositoryId } = draft
   const [pickRepo, setPickRepo] = useState(false)
   const [ledgerView, setLedgerView] = useState<'budget' | 'records'>()
   const [target, setTarget] = useState<BudgetScope>()
@@ -61,7 +51,8 @@ export function FinancialOperationsWorkspace({
   const organization = accounts.find(
     (account) => account.id === organizationId && account.kind === 'Organization',
   )
-  function changeScope() {
+  function changeScope(next: Partial<typeof draft>) {
+    setDraft((current) => ({ ...current, ...next }))
     setTarget(undefined)
     setLedgerView(undefined)
     setPickRepo(false)
@@ -92,12 +83,6 @@ export function FinancialOperationsWorkspace({
           : mode === 'reconcile'
             ? (['list', 'reconcile', 'reverse'] as const)
             : []
-  if (mode === 'history')
-    return (
-      <Suspense fallback={<p role="status">{m.loading_personal_history()}</p>}>
-        <PersonalFinancialHistory subject={subject} />
-      </Suspense>
-    )
   return (
     <section className="ui-panel grid min-w-0 gap-3" aria-label={m.points_finance_scope()}>
       <h2>{m.points_finance_operations()}</h2>
@@ -110,12 +95,12 @@ export function FinancialOperationsWorkspace({
           }
           onChange={(event) => {
             const account = accounts.find((a) => a.id === event.target.value)
-            setEnterprise(
-              account?.kind === 'Enterprise' ? account.id : (account?.enterpriseId ?? ''),
-            )
-            setOrganization(account?.kind === 'Organization' ? account.id : '')
-            setRepository('')
-            changeScope()
+            changeScope({
+              enterpriseId:
+                account?.kind === 'Enterprise' ? account.id : (account?.enterpriseId ?? ''),
+              organizationId: account?.kind === 'Organization' ? account.id : '',
+              repositoryId: '',
+            })
           }}
         >
           <NativeSelectOption value="">{m.select_work_account()}</NativeSelectOption>
@@ -145,10 +130,7 @@ export function FinancialOperationsWorkspace({
           <Input
             value={enterpriseId}
             required
-            onChange={(e) => {
-              setEnterprise(e.target.value)
-              changeScope()
-            }}
+            onChange={(e) => changeScope({ enterpriseId: e.target.value })}
           />
         </label>
         <label className="grid gap-1">
@@ -156,11 +138,7 @@ export function FinancialOperationsWorkspace({
           <Input
             list={optionId}
             value={organizationId}
-            onChange={(e) => {
-              setOrganization(e.target.value)
-              setRepository('')
-              changeScope()
-            }}
+            onChange={(e) => changeScope({ organizationId: e.target.value, repositoryId: '' })}
           />
         </label>
         <datalist id={optionId}>
@@ -176,10 +154,7 @@ export function FinancialOperationsWorkspace({
           {m.repository_budget_id()}
           <Input
             value={repositoryId}
-            onChange={(e) => {
-              setRepository(e.target.value)
-              changeScope()
-            }}
+            onChange={(e) => changeScope({ repositoryId: e.target.value })}
             disabled={!organizationId}
           />
         </label>
@@ -207,10 +182,7 @@ export function FinancialOperationsWorkspace({
             render={(selected) => (
               <Button
                 type="button"
-                onClick={() => {
-                  setRepository(selected.repositoryId)
-                  changeScope()
-                }}
+                onClick={() => changeScope({ repositoryId: selected.repositoryId })}
               >
                 {m.use_repository()}
               </Button>

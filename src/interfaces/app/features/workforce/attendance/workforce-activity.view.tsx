@@ -49,11 +49,9 @@ export function RepositoryActivity({
   const data = query.data
   if (data.status !== 'ok' || !('sessions' in data)) return <p role="alert">{data.status}</p>
 
-  const ids = data.sessions
-    .filter(
-      (row) =>
-        row.subject === subject && row.checkedOutAt !== undefined && /^[a-f0-9]{64}$/.test(row.id),
-    )
+  const ownSessions = data.sessions.filter((row) => row.subject === subject)
+  const ids = ownSessions
+    .filter((row) => row.checkedOutAt !== undefined && /^[a-f0-9]{64}$/.test(row.id))
     .map((row) => row.id)
   return (
     <section className="max-w-4xl space-y-5">
@@ -65,7 +63,7 @@ export function RepositoryActivity({
           key={JSON.stringify([subject, ownerId, repositoryId, data.ownerGeneration])}
           {...{ subject, ownerId, repositoryId }}
           generation={data.ownerGeneration}
-          sessions={data.sessions.filter((row) => row.subject === subject)}
+          sessions={ownSessions}
         />
       )}
       <h3 className="font-medium">

@@ -77,69 +77,51 @@ function RoutePage() {
       />
     )
   }
+  function settingsNavigation(section: 'settings' | 'teams') {
+    const base =
+      section === 'teams'
+        ? { workspace: enterpriseId, section, teamSettings: search.teamSettings }
+        : { workspace: enterpriseId, section }
+    return (
+      <nav aria-label={m.settings()} className="page-subnav">
+        {section === 'teams' && (
+          <Link to="." search={{ workspace: enterpriseId, section: 'teams' }}>
+            {m.teams_nav()}
+          </Link>
+        )}
+        <Link
+          to="."
+          search={base}
+          activeOptions={{ exact: true, explicitUndefined: true }}
+          aria-current={!search.setting ? 'page' : undefined}
+        >
+          {m.general_nav()}
+        </Link>
+        <Link
+          to="."
+          search={{ ...base, setting: 'integrations' }}
+          aria-current={search.setting === 'integrations' ? 'page' : undefined}
+        >
+          {m.integrations_nav()}
+        </Link>
+      </nav>
+    )
+  }
   return (
     <OwnerAccountPage
-      {...Route.useSearch()}
+      {...search}
       publicTitle={title}
       key={enterpriseId}
       id={enterpriseId}
       kind="Enterprise"
       links={ownerAccountLinks(enterpriseId)}
-      settingsNavigation={
-        <nav aria-label={m.settings()} className="page-subnav">
-          <Link
-            to="."
-            search={{ workspace: enterpriseId, section: 'settings' }}
-            activeOptions={{ exact: true, explicitUndefined: true }}
-            aria-current={!search.setting ? 'page' : undefined}
-          >
-            {m.general_nav()}
-          </Link>
-          <Link
-            to="."
-            search={{ workspace: enterpriseId, section: 'settings', setting: 'integrations' }}
-            aria-current={search.setting === 'integrations' ? 'page' : undefined}
-          >
-            {m.integrations_nav()}
-          </Link>
-        </nav>
-      }
+      settingsNavigation={settingsNavigation('settings')}
       renderTeamSettingsLink={(teamId) => (
         <Link to="." search={{ workspace: enterpriseId, section: 'teams', teamSettings: teamId }}>
           {m.settings()}
         </Link>
       )}
-      teamSettingsNavigation={
-        <nav aria-label={m.settings()} className="page-subnav">
-          <Link to="." search={{ workspace: enterpriseId, section: 'teams' }}>
-            {m.teams_nav()}
-          </Link>
-          <Link
-            to="."
-            search={{
-              workspace: enterpriseId,
-              section: 'teams',
-              teamSettings: search.teamSettings,
-            }}
-            activeOptions={{ exact: true, explicitUndefined: true }}
-            aria-current={!search.setting ? 'page' : undefined}
-          >
-            {m.general_nav()}
-          </Link>
-          <Link
-            to="."
-            search={{
-              workspace: enterpriseId,
-              section: 'teams',
-              teamSettings: search.teamSettings,
-              setting: 'integrations',
-            }}
-            aria-current={search.setting === 'integrations' ? 'page' : undefined}
-          >
-            {m.integrations_nav()}
-          </Link>
-        </nav>
-      }
+      teamSettingsNavigation={settingsNavigation('teams')}
       selectTab={(section, people) =>
         void navigate({ search: { workspace: enterpriseId, section, people } })
       }

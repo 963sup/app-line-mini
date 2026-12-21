@@ -90,48 +90,51 @@ export default function AccountSwitcher({
       <ChevronsUpDown className="size-4" />
     </Button>
   )
+  const option = (
+    id: string,
+    name: string | undefined,
+    label: string,
+    current: boolean,
+    select: () => void,
+  ) => (
+    <Button
+      key={id}
+      type="button"
+      variant="ghost"
+      aria-current={current || undefined}
+      className="h-auto min-h-11 w-full justify-between gap-2 px-3 py-2 text-left whitespace-normal"
+      onClick={() => {
+        select()
+        setOpen(false)
+      }}
+    >
+      <span className="min-w-0 break-words">{name}</span>
+      <small>{label}</small>
+      {current && <Check className="size-4" />}
+    </Button>
+  )
   const list = (
     <div className="max-h-[55dvh] overflow-y-auto text-sm">
-      {accounts.map((account) => (
-        <Button
-          key={account.id}
-          type="button"
-          variant="ghost"
-          aria-current={(!selectedTeam && account.id === selected.id) || undefined}
-          className="h-auto min-h-11 w-full justify-between gap-2 px-3 py-2 text-left whitespace-normal"
-          onClick={() => {
-            onSelect(account.id)
-            setOpen(false)
-          }}
-        >
-          <span className="min-w-0 break-words">{account.name}</span>
-          <small>{labels[account.kind]()}</small>
-          {!selectedTeam && account.id === selected.id && <Check className="size-4" />}
-        </Button>
-      ))}
+      {accounts.map((account) =>
+        option(
+          account.id,
+          account.name,
+          labels[account.kind](),
+          !selectedTeam && account.id === selected.id,
+          () => onSelect(account.id),
+        ),
+      )}
       {!isPlaceholderData && teams.length > 0 && (
         <div
           role="group"
           aria-label={m.account_teams({ name: selected.name })}
           className="border-t pt-1"
         >
-          {teams.map((entry) => (
-            <Button
-              key={entry.id}
-              type="button"
-              variant="ghost"
-              aria-current={entry.id === team || undefined}
-              className="h-auto min-h-11 w-full justify-between gap-2 px-3 py-2 text-left whitespace-normal"
-              onClick={() => {
-                onSelect(selected.id, entry.id)
-                setOpen(false)
-              }}
-            >
-              <span className="min-w-0 break-words">{optionLabels.get(entry.id)}</span>
-              <small>{teamLabel(entry)}</small>
-              {entry.id === team && <Check className="size-4" />}
-            </Button>
-          ))}
+          {teams.map((entry) =>
+            option(entry.id, optionLabels.get(entry.id), teamLabel(entry), entry.id === team, () =>
+              onSelect(selected.id, entry.id),
+            ),
+          )}
         </div>
       )}
       {open && !isPlaceholderData && (

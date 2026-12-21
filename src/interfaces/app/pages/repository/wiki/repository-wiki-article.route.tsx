@@ -1,7 +1,7 @@
 import { RepositoryNavLink } from '../../../layouts/repository/repository-navigation-entry.view'
 import * as m from '@/interfaces/app/i18n/generated/messages.js'
 import { createFileRoute, notFound } from '@tanstack/react-router'
-import { WikiArticlePage } from './repository-wiki-article.page'
+import { RepositoryWikiPage } from './repository-wiki.page'
 
 export const Route = createFileRoute('/_mini-app/repositories/$ownerId/$repositoryId/wiki/$slug')({
   validateSearch: (search: Record<string, unknown>): { version?: number } => {
@@ -16,7 +16,7 @@ export const Route = createFileRoute('/_mini-app/repositories/$ownerId/$reposito
 function RoutePage() {
   const { ownerId, repositoryId } = Route.useParams()
   return (
-    <WikiArticlePage
+    <RepositoryWikiPage
       renderPage={(slug, label, version) => (
         <RepositoryNavLink
           to="/repositories/$ownerId/$repositoryId/wiki/$slug"

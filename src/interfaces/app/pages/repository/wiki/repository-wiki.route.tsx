@@ -1,6 +1,6 @@
 import { RepositoryNavLink } from '../../../layouts/repository/repository-navigation-entry.view'
 import { createFileRoute } from '@tanstack/react-router'
-import { WikiIndexPage } from './repository-wiki.page'
+import { RepositoryWikiPage } from './repository-wiki.page'
 
 export const Route = createFileRoute('/_mini-app/repositories/$ownerId/$repositoryId/wiki/')({
   component: RoutePage,
@@ -9,7 +9,7 @@ export const Route = createFileRoute('/_mini-app/repositories/$ownerId/$reposito
 function RoutePage() {
   const { ownerId, repositoryId } = Route.useParams()
   return (
-    <WikiIndexPage
+    <RepositoryWikiPage
       renderPage={(slug, label, version) => (
         <RepositoryNavLink
           to="/repositories/$ownerId/$repositoryId/wiki/$slug"

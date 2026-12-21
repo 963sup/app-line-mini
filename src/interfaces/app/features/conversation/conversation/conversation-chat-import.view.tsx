@@ -1,19 +1,10 @@
 import * as m from '@/interfaces/app/i18n/generated/messages.js'
-import { useCallback, useId, useRef, useState } from 'react'
-import { getCoreRowModel, getFilteredRowModel, useReactTable } from '@tanstack/react-table'
-import type { ColumnDef } from '@tanstack/react-table'
+import { useCallback, useId, useMemo, useRef, useState } from 'react'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import { parseChatExport } from '../../../../../infrastructure/integrations/line/messaging/chat/line-chat-export.browser'
 import { Input } from '@/interfaces/shadcn/components/ui/input'
 
 type Message = ReturnType<typeof parseChatExport>[number]
-
-const columns: Array<ColumnDef<Message>> = [
-  { accessorKey: 'date' },
-  { accessorKey: 'time' },
-  { accessorKey: 'sender' },
-  { accessorKey: 'text' },
-]
 
 /** Keep the parsed transcript on the device and discard results from superseded reads. */
 export function ChatImport() {
@@ -23,21 +14,20 @@ export function ChatImport() {
   const revision = useRef(0)
   const scroll = useRef<HTMLDivElement>(null)
   const filterId = useId()
-  const table = useReactTable({
-    data: messages,
-    columns,
-    state: { globalFilter: filter.trim() },
-    globalFilterFn: 'includesString',
-    getColumnCanGlobalFilter: () => true,
-    getCoreRowModel: getCoreRowModel(),
-    getFilteredRowModel: getFilteredRowModel(),
-  })
-  const rows = table.getRowModel().rows
+  const rows = useMemo(() => {
+    const term = filter.trim().toLowerCase()
+    const matches: Array<number> = []
+    messages.forEach(({ date, time, sender, text }, index) => {
+      if (!term || [date, time, sender, text].some((value) => value.toLowerCase().includes(term)))
+        matches.push(index)
+    })
+    return matches
+  }, [messages, filter])
   const windowed = rows.length > 50
   const virtual = useVirtualizer({
     count: rows.length,
     getScrollElement: () => scroll.current,
-    getItemKey: useCallback((index: number) => rows[index].id, [rows]),
+    getItemKey: useCallback((index: number) => String(rows[index]), [rows]),
     estimateSize: () => 64,
     overscan: 8,
     enabled: windowed,
@@ -117,11 +107,11 @@ export function ChatImport() {
             ref={windowed ? virtual.containerRef : undefined}
           >
             {visible.map((index) => {
-              const row = rows[index]
-              const { date, time, sender, text } = row.original
+              const id = rows[index]
+              const { date, time, sender, text } = messages[id]
               return (
                 <li
-                  key={row.id}
+                  key={String(id)}
                   data-index={index}
                   ref={windowed ? virtual.measureElement : undefined}
                   aria-posinset={index + 1}

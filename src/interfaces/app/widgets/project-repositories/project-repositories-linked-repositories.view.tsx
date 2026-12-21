@@ -24,7 +24,7 @@ export function LinkedRepositories({
   ownerId: string
 }) {
   const directory = useRepositoryList(subject, ownerId)
-  const { changeLink, isPending, isError, error } = useProjectRepositoryLink(subject, ownerId)
+  const change = useProjectRepositoryLink(subject, ownerId)
   return (
     <Card role="region" aria-label={m.linked_repositories()} size="sm">
       <CardHeader>
@@ -53,14 +53,14 @@ export function LinkedRepositories({
                   <ItemActions>
                     <Button
                       type="button"
-                      disabled={isPending || repo.archived || project.lifecycle?.closed}
+                      disabled={change.isPending || repo.archived || project.lifecycle?.closed}
                       aria-label={
                         linked
                           ? m.unlink_repository_named({ name: repo.name })
                           : m.link_repository_named({ name: repo.name })
                       }
                       onClick={() =>
-                        changeLink({
+                        change.mutate({
                           projectId: project.id,
                           repositoryId: repo.id,
                           action: linked ? 'unlink' : 'link',
@@ -75,9 +75,9 @@ export function LinkedRepositories({
             })}
           </ItemGroup>
         )}
-        {isError && (
+        {change.isError && (
           <Alert variant="destructive">
-            <AlertDescription>{failureText(error)}</AlertDescription>
+            <AlertDescription>{failureText(change.error)}</AlertDescription>
           </Alert>
         )}
       </CardContent>

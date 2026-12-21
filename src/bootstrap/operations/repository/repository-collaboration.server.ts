@@ -21,7 +21,6 @@ import { prepareStarRemoval } from '../../dependencies/repository/firestore/repo
 import { firestoreEventBus } from '../../../infrastructure/messaging/event-bus/repository/event-bus-repository-event-bus.server.ts'
 import type {
   ReadVisibleIssueSources,
-  RepositoryAccessTarget,
   RepositoryEventBus,
   RepositoryEventSubscription,
 } from '../../../contexts/collaboration/contracts/repository-public.api.ts'
@@ -41,7 +40,6 @@ export const {
   readIssueSource,
   readVisibleIssueSource,
   findRepositoryIssueId,
-  listIssueAssignments,
   findIssueAssignment,
   readIssueParticipantPage,
 } = issueSources
@@ -92,14 +90,6 @@ export async function readRepositorySummary(scope: TransactionScope, id: string,
     canWrite,
     ownerAccess,
   }
-}
-
-export async function readRepositoryWriteState(
-  scope: TransactionScope,
-  target: RepositoryAccessTarget,
-): Promise<{ archived: boolean } | undefined> {
-  const repository = await repositoryReader(scope, firestoreRepositories).scope(target)
-  if (repository) return { archived: Boolean(repository.archived) }
 }
 
 /** Scope facts do not authorize a channel action. Each source applies its own eligibility policy. */

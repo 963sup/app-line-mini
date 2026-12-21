@@ -568,6 +568,7 @@ export function BudgetOperations({
   onReconcile?: () => Promise<void>
 }) {
   const [action, select] = useState<Action>()
+  const scope = { subject, target, onReconcile }
   return (
     <section className="grid min-w-0 gap-3" aria-label={m.budget_operations()}>
       <div role="group" aria-label={m.budget_named_operations()} className="flex flex-wrap gap-2">
@@ -584,24 +585,16 @@ export function BudgetOperations({
           </Button>
         ))}
       </div>
-      {(action === 'list' || action === 'readHistorical' || action === 'recover') && (
-        <BudgetList
-          key={JSON.stringify([subject, target, action])}
-          subject={subject}
-          target={target}
-          action={action}
-          onReconcile={onReconcile}
-        />
-      )}
-      {action && action !== 'list' && action !== 'readHistorical' && action !== 'recover' && (
-        <BudgetAction
-          key={JSON.stringify([subject, target, action])}
-          subject={subject}
-          target={target}
-          action={action}
-          onReconcile={onReconcile}
-        />
-      )}
+      {action &&
+        (action === 'list' || action === 'readHistorical' || action === 'recover' ? (
+          <BudgetList key={JSON.stringify([subject, target, action])} {...scope} action={action} />
+        ) : (
+          <BudgetAction
+            key={JSON.stringify([subject, target, action])}
+            {...scope}
+            action={action}
+          />
+        ))}
     </section>
   )
 }
