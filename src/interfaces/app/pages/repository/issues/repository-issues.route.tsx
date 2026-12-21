@@ -1,8 +1,8 @@
 import { useRepositoryNavigate } from '../../../layouts/repository/repository-navigation-entry.view'
 import { issueLinks } from './repository-issue-navigation.view'
 import { createFileRoute } from '@tanstack/react-router'
-import { issueViews } from '../../../layouts/repository/repository-issue-views.model'
-import type { IssueView } from '../../../layouts/repository/repository-issue-views.model'
+import { issueViews } from '../../../../../contexts/collaboration/contracts/repository-client.api'
+import type { IssueView } from '../../../../../contexts/collaboration/contracts/repository-client.api'
 import { issueLabels } from '../../../layouts/repository/repository-issue-labels.model'
 import { IssueListPage } from './repository-issues.page'
 

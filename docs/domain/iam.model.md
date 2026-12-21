@@ -408,7 +408,7 @@ User、Enterprise、Organization 與 Team 的群組設定沿用 Account 的識�
 
 已驗簽私聊以目的 Bot、Login Channel 與 LINE subject 隔離草稿。限 10 分鐘，交易拒絕逾時，Firestore TTL 另清理。事件時間單調推進，同毫秒不同事件不推進，須重送新訊息。
 
-輸入「註冊」重啟並核對 Bot，由 Messaging API 取得同一 LINE Subject 的顯示名稱（單行、1–50 Unicode 碼點），產生符合 Core Username 的公開 ID 並保存待確認草稿，呈現名稱與 ID。無法取得有效名稱時關閉草稿並提示重試，不建帳。公開 ID 為系統生成的 member- 前綴及隨機十六進位後綴，不以 LINE 名稱或 LINE ID 推定身分。
+輸入「註冊」重啟並核對 Bot，由 Messaging API 取得同一 LINE Subject 的顯示名稱（單行、1–50 Unicode 碼點），產生符合 Organization Username 的公開 ID 並保存待確認草稿，呈現名稱與 ID。無法取得有效名稱時關閉草稿並提示重試，不建帳。公開 ID 為系統生成的 member- 前綴及隨機十六進位後綴，不以 LINE 名稱或 LINE ID 推定身分。
 
 使用者按當次確認卡的「確認註冊」，提交前重新核對草稿事件、期限、跨入口身分及名稱資格；公開 ID 已占用時產生新的待確認卡，原期限不延長。新帳戶同交易建立帳戶、LINE 綁定、唯一名稱與完成狀態，提交後建立 Firebase Auth 使用者。
 

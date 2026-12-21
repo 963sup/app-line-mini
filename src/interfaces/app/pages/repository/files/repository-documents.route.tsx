@@ -20,7 +20,6 @@ import { createFileRoute } from '@tanstack/react-router'
 
 import { VersionsPage } from '../version-control/repository-versions.page'
 import {
-  renderVersionRepository,
   versionNavigation,
   versionSearch,
 } from '../version-control/repository-version-navigation.view'
@@ -167,7 +166,6 @@ function RoutePage() {
           onBranchChange={(nextBranch) =>
             void navigate({ search: (previous) => ({ ...previous, branch: nextBranch }) })
           }
-          renderRepository={renderVersionRepository}
           renderNavigation={versionNavigation(params)}
         />
       )}

@@ -1,6 +1,6 @@
 import {
-  coordinates,
   distanceInKm,
+  sitePoint,
 } from '../../../../../contexts/collaboration/contracts/repository-client.api'
 import type { RepositoryDirectoryEntry } from '../repository/repository-directory.view'
 
@@ -17,7 +17,7 @@ export function atlasPoints(rows: ReadonlyArray<RepositoryDirectoryEntry>): Arra
   return rows.flatMap((row) => {
     if (row.archived || row.summaryOnly) return []
     return [row, ...(row.additionalSites ?? [])].flatMap((site, index) => {
-      const point = coordinates(site.addressCenter ?? site.address ?? '')
+      const point = sitePoint(site)
       if (!point || !site.address) return []
       const [lat, lng] = point
       return [

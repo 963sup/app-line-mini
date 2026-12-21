@@ -10,7 +10,6 @@ import { PublicAddress } from '../iam/account/iam-public-address-navigation.view
 import * as m from '@/interfaces/app/i18n/generated/messages.js'
 import { Link as ProfileLink, createFileRoute, redirect } from '@tanstack/react-router'
 import { VersionsPage } from './version-control/repository-versions.page'
-import { renderVersionRepository } from './version-control/repository-version-navigation.view'
 import { SlugSettings } from '../../features/account/slug/account-slug.entry'
 import { Suspense, useState } from 'react'
 import { AccessInvitations } from '../../features/iam/iam-public.entry'
@@ -178,7 +177,7 @@ function RepositoryMetadata() {
       <summary className="cursor-pointer font-medium">{m.repository_metadata()}</summary>
       {opened && (
         <Suspense fallback={<p role="status">{m.loading()}</p>}>
-          <VersionsPage section="metadata" renderRepository={renderVersionRepository} />
+          <VersionsPage section="metadata" />
         </Suspense>
       )}
     </details>

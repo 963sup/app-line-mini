@@ -14,7 +14,7 @@ export {
   deliverConversationResponse,
   maySendConversationAnswer,
 } from '../application/channel-deliver-conversation-response.command.ts'
-export type { ConversationInput } from '../ports/inbound/channel-conversation-operation.in-port.ts'
+export type { ConversationInput } from './channel-conversation-input.schema.ts'
 export {
   publishDigestContent,
   scheduleDueConversations,

@@ -226,6 +226,26 @@ On regression, isolate the affected operation, retain all source receipts and by
 - Evidence in .data/phase4-20261221 (metrics, before/after graph/strategy/semantic records, review ledger, paths, hashes, reports and logs). Source snapshot exactly matched the checked worktree. No commit, push, deployment or data migration.
 - Remaining work is evidence-led, not a new feature phase: registry still records 271 pending obligations and 238 unresolved traces; finite Oracle models, actual provider/concurrent inference outcomes and direct comment mutation coverage remain limitations. Do not mistake a green existing suite for exhaustive domain correctness.
 
+<a id="phase-5"></a>
+
+## Phase 5 · Interfaces, Contexts and Core
+
+Baseline `ce9f77e`; feature freeze, no new writer or public operation. The existing [dependency graph](architecture.md#整體依賴圖) and [Domain Map](../../src/contexts/domain-map.md) remain authoritative. File placement is not proof of decision ownership.
+
+| Before | After and reason | Retained boundary / regression |
+| --- | --- | --- |
+| Core decided name reservation, redirects and Repository coordinates | Organization [owns naming](../domain/organization.model.md#公開名稱與轉址規格); Repository [owns site coordinates](../../src/contexts/collaboration/domain/repository-location.vo.ts). Consume their public contracts, not another mutable domain model. | Keep the same names, reserved keys, validation, historical bindings, coordinate predicate and transaction; naming properties and team emulator. |
+| Repository hosted inbox query and assignment effect | Notification [reads its inbox](../../src/contexts/communication/application/notification-read-inbox.query.ts) and [applies assignment](../../src/contexts/communication/application/notification-receive-issue-assignment.handler.ts). | Repository retains source permission and committed assignment; Notification owns personal effect. Same Ports, receipt and transaction; repository/inbox E2E. |
+| Conversation duplicated schema and inbound payload; Issue View duplicated UI union | Infer the validated [conversation input](../../src/contexts/communication/contracts/channel-conversation-input.schema.ts) and expose the [Issue View vocabulary](../../src/contexts/collaboration/domain/repository-issue-select-issue-view.service.ts) via existing contracts. | Fixed Evidence still belongs to Resource; server validates before deciding. UI labels and cache remain presentation. |
+| Account and Conversation repeated request wiring; Versions and Expense had unused modes | Reuse existing transport, keep seven live Versions sections, remove the uncalled branch and mode. | Request identity, cancellation, invalidation, named initialize operation, and all current callers remain. |
+| True shared version, scope, identity, cursor, event, transaction and time protocols | Keep Core pure; no new service, adapter, port, or compatibility forwarding layer. | Scoped consumer ports retain source authorization; technical composition stays outside Domain. |
+
+Static inventory: 1829 → 1826 dependency modules, 6713 → 6701 edges, cross-L2 group import edges 65 → 62, registered cross-module mapping entries 43 → 41; no new cycles (generated Router pair unchanged). Interface → Context 395 → 398 is intentional direct public-contract use; Context → Core 449 → 430; Core has no outward application dependency. Product LOC 112362 → 112186; maintained code 145103 → 144927; Core 469 → 316, Interfaces 47493 → 47391, Contexts 52943 → 53022. Source transfer can grow the owner while shrinking the product. Counts are physical lines, exclude generated/router vendor code per baseline scope, Maximum static import path remains 46 edges (generated cycle excluded); this is not runtime call depth.
+
+Evidence: `.data/phase5-20261221` contains per-module before/after inventory, semantic references, hashes, scoped Graphify/Repomix material, and validation logs. All 363 operation inventory entries, 352 contracts, 94 collection names and 103 registered laws remain. Existing direct law coverage does not cover every namespace branch, Notification wrapper or UI path; do not claim proof beyond actual checks. Preserve mixed producer/consumer coordination until its authorization and transaction can be separated without reverse dependencies; no artificial split. A regression restores the affected source, contract and callers together without reverting historical data or weakening tests.
+
+Baseline and candidate mutation campaigns both pass 74 Oracle files / 4914 cases / 4815 killed, zero gaps, unowned or nondeterministic; 262 properties and 29 isolated Emulator E2E cases pass. First concurrent browser run was interrupted by resource exhaustion; the independent retry passed without lowering any threshold. Typecheck, lint, domain/dependency/contract/strategy/docs, format and production build pass.
+
 <a id="尚未完成"></a>
 
 ## Outstanding work

@@ -3,6 +3,7 @@ import * as m from '@/interfaces/app/i18n/generated/messages.js'
 import {
   coordinates,
   maximumAdditionalSites,
+  sitePoint,
 } from '../../../../../contexts/collaboration/contracts/repository-client.api'
 import { Button } from '@/interfaces/shadcn/components/ui/button'
 import { Input } from '@/interfaces/shadcn/components/ui/input'
@@ -45,7 +46,7 @@ export function RepositoryAddressSettings({
   const [adding, setAdding] = useState(false)
   const [overview, setOverview] = useState(false)
   const places = [target, ...sites].flatMap((site) => {
-    const point = coordinates(site.addressCenter ?? site.address ?? '')
+    const point = sitePoint(site)
     return point && site.address
       ? [{ lat: point[0], lng: point[1], label: site.address, radius: site.addressRadiusMeters }]
       : []

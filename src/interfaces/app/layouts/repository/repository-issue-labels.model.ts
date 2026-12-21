@@ -1,5 +1,5 @@
 import * as m from '@/interfaces/app/i18n/generated/messages.js'
-import type { IssueView } from './repository-issue-views.model'
+import type { IssueView } from '../../../../contexts/collaboration/contracts/repository-client.api'
 
 export const issueLabels = {
   all: m.issues_nav,

@@ -2,7 +2,7 @@ import { refreshFamilies, refreshSources } from '../../../query/query-refresh.mo
 import type { ReactNode } from 'react'
 import { useId, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { parseUsername } from '../../../../../contexts/governance/contracts/iam-client.api'
+import { parseUsername } from '../../../../../contexts/governance/contracts/organization-client.api'
 import { run as read } from '../../../../../contexts/governance/adapters/inbound/functions/iam/username/read-username.functions'
 import { run as change } from '../../../../../contexts/governance/adapters/inbound/functions/iam/username/change-username.functions'
 import { Input } from '@/interfaces/shadcn/components/ui/input'

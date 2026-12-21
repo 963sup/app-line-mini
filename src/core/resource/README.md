@@ -12,10 +12,9 @@ Core does not derive business state or source eligibility.
 flowchart LR
     Root["Shared Resource identity and values"]
     Root --> N1["ref.ts / scope.ts · stable identity and scope"]
-    Root --> N2["namespace.ts · names and slugs"]
     Root --> N3["input.ts · input contracts"]
     Root --> N4["version.ts · safe versions"]
-    Root --> N5["coordinates.ts / location.ts · geolocation and location values"]
+    Root --> N5["location.ts · shared resource locations"]
 ```
 
-Implementation: [ref.ts](resource-ref.core.ts) · [scope.ts](resource-scope.core.ts) · [namespace.ts](resource-namespace.core.ts) · [input.ts](resource-input.core.ts) · [version.ts](resource-version.core.ts) · [coordinates.ts](resource-coordinates.core.ts) · [location.ts](resource-location.core.ts).
+Implementation: [ref.ts](resource-ref.core.ts) · [scope.ts](resource-scope.core.ts) · [input.ts](resource-input.core.ts) · [version.ts](resource-version.core.ts) · [location.ts](resource-location.core.ts).

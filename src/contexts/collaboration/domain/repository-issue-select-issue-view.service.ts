@@ -1,7 +1,8 @@
 import { isAssignedTo } from './repository-issue-participants.service.ts'
 import type { Issue } from './repository-issue-detail.entity.ts'
 
-export type IssueView = 'all' | 'assigned' | 'created' | 'mentioned' | 'recent'
+export const issueViews = ['all', 'assigned', 'created', 'mentioned', 'recent'] as const
+export type IssueView = (typeof issueViews)[number]
 
 /** Project only already readable Issues. Count before state filtering. Recent spans both states and includes both time bounds. */
 export function selectIssueView(

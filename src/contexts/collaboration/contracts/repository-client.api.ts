@@ -16,6 +16,7 @@ export type { StarredRepository } from '../ports/outbound/repository-read-stars.
 export type { WikiEdit } from '../ports/outbound/repository-revise-wiki.out-port.ts'
 export { isIssueCloseReason, type CloseReason } from '../domain/repository-issue.aggregate.ts'
 export {
+  issueViews,
   selectIssueView,
   type IssueView,
 } from '../domain/repository-issue-select-issue-view.service.ts'
@@ -87,8 +88,7 @@ export { attemptTiming, isAttemptTime } from '../domain/repository-actions-attem
 export { publicMetrics } from '../domain/repository-actions-public-metrics.service.ts'
 export { reviewDependencies } from '../domain/repository-issue-relation-graph-dependency-insights.service.ts'
 
-export { distanceInKm } from '../domain/repository-location.vo.ts'
-export { coordinates } from '../../../core/resource/resource-coordinates.core.ts'
+export { coordinates, distanceInKm, sitePoint } from '../domain/repository-location.vo.ts'
 export type {
   AssignmentNotice,
   InboxCursor,

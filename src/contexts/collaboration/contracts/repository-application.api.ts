@@ -82,13 +82,11 @@ export {
   readVisibleCollaborationSource,
   readCollaborationParticipantPage,
 } from '../application/repository-read-collaboration-source.query.ts'
-export { readInbox } from '../application/repository-read-inbox.query.ts'
 export {
   mayDeliverLineGroupNotification,
   notifyLineGroupOfIssueClosure,
 } from '../application/repository-line-group-issue-closed.handler.ts'
 export { isRepositoryEligibleForGroupDelivery as eligibleForGroupDelivery } from '../domain/repository-delivery-group-delivery.policy.ts'
-export { receiveIssueAssignment } from '../application/repository-receive-issue-assignment.handler.ts'
 export {
   canReceiveIssueMention,
   receiveIssueMention,

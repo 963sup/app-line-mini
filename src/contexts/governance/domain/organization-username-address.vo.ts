@@ -1,6 +1,5 @@
-import { namespaceEntry } from '../../../core/resource/resource-namespace.core.ts'
-import type { UsernameTarget } from './organization-username.aggregate.ts'
-import type { Namespace } from '../../../core/resource/resource-namespace.core.ts'
+import { namespaceEntry } from './organization-username.aggregate.ts'
+import type { Namespace, UsernameTarget } from './organization-username.aggregate.ts'
 
 export const addressBatchLimit = 100
 export type AddressTarget =

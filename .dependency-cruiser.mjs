@@ -108,7 +108,7 @@ const publicFeature = [
 const publicLayout = [
   layouts + '[a-z-]+/[a-z-]+-(?:[a-z-]+\\.layout|context\\.model|entry\\.view)\\.tsx?$',
   layouts +
-    '(?:mini-app/mini-app-resource-navigation\\.view\\.tsx|repository/repository-(?:insight-labels|insight-sections|issue-labels|issue-views)\\.model\\.ts)$',
+    '(?:mini-app/mini-app-resource-navigation\\.view\\.tsx|repository/repository-(?:insight-labels|insight-sections|issue-labels)\\.model\\.ts)$',
 ]
 const publicComposition = composition + '[a-z-]+/[^/]+\\.entry\\.ts$'
 const publicContext = contracts + '(?:public|client|application|persistence)\\.api\\.ts$'

@@ -5,7 +5,7 @@ import {
 import { NotFoundPage } from '../../pages-not-found.page'
 import * as m from '@/interfaces/app/i18n/generated/messages.js'
 import { Link, Navigate, createFileRoute, notFound } from '@tanstack/react-router'
-import { parseUsername } from '../../../../../contexts/governance/contracts/iam-client.api'
+import { parseUsername } from '../../../../../contexts/governance/contracts/organization-client.api'
 import { useMiniAppContext } from '../../../layouts/mini-app/mini-app-context.model'
 import { useUsernameAddress } from '../../../features/account/username/account-username.entry'
 import { PublicProfile } from '../../../features/account/public-profile/account-public-profile.entry'

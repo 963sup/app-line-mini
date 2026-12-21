@@ -4,8 +4,8 @@ import { Link, Navigate, createFileRoute, redirect } from '@tanstack/react-route
 import {
   isEnterpriseId,
   isTeamId,
+  parseSlug,
 } from '../../../../../contexts/governance/contracts/organization-client.api'
-import { parseSlug } from '../../../../../contexts/governance/contracts/iam-client.api'
 
 import {
   PublicAccountSummary,

@@ -1,5 +1,8 @@
 import { Navigate, createFileRoute, notFound, useLocation } from '@tanstack/react-router'
-import { parseSlug, parseUsername } from '../../../../contexts/governance/contracts/iam-client.api'
+import {
+  parseSlug,
+  parseUsername,
+} from '../../../../contexts/governance/contracts/organization-client.api'
 import { parseResourceNumber } from '../../../../contexts/collaboration/contracts/repository-client.api'
 import {
   itemLocation,

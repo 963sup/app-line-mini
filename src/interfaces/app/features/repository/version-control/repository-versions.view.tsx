@@ -52,15 +52,19 @@ import { useVersions, versionKey } from './repository-version-queries.model'
 import { run as manageVersionControl } from '../../../../../contexts/collaboration/adapters/inbound/functions/repository/version-control/manage-version-control.functions'
 
 type RenderRepository = (ownerId: string, repositoryId: string, label: string) => ReactNode
-type VersionSection =
-  | 'workspace'
-  | 'files'
-  | 'metadata'
-  | 'content'
-  | 'branches'
-  | 'commits'
-  | 'pulls'
-  | 'fork'
+type VersionSection = 'files' | 'metadata' | 'content' | 'branches' | 'commits' | 'pulls' | 'fork'
+function sectionHeading(section: VersionSection) {
+  return {
+    files: m.files_nav(),
+    metadata: m.repository_metadata(),
+    content: m.workspace_title(),
+    branches: 'Branches',
+    commits: m.commits_nav(),
+    pulls: m.pull_requests_nav(),
+    fork: 'Fork repository',
+  }[section]
+}
+
 type VersionNavigation = (branch: string) => ReactNode
 type Intent = VersionCommand extends infer T
   ? T extends VersionCommand
@@ -88,7 +92,7 @@ type Presentation = {
   }) => ReactNode
   onDocumentSaved?: (branch: string, id: string) => void
   blocks?: BlockSlots
-  section?: VersionSection
+  section: VersionSection
   selectedBranch?: string
   selectedPull?: number
   onBranchChange?: (branch: string) => void
@@ -108,20 +112,7 @@ export function RepositoryVersions({
   if (query.isPending)
     return (
       <section>
-        <h2 className="text-lg font-semibold">
-          {
-            {
-              workspace: 'Version control',
-              files: m.files_nav(),
-              metadata: m.repository_metadata(),
-              content: m.workspace_title(),
-              branches: 'Branches',
-              commits: m.commits_nav(),
-              pulls: m.pull_requests_nav(),
-              fork: 'Fork repository',
-            }[presentation.section ?? 'workspace']
-          }
-        </h2>
+        <h2 className="text-lg font-semibold">{sectionHeading(presentation.section)}</h2>
         <p role="status">{m.loading_version_control()}</p>
       </section>
     )
@@ -153,7 +144,7 @@ function VersionWorkspace({
   scope,
   view,
   renderRepository,
-  section = 'workspace',
+  section,
   selectedBranch,
   selectedPull,
   onEditingChange,
@@ -259,18 +250,8 @@ function VersionWorkspace({
     submit(input)
   }
   const busy = mutation.isPending || mutation.isError
-  const full = section === 'workspace'
-  const isContent = full || section === 'content'
-  const heading = {
-    workspace: 'Version control',
-    files: m.files_nav(),
-    metadata: m.repository_metadata(),
-    content: m.workspace_title(),
-    branches: 'Branches',
-    commits: m.commits_nav(),
-    pulls: m.pull_requests_nav(),
-    fork: 'Fork repository',
-  }[section]
+  const isContent = section === 'content'
+  const heading = sectionHeading(section)
   const status = (
     <>
       {message && (
@@ -291,7 +272,7 @@ function VersionWorkspace({
     </>
   )
 
-  const metadata = (full || section === 'metadata') && (
+  const metadata = section === 'metadata' && (
     <MetadataPanel
       key={view.metadata.version}
       view={view}
@@ -301,12 +282,6 @@ function VersionWorkspace({
         templateId ? renderRepository(scope.subject, templateId, m.open_generated_repo()) : null
       }
     />
-  )
-  const metadataPanel = full && (
-    <details className="ui-panel">
-      <summary className="cursor-pointer font-medium">{m.repository_metadata()}</summary>
-      {metadata}
-    </details>
   )
   const empty = view.commits.length === 0 && (!branch || branch.headCommitId === null)
   const writable =
@@ -356,28 +331,6 @@ function VersionWorkspace({
   const history = head ? branchHistory(head, view.commits) : []
   const controls = (
     <div className="flex min-w-0 flex-wrap items-center gap-3" aria-label="Version navigation">
-      {full && branch && (
-        <label className="flex min-w-0 items-center gap-2 text-sm">
-          <GitBranch className="size-4 shrink-0" aria-hidden="true" />
-          <span className="sr-only">Branch</span>
-          <NativeSelect
-            disabled={!!draft}
-            aria-label="Branch"
-            className="max-w-48"
-            value={branch.name}
-            onChange={(e) =>
-              onBranchChange ? onBranchChange(e.target.value) : setSelected(e.target.value)
-            }
-          >
-            {view.branches.map((item) => (
-              <NativeSelectOption key={item.name} value={item.name}>
-                {item.name}
-                {item.name === view.defaultBranch ? ' (default)' : ''}
-              </NativeSelectOption>
-            ))}
-          </NativeSelect>
-        </label>
-      )}
       {renderNavigation ? (
         renderNavigation(currentBranch)
       ) : (
@@ -513,7 +466,7 @@ function VersionWorkspace({
       <section className="grid gap-3">
         <h2 className="text-lg font-semibold">{heading}</h2>
         {empty && navigation}
-        {(full || section === 'branches') && branch && (
+        {section === 'branches' && branch && (
           <article aria-label="Branches" className="ui-panel">
             <strong>{branch.name}</strong> <Badge variant="outline">default</Badge>
             <p className="text-sm text-muted-foreground">{m.no_commits_yet()}</p>
@@ -521,23 +474,8 @@ function VersionWorkspace({
         )}
         <div className="grid gap-3 ui-panel-spacious">
           <p className="text-sm text-muted-foreground">{m.empty_version_init_description()}</p>
-          {empty && full && view.canWrite && (
-            <>
-              <DataEditor branch="main" disabled={busy} send={send} />
-              <Button
-                size="sm"
-                variant="outline"
-                className="w-fit"
-                disabled={busy}
-                onClick={() => send({ action: 'initialize' })}
-              >
-                Initialize empty version history
-              </Button>
-            </>
-          )}
           {status}
         </div>
-        {metadataPanel}
       </section>
     )
   return (
@@ -556,7 +494,6 @@ function VersionWorkspace({
       </header>
       {navigation}
       {!editor && status}
-      {!blocks && metadataPanel}
       {isContent && (
         <article
           aria-label="Data files"
@@ -714,22 +651,10 @@ function VersionWorkspace({
               <span className="truncate">{head.message}</span>
             </div>
           )}
-          {full && view.canWrite && !branch.protected && (
-            <div className="border-t p-3">
-              <DataEditor
-                key={branch.name + ':' + head.id}
-                branch={branch.name}
-                head={head}
-                disabled={busy}
-                send={send}
-              />
-            </div>
-          )}
         </article>
       )}
-      {(full || section === 'branches') && (
+      {section === 'branches' && (
         <article aria-label="Branches" className="grid gap-3 ui-panel">
-          {full && <h3 className="font-semibold">Branches</h3>}
           <ul className="resource-list">
             {view.branches.map((item) => (
               <li
@@ -839,7 +764,7 @@ function VersionWorkspace({
           )}
         </article>
       )}
-      {(full || section === 'fork') && (
+      {section === 'fork' && (
         <article aria-label={m.forks_nav()} className="grid gap-3 ui-panel">
           <h3 className="font-semibold">
             {m.forks_nav()}{' '}
@@ -874,10 +799,10 @@ function VersionWorkspace({
           )}
         </article>
       )}
-      {(full || section === 'commits') && (
+      {section === 'commits' && (
         <CommitHistory key={branch.name + ':' + head.id} head={head} commits={view.commits} />
       )}
-      {(full || section === 'commits') && (
+      {section === 'commits' && (
         <article aria-label="Tags" className="grid gap-3 ui-panel">
           <h3 className="font-semibold">Tags</h3>
           <ul className="resource-list">
@@ -911,11 +836,11 @@ function VersionWorkspace({
           )}
         </article>
       )}
-      {(full || section === 'fork' || isContent) && view.upstream && view.canManage && (
+      {(section === 'fork' || isContent) && view.upstream && view.canManage && (
         <SyncFork scope={scope} upstream={view.upstream} branch={branch} busy={busy} send={send} />
       )}
 
-      {(full || section === 'pulls') && (
+      {section === 'pulls' && (
         <PullRequests
           key={selectedPull ?? 'list'}
           scope={scope}

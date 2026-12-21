@@ -63,7 +63,7 @@ LINE 身分解析以主綁定決定是否已註冊，替代識別與主 UID 不�
 
 #### Username 一致性邊界
 
-[Username 目標](../../src/contexts/governance/domain/organization-username.aggregate.ts)只接受個人 UID 或組織識別。Profile 顯示名稱與 LINE 綁定不參與目標識別。沿用 [Core 命名規格](../../src/core/README.md#公開名稱與轉址規格)。`users` 或 `accounts` 的 `username` 欄位持有現名與獨立版本，缺欄位代表尚未設定、版本 0。實際改名才加一，與組織治理版本分開。每個正規化名稱只占用一個 `accountUsernames/{name}` 文件，值為固定 kind 和 ID。新增綁定只可建立，不能覆寫。讀取歷史名稱時核對目標存續、權限和現名反向綁定。刪除帳戶後保留名稱，停止解析，穩定 ID 不得重用。
+[Username 目標](../../src/contexts/governance/domain/organization-username.aggregate.ts)只接受個人 UID 或組織識別。Profile 顯示名稱與 LINE 綁定不參與目標識別。遵循[名稱規格](#公開名稱與轉址規格)。`users` 或 `accounts` 的 `username` 欄位持有現名與獨立版本，缺欄位代表尚未設定、版本 0。實際改名才加一，與組織治理版本分開。每個正規化名稱只占用一個 `accountUsernames/{name}` 文件，值為固定 kind 和 ID。新增綁定只可建立，不能覆寫。讀取歷史名稱時核對目標存續、權限和現名反向綁定。刪除帳戶後保留名稱，停止解析，穩定 ID 不得重用。
 
 `accountUsernameReceipts` 以登入者與 requestId 的穩定 tuple 雜湊為鍵，保存目標、正規化名稱、預期版本與結果版本。成功及同名確認都寫收據，同名不更新現名。完全相同的重送回傳當時結果，不回寫舊版本。後續狀態須重讀。相同請求鍵換意圖、競爭失敗或版本過期回傳 conflict。必要綁定缺失回傳 inconsistent。這些拒絕均無寫入。結果未確認時使用原鍵重送。收據及歷史綁定不設自動過期，尚無獨立事件消費者。
 
@@ -178,6 +178,53 @@ grant: Member and Team belong to the same account roster? (No: member absent or 
 Direct references: [register-line-chat.ts](../../src/contexts/governance/application/iam-register-line-chat.command.ts), [change-username.ts](../../src/contexts/governance/application/organization-change-username.command.ts), [slug.ts](../../src/contexts/governance/application/organization-slug.command.ts).
 
 A changes name; old name reserved for A (resolve via new or old name) → Recheck target read access under current eligibility; A changes name; old name reserved for A (claim reserved name) → Reject; A changes name; old name reserved for A (reclaim old name) → Determine according to current eligibility; A changes name; old name reserved for A (delete account) → Reserved name remains unreleased.
+
+<a id="公開名稱與轉址規格"></a>
+
+### Public Name and Redirect Specification
+
+[Organization Username](../../src/contexts/governance/domain/organization-username.aggregate.ts) owns name reservation and redirects from source snapshots. IAM initiates LINE registration using the same policy; each source retains activation and authorization for its own resources.
+
+<a id="名稱與唯一範圍"></a>
+
+#### Names and Uniqueness Scope
+
+| Name     | Input and Normalization                                                                                                   | Uniqueness Scope                                                                                                                                                                                            |
+| -------- | ------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Username | 1–39 ASCII alphanumeric characters, with single hyphens permitted between alphanumerics; total length includes separators | User and Organization share one platform-wide key, without account kind, LINE Channel, or workspace                                                                                                         |
+| Slug     | 1–100 ASCII alphanumeric characters; separators may be single hyphens or underscores; total length includes separators    | Repository is partitioned by User or Organization; Team by owning Organization or Enterprise; Enterprise is unique in the platform enterprises collection. Different collections and Owners may share names |
+
+- **MUST** pass a single path segment decoded once. Validate syntax before lowercasing; reject whitespace, leading/trailing or adjacent separators, non-ASCII characters, and remaining encodings. Invalid values return `undefined` rather than being automatically rewritten from display names.
+- **MUST** obtain canonical names and logical unique keys with `namespaceEntry`. Root names avoid system reserved words, including existing pages, APIs, static assets, and planned users, orgs, and settings. Check existing reservations and historical bindings before adding root routes. Reserved words restrict only root names.
+- **MUST** include the Owner's stable kind, ID, collection, and Slug in child resource keys. Owner renaming does not change child resource keys. Logical-key JSON tuples are only for exact comparisons; Adapters choose safe persistence representations.
+- **MUST NOT** replace UID, LINE bindings, ResourceRef, or source authorization with public names. Existing Repository display names, Wiki Unicode paths, and within-collection numbers remain managed by their original contracts.
+
+<a id="占名與改名"></a>
+
+#### Name Reservation and Renaming
+
+`planNameChange` receives namespace, stable target, source current name, requested value, and same-transaction snapshot. On initial configuration, current name is `null`. Snapshots only need to read affected keys; a stable ResourceRef value means reserved, `null` means confirmed unreserved, and unread keys must not be assumed empty.
+
+| Result         | Source Application Behavior                                                                                                                |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `bind`         | Bind new key to the same target, update the sole current name, and retain old binding. Original target may change back to its own old name |
+| `unchanged`    | Current name binding is correct and normalized request value matches; create no alias or event                                             |
+| `invalid`      | Reject writes for invalid names, reserved words, target, or scope                                                                          |
+| `conflict`     | Another target holds the current or historical name; reject writes                                                                         |
+| `inconsistent` | Required reads missing or source contradicts binding; stop and reverify, no overwrite                                                      |
+
+- **MUST** verify actor, current target, name version, and affected unique keys in the same transaction when Account handles Username, then commit current name and bindings. Competing same-name requests allow one target only to succeed. Failure leaves neither reservations nor success events; unknown outcomes are reconciled using source intent and committed state.
+- **MUST NOT** release historical keys to other targets. After deletion, old keys remain reserved and stop resolving. Child resources transferred across Owners must not automatically redirect across scopes before a source transfer contract exists.
+
+<a id="單次轉址"></a>
+
+#### Single Redirect
+
+- **MUST** have source first look up the stable target by input key, verify its existence, current scope, and read eligibility, then provide current name and bindings to `resolveName`. Both current name and input key must point to that target. Missing, invalid, conflicting, or unauthorized requests do not reveal destinations.
+- **MUST** return `current` for exact current-name matches. Case differences or historical names return `redirect` and the latest segment. For example, if ming becomes ming-wang and then wang, both historical keys resolve directly to wang. Changing back to ming creates no redirect loop.
+- **MUST** have routing verify Owner and child resource at each level, then compose one in-app destination retaining only query parameters and anchors allowed by the page. Avoid permanently caching mutable names. The model accepts no arbitrary redirect URLs and does not execute HTTP responses.
+
+Snapshot tests do not prove atomic reservation, receipts, concurrent writes or delivery; verify those at the source operation and transaction boundary.
 
 <a id="domain-username-cases-1"></a>
 

@@ -44,3 +44,9 @@ export {
   membershipDirectory,
 } from '../domain/organization-account-governed-account.entity.ts'
 export { isEnterpriseRoster } from '../domain/organization-account-enterprise.entity.ts'
+
+export {
+  namespaceEntry,
+  parseSlug,
+  parseUsername,
+} from '../domain/organization-username.aggregate.ts'

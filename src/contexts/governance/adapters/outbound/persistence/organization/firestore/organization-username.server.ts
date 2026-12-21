@@ -1,5 +1,5 @@
 import type { TransactionScope } from '../../../../../../../core/transaction/transaction-scope.core.ts'
-import { parseUsername } from '../../../../../../../core/resource/resource-namespace.core.ts'
+import { parseUsername } from '../../../../../contracts/organization-persistence.api.ts'
 import { usernameTarget } from '../../../../../contracts/organization-public.api.ts'
 import type {
   UsernameStore,

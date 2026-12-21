@@ -1,5 +1,5 @@
 import { privateAccess } from '../domain/channel-conversation-private-access.policy.ts'
-import type { ConversationInput } from '../ports/inbound/channel-conversation-operation.in-port.ts'
+import type { ConversationInput } from '../contracts/channel-public.api.ts'
 import type { Conversation } from '../domain/channel-conversation.aggregate.ts'
 import type { ConversationEvidenceStore } from '../ports/outbound/channel-evidence-store.out-port.ts'
 import { searchEvidence } from './channel-search-evidence.query.ts'

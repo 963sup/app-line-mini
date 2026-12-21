@@ -48,7 +48,18 @@ export function day(row: Row) {
   )
 }
 
-// Both tools and timeline use the same source-authorized read and cache key.
+/** Shared transport for the Conversation feature, with caller-controlled cancellation. */
+export async function conversationRequest(subject: string, input: object, signal?: AbortSignal) {
+  const response = await fetch('/api/line/group-notifications', {
+    method: 'POST',
+    signal,
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ ...input, expectedSubject: subject }),
+  })
+  if (!response.ok) throw response
+  return response
+}
+
 /** Reads the confirmed items for the current subject, optionally including digest configuration. */
 export function useConfirmedItems(subject: string, includeDigestGroups = false) {
   return useQuery({
@@ -60,18 +71,13 @@ export function useConfirmedItems(subject: string, includeDigestGroups = false) 
       items: Array<Row>
       digestGroups?: Array<Pick<Row, 'groupId' | 'repositoryId' | 'destination' | 'policyId'>>
     }> => {
-      const response = await fetch('/api/line/group-notifications', {
-        method: 'POST',
-        signal,
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({
-          action: 'conversation-tools',
-          expectedSubject: subject,
-          includeDigestGroups,
-        }),
-      })
-      if (!response.ok) throw response
-      return response.json()
+      return (
+        await conversationRequest(
+          subject,
+          { action: 'conversation-tools', includeDigestGroups },
+          signal,
+        )
+      ).json()
     },
   })
 }

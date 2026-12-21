@@ -1,6 +1,6 @@
 import { asciiResourceIdSchema } from '../../../core/resource/resource-input.core.ts'
 import { candidateFields } from './channel-conversation-candidate.schema.ts'
-import type { ConversationInput } from '../ports/inbound/channel-conversation-operation.in-port.ts'
+import type { FixedFileReference } from '../../operations/contracts/resource-public.api.ts'
 import * as v from 'valibot'
 
 const groupId = v.pipe(v.string(), v.regex(/^C[0-9a-f]{32}$/i))
@@ -103,7 +103,10 @@ export const conversationInput = v.variant('action', [
   v.object({
     ...tool,
     action: v.literal('conversation-submit-expense'),
-    evidence: v.object({ fileId: asciiResourceIdSchema, revisionId: asciiResourceIdSchema }),
+    evidence: v.object({
+      fileId: asciiResourceIdSchema,
+      revisionId: asciiResourceIdSchema,
+    }) satisfies v.GenericSchema<unknown, FixedFileReference>,
   }),
   v.object({
     ...scope,
@@ -165,6 +168,7 @@ export const conversationInput = v.variant('action', [
     ),
   }),
   v.object({ ...scope, action: v.literal('conversation-summary') }),
-]) satisfies v.GenericSchema<unknown, ConversationInput>
+])
 
-export type { ConversationInput }
+/** The validated command has one source; the transport schema does not decide eligibility. */
+export type ConversationInput = v.InferOutput<typeof conversationInput>

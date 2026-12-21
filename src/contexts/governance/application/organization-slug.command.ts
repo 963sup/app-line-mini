@@ -2,7 +2,12 @@ import type { UnitOfWork } from '../../../core/transaction/transaction-unit-of-w
 import type { TransactionScope } from '../../../core/transaction/transaction-scope.core.ts'
 import { matchesRequiredSubject } from '../../../core/authorization/authorization-expected-subject.core.ts'
 import type { AccountOwnershipFacts } from '../contracts/organization-public.api.ts'
-import { decideName, usernameTarget } from '../domain/organization-username.aggregate.ts'
+import {
+  decideName,
+  namespaceEntry,
+  resolveName,
+  usernameTarget,
+} from '../domain/organization-username.aggregate.ts'
 import {
   isEnterpriseId,
   isOrganizationId,
@@ -13,8 +18,7 @@ import type { UsernameReader } from '../ports/outbound/organization-username-sto
 import { readUsername, resolveUsername } from './organization-read-username.query.ts'
 import { teamAddressGeneration } from '../domain/organization-username-address-access.policy.ts'
 import { slugTarget } from '../domain/organization-username-address.vo.ts'
-import { namespaceEntry, resolveName } from '../../../core/resource/resource-namespace.core.ts'
-import type { Namespace } from '../../../core/resource/resource-namespace.core.ts'
+import type { Namespace } from '../domain/organization-username.aggregate.ts'
 import type { Binding, SlugStore } from '../domain/organization-username-slug.repository.ts'
 
 type SlugInput =

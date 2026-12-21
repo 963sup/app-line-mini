@@ -7,7 +7,7 @@ import type { ConversationEvidenceStore } from '../ports/outbound/channel-eviden
 import { collectConversationBatch } from './channel-process-conversation-sources.command.ts'
 import type { FixedFileReference } from '../../operations/contracts/resource-public.api.ts'
 import { sameResourceRef } from '../../../core/resource/resource-ref.core.ts'
-import type { ConversationInput } from '../ports/inbound/channel-conversation-operation.in-port.ts'
+import type { ConversationInput } from '../contracts/channel-public.api.ts'
 import { hasPendingEvidence } from '../domain/channel-conversation.aggregate.ts'
 import type { Conversation } from '../domain/channel-conversation.aggregate.ts'
 import { decideDigestSubscription } from '../contracts/notification-public.api.ts'

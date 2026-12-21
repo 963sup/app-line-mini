@@ -30,7 +30,7 @@
 | --- | --- | --- | --- |
 | 收集、候選、把關及 Tools | 政策管理者按來源用途授權；編輯、確認與拒絕重驗候選版次及證據，舊世代停用與收回後的確認不得生效。 | [prepare-conversation-operation](../../src/contexts/communication/application/channel-prepare-conversation-operation.command.ts) · [契約](../../src/contexts/communication/contracts/channel-conversation-input.schema.ts) | [接線](../../src/contexts/communication/adapters/outbound/persistence/channel/firestore/channel-conversation.server.ts)|
 | 摘要、附件解析與問答 | 政策允許才能讀取及解析證據。模型與 LINE I/O 在交易外，回答交付前查原文、引用及授權。 | [summarize-conversation](../../src/contexts/communication/application/channel-summarize-conversation.command.ts) · [契約](../../src/contexts/communication/ports/outbound/channel-summary-provider.out-port.ts) | [接線](../../src/bootstrap/operations/line-messaging/line-messaging-line-conversation.server.ts)|
-| 每日私訊與結案 | 政策主體為本人設定或取消；系統工作依訂閱世代、窗口與當前來源選取未結事項。重送辨識同次派送。 | [scheduled-digest](../../src/contexts/communication/application/channel-scheduled-digest.command.ts) · [契約](../../src/contexts/communication/ports/inbound/channel-conversation-operation.in-port.ts) | [接線](../../src/bootstrap/operations/line-messaging/line-messaging-conversation-digest.server.ts)|
+| 每日私訊與結案 | 政策主體為本人設定或取消；系統工作依訂閱世代、窗口與當前來源選取未結事項。重送辨識同次派送。 | [scheduled-digest](../../src/contexts/communication/application/channel-scheduled-digest.command.ts) · [契約](../../src/contexts/communication/contracts/channel-conversation-input.schema.ts) | [接線](../../src/bootstrap/operations/line-messaging/line-messaging-conversation-digest.server.ts)|
 
 LINE 輸入以簽章及 isSelf 提及識別 Bot，先解析既有指令，剩餘不超過 300 字的問題沿用 conversation-ask。私訊交付重用 ConversationResponsePorts 與既有 Outbox，引用包含時間與原文片段。
 

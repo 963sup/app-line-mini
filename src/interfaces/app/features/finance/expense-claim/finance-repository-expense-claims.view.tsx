@@ -32,12 +32,12 @@ type Write = Extract<ExpenseClaimInput, { action: 'submit' | 'approve' | 'reject
 export function RepositoryExpenseClaims({
   scope,
   evidencePicker,
-  mode = 'all',
+  mode,
   onChanged,
 }: {
   scope: ExpenseClaimScope
   evidencePicker?: ReactNode
-  mode?: 'all' | 'application' | 'review' | 'progress'
+  mode: 'application' | 'review' | 'progress'
   onChanged?: () => Promise<void>
 }) {
   const client = useQueryClient()
@@ -98,10 +98,7 @@ export function RepositoryExpenseClaims({
   }
 
   return (
-    <section
-      aria-label={m.expense_operations()}
-      className={mode === 'all' ? 'grid gap-2' : 'ui-panel grid gap-3'}
-    >
+    <section aria-label={m.expense_operations()} className="ui-panel grid gap-3">
       <h3>
         {mode === 'review'
           ? m.pending_review_list()
@@ -113,12 +110,12 @@ export function RepositoryExpenseClaims({
       {query.isError && <p role="alert">{failureText(query.error)}</p>}
       {change.isError && <p role="alert">{failureText(change.error)}</p>}
       {formError && <p role="alert">{formError}</p>}
-      {(mode === 'all' || mode === 'application') && canWrite && !draftId && (
+      {mode === 'application' && canWrite && !draftId && (
         <Button variant="outline" onClick={() => setDraftId(crypto.randomUUID())}>
           {m.create_application()}
         </Button>
       )}
-      {(mode === 'all' || mode === 'application') && canWrite && draftId && (
+      {mode === 'application' && canWrite && draftId && (
         <form
           key={draftId}
           className="grid gap-3"
@@ -173,7 +170,7 @@ export function RepositoryExpenseClaims({
                       expense.state
                     ]}
                 </span>
-                {(mode === 'all' || mode === 'review') && expense.canReview && (
+                {mode === 'review' && expense.canReview && (
                   <div className="flex gap-2">
                     <Button
                       size="sm"

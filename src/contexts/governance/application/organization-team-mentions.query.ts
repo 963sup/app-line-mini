@@ -1,5 +1,5 @@
 import { resourceRefKey } from '../../../core/resource/resource-ref.core.ts'
-import { namespaceEntry } from '../../../core/resource/resource-namespace.core.ts'
+import { namespaceEntry } from '../domain/organization-username.aggregate.ts'
 import {
   mentionedTeamMembers,
   teamMentionKeys,

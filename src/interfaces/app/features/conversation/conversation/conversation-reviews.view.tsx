@@ -1,3 +1,4 @@
+import { conversationRequest } from './conversation-confirmed-items.model'
 import { refreshFamilies } from '../../../query/query-refresh.model'
 import { formatDateTime } from '@/interfaces/app/i18n/i18n-formatting.model'
 import * as m from '@/interfaces/app/i18n/generated/messages.js'
@@ -142,20 +143,12 @@ function CandidateReview({
 /** 通知頁只保存查詢結果；每次確認由來源交易重新核對版本。 */
 export function ConversationReviews({ subject }: { subject: string }) {
   const client = useQueryClient()
-  async function request(input: object) {
-    const response = await fetch('/api/line/group-notifications', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ ...input, expectedSubject: subject }),
-    })
-    if (!response.ok) throw response
-    return response
-  }
   const queryKey = ['conversation.reviews', subject] as const
   const inbox = useQuery({
     queryKey,
     queryFn: async (): Promise<Array<Review>> =>
-      (await (await request({ action: 'conversation-review-inbox' })).json()).reviews,
+      (await (await conversationRequest(subject, { action: 'conversation-review-inbox' })).json())
+        .reviews,
   })
   const confirm = useMutation({
     mutationFn: ({
@@ -169,7 +162,8 @@ export function ConversationReviews({ subject }: { subject: string }) {
     }) => {
       const { destination, groupId, resource, policyId, messageId, sourceVersion } = row
       const scope = { destination, groupId, resource, policyId }
-      return request(
+      return conversationRequest(
+        subject,
         row.candidate
           ? {
               ...scope,

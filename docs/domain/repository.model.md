@@ -273,7 +273,7 @@ Activity 的 list 可帶 sessionId，依現行庫讀權及本人身分精確查�
 
 收件匣（Inbox）顯示未處理的通知串。已儲存（Saved）與已處理（Done）分別依各自旗標選取，可同時包含同一通知串。伺服器依接收者、檢視及儲存庫查詢，使用事件時間與 Thread ID 排序並分頁，逐頁以目前來源授權解析明細。搜尋同時比對來源編號、標題和儲存庫名稱，依可選的新舊順序跨頁查詢。儲存庫側欄顯示目前授權可見的未處理通知串總數，與頁碼和搜尋無關。批次操作逐筆授權後在同一交易提交。[設計與歷史合併規則](../design/collaboration/notification-threads.md)
 
-操作契約見[讀取收件匣](../../src/contexts/collaboration/application/repository-read-inbox.query.ts)與[更新個人通知狀態](../../src/contexts/communication/application/notification-set-notice-state.command.ts)。
+操作契約見[讀取收件匣](../../src/contexts/communication/application/notification-read-inbox.query.ts)與[更新個人通知狀態](../../src/contexts/communication/application/notification-set-notice-state.command.ts)。
 
 個人收件匣消費下列 Repository 來源事件。LINE 群組通知另消費 Repository 的 `IssueClosed` 公開事件，由 Channel 提供群組綁定、Repository 判定派送資格，再由 LINE 出站 Adapter 投遞。[事件協作](../../src/contexts/README.md#具名跨域契約)
 

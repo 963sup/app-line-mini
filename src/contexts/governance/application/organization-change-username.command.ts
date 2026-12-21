@@ -1,7 +1,10 @@
 import type { UnitOfWork } from '../../../core/transaction/transaction-unit-of-work.core.ts'
 import type { TransactionScope } from '../../../core/transaction/transaction-scope.core.ts'
-import { decideUsername, usernameTarget } from '../domain/organization-username.aggregate.ts'
-import { namespaceEntry } from '../../../core/resource/resource-namespace.core.ts'
+import {
+  decideUsername,
+  namespaceEntry,
+  usernameTarget,
+} from '../domain/organization-username.aggregate.ts'
 import { matchesRequiredSubject } from '../../../core/authorization/authorization-expected-subject.core.ts'
 import type { UsernameTarget } from '../domain/organization-username.aggregate.ts'
 import type { OwnershipFacts } from '../domain/organization-ownership.policy.ts'

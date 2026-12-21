@@ -1,3 +1,4 @@
+import { postAccountManagement } from '../ownership/account-management-queries.model'
 import { refreshFamilies } from '../../../query/query-refresh.model'
 import * as m from '@/interfaces/app/i18n/generated/messages.js'
 import { Button } from '@/interfaces/shadcn/components/ui/button'
@@ -31,12 +32,7 @@ export function AccountGovernance({
       accountId: string
       expectedVersion: number
     }) => {
-      const res = await fetch('/api/account/manage-teams', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ ...input, teamId }),
-      })
-      if (!res.ok) throw res
+      await postAccountManagement('manage-teams', { ...input, teamId })
     },
     onSettled: () => refreshFamilies(client, [queryKey, accountDirectoryScope(subject)]),
   })

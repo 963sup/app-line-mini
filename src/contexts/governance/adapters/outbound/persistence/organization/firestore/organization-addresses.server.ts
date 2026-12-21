@@ -3,13 +3,13 @@ import {
   namespaceEntry,
   parseSlug,
   parseUsername,
-} from '../../../../../../../core/resource/resource-namespace.core.ts'
+  slugTarget,
+} from '../../../../../contracts/organization-persistence.api.ts'
 import {
   resourceRefKey,
   sameResourceRef,
 } from '../../../../../../../core/resource/resource-ref.core.ts'
 import { usernameTarget } from '../../../../../contracts/organization-public.api.ts'
-import { slugTarget } from '../../../../../contracts/organization-persistence.api.ts'
 import type {
   ChildScope,
   UsernameTarget,

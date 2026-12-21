@@ -1,6 +1,6 @@
 import { RepositoryNavLink } from './repository-navigation-entry.view'
 import * as navMsg from '@/interfaces/app/i18n/generated/messages.js'
-import { issueViews } from './repository-issue-views.model'
+import { issueViews } from '../../../../contexts/collaboration/contracts/repository-client.api'
 import { issueLabels } from './repository-issue-labels.model'
 import { Outlet, createFileRoute, useLocation } from '@tanstack/react-router'
 import { RepositorySectionLayout } from './repository-section.layout'

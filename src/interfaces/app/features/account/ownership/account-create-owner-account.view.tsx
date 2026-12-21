@@ -1,3 +1,4 @@
+import { postAccountManagement } from './account-management-queries.model'
 import { formText } from '@/interfaces/shadcn/lib/form-text'
 import * as m from '@/interfaces/app/i18n/generated/messages.js'
 import { failureText } from '@/interfaces/app/feedback/feedback-failure-text.model'
@@ -22,17 +23,12 @@ export function CreateOwnerAccount({
   const [draft, setDraft] = useState<Draft>()
   const creation = useMutation({
     mutationFn: async ({ id, kind, name }: Draft & { name: string }) => {
-      const response = await fetch('/api/account/manage-owners', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({
-          action: 'create',
-          accountId: id,
-          name,
-          organizationId: kind === 'enterprise' ? selected.id : undefined,
-        }),
+      await postAccountManagement('manage-owners', {
+        action: 'create',
+        accountId: id,
+        name,
+        organizationId: kind === 'enterprise' ? selected.id : undefined,
       })
-      if (!response.ok) throw response
       return id
     },
     onSuccess: (id) => {

@@ -87,3 +87,5 @@ export function admissionCommands(
     })),
   ]
 }
+
+export { parseUsername, parseSlug } from '../domain/organization-username.aggregate.ts'

@@ -17,3 +17,6 @@ export {
 
 export { manageWatch } from '../application/notification-manage-watch.command.ts'
 export { updatePrivateDelivery } from '../application/notification-private-delivery.command.ts'
+
+export { readInbox } from '../application/notification-read-inbox.query.ts'
+export { receiveIssueAssignment } from '../application/notification-receive-issue-assignment.handler.ts'

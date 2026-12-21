@@ -6,10 +6,7 @@ import {
   repositoryLocation,
   repositoryTabs,
 } from '../../../layouts/repository/repository-navigation-entry.view'
-import {
-  renderVersionRepository,
-  versionSearch,
-} from '../version-control/repository-version-navigation.view'
+import { versionSearch } from '../version-control/repository-version-navigation.view'
 import { VersionsPage } from '../version-control/repository-versions.page'
 import { RepositoryFilesPage } from './repository-files.page'
 
@@ -40,7 +37,6 @@ function RoutePage() {
       key={branch}
       section="files"
       selectedBranch={branch}
-      renderRepository={renderVersionRepository}
       renderFiles={(target) => (
         <RepositoryFilesPage
           key={target?.branch}

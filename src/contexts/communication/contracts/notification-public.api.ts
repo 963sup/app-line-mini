@@ -20,9 +20,7 @@ export type {
 } from '../domain/notification-inbox-collaboration.service.ts'
 
 export type { CollaborationDependencies } from '../ports/outbound/notification-collaboration.out-port.ts'
-export { applyAssignment, applyMention } from '../domain/notification-inbox-thread.aggregate.ts'
-export type { ThreadAssignment } from '../domain/notification-inbox-thread.aggregate.ts'
-export type { IssueAssignmentDependencies } from '../ports/outbound/notification-issue-assignment.out-port.ts'
+export { applyMention } from '../domain/notification-inbox-thread.aggregate.ts'
 
 export type {
   IssueMentionDependencies,

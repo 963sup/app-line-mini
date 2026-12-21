@@ -1,7 +1,12 @@
 import { refreshFamilies } from '../../../query/query-refresh.model'
 import * as m from '@/interfaces/app/i18n/generated/messages.js'
 import { conversationToolsKey } from '../conversation-query-keys.model'
-import { day, expenseLabels, useConfirmedItems } from './conversation-confirmed-items.model'
+import {
+  conversationRequest,
+  day,
+  expenseLabels,
+  useConfirmedItems,
+} from './conversation-confirmed-items.model'
 import type { Row } from './conversation-confirmed-items.model'
 import { Suspense, lazy, useState } from 'react'
 import type { ReactNode } from 'react'
@@ -81,22 +86,16 @@ export function ConversationTools({
   const client = useQueryClient()
   const change = useMutation({
     mutationFn: async ({ row, command }: { row: Row; command: ToolAction }) => {
-      const response = await fetch('/api/line/group-notifications', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({
-          ...command,
-          expectedSubject: subject,
-          resource: { kind: 'Repository', id: row.repositoryId },
-          groupId: row.groupId,
-          destination: row.destination,
-          policyId: row.policyId,
-          itemId: row.itemId,
-          origin: row.origin,
-          sourceVersion: row.sourceVersion,
-        }),
+      await conversationRequest(subject, {
+        ...command,
+        resource: { kind: 'Repository', id: row.repositoryId },
+        groupId: row.groupId,
+        destination: row.destination,
+        policyId: row.policyId,
+        itemId: row.itemId,
+        origin: row.origin,
+        sourceVersion: row.sourceVersion,
       })
-      if (!response.ok) throw response
     },
     onSuccess: () => setDateDraft(undefined),
     onSettled: () =>

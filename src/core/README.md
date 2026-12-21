@@ -18,14 +18,14 @@ flowchart LR
     Root --> N3["event · Fact / Subscription"]
     Root --> N4["operation · Named contracts"]
     Root --> N5["query · Cursor / Title"]
-    Root --> N6["resource · Ref / Scope / Version / Coordinates"]
+    Root --> N6["resource · Ref / Scope / Version / Location"]
     Root --> N7["time · UTC / Calendar Day"]
     Root --> N8["transaction · Scope / Unit of Work"]
 ```
 
 Subpaths: [authorization](authorization/README.md#diagram-overview) · [event](event/README.md#diagram-overview) · [identity](identity/README.md#diagram-overview) · [operation](operation/README.md#diagram-overview) · [query](query/README.md#diagram-overview) · [resource](resource/README.md#diagram-overview) · [time](time/README.md#diagram-overview) · [transaction](transaction/README.md#diagram-overview).
 
-Core provides shared types, protocols, and pure functions separated from execution frameworks. Source Contexts own business semantics and invariants, Infrastructure provides technical implementation, and Bootstrap assembles dependencies. Locate shared protocols and their consumers through the public entry points below.
+Core provides shared types, protocols, and pure functions separated from execution frameworks. Source Contexts own business semantics and invariants, including [public names](../../docs/domain/organization.model.md#公開名稱與轉址規格) and [Repository sites](../contexts/collaboration/domain/repository-location.vo.ts). Infrastructure provides technical implementation, and Bootstrap assembles dependencies. Locate shared protocols and their consumers through the public entry points below.
 
 <a id="開發基線"></a>
 
@@ -104,7 +104,6 @@ New or extracted Core components MUST have locatable actual cross-domain consume
 | [resource/scope.ts](resource/resource-scope.core.ts)                                 | resourceKinds, ResourceScope                                                                                                    | Existing shared resource scope terminology                                                                                                                                              |
 | [resource/version.ts](resource/resource-version.core.ts)                             | canAdvanceVersion, isImmediateVersionSuccessor                                                                                  | Whether a nonnegative integer version can safely increment and whether it is exactly the next version. Initial version, retry, and authorization rules are determined by source Context |
 | [resource/ref.ts](resource/resource-ref.core.ts)                                     | ResourceRef, sameResourceRef, resourceRefKey                                                                                    | Precise identification, matching, and tuple keys within the source namespace                                                                                                            |
-| [resource/namespace.ts](resource/resource-namespace.core.ts)                         | Namespace, NameBindings, parseUsername, parseSlug, namespaceEntry, planNameChange, resolveName                                  | Public names, scoped keys, name reservation, and single-redirect decisions                                                                                                              |
 | [resource/location.ts](resource/resource-location.core.ts)                           | RepositoryItemLocation, parseResourceNumber, repositoryPath                                                                     | Resource locations and URL number parsing                                                                                                                                               |
 | [authorization/expected-subject.ts](authorization/authorization-expected-subject.core.ts) | matchesExpectedSubject, matchesRequiredSubject                                                                                  | Check optional or required request binding against verified subject                                                                                                                     |
 | [query/cursor.ts](query/query-cursor.core.ts)                                     | CursorInput, CursorContinuation                                                                                                 | Query owner defines cursors; null denotes end of traversal for this query                                                                                                               |
@@ -207,53 +206,6 @@ Check formats, invalid input, and compatibility from public functions and actual
 - **MUST NOT** infer stable identity, existence, or access rights from location. Sources reevaluate using current eligibility on reads and writes.
 
 Issue and Discussion currently use their respective detail paths; Pull Request retains the list's pull query and pull-{number} anchor. This contract provides neither cross-source queries, historical URL redirects, nor new route registration.
-
-<a id="公開名稱與轉址規格"></a>
-
-## Public Name and Redirect Specification
-
-[Name Contract](resource/resource-namespace.core.ts) determines names, reservation, and redirects from source-provided snapshots. Core does not read or write databases. [Account](../../docs/domain/iam.model.md#scope) handles personal and organization Usernames, including reservation during LINE private chat registration, filling existing account names, renaming, and resolution. Each source determines activation and authorization for other namespaces.
-
-<a id="名稱與唯一範圍"></a>
-
-### Names and Uniqueness Scope
-
-| Name     | Input and Normalization                                                                                                   | Uniqueness Scope                                                                                                                                                                                            |
-| -------- | ------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Username | 1–39 ASCII alphanumeric characters, with single hyphens permitted between alphanumerics; total length includes separators | User and Organization share one platform-wide key, without account kind, LINE Channel, or workspace                                                                                                         |
-| Slug     | 1–100 ASCII alphanumeric characters; separators may be single hyphens or underscores; total length includes separators    | Repository is partitioned by User or Organization; Team by owning Organization or Enterprise; Enterprise is unique in the platform enterprises collection. Different collections and Owners may share names |
-
-- **MUST** pass a single path segment decoded once. Validate syntax before lowercasing; reject whitespace, leading/trailing or adjacent separators, non-ASCII characters, and remaining encodings. Invalid values return `undefined` rather than being automatically rewritten from display names.
-- **MUST** obtain canonical names and logical unique keys with `namespaceEntry`. Root names avoid system reserved words, including existing pages, APIs, static assets, and planned users, orgs, and settings. Check existing reservations and historical bindings before adding root routes. Reserved words restrict only root names.
-- **MUST** include the Owner's stable kind, ID, collection, and Slug in child resource keys. Owner renaming does not change child resource keys. Logical-key JSON tuples are only for exact comparisons; Adapters choose safe persistence representations.
-- **MUST NOT** replace UID, LINE bindings, ResourceRef, or source authorization with public names. Existing Repository display names, Wiki Unicode paths, and within-collection numbers remain managed by their original contracts.
-
-<a id="占名與改名"></a>
-
-### Name Reservation and Renaming
-
-`planNameChange` receives namespace, stable target, source current name, requested value, and same-transaction snapshot. On initial configuration, current name is `null`. Snapshots only need to read affected keys; a stable ResourceRef value means reserved, `null` means confirmed unreserved, and unread keys must not be assumed empty.
-
-| Result         | Source Application Behavior                                                                                                                |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `bind`         | Bind new key to the same target, update the sole current name, and retain old binding. Original target may change back to its own old name |
-| `unchanged`    | Current name binding is correct and normalized request value matches; create no alias or event                                             |
-| `invalid`      | Reject writes for invalid names, reserved words, target, or scope                                                                          |
-| `conflict`     | Another target holds the current or historical name; reject writes                                                                         |
-| `inconsistent` | Required reads missing or source contradicts binding; stop and reverify, no overwrite                                                      |
-
-- **MUST** verify actor, current target, name version, and affected unique keys in the same transaction when Account handles Username, then commit current name and bindings. Competing same-name requests allow one target only to succeed. Failure leaves neither reservations nor success events; unknown outcomes are reconciled using source intent and committed state.
-- **MUST NOT** release historical keys to other targets. After deletion, old keys remain reserved and stop resolving. Child resources transferred across Owners must not automatically redirect across scopes before a source transfer contract exists.
-
-<a id="單次轉址"></a>
-
-### Single Redirect
-
-- **MUST** have source first look up the stable target by input key, verify its existence, current scope, and read eligibility, then provide current name and bindings to `resolveName`. Both current name and input key must point to that target. Missing, invalid, conflicting, or unauthorized requests do not reveal destinations.
-- **MUST** return `current` for exact current-name matches. Case differences or historical names return `redirect` and the latest segment. For example, if ming becomes ming-wang and then wang, both historical keys resolve directly to wang. Changing back to ming creates no redirect loop.
-- **MUST** have routing verify Owner and child resource at each level, then compose one in-app destination retaining only query parameters and anchors allowed by the page. Avoid permanently caching mutable names. Core accepts no arbitrary redirect URLs and does not execute HTTP responses.
-
-Core Contract Tests verify only decisions on snapshots. See [Account Consistency Boundaries](../../docs/domain/iam.model.md#model-7) for atomic Username reservation, versions, historical bindings, and retry receipts. For new namespaces, sources must still verify races, retries, initial configuration, and routing and LINE sharing compatibility.
 
 <a id="architecture"></a>
 

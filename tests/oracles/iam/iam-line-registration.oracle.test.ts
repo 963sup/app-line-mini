@@ -18,7 +18,7 @@
 ## Authority
 
 - 2026-12-18 使用者核准一鍵確認註冊、使用 LINE name 並自動產生公開 ID。
-- [IAM 私聊註冊](../../../docs/domain/iam.model.md#model-12)、[IAM 身分映射及唯一名稱](../../../docs/domain/iam.model.md#scope) 與 [Core Username](../../../src/core/resource/resource-namespace.core.ts)。
+- [IAM 私聊註冊](../../../docs/domain/iam.model.md#model-12)、[IAM 身分映射及唯一名稱](../../../docs/domain/iam.model.md#scope) 與 [Organization Username](../../../src/contexts/governance/domain/organization-username.aggregate.ts)。
 
 ## Invariants
 

@@ -1,5 +1,5 @@
 import type { GovernedAccount } from './organization-account-governed-account.entity.ts'
-import { parseSlug } from '../../../core/resource/resource-namespace.core.ts'
+import { parseSlug } from './organization-username.aggregate.ts'
 
 export function teamMentionKeys(body: string, username?: string) {
   const keys = new Set<string>()
