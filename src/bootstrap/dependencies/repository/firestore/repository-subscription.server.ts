@@ -4,7 +4,7 @@ import type { WatchChange } from '../../../../contexts/communication/contracts/n
 import {
   readWatch,
   saveWatch,
-} from '../../../../contexts/collaboration/adapters/outbound/persistence/repository/firestore/repository-subscription.server.ts'
+} from '../../../../contexts/communication/adapters/outbound/persistence/notification/firestore/notification-subscription.server.ts'
 import type { adminFirestore } from '../../../../infrastructure/integrations/firebase-admin/firestore/firebase-admin-firestore.server.ts'
 import { firestoreUnitOfWork } from '../../../../infrastructure/integrations/firebase-admin/firestore/firebase-admin-unit-of-work.server.ts'
 import { readRepositorySummary } from '../../../operations/repository/repository-collaboration.server.ts'

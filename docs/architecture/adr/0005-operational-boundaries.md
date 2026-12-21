@@ -1,6 +1,6 @@
 # ADR-0005 · Operational, engagement and communication decisions
 
-Accepted for source ownership. Extends ADR-0003 and ADR-0004. See the [handover register](../../../src/contexts/responsibility-transfer.md#operations-and-communication).
+Accepted for source ownership. The inference-limit assignment was superseded in Phase 4 by [ADR-0011](0011-resource-boundaries.md); other decisions remain. Extends ADR-0003 and ADR-0004. See the [handover register](../../../src/contexts/responsibility-transfer.md#operations-and-communication).
 
 Grouping by the account screen or Firestore document combined independent rejection rules. Splitting storage per rule would break atomic pairing, invitation and source-event writes. Keep one application transaction for each existing joint effect. Expose minimal facts through contracts and leave the existing transport names intact.
 

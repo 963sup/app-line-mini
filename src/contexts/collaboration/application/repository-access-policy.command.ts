@@ -7,28 +7,17 @@ import type {
 import type { RepositoryRole } from '../contracts/repository-public.api.ts'
 import type { ManageRepositoryAccess } from '../ports/outbound/repository-manage-access.out-port.ts'
 
-export async function readAccessPolicy(
-  repositoryId: string | undefined,
-  store: ManageRepositoryAccess,
-) {
+async function readAccessPolicy(repositoryId: string | undefined, store: ManageRepositoryAccess) {
   const settings = await store.inspect(repositoryId)
   return settings ? { status: 'ok' as const, ...settings } : { status: 'forbidden' as const }
 }
 
-export async function setBasePermission(input: SetBasePermission, store: ManageRepositoryAccess) {
+async function setBasePermission(input: SetBasePermission, store: ManageRepositoryAccess) {
   const settings = await store.inspect()
   if (!settings) return { status: 'forbidden' as const }
   if (settings.version !== input.expectedVersion) return { status: 'conflict' as const }
   const changed = await store.setBase(input.expectedVersion, input.permission)
   return { status: changed ? ('ok' as const) : ('conflict' as const) }
-}
-
-export function grantTeamAccess(input: ChangeTeamGrant, store: ManageRepositoryAccess) {
-  return changeTeamGrant(input, store, 'grant')
-}
-
-export function revokeTeamAccess(input: ChangeTeamGrant, store: ManageRepositoryAccess) {
-  return changeTeamGrant(input, store, 'revoke')
 }
 
 async function changeTeamGrant(
@@ -68,9 +57,8 @@ export async function manageRepositoryAccess<TResult>(
     case 'set-base':
       return setBasePermission(input, store)
     case 'grant':
-      return grantTeamAccess(input, store)
     case 'revoke':
-      return revokeTeamAccess(input, store)
+      return changeTeamGrant(input, store, input.action)
   }
 }
 

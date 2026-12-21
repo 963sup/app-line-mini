@@ -13,6 +13,7 @@ import { useState } from 'react'
 import type { ComponentType, ReactNode } from 'react'
 import { RepositoryPeopleList, repositoryRoleLabels } from './repository-people.view'
 import { useQueryClient } from '@tanstack/react-query'
+import { permitsDirectRole } from '../../../../../contexts/collaboration/contracts/repository-client.api.ts'
 import type { NamedAccessCommand } from '../../../../../contexts/collaboration/contracts/repository-client.api.ts'
 import { failureText } from '@/interfaces/app/feedback/feedback-failure-text.model'
 import { repositoryAccessOptions, submitAccess } from './repository-named-access-query.model'
@@ -147,14 +148,15 @@ export function NamedAccess({
                   }
                 >
                   <NativeSelectOption value="summary">{m.summary_view()}</NativeSelectOption>
-                  {(ownerId.startsWith('organization:')
-                    ? repositoryRoles
-                    : (['write'] as const)
-                  ).map((r) => (
-                    <NativeSelectOption key={r} value={r}>
-                      {roleLabels[r]}
-                    </NativeSelectOption>
-                  ))}
+                  {repositoryRoles
+                    .filter((candidate) =>
+                      permitsDirectRole(ownerId.startsWith('organization:'), candidate),
+                    )
+                    .map((r) => (
+                      <NativeSelectOption key={r} value={r}>
+                        {roleLabels[r]}
+                      </NativeSelectOption>
+                    ))}
                 </NativeSelect>
               </label>
               <Button

@@ -2,8 +2,7 @@ export { applyDraftConversion } from '../application/project-convert-draft-issue
 export { createDraftIssue } from '../application/project-create-draft-issue.command.ts'
 export type { ManageIssueItemsCommand } from '../ports/inbound/project-manage-issue-items.in-port.ts'
 
-export { setItemArchived } from '../application/project-set-item-archived.command.ts'
-export { manageViews } from '../application/project-manage-tracking.command.ts'
+export { setItemArchived, manageViews } from '../application/project-manage-tracking.command.ts'
 export type { CreateProjectInput } from '../application/project-create-project.command.ts'
 export { createProject } from '../application/project-create-project.command.ts'
 export type { ProjectChange } from '../application/project-manage-project.command.ts'

@@ -176,9 +176,7 @@ Platform conversion follows source public contracts, and Bootstrap wires busines
 
 ### Service Message
 
-Initial → check : Obtain session after UserInfo verifies subject; check → ready : Valid with remaining quota, save new token; check → finished : Expired or quota exhausted, clear token; ready → sending : Same subject remains valid with quota, claim by version; sending → check : Success, update expiration and quota; sending → ready : Explicit rejection; sending → uncertain : Unknown result, clear token, do not automatically resend.
-
-No production route or schedule yet. MINI App Channel Access Token and LIFF Access Token exchange at `/message/v3/notifier/token`, send templates through `/message/v3/notifier/send?target=service`, and store states in `lineNotificationSessions`. [HTTP Client](mini-app/service-message/line-client.server.ts) · [Session Wiring](mini-app/service-message/line-notification-sessions.server.ts) · Local Contract Tests · [LINE Service Messages](https://developers.line.biz/en/docs/line-mini-app/develop/service-messages/)
+Not an active production capability. The unconnected MINI App Service Message implementation was retired; the historical `lineNotificationSessions` collection declaration remains unchanged. Official Account delivery and LIFF sharing are unaffected.
 
 <a id="messaging-apiwebhook-與聊天室"></a>
 

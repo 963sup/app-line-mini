@@ -2,10 +2,6 @@ import type { RepositoryAccessTarget } from '../contracts/repository-public.api.
 import { matchesExpectedSubject } from '../../../core/authorization/authorization-expected-subject.core.ts'
 import type { ListIssues } from '../ports/outbound/repository-list-issues.out-port.ts'
 
-export async function listIssues(repositoryId: string, canManage: boolean, list: ListIssues) {
-  return { status: 'ok', canManage, issues: await list(repositoryId) } as const
-}
-
 type IssueReadAccess = Omit<RepositoryAccessTarget, 'repositoryId' | 'subject'> & {
   canTriage: boolean
 }
@@ -28,10 +24,8 @@ export async function readIssueSelection(
   if (!matchesExpectedSubject(subject, expectedSubject)) return { status: 'forbidden' } as const
   const access = await sources.access(repositoryId, subject, ownerId)
   if (!access) return { status: 'not-found' } as const
-  const result = await listIssues(repositoryId, access.canTriage, (id) =>
-    sources.list(access, id, subject, detailNumber),
-  )
-  return detailNumber !== undefined && !result.issues.length
+  const issues = await sources.list(access, repositoryId, subject, detailNumber)
+  return detailNumber !== undefined && !issues.length
     ? ({ status: 'not-found' } as const)
-    : result
+    : ({ status: 'ok', canManage: access.canTriage, issues } as const)
 }

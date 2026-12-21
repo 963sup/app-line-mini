@@ -1,9 +1,3 @@
-export type {
-  InventoryStore,
-  InventoryReceipt,
-} from '../ports/outbound/resource-inventory.out-port.ts'
-export { isValidItem as validItem } from '../domain/resource-physical-item.aggregate.ts'
-export { isInventoryChange } from '../domain/resource-physical-record.entity.ts'
 export type { ReadFiles } from '../ports/outbound/resource-read-files.out-port.ts'
 export type { WriteFile } from '../ports/outbound/resource-write-file.out-port.ts'
 export type {
@@ -23,7 +17,7 @@ export {
   type Budget,
   type BudgetIdentity,
 } from './resource-public.api.ts'
-export type { KnowledgeEntryStore } from '../domain/resource-information-knowledge-entry.repository.ts'
+export type { KnowledgeEntryStore } from '../ports/outbound/resource-knowledge-entry-store.out-port.ts'
 
 export type { ExpenseClaimStore } from '../ports/outbound/resource-expense-claim-store.out-port.ts'
 

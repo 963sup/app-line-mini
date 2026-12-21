@@ -1,8 +1,7 @@
 import { issueCloseReasons } from '../domain/repository-issue.aggregate.ts'
 import type { Issue } from '../domain/repository-issue-detail.entity.ts'
 import * as v from 'valibot'
-import { commentHistory } from './repository-comment-history.schema.ts'
-import { commentReactions } from './repository-comment-reaction.schema.ts'
+import { commentMetadata } from './repository-comment-history.schema.ts'
 
 const closeReason = v.picklist(issueCloseReasons)
 const timelineBase = { id: v.string(), actorId: v.optional(v.string()), occurredAt: v.number() }
@@ -25,14 +24,7 @@ const issue = v.object({
         id: v.string(),
         body: v.string(),
         authorId: v.string(),
-        createdAt: v.optional(v.number()),
-        version: v.optional(v.number()),
-        updatedAt: v.optional(v.number()),
-        deleted: v.optional(v.boolean()),
-        reactions: v.optional(commentReactions),
-        history: v.optional(commentHistory),
-        moderated: v.optional(v.boolean()),
-        deletedBy: v.optional(v.string()),
+        ...commentMetadata,
       }),
     ),
   ),

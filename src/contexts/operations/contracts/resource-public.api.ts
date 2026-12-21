@@ -1,6 +1,3 @@
-export type { Item } from '../domain/resource-physical-item.aggregate.ts'
-export type { InventoryRecord } from '../domain/resource-physical-record.entity.ts'
-
 export { capacitySummary } from '../domain/resource-financial-capacity.vo.ts'
 export type {
   FinancialReceipt,
@@ -85,5 +82,3 @@ export type {
   KnowledgeEntry,
   KnowledgeEntryCommand,
 } from '../domain/resource-information-knowledge-entry.aggregate.ts'
-
-export { reserveDailySpend } from '../domain/resource-intangible-daily-budget.vo.ts'

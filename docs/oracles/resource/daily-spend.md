@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Protect the resource decision across the ownership transfer.
+Protect Channel's daily inference capacity decision.
 
 ## Scope
 
@@ -16,7 +16,7 @@ Reserve a positive integral maximum within remaining daily capacity. Invalid or 
 
 ## Authority
 
-Resource domain, reserveDailySpend decision and the Phase 5 transfer register.
+Channel domain, reserveDailySpend decision and the ownership transfer.
 
 ## Invariants
 

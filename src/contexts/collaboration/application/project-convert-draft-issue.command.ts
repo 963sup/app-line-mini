@@ -1,3 +1,4 @@
+import { commitAuthorized } from '../../../core/operation/operation-authorized-write.core.ts'
 import { planDraftConversion } from '../domain/project-planning-project-item.entity.ts'
 import { projectAccess } from './project-access.service.ts'
 import type { ProjectAccess, ProjectOwner } from './project-access.service.ts'
@@ -6,15 +7,6 @@ import type {
   Conversion,
   ConversionIntent,
 } from '../ports/outbound/project-convert-draft-issue.out-port.ts'
-
-export async function convertDraftIssue(
-  intent: ConversionIntent,
-  allowed: boolean,
-  convert: Conversion,
-) {
-  if (!allowed) return { status: 'forbidden' } as const
-  return (await convert(intent)) ? ({ status: 'ok' } as const) : ({ status: 'conflict' } as const)
-}
 
 /** Recheck both independent sources before attempting atomic conversion or replay. */
 export async function convertDraftIssueForActor(
@@ -31,7 +23,7 @@ export async function convertDraftIssueForActor(
     sources.destination(subject, input.repositoryId),
   ])
   if (!project || !repo) return { status: 'not-found' } as const
-  return convertDraftIssue(input, project.canManage, sources.convert(subject, project, repo))
+  return commitAuthorized(input, project.canManage, sources.convert(subject, project, repo))
 }
 
 /** Confirm the readable destination before reconciling an earlier conversion.

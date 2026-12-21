@@ -1,4 +1,4 @@
-import { decideKnowledge } from '../domain/resource-information-knowledge-access.policy.ts'
+import { decideKnowledge } from '../domain/resource-information-knowledge-entry.aggregate.ts'
 import type { KnowledgeEntryCommand } from '../domain/resource-information-knowledge-entry.aggregate.ts'
 import type { KnowledgeEntryDependencies } from '../ports/outbound/resource-knowledge-entry-store.out-port.ts'
 

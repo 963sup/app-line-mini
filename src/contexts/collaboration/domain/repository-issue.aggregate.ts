@@ -1,3 +1,5 @@
+import { changeComment } from './repository-comment-history.entity.ts'
+import type { CommentChange } from './repository-comment-history.entity.ts'
 import { canAdvanceVersion } from '../../../core/resource/resource-version.core.ts'
 import type { EventFact, VersionedOccurrence } from '../../../core/event/event-fact.core.ts'
 
@@ -53,10 +55,7 @@ export function changeIssue(state: IssueState, version: number, command: IssueCh
 }
 
 /** 作者管理單筆留言的意圖；留言版本獨立於 Issue 工作狀態版本。 */
-export type IssueCommentChange =
-  | { action: 'edit-comment'; commentId: string; expectedVersion: number; body: string }
-  | { action: 'delete-comment'; commentId: string; expectedVersion: number }
-  | { action: 'moderate-comment'; commentId: string; expectedVersion: number }
+export type IssueCommentChange = CommentChange
 
 /** Author revision and moderator removal are distinct intents. A moderator cannot rewrite another author's text. */
 export function changeIssueComment(
@@ -65,29 +64,7 @@ export function changeIssueComment(
   command: IssueCommentChange,
   canModerate = false,
 ) {
-  const version = current.version
-  const authorized =
-    command.action === 'moderate-comment'
-      ? canModerate && current.authorId !== actorId
-      : current.authorId === actorId
-  if (
-    !authorized ||
-    current.deleted ||
-    version !== command.expectedVersion ||
-    !canAdvanceVersion(version)
-  )
-    return undefined
-  return {
-    version: version + 1,
-    body: command.action === 'edit-comment' ? issueText(command.body, true) : '',
-    ...(command.action !== 'edit-comment'
-      ? {
-          deleted: true as const,
-          deletedBy: actorId,
-          moderated: command.action === 'moderate-comment',
-        }
-      : {}),
-  }
+  return changeComment(current, actorId, command, canModerate, (body) => issueText(body, true))
 }
 
 /** Issue reactions remain available on closed work, but never on a deleted comment. */

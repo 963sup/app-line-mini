@@ -440,7 +440,7 @@
     ["finance/budget/adjust", "finance/budget/allocate", "finance/budget/reclaim"],
     []
   ],
-  ["inference.daily-reservation", "resource/intangible", "domain", ["RES-CAP-01"], [], []],
+  ["inference.daily-reservation", "channel/conversation", "domain", ["RES-CAP-01"], [], []],
   [
     "expense.independent-approval",
     "resource/financial",

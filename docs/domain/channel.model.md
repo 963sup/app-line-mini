@@ -76,7 +76,7 @@ Endpoint、Group Binding、Presence、Conversation、Confirmed Item
 
 政策可設定 aliases、memberAnswers 及 questionLimit。公開事項標題須以「公開：」起首，個人待辦比對管理者設定的姓名。每群一則本人私註與政策同時失效。
 
-群組每日推論預算以 Bot、群組及 UTC 日為界，跨政策世代累計。可用額度扣除已結算及未決預留。當日授權與剩餘額度皆有效才能預留，晚到結算僅影響原日。金額採整數微美元。
+Channel 持有[群組每日推論預算](../../src/contexts/communication/domain/channel-conversation-daily-budget.vo.ts)，以 Bot、群組及 UTC 日為界，跨政策世代累計。可用額度扣除已結算及未決預留。當日授權與剩餘額度皆有效才能預留，晚到結算僅影響原日。金額採整數微美元。
 
 回填依位置遞減，每次最多 100 筆，僅更新有效來源的衍生欄位。
 

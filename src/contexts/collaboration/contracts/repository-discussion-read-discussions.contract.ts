@@ -1,6 +1,5 @@
 import * as v from 'valibot'
-import { commentHistory } from './repository-comment-history.schema.ts'
-import { commentReactions } from './repository-comment-reaction.schema.ts'
+import { commentMetadata } from './repository-comment-history.schema.ts'
 import { resourceFieldSchema } from '../../../core/resource/resource-input.core.ts'
 
 const scope = { subject: resourceFieldSchema, repositoryId: resourceFieldSchema }
@@ -61,14 +60,7 @@ const detailOutput = v.union([
           body: v.string(),
           parentId: v.optional(v.string()),
           authorId: v.optional(v.string()),
-          createdAt: v.optional(v.number()),
-          version: v.optional(v.number()),
-          updatedAt: v.optional(v.number()),
-          deleted: v.optional(v.boolean()),
-          reactions: v.optional(commentReactions),
-          history: v.optional(commentHistory),
-          moderated: v.optional(v.boolean()),
-          deletedBy: v.optional(v.string()),
+          ...commentMetadata,
           mentionedUserIds: v.optional(v.array(v.string())),
         }),
       ),

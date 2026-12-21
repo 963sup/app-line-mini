@@ -1,7 +1,5 @@
-import { refreshFamilies } from '../../../query/query-refresh.model'
 import * as m from '@/interfaces/app/i18n/generated/messages.js'
 import { useState } from 'react'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Plus } from 'lucide-react'
 import { Button } from '@/interfaces/shadcn/components/ui/button'
 import { Input } from '@/interfaces/shadcn/components/ui/input'
@@ -17,22 +15,8 @@ import type {
   ProjectItem,
 } from '../../../../../contexts/collaboration/contracts/project-client.api.ts'
 import { run } from '../../../../../contexts/collaboration/adapters/inbound/functions/project/project-field/manage-fields.functions'
-import { projectKeys } from '../project-query-keys.model'
+import { useProjectEdit } from '../project/project-edit.model'
 import type { ProjectScope } from '../project-query-keys.model'
-
-function useFieldMutation(scope: ProjectScope, onSaved: () => void) {
-  const cache = useQueryClient()
-  return useMutation({
-    mutationFn: async (command: FieldAction) => {
-      const result = await run({ data: { ...command, subject: scope.subject } })
-      if (result.status !== 'ok') throw result
-    },
-    onSuccess: async () => {
-      await refreshFamilies(cache, [projectKeys.list(scope.subject, scope.ownerId)])
-      onSaved()
-    },
-  })
-}
 
 export function AddProjectField({ scope }: { scope: ProjectScope }) {
   const [open, setOpen] = useState(false)
@@ -56,7 +40,7 @@ function FieldForm({ scope, onSaved }: { scope: ProjectScope; onSaved: () => voi
   const [options, setOptions] = useState('')
   const [defaultOptionId, setDefaultOptionId] = useState('')
   const [periods, setPeriods] = useState<ProjectField['options']>([])
-  const mutation = useFieldMutation(scope, onSaved)
+  const mutation = useProjectEdit<FieldAction>(scope, run, () => onSaved())
   const choices = options
     .split(',')
     .map((entry) => entry.trim())
@@ -352,7 +336,7 @@ function FieldDefinitionForm({
     .map((option) => option.id)
   const [version] = useState(field.version)
   const [confirm, setConfirm] = useState(false)
-  const mutation = useFieldMutation(scope, onSaved)
+  const mutation = useProjectEdit<FieldAction>(scope, run, () => onSaved())
   const target = { projectId: scope.projectId, fieldId: field.id, expectedVersion: version }
   return (
     <form
@@ -528,7 +512,7 @@ function ValueForm({
 }) {
   const [value, setValue] = useState(String(current?.value ?? ''))
   const [version] = useState(current?.version ?? 0)
-  const mutation = useFieldMutation(scope, onSaved)
+  const mutation = useProjectEdit<FieldAction>(scope, run, () => onSaved())
   return (
     <form
       className="grid gap-2"

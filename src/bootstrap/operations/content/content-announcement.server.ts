@@ -27,7 +27,7 @@ import { markVisibleAnnouncementRead } from '../../../contexts/communication/con
 import {
   announcementReadReceipt,
   readAnnouncementReceipts,
-} from '../../../contexts/collaboration/adapters/outbound/persistence/repository/firestore/repository-announcement-read.server.ts'
+} from '../../../contexts/communication/adapters/outbound/persistence/notification/firestore/notification-announcement-read.server.ts'
 import { listMyAccountsForActor } from '../account/directory/account-list-my-accounts.server.ts'
 import {
   readDirectRepositoryList,

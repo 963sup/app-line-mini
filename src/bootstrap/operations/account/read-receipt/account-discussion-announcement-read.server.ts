@@ -1,7 +1,7 @@
 import type { Principal } from '../../../../core/identity/identity-principal.core.ts'
 import { matchesRequiredSubject } from '../../../../core/authorization/authorization-expected-subject.core.ts'
 import { firestoreUnitOfWork } from '../../../../infrastructure/integrations/firebase-admin/firestore/firebase-admin-unit-of-work.server.ts'
-import { discussionAnnouncementReceipt } from '../../../../contexts/collaboration/adapters/outbound/persistence/repository/firestore/repository-announcement-read.server.ts'
+import { discussionAnnouncementReceipt } from '../../../../contexts/communication/adapters/outbound/persistence/notification/firestore/notification-announcement-read.server.ts'
 import { readPublishedDiscussionAnnouncement } from '../../../dependencies/repository/firestore/repository-discussions.server.ts'
 import { discussionAnnouncementRead } from '../../../../contexts/communication/contracts/notification-application.api.ts'
 

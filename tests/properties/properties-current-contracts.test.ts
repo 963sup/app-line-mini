@@ -12,9 +12,11 @@ import { pointsContract } from '../../src/contexts/operations/contracts/resource
 import { setSubscriptionContract } from '../../src/contexts/communication/contracts/notification-subscription-set-subscription.contract.ts'
 import { resolveFileRevision } from '../../src/contexts/operations/application/resource-read-files.query.ts'
 import {
+  changeDiscussionComment,
   sameDiscussionComment,
   sameDiscussionOpening,
 } from '../../src/contexts/collaboration/domain/repository-discussion.aggregate.ts'
+import { changeIssueComment } from '../../src/contexts/collaboration/domain/repository-issue.aggregate.ts'
 
 const id = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa'
 it('requires explicit sponsor and personal expense actions', () => {
@@ -79,6 +81,61 @@ it('requires original receipts when replaying mutable content', () => {
   expect(
     sameDiscussionComment({ ...record, createBodyHash: 'B' }, false, 'u', record, String),
   ).toBe(true)
+})
+
+it('keeps comment authorship, moderator removal and versions authoritative in both sources', () => {
+  const current = { authorId: 'u', version: 1 }
+  const open = { version: 1, closed: false, question: true, answerId: null }
+  const edit = {
+    action: 'edit-comment',
+    commentId: 'c',
+    expectedVersion: 1,
+    body: ' text ',
+  } as const
+  const remove = { ...edit, action: 'delete-comment' } as const
+  const moderate = { ...edit, action: 'moderate-comment' } as const
+  for (const change of [
+    changeIssueComment,
+    (...args: Parameters<typeof changeIssueComment>) => changeDiscussionComment(open, ...args),
+  ]) {
+    expect(change(current, 'u', edit)).toEqual({ version: 2, body: 'text' })
+    expect(change(current, 'u', remove)).toEqual({
+      version: 2,
+      body: '',
+      deleted: true,
+      deletedBy: 'u',
+      moderated: false,
+    })
+    expect(change(current, 'v', moderate, true)).toEqual({
+      version: 2,
+      body: '',
+      deleted: true,
+      deletedBy: 'v',
+      moderated: true,
+    })
+    expect(change(current, 'v', edit, true)).toBeUndefined()
+    expect(change(current, 'v', remove, true)).toBeUndefined()
+    expect(change(current, 'v', moderate)).toBeUndefined()
+    expect(change(current, 'u', moderate, true)).toBeUndefined()
+    expect(change({ ...current, deleted: true }, 'u', edit)).toBeUndefined()
+    expect(change({ ...current, version: 2 }, 'u', edit)).toBeUndefined()
+    const max = Number.MAX_SAFE_INTEGER
+    expect(
+      change({ ...current, version: max }, 'u', { ...edit, expectedVersion: max }),
+    ).toBeUndefined()
+  }
+  expect(changeDiscussionComment({ ...open, closed: true }, current, 'u', edit)).toBeUndefined()
+  expect(changeDiscussionComment({ ...open, answerId: 'c' }, current, 'u', edit)).toBeUndefined()
+  for (const body of [' ', 'x'.repeat(8193)]) {
+    expect(() => changeIssueComment(current, 'u', { ...edit, body })).toThrow()
+    expect(changeDiscussionComment(open, current, 'u', { ...edit, body })).toBeUndefined()
+  }
+  const body = 'x'.repeat(8192)
+  expect(() => changeIssueComment(current, 'u', { ...edit, body: ' ' + body })).toThrow()
+  expect(changeDiscussionComment(open, current, 'u', { ...edit, body: ' ' + body })).toEqual({
+    version: 2,
+    body,
+  })
 })
 
 it('rejects incomplete receipts even for the initial owner generation', () => {

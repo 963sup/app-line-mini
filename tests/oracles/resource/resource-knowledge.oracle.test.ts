@@ -269,8 +269,8 @@ oracleProperty<History, unknown>({
   owns: [
     'src/contexts/operations/application/resource-manage-knowledge-entry.command.ts#operateKnowledgeEntry',
     'src/contexts/operations/domain/resource-information-knowledge-entry.aggregate.ts#changeKnowledgeEntry',
-    'src/contexts/operations/domain/resource-information-knowledge-access.policy.ts#canDiscloseKnowledge',
-    'src/contexts/operations/domain/resource-information-knowledge-access.policy.ts#decideKnowledge',
+    'src/contexts/operations/domain/resource-information-knowledge-entry.aggregate.ts#canDiscloseKnowledge',
+    'src/contexts/operations/domain/resource-information-knowledge-entry.aggregate.ts#decideKnowledge',
   ],
   histories,
   label: (h) => h.name,

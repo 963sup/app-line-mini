@@ -17,16 +17,16 @@
 
 - **MUST** Consume IAM eligibility and source facts via named Ports. Workforce resolves group targets and chooses participation scope, reauthorization and private-result intent. Financial owns claim access across single reads, lists and totals. Information owns publication, replay, cleanup and per-batch generation checks. File custody grants no access to Repository content or recipients. [Charter](resource.model.md#scope) · [Ports](#ports)
 
-- **MUST** Keep models, use cases and contracts in Human, Financial, Physical, Information or Intangible according to demand, availability, commitment, usage and evidence. Preserve source lifecycles, named Ports and original consistency boundaries.
+- **MUST** Classify resource inputs by demand, availability, commitment, usage and evidence; keep actual models in the deciding Context. Preserve source lifecycles, named Ports and original consistency boundaries.
 - **MUST NOT** Create a generic Resource aggregate, parallel sources or independent commits for jointly required writes.
-- **MUST** Keep inference budget in Intangible. Channel owns collection, evidence and binding. Notification owns digest eligibility. Preserve source authorization and atomic writes.
+- **MUST** Treat Intangible as a classification only. Channel owns inference budget, collection, evidence and binding. Notification owns digest eligibility. Preserve source authorization and atomic writes.
 - **MUST** Keep [Human capacity](resource.model.md#domain-human-model) separate from participation eligibility, global pairing, movement, breaks, corrections and leave in Workforce; consume Account identity/roster and IAM eligibility. Participation is not staffing availability, approved hours or payment eligibility.
 - **MUST** Keep [Financial](resource.model.md#domain-financial-model) capacity, allocation, consumption, intent, expense, receipt and Points ledger models, use cases, contracts and collection ownership in Resource; Bootstrap binds authorized transaction Ports. Preserve published Finance and Points Operation IDs, immutable enterprise ledger entries and transaction boundaries. Reject organization-only issuers.
 - **MUST** For [Physical](resource.model.md#domain-physical-model), distinguish reusable assets, consumables and space. Exclusive reservations require availability checks and atomic source commitment; candidate policy cannot authorize a reservation.
 - **MUST** Keep [Information](resource.model.md#domain-information-model) file/revision, extraction, knowledge lifecycle and fixed-reference models and use cases here. Resource owns their source Operation contracts, files, immutable revisions, knowledge publication and retention. Repository.Content owns announcements. Repository retains work references and decides whether to adopt evidence supplied by Information or a confirmed Channel source. Build inventories from authorized summaries and resolve the exact source, scope, asset and revision under the caller's current authorization.
 - **MUST NOT** Create a second content store, substitute a latest revision for a pinned one, or infer read access from references.
 
-- **MUST** Keep resource decisions and their evidence with the owning dimension. Map participation from Human, review or ledger results from Financial, custody movements from Physical and revision or publication facts from Information only when authorized. Preserve Repository work observations and references. For each Activity mapping, specify the source operation, stable fact and work identities, current reader, permitted fields and replay behavior in [Ports](#ports). Test denial and replay through both ends. Require an actual consumer before adding a mapping.
+- **MUST** Keep resource decisions and their evidence with the owning dimension. Map participation from Workforce, review or ledger results from Financial, custody movements from Physical and revision or publication facts from Information only when authorized. Preserve Repository work observations and references. For each Activity mapping, specify the source operation, stable fact and work identities, current reader, permitted fields and replay behavior in [Ports](#ports). Test denial and replay through both ends. Require an actual consumer before adding a mapping.
 
 ### Scoped governance
 
@@ -52,15 +52,15 @@
 | 預算支用 | 授權意圖與預算世代 | 核定異動與收據 | 餘額不足不留下部分異動 |
 | 引用文件 | 讀者與固定版次 | 授權內容 | 不得改取最新版本 |
 | 確認群聊事項 | 主體、綁定與政策版本 | 可追溯的確認結果 | 過期或撤回時拒絕 |
-| 清冊移交（內部） | 物品、數量與持有人 | 持有量變動 | 不足時不得部分扣除 |
+| 清冊移交（候選） | 物品、數量與持有人 | 持有量變動 | 不足時不得部分扣除 |
 
-表內為契約語意索引。下列具名操作保留發布識別、方向和相容格式。外部依賴由[章程](resource.model.md#scope)指定來源。驗收以來源重讀、授權失效與重送後效果為準。
+表內為契約語意索引。下列已發布操作保留識別、方向和相容格式；候選操作不代表現有能力。外部依賴由[章程](resource.model.md#scope)指定來源。驗收以來源重讀、授權失效與重送後效果為準。
 
 <a id="ports-3"></a>
 
-### 實體清冊內部交易
+### 實體清冊候選交易
 
-[manageInventory](../../src/contexts/operations/application/resource-manage-inventory.command.ts) 使用[交易介面](../../src/contexts/operations/ports/outbound/resource-inventory.out-port.ts)與 [Firestore 實作](../../src/contexts/operations/adapters/outbound/persistence/resource/firestore/resource-inventory.server.ts)。無公開 RPC、UI 或 Repository.Action 接線。呼叫端須在同一交易重驗操作者、作用域、世代與整份清冊的讀寫資格，保管人及關聯作業亦須由來源確認。內部布林參數不可接受用戶端授權聲明。
+未接線的清冊用例、Port 與 Firestore Adapter 已移除；無公開 RPC、UI 或 Repository.Action，保留 `physicalInventory` 既有集合名稱及歷史保管責任，不移動或刪除資料。待真實消費者成立再實作。來源須在同一交易重驗操作者、作用域、世代、讀寫資格、保管人及關聯作業；不可接受用戶端授權聲明。
 
 - 同作用域、世代、操作者與請求識別下，相同意圖回傳原 ID，異意圖衝突。新異動核對預期版本，物品、不可覆寫的紀錄與收據同時提交。
 - list 按物品 ID 升序每頁 50 筆，以 next 續讀。get 讀單件。history 按版本降序每次最多 50 筆，以下一頁之前的末筆版本續讀。
@@ -89,7 +89,7 @@
 
 | 入口 | 來源與輸出 |
 | --- | --- |
-| [listInformation](../../src/contexts/operations/application/resource-list-information.query.ts) | 已綁定觀看者和儲存庫的清冊來源，回傳授權摘要或不可見 |
+| [readFiles](../../src/contexts/operations/application/resource-read-files.query.ts) | 已綁定觀看者和儲存庫的清冊來源，回傳授權摘要或不可見 |
 | [resolveReference](../../src/contexts/operations/application/resource-resolve-reference.query.ts) | 作業引用與交易內的固定版次查詢，回傳核對後的引用或不可見。來源異常向上傳遞，未確認時不得寫入 |
 
 ### 財務純契約
@@ -157,7 +157,7 @@ Storage 使用唯一物件路徑與建立前置條件。Firestore 交易只涵�
 - **MUST NOT** Infer a deductible break from an unassigned interval or treat elapsed time, a schedule or a checkout estimate as a determination of working time, overtime or pay.
 - **MUST** For Financial, distinguish budget capacity, allocation, expense approval, disbursement and ledger posting. Check amount, unit, applicable generation and original transaction when reversing a posting. Preserve the rate and version used for a reproducible estimate.
 - **MUST** For Physical, identify the item or quantity, scope and period that competing claims share. Validate the equipment snapshot and conflicting commitments together. Keep custody transfers distinct from consumption.
-- **MUST** For Information, distinguish an asset, immutable revision, reference and publication decision. For Intangible, require a bounded entitlement or inference budget and evidence of reservation, settlement or release. [Channel](channel.model.md#model) governs conversation sources and confirmation. If a confirmed result becomes a separately governed document, retain its provenance and identify the new asset's revision and disclosure authority.
+- **MUST** For Information, distinguish an asset, immutable revision, reference and publication decision. For inference, Channel requires a bounded entitlement or budget and evidence of reservation, settlement or release. [Channel](channel.model.md#model) governs conversation sources and confirmation. If a confirmed result becomes a separately governed document, retain its provenance and identify the new asset's revision and disclosure authority.
 - **MUST NOT** Promote a candidate, citation, summary or cached answer into an approved fact or let a derived copy bypass source withdrawal.
 - **SHOULD** Probe each affected category with a competing or invalidated input. Examples include interleaved movement and breaks, two debits against the last available unit, overlapping equipment reservations, a pinned revision after an edit and a revoked message during summary generation.
 

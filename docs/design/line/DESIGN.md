@@ -8,7 +8,7 @@ Start with the decision that can fail. A valid group binding identifies a possib
 | ---------------------------------------------------- | ------------------------------------------------------------------------------ | --------------------------------------------------------------------------------- |
 | Which identity, binding and capability window apply? | [IAM.Account](../../domain/iam.model.md#scope)                         | Current identity, presence, binding revision and applicable time window           |
 | Which participation target is eligible?              | [Resource.Human](../../domain/resource.invariants.md#ports)                   | Interaction outcome for the destination and event. An app link is only a handoff. |
-| Can a message be used for this purpose?              | [Resource.Intangible](../../domain/resource.model.md#scope-4) | Valid policy generation, authorized evidence and source version                   |
+| Can a message be used for this purpose?              | [Channel.Conversation](../../domain/channel.model.md#model) | Valid policy generation, authorized evidence and source version                   |
 | Can a collaboration result be recorded or disclosed? | [Repository](../../domain/repository.model.md#scope)                   | Accepted Activity, publication or delivery decision under current source access   |
 | Can a confirmed suggestion become work?              | [Project](../../domain/project.invariants.md#ports)                           | Accepted task under the destination contract                                      |
 
@@ -18,7 +18,7 @@ Apply [Domain Map](../../../src/contexts/domain-map.md) RG-01 through RG-08. The
 
 ## Modules and integration
 
-Resource.Intangible shares policy snapshots, filters authorized unresolved items by time zone and limits each enqueue batch.
+Channel.Conversation shares policy snapshots, filters authorized unresolved items by time zone and limits each enqueue batch.
 
 - `conversation` manages policies, sources, candidates, human decisions and versions.
 - `confirmed-item` derives the Tools view from effective items and maintains confirmed conversation dates and reminders.
@@ -87,9 +87,9 @@ On change, verify consumer and source responsibilities against the [current arch
 | `lineGroupBindings`, `lineGroupBindingChanges`     | IAM.Account         | Commit settings and change history together. Recheck capability windows independently.                                                                                                           |
 | `lineGroupLookups`, `lineGroupDepartures`          | IAM.Account         | Enforce one-time proof, ten-minute expiry and invalidation of older events on departure.                                                                                                         |
 | `lineGroupInteractions`                            | Resource.Human      | Preserve the destination and event ID hash. A rejected or redirected interaction has a receipt without an attendance write. Concurrent replay and reply failure cannot repeat the source effect. |
-| `lineConversations`, `lineConversationRevocations` | Resource.Intangible | Recheck generation and revocation before committing derived work.                                                                                                                                |
-| `lineConversationEvidence`                         | Resource.Intangible | Isolate evidence by source and generation. Recheck unsend and expiry before disclosure.                                                                                                          |
-| `lineConversationSpend`                            | Resource.Intangible | Isolate daily inference usage by Bot and group. Verify budget exhaustion independently of read access.                                                                                           |
+| `lineConversations`, `lineConversationRevocations` | Channel.Conversation | Recheck generation and revocation before committing derived work.                                                                                                                                |
+| `lineConversationEvidence`                         | Channel.Conversation | Isolate evidence by source and generation. Recheck unsend and expiry before disclosure.                                                                                                          |
+| `lineConversationSpend`                            | Channel.Conversation | Isolate daily inference usage by Bot and group. Verify budget exhaustion independently of read access.                                                                                           |
 | `linePersonalSessions`                             | Channel             | Check the intended private recipient before using session state.                                                                                                                                 |
-| `scheduleCalendarEntries`                          | Resource.Intangible | Require a confirmed source and verify version on reschedule, reminder completion and unsend.                                                                                                     |
+| `scheduleCalendarEntries`                          | Channel.Conversation | Require a confirmed source and verify version on reschedule, reminder completion and unsend.                                                                                                     |
 | `notificationThreads`, `repositorySubscriptions`   | Repository          | Recheck source visibility on read and delivery. A subscription grants no additional access.                                                                                                      |

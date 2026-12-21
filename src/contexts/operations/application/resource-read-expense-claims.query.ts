@@ -34,8 +34,3 @@ export async function readExpenseClaims(
     canWrite: eligibility.canWrite,
   } as const
 }
-
-export type ExpenseClaimRow = Extract<
-  Awaited<ReturnType<typeof readExpenseClaims>>,
-  { status: 'ok' }
->['rows'][number]

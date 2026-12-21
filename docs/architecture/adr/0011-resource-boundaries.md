@@ -1,6 +1,6 @@
 # ADR-0011 · 資源決策與交易邊界
 
-提案日期 2026-12-21。狀態 Proposed。適用於協作與資源治理產品。接續 [ADR-0003](0003-strategic-boundaries.md)、[ADR-0005](0005-operational-boundaries.md)、[ADR-0009](0009-decision-trace.md) 及 [ADR-0010](0010-governance-authority.md)。本提案沒有移交任何寫權。
+提案日期 2026-12-21。狀態：原提案 Proposed；Phase 4 本次執行的裁決已核定，驗證結果另見重構紀錄。適用於協作與資源治理產品。接續 [ADR-0003](0003-strategic-boundaries.md)、[ADR-0005](0005-operational-boundaries.md)、[ADR-0009](0009-decision-trace.md) 及 [ADR-0010](0010-governance-authority.md)。原提案未移交寫權；Phase 4 決策見下節。
 
 ## 結論與判準
 
@@ -8,7 +8,18 @@ L1 成果是讓人能在有效授權下使用、承諾及追溯資源，即使�
 
 按「哪項事實改變會令原決策失效」區分 L2 問題。L3 保留最後能拒絕的語言與寫權。L4 按相同變更原因組織能力。L5 以識別、值相等、有效轉換與原子提交區分模型。每次考慮升格先找一個上游接受、下游仍須拒絕的實例，接著證明其生命週期及復原可以獨立。只有第一項證據時先分內部模組。部署沿用模組化單體。
 
-## 現況與優先性
+## Phase 4 · 功能凍結與裁決修正
+
+基準 b033ac3、work。維持六個 L2 與十二個有效 L3：分類取決於誰能拒絕承諾而非資源種類。以下修正取代 ADR-0005 的推論額度歸屬；其他未提出獨立需求的候選不升格。下方 As-Is 圖保留基準，To-Be 圖反映現行方向。
+
+- Governance：身分有效不代表在籍 Owner；IAM 判資格，Organization 管名冊與世代，拒絕證據由各來源保留。Preference 管私人介面語言，非身分、時區或訂閱。
+- Collaboration：Project 的收錄可撤銷而 Issue 不消失；草稿轉正維持共同交易。Gist 個人發布版次不等於庫內 Wiki。Repository 持有作業、公告及引用，不擁有收件狀態。
+- Operations：Workforce 的本人簽退成立不等於給付。Financial 保留 Budget、Expense、Disbursement、Points 的聯合交易，Information 保留固定版次／Knowledge，各有不同拒絕理由；目前不新增獨立寫入者。Human 僅分類，Physical 清冊無實際入口，退役寫入鏈而非歷史資料。
+- Communication：有效對話才能預留當日額度，未知結果保留用量，僅原日釋放；Channel 同時持有預留規則及既有唯一寫入，移除 Resource 匯入。Notification 持有收件、訂閱及回執 Adapter，Repository 提供來源存取及合格貢獻者篩選；既有同交易重驗不得拆開。
+- Engagement：Social 的公開頁或收藏不成立贊助契約；Recognition 依已完成事件及本人資料首次授予。Platform 僅私人設定；未啟動 Payroll、Sponsorship、Integration、Automation、Audit、Administration。
+- UI 僅使用來源公開純決策作預覽；實際授權仍由來源交易執行。不可用測試通過推論業務責任。既有 Operation ID、資料鍵、事件及歷史不遷移，回復須將同批實作、呼叫端、集合登記與證據一起反向套用。
+
+## 基準現況與優先性（As-Is）
 
 依 [策略登記](../../../src/contexts/strategy.json) 有六個子域、十二個已確立情境、一個規劃項及五個候選。下表的核心、支援、通用是按產品差異化提出的投資分類，與部署狀態分開。右欄同時記錄最近替代方案與拒絕理由。實體資料位置以[集合清冊](../../../src/contexts/collections.json)為準，欄位裁決以[事實及交易參與者](../../../scripts/verify/decisions.json)為準。
 
@@ -23,7 +34,7 @@ L1 成果是讓人能在有效授權下使用、承諾及追溯資源，即使�
 
 ### As-Is · 決策依賴
 
-箭頭由使用者指向被詢問的來源。此圖聚焦跨域爭點。其餘檔案級邊以[靜態依賴登記](../../../src/contexts/context-mapping.json)為準。雙方交換事實不代表模組間必然循環。
+箭頭由使用者指向被詢問的來源。此圖聚焦跨域爭點。基準以 b033ac3 固定；現行檔案級邊以[靜態依賴登記](../../../src/contexts/context-mapping.json)為準。雙方交換事實不代表模組間必然循環。
 
 <a id="diagram-as-is"></a>
 
@@ -45,7 +56,7 @@ flowchart TD
 
 ### To-Be · 決策與資料流
 
-實線是命令、查詢或既有事件，虛線是待證明的演進方向。Finance、Information、Inventory 仍是 Resource 內的責任。Resource 總覽只讀取已授權的投影。下圖為業務關係，不指定原始碼 import 方向。
+實線是命令、查詢或既有事件，虛線是待證明的演進方向。Finance、Information 仍是 Resource 的有效責任，Inventory 僅候選。Resource 總覽只讀取已授權的投影。下圖為業務關係，不指定原始碼 import 方向。
 
 <a id="diagram-to-be"></a>
 
@@ -61,8 +72,7 @@ flowchart TD
   E["Expense"] -->|"查詢 固定證據"| A["Information"]
   K["Knowledge"] -->|"查詢 有效版次"| A
   R -->|"查詢 議題證據"| A
-  C["Channel"] -->|"預留上限判定"| Q["Resource 推論容量"]
-  C -.->|"共用結算規則提案"| Q
+  C["Channel"] -->|"內部預留與結算"| Q["Conversation 推論容量"]
 ```
 
 ## 資源裁決與選項
@@ -77,13 +87,13 @@ flowchart TD
 | Expense 內部分開草稿與申報 | [本人草稿](../../../src/contexts/operations/application/resource-manage-personal-expense.command.ts)依本人與版本更新。[申報](../../../src/contexts/operations/application/resource-manage-expense-claim.command.ts)重驗來源、證據及審批資格 | 個人與對話入口共享申報決策。核准費用不足以證明已支付，與撥付合併會失去分離審批 |
 | Disbursement 保留財務協調 | [收簽退](../../../src/contexts/operations/application/resource-receive-checkout.handler.ts)投遞交易按企業及場次去重。符合資格只建 pending，金額空值，可有原始時長估算。[執行](../../../src/contexts/operations/application/resource-operate-disbursement.command.ts)共同提交意圖、預算及帳本。沖銷核對原交易 | 工作時數與獎勵估算有不同語意。不可把事件回執直接充當核准或薪酬。若改非同步須先證明補償與雙發防護 |
 | Points Ledger 內部帳本 | [過帳](../../../src/contexts/operations/application/resource-operate-points.command.ts)依發行者、持有人、方案、授權與交易參照維護餘額。直接操作另檢查預算治理 | 保留獨立的帳戶、方案與不可變交易。獨立服務會引入單邊成功。只有多個獨立結算方與可恢復協議成立才重議 |
-| Physical 內部 Inventory，Custody 為持有模型 | [庫存](../../../src/contexts/operations/application/resource-manage-inventory.command.ts)以物品和位置、保管人分量維護異動，檢查 actor、request 及意圖。移交需來源扣減和目的增加同成同敗 | 同一持有事實不分兩個庫。僅找到 command 和 store，尚未證明使用者可提交。獨立保管責任待簽收、歸還爭議需求 |
+| Physical 延後 Inventory／Custody | 無正式入口或消費者的寫入鏈已退役，保留歷史 physicalInventory 集合與驗證過的預約候選 | 不以資料表推定有效產品能力；待簽收、領還或異動需求成立再建來源承諾 |
 | Reservation 延後 | [提案](../../../src/contexts/operations/domain/resource-physical-reservation.entity.ts)核對設備、範圍、可用窗口與重播，仍需原子重驗佔用 | 可共用純半開區間語意。現有提案不保證兩個並行請求只能成功一個。排班不得成為設備鎖 |
 | Information 留內部，File 管 Revision | [版本發布](../../../src/contexts/operations/application/resource-write-file.command.ts)先暫存不可變物件，再依預期版本提交中繼資料。結果未知保留物件 | 版次是歷史值，拆出版本服務會增加懸空引用。Repository 分支合併有不同語意，不合併兩種版本 |
 | Evidence 歸引用端，來源核實版本 | [引用查核](../../../src/contexts/operations/application/resource-resolve-reference.query.ts)在 Issue 交易內檢查庫、檔案及版次。引用關係屬業務端 | 固定引用不攜帶永久授權。避免建立通用 Evidence 寫入者，防止撤權後沿舊引用讀取 |
 | Knowledge 留 Information 內部 | [條目](../../../src/contexts/operations/application/resource-manage-knowledge-entry.command.ts)核對管理權、封存、世代與證據。草稿、驗證、發布、撤回依版次轉換 | 公告可合法發布而知識證據已失效。獨立知識審訂體系或跨庫責任出現再評估升格 |
 | Content 按事實分流 | 公告歸 Repository，讀取狀態歸相應讀取流程，檔案與知識仍歸 Resource。Content 組裝及導覽不授權 | 不新增全域內容聚合。先校對展示、發布及證據的拒絕點，避免移動入口時誤移權限 |
-| Intangible 保留推論容量規則，Usage 暫不獨立 | [預留](../../../src/contexts/operations/domain/resource-intangible-daily-budget.vo.ts)只接受有效整數與剩餘上限。[對話](../../../src/contexts/communication/application/channel-daily-budget.command.ts)在交易檢查授權、按目的地、群組及 UTC 日預留。回報只釋放原日差額 | 同一額度可因綁定失效而被拒。將裁決全部移至 Channel 違反 ADR-0005。先測結算後再考慮將純金額公式歸回 Resource。獨立 Usage 等跨通道共同帳期、持久預留識別與補償需求 |
+| Intangible 僅分類，推論容量收斂 Channel | [預留](../../../src/contexts/communication/domain/channel-conversation-daily-budget.vo.ts)唯一消費者為[對話](../../../src/contexts/communication/application/channel-daily-budget.command.ts)；同一交易檢查授權及原日額度 | 取消 Resource 契約與寫權標示；未改路徑、單位、演算法、重驗或原日結算。獨立 Usage 待共同帳期與跨通道授權需求成立 |
 
 ## 垂直責任與資料矩陣
 
@@ -103,7 +113,7 @@ flowchart TD
 | 檔案頁 → read、write、extract | publishFileRevision、readFiles、extract-work-items → FileRevision | WriteFile、ReadFiles 經 Content/file 組裝至 files、fileRevisions 及物件儲存 | 固定來源供引用，抽取結果不可取代正式 Issue |
 | Issue 證據、Knowledge HTTP → entries | resolveIssueEvidence、operateKnowledgeEntry → Reference、KnowledgeEntry | ReadRevision、KnowledgeEntryDependencies，由 repository-issue-evidence 和 content-knowledge-entry 組裝至 issueEvidence、knowledgeEntries | 連結及發布各自查權。尚未確認所有知識命令均有 UI |
 | 公告頁 → announcement | repository-manage-announcement → Announcement | Content 組裝至 repository-announcement、contentAnnouncements | 公告受眾與閱讀狀態各自查核 |
-| 庫存命令、預約提案 | manageInventory → Item、Holding、Record。proposeReservation 產生候選 | InventoryStore 與 physicalInventory adapter 可見，未找到正式呼叫者 | UI、授權注入、原子預約及消費者均不能由模型推定 |
+| 設備預約提案（未啟用） | proposeReservation 產生候選 | 無正式寫入 Port 或入口；歷史 physicalInventory 集合保留 | 不宣稱具備原子預約或使用者能力 |
 | 群組、對話 → webhook 或助手 | channel-check-assistant、dailyBudget → 綁定版本與 reserveDailySpend | DailySpend → conversationSpend，LINE 組裝，lineConversationSpend 以目的地、群組、日期索引 | 模型回報後在原日結算。對話確認再交目的端授權 |
 | 通知、收件匣、排程 → watch、reminder、digest | notification-manage-watch、set-notice-state、來源提醒與摘要規則 | repositorySubscriptions、notificationThreads、sourceReminderSubscriptions，摘要由 Channel 同交易保管 | 投遞重查訂閱及來源資格。已排隊不保證仍可送達 |
 
@@ -158,8 +168,8 @@ flowchart TD
 | [repository/wiki](../../../src/contexts/collaboration/domain/repository-wiki.aggregate.ts) | 頁面依修訂歷史變更 | 5 / 0 / 0 | 0 / 0 | 改名後舊版本 |
 | [resource/financial](../../../src/contexts/operations/domain/resource-financial-budget.aggregate.ts) | 預算守恆、核銷獨立審批、點數餘額有界 | 40 / 13 / 7 | 3 / 0 | 撥付沖銷中斷 |
 | [resource/information](../../../src/contexts/operations/domain/resource-information-file.aggregate.ts) | 檔案與知識條目分別依固定版次及發布狀態 | 11 / 0 / 0 | 0 / 0 | 證據撤權 |
-| [resource/intangible](../../../src/contexts/operations/domain/resource-intangible-daily-budget.vo.ts) | 推論最大預留不可超額 | 0 / 0 / 0 | 1 / 0 | 跨日結算 |
-| [resource/physical](../../../src/contexts/operations/domain/resource-physical-item.aggregate.ts) | 物品按持有點異動，預約不能重疊 | 0 / 0 / 0 | 0 / 0 | 重複移交 |
+| channel/conversation（Phase 4 移交前為 resource/intangible） | 推論最大預留不可超額 | 0 / 0 / 0 | 1 / 0 | 跨日結算 |
+| [resource/physical](../../../src/contexts/operations/domain/resource-physical-reservation.entity.ts)（候選） | 預約不能重疊 | 0 / 0 / 0 | 0 / 0 | 原子排他預約未啟用 |
 | [social/follow](../../../src/contexts/engagement/domain/social-follow.entity.ts) | 追蹤關係只屬本人 | 1 / 1 / 0 | 1 / 1 | 解除後清單 |
 | [social/profile](../../../src/contexts/engagement/domain/social-profile-status.vo.ts) | 個人狀態可到期，不改帳戶權限 | 3 / 0 / 0 | 1 / 1 | 狀態到期 |
 | [social/sponsors](../../../src/contexts/engagement/domain/social-sponsors-sponsor-page.aggregate.ts) | 贊助展示頁不代表資金契約 | 6 / 2 / 0 | 1 / 0 | 隱藏後檢索 |

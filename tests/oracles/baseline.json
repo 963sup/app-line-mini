@@ -58,14 +58,12 @@
     "src/contexts/operations/domain/resource-information-asset.vo.ts": { "minKilled": 2, "maxGaps": 0, "maxUnowned": 0 },
     "src/contexts/operations/domain/resource-information-extraction-sources.service.ts": { "minKilled": 10, "maxGaps": 0, "maxUnowned": 0 },
     "src/contexts/operations/application/resource-extract-work-items.query.ts": { "minKilled": 70, "maxGaps": 0, "maxUnowned": 0 },
-    "src/contexts/operations/application/resource-list-information.query.ts": { "minKilled": 11, "maxGaps": 0, "maxUnowned": 0 },
-    "src/contexts/operations/application/resource-read-files.query.ts": { "minKilled": 29, "maxGaps": 0, "maxUnowned": 0 },
+    "src/contexts/operations/application/resource-read-files.query.ts": { "minKilled": 40, "maxGaps": 0, "maxUnowned": 0 },
     "src/contexts/operations/application/resource-resolve-reference.query.ts": { "minKilled": 25, "maxGaps": 0, "maxUnowned": 0 },
     "src/contexts/operations/domain/resource-information-reference.vo.ts": { "minKilled": 32, "maxGaps": 0, "maxUnowned": 0 },
     "src/contexts/operations/domain/resource-information-file.aggregate.ts": { "minKilled": 59, "maxGaps": 0, "maxUnowned": 0 },
     "src/contexts/operations/application/resource-write-file.command.ts": { "minKilled": 49, "maxGaps": 0, "maxUnowned": 0 },
-    "src/contexts/operations/domain/resource-information-knowledge-access.policy.ts": { "minKilled": 53, "maxGaps": 0, "maxUnowned": 0 },
-    "src/contexts/operations/domain/resource-information-knowledge-entry.aggregate.ts": { "minKilled": 53, "maxGaps": 0, "maxUnowned": 0 },
+    "src/contexts/operations/domain/resource-information-knowledge-entry.aggregate.ts": { "minKilled": 106, "maxGaps": 0, "maxUnowned": 0 },
     "src/contexts/operations/application/resource-manage-knowledge-entry.command.ts": { "minKilled": 34, "maxGaps": 0, "maxUnowned": 0 },
     "src/contexts/communication/domain/channel-group-binding-group-work.policy.ts": { "minKilled": 92, "maxGaps": 0, "maxUnowned": 0 },
     "src/contexts/operations/domain/resource-financial-receipt.vo.ts": { "minKilled": 39, "maxGaps": 0, "maxUnowned": 0 },
@@ -279,7 +277,7 @@
       "maxGaps": 0,
       "maxUnowned": 0
     },
-    "src/contexts/operations/domain/resource-intangible-daily-budget.vo.ts": {
+    "src/contexts/communication/domain/channel-conversation-daily-budget.vo.ts": {
       "minKilled": 13,
       "maxGaps": 0,
       "maxUnowned": 0

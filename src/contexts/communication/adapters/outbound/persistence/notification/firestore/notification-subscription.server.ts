@@ -1,14 +1,15 @@
+import { readCompleteView } from '../../../../../../../infrastructure/persistence/firestore/firestore-read-complete-view.server.ts'
 import { stableTupleKey } from '../../../../../../../infrastructure/persistence/firestore/firestore-stable-tuple-key.server.ts'
 import type { TransactionScope } from '../../../../../../../core/transaction/transaction-scope.core.ts'
 import {
   watchKinds,
   watchesActivity,
-} from '../../../../../../communication/contracts/notification-persistence.api.ts'
+} from '../../../../../contracts/notification-persistence.api.ts'
 import type {
   ActiveWatch,
   CandidatePage,
   CollaborationFact,
-} from '../../../../../../communication/contracts/notification-persistence.api.ts'
+} from '../../../../../contracts/notification-persistence.api.ts'
 import { firestoreTransaction } from '../../../../../../../infrastructure/integrations/firebase-admin/firestore/firebase-admin-transaction-scope.server.ts'
 
 function subscriptionTransactionRef(
@@ -22,7 +23,7 @@ function subscriptionTransactionRef(
     document: db.collection('repositorySubscriptions').doc(stableTupleKey([subject, repositoryId])),
   }
 }
-export function decodeActiveWatch(since: unknown, policy: unknown): ActiveWatch | undefined {
+function decodeActiveWatch(since: unknown, policy: unknown): ActiveWatch | undefined {
   if (typeof since !== 'number' || !Number.isFinite(since)) return
   if (!policy || typeof policy !== 'object' || !('mode' in policy))
     throw Error('Invalid Watch policy')
@@ -78,4 +79,20 @@ export async function watchCandidatePage(
     ),
     ...(page.size === 20 ? { next: page.docs.at(-1)!.id } : {}),
   }
+}
+
+/** Community projections still evaluate visibility in the source's read snapshot. */
+export async function readActiveWatchSubjects(scope: TransactionScope, repositoryId: string) {
+  const { db, transaction } = firestoreTransaction(scope)
+  return (
+    await readCompleteView(
+      transaction,
+      db
+        .collection('repositorySubscriptions')
+        .where('repositoryId', '==', repositoryId)
+        .select('subject', 'since', 'policy'),
+    )
+  ).docs.flatMap((doc) =>
+    decodeActiveWatch(doc.get('since'), doc.get('policy')) ? [doc.get('subject') as unknown] : [],
+  )
 }

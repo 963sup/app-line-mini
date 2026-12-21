@@ -2,6 +2,7 @@ import { getLocale } from '@/interfaces/app/i18n/generated/runtime.js'
 import { applyAccountLocale, applyLineLocale } from '@/interfaces/app/i18n/i18n-locale.model'
 import * as m from '@/interfaces/app/i18n/generated/messages.js'
 import type { MiniAppAccount } from '../../../../../contexts/governance/contracts/iam-client.api'
+import { isInterfaceLocale } from '../../../../../contexts/platform/contracts/preference-client.api'
 import { signedOut, takeLineLaunch } from '../launch/iam-launch.entry'
 import {
   miniAppSdk,
@@ -98,7 +99,7 @@ export async function readPlatformSession(establish = false): Promise<PlatformSe
   }
   if (!session.ok) throw session
   const preferred = session.headers.get('x-account-interface-locale')
-  const hasAccountLocale = preferred === 'zh-TW' || preferred === 'en'
+  const hasAccountLocale = isInterfaceLocale(preferred)
   if (hasAccountLocale) await applyAccountLocale(preferred)
   if (!current()) return readPlatformSession()
   return authenticated(

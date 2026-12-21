@@ -52,7 +52,7 @@ The [expense list](../../../src/contexts/operations/application/resource-read-ex
 
 The consumer expresses its needs through a Port. Bootstrap injects the provider’s public use case or a named collaboration Adapter. The provider returns disclosable results under its own authorization rules and policies. The consumer then makes its own decision. When that decision depends on mutable source eligibility or versions, recheck them in the same transaction scope at commit. Waiting synchronously alone cannot guarantee atomicity.
 
-In [group tool wiring](../../../src/bootstrap/operations/line-messaging/line-messaging-conversation-tools.server.ts), Resource.Intangible provides the [confirmed source](../../../src/contexts/communication/domain/channel-confirmed-item-confirmed-tools.service.ts) and Bootstrap injects destination use cases. Resource.Intangible manages confirmed dates and reminders. Project decides task adoption, Repository.Content decides announcement publication and Resource.Financial decides expense claims.
+In [group tool wiring](../../../src/bootstrap/operations/line-messaging/line-messaging-conversation-tools.server.ts), Channel.Conversation provides the [confirmed source](../../../src/contexts/communication/domain/channel-confirmed-item-confirmed-tools.service.ts) and Bootstrap injects destination use cases. Channel.Conversation manages confirmed dates and reminders. Project decides task adoption, Repository.Content decides announcement publication and Resource.Financial decides expense claims.
 
 When confirmation and adoption form one commitment, pass the source reference within one transaction. If the destination rejects the operation, neither write survives. A later, independent refusal leaves previously committed evidence intact.
 

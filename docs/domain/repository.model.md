@@ -850,7 +850,7 @@ Announcement 聚合根，以 Owner、Repository 與 ID 定位 → 操作；操�
 
 ### Group Chats and Evidence
 
-Within Channel, `conversation` maintains policies, sources, and human decisions; `confirmed-item` derives usable items from valid evidence and maintains confirmed conversation dates and reminders. Notification’s `daily-digest` manages subscriptions and digest windows. Repository supplies current repository eligibility. Channel checks evidence, Notification checks subscription windows, and Resource.Intangible enforces inference budgets. For collection and review start with [Conversation Use Cases](../../src/contexts/communication/application/channel-operate-conversation.command.ts); for reads and disclosures consult [Queries](../../src/contexts/communication/application/channel-read-conversation-projections.query.ts). See [Conversation Architecture](../design/line/ARCHITECTURE.md) for cross-module transactions.
+Within Channel, `conversation` maintains policies, sources, and human decisions; `confirmed-item` derives usable items from valid evidence and maintains confirmed conversation dates and reminders. Notification’s `daily-digest` manages subscriptions and digest windows. Repository supplies current repository eligibility. Channel checks evidence, Notification checks subscription windows, and Channel.Conversation enforces inference budgets. For collection and review start with [Conversation Use Cases](../../src/contexts/communication/application/channel-operate-conversation.command.ts); for reads and disclosures consult [Queries](../../src/contexts/communication/application/channel-read-conversation-projections.query.ts). See [Conversation Architecture](../design/line/ARCHITECTURE.md) for cross-module transactions.
 
 ### Personal Announcement Inbox Reads
 

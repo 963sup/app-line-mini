@@ -85,7 +85,7 @@ oracleProperty<History, unknown>({
     'src/contexts/operations/application/resource-read-files.query.ts#readFiles',
     'src/contexts/operations/application/resource-read-files.query.ts#resolveFileRevision',
     'src/contexts/operations/application/resource-read-files.query.ts#downloadRevision',
-    'src/contexts/operations/application/resource-list-information.query.ts#listInformation',
+    'src/contexts/operations/application/resource-read-files.query.ts#listInformation',
   ],
   histories,
   label: (h) => h.name,

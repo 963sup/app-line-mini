@@ -18,7 +18,7 @@ import { inspectLayer } from '../../scripts/check/check-domain.tool.ts'
 import { manageTeams } from '../../src/contexts/governance/application/organization-manage-teams.command.ts'
 import type { GovernedAccount } from '../../src/contexts/governance/domain/organization-account-governed-account.entity.ts'
 import { advanceSession } from '../../src/contexts/communication/domain/channel-conversation-personal.service.ts'
-import { decideKnowledge } from '../../src/contexts/operations/domain/resource-information-knowledge-access.policy.ts'
+import { decideKnowledge } from '../../src/contexts/operations/domain/resource-information-knowledge-entry.aggregate.ts'
 import {
   cancelAppointment,
   finishAppointment,

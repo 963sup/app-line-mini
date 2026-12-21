@@ -9,14 +9,6 @@ type Authority = (subject: string, facts: OwnershipFacts) => boolean
 type PageTarget = { subject: string; organizationId?: string }
 type BookmarkTarget = { subject: string; accountId: string }
 
-export function listSponsorPages(subject: string, pages: SponsorPages, mayManage?: Authority) {
-  return pages.list(subject, (facts) => permitsOwnerAction(subject, facts, mayManage))
-}
-
-export function listSponsorBookmarks(subject: string, pages: SponsorPages) {
-  return pages.listBookmarks(subject)
-}
-
 /** The adapter checks current organization ownership in the publication transaction. */
 function changePublication(
   subject: string,
@@ -31,30 +23,6 @@ function changePublication(
   )
 }
 
-export function publishSponsorPage(
-  subject: string,
-  target: PageTarget & SponsorProfile,
-  pages: SponsorPages,
-  mayManage?: Authority,
-) {
-  return changePublication(
-    subject,
-    target,
-    { url: target.url, description: target.description },
-    pages,
-    mayManage,
-  )
-}
-
-export function unpublishSponsorPage(
-  subject: string,
-  target: PageTarget,
-  pages: SponsorPages,
-  mayManage?: Authority,
-) {
-  return changePublication(subject, target, null, pages, mayManage)
-}
-
 function changeBookmark(
   subject: string,
   target: BookmarkTarget,
@@ -65,18 +33,6 @@ function changeBookmark(
   return pages.save(subject, target.accountId, saved, (ids, published) =>
     changeSavedSponsors(ids, target.accountId, saved, published),
   )
-}
-
-export function bookmarkSponsorPage(subject: string, target: BookmarkTarget, pages: SponsorPages) {
-  return changeBookmark(subject, target, pages, true)
-}
-
-export function removeSponsorBookmark(
-  subject: string,
-  target: BookmarkTarget,
-  pages: SponsorPages,
-) {
-  return changeBookmark(subject, target, pages, false)
 }
 
 type SponsorIntent =
@@ -93,16 +49,22 @@ export function manageSponsors(
 ) {
   switch (command.action) {
     case 'list':
-      return listSponsorPages(subject, pages, restrict)
+      return pages.list(subject, (facts) => permitsOwnerAction(subject, facts, restrict))
     case 'listBookmarks':
-      return listSponsorBookmarks(subject, pages)
+      return pages.listBookmarks(subject)
     case 'publish':
-      return publishSponsorPage(subject, command, pages, restrict)
+      return changePublication(
+        subject,
+        command,
+        { url: command.url, description: command.description },
+        pages,
+        restrict,
+      )
     case 'unpublish':
-      return unpublishSponsorPage(subject, command, pages, restrict)
+      return changePublication(subject, command, null, pages, restrict)
     case 'bookmark':
-      return bookmarkSponsorPage(subject, command, pages)
+      return changeBookmark(subject, command, pages, true)
     case 'removeBookmark':
-      return removeSponsorBookmark(subject, command, pages)
+      return changeBookmark(subject, command, pages, false)
   }
 }

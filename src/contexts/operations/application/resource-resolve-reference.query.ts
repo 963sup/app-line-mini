@@ -1,10 +1,12 @@
 import type { TransactionScope } from '../../../core/transaction/transaction-scope.core.ts'
 import { confirmedReference } from '../domain/resource-information-reference.vo.ts'
-import type { WorkReference } from '../domain/resource-information-reference.vo.ts'
-import type { ReadRevision } from '../ports/outbound/resource-information-source.out-port.ts'
+import type { SourceVersion, WorkReference } from '../domain/resource-information-reference.vo.ts'
 
 /** An authorized source lookup is required even for an existing reference. */
-export async function resolveReference(ref: WorkReference, read: ReadRevision) {
+export async function resolveReference(
+  ref: WorkReference,
+  read: (assetId: string, revision: string) => Promise<SourceVersion | undefined>,
+) {
   const current = await read(ref.assetId, ref.revision)
   return confirmedReference(ref, current)
 }

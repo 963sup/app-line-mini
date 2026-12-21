@@ -70,14 +70,3 @@ export const snapshotTriggers = [
 export function matchesSnapshotTrigger(workflow: unknown, trigger: unknown) {
   return workflow === snapshotWorkflow && snapshotTriggers.some((type) => type === trigger)
 }
-
-/** Describe supported policies only. Never infer grants, subscriptions or delivery outcomes from this list. */
-export const repositoryAutomations = [
-  ...collaboration,
-  { id: 'assignment', triggers: [repositorySubscriptions.assignment.type] },
-  { id: 'mention', triggers: [repositorySubscriptions.mention.type] },
-  { id: 'line', triggers: [repositorySubscriptions.line.type] },
-  { id: 'achievement', triggers: [repositorySubscriptions.achievement.type] },
-  { id: 'checkout', triggers: [repositorySubscriptions.checkout.type] },
-  { id: 'milestone', triggers: ['schedule'] },
-] as const

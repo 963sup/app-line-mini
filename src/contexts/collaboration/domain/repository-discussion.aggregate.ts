@@ -1,3 +1,5 @@
+import { changeComment } from './repository-comment-history.entity.ts'
+import type { CommentChange } from './repository-comment-history.entity.ts'
 import type { CommentReactionChange } from './repository-comment-reactions.vo.ts'
 import { canAdvanceVersion } from '../../../core/resource/resource-version.core.ts'
 
@@ -36,47 +38,19 @@ export function canPostDiscussionComment(
   return !current.closed && (parent === 'none' || parent === 'comment')
 }
 
-/** 討論留言編輯及刪除採單筆版本，不改變父留言關係或討論版本。 */
-export type DiscussionCommentChange =
-  | { action: 'edit-comment'; commentId: string; expectedVersion: number; body: string }
-  | { action: 'delete-comment'; commentId: string; expectedVersion: number }
-  | { action: 'moderate-comment'; commentId: string; expectedVersion: number }
-
-/** 採納答案須由原有管理操作解除後才能改寫，避免暗中變更已採納內容。 */
+/** 留言版本獨立；採納答案須由原有管理操作解除後才能改寫。 */
 export function changeDiscussionComment(
   discussion: DiscussionState,
   current: { authorId: string; version: number; deleted?: boolean },
   actorId: string,
-  command: DiscussionCommentChange,
+  command: CommentChange,
   canModerate = false,
 ) {
-  const version = current.version
-  const authorized =
-    command.action === 'moderate-comment'
-      ? canModerate && current.authorId !== actorId
-      : current.authorId === actorId
-  if (
-    discussion.closed ||
-    discussion.answerId === command.commentId ||
-    !authorized ||
-    current.deleted ||
-    version !== command.expectedVersion ||
-    !canAdvanceVersion(version)
-  )
-    return undefined
-  const body = command.action === 'edit-comment' ? command.body.trim() : ''
-  if (command.action === 'edit-comment' && (!body || body.length > 8192)) return undefined
-  return {
-    version: version + 1,
-    body,
-    ...(command.action !== 'edit-comment'
-      ? {
-          deleted: true as const,
-          deletedBy: actorId,
-          moderated: command.action === 'moderate-comment',
-        }
-      : {}),
-  }
+  if (discussion.closed || discussion.answerId === command.commentId) return
+  return changeComment(current, actorId, command, canModerate, (body) => {
+    const text = body.trim()
+    return text && text.length <= 8192 ? text : undefined
+  })
 }
 
 /** Closed discussions and deleted comments are read-only. */
@@ -131,7 +105,7 @@ export type DiscussionCommand =
   | { action: 'start'; id: string; categoryId: string; title: string; body: string }
   | { action: 'create-issue'; discussionId: string; id: string }
   | { action: 'comment'; id: string; discussionId: string; body: string; parentId?: string }
-  | (DiscussionCommentChange & { discussionId: string })
+  | (CommentChange & { discussionId: string })
   | (CommentReactionChange & { discussionId: string })
   | (DiscussionChange & { discussionId: string })
   | (DiscussionAnnouncementChange & { discussionId: string })

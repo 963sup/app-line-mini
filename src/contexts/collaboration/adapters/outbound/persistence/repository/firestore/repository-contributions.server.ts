@@ -1,4 +1,4 @@
-import { decodeActiveWatch } from './repository-subscription.server.ts'
+import type { TransactionScope } from '../../../../../../../core/transaction/transaction-scope.core.ts'
 import { utcDayKey } from '../../../../../../../core/time/time-calendar-day.core.ts'
 import { readCompleteView } from '../../../../../../../infrastructure/persistence/firestore/firestore-read-complete-view.server.ts'
 import { runFirestoreTransaction } from '../../../../../../../infrastructure/integrations/firebase-admin/firestore/firebase-admin-native-transaction.server.ts'
@@ -118,6 +118,10 @@ export function readContributionIssues(
 
 export function readRepositoryContributors(
   firestoreRepositories: RepositoryProvider,
+  readWatchSubjects: (
+    scope: TransactionScope,
+    repositoryId: string,
+  ) => Promise<ReadonlyArray<unknown>>,
   db: Firestore,
   subject: string,
   {
@@ -128,7 +132,7 @@ export function readRepositoryContributors(
 ) {
   return runFirestoreTransaction(
     db,
-    async (tx) => {
+    async (tx, scope) => {
       const eligible = await firestoreRepositories(db).communityReader(
         tx,
         repositoryId,
@@ -156,13 +160,7 @@ export function readRepositoryContributors(
             .where('repositoryId', '==', repositoryId)
             .select('subject'),
         ),
-        readCompleteView(
-          tx,
-          db
-            .collection('repositorySubscriptions')
-            .where('repositoryId', '==', repositoryId)
-            .select('subject', 'since', 'policy'),
-        ),
+        readWatchSubjects(scope, repositoryId),
       ])
       const visible = (ids: ReadonlyArray<unknown>) =>
         [
@@ -173,11 +171,7 @@ export function readRepositoryContributors(
           ),
         ].sort()
       const stargazers = visible(stars.docs.map((doc) => doc.get('subject')))
-      const watchers = visible(
-        subscriptions.docs
-          .filter((doc) => decodeActiveWatch(doc.get('since'), doc.get('policy')))
-          .map((doc) => doc.get('subject')),
-      )
+      const watchers = visible(subscriptions)
       return { status: 'ok', contributors, community: { stargazers, watchers } } as const
     },
     { readOnly: true },

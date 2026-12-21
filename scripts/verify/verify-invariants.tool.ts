@@ -145,7 +145,7 @@ const features: Record<string, Array<string>> = {
   social: ['sponsors', 'profile', 'follow'],
   iam: ['authorization', 'invitation', 'identity'],
   organization: ['membership', 'ownership', 'structure', 'username', 'account'],
-  resource: ['information', 'intangible', 'financial', 'physical'],
+  resource: ['information', 'financial', 'physical'],
   workforce: ['working-time', 'attendance', 'scheduling', 'movement', 'review', 'leave'],
   preference: ['localization'],
 }
@@ -167,7 +167,6 @@ const applicationFeatures: Record<string, string> = {
   'resource-write-file.command.ts': 'information',
   'resource-resolve-reference.query.ts': 'information',
   'resource-read-files.query.ts': 'information',
-  'resource-list-information.query.ts': 'information',
   'resource-extract-work-items.query.ts': 'information',
   'resource-manage-knowledge-entry.command.ts': 'information',
 }

@@ -1,18 +1,5 @@
 import * as v from 'valibot'
 
-export function publicSearch(input: unknown, keys: ReadonlyArray<string>): Record<string, string> {
-  if (!input || typeof input !== 'object' || Array.isArray(input)) throw new Error('無效的查詢參數')
-  const fields: Record<string, string> = {}
-  for (const key of keys) {
-    if (!Object.hasOwn(input, key)) continue
-    const value: unknown = Reflect.get(input, key)
-    // Router parses JSON primitives in search strings. HTTP GET delivers strings.
-    if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean')
-      fields[key] = String(value)
-  }
-  return fields
-}
-
 export function isResourceField(value: unknown): value is string {
   return typeof value === 'string' && value.length <= 512 && value.trim().length > 0
 }

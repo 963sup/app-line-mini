@@ -11,7 +11,7 @@
 | 誰以何種資格參與？           | [IAM](../../docs/domain/iam.model.md#scope)                  | 身分、邀請、有效資格                 | 來源作業的最終裁決           |
 | 工作如何納入計畫？           | [Project](../../docs/domain/project.model.md#scope)       | 收錄、欄位、計畫狀態                 | 修改或關閉來源工作           |
 | 何項作業已成立？             | [Repository](../../docs/domain/repository.model.md#scope) | 工作狀態、協作及公告版本             | 核定營運投入                 |
-| 哪些投入可承諾、使用或引用？ | [Resource](../../docs/domain/resource.model.md#scope)        | 參與、額度、物品、固定版次、群聊證據 | 自動建立來源作業或取得查閱權 |
+| 哪些投入可承諾、使用或引用？ | [Resource](../../docs/domain/resource.model.md#scope)        | 額度、固定版次；其他投入由 Workforce 或 Channel 提供 | 自動建立來源作業或取得查閱權 |
 
 **跨域不變量**　資格須在來源操作生效時成立。共同承諾一併成立或一併失敗。獨立採納遭拒時，來源事實仍有效。移交紀錄見[權責移轉](responsibility-transfer.md)。
 
@@ -51,12 +51,16 @@
 
 ## Subdomain Mapping（子域分類與映射）
 
-下列為現況能力的價值分類，目標 L2 見本文末尾；分類可隨經驗證的產品價值與業務需求演進，不直接觸發程式搬移。
+下列為現況能力的價值分類，L2 的整體分群見本文末尾；分類可隨經驗證的產品價值與業務需求演進，不直接觸發程式搬移。
 
 | 子域               | 分類       | Context／實現邊界                                                | 分類理由                                                  |
 | ------------------ | ---------- | ---------------------------------------------------------------- | --------------------------------------------------------- |
 | 業務資源管理       | Core       | Repository                                                       | 提供來源資源、穩定識別、歸屬及協作邊界                    |
 | 工作規劃與協作     | Core       | Project；Repository 提供來源工作                                 | 跨資源組織工作並保留來源所有權                            |
+| 人力參與與工時核定 | Core | Workforce | 組織班表、跨庫場次與工時屬同一核定語意 |
+| 個人發布與社群呈現 | Supporting | Gist、Social、Recognition | 個人發布、收藏、追蹤與成就互不授權 |
+| 個人通知治理 | Supporting | Notification | 訂閱、讀取及送達狀態不修改源事實 |
+| 介面語言偏好 | Generic | Preference | 只維護本人選擇，不裁決業務日期 |
 | 帳戶與組織治理     | Supporting | Organization                                                     | 供應帳戶、組織及所有者結構                                |
 | 存取與權限治理     | Supporting | IAM                                                              | 維護身分、邀請與有效角色規則；屬安全關鍵能力      |
 | 業務交互治理       | Supporting | Channel                                                          | 維護外部介面綁定與能力窗口                                |
@@ -87,10 +91,10 @@ Generic 指通用問題，不指 SDK 本身是子域。Firestore、TanStack、Op
 | Workforce    | 出勤、移動、班表、假別及更正                                                                                                               | 來源領域的其他操作權                                                         | [章程](../../docs/domain/workforce.model.md#scope)                                                    |
 | Social       | 公開資料、追蹤、贊助頁與收藏                                                                                                               | 來源領域的其他操作權                                                         | [章程](../../docs/domain/social.model.md#scope)                                                       |
 | Recognition  | 成就判定與首次授予                                                                                                                         | 來源領域的其他操作權                                                         | [章程](../../docs/domain/recognition.model.md#scope)                                                  |
-| Channel      | 端點、配對、綁定、會話與證據                                                                                                               | 來源領域的其他操作權                                                         | [章程](../../docs/domain/channel.model.md#scope)                                                   |
+| Channel      | 端點、配對、綁定、會話、證據與每日推論額度                                                                                                               | 來源領域的其他操作權                                                         | [章程](../../docs/domain/channel.model.md#scope)                                                   |
 | Preference | 私人介面語言 | 公開狀態、業務時區及訂閱 | [章程](../../docs/domain/preference.model.md#scope) |
 | Notification | 私訊同意、訂閱、提醒、摘要、收件匣與已讀                                                                                                             | 來源領域的其他操作權                                                         | [章程](../../docs/domain/notification.model.md#scope)                                              |
-| Resource     | Financial、Human、Information、Intangible、Physical 的容量與使用證據                                                                       | 出勤核定、薪資、會話及訂閱                                                   | [章程](../../docs/domain/resource.model.md#scope)                                                     |
+| Resource     | Financial 與 Information 的容量、使用證據及固定資產；Physical 尚未啟用                                                                       | 出勤核定、薪資、會話及推論額度、訂閱                                                   | [章程](../../docs/domain/resource.model.md#scope)                                                     |
 
 Payroll 與 Sponsorship 僅保留目標。採用[移交矩陣](responsibility-transfer.md#operations-and-communication)解讀切換前的歷史案例。
 
@@ -165,9 +169,9 @@ Tasks 直接選取獲授權 Project 並操作其 Item、Draft Issue 及 Field Va
 - **Repository** 以穩定身分、明確所有權與獨立生命週期界定內容、存取、協作、版控、執行及追溯範圍。使用資源不移轉所有權。
 - **Resource** 是治理主體依權責取得、管理、配置與使用的投入。各類分別維護需求、可用量、承諾、實際使用及成果證據。
 - **Human** 保留人力容量與配置語意。名冊由 Organization 維護，排班、出勤與請假由 Workforce 維護。
-- **Intangible** 管理可授權使用的能力與推論額度，Channel 判定收集資格，Notification 判定摘要時窗。
+- **Intangible** 為可授權使用的能力分類。Channel 裁定推論額度及收集資格，Notification 判定摘要時窗。
 - **Financial** 涵蓋資金、預算、額度與支付能力，記錄配置、支出、審批、核銷、交易、結算及成本。
-- **Physical** 涵蓋設備、工具、車輛、物料與空間，追蹤規格、存量、位置、保管、預約、領還、移轉、耗用、盤點、維護及處置。
+- **Physical** 涵蓋設備、工具、車輛、物料與空間；目前僅預約候選，清冊與保管待真實需求。
 - **Information** 涵蓋資料、文件、知識與證據，管理蒐集、分類、編目、索引、驗證、存取、版次、引用、發布、保存、撤回與出處，維持正確、完整、有效及可追溯性。
 
 ### 治理通用語言
@@ -292,7 +296,7 @@ Team 與 Repository 的治理語意由當前父資源或所有者解析，沿用
 | IAM、Repository                            | Resource                                                                 | 同一來源讀取取得 Repository 歸屬世代、完整讀權與有效 Owner 資格。Resource.Financial 與 Resource.Information 的知識條目模組依各自用途驗證固定 File Revision。                                          |
 | IAM                                        | Points                                                                   | 當前 User、名冊、企業歸附世代與有效 Owner；Points 裁定發放、扣除、沖銷及帳本讀權。                                                                                                                    |
 | Resource.Financial ↔ Points ledger（同域） | 雙方                                                                     | Finance 持有根預算生效、額度與財務意圖；Points 持有合法餘額及不可變交易。已啟用的發放與完整沖銷在同一 TransactionScope 提交；直接入口不得繞過預算治理。                                               |
-| Resource                                   | Repository、Finance／Points 既有入口                                     | Human 提供參與判定；Financial 與 Points 同一 Resource 內部交易；Information 提供固定版次；Physical 依具名來源用例。                                                                                   |
+| Resource                                   | Repository、Finance／Points 既有入口                                     | Workforce 提供參與判定；Financial 與 Points 同一 Resource 內部交易；Information 提供固定版次；Physical 尚無正式用例。                                                                                   |
 
 詳細授權、交易、事件交付與測試依 [具名跨域契約](README.md#具名跨域契約) 及各來源章程。候選方案的協作與實施判準如下。
 
@@ -325,7 +329,7 @@ Team 與 Repository 的治理語意由當前父資源或所有者解析，沿用
 | [Social](../../docs/domain/social.model.md#model)                | [follow](../../docs/domain/social.model.md#domain-follow-cases)、[profile](../../docs/domain/social.model.md#domain-profile-cases)、[sponsors](../../docs/domain/social.model.md#domain-sponsors-cases)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | [契約](../../docs/domain/social.invariants.md#ports)          |
 | [Iam](../../docs/domain/iam.model.md#model)                      | [authorization](../../docs/domain/iam.model.md#domain-authorization-cases)、[identity](../../docs/domain/iam.model.md#domain-identity-cases)、[invitation](../../docs/domain/iam.model.md#model-5)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | [契約](../../docs/domain/iam.invariants.md#ports)             |
 | [Organization](../../docs/domain/organization.model.md#model)    | [account](../../docs/domain/organization.model.md#domain-account-cases)、[membership](../../docs/domain/organization.model.md#domain-membership-cases)、[ownership](governance/domain/organization-ownership.policy.ts)、[structure](governance/domain/organization-structure-hierarchy.policy.ts)、[username](../../docs/domain/organization.model.md#domain-username-cases)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | [契約](../../docs/domain/organization.invariants.md#ports)    |
-| [Resource](../../docs/domain/resource.model.md#model)            | [financial](../../docs/domain/resource.model.md#domain-financial-cases)、[information](../../docs/domain/resource.model.md#domain-information-model)、[intangible](../../docs/domain/resource.model.md#domain-intangible-model)、[physical](../../docs/domain/resource.model.md#domain-physical-model)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | [契約](../../docs/domain/resource.invariants.md#ports)        |
+| [Resource](../../docs/domain/resource.model.md#model)            | [financial](../../docs/domain/resource.model.md#domain-financial-cases)、[information](../../docs/domain/resource.model.md#domain-information-model)、[physical](../../docs/domain/resource.model.md#domain-physical-model)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | [契約](../../docs/domain/resource.invariants.md#ports)        |
 | [Workforce](../../docs/domain/workforce.model.md#model)          | [attendance](../../docs/domain/workforce.model.md#domain-attendance-model)、[leave](operations/domain/workforce-leave.aggregate.ts)、[movement](operations/domain/workforce-movement.entity.ts)、[review](operations/domain/workforce-review-request-review.policy.ts)、[scheduling](operations/domain/workforce-scheduling-schedule.aggregate.ts)、[working-time](operations/domain/workforce-working-time-time-interval.vo.ts)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | [契約](../../docs/domain/workforce.invariants.md#ports)       |
 
 靜態跨域引用仍依 [Context Mapping](context-mapping.json)。同步執行、同交易協作與事件投遞另見[具名跨域契約](README.md#具名跨域契約)。Firestore 清冊記錄根集合，子集合、同文件欄位、技術索引及讀取投影的業務語意依來源模型解讀。
@@ -354,7 +358,7 @@ Team 與 Repository 的治理語意由當前父資源或所有者解析，沿用
   - 否則：駁回
     - Finance → Finance：保存決策，不入帳
 
-[Activity 參與投影](operations/application/workforce-project-human-activity.query.ts)僅取 Human 已授權的紀錄欄位。庫存移交與版次發布仍由 Physical、Information 持有。未建立對應 Activity 消費者前，作業引用不能推導異動成功。
+[Activity 參與投影](operations/application/workforce-project-human-activity.query.ts)僅取 Human 已授權的紀錄欄位。庫存移交尚未啟用，版次發布仍由 Information 持有。未建立對應 Activity 消費者前，作業引用不能推導異動成功。
 
 Activity、收件匣、本人 Points 帳本共用本人查詢。Finance 提供進度與決策，Repository 逐次授權原始時段。[使用者操作](../../docs/domain/resource.invariants.md#domain-financial-governance) · [Actions](../../docs/domain/repository.model.md#domain-actions-cases) · [Activity](../../docs/domain/repository.model.md#scope-20) · [Finance](../../docs/domain/resource.invariants.md#domain-financial-governance) · [Points](../../docs/domain/resource.model.md#domain-financial-points-scope) · [費率與試算](../../docs/domain/resource.invariants.md#domain-financial-governance)
 
@@ -402,7 +406,7 @@ Activity、收件匣、本人 Points 帳本共用本人查詢。Finance 提供�
 | IAM        | 三種帳戶模型；企業與組織各自名冊、Team 及版本；User 身分與 Profile 生命週期；最後有效 Owner 不可移除。當前資格評估、邀請的版本、世代及單次核銷。治理關係語意與具名規則；無獨立資料寫入 | Account 負責名冊版本，Relationship 評估純規則，Access 協調邀請與來源授權同提交。帳戶刪除保留來源清理協作。 |
 | Repository | 來源庫、Issue、Discussion、Wiki、固定提交、分支與庫內 Actions。公告及來源資格                                                                                                          | 保留；庫內版本與 Resource.Information 原檔版次仍不同模型，需另驗證分支化範圍。                             |
 | Project    | Item 身分、收錄、欄位與視圖；收錄／解除不改來源 Issue                                                                                                                                  | 保留；草稿轉正需要 Repository 來源建立與 Item 同提交。                                                     |
-| Resource   | Human、Financial（含 Points）、Physical、Information、Intangible；檔案版次、知識、群聊證據、確認事項與摘要訂閱                                                                         | 保留；檔案保存與知識驗證分屬不同聚合，財務與帳本不變量依共同交易驗證，Wiki 仍歸 Repository。               |
+| Resource   | Financial（含 Points）、Information；Physical 僅候選，Human 與 Intangible 僅投入分類                                                                         | 保留；檔案保存與知識驗證分屬不同聚合，財務與帳本不變量依共同交易驗證，Wiki 仍歸 Repository。               |
 
 ### 靜態依賴與執行期協作
 
@@ -471,7 +475,7 @@ Channel.Conversation 判定附件政策並在提交時重驗 Repository 來源�
 
 [LINE 設定](../interfaces/routes/api/line/group-notifications/route.ts)與 [Webhook](../interfaces/webhooks/line/route.ts)是現行接入。快照世代、期限、附件解析與候選決定依 [現行交易文件](../../docs/design/line/ARCHITECTURE.md)，佐以 Webhook 測試、群聊整合測試與正式瀏覽器旅程。其餘既有能力證據由各候選章程連至來源模型、契約及測試。上述案例支撐現行判定，候選的目標驗收依各 Port 執行。
 
-Resource.Intangible 持有[群組每日推論預算](operations/domain/resource-intangible-daily-budget.vo.ts)，Account 與 IAM 提供身分和資源授權，外部模型費率換算及帳本持久化由 Infrastructure 實作。
+Channel.Conversation 持有[群組每日推論預算](communication/domain/channel-conversation-daily-budget.vo.ts)，Account 與 IAM 提供身分和資源授權，外部模型費率換算及帳本持久化由 Infrastructure 實作。
 
 ## 文件權威與驗收
 

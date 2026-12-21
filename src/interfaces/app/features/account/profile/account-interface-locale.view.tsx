@@ -9,6 +9,7 @@ import {
   DropdownMenuSubTrigger,
 } from '@/interfaces/shadcn/components/ui/dropdown-menu'
 import { useMutation } from '@tanstack/react-query'
+import { isInterfaceLocale } from '../../../../../contexts/platform/contracts/preference-client.api'
 import type {
   InterfaceLocale,
   InterfaceLocaleCommand,
@@ -48,7 +49,7 @@ export function useInterfaceLocaleMenu(subject: string) {
         <DropdownMenuRadioGroup
           value={getLocale()}
           onValueChange={(value) => {
-            if (!change.isPending && (value === 'zh-TW' || value === 'en')) change.mutate(value)
+            if (!change.isPending && isInterfaceLocale(value)) change.mutate(value)
           }}
         >
           <DropdownMenuRadioItem

@@ -4,7 +4,7 @@
 
 [Current architecture · LINE integration and runtime constraints](../../development/architecture.md#line-整合與執行環境約束)
 
-Message governance follows the [collection policy](SECURITY.md) and [message lifecycle](SECURITY.md#生命週期). This document defines effective boundaries between transactions, external models and LINE delivery; [Resource.Intangible](../../domain/resource.model.md#scope-4) decides whether evidence can be used. IAM supplies current binding facts and Repository supplies access to the source. A confirmed suggestion still requires a decision by its destination. Git retains product comparisons and historical acceptance.
+Message governance follows the [collection policy](SECURITY.md) and [message lifecycle](SECURITY.md#生命週期). This document defines effective boundaries between transactions, external models and LINE delivery; [Channel.Conversation](../../domain/channel.model.md#model) decides whether evidence can be used. IAM supplies current binding facts and Repository supplies access to the source. A confirmed suggestion still requires a decision by its destination. Git retains product comparisons and historical acceptance.
 
 <a id="資料流與提交點"></a>
 
@@ -52,7 +52,7 @@ OpenAI Adapter reads valid text in the same scope, local source dates, Monday-st
 
 Candidates retain type, title, nullable date and assignee, source IDs, stable identity, version and status. Resolve original text, sender and time from sources in the same snapshot; scope follows destination, group and bound resource. Corrections increment version and return to pending confirmation; cancel and reject leave pending confirmation. Source edits or unsend immediately remove affected derived values; reassess remaining valid evidence. Pause candidate review pending recalculation. Confirmed items verify source individually; they may still be viewed, closed and reminded while other messages await extraction.
 
-The [notification page](../collaboration/notification-threads.md#which-action-changed) reads eligible candidates and original text from Resource.Intangible. Human edits, rejection and confirmation use existing group Operation entry; transaction checks actor, source policy, candidate identity and version. Each feature page reads one projection from confirmed candidates; duplicate confirmation of same version adds no data. Authorized media parsing results and text share candidates. Historical chat TXT is parsed locally; preview filters all parsed results by date, time, display name or message content. Long lists use virtual scrolling. Display names retain original exported text.
+The [notification page](../collaboration/notification-threads.md#which-action-changed) reads eligible candidates and original text from Channel.Conversation. Human edits, rejection and confirmation use existing group Operation entry; transaction checks actor, source policy, candidate identity and version. Each feature page reads one projection from confirmed candidates; duplicate confirmation of same version adds no data. Authorized media parsing results and text share candidates. Historical chat TXT is parsed locally; preview filters all parsed results by date, time, display name or message content. Long lists use virtual scrolling. Display names retain original exported text.
 
 <a id="群組快照容量與競爭"></a>
 

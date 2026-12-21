@@ -3,6 +3,7 @@ import {
   readContributions,
   readRepositoryContributors,
 } from '../../../../contexts/collaboration/adapters/outbound/persistence/repository/firestore/repository-contributions.server.ts'
+import { readActiveWatchSubjects } from '../../../../contexts/communication/adapters/outbound/persistence/notification/firestore/notification-subscription.server.ts'
 import { firestoreRepositories } from './repository-main.server.ts'
 
 /** Bind the shared Repository dependency; persistence and queries belong to Infrastructure. */
@@ -14,6 +15,7 @@ const readContributionIssuesWithSource = readContributionIssues.bind(
 const readRepositoryContributorsWithSource = readRepositoryContributors.bind(
   undefined,
   firestoreRepositories,
+  readActiveWatchSubjects,
 )
 export {
   readContributionsWithSource as readContributions,

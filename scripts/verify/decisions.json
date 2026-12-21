@@ -35,7 +35,7 @@
     ["graph", "repository/issue-relation-graph", "議題關係邊", "issueRelations", "src/contexts/collaboration/adapters/outbound/persistence/repository/firestore/repository-relations.server.ts#firestoreRelations"],
     ["location", "repository/location", "組織地點與揭露範圍"],
     ["budget", "resource/financial", "預算容量、占用與世代", "financeBudgets", "src/contexts/operations/adapters/outbound/persistence/resource/firestore/resource-budget.server.ts#firestoreBudget"],
-    ["spend", "resource/intangible", "當日推論預留額", "lineConversationSpend", "src/contexts/communication/adapters/outbound/persistence/channel/firestore/channel-conversation.server.ts#scopedConversation"],
+    ["spend", "channel/conversation", "當日推論預留額", "lineConversationSpend", "src/contexts/communication/adapters/outbound/persistence/channel/firestore/channel-conversation.server.ts#scopedConversation"],
     ["expense", "resource/financial", "申報人、憑證、審核狀態及版本", "financeExpenseClaims", "src/contexts/operations/adapters/outbound/persistence/resource/firestore/resource-expense-claim.server.ts#expenseClaimStore"],
     ["points", "resource/financial", "發行者、持有人及點數餘額", "pointsAccounts", "src/contexts/operations/adapters/outbound/persistence/resource/firestore/resource-points.server.ts#firestorePoints"],
     ["sponsor", "social/sponsors", "贊助頁公開狀態與私人收藏", "users", "src/contexts/engagement/adapters/outbound/persistence/social/firestore/social-sponsors.server.ts#firestoreSponsorPages"],

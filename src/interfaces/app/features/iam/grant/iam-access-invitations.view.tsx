@@ -17,6 +17,7 @@ import {
   isRepositoryRole,
   repositoryRoles,
 } from '../../../../../contexts/governance/contracts/iam-client.api'
+import { permitsDirectRole } from '../../../../../contexts/collaboration/contracts/repository-client.api'
 import type {
   InvitationCommand,
   InvitationQuery,
@@ -247,13 +248,15 @@ export function AccessInvitations({
                 }
               >
                 <NativeSelectOption value="summary">{m.summary_view()}</NativeSelectOption>
-                {(ownerId?.startsWith('organization:') ? repositoryRoles : ['write']).map(
-                  (value) => (
+                {repositoryRoles
+                  .filter((candidate) =>
+                    permitsDirectRole(ownerId?.startsWith('organization:') === true, candidate),
+                  )
+                  .map((value) => (
                     <NativeSelectOption key={value} value={value}>
                       {value}
                     </NativeSelectOption>
-                  ),
-                )}
+                  ))}
               </NativeSelect>
             </label>
           )}

@@ -3,7 +3,7 @@
 
 ## Purpose
 
-Protect the resource decision across the ownership transfer.
+Protect Channel's daily inference capacity decision.
 
 ## Scope
 
@@ -17,7 +17,7 @@ Reserve a positive integral maximum within remaining daily capacity. Invalid or 
 
 ## Authority
 
-Resource domain, reserveDailySpend decision and the Phase 5 transfer register.
+Channel domain, reserveDailySpend decision and the ownership transfer.
 
 ## Invariants
 
@@ -44,7 +44,7 @@ Caller authentication and storage transactions are checked separately.
 None within this decision.
 */
 import { differs, oracleProperty, pass } from '@tanstack/oracles'
-import { reserveDailySpend } from '../../../src/contexts/operations/domain/resource-intangible-daily-budget.vo.ts'
+import { reserveDailySpend } from '../../../src/contexts/communication/domain/channel-conversation-daily-budget.vo.ts'
 
 const id = 'RES-CAP-01'
 const histories: Array<{
@@ -68,10 +68,12 @@ oracleProperty<(typeof histories)[number], unknown>({
   law: {
     statement:
       'Reserve a positive integral maximum within remaining daily capacity. Invalid or excessive requests have no effect.',
-    authority: 'resource charter',
+    authority: 'channel charter',
     limits: 'Pure decision only.',
   },
-  owns: ['src/contexts/operations/domain/resource-intangible-daily-budget.vo.ts#reserveDailySpend'],
+  owns: [
+    'src/contexts/communication/domain/channel-conversation-daily-budget.vo.ts#reserveDailySpend',
+  ],
   histories,
   label: (h) => h.name,
   model: (h) => [h.expected, h.args],

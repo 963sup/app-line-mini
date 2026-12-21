@@ -1,6 +1,13 @@
 import type { FileRevision } from '../contracts/resource-public.api.ts'
-import { listInformation } from './resource-list-information.query.ts'
 import type { ReadFiles } from '../ports/outbound/resource-read-files.out-port.ts'
+
+/** Project only the authorized inventory summary, never the revision body or storage path. */
+async function listInformation(source: Pick<ReadFiles, 'list'>) {
+  const rows = await source.list()
+  return rows
+    ?.map(({ fileId, id, title, version }) => ({ fileId, id, title, version }))
+    .sort((a, b) => a.title.localeCompare(b.title) || a.fileId.localeCompare(b.fileId))
+}
 
 export async function readFiles(fileId: string | undefined, read: ReadFiles) {
   if (fileId === undefined) {

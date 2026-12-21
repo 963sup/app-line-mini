@@ -1,11 +1,13 @@
 /** Named project operations shared by transport adapters. Keep deferred entry points separate. */
-export { manageFieldsForActor } from './project-field/project-manage-fields.server.ts'
+export {
+  manageFieldsForActor,
+  manageViewsForActor,
+  setItemArchivedForActor,
+  manageDraftForActor,
+  createDraftIssueForActor,
+} from './project/project-edits.server.ts'
 export { convertDraftIssueForActor } from './project-item/project-convert-draft-issue.server.ts'
-export { createDraftIssueForActor } from './project-item/project-create-draft-issue.server.ts'
-export { manageDraftForActor } from './project-item/project-manage-draft.server.ts'
 export { manageIssueItemsForActor } from './project-item/project-manage-issue-items.server.ts'
-export { setItemArchivedForActor } from './project-item/project-set-item-archived.server.ts'
-export { manageViewsForActor } from './project-view/project-manage-views.server.ts'
 export { createProjectForActor } from './project/project-create-project.server.ts'
 export { listMyProjectsForActor } from './project/project-list-my-projects.server.ts'
 export { performProjectChange } from './project/project-manage-project.server.ts'

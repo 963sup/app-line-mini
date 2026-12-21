@@ -1,15 +1,15 @@
-import type { Item } from './resource-physical-item.aggregate.ts'
 import type { ResourceScope } from '../../../core/resource/resource-scope.core.ts'
 import { sameResourceRef } from '../../../core/resource/resource-ref.core.ts'
 
 type Period = Readonly<{ from: number; until: number }>
 type Reservation = Period &
   Readonly<{ id: string; requestId: string; workId: string; subject: string }>
-export type Equipment = Pick<Item, 'scope' | 'id'> &
-  Readonly<{
-    available: Period
-    reservations: ReadonlyArray<Reservation>
-  }>
+export type Equipment = Readonly<{
+  scope: ResourceScope
+  id: string
+  available: Period
+  reservations: ReadonlyArray<Reservation>
+}>
 
 function isValidReservationPeriod({ from, until }: Period) {
   return Number.isSafeInteger(from) && Number.isSafeInteger(until) && from < until

@@ -302,9 +302,6 @@ export default {
           protocol,
           lineMessages + 'delivery/line-retry-protocol.server.ts',
         ],
-        [storage + 'messaging-line-notification-sessions.server.ts']: [
-          'src/infrastructure/integrations/line/mini-app/service-message/line-client.server.ts',
-        ],
       },
     ),
     restrict('messaging-no-channel-or-source-storage', infra + 'messaging/', infra, [

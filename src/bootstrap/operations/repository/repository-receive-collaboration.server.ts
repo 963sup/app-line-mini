@@ -5,8 +5,8 @@ import {
   readCollaborationThread,
   saveCollaborationThread,
   subscribedCandidatePage,
-} from '../../../contexts/collaboration/adapters/outbound/persistence/repository/firestore/repository-thread.server.ts'
-import { watchCandidatePage } from '../../../contexts/collaboration/adapters/outbound/persistence/repository/firestore/repository-subscription.server.ts'
+} from '../../../contexts/communication/adapters/outbound/persistence/notification/firestore/notification-thread.server.ts'
+import { watchCandidatePage } from '../../../contexts/communication/adapters/outbound/persistence/notification/firestore/notification-subscription.server.ts'
 import {
   readCollaborationParticipantPage,
   readVisibleCollaborationSource,

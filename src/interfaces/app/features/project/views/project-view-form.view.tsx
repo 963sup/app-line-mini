@@ -1,11 +1,9 @@
-import { refreshFamilies } from '../../../query/query-refresh.model'
 import * as m from '@/interfaces/app/i18n/generated/messages.js'
 import { NativeSelect, NativeSelectOption } from '@/interfaces/shadcn/components/ui/native-select'
 import { failureText } from '@/interfaces/app/feedback/feedback-failure-text.model'
 import { useState } from 'react'
 import { useForm, useSelector } from '@tanstack/react-form'
 import * as v from 'valibot'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Button } from '../../../../shadcn/components/ui/button'
 import { Input } from '../../../../shadcn/components/ui/input'
 import type {
@@ -15,7 +13,7 @@ import type {
 } from '../../../../../contexts/collaboration/contracts/project-client.api.ts'
 import { run } from '../../../../../contexts/collaboration/adapters/inbound/functions/project/project-view/manage-views.functions'
 import { viewFields } from '../../../../../contexts/collaboration/contracts/project-view-manage-views.contract'
-import { projectKeys } from '../project-query-keys.model'
+import { useProjectEdit } from '../project/project-edit.model'
 import type { ProjectScope } from '../project-query-keys.model'
 
 const viewFormSchema = v.required(v.object(viewFields))
@@ -35,22 +33,14 @@ export function ViewForm({
   onSaved?: (id: string) => void
   onDeleted?: () => void
 }) {
-  const cache = useQueryClient(),
-    [newId, setNewId] = useState(() => crypto.randomUUID()),
-    [confirm, setConfirm] = useState(false)
-  const change = useMutation({
-    mutationFn: async (command: ViewAction) => {
-      const result = await run({ data: { ...command, subject: scope.subject } })
-      if (result.status !== 'ok') throw result
-    },
-    onSuccess: async (_result, command) => {
-      await refreshFamilies(cache, [projectKeys.list(scope.subject, scope.ownerId)])
-      if (command.action === 'delete') onDeleted?.()
-      else if (command.action === 'create') {
-        setNewId(crypto.randomUUID())
-        onSaved?.(command.viewId)
-      }
-    },
+  const [newId, setNewId] = useState(() => crypto.randomUUID())
+  const [confirm, setConfirm] = useState(false)
+  const change = useProjectEdit<ViewAction>(scope, run, (command) => {
+    if (command.action === 'delete') onDeleted?.()
+    else if (command.action === 'create') {
+      setNewId(crypto.randomUUID())
+      onSaved?.(command.viewId)
+    }
   })
   const groupFields = fields.filter(
     (field) => field.kind === 'single-select' || field.kind === 'iteration',

@@ -88,9 +88,9 @@ Domain 只引用本域 Domain 與獲准的 Core 協定。Application 在執行�
 | -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
 | [Workforce](../../docs/domain/workforce.model.md#domain-attendance-model)   | 以全域 User 配對進行中的場次。簽到指標、場次、必要收據及事件一起提交。無有效場次不得簽退。                                          |
 | [financial](../../docs/domain/resource.model.md#domain-financial-model)     | 父子預算調撥共同守住容量。費用申請、補件、核銷及撥款各有轉移條件。Points 帳戶餘額與不可變交易共同維持帳本一致性。                   |
-| [physical](../../docs/domain/resource.model.md#domain-physical-model)       | Item 管理持有位置、保管人及數量。異動保留證據。設備預約另核對可用時段與排他性。                                                     |
+| [physical](../../docs/domain/resource.model.md#domain-physical-model)       | 物品及持有異動未接入正式用例，僅保留設備預約候選規則及歷史集合。                                                     |
 | [information](../../docs/domain/resource.model.md#domain-information-model) | File 以固定 Revision 提供可驗證引用。附件、知識條目及工項擷取依當前來源資格採用結果。                                               |
-| [intangible](../../docs/domain/resource.model.md#domain-intangible-model)   | Resource 管理推論額度。Channel 管理收集政策和證據。確認事項保留來源版本，摘要核對訂閱及當前資格。外部推論在交易外，採用前重驗來源。 |
+| [intangible](../../docs/domain/resource.model.md#domain-intangible-model)   | Channel 管理推論額度、收集政策和證據。確認事項保留來源版本，摘要核對訂閱及當前資格。外部推論在交易外，採用前重驗來源。 |
 
 ## Repository 多地點
 

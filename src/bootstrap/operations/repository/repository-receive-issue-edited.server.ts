@@ -7,7 +7,7 @@ import {
 import {
   readIssueThread,
   saveIssueThread,
-} from '../../../contexts/collaboration/adapters/outbound/persistence/repository/firestore/repository-thread.server.ts'
+} from '../../../contexts/communication/adapters/outbound/persistence/notification/firestore/notification-thread.server.ts'
 import { readVisibleIssueSources } from './repository-collaboration.server.ts'
 import { accountUserExists } from '../account/account-collaboration.server.ts'
 

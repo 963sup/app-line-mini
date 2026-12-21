@@ -18,7 +18,6 @@
   "collaboration/contracts/repository-public.api.ts": ["workforce"],
   "collaboration/contracts/repository-role.schema.ts": ["iam"],
   "communication/ports/inbound/channel-conversation-operation.in-port.ts": ["resource"],
-  "communication/application/channel-daily-budget.command.ts": ["resource"],
   "communication/application/channel-operate-confirmed-tool.command.ts": ["resource"],
   "communication/application/channel-prepare-conversation-operation.command.ts": ["notification", "resource"],
   "communication/application/channel-resolve-line-resource.query.ts": ["organization"],

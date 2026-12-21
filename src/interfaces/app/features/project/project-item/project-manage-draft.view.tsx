@@ -1,7 +1,5 @@
-import { refreshFamilies } from '../../../query/query-refresh.model'
 import * as m from '@/interfaces/app/i18n/generated/messages.js'
 import { useState } from 'react'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Button } from '@/interfaces/shadcn/components/ui/button'
 import { Input } from '@/interfaces/shadcn/components/ui/input'
 import { Textarea } from '@/interfaces/shadcn/components/ui/textarea'
@@ -11,7 +9,7 @@ import type {
   DraftProjectItem,
 } from '../../../../../contexts/collaboration/contracts/project-client.api.ts'
 import { run } from '../../../../../contexts/collaboration/adapters/inbound/functions/project/project-item/manage-draft.functions'
-import { projectKeys } from '../project-query-keys.model'
+import { useProjectEdit } from '../project/project-edit.model'
 import type { ProjectScope } from '../project-query-keys.model'
 
 export function ManageDraft({ item, scope }: { item: DraftProjectItem; scope: ProjectScope }) {
@@ -19,17 +17,9 @@ export function ManageDraft({ item, scope }: { item: DraftProjectItem; scope: Pr
   const [title, setTitle] = useState(item.title)
   const [body, setBody] = useState(item.body ?? '')
   const [confirm, setConfirm] = useState(false)
-  const cache = useQueryClient()
-  const mutation = useMutation({
-    mutationFn: async (command: DraftChange) => {
-      const result = await run({ data: { ...command, subject: scope.subject } })
-      if (result.status !== 'ok') throw result
-    },
-    onSuccess: async () => {
-      await refreshFamilies(cache, [projectKeys.list(scope.subject, scope.ownerId)])
-      setEditing(false)
-      setConfirm(false)
-    },
+  const mutation = useProjectEdit<DraftChange>(scope, run, () => {
+    setEditing(false)
+    setConfirm(false)
   })
   const target = {
     projectId: scope.projectId,

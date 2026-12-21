@@ -1,19 +1,9 @@
+import { commitAuthorized } from '../../../core/operation/operation-authorized-write.core.ts'
 import { matchesRequiredSubject } from '../../../core/authorization/authorization-expected-subject.core.ts'
 import type {
   RelationIntent,
   WriteRelation,
 } from '../ports/outbound/repository-manage-issue-relations.out-port.ts'
-
-export async function manageIssueRelations(
-  intent: RelationIntent,
-  canManageSource: boolean,
-  canManageTarget: boolean,
-  write: WriteRelation,
-) {
-  if (!canManageSource || (intent.kind === 'sub-issue' && !canManageTarget))
-    return { status: 'forbidden' } as const
-  return (await write(intent)) ? ({ status: 'ok' } as const) : ({ status: 'conflict' } as const)
-}
 
 type RelationAccess = { ownerId: string; ownerVersion: number | null; triageRole: boolean }
 
@@ -51,10 +41,9 @@ export async function changeIssueRelation(
       return { status: 'not-found' } as const
     if (!replacement.triageRole) return { status: 'forbidden' } as const
   }
-  return manageIssueRelations(
+  return commitAuthorized(
     intent,
-    source.triageRole,
-    target.triageRole,
+    source.triageRole && (intent.kind !== 'sub-issue' || target.triageRole),
     writer(subject, intent.repositoryId, source, target, replacement || undefined),
   )
 }

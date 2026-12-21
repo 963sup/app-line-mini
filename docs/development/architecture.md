@@ -211,10 +211,10 @@ Use the [active strategy](../../src/contexts/strategy.json) and [decision proced
 | [Project](../domain/project.invariants.md) · planning and inclusion | Convert draft, link and Issue in one transaction. | Visible source Issue required. Removing inclusion preserves source. | projects, projectTasks, projectRepositoryLinks |
 | [Gist](../domain/gist.invariants.md) · personal snippets | Preserve publication identity and version. | Deleted references do not expose content. | accountGistLibraries |
 | [Workforce](../domain/workforce.invariants.md) · attendance, intervals, schedule and review | Commit session, active pointer, receipt and required event atomically. | Organization time spans eligible workplaces for one member. Recheck authority and day before review. | activeCheckIns, humanParticipation, holidayCalendars, lineGroupInteractions |
-| [Resource](../domain/resource.invariants.md) · Financial, Physical, Information, Intangible | Keep point posting, disbursement and budget consumption together. Expense claims, inventory and fixed revisions have separate transitions. | Reject stale evidence or generation. A checkout can create a proposal only. | financeBudgets, pointsTransactions, physicalInventory, fileRevisions, knowledgeEntries, lineConversationSpend |
+| [Resource](../domain/resource.invariants.md) · Financial and Information (Physical candidate) | Keep point posting, disbursement and budget consumption together. Expense claims and fixed revisions have separate transitions. | Reject stale evidence or generation. A checkout can create a proposal only. | financeBudgets, pointsTransactions, physicalInventory (historical), fileRevisions, knowledgeEntries |
 | [Social](../domain/social.invariants.md) · profiles and relationships | Govern follow intent and profile disclosure. | Recheck visible subject before projection. | accountFollows and profile fields |
 | [Recognition](../domain/recognition.invariants.md) · achievements | Award once on eligible completion. | Event redelivery cannot duplicate a badge. | Award through the existing achievement adapter |
-| [Channel](../domain/channel.invariants.md) · endpoints, group work, conversation | Verify active binding generation, step rights and version before committing work and audit. | Recheck policy before each paid call. A binding does not grant repository access. | lineGroupBindings, lineGroupBindingChanges, lineConversations |
+| [Channel](../domain/channel.invariants.md) · endpoints, group work, conversation | Verify active binding generation, step rights and version before committing work and audit. | Recheck policy before each paid call. A binding does not grant repository access. | lineGroupBindings, lineGroupBindingChanges, lineConversations, lineConversationSpend |
 | [Notification](../domain/notification.invariants.md) · receipts and delivery intent | Check displayed publication version before marking read. | Withdrawn publications and revocations invalidate pending disclosure. | notificationThreads, repositorySubscriptions, sourceReminderSubscriptions |
 | [Preference](../domain/preference.invariants.md) · locale | Verify subject and supported locale before writing. | The injected writer changes a field only. | Existing users field, no dedicated root |
 
@@ -354,17 +354,17 @@ flowchart TD
   Workforce --> Channel
   Workforce --> Organization
   Channel --> Organization
-  Channel --> Resource
+  Channel -.->|Confirmed tool types| Resource
   Channel --> Notification
   Resource -.->|Checkout event type| Workforce
 ```
 
-The strategy check compares registered consumer files with resolved imports and checks this diagram by owner pair. Keep one directed edge per line. An optional label can describe the capability. Gist and Recognition have no direct peer edges in that registry. Bootstrap also wires injected capabilities outside this graph. A solid edge includes at least one value import. The dashed edge carries only [the event type](../../src/contexts/operations/application/resource-receive-checkout.handler.ts). Grouping by owner therefore closes a static Channel → Resource → Workforce → Channel loop. It does not create a value-import cycle or a second writer.
+The strategy check compares registered consumer files with resolved imports and checks this diagram by owner pair. Keep one directed edge per line. An optional label can describe the capability. Gist and Recognition have no direct peer edges in that registry. Bootstrap also wires injected capabilities outside this graph. A solid edge includes at least one value import. Dashed edges carry only confirmed-tool contract types and [the checkout event type](../../src/contexts/operations/application/resource-receive-checkout.handler.ts). Grouping by owner still shows a static Channel → Resource → Workforce → Channel loop, with no value-import cycle or second writer.
 
 [Workforce](../domain/workforce.invariants.md) commits checkout and the pending event. The Resource handler rechecks membership, ownership and budget generations in a separate delivery transaction. Approval or grant is a distinct command. Project obtains Issue closure reasons and visible source fields from Repository contracts.
 
 - Direct cross-Context imports must use an approved public contract and be registered per consumer in the [static dependency map](../../src/contexts/context-mapping.json). Remove the registration with the last reference. A graph edge grants no permission to other files.
-- Check cycles at module and Context levels separately. Repository governs announcements. Channel governs conversation evidence and confirmation. Resource owns inference capacity and fixed file revisions. Notification owns subscription and read intent. Preserve existing operation identifiers and wire paths.
+- Check cycles at module and Context levels separately. Repository governs announcements. Channel governs conversation evidence, confirmation and inference capacity. Resource owns fixed file revisions and financial decisions. Notification owns subscription and read intent. Preserve existing operation identifiers and wire paths.
 - Never access another Context’s private Domain, Application, Port implementations, or data collections directly. Check runtime callbacks and event delivery separately for feedback loops, partial success, and redelivery. The static graph cannot establish these properties.
 
 <a id="領域模組"></a>

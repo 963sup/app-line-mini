@@ -12,7 +12,7 @@
 
 讓需求提出者與資源管理者知道可投入什麼、已承諾什麼及實際發生什麼。
 
-- **自主決策**　Human、Financial、Physical、Information、Intangible 分別判定人力、資金、物品、資訊及受授權的 AI 能力。
+- **自主決策**　Human、Financial、Physical、Information、Intangible 用於區分人力、資金、物品、資訊及受授權的 AI 能力。實際裁決按已接線的來源；Physical 尚為候選。
 - **協作邊界**　IAM 提供身分，Channel 管理群組綁定，Repository 提供來源資格與目的作業。使用事實不自動成立給付、公告或專案收錄。
 
 ### 業務情境與驗收依據
@@ -23,11 +23,11 @@
 | --- | --- | --- |
 | [Human 人力](#domain-human-model) | 誰能執行？具備哪些能力與可用時段？ | [Organization](organization.model.md#model)持有帳戶與名冊，[IAM](iam.model.md#scope)判定資格。排班由 Workforce 管理。 |
 | [Financial 財務](#domain-financial-model) | 可投入多少資金？用途受哪些限制？ | Resource.Financial 持有預算、撥配、消耗、財務意圖、費用、對帳與 Points 計畫、委派、餘額及不可變交易。Finance 與 Points 是保留的具名能力與歷史 Operation ID，不再是獨立 Context；原集合及交易不變。 |
-| [Physical 實體](#domain-physical-model) | 哪些設備、車輛、空間與物料可用？ | Physical 管理物品、持有量與異動歷史。設備預約承諾仍為候選。 |
+| [Physical 實體](#domain-physical-model) | 哪些設備、車輛、空間與物料可用？ | Physical 保留物品、持有量與異動歷史的候選語意；清冊沒有正式入口，預約僅有純判定及性質測試，尚無承諾寫入。 |
 | [Information 資訊](#domain-information-model) | 依據哪些文件、資料、證據與版次執行及決策？ | Resource.Information 持有檔案、不可變版次、知識條目及具名 Operation 與來源交易；Channel 持有群聊證據，Repository.Content 持有公告，Repository 持有作業與引用，授權依當前來源。 |
-| [Intangible 無形](#domain-intangible-model) | 哪些 AI 能力可用？ | Intangible 持有推論額度，Channel 持有收集政策及證據、確認事項與摘要訂閱。 |
+| [Intangible 無形](#domain-intangible-model) | 哪些 AI 能力可用？ | Channel 持有推論額度、收集政策、證據與確認事項，Notification 持有摘要訂閱。 |
 
-現行 Workforce 已支援簽到、簽退、移動、休息、補卡、請假與查詢。人員能力與時段配置待確認。Workforce 負責群組目標解析、參與資格、候選範圍、場次、圍籬、重送、查詢及本人通知意圖。私訊是否可送仍須由投遞端重新核對。Repository 提供作用域與權限事實，保留 Activity 操作識別、觀測事實資料路徑及事件契約；Human 持有全域 activeCheckIns 配對指標。兩個入口共用[同一套用例](resource.invariants.md#ports-3)。
+現行 Workforce 已支援簽到、簽退、移動、休息、補卡、請假與查詢。人員能力與時段配置待確認。Workforce 負責群組目標解析、參與資格、候選範圍、場次、圍籬、重送、查詢及本人通知意圖。私訊是否可送仍須由投遞端重新核對。Repository 提供作用域與權限事實，保留 Activity 操作識別、觀測事實資料路徑及事件契約；Workforce 持有全域 activeCheckIns 配對指標。兩個入口共用[同一套用例](workforce.invariants.md#ports)。
 
 以設備維修為例，Repository 持有維修作業與活動紀錄。[投入分析](#model-2)涵蓋合格技師、工資與材料預算、工具與零件，以及維修手冊、操作規範與歷史紀錄。
 
@@ -35,7 +35,7 @@
 
 ### Intangible 來源責任
 
-Resource 僅裁定推論額度。以下依賴說明以 [Channel](channel.model.md#scope) 與 [Notification](notification.model.md#scope) 為準。
+推論額度與結算均由 Channel 裁定，Intangible 僅保留投入分類。以下依賴說明以 [Channel](channel.model.md#scope) 與 [Notification](notification.model.md#scope) 為準。
 
 <a id="scope-4"></a>
 
@@ -107,9 +107,9 @@ Resource 僅裁定推論額度。以下依賴說明以 [Channel](channel.model.m
 | --- | --- | --- |
 | [Human](#domain-human-model) | 人力、期間及承諾 | 配置尚待獨立容量來源，出勤另由 Workforce 管理 |
 | Financial 支用 | 預算世代、意圖及帳本 | 必要扣抵與發放共同成立，建議值不構成給付 |
-| Physical 清冊 | 物品與持有量 | 移交保留所有權，預約屬候選 |
+| Physical 清冊（候選） | 物品與持有量 | 移交保留所有權，預約判定不代表承諾 |
 | Information 引用 | 檔案與固定版次 | 版本固定仍須查讀權 |
-| Intangible 推論 | 已用量、最大預留與額度 | 超額拒絕，結果不明保留預留 |
+| Channel 推論 | 已用量、最大預留與額度 | 超額拒絕，結果不明保留預留 |
 
 以下依[章程](#scope)區分來源與衍生結果。驗證時固定身分及版本，分別比較成功、拒絕和重送後的狀態。
 
@@ -141,7 +141,7 @@ Repository 為作業提出預約 → 資源來源核對資格與時段；資源�
 
 ### 人力與簽到
 
-[Human](#domain-human-model) 保留人力容量分類，尚無獨立配置承諾。技師本人以 Actor 身分對一次作業提出簽到或簽退。接受後由 [Workforce](workforce.model.md#model) 維護場次與觀測事實。人力占用、工時核定與發放資格依各自規則判定。本人通知意圖須綁定該次操作者與歸屬世代，[重送](resource.invariants.md#ports-3)不新增事件。
+[Human](#domain-human-model) 保留人力容量分類，尚無獨立配置承諾。技師本人以 Actor 身分對一次作業提出簽到或簽退。接受後由 [Workforce](workforce.model.md#model) 維護場次與觀測事實。人力占用、工時核定與發放資格依各自規則判定。本人通知意圖須綁定該次操作者與歸屬世代，[重送](workforce.invariants.md#ports)不新增事件。
 
 群組打卡由 [Workforce](../../src/contexts/operations/ports/outbound/workforce-group-check-in.out-port.ts) 定義來源 Port，只讀資源、歸屬、在席及打卡生效窗口。多個合格目標時拒絕自動選擇。
 
@@ -295,9 +295,9 @@ The above are traceable test entry points. Candidate capabilities have no delive
 
 ### 快捷參與查詢與交易
 
-此設計只增加本人快捷入口所需的授權讀取、介面與通知接線；不新增 Attendance Context、Redis 權威、Firestore 集合或新的簽到簽退寫入規則。沿用 [現行參與資料](#design-2) 及 [契約](resource.invariants.md#ports-3)。產品旅程與錯誤恢復見 [PRD](#prd-3)。
+此設計只增加本人快捷入口所需的授權讀取、介面與通知接線；不新增 Attendance Context、Redis 權威、Firestore 集合或新的簽到簽退寫入規則。沿用 [現行參與資料](#design-2) 及 [契約](workforce.invariants.md#ports)。產品旅程與錯誤恢復見 [PRD](#prd-3)。
 
-- **本人有效場次查詢（來源 RPC 及快捷頁已接線）**：從可信 Session 取得 subject，在共同唯讀交易／快照讀取本人 ActiveCheckIn、來源當前資格、Owner 世代及原場次。不得由瀏覽器傳入任意 subject 或直接讀 Firestore 指標。僅在目前授權可披露時回傳 ownerId、repositoryId、sessionId、ownerGeneration、checkedInAt；作業顯示資訊由後續 UI 沿用已授權的來源讀取。區分無配對、來源不可操作、資料損壞／未確認。封存或撤權不得洩露來源細節，不得以讀取修復或刪除指標；現行具名契約及狀態見 [本人有效場次查詢](resource.invariants.md#ports-3)。
+- **本人有效場次查詢（來源 RPC 及快捷頁已接線）**：從可信 Session 取得 subject，在共同唯讀交易／快照讀取本人 ActiveCheckIn、來源當前資格、Owner 世代及原場次。不得由瀏覽器傳入任意 subject 或直接讀 Firestore 指標。僅在目前授權可披露時回傳 ownerId、repositoryId、sessionId、ownerGeneration、checkedInAt；作業顯示資訊由後續 UI 沿用已授權的來源讀取。區分無配對、來源不可操作、資料損壞／未確認。封存或撤權不得洩露來源細節，不得以讀取修復或刪除指標；現行具名契約及狀態見 [本人有效場次查詢](workforce.invariants.md#ports)。
 - **可參與作業探索（來源 RPC 及快捷頁已接線）**：沿用授權資源探索，另以現有 Human 參與資格判定是否可操作（一般讀權不等於打卡資格）。候選為一個時才自動帶入；即使已取得候選仍在提交交易重驗資格及世代。
 - **寫入**：重用 repository.activity.checkIn、repository.activity.checkOut；確認後以既有定位擷取及圍籬判定執行。簽到傳 ownerId、repositoryId、requestId、expectedSubject、expectedOwnerGeneration 與 location；簽退另傳來源解析的 sessionId。Actor 與時間由伺服器取得。原場次、全域有效指標、收據、事件仍按現有交易提交；同一意圖重送使用相同 requestId、作用域、世代與定位快照，禁止因逾時重新建立不同請求。
 - **結果對帳**：現行寫入只回 status，成功頁不可使用瀏覽器時間推造場次。以現有收據鍵及來源授權重讀精確場次；若現行公開 list 無法可靠識別已提交的請求，補最小的本人收據查詢契約，不改寫歷史。重新開啟、恢復、切換帳戶時重新確認當前身分及意圖；未確認不得顯示成功或自動再打卡。
@@ -838,7 +838,7 @@ Draft (skip verification and publish directly) → Reject; Draft (valid fixed ev
 
 ### 知識條目
 
-Resource.Information 的 [knowledge-entry](#domain-information-model-6) 模組管理有固定證據的知識主張。來源 Repository 的個人本人或組織直接 Owner 可撰寫、明示驗證、發布及撤回。[揭露政策](../../src/contexts/operations/domain/resource-information-knowledge-access.policy.ts)限制草稿與已驗證但未發布的條目僅 Owner 可讀。[用例](../../src/contexts/operations/application/resource-manage-knowledge-entry.command.ts)在同一交易核對來源資格與歸屬世代，通過狀態判定後才讀固定證據。發布後仍須具備來源完整讀權，且同庫的固定檔案版次有效。撤回或證據失效後停止披露。
+Resource.Information 的 [knowledge-entry](#domain-information-model-6) 模組管理有固定證據的知識主張。來源 Repository 的個人本人或組織直接 Owner 可撰寫、明示驗證、發布及撤回。[揭露政策](../../src/contexts/operations/domain/resource-information-knowledge-entry.aggregate.ts)限制草稿與已驗證但未發布的條目僅 Owner 可讀。[用例](../../src/contexts/operations/application/resource-manage-knowledge-entry.command.ts)在同一交易核對來源資格與歸屬世代，通過狀態判定後才讀固定證據。發布後仍須具備來源完整讀權，且同庫的固定檔案版次有效。撤回或證據失效後停止披露。
 
 檔案、群聊摘要、Wiki 修訂和 AI 建議各自保留原有生命週期，均不能代替驗證決定。擴展主張類型、審閱職務、受眾、驗證效期、分類、更正、留存或發布通知，須先核定具名用例。[操作契約](resource.invariants.md#ports-9) · [候選設計](#domain-information-knowledge-entry-design)
 
@@ -865,7 +865,7 @@ File 模組持有原檔和不可變版次。條目只持有引用與策展決定
 
 無形資源在此指受授權與額度限制的 AI 處理能力。現有用例是管理組織儲存庫的 LINE 群組助理。
 
-- [Conversation](channel.model.md#domain-conversation-cases) 持有收集政策、訊息證據、問答及候選。Intangible 持有推論額度。向量索引由持久化 Adapter 管理。授權期滿或綁定版本不符時停止使用。
+- [Conversation](channel.model.md#domain-conversation-cases) 持有收集政策、訊息證據、問答及候選。Channel 同時持有推論額度。向量索引由持久化 Adapter 管理。授權期滿或綁定版本不符時停止使用。
 - 已確認事項與日期保留來源版本。摘要依訂閱與目前資格派送。
 - Repository 提供未封存的組織儲存庫與管理資格，Channel 提供現行群組綁定。Information 提供固定檔案版次。採納結果由目的用例裁決。
 
@@ -877,16 +877,16 @@ File 模組持有原檔和不可變版次。條目只持有引用與策展決定
 
 <a id="domain-physical-model-1"></a>
 
-### 物品與異動
+### 物品與異動（候選）
 
-[Item](../../src/contexts/operations/domain/resource-physical-item.aggregate.ts) 保存名稱、單位、追蹤方式、作用域、狀態、版本及各位置和保管人的持有量。分類、規格、外部編號與期限可省略。入庫時只需提供名稱、數量、單位和追蹤方式，無指定位置或保管人時使用空的持有位置。作用域由可信端提供，移交不改變所有權。
+候選 Item 保存名稱、單位、追蹤方式、作用域、狀態、版本及各位置和保管人的持有量。分類、規格、外部編號與期限可省略。入庫時只需提供名稱、數量、單位和追蹤方式，無指定位置或保管人時使用空的持有位置。作用域由可信端提供，移交不改變所有權。
 
 | 追蹤方式 | 入庫與清冊 |
 | --- | --- |
 | individual | 每件一個系統 ID，數量固定為 1。每批 1 至 100 件，多件不得共用同一外部編號 |
 | quantity | 每次入庫建立一批，總量為各持有位置的正整數餘額之和。零餘額移除，空批次保留歷史 |
 
-[異動紀錄](../../src/contexts/operations/domain/resource-physical-record.entity.ts)按物品版本追加，保留操作者、請求識別、時間、操作參數與選填作業識別。逐件入庫時每筆紀錄只記該件數量，原批次意圖留在收據。異動與歷史讀取共用動作集合，未識別動作不得當作移交。第一版採整數單位。期限僅作紀錄。追蹤方式只允許 individual、quantity；生命週期只允許 active、disabled、retired，由 Resource 純模型唯一判定。
+候選異動紀錄按物品版本追加，保留操作者、請求識別、時間、操作參數與選填作業識別。逐件入庫時每筆紀錄只記該件數量，原批次意圖留在收據。異動與歷史讀取共用動作集合，未識別動作不得當作移交。第一版採整數單位。期限僅作紀錄。追蹤方式只允許 individual、quantity；生命週期只允許 active、disabled、retired；正式接線時由 Resource 純模型唯一判定。
 
 | 操作 | 成立條件及結果 |
 | --- | --- |
@@ -896,7 +896,7 @@ File 模組持有原檔和不可變版次。條目只持有引用與策展決定
 | consume、adjust | 僅數量型可耗用或盤點。盤點數是指定位置的實際餘額，允許歸零 |
 | disable、enable、retire | 停用後只可啟用或報廢。報廢為終態，保留最後持有快照，不能繼續使用 |
 
-[交易介面與驗收](resource.invariants.md#ports-3)要求 Adapter 比對完整意圖且忽略欄位順序。[用例](../../src/contexts/operations/application/resource-manage-inventory.command.ts)依當前授權與比對結果決定回傳原識別或拒絕衝突。
+[候選交易與驗收](resource.invariants.md#ports-3)要求比對完整意圖且忽略欄位順序。未接線的清冊實作已移除，保留語意及資料保管責任，待實際需求出現再建立寫入端。
 
 ### 共用設備候選用例
 
@@ -934,7 +934,7 @@ Repository 為作業提出預約並關聯來源結果。同設備的排他預約
 | Consumable 耗材 | 原料、耗材按數量管理，耗用後庫存減少 |
 | Space 空間 | 場地、會議室、倉庫受時段與承載容量限制 |
 
-下圖表示候選生命週期。已實作的清冊規則見[物品與異動](#domain-physical-model-1)。
+下圖表示候選生命週期。清冊候選規則見[物品與異動](#domain-physical-model-1)。
 
 - 採購或租賃 → 登記、分類與盤點；登記、分類與盤點 → 可用資源；可用資源 （設備）→ 預約與調度 → 領用或移交 → 歸還。
 - 歸還 → 可用資源；歸還 → 保養、維修與檢驗；保養、維修與檢驗 → 可用資源。

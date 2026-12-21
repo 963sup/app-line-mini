@@ -14,7 +14,7 @@
 
 ## 契約與驗收
 
-沿用 interaction.groupBinding.*、既有私聊配對及會話入口。推論在交易外，回寫前核對政策、綁定及證據版次。由 Resource 核准推論額度，Notification 裁定摘要訂閱。
+沿用 interaction.groupBinding.*、既有私聊配對及會話入口。推論在交易外，回寫前核對政策、綁定及證據版次。Channel 核准自身的推論額度，Notification 裁定摘要訂閱。
 
 ### Intangible · AI 群組助理
 
