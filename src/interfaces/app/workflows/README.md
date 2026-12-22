@@ -16,7 +16,7 @@ flowchart LR
     Root --> N1["account-selection · Account journey"]
     Root --> N2["finance / project / repository · Multi-step operations"]
     Root --> N3["repository-changes · Change coordination"]
-    Root --> N4["conversation · Confirmed work and source coordination"]
+    Root --> N4["confirmed-work / line-management · Source coordination"]
     Root --> N5["Source Features · Named operations"]
 ```
 
@@ -24,14 +24,15 @@ flowchart LR
 
 Named operations and public states of source Features → Workflow step-by-step journeys; Workflow step-by-step journeys → Steps, partial success, and recovery; Workflow step-by-step journeys → Cross-domain cache coordination; Server → Maintains business invariants.
 
-| Directory                                     | Current Responsibility                                                                            |
-| --------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| [financial-operations](financial-operations/financial-operations-public.entry.ts) | Financial scope, operation selection, and post-posting cache updates                              |
-| [project](project/project-public.entry.ts)                           | Project operation scope, items, and view operations                                               |
-| [repository](repository/repository-public.entry.ts)                     | Repository selection and operation scope                                                          |
-| [repository-changes](repository-changes/repository-changes-public.entry.ts)     | Cache coordination after repository changes                                                       |
-| [confirmed-work](confirmed-work/confirmed-work-public.entry.ts)             | Coordination of confirmed work and source operations                                              |
-| [account-selection](account-selection/account-selection-public.entry.ts)       | Account selection and resource query refresh                                                      |
+| Directory                                                                         | Current Responsibility                                                                     |
+| --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| [financial-operations](financial-operations/financial-operations-public.entry.ts) | Financial scope, operation selection, and post-posting cache updates                       |
+| [project](project/project-public.entry.ts)                                        | Project operation scope, items, and view operations                                        |
+| [repository](repository/repository-public.entry.ts)                               | Repository selection and operation scope                                                   |
+| [repository-changes](repository-changes/repository-changes-public.entry.ts)       | Cache coordination after repository changes                                                |
+| [confirmed-work](confirmed-work/confirmed-work-public.entry.ts)                   | Coordination of confirmed work and source operations                                       |
+| [account-selection](account-selection/account-selection-public.entry.ts)          | Account selection and resource query refresh                                               |
+| [line-management](line-management/line-management-public.entry.ts)                | LINE account and resource selection, creation, and group binding; Home supplies navigation |
 
 The formal approval page opens the pending review list immediately after selecting an organization. Clear the previous draft when switching cases, operations, or scope; approval and points issuance must still be committed together by the server. Two-Person Acceptance · Operation Switching Acceptance
 

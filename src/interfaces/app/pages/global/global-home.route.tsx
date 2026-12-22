@@ -1,5 +1,5 @@
 import { lazy } from 'react'
-import { createFileRoute } from '@tanstack/react-router'
+import { Link, createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useMiniAppContext } from '../../layouts/mini-app/mini-app-context.model'
 
 import {
@@ -7,9 +7,12 @@ import {
   workActions,
 } from '../../features/interaction/group-binding/interaction-line-work.entry'
 
-const HomeContent = lazy(() => import('./global-home-content.view'))
+const HomeContent = lazy(() => import('./global-home.page'))
 
-const Management = lazy(() => import('./global-line-management.view'))
+const Management = lazy(async () => ({
+  default: (await import('../../workflows/line-management/line-management-public.entry'))
+    .LineManagement,
+}))
 function isWork(value: ManagementAction): value is (typeof workActions)[number] {
   return workActions.some((v) => v === value)
 }
@@ -40,6 +43,7 @@ export const Route = createFileRoute('/_mini-app/home')({
 function RoutePage() {
   const { workspace, team, line, groupId } = Route.useSearch()
   const session = useMiniAppContext()
+  const navigate = useNavigate()
   if (!session) return null
 
   if (line && !isWork(line))
@@ -48,6 +52,57 @@ function RoutePage() {
         key={JSON.stringify([session.account.id, line, groupId])}
         action={line}
         groupId={groupId}
+        subject={session.account.id}
+        directory={session.directory}
+        renderAccountLink={(row, enterprise) => {
+          const search = { workspace: row.id, team: undefined, section: undefined }
+          return enterprise ? (
+            <Link
+              key={row.id}
+              className="underline"
+              to="/enterprises/$enterpriseId"
+              params={{ enterpriseId: row.id }}
+              search={search}
+            >
+              {row.name}
+            </Link>
+          ) : (
+            <Link
+              key={row.id}
+              className="underline"
+              to="/organizations/$organizationId"
+              params={{ organizationId: row.id }}
+              search={search}
+            >
+              {row.name}
+            </Link>
+          )
+        }}
+        onEnterpriseCreated={(id) => {
+          void navigate({
+            to: '/enterprises/$enterpriseId',
+            params: { enterpriseId: id },
+            search: { workspace: id, team: undefined },
+          })
+        }}
+        renderRepositoryLink={(ownerId, row) => (
+          <Link
+            className="underline"
+            key={row.id}
+            to="/repositories/$ownerId/$repositoryId"
+            params={{ ownerId, repositoryId: row.id }}
+            search={{ workspace: ownerId, team: undefined }}
+          >
+            {row.name}
+          </Link>
+        )}
+        onRepositoryCreated={(ownerId, repositoryId) =>
+          navigate({
+            to: '/repositories/$ownerId/$repositoryId',
+            params: { ownerId, repositoryId },
+            search: { workspace: ownerId, team: undefined },
+          })
+        }
       />
     )
   if (line && groupId)

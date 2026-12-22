@@ -3,7 +3,8 @@ import { RepositoryLink } from '../../../layouts/mini-app/mini-app-resource-navi
 import * as msg from '@/interfaces/app/i18n/generated/messages.js'
 import { createFileRoute } from '@tanstack/react-router'
 import { buttonVariants } from '@/interfaces/shadcn/components/ui/button'
-import { RepositoryPulsePage } from './repository-pulse.page'
+import { RepositoryPulse } from '../../../features/repository/repository-public.entry'
+import { useRepositoryPageContext } from '../../../layouts/repository/repository-context.model'
 
 export const Route = createFileRoute('/_mini-app/repositories/$ownerId/$repositoryId/pulse')({
   validateSearch: (input: Record<string, unknown>): { days?: 7 | 30 } => ({
@@ -15,8 +16,10 @@ export const Route = createFileRoute('/_mini-app/repositories/$ownerId/$reposito
 function RoutePage() {
   const days = Route.useSearch().days ?? 7
   const params = Route.useParams()
+  const scope = useRepositoryPageContext()
   return (
-    <RepositoryPulsePage
+    <RepositoryPulse
+      {...scope}
       days={days}
       periodLinks={([7, 30] as const).map((period) => (
         <RepositoryNavLink

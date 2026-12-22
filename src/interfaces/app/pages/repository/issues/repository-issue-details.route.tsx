@@ -1,4 +1,4 @@
-import { RepositoryItemShare } from '../repository-item-navigation.view'
+import { RepositoryItemShare } from '../../../layouts/repository/repository-item-navigation-entry.view'
 import { parseResourceNumber } from '../../../../../contexts/collaboration/contracts/repository-client.api'
 import { issueLinks } from './repository-issue-navigation.view'
 import { createFileRoute, notFound } from '@tanstack/react-router'

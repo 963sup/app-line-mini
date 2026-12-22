@@ -8,7 +8,9 @@ import {
 } from '../../../layouts/repository/repository-navigation-entry.view'
 import { versionSearch } from '../version-control/repository-version-navigation.view'
 import { VersionsPage } from '../version-control/repository-versions.page'
-import { RepositoryFilesPage } from './repository-files.page'
+import type { ComponentProps } from 'react'
+import { RepositoryFileWorkspace } from '../../../features/resource/file/resource-file.entry'
+import { useRepositoryPageContext } from '../../../layouts/repository/repository-context.model'
 
 export const Route = createFileRoute(
   '/_mini-app/repositories/$ownerId/$repositoryId/content/files/',
@@ -38,7 +40,7 @@ function RoutePage() {
       section="files"
       selectedBranch={branch}
       renderFiles={(target) => (
-        <RepositoryFilesPage
+        <RepositoryFileContent
           key={target?.branch}
           target={target}
           renderFile={(fileId, title) => (
@@ -68,6 +70,26 @@ function RoutePage() {
             : undefined,
         })
       }
+    />
+  )
+}
+
+function RepositoryFileContent({
+  target,
+  renderFile,
+}: {
+  target: ComponentProps<typeof RepositoryFileWorkspace>['target']
+  renderFile: ComponentProps<typeof RepositoryFileWorkspace>['renderFile']
+}) {
+  const { subject, ownerId, repositoryId, canWrite } = useRepositoryPageContext()
+  return (
+    <RepositoryFileWorkspace
+      key={JSON.stringify([subject, repositoryId])}
+      target={target}
+      ownerId={ownerId}
+      scope={{ subject, repositoryId }}
+      canWrite={canWrite}
+      renderFile={renderFile}
     />
   )
 }

@@ -158,7 +158,6 @@ Consumer UI assembly follows the [shadcn Guide](../../../docs/development/stack/
 | Requirement                           | Placement                            |
 | ------------------------------------- | ------------------------------------ |
 | Issue creation, comments, and queries | features/repository/issue            |
-| Rich Menu editing                     | features/rich-menu                   |
 | GPS tool                              | features/geolocation                 |
 | Repository pages and shared shells    | pages/repository, layouts/repository |
 | Shared error prompts and global theme | feedback/, styles/globals.css        |

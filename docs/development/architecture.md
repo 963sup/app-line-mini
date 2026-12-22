@@ -106,7 +106,6 @@ flowchart TD
   RPC --> CT
   RPC --> Core
   RPC --> Transport
-  RPC -->|Rich Menu validation| Platform
 ```
 
 **Server wiring and data access**

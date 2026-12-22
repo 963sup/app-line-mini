@@ -2,7 +2,7 @@ import { miniAppUrl, participationPath } from '../../mini-app/line-url.protocol.
 import { isValidMenuAlias, richMenuSwitch } from '../actions/line-rich-menu-switch.protocol.ts'
 import type { messagingApi } from '@line/bot-sdk'
 
-export const size = { width: 2500, height: 1686 }
+const size = { width: 2500, height: 1686 }
 export type Tile = {
   title: string
   icon: string
@@ -10,28 +10,7 @@ export type Tile = {
   kind: 'message' | 'uri' | 'alias'
   value: string
 }
-export function bounds(index: number, columns = 3) {
-  const col = index % columns
-  const x = Math.floor((col * size.width) / columns)
-  return {
-    x,
-    y: Math.floor(index / columns) * 843,
-    width: Math.floor(((col + 1) * size.width) / columns) - x,
-    height: 843,
-  }
-}
-
-function menuDefinition(columns: number, actions: Array<messagingApi.Action>) {
-  return {
-    size: { width: size.width, height: Math.ceil(actions.length / columns) * 843 },
-    selected: true,
-    name: actions.length === 1 ? (actions[0].label ?? '功能選單') : '功能選單',
-    chatBarText: '開啟選單',
-    areas: actions.map((action, index) => ({ bounds: bounds(index, columns), action })),
-  } satisfies messagingApi.RichMenuRequest
-}
-
-export const actionKinds = ['message', 'uri', 'alias'] as const
+const actionKinds = ['message', 'uri', 'alias'] as const
 
 function isTile(input: unknown): input is Tile {
   if (!input || typeof input !== 'object') return false
@@ -47,10 +26,6 @@ function isTile(input: unknown): input is Tile {
   )
 }
 
-export function isGrid(input: unknown): input is Array<Tile> {
-  return Array.isArray(input) && input.length === 6 && input.every(isTile)
-}
-
 type Panel = {
   tile: Pick<Tile, 'title' | 'icon' | 'color'>
   bounds: { x: number; y: number; width: number; height: number }
@@ -59,7 +34,7 @@ type Panel = {
 
 /** A single page's visual panels and LINE hit areas are compiled together. */
 export type CompiledMenu = {
-  definition: ReturnType<typeof menuDefinition>
+  definition: ReturnType<typeof nativeMenus>[number]['definition']
   panels: ReadonlyArray<Panel>
 }
 
@@ -67,7 +42,7 @@ export type CompiledMenu = {
 function tileAction(
   tile: Tile,
   location: string,
-  aliases?: ReadonlySet<string>,
+  aliases: ReadonlySet<string>,
 ): messagingApi.Action {
   if (!isTile(tile)) throw new Error('請檢查' + location + '的名稱、圖示及動作內容')
   const label = tile.title.trim()
@@ -86,11 +61,11 @@ function tileAction(
     throw new Error('請檢查' + location + '的名稱、圖示及動作內容')
   if (tile.kind === 'message') return { type: 'message', label, text: value }
   if (tile.kind === 'uri') return { type: 'uri', label, uri: value }
-  if (aliases && !aliases.has(value)) throw new Error('未知的 Rich Menu Alias：' + location)
-  return richMenuSwitch(label, value, (aliases ? 'tab=' : 'alias=') + value)
+  if (!aliases.has(value)) throw new Error('未知的 Rich Menu Alias：' + location)
+  return richMenuSwitch(label, value, 'tab=' + value)
 }
 
-export type Page = { alias: string; title: string; sections: ReadonlyArray<Tile> }
+type Page = { alias: string; title: string; sections: ReadonlyArray<Tile> }
 
 const { width, height } = size
 const footerHeight = 320
@@ -99,7 +74,7 @@ const surface = '#ffffff'
 const accent = '#dcefe6'
 
 /** Resource-scoped features enter through authorized discovery before a resource is chosen. */
-export function workspaceMenuPages(appUrl = miniAppUrl()): Array<Page> {
+function workspaceMenuPages(appUrl = miniAppUrl()): Array<Page> {
   // Keep deployed aliases stable; unsupported business intents never issue writes.
   const groups = [
     {
@@ -152,7 +127,8 @@ export function workspaceMenuPages(appUrl = miniAppUrl()): Array<Page> {
   }))
 }
 
-export function nativeMenus(appUrl = miniAppUrl(), pages = workspaceMenuPages(appUrl)) {
+export function nativeMenus(appUrl = miniAppUrl()) {
+  const pages = workspaceMenuPages(appUrl)
   if (!URL.canParse(appUrl) || new URL(appUrl).protocol !== 'https:')
     throw new Error('需要 HTTPS MINI App 網址')
   const aliases = new Set(pages.map(({ alias }) => alias))
@@ -244,28 +220,4 @@ export function nativeMenus(appUrl = miniAppUrl(), pages = workspaceMenuPages(ap
       } satisfies messagingApi.RichMenuRequest,
     }
   })
-}
-
-export type NativeDraft = { pages: Array<Page>; index: number }
-
-/** Validate untrusted editor drafts before generating LINE definitions or images. */
-export function isNativeDraft(input: unknown): input is NativeDraft {
-  if (!input || typeof input !== 'object') return false
-  const draft = input as { pages: Array<Page | null>; index: number }
-  return (
-    Array.isArray(draft.pages) &&
-    draft.pages.length === 3 &&
-    Number.isInteger(draft.index) &&
-    draft.index >= 0 &&
-    draft.index < 3 &&
-    draft.pages.every(
-      (page) =>
-        page &&
-        typeof page.alias === 'string' &&
-        typeof page.title === 'string' &&
-        /^[\p{Script=Han}]{2}$/u.test(page.title) &&
-        isGrid(page.sections) &&
-        page.sections.every((tile) => /^[\p{Script=Han}]{2}$/u.test(tile.title)),
-    )
-  )
 }

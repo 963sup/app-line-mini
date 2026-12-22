@@ -907,7 +907,6 @@ const retainedProtocols = new Set([
   'account/session.create',
   'account/session.end',
   'app/cron.retry',
-  'app/richMenu.renderPng',
   'app/webhook.receive',
   'telegram/identity.verify',
   'content/file.download',

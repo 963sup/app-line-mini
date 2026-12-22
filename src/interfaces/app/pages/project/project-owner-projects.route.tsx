@@ -1,6 +1,7 @@
 import * as navMsg from '@/interfaces/app/i18n/generated/messages.js'
 import { Link, createFileRoute } from '@tanstack/react-router'
-import { OwnerProjectsPage } from './project-owner-projects.page'
+import { OwnerProjects } from '../../features/project/project-public.entry'
+import { useMiniAppContext } from '../../layouts/mini-app/mini-app-context.model'
 
 export const Route = createFileRoute('/_mini-app/projects/$ownerId/')({
   validateSearch: (raw): { create?: true } => ({ create: raw.create === true ? true : undefined }),
@@ -11,8 +12,12 @@ function RoutePage() {
   const { ownerId } = Route.useParams()
   const { create } = Route.useSearch()
   const navigate = Route.useNavigate()
+  const miniApp = useMiniAppContext()
+  if (!miniApp) return null
   return (
-    <OwnerProjectsPage
+    <OwnerProjects
+      key={ownerId}
+      subject={miniApp.account.id}
       ownerId={ownerId}
       create={create}
       dismissCreate={() => {

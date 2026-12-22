@@ -1,4 +1,4 @@
-import { RepositoryItemShare } from '../repository-item-navigation.view'
+import { RepositoryItemShare } from '../../../layouts/repository/repository-item-navigation-entry.view'
 import { RepositoryNavLink } from '../../../layouts/repository/repository-navigation-entry.view'
 import { RepositoryLink } from '../../../layouts/mini-app/mini-app-resource-navigation.view'
 import { parseResourceNumber } from '../../../../../contexts/collaboration/contracts/repository-client.api'

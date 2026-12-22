@@ -270,14 +270,6 @@
       "intents": ["app/cron.retry"]
     },
     {
-      "id": "render-render",
-      "reviewOwner": "infra/render",
-      "purpose": "選單渲染",
-      "risk": "P2",
-      "challenge": "圖像與點擊區域依同一配置",
-      "intents": ["app/richMenu.renderPng"]
-    },
-    {
       "id": "ingress-endpoint",
       "reviewOwner": "channel/endpoint",
       "purpose": "LINE 與 Telegram 收件",

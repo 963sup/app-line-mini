@@ -38,6 +38,7 @@ export function GeolocationTool() {
 
   return (
     <>
+      <h1>{m.location()}</h1>
       <p>{m.location_permission_description()}</p>
       <Button className="w-fit" onClick={locate} disabled={result.state === 'pending'}>
         {m.get_current_location()}

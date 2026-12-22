@@ -198,7 +198,7 @@ flowchart TD
 
 ### 入口追蹤與可重現方式
 
-從 operations.md 的 363 個 intent 取第三欄入口，解碼 URL 並在 dependency-cruiser JSON 依賴圖排除 type-only 邊。363 項均可對到來源，共 139 個不同入口。由各入口分別搜尋 Bootstrap、Application、Domain、Persistence 可達性，362 項可到達四類節點。[Rich Menu PNG](../../../src/contexts/communication/adapters/inbound/functions/rich-menu/render-rich-menu-png.functions.ts)為技術渲染，只到組裝層。可達性包含重匯出與共享組裝，不能當作逐分支呼叫、同交易寫入或 UI 可見性的證明。Port 多為型別，改以命令參數、注入位置和交易 scope 查核。已有事件以實際訂閱陣列判定，未替查詢補造事件。
+從 operations.md 的 363 個 intent 取第三欄入口，解碼 URL 並在 dependency-cruiser JSON 依賴圖排除 type-only 邊。363 項均可對到來源，共 139 個不同入口。由各入口分別搜尋 Bootstrap、Application、Domain、Persistence 可達性，362 項可到達四類節點。當時的 Rich Menu PNG RPC 為技術渲染，只到組裝層；該編輯器專用入口已於 Phase 6.3 依授權移除。可達性包含重匯出與共享組裝，不能當作逐分支呼叫、同交易寫入或 UI 可見性的證明。Port 多為型別，改以命令參數、注入位置和交易 scope 查核。已有事件以實際訂閱陣列判定，未替查詢補造事件。
 
 重驗時先用 `node scripts/verify/verify-strategy.tool.ts --list` 留存工作樹基準，配合 `pnpm exec depcruise --config .dependency-cruiser.mjs --output-type json src`。執行 `pnpm test:oracles --seed 42` 後，將完整報告與原快照分別交給同一策略工具的 --report 和 --compare 選項。另跑 check:dependencies、check:contracts、typecheck、lint:prepared、lint:oracles、check:oracles、format:check 與 tests/properties 的 Vitest 設定。架構範例驗證只適用 Order。型別和變異結果不能替代未覆蓋的行為決策。
 

@@ -21,13 +21,6 @@ function migratedServerFunctionId({
   const moved = /^src\/contexts\/[^/]+\/adapters\/inbound\/functions\/([^/]+)\/(.+)$/.exec(path)
   if (!moved) return undefined
   const [, owner, operation] = moved
-  // Preserve the published Rich Menu render RPC ID independently of page placement.
-  if (
-    owner === 'rich-menu' &&
-    operation === 'render-rich-menu-png.functions.ts' &&
-    functionName === 'renderPng_createServerFn_handler'
-  )
-    return '425986b53aa6b4c3dbbad6db129e266c7dd137dfe9b8ad9cec8839f7e4992fa2'
   const previous =
     owner === 'access' || owner === 'activity'
       ? `src/app/composition/${owner}/${operation}`
@@ -190,11 +183,6 @@ export default defineConfig(async ({ command, mode, isPreview }): Promise<UserCo
                     type: 'route',
                     path: '/reminders',
                     file: 'app/pages/iam/account/iam-reminders.route.tsx',
-                  },
-                  {
-                    type: 'route',
-                    path: '/rich-menu',
-                    file: 'app/pages/rich-menu/rich-menu-main.route.tsx',
                   },
                   {
                     type: 'route',

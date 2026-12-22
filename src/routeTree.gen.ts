@@ -25,7 +25,6 @@ import { Route as appPagesNotificationNotificationNotificationsDotrouteRouteImpo
 import { Route as appPagesResourceFinancialPointsResourcePointsDotrouteRouteImport } from './interfaces/app/pages/resource/financial/points/resource-points.route'
 import { Route as appPagesIamProfileIamProfileDotrouteRouteImport } from './interfaces/app/pages/iam/profile/iam-profile.route'
 import { Route as appPagesIamAccountIamRemindersDotrouteRouteImport } from './interfaces/app/pages/iam/account/iam-reminders.route'
-import { Route as appPagesRichMenuRichMenuMainDotrouteRouteImport } from './interfaces/app/pages/rich-menu/rich-menu-main.route'
 import { Route as appPagesExploreExploreSearchDotrouteRouteImport } from './interfaces/app/pages/explore/explore-search.route'
 import { Route as appPagesIamAccountIamSponsorsDotrouteRouteImport } from './interfaces/app/pages/iam/account/iam-sponsors.route'
 import { Route as appPagesProjectProjectTasksDotrouteRouteImport } from './interfaces/app/pages/project/project-tasks.route'
@@ -243,12 +242,6 @@ const appPagesIamAccountIamRemindersDotrouteRoute =
   appPagesIamAccountIamRemindersDotrouteRouteImport.update({
     id: '/reminders',
     path: '/reminders',
-    getParentRoute: () => appLayoutsMiniAppMiniAppMainDotrouteRoute,
-  } as any)
-const appPagesRichMenuRichMenuMainDotrouteRoute =
-  appPagesRichMenuRichMenuMainDotrouteRouteImport.update({
-    id: '/rich-menu',
-    path: '/rich-menu',
     getParentRoute: () => appLayoutsMiniAppMiniAppMainDotrouteRoute,
   } as any)
 const appPagesExploreExploreSearchDotrouteRoute =
@@ -1014,7 +1007,6 @@ export interface FileRoutesByFullPath {
   '/points': typeof appPagesResourceFinancialPointsResourcePointsDotrouteRoute
   '/profile': typeof appPagesIamProfileIamProfileDotrouteRouteWithChildren
   '/reminders': typeof appPagesIamAccountIamRemindersDotrouteRoute
-  '/rich-menu': typeof appPagesRichMenuRichMenuMainDotrouteRoute
   '/search': typeof appPagesExploreExploreSearchDotrouteRoute
   '/sponsors': typeof appPagesIamAccountIamSponsorsDotrouteRoute
   '/tasks': typeof appPagesProjectProjectTasksDotrouteRoute
@@ -1152,7 +1144,6 @@ export interface FileRoutesByTo {
   '/notifications': typeof appPagesNotificationNotificationNotificationsDotrouteRoute
   '/points': typeof appPagesResourceFinancialPointsResourcePointsDotrouteRoute
   '/reminders': typeof appPagesIamAccountIamRemindersDotrouteRoute
-  '/rich-menu': typeof appPagesRichMenuRichMenuMainDotrouteRoute
   '/search': typeof appPagesExploreExploreSearchDotrouteRoute
   '/sponsors': typeof appPagesIamAccountIamSponsorsDotrouteRoute
   '/tasks': typeof appPagesProjectProjectTasksDotrouteRoute
@@ -1287,7 +1278,6 @@ export interface FileRoutesById {
   '/_mini-app/points': typeof appPagesResourceFinancialPointsResourcePointsDotrouteRoute
   '/_mini-app/profile': typeof appPagesIamProfileIamProfileDotrouteRouteWithChildren
   '/_mini-app/reminders': typeof appPagesIamAccountIamRemindersDotrouteRoute
-  '/_mini-app/rich-menu': typeof appPagesRichMenuRichMenuMainDotrouteRoute
   '/_mini-app/search': typeof appPagesExploreExploreSearchDotrouteRoute
   '/_mini-app/sponsors': typeof appPagesIamAccountIamSponsorsDotrouteRoute
   '/_mini-app/tasks': typeof appPagesProjectProjectTasksDotrouteRoute
@@ -1428,7 +1418,6 @@ export interface FileRouteTypes {
     | '/points'
     | '/profile'
     | '/reminders'
-    | '/rich-menu'
     | '/search'
     | '/sponsors'
     | '/tasks'
@@ -1566,7 +1555,6 @@ export interface FileRouteTypes {
     | '/notifications'
     | '/points'
     | '/reminders'
-    | '/rich-menu'
     | '/search'
     | '/sponsors'
     | '/tasks'
@@ -1700,7 +1688,6 @@ export interface FileRouteTypes {
     | '/_mini-app/points'
     | '/_mini-app/profile'
     | '/_mini-app/reminders'
-    | '/_mini-app/rich-menu'
     | '/_mini-app/search'
     | '/_mini-app/sponsors'
     | '/_mini-app/tasks'
@@ -1984,13 +1971,6 @@ declare module '@tanstack/react-router' {
       path: '/reminders'
       fullPath: '/reminders'
       preLoaderRoute: typeof appPagesIamAccountIamRemindersDotrouteRouteImport
-      parentRoute: typeof appLayoutsMiniAppMiniAppMainDotrouteRoute
-    }
-    '/_mini-app/rich-menu': {
-      id: '/_mini-app/rich-menu'
-      path: '/rich-menu'
-      fullPath: '/rich-menu'
-      preLoaderRoute: typeof appPagesRichMenuRichMenuMainDotrouteRouteImport
       parentRoute: typeof appLayoutsMiniAppMiniAppMainDotrouteRoute
     }
     '/_mini-app/search': {
@@ -3072,7 +3052,6 @@ interface appLayoutsMiniAppMiniAppMainDotrouteRouteChildren {
   appPagesResourceFinancialPointsResourcePointsDotrouteRoute: typeof appPagesResourceFinancialPointsResourcePointsDotrouteRoute
   appPagesIamProfileIamProfileDotrouteRoute: typeof appPagesIamProfileIamProfileDotrouteRouteWithChildren
   appPagesIamAccountIamRemindersDotrouteRoute: typeof appPagesIamAccountIamRemindersDotrouteRoute
-  appPagesRichMenuRichMenuMainDotrouteRoute: typeof appPagesRichMenuRichMenuMainDotrouteRoute
   appPagesExploreExploreSearchDotrouteRoute: typeof appPagesExploreExploreSearchDotrouteRoute
   appPagesIamAccountIamSponsorsDotrouteRoute: typeof appPagesIamAccountIamSponsorsDotrouteRoute
   appPagesProjectProjectTasksDotrouteRoute: typeof appPagesProjectProjectTasksDotrouteRoute
@@ -3134,8 +3113,6 @@ const appLayoutsMiniAppMiniAppMainDotrouteRouteChildren: appLayoutsMiniAppMiniAp
       appPagesIamProfileIamProfileDotrouteRouteWithChildren,
     appPagesIamAccountIamRemindersDotrouteRoute:
       appPagesIamAccountIamRemindersDotrouteRoute,
-    appPagesRichMenuRichMenuMainDotrouteRoute:
-      appPagesRichMenuRichMenuMainDotrouteRoute,
     appPagesExploreExploreSearchDotrouteRoute:
       appPagesExploreExploreSearchDotrouteRoute,
     appPagesIamAccountIamSponsorsDotrouteRoute:

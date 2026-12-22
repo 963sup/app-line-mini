@@ -26,7 +26,6 @@ In-app named RPC entry createServerFn → Validate input and identity consistenc
 | Location                                | Responsibility                                                                     |
 | --------------------------------------- | ---------------------------------------------------------------------------------- |
 | `<context>/<capability>/*.functions.ts` | Named source RPC                                                                   |
-| [rich-menu](../../../contexts/communication/adapters/inbound/functions/rich-menu)                 | Platform Rich Menu wiring                                                          |
 
 For a new operation, use [Operation Scaffold](../../../../scripts/operation/README.md) to locate source Contract, RPC, and tests; preserve existing named IDs and compatibility entry points. HTTP/RPC for the same business intent use the same source use case. Server obtains actual Principal; expectedSubject checks consistency only.
 

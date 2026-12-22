@@ -38,11 +38,22 @@ test('existing deep links render their source pages after interface module renam
     ).toBeVisible()
     await open('/templates', /^(Procedure template|工序模板)$/)
   })
+  await test.step('the retired editor is no longer a registered screen', async () => {
+    await page.goto('/rich-menu')
+    await expect(page.getByRole('heading', { name: /^(Page not found|找不到頁面)$/ })).toBeVisible()
+    await expect(
+      page.getByRole('heading', { name: /^(Rich Menu editor|Rich Menu 編輯器)$/ }),
+    ).toHaveCount(0)
+  })
   await test.step('project insights resolves and renders under the original project number', async () => {
     await open(projectPath + '/insights', /^(Insights|洞察)$/)
     await expect(page.getByRole('heading', { name, exact: true })).toBeVisible()
   })
   await test.step('repository features retain their original nested routes', async () => {
+    await open(repoPath + '/projects', /^(Projects|專案)$/)
+    await open(repoPath + '/views', /^(Views|視圖)$/)
+    await open(repoPath + '/pulse', /^(Pulse|活動)$/)
+    await open(repoPath + '/content/files', /^(Files|檔案)$/)
     await open(repoPath + '/labels', /^(Labels|標籤)$/)
     await open(repoPath + '/milestones', /^(Milestones|里程碑)$/)
     await open(repoPath + '/actions/activity', /^(Activity|打卡紀錄)$/)

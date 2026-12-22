@@ -1,4 +1,4 @@
-import { RepositoryItemShare } from '../repository-item-navigation.view'
+import { RepositoryItemShare } from '../../../layouts/repository/repository-item-navigation-entry.view'
 import { useRepositoryNavigate } from '../../../layouts/repository/repository-navigation-entry.view'
 import { createFileRoute } from '@tanstack/react-router'
 import { VersionsPage } from './repository-versions.page'

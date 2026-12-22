@@ -135,7 +135,7 @@ const layoutLoaders = ['project', 'repository'].map((owner) => ({
   target: driving + 'functions/' + owner + '/' + owner + '/read-public-container\\.functions\\.ts$',
 }))
 const browserIntegration =
-  '^src/infrastructure/http/request/http-json-client\\.browser\\.ts$|^src/infrastructure/integrations/(?:firebase/client/|line/(?:mini-app/line-(?:initialize|session|sharing|messaging|url)\\.protocol\\.ts$|messaging/chat/line-chat-export\\.browser\\.ts$|messaging/rich-menu/line-(?:grid|artwork)\\.protocol\\.ts)|google-maps/google-maps-(?:coordinates\\.protocol|interactive-map\\.browser)\\.ts)'
+  '^src/infrastructure/http/request/http-json-client\\.browser\\.ts$|^src/infrastructure/integrations/(?:firebase/client/|line/(?:mini-app/line-(?:initialize|session|sharing|messaging|url)\\.protocol\\.ts$|messaging/chat/line-chat-export\\.browser\\.ts$)|google-maps/google-maps-(?:coordinates\\.protocol|interactive-map\\.browser)\\.ts)'
 const cycle = { path: modules, circular: true }
 
 export default {

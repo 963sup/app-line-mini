@@ -26,7 +26,7 @@ import type { LucideIconData } from 'lucide-react/types'
 import type { CompiledMenu, Tile } from './line-grid.protocol.ts'
 
 /** Shared icon registry for editor previews and production PNG rendering. */
-export const icons = {
+const icons = {
   announcement,
   break: rest,
   movement,
@@ -56,7 +56,7 @@ export function isMenuIcon(value: string): value is keyof typeof icons {
   return Object.hasOwn(icons, value)
 }
 
-export function PanelArtwork({
+function PanelArtwork({
   tile,
   width,
   height,

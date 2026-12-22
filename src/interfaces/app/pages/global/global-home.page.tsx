@@ -1,3 +1,5 @@
+import { RepositoryLink } from '../../layouts/mini-app/mini-app-resource-navigation.view'
+import { Link } from '@tanstack/react-router'
 import * as m from '@/interfaces/app/i18n/generated/messages.js'
 import type { ComponentProps, ReactNode } from 'react'
 import type { GlobalResource } from '../../../../contexts/governance/contracts/iam-client.api'
@@ -7,7 +9,7 @@ import { ActivityLayout } from '../../layouts/mini-app/mini-app-activity.layout'
 import { useMiniAppContext } from '../../layouts/mini-app/mini-app-context.model'
 
 /** Personal work and timeline always follow the signed-in account. */
-export function HomePage(work: Omit<ComponentProps<typeof PersonalWork>, 'subject'>) {
+function HomePage(work: Omit<ComponentProps<typeof PersonalWork>, 'subject'>) {
   const session = useMiniAppContext()
   if (!session) return null
   const { account } = session
@@ -50,5 +52,40 @@ function PersonalWork({
         <TaskPreview subject={subject} />
       </section>
     </div>
+  )
+}
+
+export default function HomePageContent({
+  workspace,
+  team,
+}: {
+  workspace?: string
+  team?: string
+}) {
+  return (
+    <HomePage
+      renderHit={(hit) =>
+        hit.kind === 'issue' ? (
+          <RepositoryLink section="issues" params={hit}>
+            {hit.title}
+          </RepositoryLink>
+        ) : null
+      }
+      issuesLink={
+        <Link
+          className="text-sm underline"
+          to="/browse/$section"
+          params={{ section: 'issues' }}
+          search={{ workspace, team, assigned: true, state: 'open' }}
+        >
+          {m.view_all()}
+        </Link>
+      }
+      tasksLink={
+        <Link className="text-sm underline" to="/tasks">
+          {m.view_all()}
+        </Link>
+      }
+    />
   )
 }
