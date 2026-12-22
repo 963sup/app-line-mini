@@ -23,21 +23,21 @@ Oracle 直接呼叫 matchesExpectedSubject 與 matchesRequiredSubject，使用�
 
 下表每列以 LINE-ACTOR-01 為共同條件。最後一欄是獨立入口整合測試 `tests/properties/properties-line-operations.test.ts` 的行為案例，涵蓋該條件以外的來源規則。
 
-| Operation 或 HTTP 路徑 | 來源不變量 | 驗證案例 |
-| --- | --- | --- |
-| interaction.groupBinding.bind | 重複有效綁定不得建立第二筆 | binding lifecycle |
-| interaction.groupBinding.inspect | 只列目前歸屬世代 | binding lifecycle |
-| interaction.groupBinding.setState | 同狀態重送不增加異動 | binding lifecycle |
-| interaction.groupBinding.setCapability | 同能力重送不增加異動 | binding lifecycle |
-| interaction.groupBinding.remove | 移除後不可見，再移除回報不存在 | binding lifecycle |
-| repository.activity.checkIn | 相同意圖只產生一次簽到 | participation lifecycle |
-| repository.activity.checkOut | 只結束本人有效場次一次 | participation lifecycle |
-| repository.activity.list | 一般成員查詢限定本人 | participation lifecycle |
-| repository.activity.participation | 參與者與日統計共用本人範圍 | participation lifecycle |
-| conversation.digestSubscription.read | 讀取不改版本 | digest lifecycle |
-| conversation.digestSubscription.subscribe | 相同重送不重排，舊版本衝突 | digest lifecycle |
-| conversation.digestSubscription.cancel | 取消後讀回無下一次，重送不增版 | digest lifecycle |
-| POST /api/line/group-notifications | Project 與 Repository 共用具名契約，拒絕缺少 resource 的請求 | compatibility |
+| Operation 或 HTTP 路徑                    | 來源不變量                                                   | 驗證案例                |
+| ----------------------------------------- | ------------------------------------------------------------ | ----------------------- |
+| interaction.groupBinding.bind             | 重複有效綁定不得建立第二筆                                   | binding lifecycle       |
+| interaction.groupBinding.inspect          | 只列目前歸屬世代                                             | binding lifecycle       |
+| interaction.groupBinding.setState         | 同狀態重送不增加異動                                         | binding lifecycle       |
+| interaction.groupBinding.setCapability    | 同能力重送不增加異動                                         | binding lifecycle       |
+| interaction.groupBinding.remove           | 移除後不可見，再移除回報不存在                               | binding lifecycle       |
+| repository.activity.checkIn               | 相同意圖只產生一次簽到                                       | participation lifecycle |
+| repository.activity.checkOut              | 只結束本人有效場次一次                                       | participation lifecycle |
+| repository.activity.list                  | 一般成員查詢限定本人                                         | participation lifecycle |
+| repository.activity.participation         | 參與者與日統計共用本人範圍                                   | participation lifecycle |
+| conversation.digestSubscription.read      | 讀取不改版本                                                 | digest lifecycle        |
+| conversation.digestSubscription.subscribe | 相同重送不重排，舊版本衝突                                   | digest lifecycle        |
+| conversation.digestSubscription.cancel    | 取消後讀回無下一次，重送不增版                               | digest lifecycle        |
+| POST /api/line/group-notifications        | Project 與 Repository 共用具名契約，拒絕缺少 resource 的請求 | compatibility           |
 
 ## State Transitions
 

@@ -10,20 +10,20 @@ A signed-in person chooses the presentation language across sessions. Removing t
 
 For each row the actor initiates the transition. The named context owns the decision and its counterexamples. Preserve the stated commit boundary on retry. Use [strategy](../../../src/contexts/strategy.json) for activation and the [domain map](../../../src/contexts/domain-map.md) for module-level decisions.
 
-| Area and context | Actor and decision | Fact, consistency and rejection |
-| --- | --- | --- |
-| Governance · IAM | Principal authenticates or redeems a grant | Recheck binding and current authority. Reject stale identity or revoked scope. |
-| Governance · Organization | Owner changes roster, affiliation or username | Account, ownership and membership versions guard the write. Preserve last owner. |
-| Collaboration · Repository | Contributor changes content, issues, review, references or delivery | Repository rights and source revision govern the source transaction. Recheck consent on delivery. |
-| Collaboration · Gist | Author publishes or revises | Keep visibility and publication revision together. No repository grant by implication. |
-| Collaboration · Project | Planner tracks a linked item | Validate source and link version. A planning change cannot write the source issue. |
-| Operations · Resource | Custodian allocates or consumes | Financial commitments, Information evidence, Intangible usage and Physical custody keep their own limits. Human remains a classification pending an independent reservation. |
-| Operations · Workforce | Participant or reviewer records attendance, movement, leave or correction | Shift, break and working-time evidence use business dates. A schedule does not reserve capacity. |
-| Engagement · Social | Member changes public status, follow or bookmark | Respect status expiry, direction and publication visibility. A sponsor link grants no benefit. |
-| Engagement · Recognition | Eligible subject receives recognition | Preserve first award identity across replay. No role grant. |
-| Communication · Channel | Participant binds or confirms conversation evidence | Respect destination generation, presence and evidence eligibility. |
-| Communication · Notification | Recipient subscribes or receives reminder, inbox item or digest | Recheck eligibility and source access at delivery. Do not revive revoked evidence. |
-| Platform · Preference | Person sets private language | Match authenticated and expected subject before one existing-document transaction. No implicit creation, public field or timezone change. |
+| Area and context             | Actor and decision                                                        | Fact, consistency and rejection                                                                                                                                              |
+| ---------------------------- | ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Governance · IAM             | Principal authenticates or redeems a grant                                | Recheck binding and current authority. Reject stale identity or revoked scope.                                                                                               |
+| Governance · Organization    | Owner changes roster, affiliation or username                             | Account, ownership and membership versions guard the write. Preserve last owner.                                                                                             |
+| Collaboration · Repository   | Contributor changes content, issues, review, references or delivery       | Repository rights and source revision govern the source transaction. Recheck consent on delivery.                                                                            |
+| Collaboration · Gist         | Author publishes or revises                                               | Keep visibility and publication revision together. No repository grant by implication.                                                                                       |
+| Collaboration · Project      | Planner tracks a linked item                                              | Validate source and link version. A planning change cannot write the source issue.                                                                                           |
+| Operations · Resource        | Custodian allocates or consumes                                           | Financial commitments, Information evidence, Intangible usage and Physical custody keep their own limits. Human remains a classification pending an independent reservation. |
+| Operations · Workforce       | Participant or reviewer records attendance, movement, leave or correction | Shift, break and working-time evidence use business dates. A schedule does not reserve capacity.                                                                             |
+| Engagement · Social          | Member changes public status, follow or bookmark                          | Respect status expiry, direction and publication visibility. A sponsor link grants no benefit.                                                                               |
+| Engagement · Recognition     | Eligible subject receives recognition                                     | Preserve first award identity across replay. No role grant.                                                                                                                  |
+| Communication · Channel      | Participant binds or confirms conversation evidence                       | Respect destination generation, presence and evidence eligibility.                                                                                                           |
+| Communication · Notification | Recipient subscribes or receives reminder, inbox item or digest           | Recheck eligibility and source access at delivery. Do not revive revoked evidence.                                                                                           |
+| Platform · Preference        | Person sets private language                                              | Match authenticated and expected subject before one existing-document transaction. No implicit creation, public field or timezone change.                                    |
 
 ## Deferred boundaries and acceptance tests
 

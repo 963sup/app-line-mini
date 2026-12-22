@@ -44,7 +44,7 @@ Direct references: [set-follow.ts](../../src/contexts/engagement/application/soc
 
 ## Social / profile · Personal profile
 
-#### Responsibility boundary
+### Responsibility boundary
 
 - [ ] Verify visible fields based on reader eligibility, including operation and test paths.
 

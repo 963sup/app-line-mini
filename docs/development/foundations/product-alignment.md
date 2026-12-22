@@ -14,18 +14,18 @@ Start from the purpose and observable guarantees of the reference concept. Prefe
 
 The following examples illustrate existing domain semantics and interpretation, not new canonical names or implementation requirements. Verify actual delivery in the owning Context.
 
-| GitHub reference | Enterprise interpretation |
+| GitHub reference                | Enterprise interpretation                                                             |
 | ------------------------------- | ------------------------------------------------------------------------------------- |
-| Organization, Team, membership | Organizational structure, collaboration and access eligibility |
-| Repository | Business resource ownership and collaboration boundary |
-| Issue, Discussion | Work tracking and governed discussion |
-| Project, Milestone | Work planning, coordination and progress |
-| Wiki, document revisions | Governed knowledge and document versioning |
-| Review, approval | Business review and authorized decisions, where supported by source policy |
-| Actions | Named business workflow automation, not software CI/CD |
-| Branch, Commit, Push | Named data version branches, immutable snapshots and changes guarded by expected HEAD |
-| Fork, Pull Request, Merge | Independent repository lineage, proposed integration and governed data merge |
-| Compare, Tag, Branch Protection | Version differences, fixed commit references and branch governance |
+| Organization, Team, membership  | Organizational structure, collaboration and access eligibility                        |
+| Repository                      | Business resource ownership and collaboration boundary                                |
+| Issue, Discussion               | Work tracking and governed discussion                                                 |
+| Project, Milestone              | Work planning, coordination and progress                                              |
+| Wiki, document revisions        | Governed knowledge and document versioning                                            |
+| Review, approval                | Business review and authorized decisions, where supported by source policy            |
+| Actions                         | Named business workflow automation, not software CI/CD                                |
+| Branch, Commit, Push            | Named data version branches, immutable snapshots and changes guarded by expected HEAD |
+| Fork, Pull Request, Merge       | Independent repository lineage, proposed integration and governed data merge          |
+| Compare, Tag, Branch Protection | Version differences, fixed commit references and branch governance                    |
 
 The existing [Repository data version model](../../domain/repository.model.md#model-11) illustrates this distinction: version control applies to Data documents, not arbitrary live business facts or source code. Its scope and guarantees remain owned by Repository.
 

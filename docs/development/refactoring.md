@@ -216,7 +216,7 @@ flowchart TD
 
 On regression, isolate the affected operation, retain all source receipts and bytes, and restore the previous bindings and clients together from the scoped diff. Keep mismatched links hidden. Do not replay a mutation with a fresh identifier to investigate an uncertain outcome. Durable reconciliation requires an explicit retention policy, a source of in-flight attempts and proof that a path is unreferenced.
 
-**Next execution request**
+#### Next execution request
 
 > 功能凍結下，依 ADR-0011 進行 Phase 4 蒸餾。推論預留與原日結算歸 Channel；未核定的逾時或補扣政策維持原行為。保留現行資料與契約，驗證 Oracle、Property、Integration 及 E2E。
 

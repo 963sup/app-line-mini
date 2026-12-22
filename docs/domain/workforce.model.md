@@ -28,25 +28,25 @@ Attendance、Movement、Scheduling、Leave、Review、Working Time
 
 驗證情境包括過期世代、跨庫雙簽、重複請假、逆序時間、審核失敗後不得部分成立。
 
-#### Minimal Human Model
+### Minimal Human Model
 
 This section corresponds to [Human Operations](resource.invariants.md#ports-5). See [Current Operations](resource.model.md#cases-4) for existing check-in and check-out. Participation and Leave cannot establish wages, approved hours or a schedule.
 
-| Behavior                  | Inputs and Preconditions                                      | After Success                                                                                          | Rejection Scenarios                                                              |
-| ------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
+| Behavior                               | Inputs and Preconditions                                      | After Success                                                                                          | Rejection Scenarios                                                              |
+| -------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
 | Check-out with destination, StartBreak | Self, operation, interval kind, trusted operation time        | Record start time                                                                                      | Time moving backwards, same-kind interval unfinished                             |
-| Arrival check-in, EndBreak     | Self, same operation, started same-kind interval              | Preserve start/end times; may start again                                                              | Not started, mismatched kind, already ended                                      |
-| CorrectParticipation      | Self, correction start/end, reason, optional original session | Preserve original observation and correction evidence; standalone correction if entire session missing | Reversed interval, future time, blank reason, impersonation of another's session |
-| RequestLeave              | Self, start and end times                                     | Create pending application                                                                             | Empty interval, reversed interval, invalid time                                  |
-| ApproveLeave, RejectLeave | Authorized reviewer, pending identifier                       | Store decision maker and time                                                                          | Unauthorized, repeated disposition                                               |
-| CancelLeave               | Applicant and pending identifier                              | Preserve cancellation fact                                                                             | Not applicant or already closed                                                  |
+| Arrival check-in, EndBreak             | Self, same operation, started same-kind interval              | Preserve start/end times; may start again                                                              | Not started, mismatched kind, already ended                                      |
+| CorrectParticipation                   | Self, correction start/end, reason, optional original session | Preserve original observation and correction evidence; standalone correction if entire session missing | Reversed interval, future time, blank reason, impersonation of another's session |
+| RequestLeave                           | Self, start and end times                                     | Create pending application                                                                             | Empty interval, reversed interval, invalid time                                  |
+| ApproveLeave, RejectLeave              | Authorized reviewer, pending identifier                       | Store decision maker and time                                                                          | Unauthorized, repeated disposition                                               |
+| CancelLeave                            | Applicant and pending identifier                              | Preserve cancellation fact                                                                             | Not applicant or already closed                                                  |
 
 - **MUST** execute using source-confirmed self and scope. Trusted side verifies identifiers and times, using Unix milliseconds.
 - **MUST** retain original check-in and check-out evidence. Corrections do not fabricate real-time location, republish original events, or automatically rewrite financial outcomes.
 - **MUST NOT** treat leave as check-out or infer completed shift reassignment from approval.
 - **MUST** preserve original state on rejection. In production wiring, operations, immutable facts, and retry receipts must commit together.
 
-##### First-version Operation Policies
+#### First-version Operation Policies
 
 - **MUST** pair movement and breaks separately, allowing overlaps and interleaved ends. Check-out is not blocked by unfinished intervals and does not fill missing end times. Intervals belong to the person and operation and can be used without a check-in session.
 - **MUST** have applicants submit their own attendance correction and leave in organization repositories. Only another person currently eligible to manage may approve or reject. Applicants may withdraw only their own pending applications.

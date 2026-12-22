@@ -12,11 +12,11 @@ A route can retain its original name after a transfer. Group membership, permiss
 
 Resolve authority by the fact that changes and the invariant that must survive a retry. Preserve public IDs and the HTTP compatibility path.
 
-| Decision                       | Authority                                                                                                          | Evidence after replay                                              |
-| ------------------------------ | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------ |
-| Group binding and capabilities | IAM checks the current ownership generation                                                                        | Repeating a setting produces no second change                      |
+| Decision                       | Authority                                                                                                     | Evidence after replay                                              |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| Group binding and capabilities | IAM checks the current ownership generation                                                                   | Repeating a setting produces no second change                      |
 | Participation                  | Workforce decides pairing and replay. Repository supplies access and records Activity in the same transaction | One session transition and event per accepted intent               |
-| Digest subscription            | Channel owns subscription version and schedule                                                         | A repeated command preserves the version. A stale change conflicts |
+| Digest subscription            | Channel owns subscription version and schedule                                                                | A repeated command preserves the version. A stale change conflicts |
 
 Repository.Content covers announcements. Resource.Information owns fixed file revisions. Neither grants message collection rights. See the [Domain Map](../../../src/contexts/domain-map.md) and [group boundary](../../design/line/DESIGN.md).
 

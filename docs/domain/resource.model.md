@@ -19,13 +19,13 @@
 
 資源是企業依權責取得、配置與使用的營運投入。Enterprise 負責策略與治理，Organization 協調組織資源，Repository 執行具體作業，Resource 提供作業所需投入。治理作用域依[領域地圖](../../src/contexts/domain-map.md#resource-scope-與-business-capability)。
 
-| 維度 | 核心問題 | 來源責任 |
-| --- | --- | --- |
-| [Human 人力](#domain-human-model) | 誰能執行？具備哪些能力與可用時段？ | [Organization](organization.model.md#model)持有帳戶與名冊，[IAM](iam.model.md#scope)判定資格。排班由 Workforce 管理。 |
-| [Financial 財務](#domain-financial-model) | 可投入多少資金？用途受哪些限制？ | Resource.Financial 持有預算、撥配、消耗、財務意圖、費用、對帳與 Points 計畫、委派、餘額及不可變交易。Finance 與 Points 是保留的具名能力與歷史 Operation ID，不再是獨立 Context；原集合及交易不變。 |
-| [Physical 實體](#domain-physical-model) | 哪些設備、車輛、空間與物料可用？ | Physical 保留物品、持有量與異動歷史的候選語意；清冊沒有正式入口，預約僅有純判定及性質測試，尚無承諾寫入。 |
-| [Information 資訊](#domain-information-model) | 依據哪些文件、資料、證據與版次執行及決策？ | Resource.Information 持有檔案、不可變版次、知識條目及具名 Operation 與來源交易；Channel 持有群聊證據，Repository.Content 持有公告，Repository 持有作業與引用，授權依當前來源。 |
-| [Intangible 無形](#domain-intangible-model) | 哪些 AI 能力可用？ | Channel 持有推論額度、收集政策、證據與確認事項，Notification 持有摘要訂閱。 |
+| 維度                                          | 核心問題                                   | 來源責任                                                                                                                                                                                           |
+| --------------------------------------------- | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Human 人力](#domain-human-model)             | 誰能執行？具備哪些能力與可用時段？         | [Organization](organization.model.md#model)持有帳戶與名冊，[IAM](iam.model.md#scope)判定資格。排班由 Workforce 管理。                                                                              |
+| [Financial 財務](#domain-financial-model)     | 可投入多少資金？用途受哪些限制？           | Resource.Financial 持有預算、撥配、消耗、財務意圖、費用、對帳與 Points 計畫、委派、餘額及不可變交易。Finance 與 Points 是保留的具名能力與歷史 Operation ID，不再是獨立 Context；原集合及交易不變。 |
+| [Physical 實體](#domain-physical-model)       | 哪些設備、車輛、空間與物料可用？           | Physical 保留物品、持有量與異動歷史的候選語意；清冊沒有正式入口，預約僅有純判定及性質測試，尚無承諾寫入。                                                                                          |
+| [Information 資訊](#domain-information-model) | 依據哪些文件、資料、證據與版次執行及決策？ | Resource.Information 持有檔案、不可變版次、知識條目及具名 Operation 與來源交易；Channel 持有群聊證據，Repository.Content 持有公告，Repository 持有作業與引用，授權依當前來源。                     |
+| [Intangible 無形](#domain-intangible-model)   | 哪些 AI 能力可用？                         | Channel 持有推論額度、收集政策、證據與確認事項，Notification 持有摘要訂閱。                                                                                                                        |
 
 現行 Workforce 已支援簽到、簽退、移動、休息、補卡、請假與查詢。人員能力與時段配置待確認。Workforce 負責群組目標解析、參與資格、候選範圍、場次、圍籬、重送、查詢及本人通知意圖。私訊是否可送仍須由投遞端重新核對。Repository 提供作用域與權限事實，保留 Activity 操作識別、觀測事實資料路徑及事件契約；Workforce 持有全域 activeCheckIns 配對指標。兩個入口共用[同一套用例](workforce.invariants.md#ports)。
 
@@ -75,27 +75,27 @@
 
 ### 核心詞義與易混淆概念
 
-| 詞彙 | 適用語意 |
-| --- | --- |
-| Demand 需求 | 在指定期間所需投入及條件。 |
-| Capacity 容量 | 指定單位及期間的承載上限。 |
-| Availability 可用性 | 當前限制與承諾下能使用的部分。 |
-| Commitment 承諾 | 已成立、需履行或明確解除的義務。 |
-| Usage 使用 | 實際投入的事實。 |
-| Consumption 耗用 | 因使用而減少的數量。 |
-| Settlement 結算 | 依有效依據確認的應收、應付或耗用結果。 |
-| Evidence 證據 | 支持判斷的來源與版次。 |
-| Conversation 群聊 | 受群組、政策世代及有效窗口限制的訊息快照。 |
+| 詞彙                | 適用語意                                   |
+| ------------------- | ------------------------------------------ |
+| Demand 需求         | 在指定期間所需投入及條件。                 |
+| Capacity 容量       | 指定單位及期間的承載上限。                 |
+| Availability 可用性 | 當前限制與承諾下能使用的部分。             |
+| Commitment 承諾     | 已成立、需履行或明確解除的義務。           |
+| Usage 使用          | 實際投入的事實。                           |
+| Consumption 耗用    | 因使用而減少的數量。                       |
+| Settlement 結算     | 依有效依據確認的應收、應付或耗用結果。     |
+| Evidence 證據       | 支持判斷的來源與版次。                     |
+| Conversation 群聊   | 受群組、政策世代及有效窗口限制的訊息快照。 |
 
 ### 用語對照與操作語境
 
-| 詞彙 | 定義 |
-| --- | --- |
-| Resource 資源 | 作業可取得、配置或使用的投入。 |
-| Actor 操作者 | 發起操作並接受授權判定的主體。技師在排班時是人力配置對象，在本人簽到時是 Actor。 |
-| Action 操作 | 具名的業務意圖，例如預約設備、領用設備、對當次作業簽到。 |
-| Allocation 資源分配 | 將資源指向指定用途的安排，依來源核定條件判斷是否形成承諾。設備預約是候選例子。 |
-| Activity 活動紀錄 | 作業中已發生的事實，例如成功簽到或簽退。後續審核可引用為證據，原始事實仍由來源持有。 |
+| 詞彙                | 定義                                                                                 |
+| ------------------- | ------------------------------------------------------------------------------------ |
+| Resource 資源       | 作業可取得、配置或使用的投入。                                                       |
+| Actor 操作者        | 發起操作並接受授權判定的主體。技師在排班時是人力配置對象，在本人簽到時是 Actor。     |
+| Action 操作         | 具名的業務意圖，例如預約設備、領用設備、對當次作業簽到。                             |
+| Allocation 資源分配 | 將資源指向指定用途的安排，依來源核定條件判斷是否形成承諾。設備預約是候選例子。       |
+| Activity 活動紀錄   | 作業中已發生的事實，例如成功簽到或簽退。後續審核可引用為證據，原始事實仍由來源持有。 |
 
 <a id="model"></a>
 
@@ -103,13 +103,13 @@
 
 ### 能力與一致性邊界
 
-| 能力 | 模型依據 | 不變量與驗收條件 |
-| --- | --- | --- |
-| [Human](#domain-human-model) | 人力、期間及承諾 | 配置尚待獨立容量來源，出勤另由 Workforce 管理 |
-| Financial 支用 | 預算世代、意圖及帳本 | 必要扣抵與發放共同成立，建議值不構成給付 |
-| Physical 清冊（候選） | 物品與持有量 | 移交保留所有權，預約判定不代表承諾 |
-| Information 引用 | 檔案與固定版次 | 版本固定仍須查讀權 |
-| Channel 推論 | 已用量、最大預留與額度 | 超額拒絕，結果不明保留預留 |
+| 能力                         | 模型依據               | 不變量與驗收條件                              |
+| ---------------------------- | ---------------------- | --------------------------------------------- |
+| [Human](#domain-human-model) | 人力、期間及承諾       | 配置尚待獨立容量來源，出勤另由 Workforce 管理 |
+| Financial 支用               | 預算世代、意圖及帳本   | 必要扣抵與發放共同成立，建議值不構成給付      |
+| Physical 清冊（候選）        | 物品與持有量           | 移交保留所有權，預約判定不代表承諾            |
+| Information 引用             | 檔案與固定版次         | 版本固定仍須查讀權                            |
+| Channel 推論                 | 已用量、最大預留與額度 | 超額拒絕，結果不明保留預留                    |
 
 以下依[章程](#scope)區分來源與衍生結果。驗證時固定身分及版本，分別比較成功、拒絕和重送後的狀態。
 
@@ -119,13 +119,13 @@
 
 依[章程](#scope)辨識來源，再用五個問題分析一次作業。表內含候選概念，交付範圍見[產品成果](#prd-4)。
 
-| 問題 | [Human](workforce.model.md#domain-attendance-model) | [Financial](#domain-financial-model) | [Physical](#domain-physical-model) | [Information](#domain-information-model) | [Intangible](#domain-intangible-model) |
-| --- | --- | --- | --- | --- | --- |
-| Demand 需要什麼？ | 角色、技能、人數、時段 | 用途與金額 | 規格、數量、空間 | 適用內容與版次 | 群聊問答與摘要 |
-| Availability 現在可用多少？ | 合格人員與剩餘人時 | 可用額度 | 庫存、設備狀態與時段 | 可存取且仍有效的版本 | 有效授權與剩餘額度 |
-| Commitment 已承諾什麼？ | 指派與排班 | 撥配或預留 | 預約 | 指定引用版次，通常不排他 | 收集政策及訂閱 |
-| Usage 實際用了什麼？ | 作業參與 | 支出 | 領用、耗用 | 讀取、引用 | 模型推論 |
-| Evidence 如何驗證結果？ | 參與紀錄、核定工時 | 裁決、交易紀錄 | 移交、歸還或扣庫紀錄 | 來源、版次與產出 | 來源引用與審核紀錄 |
+| 問題                        | [Human](workforce.model.md#domain-attendance-model) | [Financial](#domain-financial-model) | [Physical](#domain-physical-model) | [Information](#domain-information-model) | [Intangible](#domain-intangible-model) |
+| --------------------------- | --------------------------------------------------- | ------------------------------------ | ---------------------------------- | ---------------------------------------- | -------------------------------------- |
+| Demand 需要什麼？           | 角色、技能、人數、時段                              | 用途與金額                           | 規格、數量、空間                   | 適用內容與版次                           | 群聊問答與摘要                         |
+| Availability 現在可用多少？ | 合格人員與剩餘人時                                  | 可用額度                             | 庫存、設備狀態與時段               | 可存取且仍有效的版本                     | 有效授權與剩餘額度                     |
+| Commitment 已承諾什麼？     | 指派與排班                                          | 撥配或預留                           | 預約                               | 指定引用版次，通常不排他                 | 收集政策及訂閱                         |
+| Usage 實際用了什麼？        | 作業參與                                            | 支出                                 | 領用、耗用                         | 讀取、引用                               | 模型推論                               |
+| Evidence 如何驗證結果？     | 參與紀錄、核定工時                                  | 裁決、交易紀錄                       | 移交、歸還或扣庫紀錄               | 來源、版次與產出                         | 來源引用與審核紀錄                     |
 
 逐項確認識別、適用資格、容量單位、治理責任與結果。各來源的所有權、生命週期與一致性邊界不同，五類模型各自定義規則，不共用 Resource 聚合或基底類別。
 
@@ -165,7 +165,7 @@ Repository 為作業提出預約 → 資源來源核對資格與時段；資源�
 
 ## 情境與判斷
 
-#### Target Collaboration
+### Target Collaboration
 
 The diagram represents business responsibilities. Dashed lines indicate unwired capabilities and solid lines current collaboration. Governance levels do not determine code dependency direction.
 
@@ -176,7 +176,7 @@ The diagram represents business responsibilities. Dashed lines indicate unwired 
 
 Each resource type determines availability and commitment according to its own [Model](#model). Enterprises or organizations with independent use cases may call named capabilities according to governance scope. Current Human check-in still uses the specified Repository as operational scope.
 
-#### Transactions and Events
+### Transactions and Events
 
 - MINI App or group entry point → Original transaction: Verified operation
 - Original transaction → Source and storage interfaces: Check current identity, target, and permissions
@@ -193,68 +193,68 @@ Each resource type determines availability and commitment according to its own [
 
 Transaction exceptions roll back the complete write. Independent consumers handle processing after commit; delivery failures retry through existing event mechanisms. Finance uses eligible check-out observations, with financial decisions retained by the [Consumer](../../src/contexts/operations/application/resource-receive-checkout.handler.ts).
 
-#### Data Authority
+### Data Authority
 
 [Workforce Collection Inventory](../../src/contexts/collections.json) registers humanParticipation for movement, breaks, attendance correction, and leave. New operations share [Source Authorization](../../src/bootstrap/operations/workforce/workforce-human.server.ts) with [Repository.Action](../../src/contexts/operations/application/workforce-eligible-participation.query.ts) and Activity, rechecking eligibility in the same transaction. [Human Use Cases](../../src/contexts/operations/application/workforce-manage-human.command.ts) coordinate reads and writes; leave and attendance correction share [Review and Withdrawal Rules](../../src/contexts/operations/domain/workforce-review-request-review.policy.ts). Workforce determines participation transitions and owns the global activeCheckIns pointer; existing Activity observations and events retain the [Repository Inventory](../../src/contexts/collections.json) and original transaction. This division does not authorize other Contexts to read or write collections directly. See [Data Design](#design-2) for identities, generations, and historical retention.
 
 <a id="cases-4"></a>
 
-#### Current Operations
+### Current Operations
 
 The following use `repository.activity.` as a common prefix. Field types and formats follow [Public Operations](../../src/contexts/operations/contracts/workforce-activity-repository-activity.contract.ts) and [Input and Output Validation](../../src/contexts/operations/contracts/workforce-participation-schemas.schema.ts). Self is obtained from trusted identity, and operation scope includes `ownerId` and `repositoryId`.
 
-| Operation | Key Inputs | Observable Result after Success |
-| --- | --- | --- |
-| `checkIn` | `requestId`, optionally expected Owner generation and location | Returns `ok`. Reread shows a new session and valid personal pointer |
-| `checkOut` | Same as above; MINI App must specify `sessionId` | Returns `ok`. Original session has check-out time and original pairing is removed |
-| `list` | Optional person, start/end times, session identifier | Returns archive state, generation, management eligibility, personal current session, cross-repository hint, and visible details |
-| `participation` | Optional person and start/end times | Returns deduplicated, sorted personnel list and daily check-in counts |
+| Operation       | Key Inputs                                                     | Observable Result after Success                                                                                                 |
+| --------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `checkIn`       | `requestId`, optionally expected Owner generation and location | Returns `ok`. Reread shows a new session and valid personal pointer                                                             |
+| `checkOut`      | Same as above; MINI App must specify `sessionId`               | Returns `ok`. Original session has check-out time and original pairing is removed                                               |
+| `list`          | Optional person, start/end times, session identifier           | Returns archive state, generation, management eligibility, personal current session, cross-repository hint, and visible details |
+| `participation` | Optional person and start/end times                            | Returns deduplicated, sorted personnel list and daily check-in counts                                                           |
 
 [LINE Group Commands](../../src/contexts/communication/application/channel-group-check-in.command.ts) resolve a target using binding and event time; check-in and checkout open the app, while break uses `requestedAt`. Unbound, disabled, unauthorized, or multiple eligible targets return `unbound`, `disabled`, `forbidden`, and `ambiguous`, respectively. Unidentified self returns `unauthenticated`.
 
-#### Write Acceptance
+### Write Acceptance
 
-| Scenario | Expected Result |
-| --- | --- |
-| Only repository summary or external collaborator read access, without self or membership eligibility | `forbidden`. No session reads or attendance |
-| Specified expected generation differs from current generation | `conflict`; old receipts cannot be retried across generations |
-| Already successful and authorization remains valid; retry same request and intent | Reuse successful result even if repository is archived. Sessions and events are not duplicated |
-| New-format receipt with same key but different intent fingerprint | `conflict`. Legacy receipts are compared by existing action, specified session, and generation |
-| New mutation after archival | `conflict`. Do not fabricate check-out |
-| Same person checks in concurrently across two repositories, both remaining valid | At most one succeeds; other returns `conflict`, and reread shows only one valid pointer |
-| No check-in, check-out in another repository, mismatched specified session, or corrupted pointer | `conflict`. No new success facts |
-| Group check-out request predates current check-in | `conflict`. Equal times can pair; check-out time is not earlier than check-in |
-| Check in again at an eligible repository after original source becomes invalid | Pointer may be replaced; old session and original ownership remain unchanged |
-| Failure during commit | Entire transaction rolls back. If the result is unknown, retry using original request identifier and reverify eligibility and receipt |
+| Scenario                                                                                             | Expected Result                                                                                                                       |
+| ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Only repository summary or external collaborator read access, without self or membership eligibility | `forbidden`. No session reads or attendance                                                                                           |
+| Specified expected generation differs from current generation                                        | `conflict`; old receipts cannot be retried across generations                                                                         |
+| Already successful and authorization remains valid; retry same request and intent                    | Reuse successful result even if repository is archived. Sessions and events are not duplicated                                        |
+| New-format receipt with same key but different intent fingerprint                                    | `conflict`. Legacy receipts are compared by existing action, specified session, and generation                                        |
+| New mutation after archival                                                                          | `conflict`. Do not fabricate check-out                                                                                                |
+| Same person checks in concurrently across two repositories, both remaining valid                     | At most one succeeds; other returns `conflict`, and reread shows only one valid pointer                                               |
+| No check-in, check-out in another repository, mismatched specified session, or corrupted pointer     | `conflict`. No new success facts                                                                                                      |
+| Group check-out request predates current check-in                                                    | `conflict`. Equal times can pair; check-out time is not earlier than check-in                                                         |
+| Check in again at an eligible repository after original source becomes invalid                       | Pointer may be replaced; old session and original ownership remain unchanged                                                          |
+| Failure during commit                                                                                | Entire transaction rolls back. If the result is unknown, retry using original request identifier and reverify eligibility and receipt |
 
 Business rejection writes no success sessions, success receipts, or activity events. Groups may separately record rejection and reply. See [Pairing Design](#design-3) for full valid pairing decisions.
 
-##### Location Boundary
+#### Location Boundary
 
 Skip geofencing when no radius is configured. When enabled, let `r` be radius, `d` distance, and `a` accuracy, all measured in meters; apply [Geofence Rules](../../src/contexts/operations/domain/workforce-attendance-check-geofence.specification.ts) in order.
 
-| Condition | Result |
-| --- | --- |
-| Distance unavailable | `location-required` |
-| `d − a > r` | `outside-geofence` |
-| `d + a > r` | `location-inaccurate` |
-| `d + a ≤ r` | Continue pairing decision |
+| Condition            | Result                    |
+| -------------------- | ------------------------- |
+| Distance unavailable | `location-required`       |
+| `d − a > r`          | `outside-geofence`        |
+| `d + a > r`          | `location-inaccurate`     |
+| `d + a ≤ r`          | Continue pairing decision |
 
-#### Query Acceptance
+### Query Acceptance
 
 - **MUST** limit personnel scope according to current eligibility. Ordinary users query only themselves, while managers can filter by members. Specified receipt sessions return only the person's own matching records.
 - **MUST** apply `[from, until)` by check-in time. General details list at most 50 records in descending check-in time order; current pairing is resolved separately.
 - **MUST** split days using `Asia/Taipei`. Full statistics exceeding 5,000 records must error rather than representing truncated results as complete.
 - **MUST NOT** reveal other-repository sessions or coordinates through valid pairing hints.
 
-#### Acceptance Thresholds for Candidate Capabilities
+### Acceptance Thresholds for Candidate Capabilities
 
-| Category | Evidence Required before Activation | Still to Decide |
-| --- | --- | --- |
-| Workforce allocation | Assignment and actual participation independently traceable; original allocation identifiable without check-in | Scheduling source, cross-operation conflicts, effects of leave on allocation |
-| Additional financial reservations | Retrying the same spend does not consume capacity twice, and rejection leaves no partial deduction | Reservation and release timing, retain [Existing Capacity and Transaction Boundaries](#cases) |
-| Physical equipment | Verify exclusive contention, retries, and reconciliation using [Equipment Acceptance Table](resource.invariants.md#ports-4) | Time-range endpoints, cancellation, maintenance periods, and authorization policy |
-| Information references | Updating documents does not rewrite fixed revisions; references cannot bypass source read authorization after revocation | Revision retention, withdrawal, and disclosable fields |
+| Category                          | Evidence Required before Activation                                                                                         | Still to Decide                                                                               |
+| --------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Workforce allocation              | Assignment and actual participation independently traceable; original allocation identifiable without check-in              | Scheduling source, cross-operation conflicts, effects of leave on allocation                  |
+| Additional financial reservations | Retrying the same spend does not consume capacity twice, and rejection leaves no partial deduction                          | Reservation and release timing, retain [Existing Capacity and Transaction Boundaries](#cases) |
+| Physical equipment                | Verify exclusive contention, retries, and reconciliation using [Equipment Acceptance Table](resource.invariants.md#ports-4) | Time-range endpoints, cancellation, maintenance periods, and authorization policy             |
+| Information references            | Updating documents does not rewrite fixed revisions; references cannot bypass source read authorization after revocation    | Revision retention, withdrawal, and disclosable fields                                        |
 
 The above are traceable test entry points. Candidate capabilities have no delivery acceptance yet.
 
@@ -270,14 +270,14 @@ The above are traceable test entry points. Candidate capabilities have no delive
 
 ### 現行參與資料
 
-| 資料 | 識別與主要內容 | 保存與一致性 |
-| --- | --- | --- |
-| 場次 `CheckInSession` | `repositoryId / ownerId / sessionId`，含 `subject`、`ownerGeneration`、`checkedInAt`、可選的 `checkedOutAt` 與兩次定位快照 | 位於 `repositories/{repositoryId}/activityOwners/{ownerId}/activitySessions/{sessionId}`。簽退更新原場次 |
-| 有效指標 `ActiveCheckIn` | `activeCheckIns/{subject}` 指向庫、Owner、場次與世代 | 以全域 User 為競爭鍵。簽到設定，簽退刪除。替換失效指標時保留舊場次 |
-| 操作收據 | 同一 Activity Owner 下的 `receipts/{eventId}`，保存世代與意圖指紋 | 事件鍵依序取 `activity`、庫、Owner、本人、`requestId`。簽到時事件鍵也是新場次 ID |
+| 資料                     | 識別與主要內容                                                                                                             | 保存與一致性                                                                                             |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| 場次 `CheckInSession`    | `repositoryId / ownerId / sessionId`，含 `subject`、`ownerGeneration`、`checkedInAt`、可選的 `checkedOutAt` 與兩次定位快照 | 位於 `repositories/{repositoryId}/activityOwners/{ownerId}/activitySessions/{sessionId}`。簽退更新原場次 |
+| 有效指標 `ActiveCheckIn` | `activeCheckIns/{subject}` 指向庫、Owner、場次與世代                                                                       | 以全域 User 為競爭鍵。簽到設定，簽退刪除。替換失效指標時保留舊場次                                       |
+| 操作收據                 | 同一 Activity Owner 下的 `receipts/{eventId}`，保存世代與意圖指紋                                                          | 事件鍵依序取 `activity`、庫、Owner、本人、`requestId`。簽到時事件鍵也是新場次 ID                         |
 | 群組互動（Channel）      | `lineGroupInteractions` 以 LINE destination 與事件識別去重                                                                 | 可保存拒絕結果，不是 Workforce 參與事實                                                                  |
-| 公開事件 | `activity.checked-in`、`activity.checked-out` 含事件、場次、作業、本人及發生時間 | 有企業歸附的簽退附帶歸附版本、Owner 世代及起訖時間。定位僅留在場次 |
-| 參與日曆 | 依授權可見場次的簽到日期彙整 | 查詢時計算。人員去重，次數按場次計算 |
+| 公開事件                 | `activity.checked-in`、`activity.checked-out` 含事件、場次、作業、本人及發生時間                                           | 有企業歸附的簽退附帶歸附版本、Owner 世代及起訖時間。定位僅留在場次                                       |
+| 參與日曆                 | 依授權可見場次的簽到日期彙整                                                                                               | 查詢時計算。人員去重，次數按場次計算                                                                     |
 
 <a id="design-3"></a>
 
@@ -303,13 +303,13 @@ The above are traceable test entry points. Candidate capabilities have no delive
 - **結果對帳**：現行寫入只回 status，成功頁不可使用瀏覽器時間推造場次。以現有收據鍵及來源授權重讀精確場次；若現行公開 list 無法可靠識別已提交的請求，補最小的本人收據查詢契約，不改寫歷史。重新開啟、恢復、切換帳戶時重新確認當前身分及意圖；未確認不得顯示成功或自動再打卡。
 - **簽到／簽退本人結果通知**：通知屬於快捷入口的具名消費需求，非 Resource.Human 的新規則。由 Bootstrap 在快捷 Activity 成功來源交易內保存具名事件消費工作，消費者經已驗簽私聊設定、來源資格及收件人查核，安排單一本人通知工作，沿用 [LINE Outbox](../../src/infrastructure/persistence/messaging/messaging-line-outbox.server.ts)；不能從客戶端提供收件人，亦不得在交易中呼叫 LINE。以成功操作事件與固定通知種類建立穩定 retry key；收據重送不重建通知，群組入口既有回覆不被重複派送。保留相同收件人、內容及 retry key，遵守既有期限與重驗政策。未取得可用 LINE 綁定時保留成功紀錄並區分通知不可用，不能令通知失敗反向撤銷已成立打卡。正式 Channel、其他 Human 操作結果及精確跨頁對帳仍待驗收。
 
-| 驗收面向 | 開發完成條件 |
-| --- | --- |
-| 本人查詢 | 零／一個有效場次、封存、移轉、撤權、錯誤指標及其他人資料隔離；查詢不修改資料 |
-| 資格及作用域 | 單一／多個／無可參與作業；一般訪客、有讀權但無參與資格、過期世代均不得寫入 |
-| 交易與重送 | 跨庫競爭最多一筆有效簽到；指定原場次簽退；拒絕無新收據、事件或通知；相同請求重送不重複效果 |
-| 定位 | 圍籬、精度、缺少座標依既有契約；定位或傳輸失敗不偽造成功 |
-| 通知 | 成功來源與必要通知工作原子提交；重送只一筆；派送未確認不改變參與事實；無權收件人不披露資訊 |
+| 驗收面向     | 開發完成條件                                                                               |
+| ------------ | ------------------------------------------------------------------------------------------ |
+| 本人查詢     | 零／一個有效場次、封存、移轉、撤權、錯誤指標及其他人資料隔離；查詢不修改資料               |
+| 資格及作用域 | 單一／多個／無可參與作業；一般訪客、有讀權但無參與資格、過期世代均不得寫入                 |
+| 交易與重送   | 跨庫競爭最多一筆有效簽到；指定原場次簽退；拒絕無新收據、事件或通知；相同請求重送不重複效果 |
+| 定位         | 圍籬、精度、缺少座標依既有契約；定位或傳輸失敗不偽造成功                                   |
+| 通知         | 成功來源與必要通知工作原子提交；重送只一筆；派送未確認不改變參與事實；無權收件人不披露資訊 |
 
 驗收須涵蓋快捷入口及本人通知的獨立可觀察案例。發布門檻及真機測試見 LINE 開發指南。
 
@@ -317,12 +317,12 @@ The above are traceable test entry points. Candidate capabilities have no delive
 
 以下是討論資料所有權所需的最小概念，尚未建立集合或寫入契約。
 
-| 模型 | 要區分的資料 | 決策理由與待定邊界 |
-| --- | --- | --- |
-| Human | 人員參照、技能、需求時段、人數、具名配置、實際場次 | 本人簽到不證明已排班。個人班表依指定日曆版本投影，配置與發布權責待定。現行請假與參與紀錄不推定工時 |
-| Financial | 預算作用域與世代、單位、額度、用途、預留或釋放結果、交易參照 | 預算可支用量與帳本餘額可能不同。沿用 [Finance](#domain-financial-model-7) 與 [Points](#domain-financial-points-model)，避免雙重扣減 |
-| Physical | 設備識別、治理範圍、可用時段、預約識別、作業參照 | 排他競爭以同設備與重疊時段判定。耗材按數量處理，無法直接套用設備預約 |
-| Information | 來源、資產識別、固定版次、用途及作業引用 | 版本可固定，讀權會改變。檔案版次歸 Information，分支提交與 Wiki 修訂歸 [Repository](repository.model.md#scope) |
+| 模型        | 要區分的資料                                                 | 決策理由與待定邊界                                                                                                                  |
+| ----------- | ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Human       | 人員參照、技能、需求時段、人數、具名配置、實際場次           | 本人簽到不證明已排班。個人班表依指定日曆版本投影，配置與發布權責待定。現行請假與參與紀錄不推定工時                                  |
+| Financial   | 預算作用域與世代、單位、額度、用途、預留或釋放結果、交易參照 | 預算可支用量與帳本餘額可能不同。沿用 [Finance](#domain-financial-model-7) 與 [Points](#domain-financial-points-model)，避免雙重扣減 |
+| Physical    | 設備識別、治理範圍、可用時段、預約識別、作業參照             | 排他競爭以同設備與重疊時段判定。耗材按數量處理，無法直接套用設備預約                                                                |
+| Information | 來源、資產識別、固定版次、用途及作業引用                     | 版本可固定，讀權會改變。檔案版次歸 Information，分支提交與 Wiki 修訂歸 [Repository](repository.model.md#scope)                      |
 
 ### 啟用條件
 
@@ -336,10 +336,10 @@ The above are traceable test entry points. Candidate capabilities have no delive
 
 [Firestore 實作](../../src/contexts/operations/adapters/outbound/persistence/workforce/firestore/workforce-human.server.ts)以 Owner、儲存庫及歸屬世代的有序雜湊定位 `humanParticipation` 作用域。伺服器每次重新驗權，前端只提供預期本人與世代。
 
-| 子集合 | 識別與用途 |
-| --- | --- |
-| records | 建立時以本人與請求 ID 的雜湊識別。區間保存起訖，申請另存原因、狀態、決定人與時間 |
-| active | 本人與區間種類的雜湊。移動和休息各自最多一筆開放區間。結束時驗證指定紀錄，再刪除指標 |
+| 子集合   | 識別與用途                                                                                                     |
+| -------- | -------------------------------------------------------------------------------------------------------------- |
+| records  | 建立時以本人與請求 ID 的雜湊識別。區間保存起訖，申請另存原因、狀態、決定人與時間                               |
+| active   | 本人與區間種類的雜湊。移動和休息各自最多一筆開放區間。結束時驗證指定紀錄，再刪除指標                           |
 | receipts | 每次成功命令建立不可變快照、目標識別及意圖指紋。與紀錄及指標同筆提交，相同意圖重送沿用原結果，同鍵不同意圖拒絕 |
 
 補卡可引用本人同世代原場次，或直接補登完整時段。核准後查閱補正紀錄，原打卡明細、日曆、有效簽到指標及 Finance 事件維持原狀。漏簽退的有效場次仍需由本人簽退。
@@ -357,7 +357,7 @@ The above are traceable test entry points. Candidate capabilities have no delive
 
 Resource.Financial is the sole source for budgets, financial intents, expense claims, Points programs, and ledger. Existing Finance and Points Operation IDs are compatibility names only. Models, use cases, contracts, and collection ownership belong to Resource; transaction Adapters preserve existing data paths.
 
-#### Domain modules
+### Domain modules
 
 - [Expense claims](#domain-financial-expense-claim-cases)
 - [Budgets](#domain-financial-budget-cases)
@@ -365,7 +365,7 @@ Resource.Financial is the sole source for budgets, financial intents, expense cl
 
 Verify authorization and evidence scope for manual expense approval.
 
-##### Verify approval and actual payment evidence separately
+#### Verify approval and actual payment evidence separately
 
 Inspect expense case → Confirm approval from decision record; Inspect expense case → Confirm actual payment from payment evidence; Confirm approval from decision record (approval only) → Actual payment remains unverified.
 
@@ -416,22 +416,22 @@ Claimant retains draft and completes amount and currency; Expense governance ver
 
 ## Finance 統一語言
 
-| 詞彙 | 語意 |
-| --- | --- |
-| 費用草稿 Expense Draft | 個人填寫或群聊確認的申報內容。可保留原始十進位字串，尚未進入審核。 |
-| 費用申報 Expense Claim | 組織成員送交獨立審核的原幣金額與固定收據。個人申報另指定承擔組織。 |
-| 最小貨幣單位 Minor Unit | 申報金額的安全整數表示。TWD、USD 每元 100 單位，JPY 每圓 1 單位。 |
-| 可審核 canReview | 當前觀看者可審核這筆可讀的待核銷申報。已核准或拒絕的案件不可再審。 |
-| 核准 Approval | 獨立 Owner 對原申報金額與收據版次作成的核銷決定。 |
-| 結算 Settlement | 實際支付或抵銷的核對，需獨立證明。 |
-| Budget | 指定承擔範圍的 Points 授權容量，不是積分餘額。 |
-| Budget Scope | 企業、組織與儲存庫構成的資源路徑。 |
-| Budget Identity | 資源路徑加上組織歸附及儲存庫所有權世代。相同路徑可以對應不同世代的預算。 |
-| Allocation | 上層額度撥配至合法下層；不發行積分。 |
-| Reclaim | 收回下層未消耗且未再撥配的額度。 |
-| Disbursement | 指定承擔範圍與受益人的 Points 財務意圖；含請款、直接獎勵或簽退審核。 |
-| Consumption | 已確認 Points 發放對原預算的消耗，沖銷依原意圖恢復。 |
-| Reconciliation | 授權核對 Finance 原交易引用與 Points 來源回執，不代表現金結算。 |
+| 詞彙                    | 語意                                                                     |
+| ----------------------- | ------------------------------------------------------------------------ |
+| 費用草稿 Expense Draft  | 個人填寫或群聊確認的申報內容。可保留原始十進位字串，尚未進入審核。       |
+| 費用申報 Expense Claim  | 組織成員送交獨立審核的原幣金額與固定收據。個人申報另指定承擔組織。       |
+| 最小貨幣單位 Minor Unit | 申報金額的安全整數表示。TWD、USD 每元 100 單位，JPY 每圓 1 單位。        |
+| 可審核 canReview        | 當前觀看者可審核這筆可讀的待核銷申報。已核准或拒絕的案件不可再審。       |
+| 核准 Approval           | 獨立 Owner 對原申報金額與收據版次作成的核銷決定。                        |
+| 結算 Settlement         | 實際支付或抵銷的核對，需獨立證明。                                       |
+| Budget                  | 指定承擔範圍的 Points 授權容量，不是積分餘額。                           |
+| Budget Scope            | 企業、組織與儲存庫構成的資源路徑。                                       |
+| Budget Identity         | 資源路徑加上組織歸附及儲存庫所有權世代。相同路徑可以對應不同世代的預算。 |
+| Allocation              | 上層額度撥配至合法下層；不發行積分。                                     |
+| Reclaim                 | 收回下層未消耗且未再撥配的額度。                                         |
+| Disbursement            | 指定承擔範圍與受益人的 Points 財務意圖；含請款、直接獎勵或簽退審核。     |
+| Consumption             | 已確認 Points 發放對原預算的消耗，沖銷依原意圖恢復。                     |
+| Reconciliation          | 授權核對 Finance 原交易引用與 Points 來源回執，不代表現金結算。          |
 
 Checkout Review，已完成場次的待審紀錄 → 核定前尚無給付數量；Checkout Rate，儲存庫預算選用費率 （每個完整分鐘區間）→ 建案時固定費率快照及建議點數 Checkout Estimate；建案時固定費率快照及建議點數 Checkout Estimate → 核定數量與實際入帳各自獨立。
 
@@ -441,12 +441,12 @@ Checkout Review，已完成場次的待審紀錄 → 核定前尚無給付數量
 
 財務資源是作業可依治理政策使用的預算、額度與資金。Resource.Financial 是財務領域模型、規則及具名用例的唯一實作位置。Bootstrap 綁定原 Finance、Points 授權、交易與資料介面；Financial 內部 Points 模組負責唯一帳本。以下描述營運投入的規則與來源分工。
 
-| 領域概念 | 業務事實 |
-| --- | --- |
-| 預算 | 指定作用域與世代的容量、已撥配與已消耗額度，由 Resource 所有的原 Finance 集合保存；[預算模型](#domain-financial-model-7)決定。 |
-| 撥配 Allocation | 作業取得的額度承諾。可用額度依 Finance 的預算與消耗事實查核，撥配本身不能證明已支付。 |
-| 財務意圖 | 作業提出的請款或直接獎勵，具備用途、數量、受益人及來源證據。裁決依[財務意圖模型](#domain-financial-model-8)。 |
-| 交易 | 已確認的點數移動與餘額變更，歸 Financial 的 [Points 帳本](#domain-financial-points-model)。 |
+| 領域概念        | 業務事實                                                                                                                       |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| 預算            | 指定作用域與世代的容量、已撥配與已消耗額度，由 Resource 所有的原 Finance 集合保存；[預算模型](#domain-financial-model-7)決定。 |
+| 撥配 Allocation | 作業取得的額度承諾。可用額度依 Finance 的預算與消耗事實查核，撥配本身不能證明已支付。                                          |
+| 財務意圖        | 作業提出的請款或直接獎勵，具備用途、數量、受益人及來源證據。裁決依[財務意圖模型](#domain-financial-model-8)。                  |
+| 交易            | 已確認的點數移動與餘額變更，歸 Financial 的 [Points 帳本](#domain-financial-points-model)。                                    |
 
 Repository 保存作業意圖及來源結果的引用。預算額度、財務核准與已確認交易各自有證據；需要共同成功時，依來源契約共同提交。其他資金或付款能力依原來源政策判定。
 
@@ -454,11 +454,11 @@ Repository 保存作業意圖及來源結果的引用。預算額度、財務核
 
 以下為營運分析順序，實際核准與交易邊界依來源契約。Resource 不另建帳本。
 
-| 階段 | 關注的事實 |
-| --- | --- |
-| Funding、Budgeting | 資金來源與注資、有限預算的設定與調整 |
-| Availability、Allocation | 可用餘額、撥配與預留 |
-| Authorization、Disbursement | 支出用途、申請與審核、請款、支付或獎勵 |
+| 階段                             | 關注的事實                                           |
+| -------------------------------- | ---------------------------------------------------- |
+| Funding、Budgeting               | 資金來源與注資、有限預算的設定與調整                 |
+| Availability、Allocation         | 可用餘額、撥配與預留                                 |
+| Authorization、Disbursement      | 支出用途、申請與審核、請款、支付或獎勵               |
 | Settlement、Costing、Utilization | 交易確認與對帳、成本歸屬與計算、預算執行率及剩餘額度 |
 
 注資、一般支付、結算與成本分析僅列為待確認需求。
@@ -472,15 +472,15 @@ Repository 保存作業意圖及來源結果的引用。預算額度、財務核
 
 ### 模型、用例與來源交易
 
-| 語意 | 權威純模型 | 來源交易 |
-| --- | --- | --- |
-| 容量與摘要 | [capacity.ts](../../src/contexts/operations/domain/resource-financial-capacity.vo.ts) | Finance 預算查詢 |
-| 預算識別、世代、撥配、耗用、費率 | [budget.ts](../../src/contexts/operations/domain/resource-financial-budget.aggregate.ts) | Finance 預算及支用交易 |
-| 財務意圖、裁決／撤回／沖銷規劃、核定金額、簽退試算 | [disbursement.ts](../../src/contexts/operations/domain/resource-financial-disbursement.entity.ts) | Finance 審核與 Points 共同提交 |
-| 原幣金額與精度 | [expense-amount.ts](../../src/contexts/operations/domain/resource-financial-expense-amount.vo.ts) | Finance 原幣核銷 |
-| 費用提交、重送、獨立審核及原幣彙總 | [expense-claim.ts](../../src/contexts/operations/domain/resource-financial-expense-claim.aggregate.ts) | Finance 費用來源 |
-| 待補證據草稿及轉正 | [expense-draft.ts](../../src/contexts/operations/domain/resource-financial-expense-draft.entity.ts) | Finance 草稿與核銷來源 |
-| 確認交易與沖銷對帳 | [receipt.ts](../../src/contexts/operations/domain/resource-financial-receipt.vo.ts) | Points 授權查帳，Finance 對帳 |
+| 語意                                               | 權威純模型                                                                                             | 來源交易                       |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ------------------------------ |
+| 容量與摘要                                         | [capacity.ts](../../src/contexts/operations/domain/resource-financial-capacity.vo.ts)                  | Finance 預算查詢               |
+| 預算識別、世代、撥配、耗用、費率                   | [budget.ts](../../src/contexts/operations/domain/resource-financial-budget.aggregate.ts)               | Finance 預算及支用交易         |
+| 財務意圖、裁決／撤回／沖銷規劃、核定金額、簽退試算 | [disbursement.ts](../../src/contexts/operations/domain/resource-financial-disbursement.entity.ts)      | Finance 審核與 Points 共同提交 |
+| 原幣金額與精度                                     | [expense-amount.ts](../../src/contexts/operations/domain/resource-financial-expense-amount.vo.ts)      | Finance 原幣核銷               |
+| 費用提交、重送、獨立審核及原幣彙總                 | [expense-claim.ts](../../src/contexts/operations/domain/resource-financial-expense-claim.aggregate.ts) | Finance 費用來源               |
+| 待補證據草稿及轉正                                 | [expense-draft.ts](../../src/contexts/operations/domain/resource-financial-expense-draft.entity.ts)    | Finance 草稿與核銷來源         |
+| 確認交易與沖銷對帳                                 | [receipt.ts](../../src/contexts/operations/domain/resource-financial-receipt.vo.ts)                    | Points 授權查帳，Finance 對帳  |
 
 [預算用例](../../src/contexts/operations/application/resource-operate-budget.command.ts)先查來源資格、世代及重送收據，再由 [planBudgetChange](../../src/contexts/operations/domain/resource-financial-budget.aggregate.ts) 判定各命令的預期版次、父子容量與費率轉移。首次撥配的子預算從第一版開始，父子與收據共同提交。父子預算的撥配與消耗不可重複扣減；原始世代及版次須一致，費率試算不能授權發放。原幣與 Points 不隱式換算。來源用例維持 [Finance 規則與交易](resource.invariants.md#domain-financial-ports) 及 [Points 帳本](resource.invariants.md#domain-financial-points-ports)，不建立 Resource 平行帳本。
 
@@ -598,11 +598,11 @@ Resource.Financial 首次建立待審案件時固定該交易所見的費率、�
 
 每個 Enterprise 有一個計畫。Enterprise 是唯一的新發行者，User 依企業與 UID 持有唯一餘額。
 
-| 行為者 | 允許操作 | 範圍與限制 |
-| --- | --- | --- |
-| 有效企業 Owner | 建立計畫、授權或撤銷組織 | 僅限當前旗下組織 |
-| 有效企業 Owner | 發放、扣除、完整沖銷 | 限有效直屬或旗下組織在籍成員，可發放給本人 |
-| 被授權組織的有效 Owner | 發放 | 限本組織在籍成員，回執僅顯示本次異動。禁止扣除、沖銷、查他人統一餘額及跨組織交易 |
+| 行為者                 | 允許操作                 | 範圍與限制                                                                       |
+| ---------------------- | ------------------------ | -------------------------------------------------------------------------------- |
+| 有效企業 Owner         | 建立計畫、授權或撤銷組織 | 僅限當前旗下組織                                                                 |
+| 有效企業 Owner         | 發放、扣除、完整沖銷     | 限有效直屬或旗下組織在籍成員，可發放給本人                                       |
+| 被授權組織的有效 Owner | 發放                     | 限本組織在籍成員，回執僅顯示本次異動。禁止扣除、沖銷、查他人統一餘額及跨組織交易 |
 
 一般操作不推定雙人審批。已建立根預算的企業依下述 Finance 政策。
 
@@ -623,7 +623,7 @@ Finance 持有預算限制與財務意圖。Points 判定當前成員、委派�
 
 ## Points 責任與限制
 
-#### Domain modules
+### Domain modules
 
 The module entry points and their distinct verification goals are listed under Select modules by verification goal.
 
@@ -661,16 +661,16 @@ Organization leaves and rejoins original enterprise (reuse old delegation) → D
 
 ## Points 通用語言
 
-| 名詞 | 定義 |
-| --- | --- |
-| Issuer | Enterprise，唯一新積分發行者 |
-| Points Program | 每企業一個明示啟用的積分計畫 |
-| Authorization | 企業對當前歸附世代的 Organization 授權發放，具版本及撤銷 |
-| Source Organization | 一筆交易的發放來源；不擁有使用者餘額 |
-| Points Account | 一個 Enterprise 與 User 的唯一餘額及帳本序號 |
-| Points Transaction | 不可變異動、操作者、來源及交易後餘額 |
-| Request ID | 同一帳戶內異動意圖的重送識別；比對 Actor、來源與內容 |
-| Version | 帳戶單調遞增序號；授權版本獨立 |
+| 名詞                | 定義                                                     |
+| ------------------- | -------------------------------------------------------- |
+| Issuer              | Enterprise，唯一新積分發行者                             |
+| Points Program      | 每企業一個明示啟用的積分計畫                             |
+| Authorization       | 企業對當前歸附世代的 Organization 授權發放，具版本及撤銷 |
+| Source Organization | 一筆交易的發放來源；不擁有使用者餘額                     |
+| Points Account      | 一個 Enterprise 與 User 的唯一餘額及帳本序號             |
+| Points Transaction  | 不可變異動、操作者、來源及交易後餘額                     |
+| Request ID          | 同一帳戶內異動意圖的重送識別；比對 Actor、來源與內容     |
+| Version             | 帳戶單調遞增序號；授權版本獨立                           |
 
 積分異動 （Grant）→ 正整數發放；積分異動 （Deduct）→ 企業 Owner 提交正整數扣除意圖，帳本負值；積分異動 （Reverse）→ 企業 Owner 以相反 Delta 完整補償，保留原交易。
 
@@ -788,11 +788,11 @@ checks evidence read counts and results for managers and ordinary readers across
 
 資訊資源是作業可引用或產出的文件、資料與證據。Resource.Information 是資訊資源模型、規則及具名用例的唯一實作位置，並持有檔案、版次與知識條目的原集合；引用記錄作業與來源事實的關係，來源資格與交易重驗不變。
 
-| 領域概念 | 業務事實 |
-| --- | --- |
+| 領域概念 | 業務事實                                                                                           |
+| -------- | -------------------------------------------------------------------------------------------------- |
 | 來源內容 | Resource.Information 維護原檔及知識；Channel 維護群聊與確認，Repository 維護公告、作業及協作證據。 |
-| 固定版次 | 來源可識別的特定版本。作業若引用指定版次，來源後續更新不會改寫原引用。 |
-| 作業引用 | Repository 保存的來源識別及適用版次，例如維修工項引用一版手冊，或審核引用簽到紀錄。 |
+| 固定版次 | 來源可識別的特定版本。作業若引用指定版次，來源後續更新不會改寫原引用。                             |
+| 作業引用 | Repository 保存的來源識別及適用版次，例如維修工項引用一版手冊，或審核引用簽到紀錄。                |
 
 查閱須依目前來源資格判定。作業引用本身不授予讀權；撤權或撤回後，仍應依來源契約限制披露。讀取、附上引用與提交產出是不同的作業意圖。
 
@@ -814,12 +814,12 @@ checks evidence read counts and results for managers and ordinary readers across
 
 ### 模型、用例與來源交易
 
-| 語意 | 權威純模型 | 來源責任 |
-| --- | --- | --- |
-| 檔案、固定版次、寫入正規化、重送及摘要 | [file.ts](../../src/contexts/operations/domain/resource-information-file.aggregate.ts) | Resource.Information 保存原檔與修訂、發布交易 |
-| 固定引用識別 | [asset.ts](../../src/contexts/operations/domain/resource-information-asset.vo.ts) | Resource.Information 提供當前檔案來源事實，Repository 保留工作證據關聯 |
-| 擷取來源選取及固定檔案／版次雙欄位去重 | [extraction-sources.ts](../../src/contexts/operations/domain/resource-information-extraction-sources.service.ts) | Resource.Information 具名擷取用例核對來源資格 |
-| 知識草稿、驗證、發布、撤回 | [knowledge-entry.ts](../../src/contexts/operations/domain/resource-information-knowledge-entry.aggregate.ts) | Resource.Information 檢查當前治理資格、證據及歸屬世代，提交變更 |
+| 語意                                   | 權威純模型                                                                                                       | 來源責任                                                               |
+| -------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| 檔案、固定版次、寫入正規化、重送及摘要 | [file.ts](../../src/contexts/operations/domain/resource-information-file.aggregate.ts)                           | Resource.Information 保存原檔與修訂、發布交易                          |
+| 固定引用識別                           | [asset.ts](../../src/contexts/operations/domain/resource-information-asset.vo.ts)                                | Resource.Information 提供當前檔案來源事實，Repository 保留工作證據關聯 |
+| 擷取來源選取及固定檔案／版次雙欄位去重 | [extraction-sources.ts](../../src/contexts/operations/domain/resource-information-extraction-sources.service.ts) | Resource.Information 具名擷取用例核對來源資格                          |
+| 知識草稿、驗證、發布、撤回             | [knowledge-entry.ts](../../src/contexts/operations/domain/resource-information-knowledge-entry.aggregate.ts)     | Resource.Information 檢查當前治理資格、證據及歸屬世代，提交變更        |
 
 沿用 [Information 檔案與知識契約](resource.invariants.md#ports)；原檔、集合名稱、Operation ID、固定引用識別欄位及授權語意維持相容；集合所有權已移交 Resource。驗證、發布和撤回是不同合法轉移；不能因為已有固定引用就授予讀權。
 
@@ -883,20 +883,20 @@ File 模組持有原檔和不可變版次。條目只持有引用與策展決定
 
 候選 Item 保存名稱、單位、追蹤方式、作用域、狀態、版本及各位置和保管人的持有量。分類、規格、外部編號與期限可省略。入庫時只需提供名稱、數量、單位和追蹤方式，無指定位置或保管人時使用空的持有位置。作用域由可信端提供，移交不改變所有權。
 
-| 追蹤方式 | 入庫與清冊 |
-| --- | --- |
-| individual | 每件一個系統 ID，數量固定為 1。每批 1 至 100 件，多件不得共用同一外部編號 |
-| quantity | 每次入庫建立一批，總量為各持有位置的正整數餘額之和。零餘額移除，空批次保留歷史 |
+| 追蹤方式   | 入庫與清冊                                                                     |
+| ---------- | ------------------------------------------------------------------------------ |
+| individual | 每件一個系統 ID，數量固定為 1。每批 1 至 100 件，多件不得共用同一外部編號      |
+| quantity   | 每次入庫建立一批，總量為各持有位置的正整數餘額之和。零餘額移除，空批次保留歷史 |
 
 候選異動紀錄按物品版本追加，保留操作者、請求識別、時間、操作參數與選填作業識別。逐件入庫時每筆紀錄只記該件數量，原批次意圖留在收據。異動與歷史讀取共用動作集合，未識別動作不得當作移交。第一版採整數單位。期限僅作紀錄。追蹤方式只允許 individual、quantity；生命週期只允許 active、disabled、retired；正式接線時由 Resource 純模型唯一判定。
 
-| 操作 | 成立條件及結果 |
-| --- | --- |
-| receive | 批次建檔，逐件或逐批記錄入庫 |
-| issue、return | 無保管人與具名保管人之間領用或歸還 |
-| transfer | 保管人間移交或庫位間移動。與領用、歸還一樣，來源餘額須足夠，總量守恆 |
-| consume、adjust | 僅數量型可耗用或盤點。盤點數是指定位置的實際餘額，允許歸零 |
-| disable、enable、retire | 停用後只可啟用或報廢。報廢為終態，保留最後持有快照，不能繼續使用 |
+| 操作                    | 成立條件及結果                                                       |
+| ----------------------- | -------------------------------------------------------------------- |
+| receive                 | 批次建檔，逐件或逐批記錄入庫                                         |
+| issue、return           | 無保管人與具名保管人之間領用或歸還                                   |
+| transfer                | 保管人間移交或庫位間移動。與領用、歸還一樣，來源餘額須足夠，總量守恆 |
+| consume、adjust         | 僅數量型可耗用或盤點。盤點數是指定位置的實際餘額，允許歸零           |
+| disable、enable、retire | 停用後只可啟用或報廢。報廢為終態，保留最後持有快照，不能繼續使用     |
 
 [候選交易與驗收](resource.invariants.md#ports-3)要求比對完整意圖且忽略欄位順序。未接線的清冊實作已移除，保留語意及資料保管責任，待實際需求出現再建立寫入端。
 
@@ -904,11 +904,11 @@ File 模組持有原檔和不可變版次。條目只持有引用與策展決定
 
 設備可用性及預約結果由設備來源判定。
 
-| 領域概念 | 業務事實 |
-| --- | --- |
-| 設備 | 具有穩定識別的可配置實體，受明確治理作用域管理。 |
-| 可用時段 | 設備可接受配置的時間範圍，由來源判定。 |
-| 預約 | 設備來源對一項作業與指定時段作出的使用承諾，保有獨立識別。 |
+| 領域概念 | 業務事實                                                   |
+| -------- | ---------------------------------------------------------- |
+| 設備     | 具有穩定識別的可配置實體，受明確治理作用域管理。           |
+| 可用時段 | 設備可接受配置的時間範圍，由來源判定。                     |
+| 預約     | 設備來源對一項作業與指定時段作出的使用承諾，保有獨立識別。 |
 
 Repository 為作業提出預約並關聯來源結果。同設備的排他預約競爭重疊時段時，最多一筆成立；衝突判斷與預約寫入使用同一一致性邊界。預約與領用的聯動、場地配置待確認。參見[流程](#model-3)及[候選驗收](resource.invariants.md#ports)。
 
@@ -916,25 +916,25 @@ Repository 為作業提出預約並關聯來源結果。同設備的排他預約
 
 [proposeReservation](../../src/contexts/operations/domain/resource-physical-reservation.entity.ts) 接受來源提供的單一設備快照、作業意圖及當前預約資格。時間以 Unix 毫秒表示。來源須在同一交易讀取完整相關承諾與重送紀錄，重新判定後才能保存預約。
 
-| 判定順序 | 結果 |
-| --- | --- |
-| 無資格、作用域或設備不符 | forbidden |
-| 空識別或無效區間 | invalid |
+| 判定順序                 | 結果                                                     |
+| ------------------------ | -------------------------------------------------------- |
+| 無資格、作用域或設備不符 | forbidden                                                |
+| 空識別或無效區間         | invalid                                                  |
 | 同設備與本人重送相同請求 | 同作業與時段回傳 replay 及原預約 ID，意圖改變則 conflict |
-| 超出可用時段 | unavailable |
-| 與既有承諾重疊 | conflict |
-| 僅端點相接 | pending-policy，等待端點政策 |
-| 其餘可用時段 | proposed，尚未成立 |
+| 超出可用時段             | unavailable                                              |
+| 與既有承諾重疊           | conflict                                                 |
+| 僅端點相接               | pending-policy，等待端點政策                             |
+| 其餘可用時段             | proposed，尚未成立                                       |
 
 涵蓋單一快照。並行提交與對帳仍待[來源接線](resource.invariants.md#ports-4)。
 
 ### 實體類型與候選生命週期
 
-| 類型 | 容量與使用限制 |
-| --- | --- |
-| Asset 資產 | 設備、車輛、工具可重複使用，需追蹤狀態與保管人 |
-| Consumable 耗材 | 原料、耗材按數量管理，耗用後庫存減少 |
-| Space 空間 | 場地、會議室、倉庫受時段與承載容量限制 |
+| 類型            | 容量與使用限制                                 |
+| --------------- | ---------------------------------------------- |
+| Asset 資產      | 設備、車輛、工具可重複使用，需追蹤狀態與保管人 |
+| Consumable 耗材 | 原料、耗材按數量管理，耗用後庫存減少           |
+| Space 空間      | 場地、會議室、倉庫受時段與承載容量限制         |
 
 下圖表示候選生命週期。清冊候選規則見[物品與異動](#domain-physical-model-1)。
 

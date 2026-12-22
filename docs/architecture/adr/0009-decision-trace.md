@@ -8,7 +8,7 @@ Operation inventory answers who calls an entry. A rule may also govern a worker 
 
 ## Decision
 
-Follow the [context review rules](../../../src/contexts/AGENTS.md#semantic-review-contract) through L1–L5. Trace a decision across those levels without adding another domain layer. Start with a scoped question, vary one input and identify the first observable difference. Capture the decision maker, its input facts, the model or boundary that applies the rule and the proof obligation. A fact describes what was observed. An invariant constrains allowed answers or states. The same constraint can govern distinct decisions.
+Follow the context review rules in `src/contexts/AGENTS.md#semantic-review-contract` through L1–L5. Trace a decision across those levels without adding another domain layer. Start with a scoped question, vary one input and identify the first observable difference. Capture the decision maker, its input facts, the model or boundary that applies the rule and the proof obligation. A fact describes what was observed. An invariant constrains allowed answers or states. The same constraint can govern distinct decisions.
 
 Maintain only the reviewed relationships that [invariants](../../../scripts/verify/invariants.json) and [operation profiles](../../../scripts/verify/obligations.json) cannot express in [decisions.json](../../../scripts/verify/decisions.json). One review file supports shared facts, decisions spanning multiple rules and a narrower intent scope within one rule. No product import or network lookup is needed.
 

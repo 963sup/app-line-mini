@@ -1,6 +1,6 @@
 ---
 name: operation-design
-description: "Design or revise app-line-mini commands, queries and operation contracts exposed through server functions or HTTP."
+description: 'Design or revise app-line-mini commands, queries and operation contracts exposed through server functions or HTTP.'
 ---
 
 # operation-design

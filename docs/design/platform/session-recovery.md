@@ -12,14 +12,14 @@ On entry, start a same-origin cookie read alongside Firebase Auth restoration. D
 
 Extend the existing POST /api/firebase-session with a distinct JSON body containing only `{"resume":true}`. Require the existing Origin and bounded-body checks. Responses are private and no-store. Return 204 with no Set-Cookie on a hit, carrying encoded UID and display name and the optional locale. A miss returns 204 without identity. Report stale cookie presence without disclosing its contents. Never interpret malformed credentials as resume. Existing ID token POST still verifies revocation and profile and creates the cookie. DELETE still clears it. A provider outage must surface as a failure, never as a successful login.
 
-| Cookie | Client | Result |
-| --- | --- | --- |
-| Valid and same UID | Restored | Reuse, no mint, no LINE exchange |
-| Missing, expired, rejected or different UID | Restored | Verify current client ID token and establish its cookie before mounting |
-| Present | Absent | Clear orphan before continuing as guest |
-| Absent | Absent | Guest without DELETE |
-| Any | Fresh LINE exchange | Establish directly using the new Firebase identity |
-| Any | Actor changed during read | Discard stale response and reconcile current actor |
+| Cookie                                      | Client                    | Result                                                                  |
+| ------------------------------------------- | ------------------------- | ----------------------------------------------------------------------- |
+| Valid and same UID                          | Restored                  | Reuse, no mint, no LINE exchange                                        |
+| Missing, expired, rejected or different UID | Restored                  | Verify current client ID token and establish its cookie before mounting |
+| Present                                     | Absent                    | Clear orphan before continuing as guest                                 |
+| Absent                                      | Absent                    | Guest without DELETE                                                    |
+| Any                                         | Fresh LINE exchange       | Establish directly using the new Firebase identity                      |
+| Any                                         | Actor changed during read | Discard stale response and reconcile current actor                      |
 
 Do not reuse authorization decisions. Continue checking revocation, profile existence and operation permissions. Explicit logout still clears both sessions. Never log credentials or user identifiers in timing metrics.
 
@@ -37,15 +37,15 @@ At 984e4e6 the five-day cookie and Firebase Auth already restore in parallel. Fo
 
 ## Contexts and verification matrix
 
-| Priority and owner | Input, output and target | Evidence |
-| --- | --- | --- |
-| A P0 Browser | Reconcile restored UID with the verified cookie. Coalesce concurrent focus. Hide stale content on identity change | Cold, warm, mismatch, orphan, failure and retry |
-| B P0 HTTP and RPC | Same-origin guard then explicit Bearer before cookie. Share only concurrent identity reads on the same Request, verifier and credentials. Revalidate after settlement. Each perform call owns current resource authorization | Concurrent reads, header changes, cross-origin, rejected Bearer, replay and separate requests |
-| C P1 Client | Keep App Check at Firebase setup. Defer external LINE initialization until intent, private shell until actor, listeners and storage until consumption. Public SSR never caches a private actor | Bundle, cold and warm route activation, listener disposal |
-| D P0 IAM | Provider proof resolves a single account UID. Principal identifies the requester. Selected organization is a scope. Membership and roles inform current operation permissions | LINE registration, referral, conflict, signed webhook, Telegram proof and profile loss |
-| E P0 Firebase | Checked token and cookie creation, renewal only on miss. Explicit local or account-wide logout | Tamper, expiry, disabled, revoked, mismatched actor, multiple tabs |
-| P0 Workers | Webhook signatures or service credentials, no inherited browser authority. Recheck delivery eligibility and replay guards. Keep daily schedule | Provider, delivery and deduplication contracts |
-| P0 Persistence | Client Rules require active profile and resource eligibility. Storage client denied. Admin access still requires source authorization | Access withdrawal and tenant isolation |
+| Priority and owner | Input, output and target                                                                                                                                                                                                     | Evidence                                                                                      |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| A P0 Browser       | Reconcile restored UID with the verified cookie. Coalesce concurrent focus. Hide stale content on identity change                                                                                                            | Cold, warm, mismatch, orphan, failure and retry                                               |
+| B P0 HTTP and RPC  | Same-origin guard then explicit Bearer before cookie. Share only concurrent identity reads on the same Request, verifier and credentials. Revalidate after settlement. Each perform call owns current resource authorization | Concurrent reads, header changes, cross-origin, rejected Bearer, replay and separate requests |
+| C P1 Client        | Keep App Check at Firebase setup. Defer external LINE initialization until intent, private shell until actor, listeners and storage until consumption. Public SSR never caches a private actor                               | Bundle, cold and warm route activation, listener disposal                                     |
+| D P0 IAM           | Provider proof resolves a single account UID. Principal identifies the requester. Selected organization is a scope. Membership and roles inform current operation permissions                                                | LINE registration, referral, conflict, signed webhook, Telegram proof and profile loss        |
+| E P0 Firebase      | Checked token and cookie creation, renewal only on miss. Explicit local or account-wide logout                                                                                                                               | Tamper, expiry, disabled, revoked, mismatched actor, multiple tabs                            |
+| P0 Workers         | Webhook signatures or service credentials, no inherited browser authority. Recheck delivery eligibility and replay guards. Keep daily schedule                                                                               | Provider, delivery and deduplication contracts                                                |
+| P0 Persistence     | Client Rules require active profile and resource eligibility. Storage client denied. Admin access still requires source authorization                                                                                        | Access withdrawal and tenant isolation                                                        |
 
 <a id="diagram-01"></a>
 
@@ -95,15 +95,15 @@ sequenceDiagram
 
 The review at 984e4e6 found 51 HTTP route modules and 87 server function modules. Trace each route through its handler imports and each server function through its operation call. 43 HTTP modules and 83 server function modules reach withPrincipal. Classify the other entries separately.
 
-| Entry | Authority |
-| --- | --- |
-| firebase-token, firebase-session | Verified external credential or current Firebase proof, same-origin checks |
-| line/webhook, telegram/webhook | Provider-specific webhook authentication, receipt and linked subject |
-| telegram/identity | Expiring signed proof, optional link status only |
-| internal/retry-repository-events | Maintenance credential and bounded jobs |
-| Project and Repository public-container HTTP and RPC | Public projections from source use cases |
-| IAM public summary RPC | Public directory projection |
-| Rich Menu PNG RPC | Validated rendering input, no account grant |
+| Entry                                                | Authority                                                                  |
+| ---------------------------------------------------- | -------------------------------------------------------------------------- |
+| firebase-token, firebase-session                     | Verified external credential or current Firebase proof, same-origin checks |
+| line/webhook, telegram/webhook                       | Provider-specific webhook authentication, receipt and linked subject       |
+| telegram/identity                                    | Expiring signed proof, optional link status only                           |
+| internal/retry-repository-events                     | Maintenance credential and bounded jobs                                    |
+| Project and Repository public-container HTTP and RPC | Public projections from source use cases                                   |
+| IAM public summary RPC                               | Public directory projection                                                |
+| Rich Menu PNG RPC                                    | Validated rendering input, no account grant                                |
 
 Ten application loader sites and 25 before-load hooks handle public titles, container projections and navigation constraints. Before-load redirects and the server function no-store middleware confer no authority. Keep request input checks at the adapters and use the operation inventory for per-resource contracts. The architecture and emitted bundle checks prohibit eager exchange and all-session confirmation code. Playwright verifies that warm navigation does not request the exchange module.
 

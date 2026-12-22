@@ -87,12 +87,12 @@ When viewing work items by completion status, present incomplete and completed i
 
 ## Responsibilities and dependencies
 
-| Business decision                                                                              | Owner                                                                 | Allowed dependencies                                                                                       |
-| ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Business decision                                                                              | Owner                                                               | Allowed dependencies                                                                                       |
+| ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
 | File and fixed revision                                                                        | [Resource.Information](../../domain/resource.invariants.md#ports-8) | Resolve the requested revision under current source access. Never substitute the latest version.           |
-| Documents, blocks, template positions, labels, Issues, parent-child and blocking relationships | Repository                                                            | Branch commits, creation intent and same-repository assignment transactions                                |
-| Inclusion, archive, fields, views and statistics                                               | Project                                                               | Authorized Repository source projections, without querying raw documents or reconstructing classifications |
-| Presentation and navigation                                                                    | App                                                                   | Named queries and commands; retain results of each step in multi-step workflows                            |
+| Documents, blocks, template positions, labels, Issues, parent-child and blocking relationships | Repository                                                          | Branch commits, creation intent and same-repository assignment transactions                                |
+| Inclusion, archive, fields, views and statistics                                               | Project                                                             | Authorized Repository source projections, without querying raw documents or reconstructing classifications |
+| Presentation and navigation                                                                    | App                                                                 | Named queries and commands; retain results of each step in multi-step workflows                            |
 
 <a id="批次開立"></a>
 

@@ -30,5 +30,4 @@
 
 ## Code comments
 
-
 - **MUST** Use [TSDoc](https://tsdoc.org/)-compliant `/** ... */` comments for new/changed public TypeScript APIs: purpose, usage contract and limits. [Style](../docs/development/standards/typescript.md#註釋與風格規範)

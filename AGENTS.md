@@ -1,3 +1,5 @@
+# LINE MINI App Collaboration Platform
+
 <!-- intent-skills:start -->
 
 ## Skill Loading
@@ -12,8 +14,6 @@ Before editing files for a substantial task:
 - Multiple matches: prefer the most specific local skill for the package or concern you are changing; load additional skills only when the task spans multiple packages or concerns.
 
 <!-- intent-skills:end -->
-
-# LINE MINI App Collaboration Platform
 
 ## Business decision boundaries
 
@@ -54,7 +54,7 @@ Leverage TypeScript native semantic tooling and TanStack Oracles throughout deve
 
 ## Normative keywords and review
 
-- **MUST** Apply [BCP 14](https://www.rfc-editor.org/info/bcp14/) to AGENTS.md. Justify SHOULD/SHOULD NOT deviations and impact. MAY grants no new permission.
+- **MUST** Apply [BCP 14](https://www.rfc-editor.org/info/bcp14/) to AGENTS.md. Justify departures from recommendations and explain their impact. Optional steps grant no new permission.
 - **MUST** Write requirements as separate bullets with one normative marker. Keep background, detail and examples in authoritative documents; separate different normative strengths.
 - **MUST** Review design, complexity, tests and consistency. Document changed public contracts, invariants, tradeoffs and side effects per applicable style rules and [review guidance](https://google.github.io/eng-practices/review/reviewer/looking-for.html). Update stale comments and avoid restating code.
 

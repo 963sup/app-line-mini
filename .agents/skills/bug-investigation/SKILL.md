@@ -19,12 +19,12 @@ Follow repository instructions and the [task routing matrix](../../../docs/devel
 1. Resolve the reported commit, run or PR to a full SHA via GitHub MCP. Record the current branch head separately. For PRs distinguish head and merge SHAs. If no SHA is given, inspect the current head and recent commits for the reported signal.
 2. For each relevant SHA collect **all** of the following, including additional pages. Use GitHub MCP fetch with paths relative to `https://api.github.com/repos/{owner}/{repo}/`.
 
-   | Evidence | Query |
-   | --- | --- |
-   | Workflows and jobs | `actions/runs?head_sha={sha}`, then `actions/runs/{run_id}/jobs` and failed step logs |
-   | Checks from every app | `commits/{sha}/check-runs` and check suites when results are missing |
+   | Evidence                 | Query                                                                                                                        |
+   | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
+   | Workflows and jobs       | `actions/runs?head_sha={sha}`, then `actions/runs/{run_id}/jobs` and failed step logs                                        |
+   | Checks from every app    | `commits/{sha}/check-runs` and check suites when results are missing                                                         |
    | External commit statuses | `commits/{sha}/status` and `commits/{sha}/statuses` for descriptions, timestamps and target URLs. Inspect Vercel explicitly. |
-   | Deployment evidence | Follow provider links or use an authorized provider connector when available. Confirm the relevant environment and revision. |
+   | Deployment evidence      | Follow provider links or use an authorized provider connector when available. Confirm the relevant environment and revision. |
 
 3. Use the latest attempt per workflow and the latest status per context on the same SHA. Keep historical failures separate. Inspect [CI scope and regression gates](../../../docs/development/workflow/github.md) before accepting skips. Report failed, pending, cancelled, missing and inaccessible signals separately. Never infer success from an empty response.
 4. Trace the first actionable failure. Separate provider limits, credentials, build errors and test failures from downstream cancellations. For rate limits, record the provider's retry window. Avoid repeated deployments, plan changes or bypassing gates.

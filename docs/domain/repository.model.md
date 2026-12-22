@@ -1207,7 +1207,7 @@ Verify announcement read eligibility for restricted sources.
 
 Announcement published at version v (withdraw) → withdrawn, increment version; withdrawn, increment version (operate with old version) → Reject overwrite; withdrawn, increment version (reread with old ID) → Recheck current read access; Recheck current read access (recipient revoked) → Cannot obtain content.
 
-#### Personal inbox and read state
+### Personal inbox and read state
 
 [Announcement queries](../../src/contexts/collaboration/application/repository-read-announcement-feed.query.ts) first combine candidates from personal, organization, and direct grants and recheck read access in the same snapshot. Withdrawn content cannot enter the inbox. Read state applies only to the specified version of the source generation. Verify edits, withdrawal, revocation, and rejection when the full-read limit is exceeded.
 
@@ -1219,7 +1219,7 @@ Direct references: [line-group-issue-closed.ts](../../src/contexts/communication
 
 Public unarchived source queues Issue closure notification → Binding still valid before sending or on retry?; Binding still valid before sending or on retry? (No) → Stop delivery; Binding still valid before sending or on retry? (Yes) → Source still public and unarchived?; Source still public and unarchived? (No) → Stop delivery; Source still public and unarchived? (Yes) → Recheck delivery eligibility.
 
-#### Revocation and cancellation
+### Revocation and cancellation
 
 [Scheduling and pre-send checks](../../src/contexts/communication/application/notification-line-group-issue-closed.handler.ts) share IAM's effective capability window and determine recipient eligibility based on current Repository state. Enqueuing work grants no ongoing read access. Cover stopping delivery after departure and deduplication on redelivery.
 
@@ -1281,7 +1281,7 @@ Domain deduplicates by observation ID, limits daily volume, and defines retentio
 
 ## repository / contribution · Contribution statistics
 
-#### Responsibility boundary
+### Responsibility boundary
 
 Same creator opens Issues across Repositories, attributed by server creation time, closure date irrelevant → Creation time and creator present?; Creation time and creator present? (No) → Exclude; closure time is not a substitute; Creation time and creator present? (Yes, completed year) → Include UTC year start, exclude next year start and later; Creation time and creator present? (Yes, current year) → From UTC year start until earlier of next day midnight and next year start, exclusive of end.
 
@@ -1404,7 +1404,7 @@ Transaction reads Repository settings → Resolve using sitePoint according to a
 
 ## repository / milestone · Milestones
 
-#### Responsibility boundary
+### Responsibility boundary
 
 Assign milestone to R1 Issue; check Repository ownership by identity → Milestone belongs to R1 and is valid?; Milestone belongs to R1 and is valid? (Yes) → Create reference by identity; matching name is insufficient; Milestone belongs to R1 and is valid? (No, e.g. R2 milestone) → Reject and retain original reference.
 

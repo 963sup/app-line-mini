@@ -26,7 +26,7 @@ Endpoint、Group Binding、Presence、Conversation、Confirmed Item
 
 <a id="model-2"></a>
 
-#### 群組與政策作用域
+### 群組與政策作用域
 
 [綁定查核](../../src/contexts/communication/application/channel-find-present-group-binding.query.ts)回傳當前在席的啟用綁定。綁定保存的 Owner 與歸屬世代使用同一比對規則；政策授權、來源和候選版次由 [對話模型](#model-3)裁定。
 
@@ -34,7 +34,7 @@ Endpoint、Group Binding、Presence、Conversation、Confirmed Item
 
 <a id="model-3"></a>
 
-#### 交談、證據與後續效果
+### 交談、證據與後續效果
 
 [Conversation](../../src/contexts/communication/domain/channel-conversation.aggregate.ts)是有界的群組政策快照。政策世代是所有來源及候選的共同一致性邊界，訊息與候選各自有穩定 ID，引用須指回當代有效來源。文字與附件授權分開；下載及推論在交易外。回寫以[同一政策授權查核](../../src/contexts/communication/application/channel-permits-conversation-policy.query.ts)依各用途核對版次、主體及有效綁定；預留、結算、摘要與檢索各自保留原提交點。明確標記的[工具事項](../../src/contexts/communication/domain/channel-conversation-item.entity.ts)與模型提出的[候選](../../src/contexts/communication/domain/channel-conversation-candidate.entity.ts)各自解析。人工決定保護候選版本，Tools 從各筆已確認且證據仍有效的項目推導；無關新訊息不應遮蔽其他項目。[候選轉移](../../src/contexts/communication/domain/channel-conversation-review-candidates.policy.ts) · [事項投影](../../src/contexts/communication/domain/channel-confirmed-item-confirmed-tools.service.ts)
 
@@ -50,11 +50,11 @@ Endpoint、Group Binding、Presence、Conversation、Confirmed Item
 
 [摘要選取](../../src/contexts/communication/domain/notification-daily-digest-digest-items.service.ts)以時段在當前群組政策時區的曆日為準，未設定時採 UTC。提交時重讀有權查看的來源，排除已結項目。行程只取當日，待辦與提醒取無日期、到期或逾期項目。固定 UTC 排程不改變當地曆日。
 
-#### 已確認的日期與提醒
+### 已確認的日期與提醒
 
 [日期與提醒](../../src/contexts/communication/domain/channel-confirmed-item-calendar-entry.entity.ts)保留已確認對話的來源定位與歸屬世代。[操作](../../src/contexts/communication/application/channel-manage-calendar-entry.command.ts)透過[存取契約](../../src/contexts/communication/ports/outbound/channel-calendar-entry-store.out-port.ts)讀寫，與原文、候選及政策快照分開保存。採納、改期、取消與完成的條件見[章程](repository.model.md#scope-45)。
 
-#### 交談快照內的模組邊界
+### 交談快照內的模組邊界
 
 | 模組決定                      | 所有者與判斷                                                                                                                                                                                                                                                              | 不能拆開的提交或重驗                                                                                  |
 | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
@@ -104,7 +104,7 @@ Channel 持有[群組每日推論預算](../../src/contexts/communication/domain
 
 候選可在待審時改版。確認後，正式資源的日期、完成、取消、撤回和申報走各目的域，後續聊天推論不得改寫已確認的候選。來源撤回仍停止 Tools 與摘要披露。
 
-#### 綁定與交互
+### 綁定與交互
 
 [Group Binding](../../src/contexts/communication/domain/channel-group-binding-resource-group.aggregate.ts)記錄渠道群組、資源定位、歸屬世代、能力起點及修訂。[能力表](../../src/contexts/communication/domain/channel-group-binding-capabilities.vo.ts)列出各種資源可啟用的動作。[能力判定](../../src/contexts/communication/domain/channel-group-binding-active-line-capability.policy.ts)核對事件是否落在有效窗口。[Channel 群組互動](../../src/contexts/communication/application/channel-group-check-in.command.ts) 在同一交易核對來源資格、綁定世代與唯一目標，記錄互動結果及待回覆工作；只有 Workforce 接受的休息才寫入參與事實。互動收據以 LINE destination 與 event ID 去重。
 
@@ -152,7 +152,7 @@ Direct references: [archive-attachment.ts](../../src/contexts/communication/appl
 
 Candidate revisions from the same source snapshot → Targets all exist and are unique within batch?; Targets all exist and are unique within batch? (No: missing target or duplicate revision) → Reject whole batch; Targets all exist and are unique within batch? (Yes) → Apply candidate revisions, still pending human confirmation; Apply candidate revisions, still pending human confirmation → Recheck policy and source before using evidence.
 
-#### Source and visibility scope
+### Source and visibility scope
 
 [Background processing and personal queries](../../src/contexts/communication/application/channel-permits-conversation-policy.query.ts) match policy generation and actor respectively; both recheck expiry and current binding. Check attachments before downloading and before publishing. Cover withdrawal, version changes, and invalid recipients.
 
@@ -169,7 +169,7 @@ Match ownership and generation against `ownerId` and `incarnation` respectively.
 
 Binding becomes effective before capability activation → Are current binding and capability still valid?; Are current binding and capability still valid? (No, including old events after unbinding) → Reject; Are current binding and capability still valid? (Yes) → Is the event earlier than either binding or capability activation?; Is the event earlier than either binding or capability activation? (Yes, including late events after reactivation) → Reject; Is the event earlier than either binding or capability activation? (No, including exactly the later of both times) → Pass time check, still verify source scope and eligibility.
 
-#### Configuration and rebinding
+### Configuration and rebinding
 
 The [configuration use case](../../src/contexts/communication/application/channel-manage-line-group.command.ts) `manageGroupSettings` first verifies management eligibility and resource generation in the current transaction, then obtains attendance and delivery eligibility from Workforce and Repository. Both entry points share one decision time. Do not adopt proof with missing valid check time, abnormal redemption state, or corrupted departure evidence.
 

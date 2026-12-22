@@ -5,6 +5,14 @@
 
 The [root configuration](../../../oxfmt.config.ts) follows TanStack’s formatting rules, sets the line width to 100 characters, and preserves import order. The CLI and the Operation scaffolding tool share this configuration. Formatting excludes generated route files, shadcn components, hooks, lib, and the lockfile.
 
+Oxfmt owns layout. Its 100-column width is a target. Preserve complete links, table rows and paragraphs.
+Generate the domain, API and diagram indexes with the same formatter used by `pnpm check:docs`.
+Edit Oracle reference text in the source test header, then run `pnpm docs:oracles`.
+
+Markdownlint checks heading order and sibling uniqueness. Named skill front matter can supply the title.
+Anchors may precede headings. Only `a`, `details` and `summary` are allowed as HTML elements.
+Use inline code for placeholders such as `<module>`.
+
 <a id="diagram-01"></a>
 
 ```mermaid

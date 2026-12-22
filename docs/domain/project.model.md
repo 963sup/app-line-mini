@@ -237,7 +237,7 @@ Field 與 Field Value 由 Project 所有，各自保留版次。新增欄位使�
 
 ## 情境與判斷
 
-#### Domain modules
+### Domain modules
 
 - [Project Container](#domain-planning-cases)
 - [Work Inclusion and Drafts](#domain-planning-project-item)
@@ -322,7 +322,7 @@ Own Task: incomplete → Own Task: completed : Complete, set completedAt; Own Ta
 
 ## project / repository-link · Repository links
 
-#### Responsibility boundary
+### Responsibility boundary
 
 Recheck after linking or transfer → Repository exists and is not archived?; Repository exists and is not archived? (Yes) → Same Owner as Project?; Same Owner as Project? (Yes) → Pass; renaming alone has no effect; Repository exists and is not archived? & Same Owner as Project? (No) → Link criteria not met; existing links are not automatically deleted on failure.
 
@@ -337,7 +337,7 @@ Direct references: [list-my-projects.ts](../../src/contexts/collaboration/ports/
 - Verify Project ownership of field and value (string 3) → Reject write; Numeric field (projection) → Field definition exists?; Field definition exists? (No) → Omit value.
 - Field definition exists? (Definition exists but value invalid) → Project as null.
 
-#### Field identity and revocation
+### Field identity and revocation
 
 [Field and Item decisions](../../src/contexts/collaboration/domain/project-planning-project-item.entity.ts) verify identity, type, and version against definitions in the destination Project. When document key and definition ID differ, reject writes and creation replay, and omit the definition on reads. Items referencing an Issue still recheck source read permission on same-value replay and archival.
 

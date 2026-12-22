@@ -1,3 +1,4 @@
+import { formatMarkdown } from '../verify/verify-markdown.tool.ts'
 import { expandPath, loadGitHub } from '../operation/operation-openapi.tool.ts'
 import { execFileSync, spawnSync } from 'node:child_process'
 import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs'
@@ -104,33 +105,36 @@ export function verifyLinks(
   return { errors, reachable, edges }
 }
 export function domainIndex() {
-  return [
-    '# 業務決策索引',
-    '',
-    '每列對應一個已啟用的模組。模型說明語意與責任，驗收文件說明成功、拒絕與重送條件。',
-    '',
-    '[模組狀態](../../src/contexts/strategy.json) · [集合歸屬](../../src/contexts/collections.json) · [驗證清冊](../oracles/README.md)',
-    '',
-    '| 領域 | 模組 | 業務知識 |',
-    '| --- | --- | --- |',
-    ...activeOwners.map((owner) => {
-      const area = layerRoot(owner).split('/').at(-1)
-      return (
-        '| [' +
-        area +
-        '](../../src/contexts/' +
-        area +
-        '/README.md) | ' +
-        owner +
-        ' | [模型](' +
-        owner +
-        '.model.md) · [不變量與驗收](' +
-        owner +
-        '.invariants.md) |'
-      )
-    }),
-    '',
-  ].join('\n')
+  return formatMarkdown(
+    'docs/domain/README.md',
+    [
+      '# 業務決策索引',
+      '',
+      '每列對應一個已啟用的模組。模型說明語意與責任，驗收文件說明成功、拒絕與重送條件。',
+      '',
+      '[模組狀態](../../src/contexts/strategy.json) · [集合歸屬](../../src/contexts/collections.json) · [驗證清冊](../oracles/README.md)',
+      '',
+      '| 領域 | 模組 | 業務知識 |',
+      '| --- | --- | --- |',
+      ...activeOwners.map((owner) => {
+        const area = layerRoot(owner).split('/').at(-1)
+        return (
+          '| [' +
+          area +
+          '](../../src/contexts/' +
+          area +
+          '/README.md) | ' +
+          owner +
+          ' | [模型](' +
+          owner +
+          '.model.md) · [不變量與驗收](' +
+          owner +
+          '.invariants.md) |'
+        )
+      }),
+      '',
+    ].join('\n'),
+  )
 }
 export function auditDocs(
   files: Map<string, string>,

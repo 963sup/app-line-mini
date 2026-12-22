@@ -22,12 +22,12 @@ flowchart LR
 
 Source Port → Dependency provider; Data owner Adapter → Dependency provider; Shared transaction scope → Dependency provider; Dependency provider → Bootstrap named Operation.
 
-| Location                                           | Responsibility                                                             |
-| -------------------------------------------------- | -------------------------------------------------------------------------- |
-| [account](account/), [iam](iam/)                   | Account and eligibility dependencies                                       |
+| Location                                                    | Responsibility                                                             |
+| ----------------------------------------------------------- | -------------------------------------------------------------------------- |
+| [account](account/), [iam](iam/)                            | Account and eligibility dependencies                                       |
 | [Resource.Financial](resource/resource-financial.server.ts) | Transaction dependencies for budgets and points grants                     |
-| [repository](repository/), [project](project/)     | Resources, governance, source reads/writes, and cross-domain collaboration |
-| [content](content/), [repository](repository/)     | Source data and event consumption dependencies                             |
+| [repository](repository/), [project](project/)              | Resources, governance, source reads/writes, and cross-domain collaboration |
+| [content](content/), [repository](repository/)              | Source data and event consumption dependencies                             |
 
 Named providers can compose Ports of multiple owners within the current transaction; concrete persistence belongs to [Infrastructure Persistence](../../infrastructure/persistence/README.md). Existing firestore/ paths retain thin provider wiring without owning Firestore collection or document reads/writes. Collection ownership follows source inventories and architecture verification.
 

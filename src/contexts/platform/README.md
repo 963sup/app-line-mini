@@ -1,6 +1,10 @@
 # platform
 
-[領域索引](../../../docs/domain/README.md) · [架構](../ARCHITECTURE.md) · [區域規則](AGENTS.md)
+[架構](../ARCHITECTURE.md) · [區域規則](AGENTS.md)
+
+[ADR-0007](../../../docs/architecture/adr/0007-platform.md)
+
+[Preference](../../../docs/domain/preference.model.md#scope)
 
 ## 私人偏好
 

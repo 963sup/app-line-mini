@@ -31,11 +31,11 @@ Single-source Handlers and RPCs are grouped by source Context. Cross-source LINE
 
 ## Responsibility Matrix
 
-| Component     | Ownership                                                         | Not Responsible For                                       |
-| ------------- | ----------------------------------------------------------------- | --------------------------------------------------------- |
-| __root.tsx    | Root document and framework shell wiring                          | Source business capabilities                              |
-| api/          | HTTP URL, method, transport validation, status code, and response | Business authorization and state transitions              |
-| adapters/inbound/http/ | Named HTTP Adapter, request and result mapping                    | Route scanning and business policy                        |
+| Component                   | Ownership                                                         | Not Responsible For                                       |
+| --------------------------- | ----------------------------------------------------------------- | --------------------------------------------------------- |
+| __root.tsx                  | Root document and framework shell wiring                          | Source business capabilities                              |
+| api/                        | HTTP URL, method, transport validation, status code, and response | Business authorization and state transitions              |
+| adapters/inbound/http/      | Named HTTP Adapter, request and result mapping                    | Route scanning and business policy                        |
 | adapters/inbound/functions/ | Named createServerFn, RPC input and identity consistency          | HTTP URL declarations and private business implementation |
 
 <a id="靜態依賴"></a>
@@ -48,12 +48,12 @@ Verify against the [Cross-boundary Dependency Matrix](../../../docs/development/
 
 ## Internal Component Classification
 
-| Component                  | Placement Rule                                                                                                                                                                                           |
-| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| route.ts / index.ts        | HTTP method and server.handlers binding                                                                                                                                                                  |
-| <operation>.http.server.ts | HTTP Adapter for source capabilities under adapters/inbound/http/                                                                                                                                                 |
-| <operation>.functions.ts   | Named RPC under adapters/inbound/functions/                                                                                                                                                                               |
-| Operation Contract         | contexts/<subdomain>/contracts/<module>-*.contract.ts owns shared Valibot Schema and metadata. RPC-specific composition formats may use source field Schemas; Routes validate fields and options for that entry point. |
+| Component                    | Placement Rule                                                                                                                                                                                                           |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| route.ts / index.ts          | HTTP method and server.handlers binding                                                                                                                                                                                  |
+| `<operation>.http.server.ts` | HTTP Adapter for source capabilities under adapters/inbound/http/                                                                                                                                                        |
+| `<operation>.functions.ts`   | Named RPC under adapters/inbound/functions/                                                                                                                                                                              |
+| Operation Contract           | `contexts/<subdomain>/contracts/<module>-*.contract.ts` owns shared Valibot Schema and metadata. RPC-specific composition formats may use source field Schemas; Routes validate fields and options for that entry point. |
 
 Page-specific arrangements belong to app/pages, shared shells to app/layouts, and business UI, mutations, and caches to Features/Workflows; Route handles only URL and transport entry.
 
@@ -81,7 +81,7 @@ The Content main tab of a repository defaults to documents at /content/documents
 
 Pages use filenames with business semantics; HTTP continues using Directory Routes. Examples: `pages/iam/account/iam-organization.route.tsx`, `layouts/repository/repository-actions.route.tsx`, and `webhooks/line/route.ts`.
 
-Path Params retain domain model Id, Number, and Slug, such as fileId, discussionNumber, and slug; index and parent routes follow existing Route IDs, and renaming files must not change URLs. HTTP Adapters use <operation>.http.server.ts, and RPC uses <operation>.functions.ts; named page components belong to App. [TanStack File Naming Conventions](https://tanstack.com/router/latest/docs/framework/react/routing/file-naming-conventions).
+Path Params retain domain model Id, Number, and Slug, such as fileId, discussionNumber, and slug; index and parent routes follow existing Route IDs, and renaming files must not change URLs. HTTP Adapters use `<operation>.http.server.ts`, and RPC uses `<operation>.functions.ts`; named page components belong to App. [TanStack File Naming Conventions](https://tanstack.com/router/latest/docs/framework/react/routing/file-naming-conventions).
 
 <a id="狀態與快取管理"></a>
 

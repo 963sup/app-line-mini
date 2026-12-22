@@ -10,7 +10,7 @@
 
 Governance owns account addressing (User and Organization root claims and owner-scoped child claims), separately from Organization rosters, affiliations and direct ownership. IAM authenticates and evaluates grants; source Contexts own the addressed resources and current access.
 
-Retain account.* and iam.member._, iam.membership._ and iam.teamMembership.* IDs. Registration, invitation acceptance, namespace claims and account creation reuse the caller transaction. Recheck ownership at commit.
+Retain `account.*`, `iam.member.*`, `iam.membership.*` and `iam.teamMembership.*` IDs. Registration, invitation acceptance, namespace claims and account creation reuse the caller transaction. Recheck ownership at commit.
 
 <a id="language"></a>
 
@@ -30,7 +30,7 @@ Check current direct-owner eligibility and expected version in the same attempt.
 
 A governed account owns its roster and version. A team is scoped to its parent account. Membership, ownership and eligibility projections share that root. A two-account affiliation checks both parties. Namespace reservations retain account identity.
 
-#### 帳戶種類、聚合與身分
+### 帳戶種類、聚合與身分
 
 Account 名冊允許的具名意圖 （加入成員）→ Account 查核目標 User，Organization 核對操作者是否為有效直接 Owner；Account 名冊允許的具名意圖 （移除成員）→ 同步撤銷直接指派；Account 名冊允許的具名意圖 （單獨撤銷直接 Owner）→ 保留成員資格；Account 名冊允許的具名意圖 （授予或移轉）→ 變更直接 Owner 指派。
 
@@ -61,7 +61,7 @@ Firestore 保留 `users/{uid}`、`accounts/{accountId}` 及既有識別和世代
 
 LINE 身分解析以主綁定決定是否已註冊，替代識別與主 UID 不一致時停止。個人檔案刪除與 Auth 清理工作一併登記，外部身分移除失敗可接續。Core 提供 Principal 形狀，驗證 Token、簽發及刪除 Auth 使用者由技術 Adapter 執行。[身分政策](../../src/contexts/governance/domain/iam-identity-line-binding.entity.ts) · [清理用例](../../src/contexts/governance/application/iam-delete-firebase-identity.command.ts)
 
-#### Username 一致性邊界
+### Username 一致性邊界
 
 [Username 目標](../../src/contexts/governance/domain/organization-account-addressing.aggregate.ts)只接受個人 UID 或組織識別。Profile 顯示名稱與 LINE 綁定不參與目標識別。遵循[名稱規格](#公開名稱與轉址規格)。`users` 或 `accounts` 的 `username` 欄位持有現名與獨立版本，缺欄位代表尚未設定、版本 0。實際改名才加一，與組織治理版本分開。每個正規化名稱只占用一個 `accountUsernames/{name}` 文件，值為固定 kind 和 ID。新增綁定只可建立，不能覆寫。讀取歷史名稱時核對目標存續、權限和現名反向綁定。刪除帳戶後保留名稱，停止解析，穩定 ID 不得重用。
 
@@ -101,7 +101,7 @@ Effective Owners are only the intersection of direct account roster and direct O
 
 <a id="domain-account-cases-2"></a>
 
-#### Public and Private
+### Public and Private
 
 Enterprises and organizations retain their own visibility, defaulting to Private when unset. Only direct Owners on the roster can switch based on the account version read. Only one concurrent update succeeds; reread after conflict. Switching does not change parent, child, or Repository settings.
 
@@ -139,7 +139,7 @@ Recheck effective eligibility after removing a Team link.
 
 Parent Team → Child Team → Grandchild Team; Grandchild Team (attempt to become parent of Parent Team) → Reject cycle; Child Team (recheck eligibility after detaching parent Team) → Retain B and direct members; Child Team (enterprise Team link) → Determine separately by affiliation; parent-child relationship is not a substitute.
 
-#### Team names and visibility
+### Team names and visibility
 
 - For a new Team, trim the name and replace consecutive spaces with hyphens, then attempt to obtain an alias in the same transaction under the [Core naming contract](../../src/core/README.md). Retain stable ID when format is inapplicable or name reserved. Owner maintains existing aliases independently.
 - `account.team.setVisibility` requires the current account version and either effective direct ownership or current maintainer status on that Organization team. Default to Secret when unset. Visible additionally lists names to members of that account, without roster, selectable Team ID, or cross-account links. Secret removes that display. Team members' and managers' existing eligibility is still decided by their respective sources.
