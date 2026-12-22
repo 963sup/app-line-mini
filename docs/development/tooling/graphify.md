@@ -91,6 +91,6 @@ Use `pnpm exec depcruise --config .dependency-cruiser.mjs --output-type json src
 
 The old architecture JSON exporter is retired. Inspect source collection inventories and actual TanStack entry points independently. Verify dynamic calls, event handling and environment-specific behavior through the relevant entry points.
 
-- When comparing versions, check module identity, dependency direction, and collection ownership first. Then trace affected entry points using the [Repomix package](../workflow/codex.md#外部文件技能與來源封裝), AST, and [LSP](typescript-native-lsp.md). Use line numbers only to locate evidence.
+- When comparing versions, check module identity, dependency direction, and collection ownership first. Then trace affected entry points using the [Repomix package](repomix.md), AST, and [LSP](typescript-native-lsp.md). Use line numbers only to locate evidence.
 
 [MCP configuration](../../../.codex/config.toml) · [Graphify 0.9.126 package](https://pypi.org/project/graphifyy/0.9.126/)
