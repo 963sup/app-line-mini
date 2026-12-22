@@ -7,7 +7,10 @@ import type { ReactNode } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { Button } from '../../../../shadcn/components/ui/button'
 import { Input } from '../../../../shadcn/components/ui/input'
-import { parseResourceNumber } from '../../../../../contexts/collaboration/contracts/repository-client.api'
+import {
+  parseResourceNumber,
+  parseWorkReference,
+} from '../../../../../contexts/collaboration/contracts/repository-client.api'
 import type {
   Issue,
   IssueRelation,
@@ -18,7 +21,13 @@ import { refreshIssueRelations } from './repository-refresh-issue.model'
 async function destination(value: string, repositoryId: string, subject: string) {
   if (parseResourceNumber(value) !== undefined)
     return { targetNumber: value, targetRepositoryId: repositoryId }
-  const url = new URL(value, location.origin)
+  const ref = parseWorkReference(value)
+  if (ref && !ref.owner)
+    return { targetNumber: String(ref.number), targetRepositoryId: repositoryId }
+  const url = new URL(
+    ref ? '/' + ref.owner + '/' + ref.repo + '/issues/' + ref.number : value,
+    location.origin,
+  )
   const parts = url.pathname.split('/')
   if (
     url.origin === location.origin &&

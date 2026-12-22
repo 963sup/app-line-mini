@@ -1,4 +1,4 @@
-import { parseSlug } from '../../../../contexts/collaboration/contracts/repository-client.api'
+import { repositoryPathName } from '../../../../contexts/collaboration/contracts/repository-client.api'
 import { Navigate, createFileRoute, notFound } from '@tanstack/react-router'
 import { parseUsername } from '../../../../contexts/governance/contracts/organization-client.api'
 import {
@@ -14,7 +14,7 @@ export const Route = createFileRoute('/_mini-app/$username/$slug/$section')({
     const { username, slug, section } = params
     if (
       !parseUsername(username) ||
-      !parseSlug(slug) ||
+      !repositoryPathName(slug) ||
       !isRepositoryTab(section) ||
       section === 'documents'
     )

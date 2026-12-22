@@ -77,6 +77,7 @@
 
 ## repository
 
+- [address-number](repository/address-number.md) · [Oracle](../../tests/oracles/repository/repository-address-number.oracle.test.ts) · REPO-NUMBER-01, REPO-REFERENCE-01
 - [enterprise-team](repository/enterprise-team.md) · [Oracle](../../tests/oracles/repository/repository-enterprise-team.oracle.test.ts) · REPO-ET-01, REPO-ET-02
 - [group-delivery](repository/group-delivery.md) · [Oracle](../../tests/oracles/repository/repository-group-delivery.oracle.test.ts) · REPO-GROUP-01
 - [internal-visibility](repository/internal-visibility.md) · [Oracle](../../tests/oracles/repository/repository-internal-visibility.oracle.test.ts) · REPO-VIS-01, REPO-VIS-02, REPO-VIS-03, REPO-VIS-04, REPO-VIS-05

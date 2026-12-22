@@ -4,7 +4,7 @@ import { failure, pullSchema, resource } from './repository-version-resource.sch
 export const listPullsContract = {
   operationId: 'repository.pullRequest.list',
   authentication: 'required',
-  http: { method: 'GET', path: '/api/repositories/$ownerId/$repositoryId/pulls', status: 200 },
+  http: { method: 'GET', path: '/api/repos/$owner/$repo/pulls', status: 200 },
   input: v.strictObject({ ...resource }),
   output: v.union([v.object({ status: v.literal('ok'), pulls: v.array(pullSchema) }), failure]),
 } as const

@@ -6,7 +6,7 @@ export const readManualWorkflowContract = {
   authentication: 'required',
   http: {
     method: 'GET',
-    path: '/api/repositories/$ownerId/$repositoryId/actions/workflows/snapshot-inventory',
+    path: '/api/repos/$owner/$repo/actions/workflows/snapshot-inventory',
     status: 200,
   },
   input: v.strictObject({

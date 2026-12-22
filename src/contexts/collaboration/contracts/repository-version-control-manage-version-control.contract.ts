@@ -303,7 +303,7 @@ export const manageVersionControlContract = {
   authentication: 'required',
   http: {
     method: 'POST',
-    path: '/api/repositories/$ownerId/$repositoryId/version-control',
+    path: '/api/repos/$owner/$repo/version-control',
     status: 200,
   },
   actions,

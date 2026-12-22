@@ -1,3 +1,4 @@
+import { accountLookupOperations, addressScope } from '../../../query/query-address-scope.model'
 import { useRepository } from '../repository-use-repository.model'
 import { refreshFamilies } from '../../../query/query-refresh.model'
 import { useQueryClient } from '@tanstack/react-query'
@@ -50,7 +51,13 @@ export function RepositoryEditForm(props: {
       await refreshFamilies(client, [
         sources.list(subject, ownerId),
         sources.access(subject, ownerId),
-        ...(edit.action === 'rename' ? [browseScope(subject)] : []),
+        ...(edit.action === 'rename'
+          ? [
+              browseScope(subject),
+              addressScope(subject, ownerId),
+              [accountLookupOperations.slug, subject, 'Repository'],
+            ]
+          : []),
       ])
       onClose()
     },

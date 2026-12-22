@@ -13,7 +13,7 @@ export const updateIssueContract = {
   authentication: 'required',
   http: {
     method: 'PATCH',
-    path: '/api/repositories/$ownerId/$repositoryId/issues/$issueNumber',
+    path: '/api/repos/$owner/$repo/issues/$issueNumber',
     status: 200,
   },
   actions,

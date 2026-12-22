@@ -6,7 +6,7 @@ export const readCommitContract = {
   authentication: 'required',
   http: {
     method: 'GET',
-    path: '/api/repositories/$ownerId/$repositoryId/commits/$ref',
+    path: '/api/repos/$owner/$repo/commits/$ref',
     status: 200,
   },
   input: v.strictObject({ ...resource, ref }),

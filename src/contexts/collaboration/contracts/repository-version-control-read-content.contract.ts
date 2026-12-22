@@ -6,7 +6,7 @@ export const readContentContract = {
   authentication: 'required',
   http: {
     method: 'GET',
-    path: '/api/repositories/$ownerId/$repositoryId/contents/$resourceId',
+    path: '/api/repos/$owner/$repo/contents/$resourceId',
     status: 200,
   },
   input: v.strictObject({ ...resource, resourceId: ref, ref: v.optional(ref) }),

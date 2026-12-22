@@ -2,13 +2,13 @@ import { loadNamedTitle } from '../../features/account/public-summary/account-pu
 import { repositoryLocation } from '../../layouts/repository/repository-navigation-entry.view'
 import { Navigate, createFileRoute, notFound, useLocation } from '@tanstack/react-router'
 import { parseUsername } from '../../../../contexts/governance/contracts/organization-client.api'
-import { parseSlug } from '../../../../contexts/collaboration/contracts/repository-client.api'
+import { repositoryPathName } from '../../../../contexts/collaboration/contracts/repository-client.api'
 import { SlugAddress } from '../../layouts/mini-app/mini-app-slug-navigation-entry.view'
 import { NotFoundPage } from '../pages-not-found.page'
 
 export const Route = createFileRoute('/_mini-app/$username/$slug')({
   beforeLoad: ({ params }) => {
-    if (!parseUsername(params.username) || !parseSlug(params.slug)) throw notFound()
+    if (!parseUsername(params.username) || !repositoryPathName(params.slug)) throw notFound()
   },
   loader: ({ params, abortController }) => loadNamedTitle(params, abortController.signal),
   component: SlugRoute,

@@ -417,6 +417,22 @@
       "tests/properties/properties-gov-visibility.test.ts#internal suppresses a public flag and transfer clears the visibility scope"
     ]
   ],
+  [
+    "repository.shared-number",
+    "repository/repository",
+    "domain",
+    ["REPO-NUMBER-01"],
+    ["repository/issue/manage-issue/create", "repository/version-control/create-pull"],
+    ["tests/e2e/e2e-information.spec.ts#named repository addresses share numbers, isolate readers and follow renames"]
+  ],
+  [
+    "repository.work-reference",
+    "repository/repository",
+    "domain",
+    ["REPO-REFERENCE-01"],
+    ["repository/repository/read-address"],
+    ["tests/properties/properties-repository-address-number.test.ts#rejects ambiguous prior numbers and does not probe a foreign target after denial"]
+  ],
   ["issue.participants", "repository/issue", "domain", ["REPO-ISSUE-ACTORS-01"], [], []],
   [
     "issue.acyclic-edges",

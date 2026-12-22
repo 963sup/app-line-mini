@@ -1,3 +1,4 @@
+import { repositoryPathName } from '../../../core/resource/resource-location.core.ts'
 import { publicAccountTitle } from '../domain/organization-account-governance-access.policy.ts'
 import { accessSlug, enterpriseNames } from './organization-slug.command.ts'
 import { boundUsername } from './organization-read-username.query.ts'
@@ -19,6 +20,7 @@ export async function readPublicAccountSummary(
 export async function readAddressSummary(
   input: { accountId: string } | { enterprise: string } | { username: string; slug?: string },
   sources: {
+    byName?: (ownerId: string, key: string) => Promise<{ id: string; ownerId: string } | undefined>
     names: UsernameReader
     slugs: SlugStore
     readAccount: (id: string) => Promise<GovernedAccount | undefined>
@@ -51,6 +53,15 @@ export async function readAddressSummary(
   if (!address) return missing
   const { target: owner, username } = address
   if (input.slug === undefined) return owner.kind === 'Organization' ? summary(owner.id) : missing
+  const key = repositoryPathName(input.slug)
+  if (!key) return missing
+  const named = await sources.byName?.(owner.id, key)
+  if (named) {
+    const record = await sources.repository(named.id)
+    return record?.publicSummary && record.ownerId === named.ownerId
+      ? { status: 'ok' as const, title: record.name }
+      : missing
+  }
   let title: string | undefined
   const result = await accessSlug(
     { action: 'resolve', slug: input.slug },

@@ -5,7 +5,7 @@ export const dispatchWorkflowContract = {
   authentication: 'required',
   http: {
     method: 'POST',
-    path: '/api/repositories/$ownerId/$repositoryId/actions/workflows/snapshot-inventory/dispatches',
+    path: '/api/repos/$owner/$repo/actions/workflows/snapshot-inventory/dispatches',
     status: 200,
   },
   input: workflowActions.dispatch.input,

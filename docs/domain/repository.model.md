@@ -39,7 +39,11 @@ Repository 是資源的來源歸屬與協作邊界。Issue 使用穩定 ID 與�
 
 驗收：同庫兩次並行送出同一建立意圖時只留下同一 Issue。新意圖分配不同編號。不具管理權時不能變更工作狀態。Project 收錄及解除不改變 Issue 的來源庫或識別。
 
-Issue 資源 API 使用 Owner、來源庫 ID 及庫內編號定位。Owner 與庫的歸屬錯配時讀寫均回傳 404；操作者仍取自 Session。
+公開網址採用 `/{owner}/{repo}`，REST 採用 `/api/repos/{owner}/{repo}`。User 與 Organization 共用 Username。名稱比對忽略大小寫，來源操作再核對當前 Owner、穩定 ID 與操作者的讀寫權限。未取得名稱時，應用程式可明確指定 `~{ownerId}/~{repositoryId}` 操作子資源。名稱查無結果時不猜測 ID。
+
+Issue 和 Pull Request 共用來源庫的正整數編號。建立交易以既有最大編號為下界，並與資料及收據共同提交。重送時沿用原始結果。Discussion 和 Milestone 保留各自的編號範圍。
+
+`GET /api/repos/{owner}/{repo}?ref=%231` 解析同庫引用。跨庫範例為 `?ref=acme%2Fother%231`。先核對當前儲存庫，再核對目標與工作項可見性。歷史 Issue 和 PR 如有相同編號且兩者皆可見，回傳 409，保留個別的類型網址。引用查詢是本平台延伸。
 
 #### 容器操作與建立重送
 
@@ -151,7 +155,7 @@ Repository 以 Issue 的建立者與伺服器建立時間計算一次建立貢�
 
 每個 Repository 保留一個主地址，另可儲存最多 19 個有座標的地點。主地址供既有氣象、測距和導航使用。各地點可獨立啟用一個打卡圍籬。地址文字與圍籬中心分開儲存。管理者先在「地址」選取地圖位置或輸入經緯度，再於「圍籬」啟用限制並設定正整數公尺半徑。變更地址文字時，須確認沿用原座標或指定新位置。圍籬啟用期間，設定頁會保留半徑，並要求先停用圍籬才能清除地址或座標。兩頁共用同一組地點與治理版本，版本過期時須重讀再編輯。既有以地址經緯度設定的圍籬仍可打卡。簽到與簽退在活動交易中讀取目前圍籬，要求定位精度範圍完全位於任一啟用的圓內（含邊界）。清除地址時一併清除座標。未啟用圍籬時保留原有打卡流程。[地址設定](../../src/interfaces/app/features/repository/location/repository-address-settings.view.tsx)
 
-Issue 的 HTTP 資源以 Owner 與 Repository ID 定位，以庫內編號讀取單筆、留言、關閉與重開。建立與留言沿用請求識別，狀態切換沿用版本檢查，所有操作使用原有 Repository 存取政策。[API 路由](../../src/interfaces/routes/api/README.md)。應用內清單、詳情與寫入沿用現行具名入口及來源授權。HTTP 依資源定位、查詢與命令順序接入。詳情在來源交易內按 Repository ID 與 Issue Number 查找，對當前可讀的來源關係才投影摘要。[查詢契約](../../src/contexts/collaboration/contracts/repository-issue-resource.schema.ts) · [命令契約](../../src/contexts/collaboration/contracts/repository-manage-issue-input.schema.ts)
+Issue 的 HTTP 資源由 Owner 與 Repository Name 解析到來源 ID，以庫內編號讀取單筆、留言、關閉與重開。建立與留言沿用請求識別，狀態切換沿用版本檢查，所有操作使用原有 Repository 存取政策。[API 路由](../../src/interfaces/routes/api/README.md)。應用內清單、詳情與寫入沿用現行具名入口及來源授權。HTTP 依資源定位、查詢與命令順序接入。詳情在來源交易內按 Repository ID 與 Issue Number 查找，對當前可讀的來源關係才投影摘要。[查詢契約](../../src/contexts/collaboration/contracts/repository-issue-resource.schema.ts) · [命令契約](../../src/contexts/collaboration/contracts/repository-manage-issue-input.schema.ts)
 
 #### 個人收藏清單
 

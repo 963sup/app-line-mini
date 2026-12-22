@@ -1,3 +1,5 @@
+import { resolveRepositoryRoute } from '../repository/resolve-repository.http.server.ts'
+import type { RepositoryRoute } from '../repository/resolve-repository.http.server.ts'
 import { issueOperation } from '../../../../../../../bootstrap/operations/issue/issue-public.server.ts'
 import { contractJsonEndpoint } from '../../../../../../../infrastructure/http/response/http-json-endpoint.server.ts'
 import { withPrincipal } from '../../../../../../../bootstrap/bootstrap-public.server.ts'
@@ -7,10 +9,12 @@ import { updateIssueContract } from '../../../../../contracts/repository-issue-u
 
 type IssueRequest = {
   request: Request & { waitUntil?: (work: Promise<unknown>) => void }
-  params: { ownerId: string; repositoryId: string; issueNumber?: string }
+  params: RepositoryRoute & { issueNumber?: string }
 }
 
-export function createIssue({ request, params }: IssueRequest) {
+export async function createIssue({ request, params: route }: IssueRequest) {
+  const params = await resolveRepositoryRoute(request, route)
+  if (params instanceof Response) return params
   return contractJsonEndpoint(
     request,
     createIssueContract,
@@ -20,7 +24,9 @@ export function createIssue({ request, params }: IssueRequest) {
   )
 }
 
-export function commentOnIssue({ request, params }: IssueRequest) {
+export async function commentOnIssue({ request, params: route }: IssueRequest) {
+  const params = await resolveRepositoryRoute(request, route)
+  if (params instanceof Response) return params
   return contractJsonEndpoint(
     request,
     commentIssueContract,
@@ -30,7 +36,9 @@ export function commentOnIssue({ request, params }: IssueRequest) {
   )
 }
 
-export function updateIssue({ request, params }: IssueRequest) {
+export async function updateIssue({ request, params: route }: IssueRequest) {
+  const params = await resolveRepositoryRoute(request, route)
+  if (params instanceof Response) return params
   return contractJsonEndpoint(
     request,
     updateIssueContract,

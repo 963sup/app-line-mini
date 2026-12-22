@@ -161,6 +161,10 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
     return names.doc(key)
   }
 
+  // Historical keys do not reserve names. A live reservation always wins.
+  function previous(ownerId: string, nameKey: string) {
+    return names.doc(stableTupleKey(['previous', ownerId, nameKey]))
+  }
   function matchesOwnerSnapshot(transaction: Transaction, ownerId: string, version?: number) {
     return withFirestoreTransactionScope(db, transaction, (scope) =>
       matchesResourceOwnerSnapshot(scope, ownerId, version),
@@ -444,6 +448,26 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
           })
           publishAccountAccessChange(scope, record.ownerId)
         }
+      }
+    },
+    async byName(tx: Transaction, ownerId: string, key: string) {
+      const active = await tx.get(nameRef(ownerId, key))
+      const binding = active.exists ? active : await tx.get(previous(ownerId, key))
+      const id: unknown = binding.get('repositoryId')
+      if (typeof id !== 'string' || !id || id.includes('/')) return
+      const record = await read(id, tx)
+      if (!record) return
+      if (active.exists && (record.ownerId !== ownerId || record.nameKey !== key)) return
+      if (
+        !active.exists &&
+        (await tx.get(nameRef(record.ownerId, record.nameKey))).get('repositoryId') !== id
+      )
+        return
+      return {
+        id,
+        ownerId: record.ownerId,
+        name: record.name,
+        generation: String(record.ownerGeneration),
       }
     },
     async publicSummarySource(id: string, scope?: TransactionScope) {
@@ -778,6 +802,7 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
             const reservation = nameRef(ownerId, nameKey)
             if ((await transaction.get(reservation)).exists) return false
             transaction.create(reservation, { repositoryId: id })
+            transaction.set(previous(ownerId, current.nameKey), { repositoryId: id })
             transaction.delete(nameRef(ownerId, current.nameKey))
           }
           transaction.update(repositories.doc(id), {
@@ -931,6 +956,7 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
           }),
         })
         transaction.create(reservation, { repositoryId })
+        transaction.set(previous(sourceOwnerId, current.nameKey), { repositoryId })
         transaction.delete(nameRef(sourceOwnerId, current.nameKey))
         transaction.update(repositories.doc(repositoryId), transition)
         for (const scopeId of affected) publishAccountAccessChange(scope, scopeId)
@@ -1030,6 +1056,7 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
             for (const counter of ['issueNumbers', 'milestoneNumbers', 'discussionNumbers']) {
               transaction.delete(db.collection(counter).doc(id))
             }
+            transaction.delete(previous(ownerId, current.nameKey))
             transaction.delete(nameRef(ownerId, current.nameKey))
             for (const scopeId of affected) publishAccountAccessChange(scope, scopeId)
             if (currentVersion) transaction.delete(history)
@@ -1051,6 +1078,7 @@ export function repositoryReader(scope: TransactionScope, repositories: Reposito
   const store = repositories(firestoreTransaction(scope).db)
   const tx = () => firestoreTransaction(scope).transaction
   return {
+    byName: (ownerId: string, key: string) => store.byName(tx(), ownerId, key),
     publicSummarySource: (id: string) => store.publicSummarySource(id, scope),
     readableMany: (ids: ReadonlyArray<string>, subject: string) =>
       store.readableMany(ids, subject, tx()),

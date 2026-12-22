@@ -1,3 +1,4 @@
+import { nextWorkNumber } from '../domain/repository-work-number.vo.ts'
 import { permitsProtectedPull, pullSource } from './repository-pull-access.service.ts'
 import { withinVersionLimits } from '../domain/repository-version-control-limits.specification.ts'
 import {
@@ -183,6 +184,9 @@ export async function manageVersionControl(
       )
         return { status: 'limit' }
       const ok = await tx.save({
+        ...(input.action === 'create-pull' && result.number !== undefined
+          ? { allocatedNumber: result.number }
+          : {}),
         states,
         ...(event ? { event } : {}),
         ...(metadata ? { metadata } : {}),
@@ -400,10 +404,15 @@ export async function manageVersionControl(
       if (!base || !head) return { status: 'conflict' }
       if (!historyOf(state, base.headCommitId) || !historyOf(sourceState, head.headCommitId))
         return { status: 'invalid' }
+      const number = nextWorkNumber(
+        await tx.lastWorkNumber(),
+        state.pulls.map((p) => p.request.number),
+      )
+      if (!number) return { status: 'limit' }
       const request = createPullRequest(
         {
           id: facts.id,
-          number: state.pulls.length + 1,
+          number,
           title: input.title,
           authorId: subject,
           createdAt: facts.at,

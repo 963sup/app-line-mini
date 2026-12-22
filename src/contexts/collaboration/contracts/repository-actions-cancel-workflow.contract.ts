@@ -5,7 +5,7 @@ export const cancelWorkflowContract = {
   authentication: 'required',
   http: {
     method: 'POST',
-    path: '/api/repositories/$ownerId/$repositoryId/actions/runs/$runId/cancel',
+    path: '/api/repos/$owner/$repo/actions/runs/$runId/cancel',
     status: 200,
   },
   input: workflowActions.cancel.input,

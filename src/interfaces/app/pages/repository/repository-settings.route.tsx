@@ -1,3 +1,4 @@
+import { repositoryPathName } from '../../../../contexts/collaboration/contracts/repository-client.api'
 import { renderRosterIdentity } from '../../layouts/mini-app/mini-app-resource-navigation.view'
 import { PersonPicker } from '../../features/account/resources/account-resources.entry'
 import { useRepositoryPageContext } from '../../layouts/repository/repository-context.model'
@@ -92,7 +93,7 @@ function RoutePage() {
           {panel === 'general' && (
             <>
               <RepositoryGeneral target={repo} canRename={ownerSettings} />
-              {ownerSettings && !archived && (
+              {ownerSettings && !archived && !repositoryPathName(repo.name) && (
                 <SlugSettings
                   subject={subject}
                   ownerId={ownerId}

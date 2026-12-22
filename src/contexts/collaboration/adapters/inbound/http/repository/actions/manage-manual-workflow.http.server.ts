@@ -1,3 +1,5 @@
+import { resolveRepositoryRoute } from '../repository/resolve-repository.http.server.ts'
+import type { RepositoryRoute } from '../repository/resolve-repository.http.server.ts'
 import { isInputRecord } from '../../../../../../../core/operation/operation-record.core.ts'
 import { withPrincipal } from '../../../../../../../bootstrap/bootstrap-public.server.ts'
 import { contractJsonEndpoint } from '../../../../../../../infrastructure/http/response/http-json-endpoint.server.ts'
@@ -20,7 +22,15 @@ function bind(body: unknown, params: Resource & { runId?: string }, action: stri
   return { ...body, ...params, action }
 }
 
-export function dispatchWorkflow({ request, params }: { request: Request; params: Resource }) {
+export async function dispatchWorkflow({
+  request,
+  params: route,
+}: {
+  request: Request
+  params: RepositoryRoute
+}) {
+  const params = await resolveRepositoryRoute(request, route)
+  if (params instanceof Response) return params
   return contractJsonEndpoint(
     request,
     dispatchWorkflowContract,
@@ -30,7 +40,15 @@ export function dispatchWorkflow({ request, params }: { request: Request; params
   )
 }
 
-export function enableWorkflow({ request, params }: { request: Request; params: Resource }) {
+export async function enableWorkflow({
+  request,
+  params: route,
+}: {
+  request: Request
+  params: RepositoryRoute
+}) {
+  const params = await resolveRepositoryRoute(request, route)
+  if (params instanceof Response) return params
   return contractJsonEndpoint(
     request,
     enableWorkflowContract,
@@ -40,7 +58,15 @@ export function enableWorkflow({ request, params }: { request: Request; params: 
   )
 }
 
-export function disableWorkflow({ request, params }: { request: Request; params: Resource }) {
+export async function disableWorkflow({
+  request,
+  params: route,
+}: {
+  request: Request
+  params: RepositoryRoute
+}) {
+  const params = await resolveRepositoryRoute(request, route)
+  if (params instanceof Response) return params
   return contractJsonEndpoint(
     request,
     disableWorkflowContract,
@@ -50,13 +76,15 @@ export function disableWorkflow({ request, params }: { request: Request; params:
   )
 }
 
-export function cancelWorkflow({
+export async function cancelWorkflow({
   request,
-  params,
+  params: route,
 }: {
   request: Request
-  params: Resource & { runId: string }
+  params: RepositoryRoute & { runId: string }
 }) {
+  const params = await resolveRepositoryRoute(request, route)
+  if (params instanceof Response) return params
   return contractJsonEndpoint(
     request,
     cancelWorkflowContract,
@@ -66,13 +94,15 @@ export function cancelWorkflow({
   )
 }
 
-export function rerunWorkflow({
+export async function rerunWorkflow({
   request,
-  params,
+  params: route,
 }: {
   request: Request
-  params: Resource & { runId: string }
+  params: RepositoryRoute & { runId: string }
 }) {
+  const params = await resolveRepositoryRoute(request, route)
+  if (params instanceof Response) return params
   return contractJsonEndpoint(
     request,
     rerunWorkflowContract,
@@ -82,7 +112,15 @@ export function rerunWorkflow({
   )
 }
 
-export function readWorkflow({ request, params }: { request: Request; params: Resource }) {
+export async function readWorkflow({
+  request,
+  params: route,
+}: {
+  request: Request
+  params: RepositoryRoute
+}) {
+  const params = await resolveRepositoryRoute(request, route)
+  if (params instanceof Response) return params
   return contractJsonEndpoint(
     request,
     readManualWorkflowContract,

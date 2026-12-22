@@ -6,7 +6,7 @@ export const readBranchContract = {
   authentication: 'required',
   http: {
     method: 'GET',
-    path: '/api/repositories/$ownerId/$repositoryId/branches/$branch',
+    path: '/api/repos/$owner/$repo/branches/$branch',
     status: 200,
   },
   input: v.strictObject({ ...resource, branch: ref }),

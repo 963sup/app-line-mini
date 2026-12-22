@@ -69,3 +69,4 @@ export { repositorySubscriptionForActor } from './subscription/repository-subscr
 export { suggestStepsForActor } from './version-control/repository-suggest-steps.server.ts'
 
 export { appointmentForActor } from './actions/repository-appointment.server.ts'
+export { readAddressForActor } from './repository/repository-read-address.server.ts'

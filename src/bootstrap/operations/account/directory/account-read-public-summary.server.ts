@@ -16,6 +16,7 @@ export function publicAccountSummary(
       names: firestoreUsernames(scope),
       slugs: firestoreSlugs(scope),
       readAccount: ownershipInScope(scope).read,
+      byName: repositoryReader(scope, firestoreRepositories).byName,
       repository: repositoryReader(scope, firestoreRepositories).publicSummarySource,
     }),
   )

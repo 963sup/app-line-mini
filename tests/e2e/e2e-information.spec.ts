@@ -225,7 +225,7 @@ test('issue list and detail keep the linked edition and omit a mismatched histor
   const { stableTupleKey } =
     await import('../../src/infrastructure/persistence/firestore/firestore-stable-tuple-key.server.ts')
   const { ownerId, repositoryId, upload } = await workspace(page)
-  const path = '/api/repositories/' + ownerId + '/' + repositoryId + '/issues'
+  const path = '/api/repos/~' + ownerId + '/~' + repositoryId + '/issues'
   const created = await api(page, path, { title: 'Review evidence', requestId: randomUUID() })
   expect(created.code).toBe(201)
   const issueId: string = created.body.issue.id
@@ -369,4 +369,183 @@ test('the same actor and request in two repositories cannot cross-resolve identi
       evidence: { fileId: first.fileId, revisionId: first.revisionId },
     }),
   ).toMatchObject({ code: 400, body: { status: 'invalid' } })
+})
+
+test('named repository addresses share numbers, isolate readers and follow renames', async ({
+  page,
+  browser,
+}) => {
+  const { changeUsernameForActor } =
+    await import('../../src/bootstrap/operations/account/username/account-username.server.ts')
+  const subject = await login(page, 'Local owner')
+  await page.goto('about:blank')
+  const username = 'acme-' + randomUUID().slice(0, 8)
+  const target = { kind: 'User' as const, id: subject }
+  const user = await adminFirestore().collection('users').doc(subject).get()
+  const version = user.get('username')?.version ?? 0
+  const claim = await changeUsernameForActor(
+    { subject },
+    { subject, target, username, expectedVersion: version, requestId: randomUUID() },
+  )
+  expect(claim.status).toBe('ok')
+  const name = 'Work.' + randomUUID().slice(0, 8)
+  const created = await api(page, '/api/repository', {
+    ownerId: subject,
+    name,
+    requestId: randomUUID(),
+  })
+  const id: string = created.body.repository.id
+  const path = '/api/repos/' + username.toUpperCase() + '/' + name.toLowerCase()
+  expect(await api(page, path)).toMatchObject({
+    code: 200,
+    body: { id, full_name: username + '/' + name },
+  })
+  const other = await browser.newPage()
+  try {
+    await login(other, 'Local developer')
+    expect((await api(other, path)).code).toBe(404)
+    expect((await api(other, path + '/issues')).code).toBe(404)
+  } finally {
+    await other.close()
+  }
+  const control = (action: string, fields: object = {}) =>
+    api(page, path + '/version-control', { subject, action, requestId: randomUUID(), ...fields })
+  const base = await control('initialize')
+  expect(base.code).toBe(200)
+  const expectedHeadCommitId = base.body.commitId
+  expect(
+    (
+      await control('create-branch', {
+        name: 'feature',
+        sourceBranch: 'main',
+        expectedHeadCommitId,
+      })
+    ).code,
+  ).toBe(200)
+  const pushed = await control('push', {
+    branch: 'feature',
+    expectedHeadCommitId,
+    message: 'update',
+    resourceId: 'guide',
+    format: 'text',
+    content: 'hello',
+  })
+  expect(pushed.code).toBe(200)
+  const issue = { title: 'Concurrent work', requestId: randomUUID() }
+  const pull = {
+    subject,
+    action: 'create-pull',
+    requestId: randomUUID(),
+    baseBranch: 'main',
+    expectedBaseCommitId: expectedHeadCommitId,
+    headOwnerId: subject,
+    headRepositoryId: id,
+    headBranch: 'feature',
+    expectedHeadCommitId: pushed.body.commitId,
+    title: 'Review',
+  }
+  const [i, p] = await Promise.all([
+    api(page, path + '/issues', issue),
+    api(page, path + '/version-control', pull),
+  ])
+  expect(i.code).toBe(201)
+  expect(p.code).toBe(200)
+  expect([i.body.issue.number, p.body.number].sort((a, b) => a - b)).toEqual([1, 2])
+  expect(await api(page, path + '/version-control', pull)).toEqual(p)
+  expect((await api(page, path + '/issues', issue)).body.issue.number).toBe(i.body.issue.number)
+  expect(
+    (await api(page, path + '/issues', { title: 'Next', requestId: randomUUID() })).body.issue
+      .number,
+  ).toBe(3)
+  expect((await api(page, path + '?ref=%23' + p.body.number)).body.kind).toBe('pull')
+  const source = await api(page, '/api/repository', {
+    ownerId: subject,
+    name: 'source-' + name,
+    requestId: randomUUID(),
+  })
+  expect(source.code).toBe(200)
+  expect(
+    (
+      await api(
+        page,
+        '/api/repos/' +
+          username +
+          '/source-' +
+          name +
+          '?ref=' +
+          encodeURIComponent(username + '/' + name + '#' + i.body.issue.number),
+      )
+    ).body.kind,
+  ).toBe('issue')
+  expect(
+    (await api(page, '/api/repository/manage', { action: 'rename', id, name: 'new-' + name })).code,
+  ).toBe(200)
+  const redirect = await page.request.get(path + '/issues?state=open', { maxRedirects: 0 })
+  expect(redirect.status()).toBe(307)
+  expect(redirect.headers().location).toBe(
+    '/api/repos/' + username + '/new-' + name + '/issues?state=open',
+  )
+  expect((await api(page, path + '/issues/' + i.body.issue.number)).code).toBe(200)
+
+  const destinationOwnerId = 'organization:' + randomUUID()
+  const org = 'group-' + randomUUID().slice(0, 8)
+  expect(
+    (
+      await api(page, '/api/account/manage-owners', {
+        action: 'create',
+        accountId: destinationOwnerId,
+        name: org,
+      })
+    ).code,
+  ).toBe(200)
+  expect(
+    (
+      await changeUsernameForActor(
+        { subject },
+        {
+          subject,
+          target: { kind: 'Organization', id: destinationOwnerId },
+          username: org,
+          expectedVersion: 0,
+          requestId: randomUUID(),
+        },
+      )
+    ).status,
+  ).toBe('ok')
+  const { transferRepositoryForActor } =
+    await import('../../src/bootstrap/operations/repository/repository/repository-repositories.server.ts')
+  expect(
+    (
+      await transferRepositoryForActor(
+        { subject },
+        {
+          subject,
+          repositoryId: id,
+          sourceOwnerId: subject,
+          destinationOwnerId,
+          requestId: randomUUID(),
+        },
+      )
+    ).status,
+  ).toBe('ok')
+  expect((await api(page, path)).body.full_name).toBe(org + '/new-' + name)
+  const old = '/' + username + '/' + name + '/issues/' + i.body.issue.number
+  await page.goto(old)
+  await expect(
+    page.getByRole('heading', { name: '#' + i.body.issue.number + ' Concurrent work' }),
+  ).toBeVisible()
+  await expect
+    .poll(() => new URL(page.url()).pathname)
+    .toBe('/' + org + '/new-' + name + '/issues/' + i.body.issue.number)
+  await page.reload()
+  await expect(
+    page.getByRole('heading', { name: '#' + i.body.issue.number + ' Concurrent work' }),
+  ).toBeVisible()
+  const replacement = await api(page, '/api/repository', {
+    ownerId: subject,
+    name,
+    requestId: randomUUID(),
+  })
+  expect(replacement.code).toBe(200)
+  expect((await api(page, path)).body.id).toBe(replacement.body.repository.id)
 })

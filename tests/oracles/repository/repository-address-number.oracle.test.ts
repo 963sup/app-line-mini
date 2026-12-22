@@ -1,0 +1,147 @@
+/*
+# 儲存庫共用編號
+
+## Purpose
+
+讓同一儲存庫內的 Issue 與 Pull Request 可使用同一種短引用。
+
+## Scope
+
+已取得建立權限的單次交易，包含舊版獨立配號的 Pull Request。
+
+## Laws
+
+### REPO-NUMBER-01
+
+新編號須大於所有既有編號，並取符合條件的最小正安全整數。拒絕無效計數。
+
+### REPO-REFERENCE-01
+
+短引用限正整數。跨儲存庫引用應保留完整擁有者與名稱，拒絕缺漏的路徑及不安全的編號。
+
+## Authority
+
+[GitHub references](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/autolinked-references-and-urls)
+
+## Invariants
+
+同一交易中的編號、內容與收據共同提交。重送沿用原始收據。
+
+## State Transitions
+
+任一類型建立成功都會推進相同儲存庫的計數器。
+
+## Edge Cases
+
+空集合、非連續編號、舊資料重號、安全整數上限。
+
+## Counterexamples
+
+已有 Issue 1 且無 PR 時，以 PR 數量加一會重複使用 1。
+
+## Known Limitations
+
+本法則只測試配號決策。競爭寫入及收據由交易測試驗證。
+
+## Unresolved Design Decisions
+
+歷史重號保留原始類型與編號，無類型的歧義引用拒絕解析。
+*/
+import { differs, oracleProperty, pass } from '@tanstack/oracles'
+import {
+  nextWorkNumber,
+  parseWorkReference,
+} from '../../../src/contexts/collaboration/domain/repository-work-number.vo.ts'
+
+const id = 'REPO-NUMBER-01'
+const histories = [
+  { last: 1, pulls: [], expected: 2 },
+  { last: 0, pulls: [], expected: 1 },
+  { last: 7, pulls: [1, 3], expected: 8 },
+  { last: 2, pulls: [7, 1], expected: 8 },
+  { last: 4, pulls: [4], expected: 5 },
+  { last: 0, pulls: [0], expected: null },
+  { last: -1, pulls: [], expected: null },
+  { last: 0, pulls: [1.5], expected: null },
+  { last: 2.5, pulls: [], expected: null },
+  { last: Number.MAX_SAFE_INTEGER - 1, pulls: [], expected: Number.MAX_SAFE_INTEGER },
+  { last: Number.MAX_SAFE_INTEGER, pulls: [], expected: null },
+]
+oracleProperty<(typeof histories)[number], unknown>({
+  id,
+  law: {
+    statement:
+      'Allocate the least safe positive integer above all retained work numbers or reject.',
+    authority: 'GitHub scoped references',
+    limits: 'One repository transaction snapshot.',
+  },
+  owns: ['src/contexts/collaboration/domain/repository-work-number.vo.ts#nextWorkNumber'],
+  histories,
+  label: (h) => JSON.stringify(h),
+  model: (h) => h.expected,
+  driver(h, observe) {
+    observe('number', nextWorkNumber(h.last, h.pulls) ?? null)
+  },
+  check: (_, trace, expected) =>
+    differs('number', id, trace, [{ checkpoint: 'number', value: expected }]) ?? pass,
+  calibrations: [
+    {
+      name: 'reuses issue one',
+      law: id,
+      history: { enumerated: 0 },
+      corrupt: () => [{ checkpoint: 'number', value: 1 }],
+    },
+  ],
+})
+
+const referenceId = 'REPO-REFERENCE-01'
+const refs = [
+  { value: '#1', expected: { number: 1 } },
+  { value: 'A/B#9', expected: { owner: 'a', repo: 'b', number: 9 } },
+  {
+    value: 'a'.repeat(39) + '/Demo.JS#123',
+    expected: { owner: 'a'.repeat(39), repo: 'demo.js', number: 123 },
+  },
+  ...[
+    '',
+    'A/B#0',
+    'A/B#01',
+    'A//B#2',
+    '../R#1',
+    'a_b/R#2',
+    'A/..#1',
+    'a'.repeat(40) + '/B#1',
+    'a#3',
+    '#9007199254740992',
+  ].map((value) => ({ value, expected: null })),
+]
+oracleProperty<(typeof refs)[number], unknown>({
+  id: referenceId,
+  law: {
+    statement: 'Preserve the scope and canonical decimal number of a work reference.',
+    authority: 'GitHub references',
+    limits: 'Parsing alone grants no access.',
+  },
+  owns: ['src/contexts/collaboration/domain/repository-work-number.vo.ts#parseWorkReference'],
+  histories: refs,
+  label: (h) => JSON.stringify(h.value),
+  model: (h) => h.expected,
+  driver(h, observe) {
+    try {
+      observe('reference', parseWorkReference(h.value) ?? null)
+    } catch {
+      observe('reference', 'threw')
+    }
+  },
+  check: (_, trace, expected) =>
+    differs('reference', referenceId, trace, [{ checkpoint: 'reference', value: expected }]) ??
+    pass,
+  calibrations: [
+    {
+      name: 'drops the namespace',
+      law: referenceId,
+      history: { enumerated: 1 },
+      corrupt: () => [{ checkpoint: 'reference', value: { number: 9 } }],
+    },
+  ],
+})

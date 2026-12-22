@@ -5,7 +5,7 @@ export const rerunWorkflowContract = {
   authentication: 'required',
   http: {
     method: 'POST',
-    path: '/api/repositories/$ownerId/$repositoryId/actions/runs/$runId/rerun',
+    path: '/api/repos/$owner/$repo/actions/runs/$runId/rerun',
     status: 200,
   },
   input: workflowActions.rerun.input,

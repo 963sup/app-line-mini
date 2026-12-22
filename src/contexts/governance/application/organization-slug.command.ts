@@ -1,3 +1,4 @@
+import { repositoryPathName } from '../../../core/resource/resource-location.core.ts'
 import type { UnitOfWork } from '../../../core/transaction/transaction-unit-of-work.core.ts'
 import type { TransactionScope } from '../../../core/transaction/transaction-scope.core.ts'
 import { matchesRequiredSubject } from '../../../core/authorization/authorization-expected-subject.core.ts'
@@ -113,6 +114,11 @@ export const enterpriseNames = {
 } as const
 
 type AccountSlugSources = {
+  repositoryName?: (id: string) => Promise<string | undefined>
+  byName?: (
+    ownerId: string,
+    key: string,
+  ) => Promise<{ id: string; ownerId: string; name: string; generation: string } | undefined>
   names: UsernameReader
   store: SlugStore
   readAccount: (ownerId: string) => Promise<AccountOwnershipFacts | undefined>
@@ -209,17 +215,81 @@ export async function accessAccountSlug(
   if (!('target' in result)) return missing
   const { target: owner, username } = result
   if (input.collection === 'Repository') {
-    return accessSlug(input, { owner, collection: 'Repository' }, username, store, async (id) => {
-      const access = await permission(id, subject)
-      if (
-        !access?.canRead ||
-        access.ownerId !== owner.id ||
-        isOrganizationId(access.ownerId) !== (owner.kind === 'Organization')
-      )
-        return
-      if (input.action !== 'resolve' && (!access.owner || access.archived)) return
-      return String(access.ownerGeneration)
-    })
+    if (input.action !== 'resolve' && sources.repositoryName) {
+      const access = await permission(input.id, subject)
+      if (!access?.owner || access.archived || access.ownerId !== owner.id) return missing
+      const name = await sources.repositoryName(input.id)
+      if (name && repositoryPathName(name)) {
+        if (input.action === 'change') return { status: 'conflict' } as const
+        return {
+          status: 'ok',
+          ownerId: owner.id,
+          id: input.id,
+          generation: String(access.ownerGeneration),
+          username,
+          slug: name,
+          version: 0,
+        } as const
+      }
+    }
+    if (input.action === 'resolve' && sources.byName) {
+      const key = repositoryPathName(input.slug)
+      if (!key) return missing
+      const repo = await sources.byName(owner.id, key)
+      if (repo) {
+        const access = await permission(repo.id, subject)
+        if (
+          !access?.canRead ||
+          access.ownerId !== repo.ownerId ||
+          String(access.ownerGeneration) !== repo.generation ||
+          !repositoryPathName(repo.name)
+        )
+          return missing
+        let canonical = username
+        if (owner.id !== repo.ownerId) {
+          const target = {
+            kind: isOrganizationId(repo.ownerId) ? ('Organization' as const) : ('User' as const),
+            id: repo.ownerId,
+          }
+          const current = (await names.account(target))?.current.name
+          if (!current) return missing
+          const dest = await resolveUsername(subject, current, names)
+          if (!('target' in dest) || dest.target.id !== repo.ownerId) return missing
+          canonical = dest.username
+        }
+        return {
+          status: 'ok',
+          ownerId: repo.ownerId,
+          id: repo.id,
+          generation: repo.generation,
+          slug: repo.name,
+          username: canonical,
+          version: 0,
+        } as const
+      }
+    }
+    const fallback = await accessSlug(
+      input,
+      { owner, collection: 'Repository' },
+      username,
+      store,
+      async (id) => {
+        const access = await permission(id, subject)
+        if (
+          !access?.canRead ||
+          access.ownerId !== owner.id ||
+          isOrganizationId(access.ownerId) !== (owner.kind === 'Organization')
+        )
+          return
+        if (input.action !== 'resolve' && (!access.owner || access.archived)) return
+        return String(access.ownerGeneration)
+      },
+    )
+    if (fallback.status === 'ok' && input.action === 'resolve' && sources.repositoryName) {
+      const name = await sources.repositoryName(fallback.id)
+      if (name && repositoryPathName(name)) return { ...fallback, slug: name }
+    }
+    return fallback
   }
   if (owner.kind !== 'Organization') return missing
   return accessSlug(

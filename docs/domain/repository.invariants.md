@@ -216,7 +216,7 @@ Inbox、未讀篩選與 Dashboard 使用同一讀取操作。讀取、計數及�
 
 ### 網址名稱與顯示名稱
 
-一般設定中的網址名稱使用 [Account 位置契約](organization.model.md#domain-username-cases-1)。既有 Repository `name` 供顯示，業務關聯持續儲存穩定 ID。Issue 關聯接受同站的 ID 路徑、已授權的名稱路徑及同庫編號。解析成功後仍由關聯命令核對兩端權限。LINE 群組通知沿用穩定 ID 連結，避免訊息依賴日後可能變更的名稱。
+[帳戶名稱](organization.model.md#domain-username-cases-1)與儲存庫名稱構成正式網址。可作為網址的名稱優先於獨立 Slug。更名或移轉時在同一交易保留舊位置到穩定 ID 的對應，重新驗證現行名稱、擁有者與權限。新儲存庫取得舊名後，現行名稱優先。業務關聯持續儲存穩定 ID。Issue 關聯接受同站的 ID 路徑、已授權的名稱路徑及同庫編號。解析成功後仍由關聯命令核對兩端權限。LINE 群組通知沿用穩定 ID 連結，避免訊息依賴日後可能變更的名稱。
 
 ### Content 操作與 Port
 

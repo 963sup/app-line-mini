@@ -10,7 +10,7 @@ export async function issueRequest<T>(path: string, init: RequestInit): Promise<
 }
 
 export function issuePath(ownerId: string, repositoryId: string, number?: number) {
-  const path = `/api/repositories/${encodeURIComponent(ownerId)}/${encodeURIComponent(repositoryId)}/issues`
+  const path = `/api/repos/~${encodeURIComponent(ownerId)}/~${encodeURIComponent(repositoryId)}/issues`
   return number === undefined ? path : `${path}/${number}`
 }
 

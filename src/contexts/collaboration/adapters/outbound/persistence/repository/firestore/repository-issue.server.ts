@@ -22,6 +22,7 @@ import {
   issueCreationIdentity,
   listIssueParticipants,
   matchesIssueTarget,
+  nextWorkNumber,
   planIssueChange,
   planIssueComment,
   planIssueCreation,
@@ -216,7 +217,18 @@ export function firestoreIssues(
       const event = (await transaction.get(eventRef)).data() as RepositoryEvent | undefined
       return plan.result(event)
     }
-    const number = Number(numbered.get('last') ?? 0) + 1
+    // Only the first accepted allocation needs the bounded snapshot of earlier pulls.
+    const existingPulls =
+      numbered.get('shared') === true
+        ? []
+        : ((await transaction.get(db.collection('repositoryVersionControls').doc(scope.id))).get(
+            'pulls',
+          ) ?? [])
+    const number = nextWorkNumber(
+      numbered.exists ? numbered.get('last') : 0,
+      existingPulls.map((pull: { request: { number: number } }) => pull.request.number),
+    )
+    if (number === undefined) return
     const now = Date.now()
     const mentionedUserIds = await readableMentions(atomic, scope.id, content.body, scope.subject)
     const { issue: initial, event } = plan.prepare(number, now, mentionedUserIds)
@@ -239,7 +251,7 @@ export function firestoreIssues(
         id,
       )
     transaction.create(reference, issue)
-    transaction.set(counter, { last: number })
+    transaction.set(counter, { last: number, shared: true })
     bus.publish(atomic, event)
     return { id, ...issue }
   }

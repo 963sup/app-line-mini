@@ -1,3 +1,4 @@
+import { repositoryPathName } from '../../../core/resource/resource-location.core.ts'
 import type { UnitOfWork } from '../../../core/transaction/transaction-unit-of-work.core.ts'
 import type { TransactionScope } from '../../../core/transaction/transaction-scope.core.ts'
 import { resourceRefKey } from '../../../core/resource/resource-ref.core.ts'
@@ -34,7 +35,7 @@ export async function listAddresses(
     readableMany: (
       ids: ReadonlyArray<string>,
       subject: string,
-    ) => Promise<ReadonlyMap<string, { ownerId: string; ownerGeneration: number }>>
+    ) => Promise<ReadonlyMap<string, { ownerId: string; ownerGeneration: number; name?: string }>>
     readAccounts: (
       ids: ReadonlyArray<string>,
     ) => Promise<ReadonlyMap<string, AccountOwnershipFacts>>
@@ -78,12 +79,17 @@ export async function listAddresses(
       readableMany([...ids], subject),
       readAccounts([...orgs]),
     ])
+    const canonical = new Map<number, string>()
     const children = input.targets.map((t, i): Child | undefined => {
       const owner = visible[i]?.owner
       if (!owner) return
       const { id } = t
       if (t.kind === 'Repository') {
         const repo = repos.get(id)
+        if (repo?.ownerId === owner.id && repo.name && repositoryPathName(repo.name)) {
+          canonical.set(i, repo.name)
+          return
+        }
         if (repo?.ownerId === owner.id)
           return {
             scope: { owner, collection: 'Repository' },
@@ -112,6 +118,8 @@ export async function listAddresses(
       const username = visible[i]?.username
       if (!username) return null
       if (!('ownerId' in t)) return { username, slug: null }
+      const name = canonical.get(i)
+      if (name) return { username, slug: name }
       const child = children[i]
       const slug = child && slugs.get(slugTarget(child.scope, child).id)
       return slug ? { username, slug } : null

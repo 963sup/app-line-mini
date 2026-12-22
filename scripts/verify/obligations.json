@@ -409,6 +409,7 @@
         "repository/create-repository",
         "repository/list-repositories",
         "repository/read-public-container",
+        "repository/repository/read-address",
         "repository/repository/manage-repository/archive",
         "repository/repository/manage-repository/delete",
         "repository/repository.popular",
@@ -994,6 +995,18 @@
   "cases": [
     {
       "file": "tests/e2e/e2e-information.spec.ts",
+      "title": "named repository addresses share numbers, isolate readers and follow renames",
+      "digest": "d47ce2fe05d096094d758869334d9f3a096b4882fc7301bd756d9c5b4710d328",
+      "observations": {
+        "repository/repository/read-address": "驗證大小寫、跨庫短引用、名稱移轉與私有庫拒絕。",
+        "repository/issue/manage-issue/create": "議題與合併請求並行配號，重送沿用原編號。",
+        "repository/version-control/create-pull": "共享交易計數器，重送不消耗新編號。",
+        "repository/repository/manage-repository/rename": "舊位置轉至新名稱並保留查詢參數。",
+        "repository/transfer-repository": "移轉後可重載新網址，重用原名後改指新庫。"
+      }
+    },
+    {
+      "file": "tests/e2e/e2e-information.spec.ts",
       "title": "the browser refreshes files after losing the upload response and reuses the same intent",
       "digest": "1b86a7fa9fc84e0b0332adb1f47f0b8d2a051ce5da117b891481e0e4d08fd1e6",
       "observations": {
@@ -1039,7 +1052,7 @@
     {
       "file": "tests/e2e/e2e-information.spec.ts",
       "title": "issue list and detail keep the linked edition and omit a mismatched historical file",
-      "digest": "cb59e51d426f9df008a9ee24336ecb7ca8ab113ad46c4d3ed181484eeaa761f3",
+      "digest": "e0615a5c291fd75b14df3e3617506ed241d94220db0044eda7d2a44e50e95cc9",
       "observations": {
         "repository/issue/manage-issue-evidence/link": "固定首版且拒絕錯配與非法版次定位，拒絕後仍可在相同鍵建立測試資料",
         "repository/issue.detail": "詳情只回原本固定證據，忽略錯配與非法版次定位且不修復歷史列",
@@ -1248,7 +1261,7 @@
     {
       "file": "tests/e2e/e2e-business.spec.ts",
       "title": "versioned content rejects stale writes and isolates private revisions",
-      "digest": "4fd22d474c899b83583de39bda1af2133a1393f4b1691c1943fd8c8d738a3120",
+      "digest": "b4ee3957b0f838ba367d7ab1676bc1316c7251d67276eb0ffd3d9d52c502fd34",
       "observations": {
         "repository/version-control/initialize": "初始化預設分支",
         "repository/version-control/push": "提交重試與版本衝突",

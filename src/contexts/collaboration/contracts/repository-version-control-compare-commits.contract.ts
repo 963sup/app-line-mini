@@ -6,7 +6,7 @@ export const compareCommitsContract = {
   authentication: 'required',
   http: {
     method: 'GET',
-    path: '/api/repositories/$ownerId/$repositoryId/compare/$basehead',
+    path: '/api/repos/$owner/$repo/compare/$basehead',
     status: 200,
   },
   input: v.strictObject({ ...resource, basehead: ref }),

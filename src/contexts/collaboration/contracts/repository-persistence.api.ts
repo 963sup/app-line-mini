@@ -188,3 +188,4 @@ export {
   resolveIssueCreationBlock,
 } from '../domain/repository-issue-publication.policy.ts'
 export { organizationMapRow } from '../domain/repository-location-organization-map.service.ts'
+export { nextWorkNumber } from '../domain/repository-work-number.vo.ts'

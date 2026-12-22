@@ -2,7 +2,7 @@ import { Navigate, createFileRoute, notFound, useLocation } from '@tanstack/reac
 import { parseUsername } from '../../../../contexts/governance/contracts/organization-client.api'
 import {
   parseResourceNumber,
-  parseSlug,
+  repositoryPathName,
 } from '../../../../contexts/collaboration/contracts/repository-client.api'
 import {
   itemLocation,
@@ -20,7 +20,7 @@ export const Route = createFileRoute('/_mini-app/$username/$slug/$section/$numbe
   loader: ({ params }) => {
     const { username, slug, number: value } = params
     const section = params.section === 'pull' ? 'pulls' : params.section
-    if (!parseUsername(username) || !parseSlug(slug)) throw notFound()
+    if (!parseUsername(username) || !repositoryPathName(slug)) throw notFound()
     if (section === 'issues' || section === 'discussions' || section === 'pulls') {
       const number = parseResourceNumber(value)
       if (number === undefined) throw notFound()

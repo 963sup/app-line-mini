@@ -26,6 +26,7 @@ export function firestoreVersionControl(
   bus?: RepositoryEventBus<TransactionScope>,
 ): VersionStore {
   const states = db.collection('repositoryVersionControls')
+  const counter = db.collection('issueNumbers').doc(scope.repositoryId)
   const receipts = db.collection('repositoryVersionReceipts')
   const repositories = firestoreRepositories(db)
   const receiptRef = receipts.doc(stableTupleKey([scope.repositoryId, scope.subject, requestId]))
@@ -39,6 +40,10 @@ export function firestoreVersionControl(
         let event: CollaborationEvent | undefined
         const result = await work({
           ...versionReader(db, repositories, tx, known),
+          lastWorkNumber: async () => {
+            const row = await tx.get(counter)
+            return row.exists ? row.get('last') : 0
+          },
           receipt: async () => (await tx.get(receiptRef)).data() as VersionReceipt | undefined,
           save: async (plan) => {
             if (plan.newRepository) {
@@ -60,6 +65,8 @@ export function firestoreVersionControl(
               const ref = states.doc(state.repositoryId)
               tx.set(ref, storeHistory(tx, ref, state, known.get(state.repositoryId)))
             }
+            if (plan.allocatedNumber !== undefined)
+              tx.set(counter, { last: plan.allocatedNumber, shared: true })
             tx.create(receiptRef, plan.receipt)
             if (plan.event) {
               const source = bus ?? publisher

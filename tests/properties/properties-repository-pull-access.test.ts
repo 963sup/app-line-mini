@@ -105,7 +105,15 @@ function attempt(ownsBoth = false, baseState = current) {
     manageVersionControl(
       scope.subject,
       command,
-      { write: (work) => work({ ...reader, receipt: () => Promise.resolve(receipt), save }) },
+      {
+        write: (work) =>
+          work({
+            ...reader,
+            lastWorkNumber: () => Promise.resolve(7),
+            receipt: () => Promise.resolve(receipt),
+            save,
+          }),
+      },
       { id: 'merge', at: 5, fingerprint: 'intent' },
     )
   const merge = (receipt?: VersionReceipt) =>
@@ -202,4 +210,26 @@ it('updates the independently owned source and pins both pull heads with the sam
     ],
     receipt: { ownerId: scope.ownerId, ownerGeneration: 2, fingerprint: 'intent', result },
   })
+})
+
+it('reserves the next shared number with the pull and receipt and does not advance on replay', async () => {
+  const { save, mutate } = attempt(true, { ...current, pulls: [] })
+  const command = {
+    ...scope,
+    action: 'create-pull' as const,
+    baseBranch: 'main',
+    expectedBaseCommitId: 'a',
+    headRepositoryId: 'fork',
+    headOwnerId: 'author',
+    headBranch: 'feature',
+    expectedHeadCommitId: 'b',
+    title: 'Shared work',
+    requestId: 'create',
+  }
+  const result = { status: 'ok' as const, number: 8 }
+  const receipt = { ownerId: scope.ownerId, ownerGeneration: 2, fingerprint: 'intent', result }
+  expect(await mutate(command)).toEqual(result)
+  expect(save).toHaveBeenCalledWith(expect.objectContaining({ allocatedNumber: 8, receipt }))
+  expect(await mutate(command, receipt)).toEqual(result)
+  expect(save).toHaveBeenCalledOnce()
 })

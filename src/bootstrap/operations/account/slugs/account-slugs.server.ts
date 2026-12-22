@@ -24,6 +24,9 @@ export async function slugsForActor(
       names: firestoreUsernames(scope),
       store: firestoreSlugs(scope),
       readAccount: ownershipInScope(scope).read,
+      repositoryName: async (id) =>
+        (await repositoryReader(scope, firestoreRepositories).publicSummarySource(id))?.name,
+      byName: repositoryReader(scope, firestoreRepositories).byName,
       permission: repositoryReader(scope, firestoreRepositories).permission,
     }),
   })

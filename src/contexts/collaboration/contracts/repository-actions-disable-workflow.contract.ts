@@ -5,7 +5,7 @@ export const disableWorkflowContract = {
   authentication: 'required',
   http: {
     method: 'PUT',
-    path: '/api/repositories/$ownerId/$repositoryId/actions/workflows/snapshot-inventory/disable',
+    path: '/api/repos/$owner/$repo/actions/workflows/snapshot-inventory/disable',
     status: 200,
   },
   input: workflowActions.disable.input,

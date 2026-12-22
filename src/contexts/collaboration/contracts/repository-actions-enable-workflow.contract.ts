@@ -5,7 +5,7 @@ export const enableWorkflowContract = {
   authentication: 'required',
   http: {
     method: 'PUT',
-    path: '/api/repositories/$ownerId/$repositoryId/actions/workflows/snapshot-inventory/enable',
+    path: '/api/repos/$owner/$repo/actions/workflows/snapshot-inventory/enable',
     status: 200,
   },
   input: workflowActions.enable.input,

@@ -4,7 +4,7 @@ import { branchSchema, failure, resource } from './repository-version-resource.s
 export const listBranchesContract = {
   operationId: 'repository.branch.list',
   authentication: 'required',
-  http: { method: 'GET', path: '/api/repositories/$ownerId/$repositoryId/branches', status: 200 },
+  http: { method: 'GET', path: '/api/repos/$owner/$repo/branches', status: 200 },
   input: v.strictObject({ ...resource }),
   output: v.union([
     v.object({ status: v.literal('ok'), branches: v.array(branchSchema) }),

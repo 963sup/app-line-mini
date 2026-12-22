@@ -6,7 +6,7 @@ export const commentIssueContract = {
   authentication: 'required',
   http: {
     method: 'POST',
-    path: '/api/repositories/$ownerId/$repositoryId/issues/$issueNumber/comments',
+    path: '/api/repos/$owner/$repo/issues/$issueNumber/comments',
     status: 201,
   },
   input: issueCommandInput('comment'),

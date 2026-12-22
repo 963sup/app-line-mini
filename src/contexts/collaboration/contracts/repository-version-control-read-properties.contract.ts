@@ -6,7 +6,7 @@ export const readPropertiesContract = {
   authentication: 'required',
   http: {
     method: 'GET',
-    path: '/api/repositories/$ownerId/$repositoryId/properties/values',
+    path: '/api/repos/$owner/$repo/properties/values',
     status: 200,
   },
   input: v.strictObject({ ...resource }),

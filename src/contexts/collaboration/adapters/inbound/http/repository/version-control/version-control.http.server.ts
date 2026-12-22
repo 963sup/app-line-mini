@@ -1,3 +1,5 @@
+import { resolveRepositoryRoute } from '../repository/resolve-repository.http.server.ts'
+import type { RepositoryRoute } from '../repository/resolve-repository.http.server.ts'
 import { isInputRecord } from '../../../../../../../core/operation/operation-record.core.ts'
 import * as v from 'valibot'
 import { withPrincipal } from '../../../../../../../bootstrap/bootstrap-public.server.ts'
@@ -20,8 +22,15 @@ import { readContentContract } from '../../../../../contracts/repository-version
 import { readTopicsContract } from '../../../../../contracts/repository-version-control-read-topics.contract.ts'
 import { readPropertiesContract } from '../../../../../contracts/repository-version-control-read-properties.contract.ts'
 
-type Resource = { ownerId: string; repositoryId: string }
-export function writeVersion({ request, params }: { request: Request; params: Resource }) {
+export async function writeVersion({
+  request,
+  params: route,
+}: {
+  request: Request
+  params: RepositoryRoute
+}) {
+  const params = await resolveRepositoryRoute(request, route)
+  if (params instanceof Response) return params
   return contractJsonEndpoint(
     request,
     manageVersionControlContract,
@@ -39,7 +48,15 @@ export function writeVersion({ request, params }: { request: Request; params: Re
   )
 }
 
-export function listBranches({ request, params }: { request: Request; params: Resource }) {
+export async function listBranches({
+  request,
+  params: route,
+}: {
+  request: Request
+  params: RepositoryRoute
+}) {
+  const params = await resolveRepositoryRoute(request, route)
+  if (params instanceof Response) return params
   return contractJsonEndpoint(
     request,
     listBranchesContract,
@@ -55,13 +72,15 @@ export function listBranches({ request, params }: { request: Request; params: Re
   )
 }
 
-export function readBranch({
+export async function readBranch({
   request,
-  params,
+  params: route,
 }: {
   request: Request
-  params: Resource & { branch: string }
+  params: RepositoryRoute & { branch: string }
 }) {
+  const params = await resolveRepositoryRoute(request, route)
+  if (params instanceof Response) return params
   return contractJsonEndpoint(
     request,
     readBranchContract,
@@ -77,7 +96,15 @@ export function readBranch({
   )
 }
 
-export function listTags({ request, params }: { request: Request; params: Resource }) {
+export async function listTags({
+  request,
+  params: route,
+}: {
+  request: Request
+  params: RepositoryRoute
+}) {
+  const params = await resolveRepositoryRoute(request, route)
+  if (params instanceof Response) return params
   return contractJsonEndpoint(
     request,
     listTagsContract,
@@ -93,7 +120,15 @@ export function listTags({ request, params }: { request: Request; params: Resour
   )
 }
 
-export function listCommits({ request, params }: { request: Request; params: Resource }) {
+export async function listCommits({
+  request,
+  params: route,
+}: {
+  request: Request
+  params: RepositoryRoute
+}) {
+  const params = await resolveRepositoryRoute(request, route)
+  if (params instanceof Response) return params
   return contractJsonEndpoint(
     request,
     listCommitsContract,
@@ -114,13 +149,15 @@ export function listCommits({ request, params }: { request: Request; params: Res
   )
 }
 
-export function readCommit({
+export async function readCommit({
   request,
-  params,
+  params: route,
 }: {
   request: Request
-  params: Resource & { ref: string }
+  params: RepositoryRoute & { ref: string }
 }) {
+  const params = await resolveRepositoryRoute(request, route)
+  if (params instanceof Response) return params
   return contractJsonEndpoint(
     request,
     readCommitContract,
@@ -136,13 +173,15 @@ export function readCommit({
   )
 }
 
-export function compareCommits({
+export async function compareCommits({
   request,
-  params,
+  params: route,
 }: {
   request: Request
-  params: Resource & { basehead: string }
+  params: RepositoryRoute & { basehead: string }
 }) {
+  const params = await resolveRepositoryRoute(request, route)
+  if (params instanceof Response) return params
   return contractJsonEndpoint(
     request,
     compareCommitsContract,
@@ -158,7 +197,15 @@ export function compareCommits({
   )
 }
 
-export function listForks({ request, params }: { request: Request; params: Resource }) {
+export async function listForks({
+  request,
+  params: route,
+}: {
+  request: Request
+  params: RepositoryRoute
+}) {
+  const params = await resolveRepositoryRoute(request, route)
+  if (params instanceof Response) return params
   return contractJsonEndpoint(
     request,
     listForksContract,
@@ -174,7 +221,15 @@ export function listForks({ request, params }: { request: Request; params: Resou
   )
 }
 
-export function listPulls({ request, params }: { request: Request; params: Resource }) {
+export async function listPulls({
+  request,
+  params: route,
+}: {
+  request: Request
+  params: RepositoryRoute
+}) {
+  const params = await resolveRepositoryRoute(request, route)
+  if (params instanceof Response) return params
   return contractJsonEndpoint(
     request,
     listPullsContract,
@@ -190,13 +245,15 @@ export function listPulls({ request, params }: { request: Request; params: Resou
   )
 }
 
-export function readPull({
+export async function readPull({
   request,
-  params,
+  params: route,
 }: {
   request: Request
-  params: Resource & { pullNumber: string }
+  params: RepositoryRoute & { pullNumber: string }
 }) {
+  const params = await resolveRepositoryRoute(request, route)
+  if (params instanceof Response) return params
   return contractJsonEndpoint(
     request,
     readPullContract,
@@ -212,13 +269,15 @@ export function readPull({
   )
 }
 
-export function readContent({
+export async function readContent({
   request,
-  params,
+  params: route,
 }: {
   request: Request
-  params: Resource & { resourceId: string }
+  params: RepositoryRoute & { resourceId: string }
 }) {
+  const params = await resolveRepositoryRoute(request, route)
+  if (params instanceof Response) return params
   return contractJsonEndpoint(
     request,
     readContentContract,
@@ -239,7 +298,15 @@ export function readContent({
   )
 }
 
-export function readTopics({ request, params }: { request: Request; params: Resource }) {
+export async function readTopics({
+  request,
+  params: route,
+}: {
+  request: Request
+  params: RepositoryRoute
+}) {
+  const params = await resolveRepositoryRoute(request, route)
+  if (params instanceof Response) return params
   return contractJsonEndpoint(
     request,
     readTopicsContract,
@@ -255,7 +322,15 @@ export function readTopics({ request, params }: { request: Request; params: Reso
   )
 }
 
-export function readProperties({ request, params }: { request: Request; params: Resource }) {
+export async function readProperties({
+  request,
+  params: route,
+}: {
+  request: Request
+  params: RepositoryRoute
+}) {
+  const params = await resolveRepositoryRoute(request, route)
+  if (params instanceof Response) return params
   return contractJsonEndpoint(
     request,
     readPropertiesContract,

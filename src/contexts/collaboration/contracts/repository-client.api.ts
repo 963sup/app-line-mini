@@ -1,5 +1,6 @@
+export { parseWorkReference } from '../domain/repository-work-number.vo.ts'
 export { permitsDirectRole } from '../domain/repository-grants.policy.ts'
-export { parseSlug } from '../../../core/resource/resource-location.core.ts'
+export { repositoryPathName } from '../../../core/resource/resource-location.core.ts'
 export {
   parseResourceNumber,
   repositoryPath,

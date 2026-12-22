@@ -123,7 +123,7 @@ test('versioned content rejects stale writes and isolates private revisions', as
       requestId: randomUUID(),
     })
     expect(repo.code).toBe(200)
-    const path = '/api/repositories/' + ownerId + '/' + repo.body.repository.id
+    const path = '/api/repos/~' + ownerId + '/~' + repo.body.repository.id
     const control = path + '/version-control'
     const subject = ownerId
     const initialize = { action: 'initialize', subject, requestId: randomUUID() }

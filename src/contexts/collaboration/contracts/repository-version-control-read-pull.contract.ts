@@ -6,7 +6,7 @@ export const readPullContract = {
   authentication: 'required',
   http: {
     method: 'GET',
-    path: '/api/repositories/$ownerId/$repositoryId/pulls/$pullNumber',
+    path: '/api/repos/$owner/$repo/pulls/$pullNumber',
     status: 200,
   },
   input: v.strictObject({ ...resource, pullNumber: v.pipe(v.string(), v.regex(/^[1-9][0-9]*$/)) }),

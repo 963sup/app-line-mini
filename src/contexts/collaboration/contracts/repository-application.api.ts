@@ -109,3 +109,4 @@ export {
 } from '../application/repository-read-operation-scope.query.ts'
 
 export { previewIssueTemplate } from '../application/repository-preview-issue-template.query.ts'
+export { readRepositoryAddress } from '../application/repository-read-address.query.ts'

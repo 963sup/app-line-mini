@@ -143,6 +143,7 @@ export type VersionReader = {
 
 /** Specific atomic write plan; adapters may not commit a partial plan. */
 type VersionWrite = {
+  allocatedNumber?: number
   event?: CollaborationEvent
   states: Array<VersionState>
   metadata?: RepositoryMetadata
@@ -150,6 +151,7 @@ type VersionWrite = {
   newRepository?: RepositoryCreation
 }
 type VersionTransaction = VersionReader & {
+  lastWorkNumber: () => Promise<unknown>
   receipt: () => Promise<VersionReceipt | undefined>
   save: (plan: VersionWrite) => Promise<boolean>
 }
