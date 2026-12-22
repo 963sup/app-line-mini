@@ -70,3 +70,4 @@ export { suggestStepsForActor } from './version-control/repository-suggest-steps
 
 export { appointmentForActor } from './actions/repository-appointment.server.ts'
 export { readAddressForActor } from './repository/repository-read-address.server.ts'
+export { publicationsForActor } from './repository/repository-publications.server.ts'

@@ -279,6 +279,9 @@ importers:
       embla-carousel-react:
         specifier: ^8.6.0
         version: 8.6.0(react@19.3.1)
+      fflate:
+        specifier: 0.8.4
+        version: 0.8.4
       firebase:
         specifier: ^13.4.0
         version: 13.4.0(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2)

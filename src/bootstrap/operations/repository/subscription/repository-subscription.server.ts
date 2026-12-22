@@ -6,8 +6,14 @@ import { repositorySubscription } from '../../../dependencies/repository/firesto
 
 export function repositorySubscriptionForActor(
   actor: Principal,
-  input: { subject: string; repositoryId: string; policy?: WatchPolicy },
+  input: { subject: string; repositoryId: string; ownerId?: string; policy?: WatchPolicy },
 ) {
   if (!matchesRequiredSubject(actor.subject, input.subject)) return { status: 'forbidden' } as const
-  return repositorySubscription(adminFirestore(), actor.subject, input.repositoryId, input.policy)
+  return repositorySubscription(
+    adminFirestore(),
+    actor.subject,
+    input.repositoryId,
+    input.policy,
+    input.ownerId,
+  )
 }

@@ -190,3 +190,12 @@ export {
 export { organizationMapRow } from '../domain/repository-location-organization-map.service.ts'
 export { nextWorkNumber } from '../domain/repository-work-number.vo.ts'
 export type { RepositoryFeatures } from '../domain/repository-definition.factory.ts'
+export { relationDecision } from '../domain/repository-relation.policy.ts'
+export {
+  retainedCommit,
+  type Publication,
+  type PublicationRecord,
+} from '../domain/repository-relation.vo.ts'
+
+export { createTag } from '../domain/repository-version-control-tag.entity.ts'
+export { withinVersionLimits } from '../domain/repository-version-control-limits.specification.ts'

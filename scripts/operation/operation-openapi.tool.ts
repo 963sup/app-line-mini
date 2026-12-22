@@ -120,6 +120,10 @@ export function bodyKeys(shape: Shape) {
 
 // Counterparts are review evidence, never aliases. An unmatched path remains a failure.
 export const routeComparison: Record<string, { reason: string; references: Array<string> }> = {
+  'GET /api/repos/$owner/$repo/downloads': {
+    reason: 'Published release archives exposed through the legacy repository downloads relation',
+    references: ['GET /repos/{owner}/{repo}/releases', 'GET /repos/{owner}/{repo}/zipball/{ref}'],
+  },
   'POST /api/automation/follow-ups': {
     reason: 'Follow-up scheduling and local reminders',
     references: [],

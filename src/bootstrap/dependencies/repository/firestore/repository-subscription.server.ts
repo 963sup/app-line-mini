@@ -14,11 +14,15 @@ export function repositorySubscription(
   subject: string,
   repositoryId: string,
   change?: WatchChange,
+  ownerId?: string,
 ) {
   return manageWatch(
     {
       unitOfWork: firestoreUnitOfWork(db),
-      canRead: async (scope, id, actor) => Boolean(await readRepositorySummary(scope, id, actor)),
+      canRead: async (scope, id, actor) => {
+        const row = await readRepositorySummary(scope, id, actor)
+        return !!row && (ownerId === undefined || row.ownerId === ownerId)
+      },
       read: readWatch,
       save: saveWatch,
     },

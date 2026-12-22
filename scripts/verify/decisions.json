@@ -145,6 +145,7 @@
     ["allocate-work-number", "同一筆交易可配置哪個未使用的庫內編號？", "commit", ["repository", "work-counter", "pull-history", "issue"], ["repository.shared-number"]],
     ["publish-repository", "擁有者可否依觀察到的公開版本異動此儲存庫？", "commit", ["principal", "repository", "owner"], ["repository.publication-version"]],
     ["resolve-work-reference", "目前使用者能否透過名稱與編號唯一定位工作？", "read", ["principal", "username", "repository-name", "repository", "issue", "pull-history"], ["repository.work-reference"]],
+    ["access-repository-relations","目前擁有者與讀寫權是否允許存取此關係？","policy",["principal","owner","repository"],["repository.relation-access"]],
     ["page-community","誰的公開身分可以進入已授權的社群名單？","read",["principal","repository","username"],["repository.community-page"]],
     ["locate-classifications","分類存取的地址是否仍屬於目前擁有者？","policy",["owner","repository"],["repository.classification-locator"]],
     ["classify-issue","議題可否依目前版次更新分類？","commit",["principal","repository","issue"],["issue.classification-version"]],

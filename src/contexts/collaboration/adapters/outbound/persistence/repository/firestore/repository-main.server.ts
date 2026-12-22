@@ -1317,6 +1317,14 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
           const within = (source: string) => db.collection(source).where('repositoryId', '==', id)
           const history = db.collection('repositoryVersionControls').doc(id)
           const currentVersion = (await transaction.get(history)).data() as VersionState | undefined
+          if (
+            !(
+              await transaction.get(
+                repositories.doc(id).collection('repositoryPublications').limit(1),
+              )
+            ).empty
+          )
+            return false
           const checks = repositoryRetentionChecks(id, currentVersion)
           if (!checks) return false
           const sources = {

@@ -15,6 +15,7 @@ export async function jsonEndpoint<TInput, TOutput extends { status: string } | 
   errors: Readonly<Record<string, number>> = {},
   successStatus: number | ((input: TInput) => number) = 200,
   describeFailure = false,
+  renderSuccess?: (value: unknown) => Response,
 ) {
   let input: TInput
   try {
@@ -56,6 +57,7 @@ export async function jsonEndpoint<TInput, TOutput extends { status: string } | 
               : Object.hasOwn(errors, result.status)
                 ? errors[result.status]
                 : success
+  if (renderSuccess && result.status === 'ok') return renderSuccess(result)
   return privateJson(result, status)
 }
 
@@ -77,10 +79,12 @@ export async function contractJsonEndpoint<
     ? [
         project?: (result: TResult, input: v.InferOutput<TInput>) => v.InferInput<TOutput>,
         successHeaders?: Headers,
+        renderSuccess?: (value: unknown) => Response,
       ]
     : [
         project: (result: TResult, input: v.InferOutput<TInput>) => v.InferInput<TOutput>,
         successHeaders?: Headers,
+        renderSuccess?: (value: unknown) => Response,
       ]
 ) {
   const response = await jsonEndpoint(
@@ -96,6 +100,7 @@ export async function contractJsonEndpoint<
     errors,
     contract.successStatusFor ?? contract.http.status,
     true,
+    projection[2],
   )
   if (response.ok) projection[1]?.forEach((value, key) => response.headers.set(key, value))
   return response
