@@ -277,6 +277,7 @@ test('versioned content rejects stale writes and isolates private revisions', as
     const ownerId = await login(page, 'Local owner')
     await page.goto('about:blank')
     const peer = await login(other, 'Local developer')
+    await repositoryOwnerName(ownerId)
     const repo = await api(page, '/api/user/repos', {
       name: 'docs-' + randomUUID().slice(0, 8),
       requestId: randomUUID(),

@@ -378,6 +378,7 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
                     createdAt: doc.createTime.toMillis(),
                     modifiedAt: doc.updateTime.toMillis(),
                     member: ownerId !== subject,
+                    directoryOwnerId: ownerId,
                   }),
                 // A cache discriminator for one authorized detail read, never a credential.
                 ...(disclosure.viewGeneration && {

@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { expect, test } from '@playwright/test'
-import { api, callOperation, login } from './e2e-actors.fixture'
+import { api, callOperation, login, repositoryOwnerName } from './e2e-actors.fixture'
 
 // Route generation and the lazy browser modules must agree, not merely retain a route ID.
 test('existing deep links render their source pages after interface module renames', async ({
@@ -9,6 +9,7 @@ test('existing deep links render their source pages after interface module renam
   const ownerId = await login(page, 'Local owner')
   await page.goto('about:blank')
   const name = 'navigation-' + randomUUID().slice(0, 8)
+  await repositoryOwnerName(ownerId)
   const repository = await api(page, '/api/user/repos', {
     name,
     requestId: randomUUID(),

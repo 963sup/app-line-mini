@@ -232,7 +232,14 @@ it('keeps creation authority on the directory RPC and exposes repository arrays 
   const { parse, safeParse } = await import('valibot')
   const directory = { status: 'ok', canCreate: true, repositories: [{ id: 'r', name: 'site' }] }
   expect(safeParse(c.output, directory).success).toBe(false)
+  const { repositoryIdentity, repositoryOwner } =
+    await import('../../src/contexts/collaboration/contracts/repository-projection.schema.ts')
   const rows = directory.repositories.map((row) => ({
+    ...repositoryIdentity(
+      row.id,
+      repositoryOwner(new Request('https://example.org'), 'owner', 'acme'),
+      row.name,
+    ),
     ...row,
     node_id: 'Repository:' + row.id,
     has_issues: true,
@@ -252,6 +259,11 @@ it('keeps creation authority on the directory RPC and exposes repository arrays 
     archived: false,
   }))
   expect(parse(c.output, rows)).toEqual(rows)
+  for (const key of Object.keys(rows[0]).filter(
+    (k) => k.endsWith('_url') || k === 'owner' || k === 'full_name',
+  )) {
+    expect(safeParse(c.output, [{ ...rows[0], [key]: undefined }]).success, key).toBe(false)
+  }
   expect(safeParse(c.output, directory.repositories).success).toBe(false)
   expect(parse(c.rpcOutput, directory)).toEqual(directory)
   expect(safeParse(c.input, { ownerId: 'owner', page: '0' }).success).toBe(false)

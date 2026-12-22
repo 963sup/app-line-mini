@@ -24,8 +24,7 @@ export const createRepositoryContract = {
   output: v.union([
     v.object({
       status: v.literal('ok'),
-      id: repositoryIdentityFields.id,
-      name: v.string(),
+      ...repositoryIdentityFields,
       homepage: v.nullable(v.string()),
       description: v.nullable(v.string()),
       ...repositoryFeatureFields,
@@ -43,8 +42,6 @@ export const createRepositoryContract = {
       private: v.boolean(),
       archived: v.boolean(),
       fork: v.boolean(),
-      node_id: v.string(),
-      ...v.partial(v.omit(v.object(repositoryIdentityFields), ['id', 'name', 'node_id'])).entries,
       repository: v.object({ id: v.string(), name: v.string() }),
     }),
     v.object({

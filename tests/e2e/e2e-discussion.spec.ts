@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { expect, test } from '@playwright/test'
-import { api, login } from './e2e-actors.fixture'
+import { api, login, repositoryOwnerName } from './e2e-actors.fixture'
 
 test('discussion survives navigation and notification inbox remains accessible', async ({
   page,
@@ -8,6 +8,7 @@ test('discussion survives navigation and notification inbox remains accessible',
   page.setDefaultTimeout(15000)
   const ownerId = await login(page, 'Local owner')
   const name = 'forum-' + randomUUID().slice(0, 8)
+  await repositoryOwnerName(ownerId)
   const repo = await api(page, '/api/user/repos', { name, requestId: randomUUID() })
   expect(repo.code).toBe(201)
   const path = '/repositories/' + ownerId + '/' + repo.body.repository.id + '/discussions'

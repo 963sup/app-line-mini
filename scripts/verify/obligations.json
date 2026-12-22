@@ -1403,7 +1403,7 @@
     {
       "file": "tests/e2e/e2e-repository.spec.ts",
       "title": "private repository access follows the active grant",
-      "digest": "65d91aecb2bf2feeeefd42a18c72e4cdada8d4ee72a3c642c613a24a2543622a",
+      "digest": "317df83971674958a6f6960c70d676a3d195841c3be9c96440d57e6416843290",
       "observations": {
         "repository/access/manage-access/inspect-direct": "初始角色與版本",
         "repository/access/manage-access/set-role": "設定、重試衝突、寫入者無管理能力及撤回",
@@ -1428,7 +1428,7 @@
     {
       "file": "tests/e2e/e2e-business.spec.ts",
       "title": "versioned content rejects stale writes and isolates private revisions",
-      "digest": "7e89b41fa33d0bc1de97a24298c9452d1fcf346de6048bdf084663dec44940e3",
+      "digest": "2e842d16e93e52c4f4c73c783434cdc68a67f6b369c910e0bf5f96b829b4e354",
       "observations": {
         "repository/version-control/initialize": "初始化預設分支",
         "repository/version-control/push": "提交重試與版本衝突",

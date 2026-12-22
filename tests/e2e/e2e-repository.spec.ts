@@ -32,6 +32,7 @@ test('private repository access follows the active grant', async ({
     expect(new Set([ownerId, uid, outsider]).size).toBe(3)
     const name = 'private-' + randomUUID().slice(0, 10)
     const create = { name, requestId: randomUUID() }
+    const loginName = await repositoryOwnerName(ownerId)
     const created = await api(a, '/api/user/repos', create)
     expect(created).toMatchObject({ code: 201, body: { repository: { name } } })
     const repositoryId = created.body.repository.id
@@ -45,7 +46,6 @@ test('private repository access follows the active grant', async ({
         role: action === 'set-role' ? (version === 0 ? 'write' : null) : undefined,
       })
     const path = '/repositories/' + ownerId + '/' + repositoryId
-    const loginName = await repositoryOwnerName(ownerId)
     const issues = '/api/repos/' + loginName + '/' + name + '/issues'
     const list = '/api/users/' + loginName + '/repos'
     const title = 'issue-' + randomUUID()
@@ -73,6 +73,13 @@ test('private repository access follows the active grant', async ({
       })
     expect((await changeGrant('PUT', 0)).status()).toBe(204)
     expect((await a.request.get(collaborator)).status()).toBe(204)
+    expect((await api(b, '/api/user/repos?type=member')).body).toContainEqual(
+      expect.objectContaining({
+        id: repositoryId,
+        full_name: loginName + '/' + name,
+        releases_url: '/api/repos/' + loginName + '/' + name + '/releases{/id}',
+      }),
+    )
     expect((await access(a, 'set-role', 0)).status).toBe('conflict')
     expect((await api(b, list)).body).toContainEqual(
       expect.objectContaining({

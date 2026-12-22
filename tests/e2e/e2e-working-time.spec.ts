@@ -97,6 +97,7 @@ test('organization owner publishes a schedule shared by two repositories and per
   await page.locator('[data-operation-id="repository.activity.checkOut"]').click()
   await expect(summary).toBeVisible()
   await expect(page.getByText(/^(加班候選|Overtime candidate)$/)).toBeVisible()
+  await repositoryOwnerName(member)
   const personal = await api(page, '/api/user/repos', {
     name: 'mine-' + randomUUID().slice(0, 8),
     requestId: randomUUID(),

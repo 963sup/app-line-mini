@@ -1,6 +1,6 @@
 import { randomBytes, randomUUID } from 'node:crypto'
 import { expect, test } from '@playwright/test'
-import { api, callOperation, login } from './e2e-actors.fixture'
+import { api, callOperation, login, repositoryOwnerName } from './e2e-actors.fixture'
 import { post, register } from './e2e-registration.fixture'
 
 test('signed group create opens a separate binding confirmation that survives reload', async ({
@@ -97,6 +97,7 @@ test('private creation commits four resource kinds only after current confirmati
   const projects = await callOperation(page, 'listProjects', { expectedSubject })
   expect(projects.projects.filter((p: { title: string }) => p.title === title)).toHaveLength(1)
   await create('建立儲存庫', repo)
+  await repositoryOwnerName(expectedSubject)
   const list = await api(page, '/api/user/repos')
   expect(list.body.filter((p: { name: string }) => p.name === repo)).toHaveLength(1)
   const directory = (accountId?: string) =>

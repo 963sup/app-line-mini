@@ -1,11 +1,11 @@
 import {
-  directoryIdentity,
   featurePatch,
   organizationRepositoryIdentity,
   repositoryFeatures,
   repositoryIdentity,
   repositoryOwner,
   repositorySocialCounts,
+  repositoryState,
 } from '../../../../../contracts/repository-projection.schema.ts'
 import { withPrincipal } from '../../../../../../../bootstrap/bootstrap-public.server.ts'
 import {
@@ -31,37 +31,42 @@ import { listPersonalRepositoriesContract } from '../../../../../contracts/repos
 import { listOrganizationRepositoriesContract } from '../../../../../contracts/repository-list-organization-repositories.contract.ts'
 import { createOrganizationRepositoryContract } from '../../../../../contracts/repository-create-organization-repository.contract.ts'
 
-function projectPage(
+type DirectoryInput = {
+  ownerId: string
+  page: number
+  per_page: number
+  direction?: 'asc' | 'desc'
+  type?: string
+}
+
+function directoryError(status: 'forbidden' | 'unauthenticated') {
+  return { status, message: status === 'forbidden' ? 'Forbidden' : 'Requires authentication' }
+}
+
+function userDirectory(
   request: Request,
   result:
     | Awaited<ReturnType<typeof listRepositoriesForActor>>
     | { status: 'unauthenticated' | 'forbidden' },
-  data: {
-    ownerId: string
-    page: number
-    per_page: number
-    direction?: 'asc' | 'desc'
-    type?: string
-  },
+  input: DirectoryInput,
   login?: string,
 ) {
-  if (result.status !== 'ok')
-    return {
-      ...result,
-      message: result.status === 'forbidden' ? 'Forbidden' : 'Requires authentication',
-    }
-  return directoryPage(result.repositories, data).map((row) => {
-    return {
+  if (result.status !== 'ok') return directoryError(result.status)
+  const items = []
+  for (const row of directoryPage(result.repositories, input)) {
+    const username = input.type === 'member' ? result.memberLogins.get(row.id) : login
+    const ownerId = input.type === 'member' ? row.directoryOwnerId : input.ownerId
+    if (!username || !ownerId) return directoryError('forbidden')
+    const identity = repositoryOwner(request, ownerId, username)
+    items.push({
       ...row,
-      ...directoryIdentity(
-        row,
-        login ? repositoryOwner(request, data.ownerId, login) : undefined,
-        data.type,
-      ),
-      node_id: 'Repository:' + row.id,
-    }
-  })
+      ...repositoryState(row),
+      ...repositoryIdentity(row.id, identity, row.name),
+    })
+  }
+  return items
 }
+
 function directoryQuery(request: Request, ownerId: string, personal = false) {
   const params = new URL(request.url).searchParams
   if (
@@ -109,7 +114,7 @@ export async function listUserRepositories({
     (data) => withPrincipal(request, data, listRepositoriesForActor),
     {},
     () => directoryQuery(request, ownerId),
-    (result, data) => projectPage(request, result, data, params.username),
+    (result, data) => userDirectory(request, result, data, params.username),
   )
 }
 export async function listOrganizationRepositories({ request, params }: OrganizationRequest) {
@@ -122,13 +127,13 @@ export async function listOrganizationRepositories({ request, params }: Organiza
     {},
     () => directoryQuery(request, ownerId),
     (result, data) => {
-      const rows = projectPage(request, result, data)
-      return Array.isArray(rows)
-        ? rows.map((row) => ({
+      return result.status === 'ok'
+        ? directoryPage(result.repositories, data).map((row) => ({
             ...row,
+            ...repositoryState(row),
             ...organizationRepositoryIdentity(request, ownerId, params.org, row),
           }))
-        : rows
+        : directoryError(result.status)
     },
   )
 }
@@ -150,7 +155,7 @@ export async function listPersonalRepositories({ request }: { request: Request }
     (data) => withPrincipal(request, data, listRepositoriesForActor),
     {},
     () => directoryQuery(request, actor.subject, true),
-    (result, data) => projectPage(request, result, data, login),
+    (result, data) => userDirectory(request, result, data, login),
   )
 }
 function initialState(
@@ -186,10 +191,11 @@ export function createPersonalRepository({ request }: { request: Request }) {
           subject: actor.subject,
           target: { kind: 'User', id: actor.subject },
         })
+        if (account.status !== 'current') return { status: 'conflict' as const }
         const created = await createRepository(
           actor,
           { ...fields, features: featurePatch(fields), ownerId: actor.subject },
-          account.status === 'current' ? account.username : undefined,
+          account.username,
         )
         if (created.status !== 'ok') return created
         const { id, name, creationLogin } = created.repository
@@ -198,9 +204,11 @@ export function createPersonalRepository({ request }: { request: Request }) {
           homepage: fields.homepage ?? null,
           description: fields.description || null,
           ...initialState(created.repository, featurePatch(fields)),
-          ...(creationLogin
-            ? repositoryIdentity(id, repositoryOwner(request, actor.subject, creationLogin), name)
-            : { id, name, node_id: 'Repository:' + id }),
+          ...repositoryIdentity(
+            id,
+            repositoryOwner(request, actor.subject, creationLogin ?? account.username),
+            name,
+          ),
         }
       }),
     ),

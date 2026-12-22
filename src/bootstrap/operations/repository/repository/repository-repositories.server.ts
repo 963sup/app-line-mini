@@ -1,3 +1,5 @@
+import { listAddressesForActor } from '../../account/addresses/account-list-addresses.server.ts'
+import { addressBatchLimit } from '../../../../contexts/governance/contracts/organization-client.api.ts'
 import { listMyAccountsForActor } from '../../account/directory/account-list-my-accounts.server.ts'
 import type { deleteRepositoryContract } from '../../../../contexts/collaboration/contracts/repository-delete-repository.contract.ts'
 import type { Principal } from '../../../../core/identity/identity-principal.core.ts'
@@ -83,7 +85,7 @@ export async function listRepositoriesForActor(
     if (accounts.status !== 'ok') return { status: 'forbidden' as const }
     memberOwners = accounts.accounts.filter((x) => x.kind === 'Organization').map((x) => x.id)
   }
-  return listRepositories(actor.subject, input, {
+  const result = await listRepositories(actor.subject, input, {
     access: readResourceOwnerAccess,
     list: (owner, subject, team, id, organizationMap) =>
       firestoreRepositories(adminFirestore()).list(
@@ -96,6 +98,29 @@ export async function listRepositoriesForActor(
         memberOwners,
       ),
   })
+  if (result.status !== 'ok') return result
+  const memberLogins = new Map<string, string>()
+  if (memberOwners) {
+    const rows = result.repositories
+    for (let start = 0; start < rows.length; start += addressBatchLimit) {
+      const batch = rows.slice(start, start + addressBatchLimit)
+      const targets = batch.map((row) => ({
+        kind: 'Repository' as const,
+        id: row.id,
+        ownerId: row.directoryOwnerId ?? '',
+      }))
+      const resolved = await listAddressesForActor(actor, { subject: actor.subject, targets })
+      if (resolved.status !== 'ok') return { status: 'forbidden' as const }
+      resolved.addresses.forEach((address, i) => {
+        const row = batch[i]
+        if (address?.slug === row.name && row.directoryOwnerId)
+          memberLogins.set(row.id, address.username)
+      })
+    }
+    // Only resolved and still readable memberships belong in the public REST directory.
+    return { ...result, memberLogins, repositories: rows.filter((row) => memberLogins.has(row.id)) }
+  }
+  return { ...result, memberLogins }
 }
 
 type Management =

@@ -18,6 +18,7 @@ import { api, callOperation, login, repositoryOwnerName } from './e2e-actors.fix
 async function workspace(page: Page) {
   const ownerId = await login(page, 'Local owner')
   await page.goto('about:blank')
+  await repositoryOwnerName(ownerId)
   const created = await api(page, '/api/user/repos', {
     name: 'info-' + randomUUID().slice(0, 8),
     requestId: randomUUID(),

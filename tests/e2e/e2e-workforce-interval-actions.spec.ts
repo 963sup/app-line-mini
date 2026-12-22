@@ -3,10 +3,11 @@ import { expect, test } from '@playwright/test'
 import '../../mocks/firebase/firebase-require-emulators.mock.ts'
 import { adminFirestore } from '../../src/infrastructure/integrations/firebase-admin/firestore/firebase-admin-firestore.server.ts'
 import { stableTupleKey } from '../../src/infrastructure/persistence/firestore/firestore-stable-tuple-key.server.ts'
-import { api, login } from './e2e-actors.fixture'
+import { api, login, repositoryOwnerName } from './e2e-actors.fixture'
 
 test('history alone cannot advertise ending a break before its current start', async ({ page }) => {
   const subject = await login(page, 'Local owner')
+  await repositoryOwnerName(subject)
   const created = await api(page, '/api/user/repos', {
     name: 'interval-' + randomUUID().slice(0, 8),
     requestId: randomUUID(),

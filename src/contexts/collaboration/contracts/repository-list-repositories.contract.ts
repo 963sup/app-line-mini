@@ -92,10 +92,8 @@ export const listRepositoriesContract = {
     v.array(
       v.object({
         ...repositoryProjectionFields,
-        ...v.partial(v.omit(v.object(repositoryIdentityFields), ['id', 'name', 'node_id'])).entries,
+        ...repositoryIdentityFields,
         ...repositoryStateFields,
-        id: v.pipe(v.string(), v.nonEmpty(), v.maxLength(1500)),
-        node_id: v.string(),
       }),
     ),
     v.object({
