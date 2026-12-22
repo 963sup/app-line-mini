@@ -33,13 +33,13 @@
 
 `repository.activity.readOwnActive` 經 [Repository RPC](../../src/contexts/operations/adapters/inbound/functions/workforce/activity/read-own-active.functions.ts) 與 [公開契約](../../src/contexts/operations/contracts/workforce-activity-read-own-active.contract.ts) 取得已驗證本人身分。輸入為空物件，不接受任意主體或作用域。Human 用例透過 Bootstrap 注入的查詢介面，在同一唯讀交易讀取 ActiveCheckIn、當前參與資格、Owner 世代及場次，且不修改指標、收據或事件。
 
-| 結果 | 語意 |
-| --- | --- |
-| ok | 僅回傳本人目前可操作場次的 ownerId、repositoryId、sessionId、ownerGeneration、checkedInAt；不回傳定位 |
-| none | 本人尚無指標 |
-| unavailable | 指標來源無當前資格、世代不符或已封存；不披露其識別，不讀場次 |
-| conflict | 指標損壞、場次不符／已結束或簽到時間不合法；不等同可重新簽到 |
-| unauthenticated / forbidden | 入口身分或請求資格拒絕 |
+| 結果                        | 語意                                                                                                  |
+| --------------------------- | ----------------------------------------------------------------------------------------------------- |
+| ok                          | 僅回傳本人目前可操作場次的 ownerId、repositoryId、sessionId、ownerGeneration、checkedInAt；不回傳定位 |
+| none                        | 本人尚無指標                                                                                          |
+| unavailable                 | 指標來源無當前資格、世代不符或已封存；不披露其識別，不讀場次                                          |
+| conflict                    | 指標損壞、場次不符／已結束或簽到時間不合法；不等同可重新簽到                                          |
+| unauthenticated / forbidden | 入口身分或請求資格拒絕                                                                                |
 
 [來源查詢](../../src/contexts/operations/application/workforce-active-participation.query.ts) 與原作用域查詢共用配對解析，保留原封存與跨庫判定規則。Rich Menu 目的頁、成功收據對帳與私聊通知尚待接入，不代表快捷操作已交付。
 
@@ -51,14 +51,14 @@
 
 [Resource RPC](../../src/contexts/operations/adapters/inbound/functions/workforce/human/human.functions.ts)使用[具名契約](../../src/contexts/operations/contracts/workforce-human-human.contract.ts)。[Repository.Action](../../src/bootstrap/operations/workforce/workforce-human.server.ts)調用 Human，[Repository.Activity](../../src/contexts/operations/application/workforce-project-human-activity.query.ts)依申請時間由新到舊映射授權結果，不另存副本。從打卡紀錄展開「人力參與與申請」。時間欄依裝置時區輸入，傳送 Unix 毫秒。LINE 仍僅支援既有打卡。
 
-| resource.human 操作 | 輸入與結果 |
-| --- | --- |
-| list | 當前作用域，依申請或開始時間降冪列出可見紀錄。附帶當下來源審核條件允許的 availableReviewActions（含本人撤回），不是寫入授權；命令仍於原交易重驗當前資格、狀態與時間。超過 5,000 筆報錯，避免不完整清單 |
-| startBreak | 開始本人該類區間，回傳紀錄 ID |
-| endMovement、endBreak | targetId 指定當前同類區間，endMovement 只供無目的地的舊紀錄使用。 |
-| requestLeave、correctParticipation | 起訖、原因（1 至 500 字元）。補卡可指定 sessionId，起訖均不得晚於現在 |
-| approveLeave、rejectLeave、cancelLeave | targetId 指定待審請假 |
-| approveCorrection、rejectCorrection、cancelCorrection | targetId 指定待審補卡 |
+| resource.human 操作                                   | 輸入與結果                                                                                                                                                                                                                                                                                                                                                                                                     |
+| ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| list                                                  | 當前作用域，依申請或開始時間降冪列出可見紀錄。附帶當下來源審核條件允許的 availableReviewActions（含本人撤回），以及本人依當前有效指標、全域旅程與時間投影的 availableIntervalActions（startBreak、endBreak、cancelMovement，結束／取消含 targetId）。兩者皆非寫入授權；命令仍於原交易重驗當前資格、狀態與時間。歷史紀錄只能呈現或導覽，不決定可用區間命令。超過 5,000 筆報錯，避免不完整清單 |
+| startBreak                                            | 開始本人該類區間，回傳紀錄 ID                                                                                                                                                                                                                                                                                                                                                                                  |
+| endBreak                                 | targetId 指定本人當前休息區間。                                                                                                                                                                                                                                                                                                                                              |
+| requestLeave、correctParticipation                    | 起訖、原因（1 至 500 字元）。補卡可指定 sessionId，起訖均不得晚於現在                                                                                                                                                                                                                                                                                                                                          |
+| approveLeave、rejectLeave、cancelLeave                | targetId 指定待審請假                                                                                                                                                                                                                                                                                                                                                                                          |
+| approveCorrection、rejectCorrection、cancelCorrection | targetId 指定待審補卡                                                                                                                                                                                                                                                                                                                                                                                          |
 
 新移動由帶 destination 的定位簽退開始，在指定庫定位簽到時結束。本人亦可在出發庫以 cancelMovement 指定該趟 targetId，原簽退保留，不建立簽到。
 

@@ -68,7 +68,6 @@
   "move_start": "Check out and start moving",
   "move_arrive": "Check in when you arrive",
   "human_start_move": "Start movement",
-  "human_end_move": "End movement",
   "human_start_break": "Start break",
   "human_end_break": "End break",
   "human_request_leave": "Request leave",

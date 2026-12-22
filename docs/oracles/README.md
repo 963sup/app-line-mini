@@ -114,6 +114,7 @@
 - [leave](workforce/leave.md) · [Oracle](../../tests/oracles/workforce/workforce-leave.oracle.test.ts) · WFL-01
 - [movement](workforce/movement.md) · [Oracle](../../tests/oracles/workforce/workforce-movement.oracle.test.ts) · ATT-MOVE-01
 - [organization-time](workforce/organization-time.md) · [Oracle](../../tests/oracles/workforce/workforce-organization-time.oracle.test.ts) · HUMAN-ORG-01
+- [participation-interval](workforce/participation-interval.md) · [Oracle](../../tests/oracles/workforce/workforce-participation-interval.oracle.test.ts) · HUMAN-INTERVAL-01, HUMAN-INTERVAL-02
 - [schedule](workforce/schedule.md) · [Oracle](../../tests/oracles/workforce/workforce-schedule.oracle.test.ts) · HUMAN-SCHEDULE-01
 - [time-interval](workforce/time-interval.md) · [Oracle](../../tests/oracles/workforce/workforce-time-interval.oracle.test.ts) · HUMAN-TIME-01
 - [working-time](workforce/working-time.md) · [Oracle](../../tests/oracles/workforce/workforce-working-time.oracle.test.ts) · HUMAN-WORK-01

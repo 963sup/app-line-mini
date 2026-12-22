@@ -1,4 +1,4 @@
-import type { Firestore } from 'firebase-admin/firestore'
+import type { AdminFirestore } from '../../../../infrastructure/integrations/firebase-admin/firestore/firebase-admin-firestore.server.ts'
 import type { TransactionScope } from '../../../../core/transaction/transaction-scope.core.ts'
 import {
   changeAccessInvitation,
@@ -28,7 +28,7 @@ import { governedAccountIds } from '../../../../contexts/governance/adapters/out
 
 /** Read-only views and atomic grants each bind all providers to a single attempt. */
 export function firestoreInvitations(
-  db: Firestore,
+  db: AdminFirestore,
   repositories: InvitationRepositories<TransactionScope>,
 ) {
   function sources(scope: TransactionScope): InvitationSources {

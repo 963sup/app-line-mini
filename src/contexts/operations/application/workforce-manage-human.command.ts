@@ -1,5 +1,4 @@
 import { projectHumanActivity } from './workforce-project-human-activity.query.ts'
-import { matchesMovement } from '../domain/workforce-movement.entity.ts'
 import {
   decideRequest,
   requiresReviewer,
@@ -8,9 +7,11 @@ import type { Access, HumanInput, HumanRecord } from '../contracts/workforce-pub
 import type { HumanRecords } from '../ports/outbound/workforce-human-records.out-port.ts'
 import { requestLeave } from '../domain/workforce-leave.aggregate.ts'
 import {
+  availableParticipationIntervalActions,
   changeParticipationInterval,
-  correctParticipation,
-} from '../domain/workforce-attendance-participation.aggregate.ts'
+  movementIntervalAction,
+} from '../domain/workforce-participation-interval.aggregate.ts'
+import { correctParticipation } from '../domain/workforce-attendance-participation.aggregate.ts'
 
 const forbidden = { status: 'forbidden' } as const
 const conflict = { status: 'conflict' } as const
@@ -26,8 +27,26 @@ async function manageHuman(
   if (input.expectedSubject !== subject) return forbidden
   if (input.expectedOwnerGeneration !== access.ownerGeneration) return conflict
   const canManage = organization && access.canManage
+  const source = {
+    ownerId: input.ownerId,
+    repositoryId: input.repositoryId,
+    ownerGeneration: access.ownerGeneration,
+  }
   if (input.action === 'list') {
+    const currentBreak = access.archived ? undefined : await store.open(subject, 'break')
+    const currentMovement = access.archived ? undefined : await store.open(subject, 'movement')
+    const journey = currentMovement?.destination ? await store.movement(subject) : undefined
     return {
+      availableIntervalActions: access.archived
+        ? []
+        : availableParticipationIntervalActions(
+            subject,
+            currentBreak,
+            currentMovement,
+            journey,
+            source,
+            now,
+          ),
       status: 'ok',
       rows: projectHumanActivity(await store.list(canManage ? undefined : subject), {
         subject,
@@ -56,21 +75,12 @@ async function manageHuman(
     return prior.fingerprint === fingerprint
       ? ({ status: 'ok', id: prior.target } as const)
       : conflict
-  // Old start receipts may replay, but new journeys must check out atomically.
-  if (access.archived || action === 'startMovement') return conflict
+  if (access.archived) return conflict
   let row: HumanRecord
   if (action === 'cancelMovement') {
     const journey = await store.movement(subject)
     const current = await store.open(subject, 'movement')
-    if (
-      !journey ||
-      !current ||
-      !matchesMovement(journey, current, {
-        ownerId: input.ownerId,
-        repositoryId: input.repositoryId,
-        ownerGeneration: access.ownerGeneration,
-      })
-    )
+    if (!current || movementIntervalAction(current, journey, source) !== 'cancelMovement')
       return conflict
     const result = changeParticipationInterval(
       current,
@@ -80,10 +90,9 @@ async function manageHuman(
     if (result.status !== 'ok') return conflict
     row = { ...current, status: 'cancelled', until: now }
     store.clearMovement(subject)
-  } else if (action === 'endMovement' || action === 'startBreak' || action === 'endBreak') {
-    const kind = action === 'endMovement' ? 'movement' : 'break'
+  } else if (action === 'startBreak' || action === 'endBreak') {
+    const kind = 'break'
     const current = await store.open(subject, kind)
-    if (action === 'endMovement' && current?.destination) return conflict
     const result = changeParticipationInterval(
       current,
       { id, subject, kind, endId: 'targetId' in input ? input.targetId : undefined },

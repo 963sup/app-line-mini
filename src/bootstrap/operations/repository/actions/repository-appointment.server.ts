@@ -1,6 +1,6 @@
-import type { Firestore } from 'firebase-admin/firestore'
 import type { Principal } from '../../../../core/identity/identity-principal.core.ts'
 import { adminFirestore } from '../../../../infrastructure/integrations/firebase-admin/firestore/firebase-admin-firestore.server.ts'
+import type { AdminFirestore } from '../../../../infrastructure/integrations/firebase-admin/firestore/firebase-admin-firestore.server.ts'
 import { firestoreUnitOfWork } from '../../../../infrastructure/integrations/firebase-admin/firestore/firebase-admin-unit-of-work.server.ts'
 import {
   appointmentStore,
@@ -18,7 +18,7 @@ import { readRepositorySummary } from '../repository-collaboration.server.ts'
 import { isFirebaseUserEnabled } from '../../../../infrastructure/integrations/firebase-admin/auth/firebase-admin-identity.server.ts'
 import * as v from 'valibot'
 
-function appointmentSources(db: Firestore) {
+function appointmentSources(db: AdminFirestore) {
   return {
     work: firestoreUnitOfWork(db),
     store: appointmentStore,
@@ -36,7 +36,7 @@ export function appointmentForActor(
   return operateAppointment(subject, input, now, appointmentSources(db))
 }
 
-export function processDueAppointments(db: Firestore = adminFirestore(), now = Date.now()) {
+export function processDueAppointments(db = adminFirestore(), now = Date.now()) {
   return runDueAppointments(now, {
     ...appointmentSources(db),
     due: (at) => dueAppointmentIds(db, at),

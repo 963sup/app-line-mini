@@ -1,8 +1,8 @@
+import type { AdminFirestore } from '../../../../infrastructure/integrations/firebase-admin/firestore/firebase-admin-firestore.server.ts'
 import { stableTupleKey } from '../../../../infrastructure/persistence/firestore/firestore-stable-tuple-key.server.ts'
 import type { TransactionScope } from '../../../../core/transaction/transaction-scope.core.ts'
 import { snapshotWorkflow } from '../../../../contexts/collaboration/contracts/repository-public.api.ts'
 import type { IssueClosed } from '../../../../contexts/collaboration/contracts/repository-public.api.ts'
-import type { Firestore } from 'firebase-admin/firestore'
 import {
   readManualWorkflow as read,
   retryManualWorkflows as retry,
@@ -20,14 +20,14 @@ import { firestoreRepositories } from './repository-main.server.ts'
 /** Inject the same repository access and durable queue into the source workflow use cases. */
 export const firestoreManualWorkflow = sourceWorkflow.bind(undefined, firestoreRepositories)
 export function readManualWorkflow(
-  db: Firestore,
+  db: AdminFirestore,
   subject: string,
   ownerId: string,
   repositoryId: string,
 ) {
   return read(subject, ownerId, firestoreManualWorkflow(db, repositoryId))
 }
-export function retryManualWorkflows(db: Firestore) {
+export function retryManualWorkflows(db: AdminFirestore) {
   return retry(
     () => pendingManualWorkflows(db),
     (id) => firestoreManualWorkflow(db, id),
@@ -53,7 +53,7 @@ export function triggerIssueClosureWorkflow(scope: TransactionScope, event: Issu
   )
 }
 
-export function triggerDueWorkflows(db: Firestore, now = Date.now()) {
+export function triggerDueWorkflows(db: AdminFirestore, now = Date.now()) {
   return triggerScheduledWorkflows(
     now,
     (at) => dueWorkflowSchedules(db, at),

@@ -1,5 +1,5 @@
+import type { AdminFirestore } from '../../../../infrastructure/integrations/firebase-admin/firestore/firebase-admin-firestore.server.ts'
 import { prepareRepositoryRemoval } from '../../../../contexts/collaboration/contracts/repository-application.api.ts'
-import type { Firestore } from 'firebase-admin/firestore'
 import { createFirestoreRepositories } from '../../../../contexts/collaboration/adapters/outbound/persistence/repository/firestore/repository-main.server.ts'
 import { hasRepositoryAnnouncements } from '../../../../contexts/collaboration/adapters/outbound/persistence/repository/firestore/repository-announcement-retention.server.ts'
 import { hasRepositoryFiles } from '../../../../contexts/operations/adapters/outbound/persistence/resource/firestore/resource-file-references.server.ts'
@@ -21,7 +21,7 @@ import { prepareRepositoryUnlink as prepareProjectRepositoryUnlink } from '../..
 export type { RepositoryScope } from '../../../../contexts/collaboration/adapters/outbound/persistence/repository/firestore/repository-main.server.ts'
 
 /** Bind source-owned capabilities to the Repository adapter without holding facts or transaction state. */
-export function firestoreRepositories(db: Firestore) {
+export function firestoreRepositories(db: AdminFirestore) {
   return createFirestoreRepositories(db, {
     readAccountOwnership,
     readAccountsOwnership,

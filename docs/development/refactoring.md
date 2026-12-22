@@ -350,56 +350,117 @@ User-directed configuration-first scope on the original `work` tree: keep errors
 - Knip: remove internal Bootstrap public and Repository composition entry roots, retaining the actual worker root. Include additional authored TS/JS extensions. It reports 29 files, 6 dependencies, 92 exports, 4 exported types (131 findings, exit 1), including two newly visible Bootstrap candidates: `readIssueParticipantPage` and `Principal`. The prior registry retention and source contract adjudication still apply; no removal authorized.
 - Isolated fixtures using the actual rules: lint rejects nine intended import/effect violations and allows Feature query access, Layout Provider composition, Workflow cache coordination, Core-relative imports and the admitted Valibot dependency. Dependency Cruiser rejects all three intended edges (Layout → RPC, Page → persistence API, Core → Context) and allows Feature → RPC. A separate probe confirms literal dynamic imports and re-exports are reported, while inline TypeScript import types and argumentless `new Date()` are not detected by these Oxlint rules; use native semantic review for those and indirect effects. No source graph changes intentionally made; no new Oracle laws, build, business tests, commit, push, or release. Independent docs validation passed.
 
-Publication update: user authorized pushing the configuration and documentation. The GitHub App rejected the CI Workflow change because its installation lacks `workflows` permission. Publish the other changes; retain `.github/workflows/verification.yml` locally for an authorized separate push. Remote CI will not yet run the new independent Knip step.
+Publication update: user authorized pushing the configuration and documentation. The GitHub App initially rejected the CI Workflow change because its installation lacked `workflows` permission. The later GitHub-authorized workflow publication succeeded at `c968071`; the independent Knip step is now published.
 
 Evidence: `.data/phase65-boundary/` (full lint, dependency and Knip reports, docs log, isolated rule fixtures). Semantic adjudication remains 56/1,545, and there are no new verified repairs; these reports expand the candidate ledger, not the completion numerator.
 
-<a id="尚未完成"></a>
+### Phase 6.6 · Recover Workforce participation interval decisions (2026-12-22)
 
-## Outstanding work
+Two confirmed P2 positions from Phase 6.1 shared a root cause: the Human panel inferred break and
+movement actions from historical open records, while commands evaluated current pairing and time.
+History can remain open without the current pointer, with a future start, or without a corresponding
+global journey. The previous read and command disagreed; no unauthorized write or live data
+corruption was demonstrated.
 
-| Owner                        | Current status and risk                                                                                                                                                                                                                                 | Evidence for closure                                                                                                                      |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| Channels and source Contexts | The [use case semantics review](verification/use-case-semantics.md#尚需證明的風險) still requires manual comparison of untyped callbacks, compatibility dispatch, and business conditions in persistence, as well as verification of actual read costs. | Compare authorization, retries, and failure outcomes for each path. Remove duplicate decisions and add tests for production entry points. |
-| Release owner                | Simulations cannot prove production platform settings.                                                                                                                                                                                                  | Retain evidence from physical devices, external services, and recovery exercises per the [pre-release checks](#發布前核對).               |
+- Workforce now provides target-bound `availableIntervalActions` from its transaction's current
+  break and movement pointers and, when needed, the corresponding global journey. The extracted
+  [participation interval
+  aggregate](../../src/contexts/operations/domain/workforce-participation-interval.aggregate.ts)
+  supplies the same interval pairing/time predicate and movement classification to the query and
+  commands. The Human panel renders those actions, checks selected target identity, and retains
+  historical navigation, refresh and unknown-outcome behavior. Commands still independently
+  revalidate authorization, pairing, time and receipts before writing. No new Port, operation ID,
+  persisted schema, transaction boundary or external HTTP contract change. The internal RPC read
+  projection adds the discriminated capability list. Archived reads omit pointer/journey lookups;
+  active lists make at most two pointer reads, two paired record reads and one movement read in the
+  existing Firestore adapter (static bound, not measured production reads).
+- Regression: 12 independently specified cases failed before implementation and all pass after; 36
+  focused and adjacent property cases pass (three files). The isolated private Firebase Emulator /
+  Playwright test proves a future-start break hides both start and end intents without changing its
+  open record or pointer; after restoring valid time, ending succeeds and clears the pointer. One
+  browser case passed. The two new [interval laws](../oracles/workforce/participation-interval.md)
+  pass 1,313 tests; final isolated scoped mutation run 80/80 killed, zero gaps, zero unowned or
+  nondeterministic. All 76 Oracle baseline files pass (6,277 cases); the entire repository mutation
+  campaign was not rerun. Register 1,313 case and 80 killed-mutant minimums in the baseline.
+- Native product typecheck, property and Oracle TypeScript, focused lint, domain check and Oracle
+  registry passed. The earlier docs gate passed; the final expanded docs gate is red after
+  concurrent formatting and document-governance rule changes (30 governance errors plus formatting
+  and Markdown lint findings, including the existing document conventions). Concurrent Repository
+  REST / architecture work reports 140 REST contract findings and 20 dependency errors (1,758
+  modules / 6,543 edges), none of the latter on Workforce edges. Do not suppress them. No full build
+  or all-Playwright run claimed.
+- Measured source change: five existing production files modified, one new aggregate, no deleted
+  file, +164/−89 physical lines (+75 net); three new tests (property, Oracle, browser). Two
+  previously confirmed Interface positions repaired and verified through a single owner rule group.
+  Graphify compared to the last stored snapshot: 13,799→13,956 nodes, 40,643→41,162 edges, 551→565
+  communities; the final extraction includes the browser test and concurrent work and cannot isolate
+  the batch's dependency delta. Graphify reports partial extraction of the concurrently changed
+  REST OpenAPI tool; it is not a complete semantic graph. Focused Repomix pack produced without
+  suspicious files; source authority and references checked in the original tree. No unnecessary
+  dependency-edge removal credited.
 
-<a id="執行順序"></a>
+Evidence: `.data/phase66-workforce/` (red/green cases, final Oracle summary, static checks, emulator
+output, Graphify pair, Repomix and dependency JSON). Frozen semantic baseline stays 56/1,545
+adjudicated (3.62%), 1,489 remaining: both previously confirmed pending Workforce positions are now
+verified repaired (2/2 for this batch, not a repository-wide repair rate). Continue on the
+outstanding mechanical boundary findings and remaining semantic inventory. No production access,
+deployment, commit or push in this batch.
 
-## Execution order
+### Phase 6.7 · Remove IAM → Organization private persistence imports (2026-12-22)
 
-| Batch                             | Scope                                                                                                                                                                                                                                                                 | Acceptance criteria                                                                                                                                                                                     |
-| --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 0 Baseline                        | Use the authorized baseline. Compare the [operation inventory](operations.md), collection registers, roles, routes, query keys and direct dependencies by identity.                                                                                                   | Compare file cycles and Context-level type and value dependencies separately. Compare each ID, verification requirement, output, status code, and data key individually. Totals alone are insufficient. |
-| 1 Binding                         | Trace Channel’s manageLineGroup and GroupBindingSettings through Account wiring to Firestore. Gradually move decisions out of the wiring while retaining source eligibility and capability windows.                                                                   | Only one concurrent binding succeeds. Bot departure, resource generation changes, revocation, stale evidence, and retries never produce a second success record.                                        |
-| 2 Group operations                | Trace the LINE handoff separately from the MINI App confirmation. Channel supplies binding evidence, Workforce owns target selection and interaction receipts, Repository provides workplace access facts and Workforce records accepted activity.                    | Each attempt shares one opaque TransactionScope. Retries take effect once. Rejection or rollback produces no success reply.                                                                             |
-| 3 Reliable delivery               | Separate Inbox receipt, Outbox scheduling, and the LINE protocol. The source decides recipient eligibility. The technical layer handles leases, acknowledgments, and retries.                                                                                         | Test partial batch failures, expired leases, unknown outcomes, duplicate pushes, and cancellation. Keep external calls outside retryable transactions.                                                  |
-| 4 Conversations and announcements | Check conversation evidence in Channel, daily capacity in Channel.Conversation, fixed revisions in Resource.Information, announcements in Repository and personal read receipts in Notification. Locate native transaction use in archiving, digest, and tool wiring. | Never reuse stale data after revocation, withdrawal, or a source version change. Confirmation and delivery each have a single source. Cost and resource writes follow their source contracts.           |
-| 5 Technical boundaries            | Hand over persistence, integration, and messaging implementations with existing consumers one at a time. Keep Bootstrap free of native transaction dependencies and verify authorization and SDK boundaries.                                                          | For each handover, rewire consumers, remove old paths, and update dependency diagrams and positive and negative tests in the same batch. Add forwarding layers only for concrete needs.                 |
-| 6 Rich Menu                       | List the 18 buttons from production definitions. Record menu position, action, intent, operation or navigation target, identity, denial outcome, readback, and tests for each.                                                                                        | Verify all 18 individually. Test destination and return for navigation, and authorization, idempotency, and persistence for writes. List unwired items as gaps without inventing operations.            |
-| 7 Release readiness               | Verify affected entry points on physical devices and in staging. Identify the release owner, alerts, and rollback version.                                                                                                                                            | Review authorization denials, retries, pending job backlogs, and read costs. Simulation evidence alone cannot establish real-platform acceptance.                                                       |
+Two Phase 6.4/6.5 structural findings are now repaired, using the existing registered authorities.
+Organization owns the namespace and effective roster; IAM owns registration's identity, draft and
+profile removal; Social decides status eligibility and expiry. A physical user document does not
+establish ownership of all its fields.
 
-Batches 1 through 3 build a single business flow with regression coverage in sequence. Inventory for batch 4 may start early. Delivery cutovers must preserve batch 3 semantics. Add batch 5 dependency checks as each batch progresses. Inventory for batch 6 can start immediately, with the full journey tested at the end. Telegram retains only the existing private-chat /ping. Adding Callback Query or Mini App capabilities requires separate requirements.
+- The LINE registration adapter accepts the existing registration name-store capability
+  (`binding`, `reserve`) instead of importing the private Organization adapter. Its Bootstrap
+  entry binds the existing Organization username provider to the same attempt's opaque scope.
+  The current registration use case still decides the outcome, reserves the name and creates the
+  identity and profile in one transaction. Existing name keys, receipts and replay are unchanged.
+- The existing Account profile dependency provider injects effective Organization membership into
+  the profile-status persistence adapter. The source read still uses the same scope as the
+  profile write, and Social's existing decision still accepts or refuses before mutation.
+  Clearing status and absent-profile paths do not read Organization. No additional Port,
+  Adapter, database write, schema, operation ID or public contract. Further physical custody
+  review of Social fields in the IAM adapter remains distinct from this wiring repair.
+- Exact direct file-pair comparison: two prohibited private IAM → Organization adapter edges
+  removed, replaced by two authorized Bootstrap → source provider imports; zero net edges
+  removed among these files. Full dependency graph: 1,763 modules / 6,586 edges, 18 errors,
+  zero `persistence-adapter-own-context` errors (previous snapshot 20 total, two of that rule).
+  Graphify 13,956→13,986 nodes, 41,162→41,310 edges, 565→560 communities. The concurrent REST
+  OpenAPI tool still reports partial extraction. Unrelated concurrent changes mean neither full
+  graph delta is attributable solely to this batch.
+- Existing Oracle baselines: registration 56, username 14, profile edit 10, all 80 pass.
+  No business law or mutation source changed, so no new mutation claim. Three isolated Firebase
+  Emulator / Playwright tests pass: the unchanged LINE registration signed payload test and
+  replay-to-MINI-App identity/username test, plus the new direct source-operation status case
+  with current membership, subsequent revocation, unchanged denied record and clearing.
+  Local simulated inline reply emitted an HTTPFetchError despite successful registration and
+  identity assertions; live LINE reply delivery was not established. Native product typecheck,
+  focused lint, domain check and Git diff check passed, and Repomix packed 14 files with no
+  suspicious files. No full build or complete browser suite claimed.
+- Four production files modified, +29/−8 physical lines (+21 net); one Emulator test added.
+  Two verified mechanical boundary findings resolved, not additional frozen semantic
+  candidates. No new duplicate business decision credited; frozen semantic inventory remains
+  56/1,545 adjudicated (3.62%), 1,489 remaining. No commit, push, deployment or live data access.
 
-<a id="每批如何交付"></a>
+Evidence: `.data/phase67-governance-wiring/` (source-pair comparison inputs, Oracle, Emulator,
+native typecheck, lint/domain, Repomix and graph evidence). Continue on the remaining mechanically
+reported boundary issues with the same authority and transaction review.
 
-## Delivering each batch
+### Phase 6.8 · Remove direct SDK type coupling in Bootstrap (2026-12-22)
 
-1. Fix the starting SHA, scope, and consumers. Read the applicable AGENTS and Override files first and compare them with authoritative contracts. Confirm package behavior with Context7 and pinned versions. Use Graphify to identify candidate paths and the native TypeScript LSP, AST, and type checker to verify actual references.
-2. Establish baselines for rejection, concurrency, retries, and readback first. Use Oracles to explore independently modelable invariants and add minimal counterexamples to the permanent tests. Reuse existing Ports when their technical interfaces meet the need.
-3. Update code, public contracts, mappings, documentation, and tests in the same batch. Run formatting, type, lint, and architecture checks and relevant tests. Verify the production build and bundle when changes affect frontend loading. Run the Emulator with isolated ports and temporary data. Run Playwright in batches with one worker to avoid memory contention with large builds.
-4. Compare the changes with actual side effects. Remove temporary Overrides only after their work is complete and verified. After committing, verify the remote SHA before removing the batch worktree. Record unverified platforms and residual risks.
-5. Stop the release on cross-tenant reads, ineffective revocation, duplicate writes, public contract drift, or unauthorized data migration. Revert the batch with a new commit while preserving existing receipts and event identities. Resolve unknown delivery outcomes before deciding whether to retry. For data format changes, also prepare bidirectional compatibility, backups, and a recovery drill.
+Bootstrap obtains the client type from the existing Firebase provider through
+`AdminFirestore`. Default arguments and the bound issue provider retain inference.
+The twelve composition modules no longer import Firestore from the SDK or depend on
+the position of a client parameter in another function. The provider still owns the
+native client. No database port, transaction or storage change is required.
 
-<a id="發布前核對"></a>
+### Phase 6.9 · Enforce paired journeys
 
-## Pre-release checks
-
-This round establishes regression coverage and simulation evidence only. The [18-button acceptance matrix](integrations/line/README.md#18-個按鈕的驗收對照) distinguishes routing, source operations, and physical-device evidence. Record the following evidence in a single release record before deploying to production.
-
-| Responsible role       | Evidence to verify                                                                                                                                                                                                      | Stop conditions                                                                                                               |
-| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| Release owner          | Record the on-call person’s name, candidate SHA, deployment environment, last successful version, and rollback drill. Test login, revocation, and cross-tenant isolation in staging on the same version.                | Missing owner, version mismatch, unauthorized access, or duplicate writes                                                     |
-| LINE integration owner | On a physical device using the test Channel, open each menu tile and return, switch tabs, reread after denial, leave the group, and retry. Also test rescheduling, multimedia, and daily digests with the actual model. | Invalidated evidence remains visible, notification recipients differ from expectations, or the same action takes effect twice |
-| Operations owner       | Under consistent load, compare authorization denials, retry counts, Firestore reads, the longest pending times in `lineJobs` and `lineDeliveries`, and unconfirmed counts. Verify that alerts reached on-call staff.    | Persistent queue growth, retries beyond the safe window, or unexplained deviations from baseline read volume                  |
-
-Keep acceptance pending until physical-device, staging, and alert delivery evidence is available. During rollback, preserve original receipts and events according to the delivery steps on this page. Check the last successful version on the deployment platform separately. The code baseline alone does not establish which version is deployed in production.
+Workforce creates a journey at check-out with a destination. Matching check-in
+completes it. Cancellation requires a matching local record and global journey.
+The standalone Human start and end commands are removed, including receipt replay.
+A missing destination cannot enable a direct end or cancellation. Normal check-out
+without a journey and independent break pairing remain supported.

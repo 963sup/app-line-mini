@@ -13,3 +13,5 @@ export function adminFirestore() {
   federatedStores.set(app, store)
   return store
 }
+
+export type AdminFirestore = ReturnType<typeof adminFirestore>

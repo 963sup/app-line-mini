@@ -372,7 +372,7 @@
       "reviewOwner": "workforce/attendance",
       "purpose": "參與配對與 Repository Activity",
       "risk": "P0",
-      "challenge": "跨庫同人至多一有效配對，收據、紀錄和事件一致",
+      "challenge": "跨庫同人至多一有效配對，移動由指定目的地的定位簽退建立、在目的地定位簽到結束，收據、紀錄和事件一致",
       "intents": [
         "repository/activity/repository-activity/checkIn",
         "repository/activity/repository-activity/checkOut"
@@ -942,20 +942,12 @@
       "intents": ["resource/human/human/list"]
     },
     {
-      "id": "start-movement",
-      "reviewOwner": "workforce/movement",
-      "purpose": "移動啟動的舊契約",
-      "risk": "P0",
-      "challenge": "既有相符收據可重放，新行程須經簽退建立",
-      "intents": ["resource/human/human/startMovement"]
-    },
-    {
       "id": "journey-movement",
       "reviewOwner": "workforce/movement",
-      "purpose": "移動結束與取消",
+      "purpose": "移動取消",
       "risk": "P0",
       "challenge": "須匹配同一趟，跨庫抵達與取消有不同事實",
-      "intents": ["resource/human/human/endMovement", "resource/human/human/cancelMovement"]
+      "intents": ["resource/human/human/cancelMovement"]
     },
     {
       "id": "rest-attendance",

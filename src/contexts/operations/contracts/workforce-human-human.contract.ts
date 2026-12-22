@@ -51,6 +51,13 @@ const list = v.union([
         ),
       }),
     ),
+    availableIntervalActions: v.array(
+      v.variant('action', [
+        v.object({ action: v.literal('startBreak') }),
+        v.object({ action: v.literal('endBreak'), targetId: id }),
+        v.object({ action: v.literal('cancelMovement'), targetId: id }),
+      ]),
+    ),
     canManage: v.boolean(),
     archived: v.boolean(),
     organization: v.boolean(),
@@ -62,19 +69,9 @@ const actions = {
     input: v.strictObject({ ...scope, action: v.literal('list') }),
     output: list,
   },
-  startMovement: {
-    operationId: 'resource.human.startMovement',
-    input: v.strictObject({ ...command, action: v.literal('startMovement') }),
-    output: change,
-  },
   cancelMovement: {
     operationId: 'resource.human.cancelMovement',
     input: v.strictObject({ ...command, action: v.literal('cancelMovement'), targetId: id }),
-    output: change,
-  },
-  endMovement: {
-    operationId: 'resource.human.endMovement',
-    input: v.strictObject({ ...command, action: v.literal('endMovement'), targetId: id }),
     output: change,
   },
   startBreak: {
@@ -136,9 +133,7 @@ const actions = {
 }
 const input = v.variant('action', [
   actions.list.input,
-  actions.startMovement.input,
   actions.cancelMovement.input,
-  actions.endMovement.input,
   actions.startBreak.input,
   actions.endBreak.input,
   actions.requestLeave.input,

@@ -9,11 +9,13 @@ export type Movement = Readonly<{
 
 /** The actor's global journey and local record must describe the same trip. */
 export function matchesMovement(
-  journey: Movement,
+  journey: Omit<Movement, 'destination'> & { destination?: Endpoint },
   row: { id: string; from: number; destination?: Endpoint },
   source: Endpoint,
 ) {
   return (
+    !!journey.destination &&
+    journey.destination.repositoryId !== source.repositoryId &&
     journey.id === row.id &&
     journey.from === row.from &&
     journey.origin.ownerId === source.ownerId &&

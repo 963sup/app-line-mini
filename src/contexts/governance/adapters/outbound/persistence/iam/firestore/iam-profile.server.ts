@@ -8,7 +8,6 @@ import type {
   ProfileStatus,
   ProfileStatusCommand,
 } from '../../../../../../engagement/contracts/social-persistence.api.ts'
-import { ownershipInScope } from '../../organization/firestore/organization-ownership.server.ts'
 import { deleteLineIdentity } from './iam-line-identity.server.ts'
 import { adminFirestore } from '../../../../../../../infrastructure/integrations/firebase-admin/firestore/firebase-admin-firestore.server.ts'
 import { firestoreTransaction } from '../../../../../../../infrastructure/integrations/firebase-admin/firestore/firebase-admin-transaction-scope.server.ts'
@@ -63,7 +62,14 @@ export function writeFirestoreInterfaceLocale(uid: string, locale: InterfaceLoca
   })
 }
 
-export function writeFirestoreProfileStatus(uid: string, command: ProfileStatusCommand) {
+export function writeFirestoreProfileStatus(
+  readOrganization: (
+    scope: TransactionScope,
+    id: string,
+  ) => Promise<Parameters<typeof decideProfileStatus>[3]>,
+  uid: string,
+  command: ProfileStatusCommand,
+) {
   const db = adminFirestore()
   const ref = db.collection('users').doc(uid)
   return runFirestoreTransaction(db, async (tx, scope) => {
@@ -74,7 +80,7 @@ export function writeFirestoreProfileStatus(uid: string, command: ProfileStatusC
       return { status: 'ok' } as const
     }
     const organization = command.organizationId
-      ? await ownershipInScope(scope).readEffective(command.organizationId)
+      ? await readOrganization(scope, command.organizationId)
       : undefined
     const decision = decideProfileStatus(
       uid,

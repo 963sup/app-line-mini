@@ -20,7 +20,7 @@ Resource Human
 
 ## Invariants
 
-任何單一欄位不符或舊紀錄缺少目的地，均不得結束該趟移動。
+任何單一欄位不符或缺少目的地、來源與目的地同庫，均不得結束該趟移動。
 
 ## State Transitions
 

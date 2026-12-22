@@ -2,7 +2,7 @@ import { expect, test, vi } from 'vitest'
 import { receiveMaintenanceRequest } from '../../src/contexts/platform/adapters/inbound/http/http-maintenance.server.ts'
 
 function request(authorization: string) {
-  return new Request('https://example.test/api/internal/retry-repository-events', {
+  return new Request('https://example.test/api/internal/repository-event-retries', {
     headers: { authorization },
   })
 }

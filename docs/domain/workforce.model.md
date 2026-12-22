@@ -32,14 +32,14 @@ Attendance、Movement、Scheduling、Leave、Review、Working Time
 
 This section corresponds to [Human Operations](resource.invariants.md#ports-5). See [Current Operations](resource.model.md#cases-4) for existing check-in and check-out. Participation and Leave cannot establish wages, approved hours or a schedule.
 
-| Behavior | Inputs and Preconditions | After Success | Rejection Scenarios |
-| --- | --- | --- | --- |
-| StartMovement, StartBreak | Self, operation, interval kind, trusted operation time | Record start time | Time moving backwards, same-kind interval unfinished |
-| EndMovement, EndBreak | Self, same operation, started same-kind interval | Preserve start/end times; may start again | Not started, mismatched kind, already ended |
-| CorrectParticipation | Self, correction start/end, reason, optional original session | Preserve original observation and correction evidence; standalone correction if entire session missing | Reversed interval, future time, blank reason, impersonation of another's session |
-| RequestLeave | Self, start and end times | Create pending application | Empty interval, reversed interval, invalid time |
-| ApproveLeave, RejectLeave | Authorized reviewer, pending identifier | Store decision maker and time | Unauthorized, repeated disposition |
-| CancelLeave | Applicant and pending identifier | Preserve cancellation fact | Not applicant or already closed |
+| Behavior                  | Inputs and Preconditions                                      | After Success                                                                                          | Rejection Scenarios                                                              |
+| ------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
+| Check-out with destination, StartBreak | Self, operation, interval kind, trusted operation time        | Record start time                                                                                      | Time moving backwards, same-kind interval unfinished                             |
+| Arrival check-in, EndBreak     | Self, same operation, started same-kind interval              | Preserve start/end times; may start again                                                              | Not started, mismatched kind, already ended                                      |
+| CorrectParticipation      | Self, correction start/end, reason, optional original session | Preserve original observation and correction evidence; standalone correction if entire session missing | Reversed interval, future time, blank reason, impersonation of another's session |
+| RequestLeave              | Self, start and end times                                     | Create pending application                                                                             | Empty interval, reversed interval, invalid time                                  |
+| ApproveLeave, RejectLeave | Authorized reviewer, pending identifier                       | Store decision maker and time                                                                          | Unauthorized, repeated disposition                                               |
+| CancelLeave               | Applicant and pending identifier                              | Preserve cancellation fact                                                                             | Not applicant or already closed                                                  |
 
 - **MUST** execute using source-confirmed self and scope. Trusted side verifies identifiers and times, using Unix milliseconds.
 - **MUST** retain original check-in and check-out evidence. Corrections do not fabricate real-time location, republish original events, or automatically rewrite financial outcomes.
@@ -59,13 +59,13 @@ This section corresponds to [Human Operations](resource.invariants.md#ports-5). 
 
 人力資源是特定作業可配置的人員能力與時段。人員使用既有 Account 身分；名冊歸 [Account](iam.model.md#scope)，當前操作資格由 [IAM](iam.model.md#scope)判定。
 
-| 領域概念 | 業務事實 |
-| --- | --- |
-| 人力需求 | 作業需要的角色或能力、時段與人數。需求由 Repository 作業提出。 |
-| 人員能力 Competency | 技能、專長與證照用於匹配需求，與操作授權分開判定。 |
-| 可用性 Availability 與產能 Capacity | 時段、休假與既有負載影響可投入人時。最大負載、剩餘產能及衝突處理待定。 |
-| 人力配置 Allocation | 具名人員對特定作業與時段的配置承諾。配置及可用時段的權威來源待排班用例確認。 |
-| 作業參與 | 人員本人對作業發起簽到或簽退，接受後由 [Repository Activity](repository.model.md#domain-activity-cases-3)記錄。 |
+| 領域概念                            | 業務事實                                                                                                        |
+| ----------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| 人力需求                            | 作業需要的角色或能力、時段與人數。需求由 Repository 作業提出。                                                  |
+| 人員能力 Competency                 | 技能、專長與證照用於匹配需求，與操作授權分開判定。                                                              |
+| 可用性 Availability 與產能 Capacity | 時段、休假與既有負載影響可投入人時。最大負載、剩餘產能及衝突處理待定。                                          |
+| 人力配置 Allocation                 | 具名人員對特定作業與時段的配置承諾。配置及可用時段的權威來源待排班用例確認。                                    |
+| 作業參與                            | 人員本人對作業發起簽到或簽退，接受後由 [Repository Activity](repository.model.md#domain-activity-cases-3)記錄。 |
 
 候選排程（Scheduling）依需求匹配能力、核對可用時段，再指派、改派或解除配置。這些步驟不構成現行簽到前提。配置與實際參與各自有識別與證據。工時計算與核定（Timekeeping）、負載與利用率分析（Utilization）、跨作業時段衝突及請假對配置的影響待政策裁決。
 
@@ -87,11 +87,11 @@ Repository 先確認當前 Owner 與讀權。Human 限個人庫本人或組織�
 
 每位全域 User 跨 Owner、Repository 最多一筆可配對簽到。相對於本次作業，[配對政策](../../src/contexts/operations/domain/workforce-attendance-participation.aggregate.ts)只需要以下狀態。
 
-| 交易中解析的狀態 | 簽到 | 簽退 |
-| --- | --- | --- |
-| 無有效配對 | 接受 | 衝突 |
-| 本作業有有效配對 | 衝突 | 僅可結束當次配對 |
-| 其他作業有有效配對 | 衝突 | 衝突 |
+| 交易中解析的狀態   | 簽到 | 簽退             |
+| ------------------ | ---- | ---------------- |
+| 無有效配對         | 接受 | 衝突             |
+| 本作業有有效配對   | 衝突 | 僅可結束當次配對 |
+| 其他作業有有效配對 | 衝突 | 衝突             |
 
 指定場次必須相符。請求早於簽到即拒絕，簽退時間取伺服器時間與簽到時間的較大值。
 Human 根據 Activity 提供的授權結果、歸屬世代及場次檢查指標。來源失效可替換，指標損壞或簽到時間非有效非負 Date 毫秒整數則拒絕；快捷查詢、作用域查詢及寫入共用此判定。配對結果不推定在場、可排班或已核定工時。
@@ -102,13 +102,13 @@ Human 根據 Activity 提供的授權結果、歸屬世代及場次檢查指標�
 
 ### 參與及請假
 
-[Participation](../../src/contexts/operations/domain/workforce-attendance-participation.aggregate.ts) 保留實際觀測、獨立的移動與休息區間、補卡提案。[Leave](../../src/contexts/operations/domain/workforce-leave.aggregate.ts) 處理請假。移動與休息由區間轉移產生 open 或 closed，補卡與請假由來源建立 pending。損壞的起始或申請時間不得轉成已結束或已決定。兩種申請共用[審核條件](resource.model.md#cases)，終態不可重複決定。
+[Participation](../../src/contexts/operations/domain/workforce-attendance-participation.aggregate.ts) 保留實際觀測、獨立的移動與休息區間、補卡提案。[Leave](../../src/contexts/operations/domain/workforce-leave.aggregate.ts) 處理請假。[區間配對](../../src/contexts/operations/domain/workforce-participation-interval.aggregate.ts)獨立於簽到指標，使用同一來源判定投影新休息、結束休息與同趟旅程取消；移動與休息由區間轉移產生 open 或 closed，補卡與請假由來源建立 pending。損壞的起始或申請時間不得轉成已結束或已決定。兩種申請共用[審核條件](resource.model.md#cases)，終態不可重複決定。
 
-| 待審操作 | 成立後 |
-| --- | --- |
-| 管理者核准其他人的申請 | approved |
-| 管理者拒絕其他人的申請 | rejected |
-| 本人撤回 | cancelled |
+| 待審操作               | 成立後    |
+| ---------------------- | --------- |
+| 管理者核准其他人的申請 | approved  |
+| 管理者拒絕其他人的申請 | rejected  |
+| 本人撤回               | cancelled |
 
 ### 簽退工時候選
 
@@ -120,13 +120,13 @@ Human 根據 Activity 提供的授權結果、歸屬世代及場次檢查指標�
 
 台北當日結束後，Owner 可對其他現任成員的正數加班候選做整日核准或拒絕。組織、成員、日期、正常與候選時數、週期累計和來源版本綁定決策識別。送出時重算並檢查識別。相同決定重送不重寫，相反決定拒絕。重新排班或更正使識別變動時保留舊決定，新的候選另行審核。決定不會觸發薪資、點數或補休。
 
-| 欄位 | 意義 |
-| --- | --- |
-| plan | 既有 Schedule，含本人、班表版本、台灣日曆版本、連續日期與已確認假日。跨午夜班次按當地日分段 |
-| policyVersion | 排班來源給定的政策版本 |
-| attendanceRule | closed-sessions 明確指定已關閉場次作為試算依據 |
-| breakRule | deduct-closed 只扣重疊的已結束休息，paid 不扣 |
-| dailyLimitMs、periodLimitMs | 非負整數毫秒，週期從第一個明列日期開始。門檻由來源設定 |
+| 欄位                        | 意義                                                                                        |
+| --------------------------- | ------------------------------------------------------------------------------------------- |
+| plan                        | 既有 Schedule，含本人、班表版本、台灣日曆版本、連續日期與已確認假日。跨午夜班次按當地日分段 |
+| policyVersion               | 排班來源給定的政策版本                                                                      |
+| attendanceRule              | closed-sessions 明確指定已關閉場次作為試算依據                                              |
+| breakRule                   | deduct-closed 只扣重疊的已結束休息，paid 不扣                                               |
+| dailyLimitMs、periodLimitMs | 非負整數毫秒，週期從第一個明列日期開始。門檻由來源設定                                      |
 
 [本人查詢](../../src/contexts/operations/application/workforce-working-time.query.ts) 先套用已核准補卡，指定原場次時替換，未指定時加入。移動、請假及未排班空檔不自動扣除。從週期首日起彙總該組織目前擁有的儲存庫，含封存庫。逐庫比對所有權世代，排除移轉前的觀測。跨庫只傳回合計，無須授予其他庫的原始紀錄或定位讀權。跨期於新週期歸零，只呈現本次場次涵蓋的日期。缺少班表回傳 missing-plan，日期重疊、日曆缺失、待補假、重複核准替換或未結束的應扣休息回傳 incomplete。兩種狀態均只顯示本次經過時間。讀取上限為每組織 500 個儲存庫、每成員 100 份週期，每庫每人 5000 筆場次及 5000 筆人力紀錄，超出上限拒絕不完整查詢。
 

@@ -68,7 +68,6 @@
   "move_start": "定位簽退並開始移動",
   "move_arrive": "抵達目的地後定位簽到",
   "human_start_move": "開始移動",
-  "human_end_move": "結束移動",
   "human_start_break": "開始休息",
   "human_end_break": "結束休息",
   "human_request_leave": "申請請假",

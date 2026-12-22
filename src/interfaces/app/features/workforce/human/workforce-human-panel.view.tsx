@@ -119,20 +119,17 @@ function Records({
   if (intent === 'review' && (!data.canManage || data.archived))
     return <p role="alert">{m.human_denied()}</p>
   if (intent === 'cancel-movement') {
-    const current = data.rows.find(
-      (row) =>
-        row.subject === subject &&
-        row.id === movementId &&
-        row.kind === 'movement' &&
-        row.requiresArrival &&
-        row.status === 'open',
+    const cancellation = data.availableIntervalActions.find(
+      (action) => action.action === 'cancelMovement' && action.targetId === movementId,
     )
+    const current = data.rows.find((row) => row.id === movementId)
     return (
       <div className="grid gap-3">
-        {current && !data.archived ? (
+        {cancellation ? (
           <>
             <p>
-              {time(current.from)} · {m.move_cancel_notice()}
+              {current && time(current.from) + ' · '}
+              {m.move_cancel_notice()}
             </p>
             <Button
               type="button"
@@ -141,8 +138,7 @@ function Records({
               onClick={() =>
                 submit({
                   ...scope,
-                  action: 'cancelMovement',
-                  targetId: current.id,
+                  ...cancellation,
                   requestId: crypto.randomUUID(),
                 })
               }
@@ -201,10 +197,13 @@ function Records({
           (['movement', 'break'] as const)
             .filter((kind) => !intent || intent === kind)
             .map((kind) => {
-              const active = data.rows.find(
-                (r) => r.subject === subject && r.kind === kind && r.status === 'open',
-              )
               const moving = kind === 'movement'
+              // History is used only for navigation; a direct write intent comes from Workforce.
+              const active = moving
+                ? data.rows.find(
+                    (r) => r.subject === subject && r.kind === 'movement' && r.status === 'open',
+                  )
+                : undefined
               if (moving && active?.requiresArrival)
                 return (
                   <div key={kind} className="flex gap-3">
@@ -232,30 +231,20 @@ function Records({
                     {m.human_start_move()}
                   </Link>
                 )
-              const start = moving ? 'startMovement' : 'startBreak'
-              const end = moving ? 'endMovement' : 'endBreak'
+              if (moving) return null
+              const action = data.availableIntervalActions.find(
+                (candidate) => candidate.action === 'startBreak' || candidate.action === 'endBreak',
+              )
+              if (!action) return null
               return (
                 <Button
                   key={kind}
                   type="button"
                   disabled={locked}
-                  data-operation-id={humanContract.actions[active ? end : start].operationId}
-                  onClick={() => {
-                    const base = { ...scope, requestId: crypto.randomUUID() }
-                    submit(
-                      active
-                        ? { ...base, action: end, targetId: active.id }
-                        : { ...base, action: start },
-                    )
-                  }}
+                  data-operation-id={humanContract.actions[action.action].operationId}
+                  onClick={() => submit({ ...scope, ...action, requestId: crypto.randomUUID() })}
                 >
-                  {active
-                    ? moving
-                      ? m.human_end_move()
-                      : m.human_end_break()
-                    : moving
-                      ? m.human_start_move()
-                      : m.human_start_break()}
+                  {action.action === 'endBreak' ? m.human_end_break() : m.human_start_break()}
                 </Button>
               )
             })}

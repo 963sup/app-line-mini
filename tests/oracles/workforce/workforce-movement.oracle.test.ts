@@ -21,7 +21,7 @@ Resource Human
 
 ## Invariants
 
-任何單一欄位不符或舊紀錄缺少目的地，均不得結束該趟移動。
+任何單一欄位不符或缺少目的地、來源與目的地同庫，均不得結束該趟移動。
 
 ## State Transitions
 
@@ -54,7 +54,9 @@ const histories = [
   { name: 'match', row, source: origin },
   { name: 'older', row: { ...row, id: 'old' }, source: origin },
   { name: 'time', row: { ...row, from: 122 }, source: origin },
-  { name: 'legacy', row: { id: row.id, from: 123 }, source: origin },
+  { name: 'missing-local-destination', row: { id: row.id, from: 123 }, source: origin },
+  { name: 'same-repository', row: { ...row, destination: origin }, source: origin },
+  { name: 'missing-global-destination', row, source: origin },
   ...Object.keys(origin).flatMap((key) => [
     {
       name: 'source-' + key,
@@ -85,7 +87,10 @@ oracleProperty<(typeof histories)[number], unknown>({
   model: (s) => s.name === 'match',
   driver(s, observe) {
     try {
-      observe('result', matchesMovement(journey, s.row, s.source))
+      const trip =
+        s.name === 'same-repository' ? { ...journey, destination: origin } : { ...journey }
+      if (s.name === 'missing-global-destination') Reflect.deleteProperty(trip, 'destination')
+      observe('result', matchesMovement(trip, s.row, s.source))
     } catch {
       observe('result', 'threw')
     }

@@ -1,4 +1,3 @@
-import type { Firestore } from 'firebase-admin/firestore'
 import type { Principal } from '../../../../core/identity/identity-principal.core.ts'
 import { matchesRequiredSubject } from '../../../../core/authorization/authorization-expected-subject.core.ts'
 import { adminFirestore } from '../../../../infrastructure/integrations/firebase-admin/firestore/firebase-admin-firestore.server.ts'
@@ -31,10 +30,7 @@ export function sourceReminderForActor(
 }
 
 /** An in-app receipt is actual delivery. This is not an external push or a queue acknowledgment. */
-export async function processDueSourceReminders(
-  db: Firestore = adminFirestore(),
-  now = Date.now(),
-) {
+export async function processDueSourceReminders(db = adminFirestore(), now = Date.now()) {
   return deliverDueSourceReminders(now, {
     work: firestoreUnitOfWork(db),
     due: (time) => dueSourceReminderIds(db, time),

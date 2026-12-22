@@ -547,7 +547,7 @@
     "workforce/movement",
     "domain",
     ["ATT-MOVE-01"],
-    ["resource/human/human/endMovement", "resource/human/human/cancelMovement"],
+    ["repository/activity/repository-activity/checkOut", "repository/activity/repository-activity/checkIn", "resource/human/human/cancelMovement"],
     []
   ],
   ["schedule.day-segments", "workforce/scheduling", "domain", ["HUMAN-SCHEDULE-01"], [], []],

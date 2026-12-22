@@ -41,6 +41,7 @@
     "tests/oracles/social/social-bookmark.oracle.test.ts": 6,
     "tests/oracles/notification/notification-notice.oracle.test.ts": 5,
     "tests/oracles/workforce/workforce-leave.oracle.test.ts": 6,
+    "tests/oracles/workforce/workforce-participation-interval.oracle.test.ts": 1313,
     "tests/oracles/resource/resource-daily-spend.oracle.test.ts": 10,
     "tests/oracles/channel/channel-endpoint.oracle.test.ts": 9,
     "tests/oracles/iam/iam-identity-removal.oracle.test.ts": 11,
@@ -55,16 +56,61 @@
     "tests/oracles/social/social-profile-edit.oracle.test.ts": 10
   },
   "sources": {
-    "src/contexts/operations/domain/resource-information-asset.vo.ts": { "minKilled": 15, "maxGaps": 0, "maxUnowned": 0 },
-    "src/contexts/operations/domain/resource-information-extraction-sources.service.ts": { "minKilled": 10, "maxGaps": 0, "maxUnowned": 0 },
-    "src/contexts/operations/application/resource-extract-work-items.query.ts": { "minKilled": 70, "maxGaps": 0, "maxUnowned": 0 },
-    "src/contexts/operations/application/resource-read-files.query.ts": { "minKilled": 40, "maxGaps": 0, "maxUnowned": 0 },
-    "src/contexts/operations/domain/resource-information-file.aggregate.ts": { "minKilled": 59, "maxGaps": 0, "maxUnowned": 0 },
-    "src/contexts/operations/application/resource-write-file.command.ts": { "minKilled": 49, "maxGaps": 0, "maxUnowned": 0 },
-    "src/contexts/operations/domain/resource-information-knowledge-entry.aggregate.ts": { "minKilled": 106, "maxGaps": 0, "maxUnowned": 0 },
-    "src/contexts/operations/application/resource-manage-knowledge-entry.command.ts": { "minKilled": 34, "maxGaps": 0, "maxUnowned": 0 },
-    "src/contexts/communication/domain/channel-group-binding-group-work.policy.ts": { "minKilled": 92, "maxGaps": 0, "maxUnowned": 0 },
-    "src/contexts/operations/domain/resource-financial-receipt.vo.ts": { "minKilled": 39, "maxGaps": 0, "maxUnowned": 0 },
+    "src/contexts/operations/domain/workforce-participation-interval.aggregate.ts": {
+      "minKilled": 80,
+      "maxGaps": 0,
+      "maxUnowned": 0
+    },
+    "src/contexts/operations/domain/resource-information-asset.vo.ts": {
+      "minKilled": 15,
+      "maxGaps": 0,
+      "maxUnowned": 0
+    },
+    "src/contexts/operations/domain/resource-information-extraction-sources.service.ts": {
+      "minKilled": 10,
+      "maxGaps": 0,
+      "maxUnowned": 0
+    },
+    "src/contexts/operations/application/resource-extract-work-items.query.ts": {
+      "minKilled": 70,
+      "maxGaps": 0,
+      "maxUnowned": 0
+    },
+    "src/contexts/operations/application/resource-read-files.query.ts": {
+      "minKilled": 40,
+      "maxGaps": 0,
+      "maxUnowned": 0
+    },
+    "src/contexts/operations/domain/resource-information-file.aggregate.ts": {
+      "minKilled": 59,
+      "maxGaps": 0,
+      "maxUnowned": 0
+    },
+    "src/contexts/operations/application/resource-write-file.command.ts": {
+      "minKilled": 49,
+      "maxGaps": 0,
+      "maxUnowned": 0
+    },
+    "src/contexts/operations/domain/resource-information-knowledge-entry.aggregate.ts": {
+      "minKilled": 106,
+      "maxGaps": 0,
+      "maxUnowned": 0
+    },
+    "src/contexts/operations/application/resource-manage-knowledge-entry.command.ts": {
+      "minKilled": 34,
+      "maxGaps": 0,
+      "maxUnowned": 0
+    },
+    "src/contexts/communication/domain/channel-group-binding-group-work.policy.ts": {
+      "minKilled": 92,
+      "maxGaps": 0,
+      "maxUnowned": 0
+    },
+    "src/contexts/operations/domain/resource-financial-receipt.vo.ts": {
+      "minKilled": 39,
+      "maxGaps": 0,
+      "maxUnowned": 0
+    },
     "src/contexts/platform/domain/preference-localization-interface-locale.vo.ts": {
       "minKilled": 8,
       "maxGaps": 0,

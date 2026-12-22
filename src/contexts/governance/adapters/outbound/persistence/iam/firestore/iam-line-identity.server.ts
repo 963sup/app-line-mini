@@ -2,7 +2,6 @@ import type { ChatLinkStore } from '../../../../../../communication/contracts/ch
 import { readSnapshots } from '../../../../../../../infrastructure/integrations/firebase-admin/firestore/firebase-admin-query-documents.server.ts'
 import type { TransactionScope } from '../../../../../../../core/transaction/transaction-scope.core.ts'
 import { firestoreTransaction } from '../../../../../../../infrastructure/integrations/firebase-admin/firestore/firebase-admin-transaction-scope.server.ts'
-import { firestoreUsernames } from '../../organization/firestore/organization-username.server.ts'
 
 import { stableTupleKey } from '../../../../../../../infrastructure/persistence/firestore/firestore-stable-tuple-key.server.ts'
 import {
@@ -91,6 +90,7 @@ export function lineRegistrationStore(
   channelId: string,
   destination: string,
   subject: string,
+  names: RegistrationStore['names'],
 ): RegistrationStore {
   const { db, transaction } = firestoreTransaction(scope)
   const bindingId = lineBindingId(channelId, subject)
@@ -121,7 +121,7 @@ export function lineRegistrationStore(
       transaction.set(draft, { ...step, expiresAt: new Date(step.expires) })
     },
     identity: () => readBinding(transaction, binding, channelId, subject),
-    names: firestoreUsernames(scope),
+    names,
     create(uid, displayName, name) {
       transaction.create(binding, { uid })
       transaction.create(db.collection('users').doc(uid), {

@@ -3,6 +3,7 @@ import { updatePrivateDelivery } from '../../../contexts/communication/contracts
 import type { RegistrationReply } from '../../../contexts/governance/adapters/inbound/line/line-registration.server.ts'
 import { configuredChatLink } from '../account/account-chat-link.server.ts'
 import { randomUUID } from 'node:crypto'
+import { firestoreUsernames } from '../../../contexts/governance/adapters/outbound/persistence/organization/firestore/organization-username.server.ts'
 import { registerLineChat } from '../../../contexts/governance/contracts/iam-application.api.ts'
 import { firestoreUnitOfWork } from '../../../infrastructure/integrations/firebase-admin/firestore/firebase-admin-unit-of-work.server.ts'
 import { ensureFirebaseUser } from '../../../infrastructure/integrations/firebase-admin/auth/firebase-admin-identity.server.ts'
@@ -45,7 +46,14 @@ export function handleRegistration(
         newId: randomUUID,
         now,
         work: firestoreUnitOfWork(),
-        store: (scope) => lineRegistrationStore(scope, channel, batch.destination, subject),
+        store: (scope) =>
+          lineRegistrationStore(
+            scope,
+            channel,
+            batch.destination,
+            subject,
+            firestoreUsernames(scope),
+          ),
         ensureUser: ensureFirebaseUser,
       })
     },

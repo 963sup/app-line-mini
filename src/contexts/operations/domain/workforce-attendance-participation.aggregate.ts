@@ -115,48 +115,6 @@ export function activeReference(
   return { ownerId, repositoryId, sessionId, ownerGeneration }
 }
 
-export type ParticipationInterval = Readonly<{
-  id: string
-  subject: string
-  kind: 'movement' | 'break'
-  from: number
-  until?: number
-}>
-
-/** Movement and break have independent pairing keys. Neither changes the check-in pointer. */
-export function changeParticipationInterval(
-  active: ParticipationInterval | undefined,
-  input: { id: string; subject: string; kind: ParticipationInterval['kind']; endId?: string },
-  now: number,
-) {
-  const conflict = { status: 'conflict' } as const
-  if (!isParticipationTime(now)) return conflict
-  if (input.endId === undefined) {
-    if (active) return conflict
-    return {
-      status: 'ok',
-      interval: {
-        id: input.id,
-        subject: input.subject,
-        kind: input.kind,
-        from: now,
-        status: 'open',
-      },
-    } as const
-  }
-  if (
-    !active ||
-    active.subject !== input.subject ||
-    active.kind !== input.kind ||
-    active.id !== input.endId ||
-    active.until !== undefined ||
-    !isParticipationTime(active.from) ||
-    active.from > now
-  )
-    return conflict
-  return { status: 'ok', interval: { ...active, until: now, status: 'closed' } } as const
-}
-
 export type ParticipationCorrection = Readonly<{
   id: string
   subject: string

@@ -248,13 +248,11 @@ retainContracts('workforce', 'resource', {
     cancelMovement: 'resource.human.cancelMovement',
     correctParticipation: 'resource.human.correctParticipation',
     endBreak: 'resource.human.endBreak',
-    endMovement: 'resource.human.endMovement',
     list: 'resource.human.list',
     rejectCorrection: 'resource.human.rejectCorrection',
     rejectLeave: 'resource.human.rejectLeave',
     requestLeave: 'resource.human.requestLeave',
     startBreak: 'resource.human.startBreak',
-    startMovement: 'resource.human.startMovement',
   },
 })
 retainContracts('notification', 'repository', {
