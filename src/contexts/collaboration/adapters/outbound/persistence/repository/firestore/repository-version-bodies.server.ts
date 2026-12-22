@@ -33,9 +33,22 @@ export function storeHistory(
   state: VersionState,
   known: ReadonlySet<string> = new Set(),
 ) {
+  // Logical UTF-8 payload size, counted once per retained data revision in this repository.
+  // External file/wiki references and storage metadata do not belong to the version body.
+  const revisions = new Set<string>()
+  let retainedBytes = 0
+  for (const commit of state.commits)
+    for (const entry of commit.snapshot) {
+      if (entry.kind !== 'data') continue
+      const key = JSON.stringify([entry.sourceRepositoryId, entry.resourceId, entry.revisionId])
+      if (revisions.has(key)) continue
+      revisions.add(key)
+      retainedBytes += Buffer.byteLength(entry.content)
+    }
   const saved = new Map<string, Body>()
   return {
     ...state,
+    retainedBytes,
     commits: state.commits.map((commit) => ({
       ...commit,
       snapshot: commit.snapshot.map((entry) => {
@@ -65,8 +78,11 @@ export async function loadHistory(
   root: DocumentReference,
   known?: Set<string>,
 ): Promise<VersionState | undefined> {
-  const state = (await tx.get(root)).data() as History | undefined
-  if (!state) return
+  const stored = (await tx.get(root)).data() as (History & { retainedBytes?: number }) | undefined
+  if (!stored) return
+  const { retainedBytes, ...state } = stored
+  if (retainedBytes !== undefined && (!Number.isSafeInteger(retainedBytes) || retainedBytes < 0))
+    throw Error('Invalid retained bytes')
   const bodies = new Map<string, Promise<string>>()
   async function readVerifiedHistoryBody({ hash, parts }: Body) {
     if (!/^[a-f0-9]{64}$/.test(hash) || !Number.isSafeInteger(parts) || parts < 1 || parts > 8)

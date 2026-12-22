@@ -240,6 +240,7 @@ it('keeps creation authority on the directory RPC and exposes repository arrays 
     has_projects: true,
     has_discussions: true,
     has_pages: false,
+    mirror_url: null,
     has_pull_requests: true,
     allow_merge_commit: true,
     allow_update_branch: true,
@@ -1032,6 +1033,8 @@ it('keeps public identities on successful writes and enforces integer references
       has_projects: true,
       has_discussions: true,
       has_pages: false,
+      mirror_url: null,
+      size: 0,
       has_pull_requests: true,
       allow_merge_commit: true,
       allow_update_branch: true,
@@ -1304,6 +1307,8 @@ it('uses the same authenticated user resource on PATCH and GET and rejects wrapp
     owned_private_repos: 2,
     collaborators: 2,
     total_private_repos: 5,
+    two_factor_authentication: true,
+    disk_usage: 12,
     private_gists: 3,
     public_gists: 1,
     updated_at: '2026-02-01T00:00:00.000Z',
@@ -1468,6 +1473,7 @@ it('uses the authorized document branch in directory and detail without exposing
       has_projects: true,
       has_discussions: true,
       has_pages: false,
+      mirror_url: null,
       has_pull_requests: true,
       allow_merge_commit: true,
       allow_update_branch: true,
@@ -1548,6 +1554,8 @@ it('requires an organization address on creation and on every organization direc
     has_projects: true,
     has_discussions: true,
     has_pages: false,
+    mirror_url: null,
+    size: 0,
     has_pull_requests: true,
     allow_merge_commit: true,
     allow_update_branch: true,
@@ -1665,6 +1673,7 @@ it('requires authorized history for detail and mutation rereads while preserving
     createdAt: 0,
     modifiedAt: 1,
     historyLoaded: true,
+    retainedBytes: 1025,
     defaultBranch: 'main',
     fork: false,
     openWork: 0,
@@ -1695,6 +1704,7 @@ it('requires authorized history for detail and mutation rereads while preserving
       'pushed_at',
       'open_issues',
       'open_issues_count',
+      'size',
     ])
       expect(safeParse(contract.output, { ...full, [key]: undefined }).success).toBe(false)
   }
@@ -1706,6 +1716,7 @@ it('distinguishes stars from eligible subscriptions and withholds both on summar
     createdAt: 0,
     modifiedAt: 1,
     historyLoaded: true,
+    retainedBytes: 1025,
     defaultBranch: 'main',
     fork: false,
     openWork: 0,
@@ -1714,6 +1725,7 @@ it('distinguishes stars from eligible subscriptions and withholds both on summar
     subscribers: 2,
   }
   expect(repositoryDetail(row)).toMatchObject({
+    size: 2,
     watchers: 7,
     watchers_count: 7,
     forks: 3,
@@ -1723,7 +1735,13 @@ it('distinguishes stars from eligible subscriptions and withholds both on summar
   })
   expect(repositoryDetail({ ...row, summaryOnly: true })).toBeUndefined()
   expect(repositoryDetail({ ...row, historyLoaded: false })).toBeUndefined()
-  for (const field of ['watchers', 'watchers_count', 'stargazers_count', 'subscribers_count'])
+  for (const field of [
+    'watchers',
+    'watchers_count',
+    'stargazers_count',
+    'subscribers_count',
+    'size',
+  ])
     expect(repositoryState({ ...row, summaryOnly: true })).not.toHaveProperty(field)
 })
 

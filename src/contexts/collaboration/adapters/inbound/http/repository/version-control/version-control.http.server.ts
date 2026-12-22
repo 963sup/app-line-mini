@@ -1,3 +1,4 @@
+import { collectionQuery, pageOf } from '../repository/collection-query.http.server.ts'
 import { resolveUsernameForActor } from '../../../../../../../bootstrap/operations/account/account-public.server.ts'
 import { createForkContract } from '../../../../../contracts/repository-version-control-create-fork.contract.ts'
 import { createPullContract } from '../../../../../contracts/repository-version-control-create-pull.contract.ts'
@@ -63,23 +64,6 @@ export async function writeVersion({
   )
 }
 
-function pageOf<T>(
-  rows: ReadonlyArray<T>,
-  { page, per_page: size }: { page: number; per_page: number },
-) {
-  const start = (page - 1) * size
-  return rows.slice(start, start + size)
-}
-function collectionQuery(request: Request, params: { ownerId: string; repositoryId: string }) {
-  const q = new URL(request.url).searchParams
-  const entries = Object.fromEntries(q)
-  if (
-    q.size !== Object.keys(entries).length ||
-    Object.keys(entries).some((key) => Object.hasOwn(params, key))
-  )
-    throw Error('Ambiguous query')
-  return { ...entries, ...params }
-}
 export async function listBranches({
   request,
   params: route,
@@ -566,8 +550,17 @@ export async function createFork({ request, params: route }: RepositoryWriteRequ
     request,
     createForkContract,
     async (input) => {
+      const { default_branch_only, ...fields } = input
       const result = await httpResult(
-        withPrincipal(request, { ...input, action: 'fork' as const }, manageVersionControlForActor),
+        withPrincipal(
+          request,
+          {
+            ...fields,
+            ...(default_branch_only && { defaultBranchOnly: default_branch_only }),
+            action: 'fork' as const,
+          },
+          manageVersionControlForActor,
+        ),
       )
       return v.parse(createForkContract.output, result)
     },

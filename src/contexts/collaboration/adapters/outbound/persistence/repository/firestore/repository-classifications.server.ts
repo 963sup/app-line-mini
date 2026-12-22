@@ -57,11 +57,11 @@ export function firestoreClassifications(
     return !!current && !current.archived
   }
 
-  const listLabels: ReadLabels = (target) =>
+  const listLabels: ReadLabels = (target, milestone) =>
     runFirestoreTransaction(
       db,
       async (transaction) => {
-        if (!(await repository.readable(repositoryId, subject, transaction))) return []
+        if (!(await repository.scope(transaction, scope, 'read'))) return []
         if (target?.kind === 'discussion') {
           const discussion = await transaction.get(db.collection('discussions').doc(target.id))
           if (
@@ -71,6 +71,25 @@ export function firestoreClassifications(
             return []
         }
         const entries = await readAt<LabelRecord>(transaction, labels.where('deleted', '==', false))
+        let selected: Set<string> | undefined
+        if (milestone) {
+          const record = await transaction.get(milestones.doc(milestone))
+          if (record.get('repositoryId') !== repositoryId || record.get('state') === 'deleted')
+            return []
+          const links = await readAt<{ milestoneId: string }>(
+            transaction,
+            issueMilestones.where('milestoneId', '==', milestone),
+          )
+          const ids = new Set(links.map((link) => link.id))
+          const edges = await readAt<{ labelId: string; targetId: string }>(
+            transaction,
+            labelAssignments.where('kind', '==', 'issue'),
+          )
+          selected = new Set(
+            edges.filter((edge) => ids.has(edge.targetId)).map((edge) => edge.labelId),
+          )
+        }
+
         const assigned = target
           ? await transaction.get(
               labelAssignments.where('targetId', '==', target.id).where('kind', '==', target.kind),
@@ -82,6 +101,7 @@ export function firestoreClassifications(
             .map((edge) => edge.get('labelId')),
         )
         return entries
+          .filter((row) => !selected || selected.has(row.id))
           .sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()))
           .map(({ id, name, color, description, version }) => ({
             id,
@@ -194,25 +214,21 @@ export function firestoreClassifications(
     runFirestoreTransaction(
       db,
       async (transaction) => {
-        if (!(await repository.readable(repositoryId, subject, transaction))) return []
+        if (!(await repository.scope(transaction, scope, 'read'))) return []
         const entries = await readAt<MilestoneRecord>(transaction, milestones)
-        const assigned = issueId
-          ? (await transaction.get(issueMilestones.doc(issueId))).get('milestoneId')
-          : undefined
+        const links = await readAt<{ milestoneId: string }>(transaction, issueMilestones)
+        const { assigned, totals } = await milestoneTotals(transaction, entries, links)
         return entries
-          .flatMap(({ id, number, title, description, dueOn, state, version }) =>
-            state === 'deleted'
+          .flatMap(({ repositoryId: source, state, ...row }) =>
+            source !== repositoryId || state === 'deleted'
               ? []
               : [
                   {
-                    id,
-                    number,
-                    title,
-                    description,
-                    dueOn,
+                    ...row,
                     state,
-                    version,
-                    assigned: id === assigned,
+                    assigned: !!issueId && assigned.get(issueId)?.id === row.id,
+                    openIssues: totals.get(row.id)?.openIssues ?? 0,
+                    closedIssues: totals.get(row.id)?.closedIssues ?? 0,
                   },
                 ],
           )
@@ -397,6 +413,40 @@ export function firestoreClassifications(
     ])
     return classificationMatches(filter, active, assigned, definitions, edges)
   }
+  async function milestoneTotals(
+    transaction: Transaction,
+    records: Array<MilestoneRecord & { id: string }>,
+    links: Array<{ id: string; milestoneId: string }>,
+    issueId?: string,
+    initial?: { issue: string; milestoneId: string },
+  ) {
+    const byId = new Map(records.map((row) => [row.id, row]))
+    if (initial) {
+      const previous = links.findIndex((link) => link.id === initial.issue)
+      if (previous !== -1) links.splice(previous, 1)
+      links.push({ id: initial.issue, milestoneId: initial.milestoneId })
+    }
+    const assigned = new Map(links.map((row) => [row.id, byId.get(row.milestoneId)]))
+    const totals = new Map<string, { openIssues: number; closedIssues: number }>()
+    const selected = issueId ? assigned.get(issueId)?.id : undefined
+    const targets = links.filter(
+      (link) => assigned.get(link.id) && (!issueId || link.milestoneId === selected),
+    )
+    if (targets.length) {
+      const sources = await transaction.getAll(...targets.map((link) => issues.doc(link.id)), {
+        fieldMask: ['repositoryId', 'closeReason'],
+      })
+      for (const source of sources) {
+        const record = assigned.get(source.id)
+        if (!record || source.get('repositoryId') !== repositoryId) continue
+        const total = totals.get(record.id) ?? { openIssues: 0, closedIssues: 0 }
+        if (source.get('closeReason') === null) total.openIssues++
+        else total.closedIssues++
+        totals.set(record.id, total)
+      }
+    }
+    return { assigned, totals }
+  }
   // Resolve only active facts from this repository in the authorized Issue snapshot.
   async function issueClassifications(
     transaction: Transaction,
@@ -430,31 +480,13 @@ export function firestoreClassifications(
       group.push(label)
       byIssue.set(targetId, group)
     }
-    const byId = new Map(records.map((row) => [row.id, row]))
-    if (initial) {
-      const previous = links.findIndex((link) => link.id === initial.issue)
-      if (previous !== -1) links.splice(previous, 1)
-      links.push({ id: initial.issue, milestoneId: initial.milestoneId })
-    }
-    const assigned = new Map(links.map((row) => [row.id, byId.get(row.milestoneId)]))
-    const totals = new Map<string, { openIssues: number; closedIssues: number }>()
-    const selected = issueId ? assigned.get(issueId)?.id : undefined
-    const targets = links.filter(
-      (link) => assigned.get(link.id) && (!issueId || link.milestoneId === selected),
+    const { assigned, totals } = await milestoneTotals(
+      transaction,
+      records,
+      links,
+      issueId,
+      initial,
     )
-    if (targets.length) {
-      const sources = await transaction.getAll(...targets.map((link) => issues.doc(link.id)), {
-        fieldMask: ['repositoryId', 'closeReason'],
-      })
-      for (const source of sources) {
-        const record = assigned.get(source.id)
-        if (!record || source.get('repositoryId') !== repositoryId) continue
-        const total = totals.get(record.id) ?? { openIssues: 0, closedIssues: 0 }
-        if (source.get('closeReason') === null) total.openIssues++
-        else total.closedIssues++
-        totals.set(record.id, total)
-      }
-    }
     return (id: string) => {
       const record = assigned.get(id)
       return {

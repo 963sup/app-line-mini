@@ -1,4 +1,4 @@
-import { parseSlug, repositoryPathName } from '../../../core/resource/resource-location.core.ts'
+import { parseRepositoryNamespace } from './repository-address.vo.ts'
 import { parseResourceNumber } from './repository-item-location.vo.ts'
 
 /** Include pre-unification pulls without rewriting any published number. */
@@ -12,13 +12,14 @@ export function nextWorkNumber(last: unknown, pulls: ReadonlyArray<number>) {
   if (maximum < Number.MAX_SAFE_INTEGER) return maximum + 1
 }
 
-export function parseWorkReference(value: string) {
+export function parseWorkReference(
+  value: string,
+): { number: number; owner?: string; repo?: string } | undefined {
   const match = /^(?:([^/#]+)\/([^/#]+))?#([1-9][0-9]*)$/.exec(value)
   if (!match) return
   const number = parseResourceNumber(match[3])
   if (!number) return
   if (!match[1]) return { number }
-  const owner = parseSlug(match[1]),
-    repo = repositoryPathName(match[2])
-  if (owner && owner.length <= 39 && !owner.includes('_') && repo) return { owner, repo, number }
+  const address = parseRepositoryNamespace(match[1], match[2])
+  if (address) return { ...address, number }
 }

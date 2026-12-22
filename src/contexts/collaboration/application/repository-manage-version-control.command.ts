@@ -390,6 +390,8 @@ export async function manageVersionControl(
             })
           : { status: 'invalid' }
       }
+      if (input.defaultBranchOnly && branch.name !== state.defaultBranch)
+        return { status: 'conflict' }
       const forkName = repositoryName(input.name)
       if (!forkName) return { status: 'invalid' }
       const created = createFork(

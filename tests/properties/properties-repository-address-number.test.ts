@@ -73,3 +73,53 @@ it('rejects ambiguous prior numbers and does not probe a foreign target after de
     await readRepositoryAddress({ ...named, repo: 'other', ref: 'acme/demo#4' }, denied),
   ).toEqual({ status: 'not-found' })
 })
+
+it('rejects invalid repository namespaces before any source read', async () => {
+  const unreachable = () => {
+    throw Error('invalid address reached source')
+  }
+  for (const owner of ['a_b', 'a'.repeat(40), '..', '']) {
+    expect(
+      await readRepositoryAddress(
+        { owner, repo: 'demo' },
+        { resolve: unreachable, issue: unreachable, pull: unreachable },
+      ),
+    ).toEqual({ status: 'invalid' })
+  }
+})
+
+it('projects authorized classification collections and scoped comments from the canonical name', async () => {
+  const { repositoryIdentity, repositoryOwner, repositoryState } =
+    await import('../../src/contexts/collaboration/contracts/repository-projection.schema.ts')
+  const owner = repositoryOwner(new Request('https://example.org'), 'actor', 'Acme')
+  expect(repositoryIdentity('one', owner, 'A.b')).toMatchObject({
+    labels_url: '/api/repos/Acme/A.b/labels',
+    milestones_url: '/api/repos/Acme/A.b/milestones',
+    issue_comment_url: '/api/repos/Acme/A.b/issues/{issue_number}/comments',
+  })
+  expect(repositoryState({})).toHaveProperty('mirror_url', null)
+})
+
+it('keeps classification access bound to the resolved owner after transfer', async () => {
+  const { readRepositoryOperationScope } =
+    await import('../../src/contexts/collaboration/application/repository-read-operation-scope.query.ts')
+  const current = () =>
+    Promise.resolve({
+      ownerId: 'new',
+      ownerGeneration: 3,
+      ownerVersion: 2,
+      canMaintain: true,
+      canManage: true,
+      archived: false,
+    })
+  const intent = { subject: 'reader', repositoryId: 'same' }
+  expect(
+    await readRepositoryOperationScope('reader', { ...intent, ownerId: 'old' }, current),
+  ).toEqual({ status: 'not-found' })
+  expect(
+    await readRepositoryOperationScope('reader', { ...intent, ownerId: 'new' }, current),
+  ).toMatchObject({
+    status: 'ok',
+    scope: { ...intent, ownerGeneration: 3, ownerVersion: 2, ownerId: 'new' },
+  })
+})

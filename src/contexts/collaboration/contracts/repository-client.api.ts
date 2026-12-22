@@ -1,10 +1,7 @@
-import { readAddressContract } from './repository-read-address.contract.ts'
+import { repositoryPaths } from './repository-path.schema.ts'
 
 export function repositoryApiPath(owner: string, repo: string) {
-  return readAddressContract.http.path
-    .replace('$owner', encodeURIComponent(owner))
-    .replace('$repo', encodeURIComponent(repo))
-    .replace(/\/$/, '')
+  return repositoryPaths(owner, repo).url
 }
 export { parseWorkReference } from '../domain/repository-work-number.vo.ts'
 export { permitsDirectRole } from '../domain/repository-grants.policy.ts'

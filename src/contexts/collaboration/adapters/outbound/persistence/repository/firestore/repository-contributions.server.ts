@@ -128,7 +128,13 @@ export function readRepositoryContributors(
     ownerId,
     repositoryId,
     includeCommunity,
-  }: { ownerId: string; repositoryId: string; includeCommunity?: boolean },
+    collection,
+  }: {
+    ownerId: string
+    repositoryId: string
+    includeCommunity?: boolean
+    collection?: 'stargazers' | 'watchers'
+  },
 ) {
   return runFirestoreTransaction(
     db,
@@ -140,11 +146,13 @@ export function readRepositoryContributors(
         ownerId,
       )
       if (!eligible) return { status: 'not-found' } as const
-      const issues = await tx.get(
-        db.collection('issues').where('repositoryId', '==', repositoryId).select('createdBy'),
-      )
+      const issues = collection
+        ? undefined
+        : await tx.get(
+            db.collection('issues').where('repositoryId', '==', repositoryId).select('createdBy'),
+          )
       const counts = new Map<string, number>()
-      for (const issue of issues.docs) {
+      for (const issue of issues?.docs ?? []) {
         const uid = issue.get('createdBy')
         if (typeof uid === 'string' && uid.length) counts.set(uid, (counts.get(uid) ?? 0) + 1)
       }
@@ -153,14 +161,16 @@ export function readRepositoryContributors(
         .sort((a, b) => b.count - a.count || a.uid.localeCompare(b.uid))
       if (!includeCommunity) return { status: 'ok', contributors } as const
       const [stars, subscriptions] = await Promise.all([
-        readCompleteView(
-          tx,
-          db
-            .collection('repositoryStars')
-            .where('repositoryId', '==', repositoryId)
-            .select('subject'),
-        ),
-        readWatchSubjects(scope, repositoryId),
+        collection === 'watchers'
+          ? { docs: [] }
+          : readCompleteView(
+              tx,
+              db
+                .collection('repositoryStars')
+                .where('repositoryId', '==', repositoryId)
+                .select('subject'),
+            ),
+        collection === 'stargazers' ? [] : readWatchSubjects(scope, repositoryId),
       ])
       const visible = (ids: ReadonlyArray<unknown>) =>
         [

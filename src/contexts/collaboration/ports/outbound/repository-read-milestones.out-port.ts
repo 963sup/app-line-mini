@@ -8,4 +8,12 @@ export type Milestone = {
   version: number
   assigned: boolean
 }
-export type ReadMilestones = (issueId?: string) => Promise<Array<Milestone>>
+type MilestoneSnapshot = Milestone & {
+  openIssues: number
+  closedIssues: number
+  createdAt: number
+  updatedAt: number
+  closedAt: number | null
+  createdBy: string
+}
+export type ReadMilestones = (issueId?: string) => Promise<Array<MilestoneSnapshot>>

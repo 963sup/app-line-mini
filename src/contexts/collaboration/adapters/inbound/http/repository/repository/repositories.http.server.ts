@@ -162,6 +162,8 @@ function initialState(
   const at = new Date(repository.createdAt).toISOString()
   return {
     ...repositoryFeatures(features),
+    mirror_url: null,
+    size: 0,
     ...repositorySocialCounts(0, 0, 0),
     governanceVersion: 0 as const,
     open_issues: 0,

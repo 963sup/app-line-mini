@@ -288,7 +288,9 @@ it('returns current issue labels, milestone, lock and moderated count on lists a
   expect(result).toMatchObject({
     comments: 1,
     locked: true,
-    labels: [{ ...label, url: 'https://example.org/api/repos/owner/demo/labels/Needs%20review' }],
+    labels: [
+      { ...label, url: 'https://example.org/api/repos/owner/demo/labels?name=Needs%20review' },
+    ],
     milestone: {
       id: 'm',
       number: 4,

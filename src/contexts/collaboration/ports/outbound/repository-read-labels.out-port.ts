@@ -8,4 +8,4 @@ export type Label = {
   version: number
   assigned: boolean
 }
-export type ReadLabels = (target?: LabelTarget) => Promise<Array<Label>>
+export type ReadLabels = (target?: LabelTarget, milestone?: string) => Promise<Array<Label>>

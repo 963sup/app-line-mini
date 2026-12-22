@@ -7,13 +7,17 @@
 
 ## Scope
 
-變更申請與衍生副本的公開排序。
+變更申請、衍生副本與已授權社群名單的公開排序。
 
 ## Laws
 
 ### REPO-ORDER-01
 
 活動與留言數分開排序。長期申請限超過一個月且最近一個月仍有活動的開放申請。收藏別名順序一致。
+
+### REPO-COMMUNITY-01
+
+社群名單先排除無可見公開名稱的項目，再分頁。僅明確要求匿名貢獻時得保留筆數，且不得包含識別。
 
 ## Authority
 
@@ -43,6 +47,7 @@
 
 以 UTC 曆月截斷月底。
 */
+import { communityPage } from '../../../src/contexts/collaboration/domain/repository-public-page.policy.ts'
 import { differs, oracleProperty, pass } from '@tanstack/oracles'
 import * as pulls from '../../../src/contexts/collaboration/contracts/repository-version-control-list-pulls.contract.ts'
 import * as forks from '../../../src/contexts/collaboration/contracts/repository-version-control-list-forks.contract.ts'
@@ -114,6 +119,50 @@ oracleProperty<(typeof histories)[number], unknown>({
       law: id,
       history: { enumerated: 0 },
       corrupt: () => [{ checkpoint: 'order', value: [1, 2, 3, 4] }],
+    },
+  ],
+})
+
+const community = 'REPO-COMMUNITY-01'
+const examples = [
+  { page: 1, anon: false, expected: [{ id: 'b', login: 'bob', count: 2 }] },
+  { page: 2, anon: false, expected: [] },
+  { page: 1, anon: true, expected: [{ count: 4 }] },
+  { page: 2, anon: true, expected: [{ id: 'b', login: 'bob', count: 2 }] },
+]
+oracleProperty<(typeof examples)[number], unknown>({
+  id: community,
+  law: {
+    statement:
+      'Remove unnamed identities before pagination and expose only counts for requested anonymous contributions.',
+    authority: 'Repository community disclosure',
+    limits: 'Already authorized, ordered sources.',
+  },
+  owns: ['src/contexts/collaboration/domain/repository-public-page.policy.ts#communityPage'],
+  histories: examples,
+  label: (h) => JSON.stringify(h),
+  model: (h) => h.expected,
+  driver(h, observe) {
+    observe(
+      'visible',
+      communityPage(
+        [
+          { uid: 'withheld', count: 4 },
+          { uid: 'b', count: 2 },
+        ],
+        new Map([['b', 'bob']]),
+        { ...h, per_page: 1 },
+      ),
+    )
+  },
+  check: (_, trace, expected) =>
+    differs('visible', community, trace, [{ checkpoint: 'visible', value: expected }]) ?? pass,
+  calibrations: [
+    {
+      name: 'pages before withholding',
+      law: community,
+      history: { enumerated: 0 },
+      corrupt: () => [{ checkpoint: 'visible', value: [] }],
     },
   ],
 })

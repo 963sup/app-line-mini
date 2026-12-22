@@ -9,6 +9,7 @@ import {
 } from '../../../../contexts/governance/adapters/outbound/persistence/organization/firestore/organization-ownership.server.ts'
 import { matchesRequiredSubject } from '../../../../core/authorization/authorization-expected-subject.core.ts'
 import type { Principal } from '../../../../core/identity/identity-principal.core.ts'
+import { firebaseSecondFactorEnrolled } from '../../../../infrastructure/integrations/firebase-admin/auth/firebase-admin-identity.server.ts'
 import { adminFirestore } from '../../../../infrastructure/integrations/firebase-admin/firestore/firebase-admin-firestore.server.ts'
 import {
   readPublicProfile,
@@ -52,8 +53,9 @@ export async function setFollowForActor(
 /** Personal publication and membership counts are visible only to the account holder. */
 export async function ownPublicationCounts({ subject }: Principal) {
   const db = adminFirestore()
-  const [library, counts] = await Promise.all([
+  const [library, two_factor_authentication, counts] = await Promise.all([
     firestoreGistLibrary(db).read(subject),
+    firebaseSecondFactorEnrolled(subject),
     firestoreOwnership(db)
       .membershipSummaries(subject)
       .then((accounts) =>
@@ -65,7 +67,12 @@ export async function ownPublicationCounts({ subject }: Principal) {
   ])
   if (!library) return
   const public_gists = library.gists.filter((gist) => gist.public === true).length
-  return { ...counts, public_gists, private_gists: library.gists.length - public_gists }
+  return {
+    ...counts,
+    two_factor_authentication,
+    public_gists,
+    private_gists: library.gists.length - public_gists,
+  }
 }
 export async function organizationPublication(ownerId: string) {
   const db = adminFirestore()

@@ -42,10 +42,14 @@ export function manageMilestonesForActor(
 
 export function readLabelsForActor(
   actor: Principal,
-  intent: { subject: string; repositoryId: string } & { target?: LabelTarget },
+  intent: { subject: string; repositoryId: string } & { target?: LabelTarget; milestone?: string },
 ) {
   return withRepositoryAccess(resolveRepositoryOperationScope(actor, intent), (access) =>
-    readLabels(firestoreClassifications(adminFirestore(), access.scope).listLabels, intent.target),
+    readLabels(
+      firestoreClassifications(adminFirestore(), access.scope).listLabels,
+      intent.target,
+      intent.milestone,
+    ),
   )
 }
 

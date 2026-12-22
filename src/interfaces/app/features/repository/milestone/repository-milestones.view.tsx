@@ -153,7 +153,11 @@ export function RepositoryMilestones({
           {shown.length > 0 && (
             <div className="resource-list">
               {shown.map((m) => (
-                <article key={m.id} className="grid gap-2 resource-list-row">
+                <article
+                  id={'milestone-' + m.number}
+                  key={m.id}
+                  className="grid gap-2 resource-list-row"
+                >
                   <h3>
                     #{m.number} {m.title}
                   </h3>

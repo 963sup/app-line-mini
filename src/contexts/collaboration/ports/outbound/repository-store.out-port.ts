@@ -67,7 +67,13 @@ export type VersionCommand = VersionScope & { requestId: string } & (
         sha?: string
         content: string | null
       }
-    | { action: 'fork'; branch: string; expectedHeadCommitId: string; name: string }
+    | {
+        action: 'fork'
+        defaultBranchOnly?: true
+        branch: string
+        expectedHeadCommitId: string
+        name: string
+      }
     | {
         action: 'create-pull'
         baseBranch: string

@@ -29,6 +29,8 @@ export const createRepositoryContract = {
       homepage: v.nullable(v.string()),
       description: v.nullable(v.string()),
       ...repositoryFeatureFields,
+      mirror_url: v.nullable(v.string()),
+      size: v.pipe(v.number(), v.safeInteger(), v.minValue(0)),
       ...repositorySocialFields,
       governanceVersion: v.literal(0),
       open_issues: v.pipe(v.number(), v.safeInteger(), v.minValue(0)),

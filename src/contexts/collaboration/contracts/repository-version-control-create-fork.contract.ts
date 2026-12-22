@@ -9,6 +9,7 @@ export const createForkContract = {
   http: { method: 'POST', path: '/api/repos/$owner/$repo/forks', status: 202 },
   input: v.strictObject({
     ...versionWrite,
+    default_branch_only: v.optional(v.literal(true)),
     branch: v.pipe(v.string(), v.check(isValidBranchName)),
     expectedHeadCommitId: resourceFieldSchema,
     name: v.pipe(v.string(), v.trim(), v.minLength(1), v.maxLength(512)),

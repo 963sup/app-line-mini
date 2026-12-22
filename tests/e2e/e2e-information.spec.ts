@@ -441,10 +441,35 @@ test('named repository addresses share numbers, isolate readers and follow renam
       created_at: expect.any(String),
     },
   })
+  expect(created.body).toMatchObject({
+    labels_url: '/api/repos/' + username + '/' + name + '/labels',
+    milestones_url: '/api/repos/' + username + '/' + name + '/milestones',
+    mirror_url: null,
+    size: 0,
+  })
+  for (const relation of [
+    '/labels',
+    '/milestones',
+    '/contributors',
+    '/subscribers',
+    '/stargazers',
+  ]) {
+    expect(await api(page, path + relation)).toMatchObject({ code: 200, body: [] })
+    for (const query of ['?page=1&page=2', '?ownerId=other', '?per_page=101'])
+      expect((await api(page, path + relation + query)).code).toBe(400)
+  }
   const other = await browser.newPage()
   try {
     await login(other, 'Local developer')
     expect((await api(other, path)).code).toBe(404)
+    for (const relation of [
+      '/labels',
+      '/milestones',
+      '/contributors',
+      '/subscribers',
+      '/stargazers',
+    ])
+      expect((await api(other, path + relation)).code).toBe(404)
     expect((await api(other, path + '/issues')).code).toBe(404)
   } finally {
     await other.close()
@@ -516,6 +541,7 @@ test('named repository addresses share numbers, isolate readers and follow renam
     content: 'hello',
   })
   expect(pushed.code).toBe(200)
+  expect((await api(page, path)).body.size).toBe(1)
   const issue = { title: 'Concurrent work', requestId: randomUUID() }
   const pull = {
     subject,
@@ -533,8 +559,17 @@ test('named repository addresses share numbers, isolate readers and follow renam
   expect(i.code).toBe(201)
   expect(await api(page, '/api/user')).toMatchObject({
     code: 200,
-    body: { id: subject, login: username },
+    body: {
+      id: subject,
+      login: username,
+      two_factor_authentication: false,
+      disk_usage: expect.any(Number),
+    },
   })
+  expect((await api(page, path + '/contributors?anon=1')).body).toMatchObject([
+    { login: username, contributions: 1 },
+  ])
+  expect((await api(page, path + '/contributors?page=2&per_page=1')).body).toEqual([])
   const projectTitle = 'Review ' + randomUUID().slice(0, 8)
   expect(
     await callOperation(page, 'createProject', {
@@ -596,6 +631,15 @@ test('named repository addresses share numbers, isolate readers and follow renam
   for (const sort of ['updated', 'popularity', 'long-running'])
     expect((await api(page, path + '/pulls?sort=' + sort)).code).toBe(200)
   expect((await api(page, path)).body).toMatchObject({ forks_count: 0, forks: 0 })
+  expect(
+    (
+      await api(page, path + '/forks', {
+        ...fork,
+        requestId: randomUUID(),
+        default_branch_only: true,
+      })
+    ).code,
+  ).toBe(409)
   const copy = await api(page, path + '/forks', fork)
   expect(copy).toMatchObject({ code: 202, body: { repositoryId: expect.any(String) } })
   expect(await api(page, path + '/forks', fork)).toEqual(copy)
@@ -621,6 +665,26 @@ test('named repository addresses share numbers, isolate readers and follow renam
       title: 'Release',
     }),
   ).toMatchObject({ status: 'ok' })
+  expect((await api(page, path + '/labels')).body).toMatchObject([
+    { name: 'Ops', archived_at: null, archived_by: null, default: false },
+  ])
+  expect((await api(page, path + '/milestones?sort=completeness')).body).toMatchObject([
+    { title: 'Release', number: 1, open_issues: 0, closed_issues: 0, creator: { login: username } },
+  ])
+  for (const [relation, fields] of [
+    ['/labels', { name: 'Urgent', color: 'ff0000' }],
+    ['/milestones', { title: 'Review', due_on: '2027-01-01' }],
+  ] as const) {
+    const body = { ...fields, requestId: randomUUID() }
+    expect((await api(page, path + relation, { ...body, ownerId: 'spoof' })).code).toBe(400)
+    const first = await api(page, path + relation, body)
+    expect(first).toMatchObject({ code: 201, body: fields })
+    expect((await api(page, first.body.url)).body).toMatchObject([
+      { id: body.requestId, ...fields },
+    ])
+    expect(await api(page, path + relation, body)).toEqual(first)
+    expect((await api(page, path + relation, { ...body, description: 'different' })).code).toBe(409)
+  }
   const child = {
     title: 'Next',
     requestId: randomUUID(),
@@ -636,6 +700,7 @@ test('named repository addresses share numbers, isolate readers and follow renam
   ])
     expect((await api(page, path + '/issues', { ...child, ...invalid })).code).toBe(409)
   const next = await api(page, path + '/issues', child)
+  expect((await api(page, next.body.milestone.labels_url)).body).toMatchObject([{ name: 'Ops' }])
   expect(next).toMatchObject({
     code: 201,
     body: {

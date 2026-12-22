@@ -78,7 +78,7 @@
 ## repository
 
 - [actions](repository/actions.md) · [Oracle](../../tests/oracles/repository/repository-actions.oracle.test.ts) · REPO-ACTIONS-01, REPO-ACTIONS-02
-- [address-number](repository/address-number.md) · [Oracle](../../tests/oracles/repository/repository-address-number.oracle.test.ts) · REPO-NUMBER-01, REPO-REFERENCE-01
+- [address-number](repository/address-number.md) · [Oracle](../../tests/oracles/repository/repository-address-number.oracle.test.ts) · REPO-NUMBER-01, REPO-REFERENCE-01, REPO-LOCATOR-01, REPO-PATH-01
 - [document](repository/document.md) · [Oracle](../../tests/oracles/repository/repository-document.oracle.test.ts) · REPO-DOCUMENT-01
 - [enterprise-team](repository/enterprise-team.md) · [Oracle](../../tests/oracles/repository/repository-enterprise-team.oracle.test.ts) · REPO-ET-01, REPO-ET-02
 - [group-delivery](repository/group-delivery.md) · [Oracle](../../tests/oracles/repository/repository-group-delivery.oracle.test.ts) · REPO-GROUP-01
@@ -86,7 +86,7 @@
 - [issue-classification](repository/issue-classification.md) · [Oracle](../../tests/oracles/repository/repository-issue-classification.oracle.test.ts) · REPO-ISSUE-CLASSIFY-01
 - [issue-participation](repository/issue-participation.md) · [Oracle](../../tests/oracles/repository/repository-issue-participation.oracle.test.ts) · REPO-ISSUE-ACTORS-01
 - [issue-relations](repository/issue-relations.md) · [Oracle](../../tests/oracles/repository/repository-issue-relations.oracle.test.ts) · REPO-GRAPH-01
-- [order](repository/order.md) · [Oracle](../../tests/oracles/repository/repository-order.oracle.test.ts) · REPO-ORDER-01
+- [order](repository/order.md) · [Oracle](../../tests/oracles/repository/repository-order.oracle.test.ts) · REPO-ORDER-01, REPO-COMMUNITY-01
 - [organization-map](repository/organization-map.md) · [Oracle](../../tests/oracles/repository/repository-organization-map.oracle.test.ts) · ORG-MAP-01
 - [publication](repository/publication.md) · [Oracle](../../tests/oracles/repository/repository-publication.oracle.test.ts) · REPO-PUBLICATION-01
 - [settings](repository/settings.md) · [Oracle](../../tests/oracles/repository/repository-settings.oracle.test.ts) · REPO-SETTINGS-01

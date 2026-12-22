@@ -9,6 +9,8 @@
 
 已取得建立權限的單次交易，包含舊版獨立配號的 Pull Request。
 
+分類讀寫須核對解析地址與當下歸屬。
+
 ## Laws
 
 ### REPO-NUMBER-01
@@ -18,6 +20,14 @@
 ### REPO-REFERENCE-01
 
 短引用限正整數。跨儲存庫引用應保留完整擁有者與名稱，拒絕缺漏的路徑及不安全的編號。
+
+### REPO-LOCATOR-01
+
+擁有者與儲存庫識別必須共同指向目前資源。移轉後，舊擁有者不得取得新的分類讀寫範圍。
+
+### REPO-PATH-01
+
+同一公開名稱的網頁與 API 路徑須共用相同的兩個編碼區段，保留大小寫，拒絕區段外溢。
 
 ## Authority
 
@@ -41,12 +51,16 @@
 
 ## Known Limitations
 
-本法則只測試配號決策。競爭寫入及收據由交易測試驗證。
+定位與配號決策由獨立輸入驗證。競爭寫入及收據由交易測試驗證。
 
 ## Unresolved Design Decisions
 
 歷史重號保留原始類型與編號，無類型的歧義引用拒絕解析。
 */
+import {
+  repositoryLocator,
+  repositoryPaths,
+} from '../../../src/contexts/collaboration/domain/repository-address.vo.ts'
 import { differs, oracleProperty, pass } from '@tanstack/oracles'
 import {
   nextWorkNumber,
@@ -142,6 +156,80 @@ oracleProperty<(typeof refs)[number], unknown>({
       law: referenceId,
       history: { enumerated: 1 },
       corrupt: () => [{ checkpoint: 'reference', value: { number: 9 } }],
+    },
+  ],
+})
+
+const locatorId = 'REPO-LOCATOR-01'
+const locators = [
+  { owner: 'org:a', repository: 'r', current: 'org:a', expected: true },
+  { owner: 'org:a', repository: 'r', current: 'org:b', expected: false },
+  { owner: 'org:a', repository: '', current: 'org:a', expected: false },
+  { owner: '', repository: 'r', current: '', expected: false },
+]
+oracleProperty<(typeof locators)[number], unknown>({
+  id: locatorId,
+  law: {
+    statement:
+      'A repository locator requires both identifiers and the current owner must match the resolved owner.',
+    authority: 'Repository ownership',
+    limits: 'Same repository lookup, before transaction authorization.',
+  },
+  owns: ['src/contexts/collaboration/domain/repository-address.vo.ts#repositoryLocator'],
+  histories: locators,
+  label: (h) => JSON.stringify(h),
+  model: (h) => (h.expected ? { ownerId: h.owner, repositoryId: h.repository } : null),
+  driver(h, observe) {
+    observe('locator', repositoryLocator(h.owner, h.repository, h.current) ?? null)
+  },
+  check: (_, trace, expected) =>
+    differs('locator', locatorId, trace, [{ checkpoint: 'locator', value: expected }]) ?? pass,
+  calibrations: [
+    {
+      name: 'accepts transferred repository',
+      law: locatorId,
+      history: { enumerated: 1 },
+      corrupt: () => [{ checkpoint: 'locator', value: { ownerId: 'org:a', repositoryId: 'r' } }],
+    },
+  ],
+})
+
+const pathId = 'REPO-PATH-01'
+const paths = [
+  { owner: 'Acme', name: 'Demo.v2', web: '/Acme/Demo.v2', api: '/api/repos/Acme/Demo.v2' },
+  {
+    owner: 'a b',
+    name: '分/組#1',
+    web: '/a%20b/%E5%88%86%2F%E7%B5%84%231',
+    api: '/api/repos/a%20b/%E5%88%86%2F%E7%B5%84%231',
+  },
+  { owner: 'a/b', name: 'x%2Fy', web: '/a%2Fb/x%252Fy', api: '/api/repos/a%2Fb/x%252Fy' },
+]
+oracleProperty<(typeof paths)[number], unknown>({
+  id: pathId,
+  law: {
+    statement:
+      'Web and REST repository paths preserve identical case-sensitive, individually encoded segments.',
+    authority: 'Public repository namespace',
+    limits: 'Projection does not authorize or validate a route.',
+  },
+  owns: ['src/contexts/collaboration/domain/repository-address.vo.ts#repositoryPaths'],
+  histories: paths,
+  label: (h) => JSON.stringify(h),
+  model: (h) => ({ html_url: h.web, url: h.api }),
+  driver(h, observe) {
+    observe('paths', repositoryPaths(h.owner, h.name))
+  },
+  check: (_, trace, expected) =>
+    differs('paths', pathId, trace, [{ checkpoint: 'paths', value: expected }]) ?? pass,
+  calibrations: [
+    {
+      name: 'unescaped owner segment',
+      law: pathId,
+      history: { enumerated: 2 },
+      corrupt: () => [
+        { checkpoint: 'paths', value: { html_url: '/a/b/x%252Fy', url: '/api/repos/a/b/x%252Fy' } },
+      ],
     },
   ],
 })

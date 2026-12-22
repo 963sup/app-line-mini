@@ -451,10 +451,12 @@
     "repository.work-reference",
     "repository/repository",
     "domain",
-    ["REPO-REFERENCE-01"],
+    ["REPO-REFERENCE-01","REPO-PATH-01"],
     ["repository/repository/read-address"],
     ["tests/properties/properties-repository-address-number.test.ts#rejects ambiguous prior numbers and does not probe a foreign target after denial"]
   ],
+  ["repository.community-page","repository/repository","domain",["REPO-COMMUNITY-01"],["repository/list-contributors","repository/list-stargazers","repository/list-subscribers"],["tests/e2e/e2e-information.spec.ts#named repository addresses share numbers, isolate readers and follow renames"]],
+  ["repository.classification-locator","repository/repository","domain",["REPO-LOCATOR-01"],["repository/create-label","repository/list-labels","repository/create-milestone","repository/list-milestones"],["tests/e2e/e2e-information.spec.ts#named repository addresses share numbers, isolate readers and follow renames"]],
   ["issue.classification-version","repository/issue","domain",["REPO-ISSUE-CLASSIFY-01"],["repository/issue/manage-issue/classify"],["tests/e2e/e2e-information.spec.ts#named repository addresses share numbers, isolate readers and follow renames"]],
   ["issue.participants", "repository/issue", "domain", ["REPO-ISSUE-ACTORS-01"], [], []],
   [

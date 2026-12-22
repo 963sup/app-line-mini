@@ -1,5 +1,6 @@
 import { withPrincipal } from '../../../../../../../bootstrap/bootstrap-public.server.ts'
 import { publicUsernamesForActor } from '../../../../../../../bootstrap/operations/account/account-public.server.ts'
+import { repositoryPaths } from '../../../../../contracts/repository-path.schema.ts'
 import { publicUserIdentity } from '../../../../../contracts/repository-projection.schema.ts'
 import type { Issue } from '../../../../../contracts/repository-client.api.ts'
 import type { RepositoryRoute } from '../repository/resolve-repository.http.server.ts'
@@ -8,7 +9,7 @@ function iso(time?: number) {
   return time === undefined ? null : new Date(time).toISOString()
 }
 function root(route: RepositoryRoute) {
-  return '/' + encodeURIComponent(route.owner) + '/' + encodeURIComponent(route.repo)
+  return repositoryPaths(route.owner, route.repo).html_url
 }
 export async function issueActors(request: Request, rows: ReadonlyArray<Issue>) {
   const ids = rows.flatMap((row) =>
@@ -19,6 +20,56 @@ export async function issueActors(request: Request, rows: ReadonlyArray<Issue>) 
   if (!ids.length) return new Map<string, string>()
   const result = await withPrincipal(request, {}, (actor) => publicUsernamesForActor(actor, ids))
   return result instanceof Map ? result : new Map<string, string>()
+}
+export function projectLabel(
+  collectionUrl: string,
+  {
+    id,
+    name,
+    color,
+    description,
+  }: { id: string; name: string; color: string; description: string },
+) {
+  return {
+    id,
+    name,
+    color,
+    description,
+    // Only active, explicitly created labels are returned.
+    default: false,
+    archived_at: null,
+    archived_by: null,
+    node_id: 'Label:' + id,
+    url: collectionUrl + '?name=' + encodeURIComponent(name),
+  }
+}
+export function projectMilestone(
+  request: Request,
+  route: RepositoryRoute,
+  milestone: NonNullable<NonNullable<Issue['classification']>['milestone']>,
+  names: ReadonlyMap<string, string>,
+) {
+  const api = '/api/repos' + root(route)
+  const login = names.get(milestone.createdBy)
+  return {
+    id: milestone.id,
+    node_id: 'Milestone:' + milestone.id,
+    number: milestone.number,
+    labels_url: new URL(api + '/labels?milestone=' + encodeURIComponent(milestone.id), request.url)
+      .href,
+    html_url: new URL(root(route) + '/milestones#milestone-' + milestone.number, request.url).href,
+    created_at: new Date(milestone.createdAt).toISOString(),
+    updated_at: new Date(milestone.updatedAt).toISOString(),
+    closed_at: iso(milestone.closedAt ?? undefined),
+    creator: login ? publicUserIdentity(request, login, milestone.createdBy) : null,
+    open_issues: milestone.openIssues,
+    closed_issues: milestone.closedIssues,
+    title: milestone.title,
+    description: milestone.description,
+    state: milestone.state,
+    due_on: milestone.dueOn,
+    url: new URL(api + '/milestones?state=all&number=' + milestone.number, request.url).href,
+  }
 }
 export function issueResource(
   request: Request,
@@ -59,32 +110,10 @@ export function issueResource(
     issue_field_values: issueFields ?? [],
     comments: comments?.filter((row) => !row.deleted && !row.moderated).length ?? commentCount ?? 0,
     locked: repositoryArchived === true,
-    labels: (classification?.labels ?? []).map((label) => ({
-      ...label,
-      node_id: 'Label:' + label.id,
-      url: new URL(api + '/labels/' + encodeURIComponent(label.name), request.url).href,
-    })),
-    milestone: milestone
-      ? {
-          id: milestone.id,
-          node_id: 'Milestone:' + milestone.id,
-          number: milestone.number,
-          labels_url: new URL(api + '/milestones/' + milestone.number + '/labels', request.url)
-            .href,
-          html_url: new URL(root(route) + '/milestone/' + milestone.number, request.url).href,
-          created_at: new Date(milestone.createdAt).toISOString(),
-          updated_at: new Date(milestone.updatedAt).toISOString(),
-          closed_at: iso(milestone.closedAt ?? undefined),
-          creator: user(milestone.createdBy),
-          open_issues: milestone.openIssues,
-          closed_issues: milestone.closedIssues,
-          title: milestone.title,
-          description: milestone.description,
-          state: milestone.state,
-          due_on: milestone.dueOn,
-          url: new URL(api + '/milestones/' + milestone.number, request.url).href,
-        }
-      : null,
+    labels: (classification?.labels ?? []).map((label) =>
+      projectLabel(new URL(api + '/labels', request.url).href, label),
+    ),
+    milestone: milestone ? projectMilestone(request, route, milestone, names) : null,
     state: issue.closeReason === null ? ('open' as const) : ('closed' as const),
     state_reason: issue.closeReason,
     url: new URL('/api/repos' + path, request.url).href,

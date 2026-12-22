@@ -2,9 +2,9 @@ import { withPrincipal } from '../../../../../../../bootstrap/bootstrap-public.s
 import { slugsForActor } from '../../../../../../../bootstrap/operations/account/account-public.server.ts'
 import { privateJson } from '../../../../../../../infrastructure/http/response/http-private-json.server.ts'
 import {
-  parseSlug,
-  repositoryPathName,
-} from '../../../../../../../core/resource/resource-location.core.ts'
+  parseRepositoryNamespace,
+  repositoryPaths,
+} from '../../../../../contracts/repository-path.schema.ts'
 
 export type RepositoryRoute = { owner: string; repo: string }
 
@@ -15,8 +15,7 @@ export async function resolveRepositoryRoute<T extends RepositoryRoute>(
 ) {
   const { owner, repo, ...rest } = route
   const missing = () => privateJson({ status: 'not-found', message: 'Not Found' }, 404)
-  if (!repositoryPathName(repo) || !parseSlug(owner) || owner.length > 39 || owner.includes('_'))
-    return missing()
+  if (!parseRepositoryNamespace(owner, repo)) return missing()
   const result = await withPrincipal(request, route, (actor) =>
     slugsForActor(actor, {
       subject: actor.subject,
@@ -38,7 +37,7 @@ export async function resolveRepositoryRoute<T extends RepositoryRoute>(
     const url = new URL(request.url)
     url.pathname = url.pathname.replace(
       /^\/api\/repos\/[^/]+\/[^/]+/,
-      '/api/repos/' + encodeURIComponent(result.username) + '/' + encodeURIComponent(result.slug),
+      repositoryPaths(result.username, result.slug).url,
     )
     return new Response(null, {
       status: 307,

@@ -96,8 +96,13 @@ import { Route as ApiOrgsOrgTeamsTeam_slugRouteRouteImport } from './interfaces/
 import { Route as ApiReposOwnerRepoIndexRouteImport } from './interfaces/routes/api/repos/$owner/$repo/index'
 import { Route as ApiReposOwnerRepoBranchesRouteRouteImport } from './interfaces/routes/api/repos/$owner/$repo/branches/route'
 import { Route as ApiReposOwnerRepoCommitsRouteRouteImport } from './interfaces/routes/api/repos/$owner/$repo/commits/route'
+import { Route as ApiReposOwnerRepoContributorsRouteRouteImport } from './interfaces/routes/api/repos/$owner/$repo/contributors/route'
 import { Route as ApiReposOwnerRepoForksRouteRouteImport } from './interfaces/routes/api/repos/$owner/$repo/forks/route'
+import { Route as ApiReposOwnerRepoLabelsRouteRouteImport } from './interfaces/routes/api/repos/$owner/$repo/labels/route'
+import { Route as ApiReposOwnerRepoMilestonesRouteRouteImport } from './interfaces/routes/api/repos/$owner/$repo/milestones/route'
 import { Route as ApiReposOwnerRepoPullsRouteRouteImport } from './interfaces/routes/api/repos/$owner/$repo/pulls/route'
+import { Route as ApiReposOwnerRepoStargazersRouteRouteImport } from './interfaces/routes/api/repos/$owner/$repo/stargazers/route'
+import { Route as ApiReposOwnerRepoSubscribersRouteRouteImport } from './interfaces/routes/api/repos/$owner/$repo/subscribers/route'
 import { Route as ApiReposOwnerRepoTagsRouteRouteImport } from './interfaces/routes/api/repos/$owner/$repo/tags/route'
 import { Route as ApiReposOwnerRepoTopicsRouteRouteImport } from './interfaces/routes/api/repos/$owner/$repo/topics/route'
 import { Route as ApiReposOwnerRepoVersionControlRouteRouteImport } from './interfaces/routes/api/repos/$owner/$repo/version-control/route'
@@ -665,16 +670,46 @@ const ApiReposOwnerRepoCommitsRouteRoute =
     path: '/api/repos/$owner/$repo/commits',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiReposOwnerRepoContributorsRouteRoute =
+  ApiReposOwnerRepoContributorsRouteRouteImport.update({
+    id: '/api/repos/$owner/$repo/contributors',
+    path: '/api/repos/$owner/$repo/contributors',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiReposOwnerRepoForksRouteRoute =
   ApiReposOwnerRepoForksRouteRouteImport.update({
     id: '/api/repos/$owner/$repo/forks',
     path: '/api/repos/$owner/$repo/forks',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiReposOwnerRepoLabelsRouteRoute =
+  ApiReposOwnerRepoLabelsRouteRouteImport.update({
+    id: '/api/repos/$owner/$repo/labels',
+    path: '/api/repos/$owner/$repo/labels',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiReposOwnerRepoMilestonesRouteRoute =
+  ApiReposOwnerRepoMilestonesRouteRouteImport.update({
+    id: '/api/repos/$owner/$repo/milestones',
+    path: '/api/repos/$owner/$repo/milestones',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiReposOwnerRepoPullsRouteRoute =
   ApiReposOwnerRepoPullsRouteRouteImport.update({
     id: '/api/repos/$owner/$repo/pulls',
     path: '/api/repos/$owner/$repo/pulls',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiReposOwnerRepoStargazersRouteRoute =
+  ApiReposOwnerRepoStargazersRouteRouteImport.update({
+    id: '/api/repos/$owner/$repo/stargazers',
+    path: '/api/repos/$owner/$repo/stargazers',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiReposOwnerRepoSubscribersRouteRoute =
+  ApiReposOwnerRepoSubscribersRouteRouteImport.update({
+    id: '/api/repos/$owner/$repo/subscribers',
+    path: '/api/repos/$owner/$repo/subscribers',
     getParentRoute: () => rootRouteImport,
   } as any)
 const ApiReposOwnerRepoTagsRouteRoute =
@@ -1068,8 +1103,13 @@ export interface FileRoutesByFullPath {
   '/api/orgs/$org/teams/$team_slug': typeof ApiOrgsOrgTeamsTeam_slugRouteRouteWithChildren
   '/api/repos/$owner/$repo/branches': typeof ApiReposOwnerRepoBranchesRouteRouteWithChildren
   '/api/repos/$owner/$repo/commits': typeof ApiReposOwnerRepoCommitsRouteRouteWithChildren
+  '/api/repos/$owner/$repo/contributors': typeof ApiReposOwnerRepoContributorsRouteRoute
   '/api/repos/$owner/$repo/forks': typeof ApiReposOwnerRepoForksRouteRoute
+  '/api/repos/$owner/$repo/labels': typeof ApiReposOwnerRepoLabelsRouteRoute
+  '/api/repos/$owner/$repo/milestones': typeof ApiReposOwnerRepoMilestonesRouteRoute
   '/api/repos/$owner/$repo/pulls': typeof ApiReposOwnerRepoPullsRouteRouteWithChildren
+  '/api/repos/$owner/$repo/stargazers': typeof ApiReposOwnerRepoStargazersRouteRoute
+  '/api/repos/$owner/$repo/subscribers': typeof ApiReposOwnerRepoSubscribersRouteRoute
   '/api/repos/$owner/$repo/tags': typeof ApiReposOwnerRepoTagsRouteRoute
   '/api/repos/$owner/$repo/topics': typeof ApiReposOwnerRepoTopicsRouteRoute
   '/api/repos/$owner/$repo/version-control': typeof ApiReposOwnerRepoVersionControlRouteRoute
@@ -1200,8 +1240,13 @@ export interface FileRoutesByTo {
   '/api/orgs/$org/teams/$team_slug': typeof ApiOrgsOrgTeamsTeam_slugRouteRouteWithChildren
   '/api/repos/$owner/$repo/branches': typeof ApiReposOwnerRepoBranchesRouteRouteWithChildren
   '/api/repos/$owner/$repo/commits': typeof ApiReposOwnerRepoCommitsRouteRouteWithChildren
+  '/api/repos/$owner/$repo/contributors': typeof ApiReposOwnerRepoContributorsRouteRoute
   '/api/repos/$owner/$repo/forks': typeof ApiReposOwnerRepoForksRouteRoute
+  '/api/repos/$owner/$repo/labels': typeof ApiReposOwnerRepoLabelsRouteRoute
+  '/api/repos/$owner/$repo/milestones': typeof ApiReposOwnerRepoMilestonesRouteRoute
   '/api/repos/$owner/$repo/pulls': typeof ApiReposOwnerRepoPullsRouteRouteWithChildren
+  '/api/repos/$owner/$repo/stargazers': typeof ApiReposOwnerRepoStargazersRouteRoute
+  '/api/repos/$owner/$repo/subscribers': typeof ApiReposOwnerRepoSubscribersRouteRoute
   '/api/repos/$owner/$repo/tags': typeof ApiReposOwnerRepoTagsRouteRoute
   '/api/repos/$owner/$repo/topics': typeof ApiReposOwnerRepoTopicsRouteRoute
   '/api/repos/$owner/$repo/version-control': typeof ApiReposOwnerRepoVersionControlRouteRoute
@@ -1341,8 +1386,13 @@ export interface FileRoutesById {
   '/api/orgs/$org/teams/$team_slug': typeof ApiOrgsOrgTeamsTeam_slugRouteRouteWithChildren
   '/api/repos/$owner/$repo/branches': typeof ApiReposOwnerRepoBranchesRouteRouteWithChildren
   '/api/repos/$owner/$repo/commits': typeof ApiReposOwnerRepoCommitsRouteRouteWithChildren
+  '/api/repos/$owner/$repo/contributors': typeof ApiReposOwnerRepoContributorsRouteRoute
   '/api/repos/$owner/$repo/forks': typeof ApiReposOwnerRepoForksRouteRoute
+  '/api/repos/$owner/$repo/labels': typeof ApiReposOwnerRepoLabelsRouteRoute
+  '/api/repos/$owner/$repo/milestones': typeof ApiReposOwnerRepoMilestonesRouteRoute
   '/api/repos/$owner/$repo/pulls': typeof ApiReposOwnerRepoPullsRouteRouteWithChildren
+  '/api/repos/$owner/$repo/stargazers': typeof ApiReposOwnerRepoStargazersRouteRoute
+  '/api/repos/$owner/$repo/subscribers': typeof ApiReposOwnerRepoSubscribersRouteRoute
   '/api/repos/$owner/$repo/tags': typeof ApiReposOwnerRepoTagsRouteRoute
   '/api/repos/$owner/$repo/topics': typeof ApiReposOwnerRepoTopicsRouteRoute
   '/api/repos/$owner/$repo/version-control': typeof ApiReposOwnerRepoVersionControlRouteRoute
@@ -1482,8 +1532,13 @@ export interface FileRouteTypes {
     | '/api/orgs/$org/teams/$team_slug'
     | '/api/repos/$owner/$repo/branches'
     | '/api/repos/$owner/$repo/commits'
+    | '/api/repos/$owner/$repo/contributors'
     | '/api/repos/$owner/$repo/forks'
+    | '/api/repos/$owner/$repo/labels'
+    | '/api/repos/$owner/$repo/milestones'
     | '/api/repos/$owner/$repo/pulls'
+    | '/api/repos/$owner/$repo/stargazers'
+    | '/api/repos/$owner/$repo/subscribers'
     | '/api/repos/$owner/$repo/tags'
     | '/api/repos/$owner/$repo/topics'
     | '/api/repos/$owner/$repo/version-control'
@@ -1614,8 +1669,13 @@ export interface FileRouteTypes {
     | '/api/orgs/$org/teams/$team_slug'
     | '/api/repos/$owner/$repo/branches'
     | '/api/repos/$owner/$repo/commits'
+    | '/api/repos/$owner/$repo/contributors'
     | '/api/repos/$owner/$repo/forks'
+    | '/api/repos/$owner/$repo/labels'
+    | '/api/repos/$owner/$repo/milestones'
     | '/api/repos/$owner/$repo/pulls'
+    | '/api/repos/$owner/$repo/stargazers'
+    | '/api/repos/$owner/$repo/subscribers'
     | '/api/repos/$owner/$repo/tags'
     | '/api/repos/$owner/$repo/topics'
     | '/api/repos/$owner/$repo/version-control'
@@ -1754,8 +1814,13 @@ export interface FileRouteTypes {
     | '/api/orgs/$org/teams/$team_slug'
     | '/api/repos/$owner/$repo/branches'
     | '/api/repos/$owner/$repo/commits'
+    | '/api/repos/$owner/$repo/contributors'
     | '/api/repos/$owner/$repo/forks'
+    | '/api/repos/$owner/$repo/labels'
+    | '/api/repos/$owner/$repo/milestones'
     | '/api/repos/$owner/$repo/pulls'
+    | '/api/repos/$owner/$repo/stargazers'
+    | '/api/repos/$owner/$repo/subscribers'
     | '/api/repos/$owner/$repo/tags'
     | '/api/repos/$owner/$repo/topics'
     | '/api/repos/$owner/$repo/version-control'
@@ -1829,8 +1894,13 @@ export interface RootRouteChildren {
   ApiUsersUsernameReposRouteRoute: typeof ApiUsersUsernameReposRouteRoute
   ApiReposOwnerRepoBranchesRouteRoute: typeof ApiReposOwnerRepoBranchesRouteRouteWithChildren
   ApiReposOwnerRepoCommitsRouteRoute: typeof ApiReposOwnerRepoCommitsRouteRouteWithChildren
+  ApiReposOwnerRepoContributorsRouteRoute: typeof ApiReposOwnerRepoContributorsRouteRoute
   ApiReposOwnerRepoForksRouteRoute: typeof ApiReposOwnerRepoForksRouteRoute
+  ApiReposOwnerRepoLabelsRouteRoute: typeof ApiReposOwnerRepoLabelsRouteRoute
+  ApiReposOwnerRepoMilestonesRouteRoute: typeof ApiReposOwnerRepoMilestonesRouteRoute
   ApiReposOwnerRepoPullsRouteRoute: typeof ApiReposOwnerRepoPullsRouteRouteWithChildren
+  ApiReposOwnerRepoStargazersRouteRoute: typeof ApiReposOwnerRepoStargazersRouteRoute
+  ApiReposOwnerRepoSubscribersRouteRoute: typeof ApiReposOwnerRepoSubscribersRouteRoute
   ApiReposOwnerRepoTagsRouteRoute: typeof ApiReposOwnerRepoTagsRouteRoute
   ApiReposOwnerRepoTopicsRouteRoute: typeof ApiReposOwnerRepoTopicsRouteRoute
   ApiReposOwnerRepoVersionControlRouteRoute: typeof ApiReposOwnerRepoVersionControlRouteRoute
@@ -2457,6 +2527,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiReposOwnerRepoCommitsRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/repos/$owner/$repo/contributors': {
+      id: '/api/repos/$owner/$repo/contributors'
+      path: '/api/repos/$owner/$repo/contributors'
+      fullPath: '/api/repos/$owner/$repo/contributors'
+      preLoaderRoute: typeof ApiReposOwnerRepoContributorsRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/repos/$owner/$repo/forks': {
       id: '/api/repos/$owner/$repo/forks'
       path: '/api/repos/$owner/$repo/forks'
@@ -2464,11 +2541,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiReposOwnerRepoForksRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/repos/$owner/$repo/labels': {
+      id: '/api/repos/$owner/$repo/labels'
+      path: '/api/repos/$owner/$repo/labels'
+      fullPath: '/api/repos/$owner/$repo/labels'
+      preLoaderRoute: typeof ApiReposOwnerRepoLabelsRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/repos/$owner/$repo/milestones': {
+      id: '/api/repos/$owner/$repo/milestones'
+      path: '/api/repos/$owner/$repo/milestones'
+      fullPath: '/api/repos/$owner/$repo/milestones'
+      preLoaderRoute: typeof ApiReposOwnerRepoMilestonesRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/repos/$owner/$repo/pulls': {
       id: '/api/repos/$owner/$repo/pulls'
       path: '/api/repos/$owner/$repo/pulls'
       fullPath: '/api/repos/$owner/$repo/pulls'
       preLoaderRoute: typeof ApiReposOwnerRepoPullsRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/repos/$owner/$repo/stargazers': {
+      id: '/api/repos/$owner/$repo/stargazers'
+      path: '/api/repos/$owner/$repo/stargazers'
+      fullPath: '/api/repos/$owner/$repo/stargazers'
+      preLoaderRoute: typeof ApiReposOwnerRepoStargazersRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/repos/$owner/$repo/subscribers': {
+      id: '/api/repos/$owner/$repo/subscribers'
+      path: '/api/repos/$owner/$repo/subscribers'
+      fullPath: '/api/repos/$owner/$repo/subscribers'
+      preLoaderRoute: typeof ApiReposOwnerRepoSubscribersRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/repos/$owner/$repo/tags': {
@@ -3387,9 +3492,16 @@ const rootRouteChildren: RootRouteChildren = {
     ApiReposOwnerRepoBranchesRouteRouteWithChildren,
   ApiReposOwnerRepoCommitsRouteRoute:
     ApiReposOwnerRepoCommitsRouteRouteWithChildren,
+  ApiReposOwnerRepoContributorsRouteRoute:
+    ApiReposOwnerRepoContributorsRouteRoute,
   ApiReposOwnerRepoForksRouteRoute: ApiReposOwnerRepoForksRouteRoute,
+  ApiReposOwnerRepoLabelsRouteRoute: ApiReposOwnerRepoLabelsRouteRoute,
+  ApiReposOwnerRepoMilestonesRouteRoute: ApiReposOwnerRepoMilestonesRouteRoute,
   ApiReposOwnerRepoPullsRouteRoute:
     ApiReposOwnerRepoPullsRouteRouteWithChildren,
+  ApiReposOwnerRepoStargazersRouteRoute: ApiReposOwnerRepoStargazersRouteRoute,
+  ApiReposOwnerRepoSubscribersRouteRoute:
+    ApiReposOwnerRepoSubscribersRouteRoute,
   ApiReposOwnerRepoTagsRouteRoute: ApiReposOwnerRepoTagsRouteRoute,
   ApiReposOwnerRepoTopicsRouteRoute: ApiReposOwnerRepoTopicsRouteRoute,
   ApiReposOwnerRepoVersionControlRouteRoute:

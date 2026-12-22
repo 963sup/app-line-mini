@@ -128,6 +128,24 @@ export const issueCommentOutput = v.union([
   v.omit(failure, ['message']),
 ])
 
+export const milestoneResource = v.object({
+  id: v.pipe(v.string(), v.nonEmpty(), v.maxLength(1500)),
+  node_id: v.string(),
+  url: v.string(),
+  number: v.pipe(v.number(), v.safeInteger(), v.minValue(1)),
+  title: v.string(),
+  description: v.string(),
+  state: v.picklist(['open', 'closed']),
+  labels_url: v.string(),
+  html_url: v.string(),
+  created_at: v.string(),
+  updated_at: v.string(),
+  closed_at: v.nullable(v.string()),
+  creator: v.nullable(publicUser),
+  open_issues: v.pipe(v.number(), v.safeInteger(), v.minValue(0)),
+  closed_issues: v.pipe(v.number(), v.safeInteger(), v.minValue(0)),
+  due_on: v.nullable(v.string()),
+})
 const issueResource = v.object({
   ...v.omit(issue, ['comments', 'workflowStatus', 'duplicateIssueId']).entries,
   duplicate_issue_id: v.optional(v.nullable(v.string())),
@@ -162,26 +180,7 @@ const issueResource = v.object({
       color: v.string(),
     }),
   ),
-  milestone: v.nullable(
-    v.object({
-      id: v.pipe(v.string(), v.nonEmpty(), v.maxLength(1500)),
-      node_id: v.string(),
-      url: v.string(),
-      number: v.pipe(v.number(), v.safeInteger(), v.minValue(1)),
-      title: v.string(),
-      description: v.string(),
-      state: v.picklist(['open', 'closed']),
-      labels_url: v.string(),
-      html_url: v.string(),
-      created_at: v.string(),
-      updated_at: v.string(),
-      closed_at: v.nullable(v.string()),
-      creator: v.nullable(publicUser),
-      open_issues: v.pipe(v.number(), v.safeInteger(), v.minValue(0)),
-      closed_issues: v.pipe(v.number(), v.safeInteger(), v.minValue(0)),
-      due_on: v.nullable(v.string()),
-    }),
-  ),
+  milestone: v.nullable(milestoneResource),
   discussion: issue.entries.comments,
 })
 export const issueMutationOutput = v.union([

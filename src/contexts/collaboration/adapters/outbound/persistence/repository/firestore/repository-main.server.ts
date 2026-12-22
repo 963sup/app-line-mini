@@ -445,6 +445,7 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
         fork: boolean
         pushedAt?: number
         defaultBranch?: string
+        retainedBytes?: number
         historyLoaded: boolean
       }
     >()
@@ -453,7 +454,13 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
       for (const doc of await readSnapshots(transaction, [first, ...rest], {
         fieldMask:
           directoryFacts.sort === 'pushed'
-            ? ['fork', 'defaultBranch', 'commits', ...(repositoryId ? ['pulls'] : [])]
+            ? [
+                'fork',
+                'defaultBranch',
+                'retainedBytes',
+                'commits',
+                ...(repositoryId ? ['pulls'] : []),
+              ]
             : ['fork', 'defaultBranch'],
       })) {
         if (!doc.exists) continue
@@ -492,7 +499,11 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
           openWork =
             issues.data().count + (pulls?.filter((p) => p.request.state === 'open').length ?? 0)
         }
+        const bytes: unknown = doc.get('retainedBytes')
         history.set(doc.id, {
+          ...(typeof bytes === 'number' &&
+            Number.isSafeInteger(bytes) &&
+            bytes >= 0 && { retainedBytes: bytes }),
           ...social,
           ...(openWork !== undefined && { openWork }),
           fork: Boolean(doc.get('fork')),
@@ -828,6 +839,22 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
             tx,
             owned.select('visibility', 'directReaders', 'directRoles'),
           )
+          let bytes = 0
+          for (let i = 0; i < docs.length; i += 40) {
+            const [first, ...rest] = docs
+              .slice(i, i + 40)
+              .map((row) => db.collection('repositoryVersionControls').doc(row.id))
+            const snapshots = await readSnapshots(tx, [first, ...rest], {
+              fieldMask: ['retainedBytes'],
+            })
+            for (const snapshot of snapshots) {
+              if (!snapshot.exists) continue
+              const size: unknown = snapshot.get('retainedBytes')
+              if (typeof size !== 'number' || !Number.isSafeInteger(size) || size < 0)
+                throw Error('Missing retained size')
+              bytes += size
+            }
+          }
           const grantees = new Set<string>()
           let privateCount = 0
           for (const doc of docs) {
@@ -846,6 +873,7 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
                 !row.summaryOnly && !row.visibility?.visible && row.visibility?.kind !== 'internal',
             ).length
           return {
+            disk_usage: Math.ceil(bytes / 1024),
             public_repos: docs.length - privateCount,
             owned_private_repos: privateCount,
             total_private_repos: total,

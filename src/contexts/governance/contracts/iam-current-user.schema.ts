@@ -9,6 +9,8 @@ export const currentUser = v.object({
   followers: count,
   following: count,
   public_repos: count,
+  disk_usage: count,
+  two_factor_authentication: v.boolean(),
   public_gists: count,
   private_gists: count,
   owned_private_repos: count,

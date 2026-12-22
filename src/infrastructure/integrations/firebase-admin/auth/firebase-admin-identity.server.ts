@@ -36,6 +36,11 @@ export function createFirebaseSessionCookie(idToken: string, expiresIn: number) 
   return getAuth(adminApp()).createSessionCookie(idToken, { expiresIn }).catch(rejectedCredential)
 }
 
+export async function firebaseSecondFactorEnrolled(uid: string) {
+  const user = await getAuth(adminApp()).getUser(uid)
+  return (user.multiFactor?.enrolledFactors.length ?? 0) > 0
+}
+
 export async function isFirebaseUserEnabled(uid: string) {
   try {
     return !(await getAuth(adminApp()).getUser(uid)).disabled

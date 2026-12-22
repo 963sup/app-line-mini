@@ -1,3 +1,5 @@
+import { repositoryPaths } from './repository-path.schema.ts'
+
 import { repositoryFeatureEnabled } from '../domain/repository-definition.factory.ts'
 import type { RepositoryFeatures } from '../domain/repository-definition.factory.ts'
 import * as v from 'valibot'
@@ -9,6 +11,8 @@ import {
   publicUserIdentity,
 } from '../../governance/contracts/organization-public.api.ts'
 import { repositoryRoles } from './repository-role.schema.ts'
+
+export { repositoryPaths } from './repository-path.schema.ts'
 
 export {
   publicUser,
@@ -85,6 +89,11 @@ export const repositoryIdentityFields = {
   contents_url: v.string(),
   compare_url: v.string(),
   tags_url: v.string(),
+  contributors_url: v.string(),
+  stargazers_url: v.string(),
+  subscribers_url: v.string(),
+  labels_url: v.string(),
+  milestones_url: v.string(),
 }
 export const organizationRepositoryFields = {
   ...repositoryIdentityFields,
@@ -110,10 +119,6 @@ export function organizationRepositoryIdentity(
 ) {
   return repositoryIdentity(row.id, organizationOwnerIdentity(request, ownerId, login), row.name)
 }
-export function repositoryPaths(owner: string, name: string) {
-  const html_url = '/' + encodeURIComponent(owner) + '/' + encodeURIComponent(name)
-  return { html_url, url: '/api/repos' + html_url }
-}
 export function repositoryIdentity<T extends ReturnType<typeof repositoryOwner>>(
   id: string,
   owner: T,
@@ -131,7 +136,7 @@ export function repositoryIdentity<T extends ReturnType<typeof repositoryOwner>>
     url,
     collaborators_url: url + '/collaborators{/collaborator}',
     issues_url: url + '/issues{/number}',
-    issue_comment_url: url + '/issues/comments{/number}',
+    issue_comment_url: url + '/issues/{issue_number}/comments',
     pulls_url: url + '/pulls{/number}',
     forks_url: url + '/forks',
     branches_url: url + '/branches{/branch}',
@@ -139,6 +144,11 @@ export function repositoryIdentity<T extends ReturnType<typeof repositoryOwner>>
     contents_url: url + '/contents/{+path}',
     compare_url: url + '/compare/{base}...{head}',
     tags_url: url + '/tags',
+    contributors_url: url + '/contributors',
+    stargazers_url: url + '/stargazers',
+    subscribers_url: url + '/subscribers',
+    labels_url: url + '/labels',
+    milestones_url: url + '/milestones',
   }
 }
 
@@ -160,26 +170,19 @@ export function directoryIdentity(
   }
 }
 
-export const repositoryFeatureInput = {
-  has_issues: v.optional(v.boolean()),
-  has_wiki: v.optional(v.boolean()),
-  has_projects: v.optional(v.boolean()),
-  has_discussions: v.optional(v.boolean()),
-  allow_forking: v.optional(v.boolean()),
-  allow_update_branch: v.optional(v.boolean()),
-  allow_merge_commit: v.optional(v.boolean()),
-  has_pull_requests: v.optional(v.boolean()),
+const featureFields = {
+  has_issues: v.boolean(),
+  has_wiki: v.boolean(),
+  has_projects: v.boolean(),
+  has_discussions: v.boolean(),
+  allow_forking: v.boolean(),
+  allow_update_branch: v.boolean(),
+  allow_merge_commit: v.boolean(),
+  has_pull_requests: v.boolean(),
 }
-export function featurePatch(fields: {
-  has_issues?: boolean
-  has_wiki?: boolean
-  has_projects?: boolean
-  has_discussions?: boolean
-  allow_forking?: boolean
-  allow_update_branch?: boolean
-  allow_merge_commit?: boolean
-  has_pull_requests?: boolean
-}) {
+export const repositoryFeatureInput = v.partial(v.object(featureFields)).entries
+const featureSchema = v.object(repositoryFeatureInput)
+export function featurePatch(fields: v.InferOutput<typeof featureSchema>) {
   const patch = {
     ...(fields.has_issues !== undefined && { issues: fields.has_issues }),
     ...(fields.has_wiki !== undefined && { wiki: fields.has_wiki }),
@@ -206,14 +209,7 @@ export function repositoryFeatures(features?: RepositoryFeatures) {
   }
 }
 export const repositoryFeatureFields = {
-  has_issues: v.boolean(),
-  has_wiki: v.boolean(),
-  has_discussions: v.boolean(),
-  allow_forking: v.boolean(),
-  allow_update_branch: v.boolean(),
-  allow_merge_commit: v.boolean(),
-  has_pull_requests: v.boolean(),
-  has_projects: v.boolean(),
+  ...featureFields,
   has_pages: v.boolean(),
 }
 const count = v.pipe(v.number(), v.safeInteger(), v.minValue(0))
@@ -237,6 +233,7 @@ export function repositorySocialCounts(stars: number, subscribers: number, forks
   }
 }
 const historyFields = {
+  size: count,
   ...repositorySocialFields,
   open_issues: count,
   open_issues_count: count,
@@ -248,6 +245,7 @@ const historyFields = {
 }
 export const repositoryDetailFields = {
   ...repositoryFeatureFields,
+  mirror_url: v.nullable(v.string()),
   ...historyFields,
   description: v.nullable(v.string()),
   homepage: v.nullable(v.string()),
@@ -278,6 +276,7 @@ type RepositorySnapshot = {
   stars?: number
   subscribers?: number
   openWork?: number
+  retainedBytes?: number
   historyLoaded?: boolean
   fork?: boolean
 }
@@ -290,6 +289,8 @@ export function repositoryState(row: RepositorySnapshot) {
         : 'private'
   const basic = {
     ...repositoryFeatures(row.features),
+    // Local copies retain lineage but never synchronize with an external mirror.
+    mirror_url: null,
     description: row.description ?? null,
     homepage: row.homepage ?? null,
     private: visibility !== 'public',
@@ -299,6 +300,7 @@ export function repositoryState(row: RepositorySnapshot) {
   if (row.summaryOnly) return basic
   return {
     ...basic,
+    ...(row.retainedBytes !== undefined && { size: Math.ceil(row.retainedBytes / 1024) }),
     ...(row.stars !== undefined &&
       row.subscribers !== undefined &&
       row.forkCount !== undefined &&

@@ -1,9 +1,10 @@
+import { repositoryLocator } from '../domain/repository-address.vo.ts'
 import { matchesRequiredSubject } from '../../../core/authorization/authorization-expected-subject.core.ts'
 
 /** Resolve the actor's locator only. Every protected transaction must reauthorize. */
 export async function readRepositoryOperationScope(
   subject: string,
-  intent: { subject: string; repositoryId: string },
+  intent: { subject: string; repositoryId: string; ownerId?: string },
   read: (
     subject: string,
     id: string,
@@ -21,17 +22,19 @@ export async function readRepositoryOperationScope(
 ) {
   if (!matchesRequiredSubject(subject, intent.subject)) return { status: 'forbidden' } as const
   const access = await read(subject, intent.repositoryId)
-  if (!access) return { status: 'not-found' } as const
-  const { ownerId, ownerVersion, ownerGeneration, canManage, canMaintain, archived } = access
+  const locator =
+    access &&
+    repositoryLocator(intent.ownerId ?? access.ownerId, intent.repositoryId, access.ownerId)
+  if (!access || !locator) return { status: 'not-found' } as const
+  const { ownerVersion, ownerGeneration, canManage, canMaintain, archived } = access
   return {
     status: 'ok',
     canManage,
     canMaintain,
     archived,
     scope: {
-      repositoryId: intent.repositoryId,
+      ...locator,
       subject,
-      ownerId,
       ownerVersion,
       ownerGeneration,
     },
