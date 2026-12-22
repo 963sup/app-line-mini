@@ -1,6 +1,6 @@
 import { firestoreRepositories } from '../../../dependencies/repository/firestore/repository-main.server.ts'
 import { adminFirestore } from '../../../../infrastructure/integrations/firebase-admin/firestore/firebase-admin-firestore.server.ts'
-import { repositoryState } from '../../../../contexts/collaboration/contracts/repository-projection.schema.ts'
+import { repositoryDetail } from '../../../../contexts/collaboration/contracts/repository-projection.schema.ts'
 import type { Principal } from '../../../../core/identity/identity-principal.core.ts'
 import { readRepositoryAddress } from '../../../../contexts/collaboration/contracts/repository-application.api.ts'
 import { slugsForActor } from '../../account/account-public.server.ts'
@@ -50,6 +50,7 @@ export async function readAddressForActor(
     { sort: 'pushed' },
   )
   const row = rows.at(0)
-  if (!row || row.name !== result.name) return { status: 'not-found' } as const
-  return { ...result, owner: { ...result.owner, id: ownerId }, ...repositoryState(row) }
+  const detail = row && row.name === result.name ? repositoryDetail(row) : undefined
+  if (!detail) return { status: 'not-found' } as const
+  return { ...result, owner: { ...result.owner, id: ownerId }, ...detail }
 }

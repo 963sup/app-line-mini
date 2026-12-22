@@ -389,6 +389,8 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
     const history = new Map<
       string,
       {
+        stars?: number
+        subscribers?: number
         openWork?: number
         fork: boolean
         pushedAt?: number
@@ -409,20 +411,37 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
         const latest = commits?.reduce((t, x) => Math.max(t, x.committedAt), 0)
         const branch: unknown = doc.get('defaultBranch')
         // Only the authorized detail path loads proposal history. Directory pages avoid per-row queries.
+        let social
         let openWork
         if (repositoryId === doc.id && directoryFacts.sort === 'pushed') {
           const pulls = doc.get('pulls') as VersionState['pulls'] | undefined
-          const issues = await transaction.get(
-            db
-              .collection('issues')
-              .where('repositoryId', '==', doc.id)
-              .where('closeReason', '==', null)
-              .count(),
-          )
+          const current = documents.find((candidate) => candidate.id === doc.id)
+          if (!current) continue
+          const repository = storedRepository(current.data())
+          const [issues, stars, watchers] = await Promise.all([
+            transaction.get(
+              db
+                .collection('issues')
+                .where('repositoryId', '==', doc.id)
+                .where('closeReason', '==', null)
+                .count(),
+            ),
+            transaction.get(
+              db.collection('repositoryStars').where('repositoryId', '==', doc.id).count(),
+            ),
+            withFirestoreTransactionScope(db, transaction, (scope) =>
+              repositoryWatchers(scope, doc.id),
+            ),
+          ])
+          social = {
+            stars: stars.data().count,
+            subscribers: eligibleWatchers(repository, account, watchers).length,
+          }
           openWork =
             issues.data().count + (pulls?.filter((p) => p.request.state === 'open').length ?? 0)
         }
         history.set(doc.id, {
+          ...social,
           ...(openWork !== undefined && { openWork }),
           fork: Boolean(doc.get('fork')),
           historyLoaded: directoryFacts.sort === 'pushed',
@@ -457,6 +476,13 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
     })
   }
 
+  function eligibleWatchers(
+    repository: RepositoryDocument,
+    account: AccountOwnershipFacts | undefined,
+    watchers: Array<string>,
+  ) {
+    return watchers.filter((uid) => effectiveRepositoryPermission(repository, uid, account).canRead)
+  }
   function namedAccessWith(tx: Transaction, subject: string, command: NamedAccessCommand) {
     return withFirestoreTransactionScope(db, tx, async (scope) => {
       const current = await read(command.repositoryId, tx)
@@ -476,9 +502,7 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
         const watchers = await repositoryWatchers(scope, command.repositoryId)
         return {
           status: 'ok',
-          watchers: watchers.filter(
-            (uid) => effectiveRepositoryPermission(current, uid, facts).canRead,
-          ),
+          watchers: eligibleWatchers(current, facts, watchers),
           stargazers: stars.docs.map((doc) => String(doc.get('subject'))).sort(),
         } as const
       }

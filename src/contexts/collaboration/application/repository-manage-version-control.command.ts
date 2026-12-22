@@ -118,6 +118,15 @@ export async function manageVersionControl(
       return receipt.result
     }
 
+    // A verified receipt replays an existing result. Only new transitions consume these permissions.
+    if (
+      (input.action === 'fork' && access.features?.forking === false) ||
+      (input.action === 'create-pull' && access.features?.pullRequests === false) ||
+      (input.action === 'merge-pull' && access.features?.mergeCommit === false) ||
+      (input.action === 'update-pull-branch' && access.features?.updateBranch === false)
+    )
+      return { status: 'forbidden' }
+
     /** All accepted results persist their exact intent receipt in the same write. */
     const save = async (
       states: Array<VersionState>,

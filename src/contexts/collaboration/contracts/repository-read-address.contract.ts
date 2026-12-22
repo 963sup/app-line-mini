@@ -1,4 +1,4 @@
-import { repositoryIdentityFields, repositoryStateFields } from './repository-projection.schema.ts'
+import { repositoryDetailFields, repositoryIdentityFields } from './repository-projection.schema.ts'
 import * as v from 'valibot'
 import { failure } from './repository-version-resource.schema.ts'
 
@@ -16,7 +16,7 @@ export const readAddressContract = {
     v.object({
       status: v.literal('ok'),
       ...repositoryIdentityFields,
-      ...repositoryStateFields,
+      ...repositoryDetailFields,
       number: v.optional(v.pipe(v.number(), v.safeInteger(), v.minValue(1))),
       kind: v.optional(v.picklist(['issue', 'pull'])),
     }),

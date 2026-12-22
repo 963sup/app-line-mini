@@ -240,6 +240,10 @@ it('keeps creation authority on the directory RPC and exposes repository arrays 
     has_projects: true,
     has_discussions: true,
     has_pages: false,
+    has_pull_requests: true,
+    allow_merge_commit: true,
+    allow_update_branch: true,
+    allow_forking: true,
     visibility: 'private',
     private: true,
     description: null,
@@ -1001,8 +1005,16 @@ it('keeps public identities on successful writes and enforces integer references
       has_projects: true,
       has_discussions: true,
       has_pages: false,
+      has_pull_requests: true,
+      allow_merge_commit: true,
+      allow_update_branch: true,
+      allow_forking: true,
       open_issues: 0,
       open_issues_count: 0,
+      watchers: 0,
+      watchers_count: 0,
+      stargazers_count: 0,
+      subscribers_count: 0,
       default_branch: 'main',
       created_at: '2026-01-01T00:00:00.000Z',
       updated_at: '2026-01-01T00:00:00.000Z',
@@ -1427,6 +1439,10 @@ it('uses the authorized document branch in directory and detail without exposing
       has_projects: true,
       has_discussions: true,
       has_pages: false,
+      has_pull_requests: true,
+      allow_merge_commit: true,
+      allow_update_branch: true,
+      allow_forking: true,
       open_issues: 3,
       open_issues_count: 3,
       private: true,
@@ -1503,8 +1519,16 @@ it('requires an organization address on creation and on every organization direc
     has_projects: true,
     has_discussions: true,
     has_pages: false,
+    has_pull_requests: true,
+    allow_merge_commit: true,
+    allow_update_branch: true,
+    allow_forking: true,
     open_issues: 0,
     open_issues_count: 0,
+    watchers: 0,
+    watchers_count: 0,
+    stargazers_count: 0,
+    subscribers_count: 0,
     visibility: 'private',
     private: true,
     archived: false,
@@ -1596,4 +1620,74 @@ it('requires owner settings version, separates feature changes from publication,
     ...flags,
     expectedVersion: 3,
   })
+})
+
+it('requires authorized history for detail and mutation rereads while preserving summary redaction', async () => {
+  const { readAddressContract } =
+    await import('../../src/contexts/collaboration/contracts/repository-read-address.contract.ts')
+  const { manageRepositoryContract } =
+    await import('../../src/contexts/collaboration/contracts/repository-manage-repository.contract.ts')
+  const { repositoryIdentity, repositoryOwner, repositoryState } =
+    await import('../../src/contexts/collaboration/contracts/repository-projection.schema.ts')
+  const { safeParse } = await import('valibot')
+  const row = {
+    createdAt: 0,
+    modifiedAt: 1,
+    historyLoaded: true,
+    defaultBranch: 'main',
+    fork: false,
+    openWork: 0,
+    stars: 0,
+    subscribers: 0,
+  }
+  const resource = {
+    status: 'ok',
+    ...repositoryIdentity(
+      'r',
+      repositoryOwner(new Request('https://example.org'), 'person', 'alice'),
+      'demo',
+    ),
+  }
+  for (const contract of [readAddressContract, manageRepositoryContract]) {
+    const full = { ...resource, ...repositoryState(row) }
+    expect(safeParse(contract.output, full).success).toBe(true)
+    expect(
+      safeParse(contract.output, { ...resource, ...repositoryState({ ...row, summaryOnly: true }) })
+        .success,
+    ).toBe(false)
+    for (const key of [
+      'fork',
+      'default_branch',
+      'created_at',
+      'updated_at',
+      'pushed_at',
+      'open_issues',
+      'open_issues_count',
+    ])
+      expect(safeParse(contract.output, { ...full, [key]: undefined }).success).toBe(false)
+  }
+})
+it('distinguishes stars from eligible subscriptions and withholds both on summaries', async () => {
+  const { repositoryDetail, repositoryState } =
+    await import('../../src/contexts/collaboration/contracts/repository-projection.schema.ts')
+  const row = {
+    createdAt: 0,
+    modifiedAt: 1,
+    historyLoaded: true,
+    defaultBranch: 'main',
+    fork: false,
+    openWork: 0,
+    stars: 7,
+    subscribers: 2,
+  }
+  expect(repositoryDetail(row)).toMatchObject({
+    watchers: 7,
+    watchers_count: 7,
+    stargazers_count: 7,
+    subscribers_count: 2,
+  })
+  expect(repositoryDetail({ ...row, summaryOnly: true })).toBeUndefined()
+  expect(repositoryDetail({ ...row, historyLoaded: false })).toBeUndefined()
+  for (const field of ['watchers', 'watchers_count', 'stargazers_count', 'subscribers_count'])
+    expect(repositoryState({ ...row, summaryOnly: true })).not.toHaveProperty(field)
 })

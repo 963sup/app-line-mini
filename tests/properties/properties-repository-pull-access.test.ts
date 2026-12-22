@@ -81,10 +81,17 @@ const fork: VersionState = {
 }
 
 function attempt(ownsBoth = false, baseState = current) {
-  const facts = { canWriteBase: true, canReadHead: true, authorOwns: true, generation: 5 }
+  const facts = {
+    features: {} as Record<string, boolean>,
+    canWriteBase: true,
+    canReadHead: true,
+    authorOwns: true,
+    generation: 5,
+  }
   const reader: VersionReader = {
     access: (id, actor) =>
       Promise.resolve({
+        features: id === 'base' ? facts.features : {},
         ownerId: id === 'base' ? 'base-owner' : 'author',
         ownerGeneration: id === 'base' ? 2 : facts.generation,
         archived: false,
@@ -171,7 +178,7 @@ it('updates the independently owned source and pins both pull heads with the sam
     branches: [{ ...current.branches[0], headCommitId: 'c' }],
     commits: [first, { ...first, id: 'c', parentId: 'a', committedAt: 3 }],
   }
-  const { mutate, save } = attempt(true, advanced)
+  const { facts, mutate, save } = attempt(true, advanced)
   const input = {
     ...scope,
     action: 'update-pull-branch' as const,
@@ -180,6 +187,9 @@ it('updates the independently owned source and pins both pull heads with the sam
     expectedRevision: 1,
     expectedHeadCommitId: 'b',
   }
+  facts.features.updateBranch = false
+  expect(await mutate({ ...input, expectedBaseCommitId: 'c' })).toEqual({ status: 'forbidden' })
+  facts.features.updateBranch = true
   expect(await mutate({ ...input, expectedBaseCommitId: 'a' })).toEqual({ status: 'conflict' })
   expect(save).not.toHaveBeenCalled()
   const result = { status: 'ok', number: 1, commitId: 'merge' }
@@ -213,7 +223,7 @@ it('updates the independently owned source and pins both pull heads with the sam
 })
 
 it('reserves the next shared number with the pull and receipt and does not advance on replay', async () => {
-  const { save, mutate } = attempt(true, { ...current, pulls: [] })
+  const { facts, save, mutate } = attempt(true, { ...current, pulls: [] })
   const command = {
     ...scope,
     action: 'create-pull' as const,
@@ -228,8 +238,29 @@ it('reserves the next shared number with the pull and receipt and does not advan
   }
   const result = { status: 'ok' as const, number: 8 }
   const receipt = { ownerId: scope.ownerId, ownerGeneration: 2, fingerprint: 'intent', result }
+  facts.features.pullRequests = false
+  expect(await mutate(command)).toEqual({ status: 'forbidden' })
+  expect(save).not.toHaveBeenCalled()
+  facts.features.pullRequests = true
   expect(await mutate(command)).toEqual(result)
   expect(save).toHaveBeenCalledWith(expect.objectContaining({ allocatedNumber: 8, receipt }))
   expect(await mutate(command, receipt)).toEqual(result)
   expect(save).toHaveBeenCalledOnce()
+})
+it('keeps history while refusing disabled publication and derived copies', async () => {
+  const { facts, view, merge, mutate, save } = attempt(true)
+  facts.features = { mergeCommit: false, forking: false }
+  expect(await view()).toMatchObject({ status: 'ok', pulls: [{ mergeable: false }] })
+  expect(await merge()).toEqual({ status: 'forbidden' })
+  expect(
+    await mutate({
+      ...scope,
+      action: 'fork',
+      branch: 'main',
+      expectedHeadCommitId: 'a',
+      name: 'copy',
+      requestId: 'copy',
+    }),
+  ).toEqual({ status: 'forbidden' })
+  expect(save).not.toHaveBeenCalled()
 })

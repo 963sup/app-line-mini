@@ -1,9 +1,9 @@
 import { validHomepage } from '../domain/repository-definition.factory.ts'
 import {
   featurePatch,
+  repositoryDetailFields,
   repositoryFeatureInput,
   repositoryIdentityFields,
-  repositoryStateFields,
 } from './repository-projection.schema.ts'
 import { isInputRecord } from '../../../core/operation/operation-record.core.ts'
 import { resourceFieldSchema, resourceInputSchema } from './repository-resource-fields.schema.ts'
@@ -215,7 +215,7 @@ export const manageRepositoryContract = {
     actions['set-address'].input,
   ]),
   output: v.union([
-    v.object({ status: v.literal('ok'), ...repositoryIdentityFields, ...repositoryStateFields }),
+    v.object({ status: v.literal('ok'), ...repositoryIdentityFields, ...repositoryDetailFields }),
     managementOutput.options[1],
   ]),
 } as const

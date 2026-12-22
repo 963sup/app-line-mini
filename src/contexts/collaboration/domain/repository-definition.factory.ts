@@ -18,6 +18,10 @@ export type RepositoryFeatures = Readonly<{
   projects?: boolean
   wiki?: boolean
   discussions?: boolean
+  forking?: boolean
+  updateBranch?: boolean
+  mergeCommit?: boolean
+  pullRequests?: boolean
 }>
 export type Repository = Readonly<{
   id: string

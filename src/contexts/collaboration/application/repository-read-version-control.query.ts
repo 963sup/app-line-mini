@@ -46,6 +46,8 @@ export async function readVersionControl(
           request,
           changes,
           mergeable:
+            !access.archived &&
+            access.features?.mergeCommit !== false &&
             access.canWrite &&
             source.approved &&
             request.state === 'open' &&

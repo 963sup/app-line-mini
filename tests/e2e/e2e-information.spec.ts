@@ -397,8 +397,16 @@ test('named repository addresses share numbers, isolate readers and follow renam
     has_projects: true,
     has_discussions: true,
     has_pages: false,
+    has_pull_requests: true,
+    allow_merge_commit: true,
+    allow_update_branch: true,
+    allow_forking: true,
     open_issues: 0,
     open_issues_count: 0,
+    watchers: 0,
+    watchers_count: 0,
+    stargazers_count: 0,
+    subscribers_count: 0,
     default_branch: 'main',
     visibility: 'private',
     created_at: expect.any(String),
@@ -660,6 +668,10 @@ test('named repository addresses share numbers, isolate readers and follow renam
     has_wiki: false,
     has_projects: false,
     has_discussions: false,
+    allow_forking: false,
+    has_pull_requests: false,
+    allow_merge_commit: false,
+    allow_update_branch: false,
     requestId: randomUUID(),
   }
   const policy = await api(page, '/api/user/repos', policyIntent)
@@ -677,10 +689,23 @@ test('named repository addresses share numbers, isolate readers and follow renam
   expect((await api(page, policyPath + '/issues', createWork)).code).toBe(409)
   expect((await api(page, '/api/user/repos', { ...policyIntent, has_issues: true })).code).toBe(409)
   expect(
-    await api(page, policyPath, { has_issues: true, expectedVersion: 0 }, 'PATCH'),
+    await api(
+      page,
+      policyPath,
+      { has_issues: true, allow_forking: true, expectedVersion: 0 },
+      'PATCH',
+    ),
   ).toMatchObject({
     code: 200,
-    body: { has_issues: true, has_projects: false, governanceVersion: 1 },
+    body: {
+      has_issues: true,
+      has_projects: false,
+      allow_forking: true,
+      has_pull_requests: false,
+      allow_merge_commit: false,
+      allow_update_branch: false,
+      governanceVersion: 1,
+    },
   })
   expect(
     (await api(page, policyPath, { has_issues: false, expectedVersion: 0 }, 'PATCH')).code,

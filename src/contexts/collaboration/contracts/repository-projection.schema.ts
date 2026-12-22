@@ -50,6 +50,10 @@ export const repositoryProjectionFields = {
       projects: v.optional(v.boolean()),
       wiki: v.optional(v.boolean()),
       discussions: v.optional(v.boolean()),
+      forking: v.optional(v.boolean()),
+      updateBranch: v.optional(v.boolean()),
+      mergeCommit: v.optional(v.boolean()),
+      pullRequests: v.optional(v.boolean()),
     }),
   ),
   summaryOnly: v.optional(v.literal(true)),
@@ -157,18 +161,30 @@ export const repositoryFeatureInput = {
   has_wiki: v.optional(v.boolean()),
   has_projects: v.optional(v.boolean()),
   has_discussions: v.optional(v.boolean()),
+  allow_forking: v.optional(v.boolean()),
+  allow_update_branch: v.optional(v.boolean()),
+  allow_merge_commit: v.optional(v.boolean()),
+  has_pull_requests: v.optional(v.boolean()),
 }
 export function featurePatch(fields: {
   has_issues?: boolean
   has_wiki?: boolean
   has_projects?: boolean
   has_discussions?: boolean
+  allow_forking?: boolean
+  allow_update_branch?: boolean
+  allow_merge_commit?: boolean
+  has_pull_requests?: boolean
 }) {
   const patch = {
     ...(fields.has_issues !== undefined && { issues: fields.has_issues }),
     ...(fields.has_wiki !== undefined && { wiki: fields.has_wiki }),
     ...(fields.has_projects !== undefined && { projects: fields.has_projects }),
     ...(fields.has_discussions !== undefined && { discussions: fields.has_discussions }),
+    ...(fields.allow_forking !== undefined && { forking: fields.allow_forking }),
+    ...(fields.allow_update_branch !== undefined && { updateBranch: fields.allow_update_branch }),
+    ...(fields.allow_merge_commit !== undefined && { mergeCommit: fields.allow_merge_commit }),
+    ...(fields.has_pull_requests !== undefined && { pullRequests: fields.has_pull_requests }),
   }
   return Object.keys(patch).length ? patch : undefined
 }
@@ -178,6 +194,10 @@ export function repositoryFeatures(features?: RepositoryFeatures) {
     has_wiki: features?.wiki ?? true,
     has_projects: features?.projects ?? true,
     has_discussions: features?.discussions ?? true,
+    allow_forking: features?.forking ?? true,
+    allow_update_branch: features?.updateBranch ?? true,
+    allow_merge_commit: features?.mergeCommit ?? true,
+    has_pull_requests: features?.pullRequests ?? true,
     has_pages: false,
   }
 }
@@ -185,14 +205,42 @@ export const repositoryFeatureFields = {
   has_issues: v.boolean(),
   has_wiki: v.boolean(),
   has_discussions: v.boolean(),
+  allow_forking: v.boolean(),
+  allow_update_branch: v.boolean(),
+  allow_merge_commit: v.boolean(),
+  has_pull_requests: v.boolean(),
   has_projects: v.boolean(),
   has_pages: v.boolean(),
 }
 const count = v.pipe(v.number(), v.safeInteger(), v.minValue(0))
-export const repositoryStateFields = {
+export const repositorySocialFields = {
+  watchers: count,
+  watchers_count: count,
+  stargazers_count: count,
+  subscribers_count: count,
+}
+// GitHub REST retains both legacy watcher aliases for stars.
+export function repositorySocialCounts(stars: number, subscribers: number) {
+  return {
+    watchers: stars,
+    watchers_count: stars,
+    stargazers_count: stars,
+    subscribers_count: subscribers,
+  }
+}
+const historyFields = {
+  ...repositorySocialFields,
+  open_issues: count,
+  open_issues_count: count,
+  created_at: v.string(),
+  updated_at: v.string(),
+  pushed_at: v.nullable(v.string()),
+  default_branch: v.pipe(v.string(), v.nonEmpty()),
+  fork: v.boolean(),
+}
+export const repositoryDetailFields = {
   ...repositoryFeatureFields,
-  open_issues: v.optional(count),
-  open_issues_count: v.optional(count),
+  ...historyFields,
   description: v.nullable(v.string()),
   homepage: v.nullable(v.string()),
   private: v.boolean(),
@@ -200,11 +248,11 @@ export const repositoryStateFields = {
   visibility: v.picklist(['public', 'private', 'internal']),
   governanceVersion: v.optional(count),
   visibilityVersion: v.optional(v.pipe(v.number(), v.safeInteger(), v.minValue(0))),
-  created_at: v.optional(v.string()),
-  updated_at: v.optional(v.string()),
-  pushed_at: v.optional(v.nullable(v.string())),
-  default_branch: v.optional(v.string()),
-  fork: v.optional(v.boolean()),
+}
+// Directory summaries can omit protected history. GET and PATCH detail cannot.
+export const repositoryStateFields = {
+  ...repositoryDetailFields,
+  ...v.partial(v.object(historyFields)).entries,
 }
 type RepositorySnapshot = {
   features?: RepositoryFeatures
@@ -218,6 +266,8 @@ type RepositorySnapshot = {
   modifiedAt?: number
   pushedAt?: number
   defaultBranch?: string
+  stars?: number
+  subscribers?: number
   openWork?: number
   historyLoaded?: boolean
   fork?: boolean
@@ -240,6 +290,9 @@ export function repositoryState(row: RepositorySnapshot) {
   if (row.summaryOnly) return basic
   return {
     ...basic,
+    ...(row.stars !== undefined &&
+      row.subscribers !== undefined &&
+      repositorySocialCounts(row.stars, row.subscribers)),
     ...(row.openWork !== undefined && {
       open_issues: row.openWork,
       open_issues_count: row.openWork,
@@ -254,4 +307,11 @@ export function repositoryState(row: RepositorySnapshot) {
       pushed_at: row.pushedAt === undefined ? null : new Date(row.pushedAt).toISOString(),
     }),
   }
+}
+
+const detailState = v.object(repositoryDetailFields)
+export function repositoryDetail(row: RepositorySnapshot) {
+  if (row.summaryOnly || !row.historyLoaded) return
+  const parsed = v.safeParse(detailState, repositoryState(row))
+  return parsed.success ? parsed.output : undefined
 }

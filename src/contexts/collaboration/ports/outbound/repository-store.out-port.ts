@@ -1,6 +1,9 @@
 import type { DataFormat } from '../../domain/repository-version-control-data-document.entity.ts'
 import type { VersionState } from '../../domain/repository-version-state.aggregate.ts'
-import type { RepositoryCreation } from '../../domain/repository-definition.factory.ts'
+import type {
+  RepositoryCreation,
+  RepositoryFeatures,
+} from '../../domain/repository-definition.factory.ts'
 import type { Branch } from '../../domain/repository-version-control-branch.entity.ts'
 import type {
   Commit,
@@ -14,6 +17,7 @@ import type { PullRequest } from '../../domain/repository-review-pull-request.ag
 
 /** Repository ownership and IAM decisions from the same current transaction. */
 export type VersionAccess = {
+  features?: RepositoryFeatures
   ownerId: string
   ownerGeneration: number
   archived: boolean

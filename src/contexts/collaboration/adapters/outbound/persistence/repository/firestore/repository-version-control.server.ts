@@ -104,6 +104,7 @@ export function versionReader(
       if (!scope) return
       return {
         ownerId: scope.repository.ownerId,
+        features: scope.repository.features,
         ...(scope.repository.metadata ? { metadata: scope.repository.metadata } : {}),
         ownerGeneration: scope.repository.ownerGeneration,
         canRead: true,

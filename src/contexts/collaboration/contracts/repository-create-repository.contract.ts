@@ -2,6 +2,7 @@ import {
   repositoryFeatureFields,
   repositoryFeatureInput,
   repositoryIdentityFields,
+  repositorySocialFields,
 } from './repository-projection.schema.ts'
 import { validHomepage } from '../domain/repository-definition.factory.ts'
 import * as v from 'valibot'
@@ -28,6 +29,7 @@ export const createRepositoryContract = {
       homepage: v.nullable(v.string()),
       description: v.nullable(v.string()),
       ...repositoryFeatureFields,
+      ...repositorySocialFields,
       governanceVersion: v.literal(0),
       open_issues: v.pipe(v.number(), v.safeInteger(), v.minValue(0)),
       open_issues_count: v.pipe(v.number(), v.safeInteger(), v.minValue(0)),
