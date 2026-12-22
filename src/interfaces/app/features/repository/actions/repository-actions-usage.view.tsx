@@ -88,7 +88,7 @@ export function ActionsUsage({
           <option value="">
             {m.all()} · {m.public_result()}
           </option>
-          {['success', 'failure', 'cancelled', 'queued'].map((r) => (
+          {['success', 'failure', 'cancelled', 'queued', 'in_progress', 'waiting'].map((r) => (
             <option key={r}>{r}</option>
           ))}
         </NativeSelect>
@@ -141,7 +141,7 @@ export function ActionsUsage({
                 id,
                 itemWorkflow + ' · ' + new Date(at.queuedAt).toISOString() + ' #' + at.number,
               ) ?? id}{' '}
-              · {at.conclusion ?? 'queued'}
+              · {at.conclusion ?? at.status}
             </li>
           ))}
         </ol>

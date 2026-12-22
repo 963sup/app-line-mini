@@ -53,14 +53,23 @@ export const repositorySubscriptions = {
   line: { name: 'line-group-notification', type: 'issue.closed' },
 } as const
 
-/** Only this allowlist may be selected, dispatched or counted as public workflows. */
-export const publicWorkflows = [{ id: snapshotWorkflow, name: 'Snapshot inventory' }] as const
-
 /** The snapshot supports manual dispatch and two independently authorized triggers. */
 export const snapshotTriggers = [
   'workflow_dispatch',
   'schedule',
   repositorySubscriptions.snapshot.type,
+] as const
+
+export const snapshotDefinition = {
+  id: snapshotWorkflow,
+  name: 'Snapshot inventory',
+  version: 1,
+  triggers: snapshotTriggers,
+  summary: 'Snapshot inventory completed',
+} as const
+/** Publish only selectable definitions without exposing execution internals. */
+export const publicWorkflows = [
+  { id: snapshotDefinition.id, name: snapshotDefinition.name },
 ] as const
 
 // Internal receipts can share a trigger type with a snapshot run. Check both identifiers.

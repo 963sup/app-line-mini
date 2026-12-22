@@ -1,5 +1,6 @@
 {
   "facts": [
+    ["workflow-attempt", "repository/actions", "庫內流程的固定版本、執行紀錄與當前嘗試", "repositories", "src/contexts/collaboration/adapters/outbound/persistence/repository/firestore/repository-manual-workflow.server.ts#firestoreManualWorkflow"],
     ["file-head", "resource/information", "同一檔案的當前版次和標題", "files", "src/contexts/operations/adapters/outbound/persistence/resource/firestore/resource-files.server.ts#firestoreFiles"],
     ["file-revision", "resource/information", "不可變版次、原始物件及請求收據", "fileRevisions", "src/contexts/operations/adapters/outbound/persistence/resource/firestore/resource-files.server.ts#firestoreFiles"],
     ["knowledge-entry", "resource/information", "綁定來源世代的主張、證據及發布狀態", "knowledgeEntries", "src/contexts/operations/adapters/outbound/persistence/resource/firestore/resource-knowledge-entry.server.ts#knowledgeEntryStore"],
@@ -52,6 +53,7 @@
     ["schedule", "workforce/scheduling", "班段、工作日性質與調移約定"]
   ],
   "decisions": [
+    ["transition-workflow-attempt", "目前主體能否取消或重跑指定的流程嘗試？", "commit", ["principal", "repository", "workflow-attempt"], ["workflow.current-attempt"]],
     ["read-file", "目前授權能否看見指定檔案摘要、版次或原始內容？", "read", ["principal", "repository", "file-head", "file-revision"], ["file.authorized-read"]],
     ["preview-extraction", "同一歸屬世代和寫權能否持續到整批預覽釋出？", "policy", ["principal", "repository", "file-revision"], ["extraction.active-writer"]],
     ["publish-file", "目前主體是否能以這個請求和預期版次提交或重放？", "commit", ["repository", "principal", "grant", "file-head", "file-revision"], ["file.immutable-receipt"]],

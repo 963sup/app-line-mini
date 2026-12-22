@@ -25,7 +25,7 @@ export function publicMetrics(
                 isAttemptTime(at.queuedAt) &&
                 at.queuedAt >= from &&
                 at.queuedAt <= now &&
-                (!result || (at.conclusion ?? 'queued') === result),
+                (!result || (at.conclusion ?? at.status) === result),
             )
             .map((at) => ({ id: run.trigger.id, workflow: run.workflow, at }))
         : [],

@@ -2135,6 +2135,8 @@
   "workflow_done": "Success",
   "workflow_failed": "Failure",
   "workflow_cancelled": "Cancelled",
+  "workflow_in_progress": "In progress",
+  "workflow_waiting": "Waiting",
   "workflow_queued": "Queued",
   "workflow_complete": "Completed",
   "pull_open_state": "Open",

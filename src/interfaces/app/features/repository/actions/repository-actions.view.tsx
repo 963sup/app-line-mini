@@ -70,6 +70,8 @@ function WorkflowActions({
   const settingsKey = [...prefix, 'workflow']
   const stateLabels = {
     queued: m.workflow_queued(),
+    in_progress: m.workflow_in_progress(),
+    waiting: m.workflow_waiting(),
     completed: m.workflow_complete(),
     success: m.workflow_done(),
     failure: m.workflow_failed(),

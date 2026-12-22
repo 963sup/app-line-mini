@@ -1,15 +1,11 @@
-import {
-  conclusions,
-  runStatuses,
-  validRunHistory,
-  workflowVersion,
-} from '../domain/repository-actions-run.vo.ts'
+import { conclusions, runStatuses, validRunHistory } from '../domain/repository-actions-run.vo.ts'
 import { calendarDayTimestamp, utcDayMs } from '../../../core/time/time-calendar-day.core.ts'
 import { pagination } from './repository-version-resource.schema.ts'
 import * as v from 'valibot'
 import { resourceFieldSchema } from './repository-resource-fields.schema.ts'
 
 import {
+  snapshotDefinition,
   snapshotTriggers,
   snapshotWorkflow,
 } from '../domain/repository-actions-automations.service.ts'
@@ -96,7 +92,7 @@ const inventory = v.object({
 export const manualRun = v.object({
   workflow: v.literal(snapshotWorkflow),
   runNumber: v.pipe(v.number(), v.safeInteger(), v.minValue(1)),
-  workflowVersion: v.literal(workflowVersion),
+  workflowVersion: v.literal(snapshotDefinition.version),
   trigger: v.object({
     type: v.picklist(snapshotTriggers),
     configurationVersion: v.optional(v.number()),

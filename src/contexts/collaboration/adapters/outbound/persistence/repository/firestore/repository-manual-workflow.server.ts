@@ -78,6 +78,7 @@ export function firestoreManualWorkflow(
                 tx.set(item, {
                   repositoryId,
                   runId: plan.run.trigger.id,
+                  attempt: plan.run.attempts.at(-1)!.number,
                   queuedAt: plan.run.attempts.at(-1)!.queuedAt,
                 })
               if (plan.queue === 'remove') tx.delete(item)
@@ -97,7 +98,9 @@ export function firestoreManualWorkflow(
 
 export async function pendingManualWorkflows(db: Firestore) {
   const rows = await db.collection('repositoryWorkflowQueue').orderBy('queuedAt').limit(20).get()
-  return rows.docs.map((doc) => doc.data() as { repositoryId: string; runId: string })
+  return rows.docs.map(
+    (doc) => doc.data() as { repositoryId: string; runId: string; attempt: number },
+  )
 }
 
 /** Only configured due schedules participate; the bounded cron worker revalidates authority. */

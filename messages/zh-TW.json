@@ -2135,6 +2135,8 @@
   "workflow_done": "成功",
   "workflow_failed": "失敗",
   "workflow_cancelled": "已取消",
+  "workflow_in_progress": "執行中",
+  "workflow_waiting": "等待中",
   "workflow_queued": "排隊中",
   "workflow_complete": "已完成",
   "pull_open_state": "待合併",

@@ -8,6 +8,7 @@ import {
   queueRun,
   retryRun,
   snapshotWorkflow,
+  transitionRun,
 } from '../domain/repository-actions-manual-workflow.policy.ts'
 import type {
   AutomaticWorkflowTrigger,
@@ -118,6 +119,8 @@ export async function manageManualWorkflow(
       const existing = await tx.run(input.runId)
       if (!existing) return { status: 'not-found' }
       if (
+        existing.trigger.repositoryId !== input.repositoryId ||
+        existing.trigger.id !== input.runId ||
         !matchesWorkflowOwner(existing, access) ||
         existing.attempts.at(-1)?.number !== input.expectedAttempt
       )
@@ -148,50 +151,69 @@ export async function manageManualWorkflow(
   })
 }
 
-/** One bounded job; the actual artifact, terminal attempt and queue acknowledgement commit together. */
+/** A durable start leaves the queue available for recovery. Only a pure pinned read may be repeated.
+ * Recheck authority and the attempt inside the transaction that writes the result and removes the item.
+ */
 async function executeManualWorkflow(
   scope: Pick<VersionScope, 'repositoryId'>,
   runId: string,
+  expectedAttempt: number,
   store: WorkflowStore,
   clock = Date.now,
 ): Promise<boolean> {
-  return store.transact(async (tx) => {
-    const run = await tx.run(runId)
-    const attempt = run?.attempts.at(-1)
-    if (
-      !run ||
-      run.trigger.repositoryId !== scope.repositoryId ||
-      !attempt ||
-      attempt.status !== 'queued'
-    )
-      return false
-    const original = await tx.access(run.trigger.actorId)
-    const requester =
-      attempt.actorId === run.trigger.actorId ? original : await tx.access(attempt.actorId)
-    const startedAt = Math.max(clock(), attempt.queuedAt)
-    let next: ManualRun | undefined
-    if (
-      !original?.canWrite ||
-      !requester?.canWrite ||
-      !(await currentAutomaticGrant(tx, run, original)) ||
-      original.archived ||
-      !original.enabled ||
-      !matchesWorkflowOwner(original, run) ||
-      requester.ownerGeneration !== run.ownerGeneration
-    ) {
-      next = finishRun(run, attempt.number, startedAt, {
-        conclusion: 'cancelled',
-        log: 'Current execution authorization or workflow configuration no longer permits execution',
-      })
-    } else {
+  const step = (start: boolean) =>
+    store.transact(async (tx) => {
+      const run = await tx.run(runId)
+      const attempt = run?.attempts.at(-1)
+      if (
+        !run ||
+        run.trigger.id !== runId ||
+        run.trigger.repositoryId !== scope.repositoryId ||
+        !attempt ||
+        attempt.number !== expectedAttempt ||
+        attempt.status === 'completed' ||
+        attempt.status === 'waiting'
+      )
+        return false
+      if (start && attempt.status === 'in_progress') return true
+      if (!start && attempt.status !== 'in_progress') return false
+      const original = await tx.access(run.trigger.actorId)
+      const requester =
+        attempt.actorId === run.trigger.actorId ? original : await tx.access(attempt.actorId)
+      const at = Math.max(clock(), attempt.changedAt ?? attempt.startedAt ?? attempt.queuedAt)
+      if (
+        !original?.canWrite ||
+        !requester?.canWrite ||
+        !original.enabled ||
+        !requester.enabled ||
+        original.archived ||
+        requester.archived ||
+        !matchesWorkflowOwner(original, run) ||
+        !matchesWorkflowOwner(requester, run) ||
+        !(await currentAutomaticGrant(tx, run, original))
+      ) {
+        const cancelled = finishRun(run, expectedAttempt, at, {
+          conclusion: 'cancelled',
+          log: 'Current execution authorization or workflow configuration no longer permits execution',
+        })
+        if (cancelled) tx.save({ run: cancelled, queue: 'remove' })
+        return false
+      }
+      if (start) {
+        const active = transitionRun(run, expectedAttempt, at, 'in_progress')
+        if (!active) return false
+        tx.save({ run: active })
+        return true
+      }
+      if (attempt.startedAt === undefined) return false
       const state = await tx.state()
-      const outcome = inventoryOutcome(state?.commits, run.trigger.commitId, startedAt)
-      next = finishRun(run, attempt.number, Math.max(clock(), startedAt), outcome)
-    }
-    if (!next) return false
-    tx.save({ run: next, queue: 'remove' })
-    return true
-  })
+      const outcome = inventoryOutcome(state?.commits, run.trigger.commitId, attempt.startedAt)
+      const next = finishRun(run, expectedAttempt, Math.max(clock(), at), outcome)
+      if (!next) return false
+      tx.save({ run: next, queue: 'remove' })
+      return true
+    })
+  return (await step(true)) && step(false)
 }
 
 /** Read workflow controls from the current source authorization, not from a client claim. */
@@ -218,12 +240,12 @@ export async function readManualWorkflow(subject: string, ownerId: string, store
 
 /** Retry only the pending references returned by the bounded source queue; each run has its own transaction. */
 export async function retryManualWorkflows(
-  pending: () => Promise<Array<{ repositoryId: string; runId: string }>>,
+  pending: () => Promise<Array<{ repositoryId: string; runId: string; attempt: number }>>,
   storeFor: (id: string) => WorkflowStore,
 ) {
   const results = await Promise.allSettled(
-    (await pending()).map(({ repositoryId, runId }) =>
-      executeManualWorkflow({ repositoryId }, runId, storeFor(repositoryId)),
+    (await pending()).map(({ repositoryId, runId, attempt }) =>
+      executeManualWorkflow({ repositoryId }, runId, attempt, storeFor(repositoryId)),
     ),
   )
   return results.filter((r) => r.status === 'rejected').length
@@ -247,7 +269,12 @@ export async function submitManualWorkflow(
     (input.action === 'dispatch' || input.action === 'rerun')
   ) {
     try {
-      await executeManualWorkflow(input, result.runId, store)
+      await executeManualWorkflow(
+        input,
+        result.runId,
+        input.action === 'dispatch' ? 1 : input.expectedAttempt + 1,
+        store,
+      )
     } catch (error) {
       reportPending(error)
     }
@@ -348,8 +375,10 @@ export async function triggerAutomaticWorkflow(
     if (!run) return false
     // This fixed, bounded job needs no deferred side effect. Its outcome and occurrence receipt
     // commit with the source delivery acknowledgement or due-slot advance.
+    const active = transitionRun(run, 1, occurrence.now, 'in_progress')
+    if (!active) return false
     const completed = finishRun(
-      run,
+      active,
       1,
       occurrence.now,
       inventoryOutcome(state?.commits, branch.headCommitId, occurrence.now),

@@ -1071,7 +1071,16 @@ Retain existing public Workflow catalog policies. The source observer records De
 
 ### Minimal Executable Slice
 
-[manual-workflow.ts](../../src/contexts/collaboration/domain/repository-actions-manual-workflow.policy.ts) defines fixed snapshots, Runs, and bounded Attempts; [Application Flow](../../src/contexts/collaboration/application/repository-manual-workflow.command.ts) handles authorization, queuing, completion, cancellation, and reruns. Run/Attempt is the sole result source; Job/Step/Log/Artifact present actual results rather than maintaining separate work states. Queued and automatic execution share the pinned inventory outcome and ownership-generation comparison, without merging their distinct execution and acknowledgment transactions. Each Run has at most 10 Attempts; reruns use the original Commit rather than the latest HEAD. The public catalog includes only snapshot-inventory; internal source subscriptions remain unavailable for external execution. See [API Inventory](../../src/interfaces/routes/api/README.md) and [Operation Inventory](../development/operations.md) for entry points and operation IDs.
+[manual-workflow.ts](../../src/contexts/collaboration/domain/repository-actions-manual-workflow.policy.ts) binds the snapshot definition and typed inventory to the [execution aggregate](../../src/contexts/collaboration/domain/repository-actions-execution.aggregate.ts).
+The definition pins the workflow ID, version and accepted triggers.
+A queued attempt starts before success. An active attempt may wait and resume with its original start.
+Only an open attempt can be cancelled. Only a terminal attempt can be retried.
+The queue identifies the repository, run and attempt. Starting retains the queue entry.
+Recovery may repeat a pure inventory read. Completion checks current authority and attempt identity
+before committing the result and removing the entry together. Automatic inventory runs start and
+finish inside the source transaction. Snapshot inventory has no human waiting step.
+
+[Application Flow](../../src/contexts/collaboration/application/repository-manual-workflow.command.ts) handles authorization, queuing, completion, cancellation, and reruns. Run/Attempt is the sole result source; Job/Step/Log/Artifact present actual results rather than maintaining separate work states. Queued and automatic execution share the pinned inventory outcome and ownership-generation comparison, without merging their distinct execution and acknowledgment transactions. Each Run has at most 10 Attempts; reruns use the original Commit rather than the latest HEAD. The public catalog includes only snapshot-inventory; internal source subscriptions remain unavailable for external execution. See [API Inventory](../../src/interfaces/routes/api/README.md) and [Operation Inventory](../development/operations.md) for entry points and operation IDs.
 
 ### Automatic Triggers
 
