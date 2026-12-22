@@ -1,21 +1,10 @@
 import { formatDate } from '@/interfaces/app/i18n/i18n-formatting.model'
 import * as m from '@/interfaces/app/i18n/generated/messages.js'
-import { useObservedCollection } from '../../../../../infrastructure/integrations/firebase/client/firestore/firebase-use-observed-collection.browser.ts'
-import { firebaseFirestore } from '../../../../../infrastructure/integrations/firebase/client/firestore/firebase-firestore.browser.ts'
-import { firestoreCollection } from '../../../../../infrastructure/integrations/firebase/client/firestore/firebase-collection.browser.ts'
-import { collection } from 'firebase/firestore'
+import { usePersonalAchievements } from '../../../../../contexts/engagement/adapters/outbound/persistence/recognition/firestore/recognition-achievements.browser.ts'
 import { failureText } from '@/interfaces/app/feedback/feedback-failure-text.model'
 
 export function Achievements({ uid, compact = false }: { uid: string; compact?: boolean }) {
-  const query = useObservedCollection('account.achievements', uid, (subject) =>
-    firestoreCollection(
-      collection(firebaseFirestore(), 'users', subject, 'achievements'),
-      (doc) => ({
-        id: doc.id,
-        earnedAt: Number(doc.get('earnedAt')),
-      }),
-    ),
-  )
+  const query = usePersonalAchievements(uid)
   return (
     <section>
       <h3>{compact ? m.achievements() : m.earned_achievements()}</h3>

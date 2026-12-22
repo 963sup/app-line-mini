@@ -56,7 +56,7 @@ Issue 和 Pull Request 共用來源庫的正整數編號。建立交易以既有
 
 #### Issue 操作與工序模板
 
-工序模板可手動輸入，也可由已登入的使用者從 PDF 或圖片擷取模板名稱及按順序排列的工序。[候選格式](../../src/contexts/collaboration/contracts/repository-issue-template-input.schema.ts)與編輯表單共用名稱 120 字、最多 50 道工序、每道 512 字的限制。辨識時可缺名稱或沒有工序，儲存時名稱及工序皆須有值。辨識結果只帶入編輯表單，確認儲存才寫入個人模板庫。[模板頁面](../../src/interfaces/app/features/repository/issue-template/repository-issue-templates.view.tsx) · [工序辨識入口](../../src/contexts/collaboration/adapters/inbound/functions/repository/issue/recognize-issue-template.functions.ts)
+工序模板可手動輸入，也可由已登入的使用者從 PDF 或圖片擷取模板名稱及按順序排列的工序。[候選格式](../../src/contexts/collaboration/contracts/repository-issue-template-input.schema.ts)與編輯表單共用名稱 120 字、最多 50 道工序、每道 512 字的限制。辨識時可缺名稱或沒有工序，儲存時名稱及工序皆須有值。辨識結果只帶入編輯表單，確認儲存才透過[Repository Browser Adapter](../../src/contexts/collaboration/adapters/outbound/persistence/repository/firestore/repository-issue-templates.browser.ts)寫入個人模板庫；既有 Security Rules 保護本人資料及同意圖重送。[模板頁面](../../src/interfaces/app/features/repository/issue-template/repository-issue-templates.view.tsx) · [工序辨識入口](../../src/contexts/collaboration/adapters/inbound/functions/repository/issue/recognize-issue-template.functions.ts)
 
 #### Repository Access 與頁面入口
 

@@ -10,7 +10,7 @@
 
 Governance owns account addressing (User and Organization root claims and owner-scoped child claims), separately from Organization rosters, affiliations and direct ownership. IAM authenticates and evaluates grants; source Contexts own the addressed resources and current access.
 
-Retain account.* and iam.member.*, iam.membership.* and iam.teamMembership.* IDs. Registration, invitation acceptance, namespace claims and account creation reuse the caller transaction. Recheck ownership at commit.
+Retain account.* and iam.member._, iam.membership._ and iam.teamMembership.* IDs. Registration, invitation acceptance, namespace claims and account creation reuse the caller transaction. Recheck ownership at commit.
 
 <a id="language"></a>
 
@@ -22,7 +22,7 @@ Account, Membership, Ownership, Structure and Username. Membership records parti
 
 ## 模型與生命週期
 
-[Account scope](../../src/contexts/governance/domain/organization-account-directory-owners.policy.ts) selects the requested owner or the subject and current Organizations. The IAM page and the search query merge their applicable grants. Each resource still authorizes its own results. A directory entry gives no mutation authority.
+[Account scope](../../src/contexts/governance/domain/organization-account-directory-owners.policy.ts) selects the requested owner or the subject and current Organizations. The IAM page and the search query merge their applicable grants. Each resource still authorizes its own results. A directory entry gives no mutation authority. [Workspace access signal](../../src/contexts/governance/adapters/outbound/persistence/organization/firestore/organization-access-signal.browser.ts) only prompts a fresh authorized query.
 
 [Management and public titles](../../src/contexts/governance/domain/organization-account-governance-access.policy.ts) require the requested account ID and the matching account kind. Direct ownership authorizes management. Visibility governs the public title. A current address or matching revision cannot substitute for either check.
 
@@ -38,14 +38,14 @@ Account 名冊允許的具名意圖 （加入成員）→ Account 查核目標 U
 
 Account 是 User、Enterprise、Organization 三種來源模型的聯合，不是三種帳戶共同的寫入聚合。Account Directory Entry 是受授權的讀取投影，不具來源寫入權。
 
-| Domain Module | Domain Model | 專屬責任與 Aggregate Boundary |
-| --- | --- | --- |
-| [username](../../src/contexts/governance/domain/organization-account-addressing.aggregate.ts) | UsernameState、UsernameReceipt | 同一交易保護現名、不可移轉的名稱綁定與請求收據 |
-| [account](../../src/contexts/governance/domain/organization-account-user.entity.ts) | User | 平台 UID 識別自然人；本人帳戶及註冊／移除的身分生命週期。Profile、LineBinding、Gist 等仍按原有不變量各自維護，不納入一個巨型聚合。 |
-| [account](../../src/contexts/governance/domain/organization-account-enterprise.entity.ts) | Enterprise | 每個企業 ID／version 是獨立治理根，含企業名冊、Owner、Team；企業必須由獨立 Organization 建立，不隸屬其他企業。旗下組織由其歸附事實推導，不保存第二份組織名單。 |
-| [account](../../src/contexts/governance/domain/organization-account-organization.entity.ts) | Organization、EnterpriseAffiliation | 每個組織 ID／version 是獨立治理根，含自己的名冊、Owner、Team、可選企業歸附及獨立歸附世代。庫的基礎權限設定也是組織來源事實，由 IAM 評估。 |
-| [account](../../src/contexts/governance/domain/organization-account-governed-account.entity.ts) | GovernedAccount、[GovernanceState](../../src/contexts/governance/domain/organization-account-governance-state.aggregate.ts) | Enterprise／Organization 共用治理規則及初始有效 Owner；不為 User 建立成員名冊。建立及寫入檢查種類，不能將組織專屬欄位寫入 Enterprise。 |
-| [account](../../src/contexts/governance/domain/organization-account-team.aggregate.ts) | Team、Team Link、Parent Team | Team 歸屬其 Enterprise 或 Organization；父子關係僅適用組織。企業團隊連結引用來源 Team，不複製名冊。 |
+| Domain Module                                                                                   | Domain Model                                                                                                                | 專屬責任與 Aggregate Boundary                                                                                                                                  |
+| ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [username](../../src/contexts/governance/domain/organization-account-addressing.aggregate.ts)   | UsernameState、UsernameReceipt                                                                                              | 同一交易保護現名、不可移轉的名稱綁定與請求收據                                                                                                                 |
+| [account](../../src/contexts/governance/domain/organization-account-user.entity.ts)             | User                                                                                                                        | 平台 UID 識別自然人；本人帳戶及註冊／移除的身分生命週期。Profile、LineBinding、Gist 等仍按原有不變量各自維護，不納入一個巨型聚合。                             |
+| [account](../../src/contexts/governance/domain/organization-account-enterprise.entity.ts)       | Enterprise                                                                                                                  | 每個企業 ID／version 是獨立治理根，含企業名冊、Owner、Team；企業必須由獨立 Organization 建立，不隸屬其他企業。旗下組織由其歸附事實推導，不保存第二份組織名單。 |
+| [account](../../src/contexts/governance/domain/organization-account-organization.entity.ts)     | Organization、EnterpriseAffiliation                                                                                         | 每個組織 ID／version 是獨立治理根，含自己的名冊、Owner、Team、可選企業歸附及獨立歸附世代。庫的基礎權限設定也是組織來源事實，由 IAM 評估。                      |
+| [account](../../src/contexts/governance/domain/organization-account-governed-account.entity.ts) | GovernedAccount、[GovernanceState](../../src/contexts/governance/domain/organization-account-governance-state.aggregate.ts) | Enterprise／Organization 共用治理規則及初始有效 Owner；不為 User 建立成員名冊。建立及寫入檢查種類，不能將組織專屬欄位寫入 Enterprise。                         |
+| [account](../../src/contexts/governance/domain/organization-account-team.aggregate.ts)          | Team、Team Link、Parent Team                                                                                                | Team 歸屬其 Enterprise 或 Organization；父子關係僅適用組織。企業團隊連結引用來源 Team，不複製名冊。                                                            |
 
 企業團隊一律以可見模式建立，不設父子或維護者。既有隱藏資料需明確發布。組織直接成員預設可建立團隊並成為維護者，Owner 可關閉。巢狀團隊限同組織可見團隊，變更父團隊需 Owner 或同時維護兩隊。子團隊繼承祖先資源權限，衍生成員不寫入直接名冊。Owner 刪除父團隊會一併移除子樹。
 
@@ -230,15 +230,15 @@ Snapshot tests do not prove atomic reservation, receipts, concurrent writes or d
 
 #### URLs and visibility
 
-| Resource | Canonical URL | Name scope |
-| --- | --- | --- |
-| User, Organization | `/:username` | Shared platform root names |
-| Enterprise | `/enterprises/:enterprise` | Enterprise collection |
-| Enterprise Team | `/enterprises/:enterprise/teams/:slug` | Owning enterprise |
-| Organization Team | `/orgs/:username/teams/:slug` | Owning organization, retain `/:username/teams/:slug` |
-| Repository | `/:username/:name` | Owning person or organization |
-| Organization Project | `/orgs/:username/projects/:number` | Organization-local number, resolved after sign-in |
-| Issue, Discussion, Pull Request | [Repository subresources](../../src/interfaces/app/pages/README.md) | Repository-local type and number |
+| Resource                        | Canonical URL                                                       | Name scope                                           |
+| ------------------------------- | ------------------------------------------------------------------- | ---------------------------------------------------- |
+| User, Organization              | `/:username`                                                        | Shared platform root names                           |
+| Enterprise                      | `/enterprises/:enterprise`                                          | Enterprise collection                                |
+| Enterprise Team                 | `/enterprises/:enterprise/teams/:slug`                              | Owning enterprise                                    |
+| Organization Team               | `/orgs/:username/teams/:slug`                                       | Owning organization, retain `/:username/teams/:slug` |
+| Repository                      | `/:username/:name`                                                  | Owning person or organization                        |
+| Organization Project            | `/orgs/:username/projects/:number`                                  | Organization-local number, resolved after sign-in    |
+| Issue, Discussion, Pull Request | [Repository subresources](../../src/interfaces/app/pages/README.md) | Repository-local type and number                     |
 
 - **MUST** Recheck Owner, collection, and current generation for subresources. Public Repositories can be shared independently of private organizations; responses omit Owner rosters. User profiles retain sign-in restrictions. Public parents do not override children's own visibility settings.
 - **MUST** Recheck management eligibility, version, and generation on name writes. Retain old names; replay does not roll back current names. After account deletion, Repository transfer, or Team recreation, original bindings must not grant access to new targets.

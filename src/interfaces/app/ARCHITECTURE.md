@@ -19,7 +19,7 @@ src/interfaces/app/
 
 ## 依賴邊界
 
-頁面與版型組合流程、功能及元件。功能可使用具名 RPC、瀏覽器安全契約與指定瀏覽器模組。業務元件依賴 shadcn，反向禁止。
+頁面與版型組合流程、功能及元件。功能可使用具名 RPC、瀏覽器安全契約與指定瀏覽器模組。既有 Security Rules 開放的直接讀寫由來源 Context 的 Browser Persistence Adapter 接線，Features 不直接使用 Firestore SDK。業務元件依賴 shadcn，反向禁止。
 
 ## 歸屬範例
 

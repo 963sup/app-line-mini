@@ -20,7 +20,7 @@ Achievement、Badge
 
 ## 模型與生命週期
 
-只接受明確 completed。Badge 是授予結果的識別。以收件人及徽章識別保留最早的有效事件時間。亂序到達的較早事件僅更正時間，相同或較晚的重送不寫入，沒有獨立徽章目錄。
+只接受明確 completed。Badge 是授予結果的識別。以收件人及徽章識別保留最早的有效事件時間。亂序到達的較早事件僅更正時間，相同或較晚的重送不寫入，沒有獨立徽章目錄。[本人即時讀取](../../src/contexts/engagement/adapters/outbound/persistence/recognition/firestore/recognition-achievements.browser.ts)由 Recognition 來源 Adapter 提供，僅讀 Security Rules 允許的已確認成就。
 
 驗證情境包括事件重送、非完成原因、帳戶已移除、首筆提交失敗後重試。
 

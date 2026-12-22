@@ -65,7 +65,7 @@ Current Features include named platform tool capabilities such as `rich-menu/` a
 
 ## Static Dependencies
 
-Verify against the [Cross-boundary Dependency Matrix](../../../docs/development/architecture.md#跨邊界依賴矩陣), `AGENTS.md`, and [Architecture Check Guide](../../../docs/development/verification/ast.md). Trace page composition to named Layouts, Widgets, Workflows, or Features. For remote data, trace source Features to query RPCs or public browser Adapters.
+Verify against the [Cross-boundary Dependency Matrix](../../../docs/development/architecture.md#跨邊界依賴矩陣), `AGENTS.md`, and [Architecture Check Guide](../../../docs/development/verification/ast.md). Trace page composition to named Layouts, Widgets, Workflows, or Features. For remote data, trace source Features to query RPCs or named browser Adapters. Existing Rules-authorized direct Firestore actions use the owning Context’s browser persistence Adapter; Features do not import the SDK or generic live-collection machinery.
 
 <a id="內部構件分類"></a>
 

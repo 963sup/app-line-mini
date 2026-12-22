@@ -5,8 +5,8 @@ import * as m from '@/interfaces/app/i18n/generated/messages.js'
 import * as v from 'valibot'
 import { useEffect, useId, useRef, useState } from 'react'
 import { useForm } from '@tanstack/react-form'
-import { doc, setDoc } from 'firebase/firestore'
-import { issueTemplateLibrary, useIssueTemplates } from './repository-template-source.model'
+import { savePersonalIssueTemplate } from '../../../../../contexts/collaboration/adapters/outbound/persistence/repository/firestore/repository-issue-templates.browser.ts'
+import { useIssueTemplates } from './repository-template-source.model'
 import { failureText } from '@/interfaces/app/feedback/feedback-failure-text.model'
 import {
   Accordion,
@@ -84,7 +84,7 @@ export function IssueTemplateLibrary({ subject }: { subject: string }) {
   })
   const save = useCommand('template.save', {
     mutationFn: (template: { name: string; titles: string }) =>
-      setDoc(doc(issueTemplateLibrary(subject), id), template),
+      savePersonalIssueTemplate(subject, id, template),
     onSuccess: () => refreshFamilies(client, [sources.templates(subject)]),
   })
   const form = useForm({

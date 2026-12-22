@@ -70,6 +70,7 @@ const composition = app + '(?:widgets|workflows)/'
 const contexts = area('contexts')
 const owners = activeOwners
 const ownerPattern = '(?:' + owners.join('|') + ')'
+const browserStorage = driven + 'persistence/' + ownerPattern + '/firestore/[^/]+\\.browser\\.ts$'
 for (const file of globSync('src/contexts/**/*.{ts,tsx,mts,cts}')) {
   if (!validModulePath(file)) throw new Error('Invalid context module, nesting or role: ' + file)
 }
@@ -200,13 +201,28 @@ export default {
       area('environments'),
     ]),
     deny('local-storage-no-delivery', storageAdapter, infra + 'messaging/'),
-    deny('local-storage-no-provider', storageAdapter, providers + '(?!firebase-admin/firestore/)'),
+    deny(
+      'server-storage-no-other-provider',
+      { path: storageAdapter, pathNot: browserStorage },
+      providers + '(?!firebase-admin/firestore/)',
+    ),
+    restrict('browser-storage-dependencies', browserStorage, modules, [
+      browserStorage,
+      operation,
+      providers + 'firebase/client/firestore/',
+    ]),
+    deny(
+      'browser-storage-feature-callers-only',
+      { path: modules, pathNot: [features, browserStorage] },
+      browserStorage,
+    ),
     restrict(
       'local-adapter-callers',
-      { pathNot: [localAdapter, area('bootstrap'), area('routes'), area('webhooks')] },
+      { pathNot: [localAdapter, area('bootstrap'), area('routes'), area('webhooks'), features] },
       localAdapter,
       rpc,
     ),
+    restrict('feature-context-entry', features, localAdapter, [rpc, browserStorage]),
     deny('routes-no-driven', area('routes'), driven),
     restrict('local-rpc-callers', { pathNot: [app, area('routes'), driving] }, localAdapter, [
       driven,

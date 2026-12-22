@@ -71,6 +71,26 @@ export default defineConfig({
       },
     },
     {
+      files: ['src/contexts/*/adapters/outbound/persistence/*/firestore/*.browser.ts'],
+      rules: {
+        'no-restricted-imports': [
+          'error',
+          {
+            patterns: [
+              {
+                regex: providerImports.replace('firebase(?:-admin)?', 'firebase-admin'),
+                message: 'Browser persistence adapters do not load server or other provider SDKs.',
+              },
+              {
+                group: ['firebase', 'firebase/**', '!firebase/firestore'],
+                message: 'Browser persistence adapters use only the Firebase Web Firestore SDK.',
+              },
+            ],
+          },
+        ],
+      },
+    },
+    {
       files: ['src/interfaces/**/*.{ts,tsx,mts,cts}'],
       rules: {
         'no-restricted-imports': [
