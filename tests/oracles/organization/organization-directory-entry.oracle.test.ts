@@ -5,6 +5,11 @@
 
 確保目錄只顯示本人有效的帳戶與團隊。
 
+```ts
+canEnterTeam('u', selected, owner, roster) // → false when the user is absent from the team roster
+listMyAccounts('u', { accountId: org }, ports) // → selected account must have membership evidence
+```
+
 ## Scope
 
 從私人帳戶的請求及回傳身分、名冊證據到帳戶選取及企業連結團隊。

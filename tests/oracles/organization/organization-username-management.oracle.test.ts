@@ -5,6 +5,10 @@
 
 管理頁讀取與名稱異動共用 managedUsername。管理者能取回現名及版本，別名可見性不足以取得管理權。
 
+```ts
+managedUsername(actor, target, store, limit) // → no write when the actor is no longer a direct owner or the additional restriction denies
+```
+
 ## Scope
 
 每次查詢、申領或重試在當次來源快照核對主體與目標。觀察資格服務交付的名稱狀態及未獲准的帳戶讀取。

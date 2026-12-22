@@ -5,6 +5,11 @@
 
 讓更新與刪除綁定觀察到的版本。
 
+```ts
+commitToBranch(state, 'main', oldHead, deletion, metadata) // → no commit with stale branch head
+commitToBranch(state, 'main', head, deletion, metadata) // → prior revision remains readable
+```
+
 ## Scope
 
 同一文件在已授權分支上的連續寫入。

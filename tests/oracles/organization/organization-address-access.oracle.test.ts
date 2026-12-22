@@ -5,6 +5,11 @@
 
 限制可用於解析的名稱與團隊世代，防止不同帳戶的名冊互相補足資格。
 
+```ts
+canResolveUsername(viewer, organization, facts) // → false without current membership
+teamAddressGeneration('u', org, 't', account, 'resolve') // → current generation only for a matching team and eligible subject
+```
+
 ## Scope
 
 個人及組織名稱的讀取資格，企業與組織團隊的當前網址世代。

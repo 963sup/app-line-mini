@@ -4,6 +4,12 @@
 
 Protect the account preference across the ownership transfer.
 
+```ts
+canSetInterfaceLocale('a', 'b', 'en') // → false
+canSetInterfaceLocale('a', 'a', 'en') // → true
+canSetInterfaceLocale('a', 'a', 'zh') // → false
+```
+
 ## Scope
 
 canSetInterfaceLocale on immutable input snapshots.

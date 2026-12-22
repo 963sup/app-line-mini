@@ -4,6 +4,10 @@
 
 確保企業與組織的建立者是首位直接 Owner。
 
+```ts
+initialGovernance('u') // → version 1, sole member and direct owner u, no name
+```
+
 ## Scope
 
 治理帳戶建立時交付持久化的名冊與版本。

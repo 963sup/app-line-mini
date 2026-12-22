@@ -5,6 +5,11 @@
 
 核銷披露與獨立審核。避免申請人自我核准。
 
+```ts
+readExpenseClaim(claim, unauthorizedAccess, exists) // → no claim
+manageExpenseClaim(command, selfReviewAccess, store, exists) // → no review write
+```
+
 ## Scope
 
 從庫資格到案件讀取、申報重送、核准及駁回。

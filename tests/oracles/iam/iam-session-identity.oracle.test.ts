@@ -5,6 +5,11 @@
 
 Distinguish proof of a live account from permission to project its name or end all sessions.
 
+```ts
+sessionIdentity(readDeletedProfile).principal({ uid: 'a' }) // → undefined
+sessionIdentity(readLiveProfile).mayRevokeAll({ uid: 'a' }, { uid: 'b' }) // → false
+```
+
 ## Scope
 
 Provider verification succeeds or supplies no actor. The IAM service must read the profile on every use.

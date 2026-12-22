@@ -18,13 +18,13 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
-          node-version: 26.15.0
+          node-version-file: package.json
       - uses: pnpm/action-setup@v4
       - run: pnpm install --frozen-lockfile --ignore-scripts
       - run: npm ci --prefix tooling/oracle-lint --ignore-scripts
+      - run: pnpm check:oracles
       - run: pnpm lint:oracles
       - run: pnpm check:oracle-docs
-      - run: pnpm check:oracles
       - run: pnpm exec tsc --ignoreConfig --strict --skipLibCheck --noEmit --target es2022 --module esnext --moduleResolution bundler --allowImportingTsExtensions scripts/verify/verify-oracle-*.tool.ts tests/oracles/*/*.oracle.test.ts vitest.oracles.config.ts
       - name: Run isolated mutation campaign
         run: pnpm test:oracles --seed 42

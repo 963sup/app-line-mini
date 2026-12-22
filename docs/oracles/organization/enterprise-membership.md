@@ -4,6 +4,11 @@
 
 依本人目前有效組織推導企業資格，避免撤銷一個來源時誤刪其他資格。
 
+```ts
+enterpriseMembershipSources('u', rows) // → one source per qualifying organization
+membershipDirectory('u', direct, organizations) // → loses enterprise membership when last qualifying source disappears
+```
+
 ## Scope
 
 IAM 的直接名冊、連結團隊、組織歸屬與本人目錄。只判定一般使用者。

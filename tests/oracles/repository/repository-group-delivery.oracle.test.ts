@@ -5,6 +5,12 @@
 
 群組派送的來源庫資格。個人庫、私有庫及封存庫均不得通過派送檢查。
 
+```ts
+isRepositoryEligibleForGroupDelivery(publicOrganizationRepository) // → true when unarchived
+isRepositoryEligibleForGroupDelivery(archivedRepository) // → false
+isRepositoryEligibleForGroupDelivery(publicPersonalRepository) // → false
+```
+
 ## Scope
 
 Issue 關閉通知入列及送出前共用的庫條件。

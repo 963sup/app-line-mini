@@ -5,6 +5,10 @@
 
 共用不可變出版紀錄的公開身份與時間。
 
+```ts
+publicationIdentity(repository, { id, created_at }) // → same public identity across replays and owner transfer, update time equals creation for immutable rows
+```
+
 ## Scope
 
 已授權讀取及寫入的儲存庫出版紀錄。

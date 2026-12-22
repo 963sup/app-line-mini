@@ -4,6 +4,10 @@
 
 管理員控制整群授權成員的新訊息收集。
 
+```ts
+setRecording(input, ports) // → no recording write when the actor is not a current authorized administrator
+```
+
 ## Scope
 
 已驗證群組事件與現行政策的交易決策。[群組綁定與能力設定](../integration/line-operations.md#invariants)另驗。綁定本身不授予訊息收集權。

@@ -4,6 +4,11 @@
 
 讓「指派給我」與參與者清單各自反映來源 Issue 的當前事實。
 
+```ts
+selectIssueView(issues, 'z', { view: 'assigned', term: '', closed: false }, 0) // → only currently assigned issues
+listIssueParticipants(issue) // → unique nonempty author, current assignee and comment authors
+```
+
 ## Scope
 
 以已授權的 Issue 快照驗證指派篩選與參與者投影。

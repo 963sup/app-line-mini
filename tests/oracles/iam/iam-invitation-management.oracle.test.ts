@@ -5,6 +5,10 @@
 
 Verify the transaction requests made before invitation redemption.
 
+```ts
+changeAccessInvitation('alice', command, current, 1, ports) // → no receipt or access publication when authority has been lost
+```
+
 ## Scope
 
 Send, create-link and revoke with synthetic authority and recipient records.

@@ -4,6 +4,11 @@
 
 讓組織及個人所擁有的儲存庫共享公開帳號關係。
 
+```ts
+repositoryOwner(request, ownerId, login) // → complete seven account-relationship URLs for the public login
+organizationRepositoryIdentity(request, ownerId, login, { id: 'repo', name: 'work' }) // → same account relationship URLs
+```
+
 ## Scope
 
 已核准公開的擁有者識別與 REST 儲存庫回應。

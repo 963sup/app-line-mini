@@ -5,6 +5,11 @@
 
 Check the reply, evidence lookup and staged write of operateKnowledgeEntry.
 
+```ts
+operateKnowledgeEntry('actor', command, ports) // → no transition when manager authority is revoked
+operateKnowledgeEntry('actor', sameDraft, ports) // → no write for exact replay
+```
+
 ## Scope
 
 One source-authorized transaction attempt, including draft replay and withdrawal after evidence loss.

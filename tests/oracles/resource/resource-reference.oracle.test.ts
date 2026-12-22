@@ -5,6 +5,11 @@
 
 An Issue reference cannot authorize a file, and a later head cannot replace the recorded edition.
 
+```ts
+matchesFileRevision(repositoryId, revisionId, row, { fileId }) // → false when evidence belongs to another file
+pinnedRevision(attempt, repositoryId, fileId, revisionId) // → no identity when the exact revision is absent
+```
+
 ## Scope
 
 Read the exact Resource.Information revision in the authorized Repository attempt. The Issue writer owns the relationship and returns only success or rejection.

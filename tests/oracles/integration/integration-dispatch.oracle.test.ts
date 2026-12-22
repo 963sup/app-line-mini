@@ -5,6 +5,11 @@
 
 派送期限與 Telegram 診斷重送。避免截止瞬間仍送出通知。
 
+```ts
+receiveTelegramWebhook(unverifiedRequest, ports) // → no dispatch
+telegramPingResponder(reserveUpdate, sendReply) // → duplicate update cannot send twice
+```
+
 ## Scope
 
 驗證通知派送函式與 Telegram Webhook、診斷回應器間的呼叫順序及結果。

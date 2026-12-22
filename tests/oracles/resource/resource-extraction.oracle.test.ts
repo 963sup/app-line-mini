@@ -5,6 +5,11 @@
 
 Prevent partial or stale preview after evidence or permission loss.
 
+```ts
+hasValidExtractionSources([]) // → false
+extractWorkItems(selection, ports) // → no result when writer authority is revoked before release
+```
+
 ## Scope
 
 Source selection, document preflight and writer generation at provider boundaries.

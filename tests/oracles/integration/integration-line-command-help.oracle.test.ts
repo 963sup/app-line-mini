@@ -5,6 +5,14 @@
 
 使用者能在目前聊天室查閱適用指令。
 
+```ts
+privateCommandHelp(root) // → personal command help
+groupCommandHelp('指令', false, capabilities) // → no group help without native mention
+resolveGroupActions(query, inputs, ports) // → no actions with stale resource generation
+processReply(inbox, reply, id, clock, permitted) // → no delivery when authorization has ended
+canConsumeGroupLookup(false, '100', 101, 'bind') // → false
+```
+
 ## Scope
 
 私聊指令、群組事件分流及服務授權。來源資料由測試提供。

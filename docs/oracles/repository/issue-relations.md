@@ -4,6 +4,11 @@
 
 在提交新邊之前拒絕會破壞來源圖的不合法關係。
 
+```ts
+permitsIssueRelation(edges, 'a', 'a', true) // → false
+permitsIssueRelation(cyclicEdges, from, to, false) // → false when the proposed blocking edge forms a cycle
+```
+
 ## Scope
 
 同種關係的有效快照。改掛時由交易先排除被替換的邊，重送由寫入端判別。

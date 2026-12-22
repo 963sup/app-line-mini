@@ -5,6 +5,11 @@
 
 名冊變更不得自行授予管理權或移除最後有效 Owner。
 
+```ts
+changeOwnership(current, action, 'a', userId) // → no membership change from a non-owner
+joinInvitedMembership(id, userId, version, ports) // → joining does not restore a revoked owner assignment
+```
+
 ## Scope
 
 帳戶異動服務、資格別名及邀請加入。同時觀察結果、版本與寫入意圖。

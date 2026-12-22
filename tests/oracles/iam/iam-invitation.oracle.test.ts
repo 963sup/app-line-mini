@@ -5,6 +5,15 @@
 
 保護邀請查詢與核銷共用的判定，避免過期邀請仍顯示為待處理，或舊世代的來源被誤認為有效。
 
+```ts
+newInvitation({ ownerId: 'o' }, 'u', 's', 'a', 100, 4) // → pending, expiresAt = 604800100
+invitationState(pending, 604800099) // → pending
+invitationState(pending, 604800100) // → expired
+invitationState(accepted, 604800101) // → accepted
+hasInvitationAuthority(invitation, { generation: 4, archived: false }) // → true
+hasInvitationAuthority(invitation, { generation: 3, archived: false }) // → false
+```
+
 ## Scope
 
 驗證具名邀請的建立、依時間讀取狀態與檢查來源資格。期限和來源資格各自判斷。
@@ -40,15 +49,6 @@
 ## Edge Cases
 
 固定案例包含跨年、閏日、截止前後一毫秒、來源缺失與封存、較舊及較新世代、帳戶與單庫目標。
-
-```text
-newInvitation(..., createdAt = 100, ownerGeneration = 4) → pending, expiresAt = 604800100
-invitationState(pending, 604800099) → pending
-invitationState(pending, 604800100) → expired
-invitationState(accepted, 604800101) → accepted
-hasInvitationAuthority(invitation, { generation: 4, archived: false }) → true
-hasInvitationAuthority(invitation, { generation: 3, archived: false }) → false
-```
 
 ## Counterexamples
 

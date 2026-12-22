@@ -4,6 +4,11 @@
 
 Keep permission to notify separate from authentication and endpoint ownership.
 
+```ts
+privatePreferenceChange(current, oldObservation) // → previous consent unchanged
+selectedActivityDestination(consent, revokedBinding) // → no private destination
+```
+
 ## Scope
 
 The decision after the user's binding is verified, before transport or persistence.

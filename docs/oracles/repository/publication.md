@@ -4,6 +4,11 @@
 
 擁有者調整公開範圍時，獨立驗證公開版本，避免舊命令覆蓋目前狀態。
 
+```ts
+changeRepositoryPublication(current, { visible: true, version: staleVersion }) // → no stale publication
+changeRepositoryPublication(archived, { visible: false, version }) // → withdrawal remains eligible
+```
+
 ## Scope
 
 已授權的單一儲存庫。REST 與 RPC 使用相同決策。

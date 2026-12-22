@@ -4,6 +4,13 @@
 
 防止模型回覆被錯誤採用、錯引來源或讓暫時性的附件失敗失去重試機會。
 
+```ts
+assistantCheck(request) // → only the fixed answer passes
+summarizeConversation(input, request) // → citations retain message identities
+extractConversationCandidates(input, request) // → unknown citations rejected
+conversationMedia(download, transcribe) // → short text resolved locally
+```
+
 ## Scope
 
 驗證助理診斷、摘要與問答、候選變更和附件處理。注入合成的供應商回覆並觀察請求與結果。摘要訂閱的版本及取消由[入口案例](line-operations.md#invariants)驗證，排程與送達另驗。

@@ -5,6 +5,11 @@
 
 An external deletion failure must never undo an accepted account removal.
 
+```ts
+stageProfileRemoval(ports) // → no removal writes when a live membership exists
+deliverIdentityDeletion('d', delivery) // → external failure remains recoverable
+```
+
 ## Scope
 
 The IAM removal command, staged writes, claimed delivery attempt, completion, reporting and retry.

@@ -4,6 +4,12 @@
 
 防止將失效、外域或僅能看摘要的證據當成完整庫權限，並保留仍有效的獨立授權。
 
+```ts
+repositoryTeamIncarnations(owner, user, account, filter) // → no grants from a foreign roster
+effectiveRepositoryPermission(repo, user, revokedFacts) // → only surviving independent grants
+canReadPublicRepositorySummary(privateRepo) // → false
+```
+
 ## Scope
 
 從當前 Account 快照解析團隊世代，再驗證使用者的授權來源、最高角色、各項操作與讀取入口。

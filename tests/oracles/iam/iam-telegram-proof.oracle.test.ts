@@ -5,6 +5,10 @@
 
 Keep the proof response read-only. Never resolve a link without verified Telegram evidence.
 
+```ts
+receiveMiniAppIdentity(nonPostRequest, ports) // → rejected without calling the verifier
+```
+
 ## Scope
 
 Inbound HTTP adapter with an injected proof verifier and link query.

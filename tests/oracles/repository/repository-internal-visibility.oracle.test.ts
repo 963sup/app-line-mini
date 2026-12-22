@@ -5,6 +5,12 @@
 
 Protect enterprise-only content access without expanding public disclosure.
 
+```ts
+effectiveRepositoryPermission(repository, 'u', account, qualification) // → Read for current qualified same-enterprise user, even with organization base None
+effectiveRepositoryPermission(repository, 'u', account, undefined) // → no inherited Internal Read
+transferRepositoryOwnership(repository, transfer) // → resets visibility
+```
+
 ## Scope
 
 Current IAM qualification and repository visibility transitions.

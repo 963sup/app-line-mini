@@ -4,6 +4,13 @@
 
 保護直接授權的版本判定、事件順序與 LINE 重送分類。
 
+```ts
+changeDirectGrant(repository, staleCommand, false, true) // → no write
+deliveryRetryKey([id, 'event']) // → same key on replay
+linePushFailure(error, sending) // → retryable on temporary failure
+selectEvents(payload, subscriptions) // → active matching postbacks in source order
+```
+
 ## Scope
 
 涵蓋個人庫直接讀寫授權、事件接納及送達重試。這些決策各自驗證，不代表已驗證跨系統交易。

@@ -5,6 +5,11 @@
 
 防止受限地點透過地圖、距離或群聚數量洩漏。
 
+```ts
+organizationMapRow('org', member, access, archivedRow) // → no location disclosure
+organizationMapRow('org', member, readerAccess, row) // → no manager-only additional locations
+```
+
 ## Scope
 
 以同一交易取得的成員、角色與儲存庫事實建立地圖列。

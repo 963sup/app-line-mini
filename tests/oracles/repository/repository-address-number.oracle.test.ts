@@ -5,6 +5,13 @@
 
 讓同一儲存庫內的 Issue 與 Pull Request 可使用同一種短引用。
 
+```ts
+nextWorkNumber(0, []) // → first positive number
+parseWorkReference('0') // → rejected
+repositoryLocator(owner, repository, transferredRepository) // → rejects old owner
+repositoryPaths(owner, name) // → same encoded owner and name in web and API paths
+```
+
 ## Scope
 
 已取得建立權限的單次交易，包含舊版獨立配號的 Pull Request。

@@ -4,13 +4,15 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 
 usage() {
-  echo '用法：bash scripts/dev/setup.sh [--firebase] [-- command ...]'
+  echo '用法：bash scripts/dev/setup.sh [--firebase] [--oracles] [-- command ...]'
 }
 
 firebase=false
+oracles=false
 while (( $# )); do
   case "$1" in
     --firebase) firebase=true ;;
+    --oracles) oracles=true ;;
     --help|-h) usage; exit 0 ;;
     --) shift; break ;;
     *) usage >&2; exit 2 ;;
@@ -65,39 +67,44 @@ node --version
 pnpm --version
 pnpm install --frozen-lockfile
 
-java21() {
+if "$oracles"; then
+  npm ci --prefix tooling/oracle-lint --ignore-scripts
+  pnpm check:oracles
+fi
+
+java25() {
   local version
   version=$("$1" -version 2>&1) || return 1
-  [[ "$version" =~ version\ \"21[.\"] ]]
+  [[ "$version" =~ version\ \"25[.\"] ]]
 }
 
 if "$firebase"; then
-  java_home="$cache/java21"
-  if [[ -x "$java_home/bin/java" ]] && java21 "$java_home/bin/java"; then
+  java_home="$cache/java25"
+  if [[ -x "$java_home/bin/java" ]] && java25 "$java_home/bin/java"; then
     export JAVA_HOME="$java_home"
     export PATH="$JAVA_HOME/bin:$PATH"
-  elif [[ -n ${JAVA_HOME:-} ]] && java21 "$JAVA_HOME/bin/java"; then
+  elif [[ -n ${JAVA_HOME:-} ]] && java25 "$JAVA_HOME/bin/java"; then
     export PATH="$JAVA_HOME/bin:$PATH"
-  elif command -v java >/dev/null && java21 java; then
+  elif command -v java >/dev/null && java25 java; then
     unset JAVA_HOME
   else
     # Linux fallback uses the official Adoptium package and its published SHA-256.
     case "$(uname -s):$(uname -m)" in
       Linux:x86_64) arch=x64 ;;
       Linux:aarch64|Linux:arm64) arch=aarch64 ;;
-      *) echo '請依平台官方安裝方式準備 Java 21。' >&2; exit 1 ;;
+      *) echo '請依平台官方安裝方式準備 Java 25。' >&2; exit 1 ;;
     esac
     mkdir -p "$cache"
     scratch=$(mktemp -d "$cache/java.XXXXXXXX")
     trap 'rm -rf -- "$scratch"' EXIT
-    curl -fsSL --retry 2 "https://api.adoptium.net/v3/assets/latest/21/hotspot?architecture=$arch&image_type=jre&os=linux&vendor=eclipse" -o "$scratch/release.json"
+    curl -fsSL --retry 2 "https://api.adoptium.net/v3/assets/latest/25/hotspot?architecture=$arch&image_type=jre&os=linux&vendor=eclipse" -o "$scratch/release.json"
     metadata=$(node -e 'const p = require(process.argv[1])[0].binary.package; if (!p.link.startsWith("https://") || !/^[a-f0-9]{64}$/.test(p.checksum)) throw Error("Invalid Java release metadata"); console.log(p.link, p.checksum)' "$scratch/release.json")
     read -r url checksum <<< "$metadata"
     curl -fsSL --retry 2 "$url" -o "$scratch/java.tar.gz"
     printf '%s  %s\n' "$checksum" "$scratch/java.tar.gz" | sha256sum -c -
     mkdir "$scratch/jre"
     tar -xzf "$scratch/java.tar.gz" --strip-components=1 -C "$scratch/jre"
-    java21 "$scratch/jre/bin/java"
+    java25 "$scratch/jre/bin/java"
     if [[ -e "$java_home" ]]; then
       echo "Java 快取無效，請核對並清理此工作樹的 $java_home。" >&2
       exit 1

@@ -4,6 +4,11 @@
 
 Protect the social bookmark decision across the ownership transfer.
 
+```ts
+changeSavedSponsors([], 'a', true, false) // → not-found
+changeSavedSponsors(['a', 'b'], 'a', false, false) // → ok, ids ['b']
+```
+
 ## Scope
 
 changeSavedSponsors on immutable input snapshots.

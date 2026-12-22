@@ -4,6 +4,11 @@
 
 重試與交易範圍隔離。避免中止後仍可解析交易。
 
+```ts
+withFirestoreTransactionScope(db, tx, work) // → shares the active attempt scope for the same database
+firestoreTransaction(expiredScope) // → rejects an already completed attempt
+```
+
 ## Scope
 
 以不連線的物件代表原生交易與資料庫，檢查作用期、重試與外部交易。

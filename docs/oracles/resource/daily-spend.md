@@ -4,6 +4,11 @@
 
 Protect Channel's daily inference capacity decision.
 
+```ts
+reserveDailySpend(3, 3, 5) // → null
+reserveDailySpend(2, 3, 5) // → 5
+```
+
 ## Scope
 
 reserveDailySpend on immutable input snapshots.

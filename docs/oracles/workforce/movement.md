@@ -4,6 +4,10 @@
 
 取消和抵達只能結束同一趟移動。
 
+```ts
+matchesMovement(trip, row, changedSource) // → false when source generation differs
+```
+
 ## Scope
 
 比較本人全域移動、出發庫紀錄與請求範圍。

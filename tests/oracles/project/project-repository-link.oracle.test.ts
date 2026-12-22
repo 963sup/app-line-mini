@@ -5,6 +5,11 @@
 
 專案連結依目前歸屬判定。避免封存後仍允許連結。
 
+```ts
+canLinkRepository('a', archivedRepository) // → false
+sharesProjectOwner('a', transferredRepository) // → false when the owner is now different
+```
+
 ## Scope
 
 逐次比較歸屬與變更資格。

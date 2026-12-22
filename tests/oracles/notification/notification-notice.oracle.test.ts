@@ -5,6 +5,11 @@
 
 Protect the notification decision across the ownership transfer.
 
+```ts
+isNoticeField('read') // → true
+isNoticeField('ownerId') // → false
+```
+
 ## Scope
 
 isNoticeField on immutable input snapshots.

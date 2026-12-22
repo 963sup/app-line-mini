@@ -5,6 +5,11 @@
 
 同版的另一帳戶或類別錯置的名冊不得提供管理權或公開名稱。
 
+```ts
+canManageAccount('u', target, mismatchedAccount) // → false
+publicAccountTitle(target, publicAccountWithoutName) // → account identifier
+```
+
 ## Scope
 
 組織與企業快照。管理資格與公開標題是獨立決策。

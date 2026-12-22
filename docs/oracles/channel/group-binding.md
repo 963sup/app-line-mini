@@ -4,6 +4,11 @@
 
 保護 IAM 移交 Channel 前的授權時序。
 
+```ts
+matchesBindingScope(binding, scope) // → false when owner or generation differs
+changeBinding(binding, sameChange, 9) // → preserves the original effective window
+```
+
 ## Scope
 
 比對歸屬、建立綁定、變更狀態與能力的純決策。

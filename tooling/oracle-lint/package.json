@@ -3,9 +3,13 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "@tanstack/eslint-plugin-oracles": "0.0.1",
+    "@tanstack/eslint-plugin-oracles": "0.0.2",
+    "@tanstack/oracles": "0.0.9",
     "@typescript-eslint/parser": "8.76.0",
     "eslint": "10.17.0",
-    "typescript": "6.0.3"
+    "fast-check": "4.11.0",
+    "typescript": "6.0.3",
+    "vite": "8.4.1",
+    "vitest": "5.1.2"
   }
 }

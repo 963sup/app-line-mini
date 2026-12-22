@@ -27,7 +27,7 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: '25'
       - name: Install pinned tools and frozen dependencies
         id: setup
         run: |
@@ -52,10 +52,17 @@ jobs:
       - run: pnpm check:dependencies
         if: ${{ !cancelled() && steps.setup.conclusion == 'success' }}
       - run: pnpm exec tsc -p tests/properties
+        if: ${{ !cancelled() && steps.setup.conclusion == 'success' }}
       - run: pnpm exec vitest run --config tests/properties/vitest.config.ts
+        if: ${{ !cancelled() && steps.setup.conclusion == 'success' }}
       - run: pnpm exec playwright install --with-deps chromium --only-shell
+        id: chromium
+        if: ${{ !cancelled() && steps.setup.conclusion == 'success' }}
       - run: pnpm firebase:exec "node scripts/check/check-enterprise-teams-emulator.tool.ts"
+        id: emulator
+        if: ${{ !cancelled() && steps.setup.conclusion == 'success' }}
       - run: pnpm test:e2e
+        if: ${{ !cancelled() && steps.setup.conclusion == 'success' && steps.chromium.conclusion == 'success' && steps.emulator.conclusion == 'success' }}
       - run: pnpm analyze:knip
         if: ${{ !cancelled() && steps.setup.conclusion == 'success' }}
       # The dedicated Oracle workflow runs the isolated mutation campaign.

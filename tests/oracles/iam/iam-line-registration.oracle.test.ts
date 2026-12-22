@@ -5,6 +5,11 @@
 
 保護新版註冊的零手動輸入、當次確認卡，以及唯一帳戶與公開 ID 的一致性。
 
+```ts
+registerLineChat(startEvent, ports) // → confirmation draft without account creation
+registerLineChat(expiredConfirmation, ports) // → no account creation
+```
+
 ## Scope
 
 從已驗證私聊進入 Account 註冊用例，觀察每次交易結果、草稿、占名、帳戶建立及提交後 Auth 呼叫。Profile 由可信渠道取得；此處以合成輸入替代外部服務。

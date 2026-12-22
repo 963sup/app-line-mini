@@ -4,6 +4,11 @@
 
 重建歸附不得恢復先前的團隊授權。
 
+```ts
+changeEnterpriseAffiliation(current, enterprise, foreignTeams, intent) // → rejects links belonging to another enterprise
+affiliationChange(current, patch) // → retained links preserve their generations
+```
+
 ## Scope
 
 組織歸附、解離、連結與解除連結的決策及提交世代。

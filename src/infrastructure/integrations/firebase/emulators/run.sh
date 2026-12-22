@@ -7,6 +7,13 @@ if [[ $# != 2 || ( "$1" != exec && "$1" != dev ) || -z "$2" ]]; then
   exit 2
 fi
 
+# Reuse the JRE verified by development setup in this worktree, even when
+# the Box activation still points at its former Java 21 runtime.
+prepared_java="$PWD/.data/dev/java25"
+if [[ -x "$prepared_java/bin/java" ]]; then
+  export JAVA_HOME="$prepared_java"
+  export PATH="$JAVA_HOME/bin:$PATH"
+fi
 runtime="$PWD/.data/firebase"
 # 本地 demo 專案由 Emulator 提供身分與資料，SDK 探測雲端 metadata 會拖延 worker 啟動。
 export METADATA_SERVER_DETECTION=none

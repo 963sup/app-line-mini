@@ -115,7 +115,7 @@ LINE identity exchange and Session use Firebase Admin SDK on a trusted server. P
 
 ## Firebase CLI Login
 
-Install Java 21+ first and run `pnpm install --frozen-lockfile`. Local and CI use the same pinned Firebase CLI version. [Official Agent Toolchain](../../../../docs/development/README.md#任務路由矩陣)
+Install Java 25 first and run `pnpm install --frozen-lockfile`. Local and CI use the same pinned Firebase CLI version. [Official Agent Toolchain](../../../../docs/development/README.md#任務路由矩陣)
 
 For remote operations, log in using `pnpm exec firebase login --no-localhost`, authorize in the browser following terminal prompts, then run `pnpm exec firebase apps:list --project default` to verify access. `default` resolves to `app-line-mini` via this repository's `.firebaserc`. Local emulators use a demo project and separate configuration directory.
 

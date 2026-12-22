@@ -5,6 +5,11 @@
 
 團隊撤權與版本競爭。避免維護者可自行指派角色。
 
+```ts
+changeTeamMembership('u', { ...remove, userId: 'm', expectedVersion: 4 }, store) // → removing an authorized team member also removes their maintainer role
+changeTeamMembership('u', staleCommand, store) // → no successful change
+```
+
 ## Scope
 
 以組織團隊名冊檢查指令回應、條件寫入及撤銷後再次操作。

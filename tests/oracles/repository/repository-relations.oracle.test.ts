@@ -5,6 +5,11 @@
 
 所有關係使用目前擁有者與讀取資格，管理用關係不可由一般讀者取得。
 
+```ts
+relationDecision('current', foreignOwnerAccess, { admin: false, write: false }) // → rejects mismatched owner
+relationDecision('current', archivedAccess, { admin: false, write: true }) // → no writes to archived repository
+```
+
 ## Scope
 
 已完成身分驗證的資源查詢與寫入。

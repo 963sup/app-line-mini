@@ -4,6 +4,11 @@
 
 LINE 事件的來源與主體隔離。避免把群組 ID 當作個人身分。
 
+```ts
+selectEvents(payload, entries) // → active subscribed events in source order with original source and actor identity
+selectEvents(incompleteMatchedPayload, entries) // → entire batch rejected
+```
+
 ## Scope
 
 簽章驗證之後的事件選擇與 Batch 投影，含訊息、編輯、撤回、成員變更及個人互動。

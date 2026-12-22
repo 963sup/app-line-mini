@@ -5,6 +5,11 @@
 
 Keep hidden assets and storage paths out of file summaries and download replies.
 
+```ts
+readFiles(undefined, unauthorizedPorts) // → no records
+downloadRevision(resolveAuthorizedRevision, readBody) // → only name and body of the exact authorized revision
+```
+
 ## Scope
 
 List, history, digest validation and download orchestration on scoped read ports.

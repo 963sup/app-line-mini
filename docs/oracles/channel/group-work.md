@@ -4,6 +4,11 @@
 
 Keep progress previews and persisted transitions consistent even when a writer cannot review.
 
+```ts
+advanceWork(current, deliverChange, 'actor', 42) // → no delivery until the report is complete
+canAdvanceWork(returnedReport, 'check') // → false until delivered again
+```
+
 ## Scope
 
 One active group binding with current repository access facts.

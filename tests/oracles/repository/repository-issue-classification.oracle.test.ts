@@ -5,6 +5,11 @@
 
 標籤與里程碑在同一次授權寫入中取代。
 
+```ts
+changeIssue(issue, staleVersion, { action: 'classify', ...fields }) // → rejected
+changeIssue(issue, issue.version, { action: 'classify', ...fields }) // → one version increment, assignee and close reason preserved
+```
+
 ## Scope
 
 單一已解析的議題，工作狀態版次。

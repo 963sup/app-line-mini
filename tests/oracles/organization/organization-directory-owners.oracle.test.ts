@@ -5,6 +5,11 @@
 
 分頁和搜尋都要依當前帳戶範圍選取來源。
 
+```ts
+directoryOwners(subject, selection, members) // → only the explicitly selected owner when a scope is specified
+directoryOwners(subject, undefined, members) // → personal and current organization owners only
+```
+
 ## Scope
 
 個人、組織成員來源、指定擁有者。只檢查專案來源範圍。

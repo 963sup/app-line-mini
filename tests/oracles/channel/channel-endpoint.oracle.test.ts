@@ -5,6 +5,10 @@
 
 Protect the channel decision across the ownership transfer.
 
+```ts
+acceptsObservation(2, 3, { changed: 2, subject: 'a', bot: 'b', state: 'closed' }) // → false (duplicate observation)
+```
+
 ## Scope
 
 acceptsObservation on immutable input snapshots.

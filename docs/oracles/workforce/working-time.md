@@ -4,6 +4,10 @@
 
 核對每一毫秒的候選歸類。
 
+```ts
+assessWorkDay(input) // → normal time only within both quotas and scheduled segments, all other valid milliseconds counted once as candidates
+```
+
 ## Scope
 
 同一來源當地日的觀測、可扣休息與已解析班段。

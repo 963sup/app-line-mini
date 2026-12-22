@@ -24,7 +24,29 @@ type Report = {
   results: Array<{ id: string; source: string; outcome: string }>
 }
 
-export function sourceBatches(sources: Iterable<string>, size = 8) {
+type NativeBaseline = {
+  success: boolean
+  testResults: Array<{ name: string; status: string; assertionResults: Array<{ status: string }> }>
+}
+
+// This proves passing counts only. Mutant nondeterminism and coverage are checked
+// separately in each official oracle-gaps report.
+export function nativeBaseline(raw: NativeBaseline, root: string): Report {
+  return {
+    provisional: raw.success !== true || raw.testResults.some((row) => row.status !== 'passed'),
+    nondeterministic: [],
+    baseline: raw.testResults.map((row) => ({
+      file: relative(root, row.name),
+      passed: row.assertionResults.filter((test) => test.status === 'passed').length,
+      failed: row.assertionResults.filter((test) => test.status === 'failed').length,
+      skipped: row.assertionResults.filter((test) => !['passed', 'failed'].includes(test.status))
+        .length,
+    })),
+    results: [],
+  }
+}
+
+export function sourceBatches(sources: Iterable<string>, size = 4) {
   assert(Number.isSafeInteger(size) && size > 0, 'Invalid batch size')
   const ordered = [...sources].sort()
   assert(ordered.length && new Set(ordered).size === ordered.length, 'Invalid source inventory')
@@ -60,7 +82,7 @@ export function verifyBatch(
     mutants.add(mutant.id)
     const counts = totals.get(mutant.source) ?? { killed: 0, gaps: 0, unowned: 0 }
     if (mutant.outcome === 'killed') counts.killed++
-    else if (mutant.outcome === 'unowned') counts.unowned++
+    else if (mutant.outcome === 'unowned' || mutant.outcome === 'uncovered') counts.unowned++
     else {
       if (!['unreached', 'survived', 'crashed'].includes(mutant.outcome))
         failures.push(mutant.source + ' ' + mutant.id + ': unexpected result ' + mutant.outcome)
@@ -79,7 +101,13 @@ export function verifyBatch(
   assert.equal(failures.length, 0, failures.join('\n'))
 }
 
-type CampaignBatch = { directory: string; sources: Array<string>; status: string; error: string }
+type CampaignBatch = {
+  directory: string
+  sources: Array<string>
+  status: string
+  error: string
+  parent?: string
+}
 
 // Existing CI uploads only run.*/summary.md and run.*/results.json. Retain all
 // batch evidence there, including failures and unfinished source obligations.
@@ -93,25 +121,83 @@ export function portableEvidence(
     provisional: reports.get(entry.directory)?.provisional ?? true,
     nondeterministic: reports.get(entry.directory)?.nondeterministic ?? [],
   }))
-  const complete = manifest.every(
-    (entry) => ['passed', 'failed'].includes(entry.status) && reports.has(entry.directory),
-  )
+  const fullBaseline = manifest.find((entry) => entry.directory === 'full-baseline')
+  const leaves = batches.filter((entry) => entry.status !== 'split')
+  const roots = manifest
+    .filter((entry) => !entry.parent)
+    .flatMap((entry) => entry.sources)
+    .sort()
+  const obligations = leaves.flatMap((entry) => entry.sources).sort()
+  const partitioned =
+    new Set(manifest.map((entry) => entry.directory)).size === manifest.length &&
+    new Set(roots).size === roots.length &&
+    JSON.stringify(roots) === JSON.stringify(obligations) &&
+    manifest.every((entry) => {
+      const children = manifest.filter((child) => child.parent === entry.directory)
+      return entry.status === 'split'
+        ? children.length > 1 &&
+            JSON.stringify(children.flatMap((child) => child.sources).sort()) ===
+              JSON.stringify([...entry.sources].sort())
+        : children.length === 0
+    }) &&
+    manifest.every(
+      (entry) =>
+        !entry.parent ||
+        manifest.some((parent) => parent.directory === entry.parent && parent.status === 'split'),
+    )
+  const complete =
+    !!fullBaseline &&
+    partitioned &&
+    leaves.every(
+      (entry) => ['passed', 'failed'].includes(entry.status) && reports.has(entry.directory),
+    )
   const verified =
     complete &&
-    batches.every(
+    leaves.every(
       (entry) =>
         entry.status === 'passed' && !entry.provisional && entry.nondeterministic.length === 0,
     )
   return {
     complete,
     verified,
-    provisional: !verified || batches.some((entry) => entry.provisional),
-    nondeterministic: batches.flatMap((entry) => entry.nondeterministic),
-    baseline: batches.find((entry) => entry.baseline.length)?.baseline ?? [],
-    results: manifest.flatMap((entry) => reports.get(entry.directory)?.results ?? []),
+    provisional: !verified || leaves.some((entry) => entry.provisional),
+    nondeterministic: leaves.flatMap((entry) => entry.nondeterministic),
+    baseline: reports.get('full-baseline')?.baseline ?? [],
+    results: leaves.flatMap((entry) => reports.get(entry.directory)?.results ?? []),
     batches,
   }
 }
+// The lint parser intentionally uses its own TypeScript version, unlike the application.
+export function verifyOracleLintToolchain(
+  root = 'tooling/oracle-lint',
+  sharedVersions?: Record<string, string>,
+) {
+  const manifest = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8')) as {
+    dependencies: Record<string, string>
+  }
+  const lock = JSON.parse(readFileSync(resolve(root, 'package-lock.json'), 'utf8')) as {
+    packages: Record<string, { dependencies?: Record<string, string>; version?: string }>
+  }
+  const restore = 'Run npm ci --prefix tooling/oracle-lint --ignore-scripts'
+  assert.deepEqual(lock.packages[''].dependencies, manifest.dependencies, 'Oracle lint lock drift')
+  for (const [name, version] of Object.entries(sharedVersions ?? {}))
+    assert.equal(manifest.dependencies[name], version, name + ' differs between Oracle toolchains')
+  for (const [name, version] of Object.entries(manifest.dependencies)) {
+    const installed = resolve(root, 'node_modules', name, 'package.json')
+    assert(existsSync(installed), name + ' missing from Oracle lint toolchain. ' + restore)
+    assert.equal(lock.packages['node_modules/' + name].version, version, name + ' lock drift')
+    assert.equal(
+      JSON.parse(readFileSync(installed, 'utf8')).version,
+      version,
+      name + ' drift. ' + restore,
+    )
+  }
+  assert(
+    existsSync(resolve(root, 'node_modules/eslint/bin/eslint.js')),
+    'Oracle lint executable missing. ' + restore,
+  )
+}
+
 function main() {
   const { values } = parseArgs({
     options: {
@@ -135,6 +221,13 @@ function main() {
   const check = values.check
   const args = values.seed === undefined ? [] : ['--seed', values.seed]
   const pkg = JSON.parse(readFileSync('package.json', 'utf8'))
+  if (check)
+    verifyOracleLintToolchain('tooling/oracle-lint', {
+      '@tanstack/oracles': pkg.devDependencies['@tanstack/oracles'],
+      'fast-check': pkg.devDependencies['fast-check'],
+      vitest: pkg.devDependencies.vitest,
+      vite: pkg.devDependencies.vite ?? pkg.dependencies.vite,
+    })
   assert.equal(process.versions.node, pkg.engines.node, 'Restore pinned Node')
   assert.equal(
     'pnpm@' + execFileSync('pnpm', ['--version'], { encoding: 'utf8' }).trim(),
@@ -177,8 +270,8 @@ function main() {
   const selected = new Set<string>()
   const catalogRows = [...evidence.values()]
   const sourceOf = (owner: string) => owner.split('#')[0]
-  const selector = selectors[0]
-  const input = selector ? values[selector]! : ''
+  const selector = selectors.at(0)
+  const input = selector ? (values[selector] ?? '') : ''
   assert(!selector || input.trim().length > 0, 'Oracle selector must not be empty')
   if (selector === 'law') {
     const file = registry.get(input)
@@ -195,7 +288,7 @@ function main() {
       }
     }
     const invariants = JSON.parse(readFileSync('scripts/verify/invariants.json', 'utf8')) as Array<
-      [string, string, string, string[]]
+      [string, string, string, Array<string>]
     >
     for (const [, owner, , laws] of invariants) {
       if (owner === input || owner.startsWith(input + '/')) {
@@ -221,8 +314,8 @@ function main() {
         encoding: 'utf8',
       },
     ).trim()
-    const gitPaths = (args: string[]) =>
-      execFileSync('git', args, { encoding: 'utf8' }).split('\0').filter(Boolean)
+    const gitPaths = (pathArgs: Array<string>) =>
+      execFileSync('git', pathArgs, { encoding: 'utf8' }).split('\0').filter(Boolean)
     const changed = gitPaths(['diff', '--name-only', '--no-renames', '-z', base, '--'])
     const untracked = gitPaths(['ls-files', '--others', '--exclude-standard', '-z'])
     // Unregistered paths (including dependencies, deleted files and tooling) can
@@ -295,17 +388,21 @@ function main() {
           filter: (path) => !path.split('/').at(-1)?.startsWith('.'),
         })
       }
-      // Separate V8 processes bound the number of source ASTs and mutant copies
-      // resident at once; each batch must still pass the entire Oracle baseline.
-      const manifest = sourceBatches(selectedSources).map((batch, index) => ({
-        directory: 'batch-' + String(index + 1).padStart(3, '0'),
-        sources: batch,
-        status: 'pending',
-        error: '',
-      }))
+      // Oracles 0.0.9 runs only the owners of --source. Verify the entire
+      // immutable snapshot once, then require each batch's exact owning baseline.
+      // Separate processes still bound resident ASTs and mutant copies.
+      const manifest: Array<CampaignBatch> = [
+        { directory: 'full-baseline', sources: [], status: 'pending', error: '' },
+        ...sourceBatches(selectedSources).map((batch, index) => ({
+          directory: 'batch-' + String(index + 1).padStart(3, '0'),
+          sources: batch,
+          status: 'pending',
+          error: '',
+        })),
+      ]
       const reports = new Map<string, Report>()
       const save = () => {
-        const evidence = {
+        const campaignEvidence = {
           ...portableEvidence(manifest, reports),
           fullInventory: selectedSources.size === sources.size,
           selection: {
@@ -316,18 +413,18 @@ function main() {
           },
         }
         writeFileSync(out + '/manifest.json', JSON.stringify(manifest, null, 2))
-        writeFileSync(out + '/results.json', JSON.stringify(evidence, null, 2))
+        writeFileSync(out + '/results.json', JSON.stringify(campaignEvidence, null, 2))
         writeFileSync(
           out + '/summary.md',
           [
             '# Oracle campaign',
             '',
             'Verified: ' +
-              evidence.verified +
+              campaignEvidence.verified +
               '; complete: ' +
-              evidence.complete +
+              campaignEvidence.complete +
               '; full inventory: ' +
-              evidence.fullInventory,
+              campaignEvidence.fullInventory,
             '',
             ...manifest.flatMap((entry) => [
               '## ' + entry.directory + ' — ' + entry.status,
@@ -342,6 +439,8 @@ function main() {
       }
       save()
       for (const entry of manifest) {
+        const full = entry.directory === 'full-baseline'
+        if (!full && manifest[0].status !== 'passed') break
         const batchOut = out + '/' + entry.directory
         mkdirSync(batchOut, { recursive: true })
         entry.status = 'running'
@@ -349,41 +448,114 @@ function main() {
         console.log('Oracle ' + entry.directory + ': ' + entry.sources.length + ' sources')
         const stdout = openSync(batchOut + '/driver.stdout.log', 'w')
         const stderr = openSync(batchOut + '/driver.stderr.log', 'w')
+        let split = false
         try {
-          const run = spawnSync(
-            cli,
-            [
-              '--package',
-              dir,
-              '--config',
-              config,
-              '--source',
-              entry.sources.join(','),
-              '--contexts',
-              '1',
-              '--out',
-              batchOut,
-              ...args,
-            ],
-            {
-              stdio: ['ignore', stdout, stderr],
-              env: { ...process.env, TMPDIR: dir, TMP: dir, TEMP: dir },
-            },
-          )
-          if (run.error) throw run.error
           const reportPath = batchOut + '/results.json'
+          const environment = { ...process.env, TMPDIR: dir, TMP: dir, TEMP: dir }
+          const nativeReport = batchOut + '/vitest.json'
+          // The CLI's full --no-mutants path also builds all ASTs and can exhaust
+          // the Box's V8 zone. Run the same Oracle config with the native runner.
+          const run = full
+            ? spawnSync(
+                vitest,
+                [
+                  'run',
+                  '--config',
+                  dir + '/' + config,
+                  '--reporter=json',
+                  '--outputFile',
+                  nativeReport,
+                ],
+                {
+                  cwd: dir,
+                  stdio: ['ignore', stdout, stderr],
+                  env: {
+                    ...environment,
+                    ...(values.seed === undefined ? {} : { ORACLE_SEED: values.seed }),
+                  },
+                },
+              )
+            : spawnSync(
+                cli,
+                [
+                  '--package',
+                  dir,
+                  '--config',
+                  config,
+                  '--source',
+                  entry.sources.join(','),
+                  '--contexts',
+                  '1',
+                  '--out',
+                  batchOut,
+                  ...args,
+                ],
+                { stdio: ['ignore', stdout, stderr], env: environment },
+              )
+          if (run.error) throw run.error
+          if (full && existsSync(nativeReport)) {
+            const raw = JSON.parse(readFileSync(nativeReport, 'utf8')) as NativeBaseline
+            const normalized = nativeBaseline(raw, dir)
+            writeFileSync(reportPath, JSON.stringify(normalized, null, 2))
+          }
           if (existsSync(reportPath))
             reports.set(entry.directory, JSON.parse(readFileSync(reportPath, 'utf8')) as Report)
+          split =
+            !full &&
+            entry.sources.length > 1 &&
+            run.status === 3 &&
+            !existsSync(reportPath) &&
+            /SIGKILL|SIGABRT|out of memory|Zone Allocation failed/i.test(
+              readFileSync(batchOut + '/driver.stderr.log', 'utf8'),
+            )
           assert.equal(run.status, 0, 'Oracle exited: ' + (run.signal ?? run.status))
           const report = reports.get(entry.directory)
           assert(report, 'Missing mutation report')
-          verifyBatch(report, files, entry.sources, baseline)
+          const owners = new Set(entry.sources)
+          const expectedFiles = full
+            ? files
+            : [
+                ...new Set(
+                  catalogRows
+                    .filter((row) => row.owns.some((owner) => owners.has(sourceOf(owner))))
+                    .map((row) => row.file),
+                ),
+              ].sort()
+          verifyBatch(report, expectedFiles, entry.sources, baseline)
           entry.status = 'passed'
         } catch (error) {
-          entry.status = 'failed'
           entry.error = String(error)
-          console.error('::error::' + entry.directory + ': ' + entry.error)
-          process.exitCode = 1
+          if (split) {
+            entry.error +=
+              '\n' +
+              readFileSync(batchOut + '/driver.stderr.log', 'utf8')
+                .split('\n')
+                .filter((line) =>
+                  /SIGKILL|SIGABRT|out of memory|Zone Allocation failed/i.test(line),
+                )
+                .slice(-3)
+                .join('\n')
+            entry.status = 'split'
+            const children = sourceBatches(entry.sources, Math.ceil(entry.sources.length / 2)).map(
+              (childSources, index) => ({
+                directory: entry.directory + '-' + (index + 1),
+                sources: childSources,
+                status: 'pending',
+                error: '',
+                parent: entry.directory,
+              }),
+            )
+            manifest.splice(manifest.indexOf(entry) + 1, 0, ...children)
+            console.warn(
+              '::warning::' +
+                entry.directory +
+                ': resource failure, retrying exact source partitions',
+            )
+          } else {
+            entry.status = 'failed'
+            console.error('::error::' + entry.directory + ': ' + entry.error)
+            process.exitCode = 1
+          }
         } finally {
           closeSync(stdout)
           closeSync(stderr)

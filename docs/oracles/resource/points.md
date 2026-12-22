@@ -4,6 +4,12 @@
 
 點數帳戶與重送沖銷。避免發放重送重複入帳。
 
+```ts
+initialPointsAccount(issuer, 'u') // → zero balance for issuer and holder
+applyPointsDelta(account, 0) // → no valid change
+changePoints('u', cmd, revokedAccess, store, now) // → no replay receipt after loss of authority
+```
+
 ## Scope
 
 帳戶轉移與單一持有人依序發放、重送、沖銷。

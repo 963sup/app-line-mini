@@ -4,6 +4,11 @@
 
 Prevent a different movement from authorizing a budget refund.
 
+```ts
+matchesGrant(original, 'g', 0) // → false
+matchesReversal(reversal, id, original) // → only a distinct, linked, equal-and-opposite reversal matches
+```
+
 ## Scope
 
 Named receipt projection and exact grant and compensation matching.

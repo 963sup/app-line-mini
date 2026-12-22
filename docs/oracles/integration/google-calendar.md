@@ -4,6 +4,10 @@
 
 只接收指定公開日曆的完整單日事件。
 
+```ts
+decodeTaiwanCalendar(invalidCalendar) // → entire input rejected when an event spans multiple days
+```
+
 ## Scope
 
 Google iCal 台灣繁體中文格式的純解碼。

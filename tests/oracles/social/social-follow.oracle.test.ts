@@ -5,6 +5,11 @@
 
 Protect the social decision across the ownership transfer.
 
+```ts
+canFollowProfile('u', 'u') // → false
+canFollowProfile('u', 'v') // → true
+```
+
 ## Scope
 
 canFollowProfile on immutable input snapshots.

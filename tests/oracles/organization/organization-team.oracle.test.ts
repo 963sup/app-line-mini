@@ -5,6 +5,12 @@
 
 Protect account-owned team identity and the integrity of an organization hierarchy.
 
+```ts
+changeTeams(owner, before, input) // → preserves unrelated teams on a scoped edit
+permitsTeamParent(bounded, owner, target, parent) // → false for a cyclic lineage
+reparentTeam(bounded, owner, target, undefined) // → may detach a local child without traversing broken prior lineage
+```
+
 ## Scope
 
 Authorized edits of one account snapshot. The application supplies creator and incarnation.

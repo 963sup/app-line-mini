@@ -5,6 +5,11 @@
 
 確保個人資料更新只作用於目前主體及指定欄位。
 
+```ts
+changeUserProfile('u', renameInput, ports) // → only the rename port for u is called, reply reflects stored outcome
+deleteOwnProfile('u', foreignInput, remove) // → no foreign profile removal
+```
+
 ## Scope
 
 個人檔更名的輸入、回應及與狀態設定、移除之間的寫入隔離。

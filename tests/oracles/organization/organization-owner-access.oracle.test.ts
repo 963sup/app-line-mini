@@ -5,6 +5,11 @@
 
 名冊投影與資源管理權。避免繼承成員取得管理權。
 
+```ts
+effectiveMembership(source, parent) // → direct roster plus valid inherited membership
+evaluateResourceOwnerAccess('u', id, facts) // → inherited membership cannot restore old direct-owner authority
+```
+
 ## Scope
 
 從有效成員投影到個人與組織資源的 Owner 查權。

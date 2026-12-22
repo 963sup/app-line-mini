@@ -4,6 +4,11 @@
 
 明確指定的版本只讀歷史，未指定版本依時效判定。
 
+```ts
+calendarLookup(version, head, now) // → specified valid version never fetches remotely
+calendarLookup(undefined, freshHead, now) // → uses existing version within six hours
+```
+
 ## Scope
 
 公開台灣日曆單一指標的讀取選擇。

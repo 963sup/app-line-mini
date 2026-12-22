@@ -4,6 +4,11 @@
 
 Protect a pinned attempt from replay and inconsistent completion.
 
+```ts
+finishRun(input, staleAttempt, 12, cancel) // → stale attempt cannot complete run
+executeJobs(graph, 2, executeStep, first) // → retries descendants of failed job and retains independent successes
+```
+
 ## Scope
 
 Repository execution decisions on immutable run histories.

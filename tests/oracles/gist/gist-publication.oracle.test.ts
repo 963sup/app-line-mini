@@ -5,6 +5,11 @@
 
 Protect account library behavior through the ownership transfer.
 
+```ts
+visibleGists(rows, 'owner', reader) // → public entries in descending update order
+changeGist(rows, staleRevisionCommand, newId, now) // → rejected without replacing the entry
+```
+
 ## Scope
 
 Public projection and the library decision at a fixed time.

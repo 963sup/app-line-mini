@@ -14,13 +14,28 @@ Run the [setup script](../../../scripts/dev/setup.sh) at the root of an isolated
 ```bash
 bash scripts/dev/setup.sh -- pnpm typecheck
 bash scripts/dev/setup.sh --firebase -- pnpm check:env:firebase
+bash scripts/dev/setup.sh --oracles -- pnpm lint:oracles
 ```
 
-Setup supports stable Node releases specified as `N.x` or `^N.M.P` (N ≥ 1). The latter requires the same major version and at least the specified release. Setup checks Node and pnpm before and after installation. Unrecognized declarations stop setup with an explanation.
+Setup requires exact stable Node and pnpm versions in `engines` (`N.M.P`), and the pnpm declaration must match `packageManager`. Setup checks them before and after installation. Unrecognized or inconsistent declarations stop setup with an explanation.
+
+Before Oracle work, run `pnpm check:oracles`. This also detects missing or mismatched
+independent Oracle lint packages. Use `--oracles` only for initial setup or repair:
+it installs the pinned npm lockfile under `tooling/oracle-lint` without changing the
+application's TypeScript version. A successful environment check is not an Oracle
+behavior or mutation result.
+
+Before native AST, LSP or rename analysis, compile translations with
+`pnpm i18n:compile` when the checkout or translation sources change or generated
+files are missing or stale. A clean Git status does not establish freshness of
+ignored generated files. For a known symbol, use native queries directly; check
+Graphify and Repomix versions from the activated Box only when their capabilities
+are needed. A usable graph additionally requires a verified matching scope and
+revision.
 
 Use `-- bash` to open a shell with the prepared tools. For browser work, follow the [local LINE procedure](../integrations/line/README.md#本機開發) and record the [browser coverage gap](../verification/playwright.md).
 
-The `--firebase` option reuses Java 21. If missing on Linux, setup uses the official Adoptium package and SHA-256 checksum. On other platforms, follow the official installation procedure. The environment cache stays in the isolated worktree, is never shared across concurrent worktrees, and stores no Emulator business state. Setup neither selects tests nor runs full regression.
+The `--firebase` option reuses Java 25, required by Firebase CLI 16. It verifies the installed runtime and the Emulator runner reuses the prepared worktree-local JRE on later calls. If missing on Linux, setup uses the official Adoptium package and SHA-256 checksum. On other platforms, follow the official installation procedure. The environment cache stays in the isolated worktree, is never shared across concurrent worktrees, and stores no Emulator business state. Setup neither selects tests nor runs full regression.
 
 ## Mandatory environment constraints
 

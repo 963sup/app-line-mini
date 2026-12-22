@@ -4,6 +4,11 @@
 
 只有本人確認目前草稿才可取得建立請求。
 
+```ts
+canConfirmCreation(draft, expiredConfirmation) // → false
+canConfirmCreation(draft, foreignSubjectConfirmation) // → false
+```
+
 ## Scope
 
 驗證身分、時效、版本與重新授權的確認邊界。

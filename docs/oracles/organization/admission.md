@@ -4,6 +4,11 @@
 
 防止使用已撤銷的同意或單邊移轉權限改變組織歸屬。
 
+```ts
+decideAdmission('admin', staleTransfer, organization, destination, source) // → no committed transfer
+retainedApprovals(organization, currentRoster) // → former owner approvals removed
+```
+
 ## Scope
 
 組織版本、直接 Owner 資格及歸附補丁。

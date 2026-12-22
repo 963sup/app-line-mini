@@ -4,6 +4,11 @@
 
 驗證管理資格與跨庫工時的來源歸屬。
 
+```ts
+permitsWorkManagement({ organization: true, owner: true, member: true, self: true, review: true }) // → false for self-review
+includesWorkObservation('org', 'member', repository, observation) // → false when generations differ
+```
+
 ## Scope
 
 同一交易解析的帳戶、成員、來源世代及審核對象。

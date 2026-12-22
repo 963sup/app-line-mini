@@ -5,6 +5,10 @@
 
 擁有者調整變更與衍生副本政策時，各入口須保留相同決策。
 
+```ts
+repositoryPatch({ ...changes, expectedVersion: 0 }) // → specified settings are updated, omitted settings retain their behavior
+```
+
 ## Scope
 
 版本化設定輸入與儲存庫狀態投影。

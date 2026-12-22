@@ -4,6 +4,11 @@
 
 以指定時區及版本標記參與時段，保留資料缺漏。
 
+```ts
+calendarSegments(input, edition) // → local-day segment durations sum to original observation
+calendarSegments(observation, editionWithConflictingEventIds) // → rejects conflicting identity
+```
+
 ## Scope
 
 一筆觀測及一份日曆，日期涵蓋範圍包含首尾。

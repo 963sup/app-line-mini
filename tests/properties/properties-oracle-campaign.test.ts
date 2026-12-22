@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest'
 import {
+  nativeBaseline,
   portableEvidence,
   sourceBatches,
   verifyBatch,
@@ -10,6 +11,7 @@ it('partitions all source obligations exactly once, independent of insertion ord
   expect(() => sourceBatches(['a', 'a'], 2)).toThrow()
   expect(() => sourceBatches([], 2)).toThrow()
   expect(() => sourceBatches(['a'], 0)).toThrow()
+  expect(sourceBatches(['a', 'b', 'c', 'd', 'e'])).toEqual([['a', 'b', 'c', 'd'], ['e']])
 })
 
 it('rejects incomplete, provisional, nondeterministic and below-baseline batch evidence', () => {
@@ -46,12 +48,19 @@ it('rejects incomplete, provisional, nondeterministic and below-baseline batch e
   expect(() =>
     verify({
       ...report,
+      results: [...report.results, { id: 'a:3', source: 'a', outcome: 'uncovered' }],
+    }),
+  ).toThrow('1 unowned')
+  expect(() =>
+    verify({
+      ...report,
       results: [...report.results, { id: 'a:3', source: 'a', outcome: 'unowned' }],
     }),
   ).toThrow()
 })
 
 it('retains batch reports in the existing CI artifact paths without claiming incomplete evidence is verified', () => {
+  const full = { directory: 'full-baseline', sources: [], status: 'passed', error: '' }
   const a = { directory: 'batch-001', sources: ['a'], status: 'passed', error: '' }
   const b = { directory: 'batch-002', sources: ['b'], status: 'pending', error: '' }
   const report = {
@@ -60,22 +69,95 @@ it('retains batch reports in the existing CI artifact paths without claiming inc
     baseline: [{ file: 'test', passed: 1, skipped: 0, failed: 0 }],
     results: [{ id: 'a:1', source: 'a', outcome: 'killed' }],
   }
-  const partial = portableEvidence([a, b], new Map([[a.directory, report]]))
+  const fullReport = { ...report, results: [] }
+  const partial = portableEvidence(
+    [full, a, b],
+    new Map([
+      [full.directory, fullReport],
+      [a.directory, report],
+    ]),
+  )
   expect(partial).toMatchObject({
     complete: false,
     verified: false,
     provisional: true,
     results: report.results,
   })
-  expect(partial.batches).toHaveLength(2)
+  expect(partial.batches).toHaveLength(3)
   const finished = portableEvidence(
-    [a, { ...b, status: 'passed' }],
+    [full, a, { ...b, status: 'passed' }],
     new Map([
+      [full.directory, fullReport],
       [a.directory, report],
       [b.directory, { ...report, results: [{ id: 'b:1', source: 'b', outcome: 'killed' }] }],
     ]),
   )
   expect(finished).toMatchObject({ complete: true, verified: true, provisional: false })
   expect(finished.results.map((r) => r.source)).toEqual(['a', 'b'])
-  expect(finished.batches[0].baseline).toEqual(report.baseline)
+  expect(finished.baseline).toEqual(fullReport.baseline)
+  expect(portableEvidence([a], new Map([[a.directory, report]])).verified).toBe(false)
+  expect(portableEvidence([full, a], new Map([[a.directory, report]])).verified).toBe(false)
+  expect(
+    portableEvidence(
+      [{ ...full, status: 'failed' }, a],
+      new Map([
+        [full.directory, fullReport],
+        [a.directory, report],
+      ]),
+    ).verified,
+  ).toBe(false)
+})
+
+it('normalizes actual native baseline counts, refusing nonpassing tests and foreign files', () => {
+  const raw = {
+    success: true,
+    testResults: [
+      {
+        name: '/snapshot/test',
+        status: 'passed',
+        assertionResults: [{ status: 'passed' }, { status: 'passed' }],
+      },
+    ],
+  }
+  const baseline = { tests: { test: 2 }, sources: {} }
+  expect(() => verifyBatch(nativeBaseline(raw, '/snapshot'), ['test'], [], baseline)).not.toThrow()
+  raw.testResults[0].assertionResults[1].status = 'pending'
+  expect(() => verifyBatch(nativeBaseline(raw, '/snapshot'), ['test'], [], baseline)).toThrow()
+  raw.testResults[0].assertionResults[1].status = 'passed'
+  raw.testResults[0].name = '/other/test'
+  expect(() => verifyBatch(nativeBaseline(raw, '/snapshot'), ['test'], [], baseline)).toThrow(
+    'Missing Oracle baseline',
+  )
+})
+
+it('accepts a resource split only when every original source is verified in nonoverlapping children', () => {
+  const full = { directory: 'full-baseline', sources: [], status: 'passed', error: '' }
+  const parent = { directory: 'batch-001', sources: ['a', 'b'], status: 'split', error: 'SIGKILL' }
+  const child = {
+    directory: 'batch-001-1',
+    sources: ['a'],
+    status: 'passed',
+    error: '',
+    parent: parent.directory,
+  }
+  const other = { ...child, directory: 'batch-001-2', sources: ['b'] }
+  const report = {
+    provisional: false,
+    nondeterministic: [],
+    baseline: [{ file: 'test', passed: 1, skipped: 0, failed: 0 }],
+    results: [],
+  }
+  const reports = new Map([
+    [full.directory, report],
+    [child.directory, report],
+    [other.directory, report],
+  ])
+  expect(portableEvidence([full, parent, child, other], reports).verified).toBe(true)
+  expect(portableEvidence([full, parent, child], reports).verified).toBe(false)
+  expect(
+    portableEvidence([full, parent, child, { ...other, sources: ['a'] }], reports).verified,
+  ).toBe(false)
+  expect(
+    portableEvidence([full, parent, child, { ...other, status: 'failed' }], reports).verified,
+  ).toBe(false)
 })

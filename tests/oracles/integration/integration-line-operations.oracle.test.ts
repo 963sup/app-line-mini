@@ -5,6 +5,11 @@
 
 驗證已認證主體的選用與必要身分綁定判定。公開入口的拒絕及來源效果由獨立整合測試驗證。
 
+```ts
+matchesExpectedSubject('viewer', 'other') // → false
+matchesRequiredSubject('viewer', undefined) // → false
+```
+
 ## Scope
 
 Oracle 直接呼叫 matchesExpectedSubject 與 matchesRequiredSubject，使用四個列舉輸入，在 actor checkpoint 比較兩個布林判定。十二個 RPC 動作及一個 HTTP 相容入口由 tests/properties/properties-line-operations.test.ts 以合成 principal、記憶體 Port 和框架註冊替身另行驗證。

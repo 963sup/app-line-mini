@@ -5,6 +5,10 @@
 
 Prevent a login from manufacturing an identity or minting a credential for stale evidence.
 
+```ts
+exchangeLineLogin('input', undefined, ports) // → no enrollment when verified subject has no binding or referral
+```
+
 ## Scope
 
 Application exchange after HTTP decoding. Observe the provider calls, binding reads, enrollment and credential issue.

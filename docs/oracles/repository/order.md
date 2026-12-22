@@ -4,6 +4,13 @@
 
 在授權範圍內先排序再分頁。
 
+```ts
+orderedPulls(rows, { sort: 'updated', direction: 'desc' }, now) // → most recently updated first
+orderedPulls(rows, { sort: 'long-running', direction: 'desc' }, now) // → only old open requests with recent activity
+orderedForks(rows, 'stargazers') // → same ordering as watchers
+communityPage(rows, publicNames, { per_page: 1 }) // → filters unavailable public names before pagination
+```
+
 ## Scope
 
 變更申請、衍生副本與已授權社群名單的公開排序。

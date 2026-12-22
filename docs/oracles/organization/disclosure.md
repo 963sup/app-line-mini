@@ -4,6 +4,12 @@
 
 Protect private membership and prevent delegated publication.
 
+```ts
+changeDisclosure(...staleRevisionWrite) // → no change
+disclosedRoster(...unauthorizedRead) // → no unauthorized roster
+retainedPublicMembers(...removedMember) // → excludes the removed member
+```
+
 ## Scope
 
 Direct roster, team disclosure and versioned visibility choices.

@@ -4,6 +4,11 @@
 
 專案寫入的版本競爭與重送。避免過期關閉指令被再次接受。
 
+```ts
+changeProjectLifecycle(undefined, true, 0) // → no valid transition
+changeProjectVisibility(project, sameVisibility, immediatelyPreviousVersion) // → replay without version increment
+```
+
 ## Scope
 
 同一專案各自獨立的生命週期與公開設定版次，另檢查建立及改名共用的標題正規化。

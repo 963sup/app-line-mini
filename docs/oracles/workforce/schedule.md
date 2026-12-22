@@ -4,6 +4,11 @@
 
 區分原班表、有效應工作時段和待補假日期。
 
+```ts
+resolveSchedule(plan, calendar) // → no normal segments on rest days
+resolveSchedule(invalidTransferPlan, calendar) // → rejects transfer without effective agreement
+```
+
 ## Scope
 
 單一人員、班表版本與已驗證的日曆版本。由來源確認適用假日與個別約定。

@@ -4,6 +4,11 @@
 
 Protect the workforce decision across the ownership transfer.
 
+```ts
+requestLeave({ id: 'r', subject: 'u', from: 3, until: 5, requestedAt: 1 }) // → pending
+requestLeave({ id: 'r', subject: 'u', from: 3, until: 3, requestedAt: 1 }) // → invalid
+```
+
 ## Scope
 
 requestLeave on immutable input snapshots.

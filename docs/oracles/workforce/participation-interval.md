@@ -4,6 +4,11 @@
 
 Workforce 決定休息與移動的有效區間，查詢與新命令一致使用當前配對。歷史紀錄不能取代有效指標。
 
+```ts
+changeParticipationInterval(active, input, now) // → no new interval when an active pointer exists
+movementIntervalAction(currentMovement, trip, mismatchedSource) // → no cancellation action for another source generation
+```
+
 ## Scope
 
 來源已解析本人、作用域與世代，讀取有效休息、移動及全域旅程；時間由呼叫端提供。

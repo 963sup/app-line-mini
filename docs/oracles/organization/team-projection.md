@@ -4,6 +4,11 @@
 
 Keep team visibility scoped to the requesting account without changing its stored roster.
 
+```ts
+validTeamRoster(scope, invalidHierarchy) // → invalid roster
+disclosedTeams('u', snapshot) // → no disclosure to former account members
+```
+
 ## Scope
 
 Local team and enterprise-link disclosure, plus canonical roster validation.

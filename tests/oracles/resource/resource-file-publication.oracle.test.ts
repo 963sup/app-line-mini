@@ -5,6 +5,11 @@
 
 Protect retained revision bytes when a publication acknowledgement is lost.
 
+```ts
+publishRepositoryFile(intent, unauthorizedPorts) // → no staging
+publishFileRevision(stage, commitWithUnknownOutcome, discard) // → does not discard on unconfirmed commit
+```
+
 ## Scope
 
 Publication attempt, independent source authorization, transaction port and cleanup callback.

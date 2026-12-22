@@ -4,6 +4,11 @@
 
 預算餘額與世代回收。避免忽略已消耗額度。
 
+```ts
+isValidCapacity({ capacity: 5, allocated: 4, consumed: 2 }) // → false
+planBudgetChange(budget, reclaim, next, nextParent) // → rejects stale or excessive reclaim
+```
+
 ## Scope
 
 容量有效性、摘要與既有庫預算的歷史回收。

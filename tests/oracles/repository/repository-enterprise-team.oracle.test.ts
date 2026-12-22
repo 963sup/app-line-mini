@@ -5,6 +5,11 @@
 
 驗證企業團隊能取得組織追加的角色，且失效後不影響其他授權。
 
+```ts
+effectiveRepositoryPermission(repository, 'u', unlinkedFacts) // → independent direct role remains, detached enterprise source absent
+repositoryTeamIncarnations(ownerId, uid, rebuiltTeamFacts) // → current generation only
+```
+
 ## Scope
 
 IAM 當前資格、儲存庫授權目錄、單庫角色與授權世代。

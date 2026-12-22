@@ -4,6 +4,11 @@
 
 庫授權的團隊世代與提交資格。避免移轉後舊世代仍然可以讀取。
 
+```ts
+acceptsRepositoryScope(expected, actual, role) // → false on scope or generation mismatch
+repositoryTeamChange(ownerId, 't', version, team, membership) // → current team generation and affected roster
+```
+
 ## Scope
 
 管理清單、成員影響範圍、授權替換、重送、移除及庫操作的提交資格。

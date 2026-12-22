@@ -5,6 +5,11 @@
 
 Prevent a reused request from publishing to a different file.
 
+```ts
+filePublication(row, command, version, true) // → rejects new revision when archived
+filePublication(row, replayCommand, version, false) // → replay only for identical file, revision, bytes, name and creation title
+```
+
 ## Scope
 
 Normalized file writes, head comparison and immutable receipts within an authorized repository.

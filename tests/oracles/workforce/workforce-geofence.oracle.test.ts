@@ -5,6 +5,11 @@
 
 確認簽到與簽退只需完整落入一個啟用的圍欄。
 
+```ts
+checkGeofences([], accuracy) // → skips distance test when no fence enabled
+validObservation(undefined, 200000) // → false even without a fence
+```
+
 ## Scope
 
 使用同一筆定位精度與伺服器計算的公尺距離。

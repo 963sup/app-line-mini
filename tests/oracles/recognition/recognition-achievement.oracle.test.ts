@@ -5,6 +5,11 @@
 
 Protect the recognition decision across the ownership transfer.
 
+```ts
+issueAchievement({ reason: 'reopened', actorId: 'u', occurredAt: 17 }) // → undefined
+issueAchievement({ reason: 'completed', actorId: 'u', occurredAt: 17 }) // → badge for u at 17
+```
+
 ## Scope
 
 issueAchievement on immutable input snapshots.

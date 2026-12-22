@@ -5,6 +5,11 @@
 
 同一人、同一範圍的觀測時段可合併、求交集、扣除及切割。
 
+```ts
+partitionIntervals(a, 'union', b, cuts) // → each millisecond counted once, cuts preserve duration
+intervalDuration(unclosedSpan) // → no valid duration
+```
+
 ## Scope
 
 以毫秒計算已結束時段，呼叫端指定切點。
