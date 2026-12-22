@@ -13,7 +13,7 @@ Apply the repository rules and the [current architecture](../architecture.md) wi
 ### Task execution
 
 1. **Resolve instructions.** Read the effective repository root instructions (`AGENTS.md` unless overridden) and the [task routing matrix](../README.md#任務路由矩陣). For each target path, check every directory from the repository root to the file’s parent for applicable `AGENTS.override.md` or `AGENTS.md`. Read any missing instructions before editing, including when the scope expands. For example, edits to this guide also require `docs/AGENTS.md`.
-2. **Prepare the workspace.** Follow [environment preparation](environment.md#新工作階段的環境準備) to connect to Upstash Box `optimal-impala-83356` by ID, verify tool versions and synchronize `work` safely. Check sandbox persistence, the remote, baseline SHA and uncommitted changes. Select a [worktree](#工作資源與收尾) before editing.
+2. **Prepare the workspace.** Follow [environment preparation](environment.md#新工作階段的環境準備) to connect to Upstash Box `app-line-mini` by its unique ID `needed-pug-99051`, verify tool versions and synchronize `work` safely. Check sandbox persistence, the remote, baseline SHA and uncommitted changes. Select a [worktree](#工作資源與收尾) before editing.
 3. **Define the outcome.** Identify constraints and acceptance criteria. For product changes, trace the entry point to the [owning Context and consumers](#產品任務的局部開發). For documentation, check the relevant sources and references.
 4. **Implement the smallest sufficient change.** Follow [simplification guidance](#根因與漸進精簡). For automated TypeScript edits, follow the [pinned toolchain procedure](../tooling/typescript-native-lsp.md#確定性修改與語意收斂).
 5. **Verify the outcome.** Run the [applicable checks](#執行與觀察), fix in-scope failures and rerun affected checks. Rescan the changed scope and review the diff.
@@ -198,14 +198,14 @@ For exploration only, report any counterexample with its contract and reproducti
 
 Use named commands from [package.json](../../../package.json) and the [pnpm verification entry points](pnpm.md#驗收入口). Identify the claim to prove before choosing evidence. Do not add a general-purpose verification orchestrator.
 
-| Question                              | Existing sources of evidence                                                                                                    |
-| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| Dependencies, contracts, or ownership | [AST](../verification/ast.md), architecture checks, and public contracts at the source                                          |
-| Types and references                  | [TypeScript LSP](../tooling/typescript-native-lsp.md) and typecheck                                                             |
-| Data, authorization, and transactions | [Firebase Emulator](../integrations/firebase.md) and targeted integration cases                                                 |
+| Question                              | Existing sources of evidence                                                                                                      |
+| ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Dependencies, contracts, or ownership | [AST](../verification/ast.md), architecture checks, and public contracts at the source                                            |
+| Types and references                  | [TypeScript LSP](../tooling/typescript-native-lsp.md) and typecheck                                                               |
+| Data, authorization, and transactions | [Firebase Emulator](../integrations/firebase.md) and targeted integration cases                                                   |
 | LINE behavior                         | [LINE guide](../integrations/line/README.md), [LIFF Mock](../integrations/line/liff.md#mock-workflow), and the existing simulator |
-| UI behavior                           | [Playwright](../verification/playwright.md), DOM, screenshots, and actual production operation results                          |
-| Remote failures                       | Corresponding SHA, job, step, and logs on [GitHub](github.md)                                                                   |
+| UI behavior                           | [Playwright](../verification/playwright.md), DOM, screenshots, and actual production operation results                            |
+| Remote failures                       | Corresponding SHA, job, step, and logs on [GitHub](github.md)                                                                     |
 
 Before starting services, check the data environment, ports, processes, and artifact locations. Run sequentially if isolation is uncertain. Never use production credentials or expand permissions independently. Retain the first actionable error and relevant logs. Distinguish environment, contract, and business failures. After fixing a failure, rerun checks according to impact. If a tool is unavailable, use a reliable alternative and report any loss of coverage. Never treat an unexecuted check as passed.
 

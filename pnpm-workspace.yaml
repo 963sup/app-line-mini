@@ -24,3 +24,26 @@ packageExtensions:
     dependencies:
       '@emnapi/core': 1.11.3
       '@emnapi/runtime': 1.11.3
+permissions:
+  '@tanstack/ai':
+    skills: true
+  '@tanstack/charts':
+    skills: true
+  '@tanstack/cli':
+    skills: true
+  '@tanstack/devtools-vite':
+    skills: true
+  '@tanstack/highlight':
+    skills: true
+  '@tanstack/markdown':
+    skills: true
+  '@tanstack/oracles':
+    skills: true
+  '@tanstack/react-db':
+    skills: true
+  '@tanstack/react-hotkeys':
+    skills: true
+  '@tanstack/react-router':
+    skills: true
+  '@tanstack/react-start':
+    skills: true
