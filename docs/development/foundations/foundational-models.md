@@ -23,7 +23,13 @@ The project supports resource-oriented collaboration through LINE Mini App, Mess
 | Resources and attention are finite                      | Bound queries, manage lifecycles, and measure performance. Eliminate duplicate work and unnecessary abstractions first.                                       |
 | Change is inevitable                                    | Protect compatibility with stable semantics, minimal public contracts, loose coupling, and tests. Follow the current development data policy.                 |
 
-First principles determine what must hold. Systems thinking traces effects across layers. KISS and Occam’s razor favor the simplest sufficient solution. YAGNI avoids speculative abstractions. Native First prioritizes native capabilities. The 80/20 principle addresses the largest actual risks first. An MVP tests assumptions with the smallest verifiable behavior. Simplification must preserve security, business invariants, and necessary tests. Follow the root Fail Fast and Fail Loud rules for unexpected errors.
+Apply these principles to design, implementation, verification and review.
+
+- **First principles.** Identify the authoritative obligation and the observable outcome that must survive a rewrite. Separate assumptions from contract terms and trace effects across layers to the deciding source.
+- **Pareto (80/20).** Address the largest credible risks first. Weigh impact, exposure, irreversibility and gaps in evidence. Prioritization changes the order of work, never the required guarantees.
+- **Occam’s razor.** Choose the simplest change that fixes the cause and the least costly reliable evidence that would detect a recurrence. Reuse existing capabilities before adding abstractions.
+
+KISS and YAGNI discourage speculative complexity. Native First prioritizes native capabilities. An MVP tests assumptions with the smallest verifiable behavior. Simplification must preserve security, business invariants, and necessary tests. Follow the root Fail Fast and Fail Loud rules for unexpected errors.
 
 <a id="2-三個基礎模型"></a>
 

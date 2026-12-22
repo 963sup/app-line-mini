@@ -156,7 +156,10 @@ Trace the actual importer and pinned version first. Follow the Intent-managed Sk
 
 - **MUST** Select the applicable version-matched official Oracle skill for behavioral changes, including business logic, authorization, state transitions, data consistency, replay and behavioral refactoring.
 - **MUST** Reuse applicable maintained oracles before creating new ones; use ordinary checks for changes without behavioral impact.
-- **MUST** Choose one precise observable promise per law, identify its authority, checkpoints and limits, and obtain maintainer approval before adopting or changing a law.
+- **MUST** Keep one observable promise per law. Record its authoritative contract, checkpoints and limits.
+- **MAY** Proceed without another request under standing maintainer approval when an approved contract uniquely determines the outcome. Codex may encode that obligation as a law, extend cases, generators and mutations, and minimize counterexamples. Follow any explicit per-case sign-off required by the selected skill.
+- **MUST** Seek a maintainer decision before adopting a new business promise, changing its meaning or resolving missing or conflicting authority. Present the smallest distinguishing example and continue independent work. Preserve all existing protections.
+- **MUST** Extend an existing law first. Add a separate oracle only for a distinct failure it cannot reliably detect. Before merging or removing redundant checks, demonstrate equivalent scope and fault detection with the same cases and relevant mutations.
 - **MUST** Establish reproducible probes, independent expectations and calibration; demonstrate confirmed defects on unchanged production before fixing them.
 - **MUST NOT** Weaken laws, quarantine tests, shrink ownership to hide gaps, or silently waive surviving mutants.
 
@@ -197,7 +200,7 @@ flowchart TD
 
 Use the requested scope. If no area is named, start with public behaviors relevant to the task. Expand to the whole repository only for a repository-wide request or when impact cannot be bounded. Rank candidates by user impact, input complexity, coverage gaps and cost. Distinguish inspected behavior from verified behavior.
 
-Before probing, apply [product alignment](../foundations/product-alignment.md) and [foundational models](../foundations/foundational-models.md) to relevant collaboration behavior. Derive candidate invariants from authoritative contracts and existing tests. Existing implementation is evidence, not authority; reference behavior alone does not authorize a new law or policy. Retain reproducible inputs.
+Before probing, apply [product alignment](../foundations/product-alignment.md) and [foundational models](../foundations/foundational-models.md) to relevant collaboration behavior. Derive expectations from the authoritative contract. Use existing tests, implementation and reference behavior as evidence only. Retain reproducible inputs.
 
 <a id="隔離與驗證"></a>
 
