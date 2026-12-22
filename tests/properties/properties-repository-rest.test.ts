@@ -894,9 +894,28 @@ it('requires a disjoint selector for every pair of ownership commands', async ()
   expect((await auditGitHub(routes, ops.slice(1))).issues.map((x) => x.rule)).toContain('dispatch')
 })
 it('projects one stable repository identity across names without manufacturing Git capabilities', async () => {
-  const { repositoryIdentity } =
+  const { repositoryIdentity, repositoryOwner } =
     await import('../../src/contexts/collaboration/contracts/repository-projection.schema.ts')
-  const first = repositoryIdentity('stable', 'acme', 'site')
+
+  const request = new Request('https://example.org')
+  expect(repositoryOwner(request, 'person-id', 'acme')).toMatchObject({
+    type: 'User',
+    id: 'person-id',
+    node_id: 'User:person-id',
+    url: 'https://example.org/api/users/acme',
+  })
+  expect(
+    repositoryOwner(request, 'organization:11111111-1111-4111-8111-111111111111', 'acme'),
+  ).toMatchObject({
+    type: 'Organization',
+    id: 'organization:11111111-1111-4111-8111-111111111111',
+    url: 'https://example.org/api/orgs/acme',
+  })
+  const first = repositoryIdentity(
+    'stable',
+    repositoryOwner(new Request('https://example.org'), 'person-id', 'acme'),
+    'site',
+  )
   expect(first).toMatchObject({
     id: 'stable',
     name: 'site',
@@ -907,7 +926,13 @@ it('projects one stable repository identity across names without manufacturing G
     issues_url: '/api/repos/acme/site/issues{/number}',
     collaborators_url: '/api/repos/acme/site/collaborators{/collaborator}',
   })
-  expect(repositoryIdentity('stable', 'new', 'renamed').node_id).toBe(first.node_id)
+  expect(
+    repositoryIdentity(
+      'stable',
+      repositoryOwner(new Request('https://example.org'), 'person-id', 'new'),
+      'renamed',
+    ).node_id,
+  ).toBe(first.node_id)
   expect(first).not.toHaveProperty('clone_url')
 })
 it('projects comment identity, author and timestamps without fabricating a missing timestamp', async () => {
@@ -950,14 +975,22 @@ it('keeps public identities on successful writes and enforces integer references
     await import('../../src/contexts/collaboration/contracts/repository-create-repository.contract.ts')
   const { readAddressContract: read } =
     await import('../../src/contexts/collaboration/contracts/repository-read-address.contract.ts')
-  const { repositoryIdentity } =
+  const { repositoryIdentity, repositoryOwner } =
     await import('../../src/contexts/collaboration/contracts/repository-projection.schema.ts')
   const repository = { id: 'stable', name: 'site' }
   expect(v.safeParse(creation.output, { status: 'ok', repository }).success).toBe(false)
-  const resource = { status: 'ok', ...repositoryIdentity('stable', 'acme', 'site') }
+  const resource = {
+    status: 'ok',
+    ...repositoryIdentity(
+      'stable',
+      repositoryOwner(new Request('https://example.org'), 'person-id', 'acme'),
+      'site',
+    ),
+  }
   expect(
     v.safeParse(creation.output, {
       ...resource,
+      governanceVersion: 0,
       repository,
       homepage: null,
       description: null,
@@ -1035,22 +1068,44 @@ it('keeps a repository homepage separate from its public owner address', async (
   expect(result.status).toBe('ok')
 })
 it('uses the resolved repository owner on named lists and never assigns membership rows to the viewer', async () => {
-  const { directoryIdentity } =
+  const { repositoryOwner, directoryIdentity } =
     await import('../../src/contexts/collaboration/contracts/repository-projection.schema.ts')
   const row = { id: 'r', name: 'demo' }
-  expect(directoryIdentity(row, 'org', undefined)).toMatchObject({
+  expect(
+    directoryIdentity(
+      row,
+      repositoryOwner(new Request('https://example.org'), 'person-id', 'org'),
+      undefined,
+    ),
+  ).toMatchObject({
     full_name: 'org/demo',
     url: '/api/repos/org/demo',
     private: true,
     description: null,
     homepage: null,
   })
-  expect(directoryIdentity(row, 'viewer', 'member')).not.toHaveProperty('full_name')
-  expect(directoryIdentity({ ...row, visibility: { visible: true } }, 'org', 'all')).toMatchObject({
+  expect(
+    directoryIdentity(
+      row,
+      repositoryOwner(new Request('https://example.org'), 'person-id', 'viewer'),
+      'member',
+    ),
+  ).not.toHaveProperty('full_name')
+  expect(
+    directoryIdentity(
+      { ...row, visibility: { visible: true } },
+      repositoryOwner(new Request('https://example.org'), 'person-id', 'org'),
+      'all',
+    ),
+  ).toMatchObject({
     private: false,
   })
   expect(
-    directoryIdentity({ ...row, visibility: { visible: true, kind: 'internal' } }, 'org', 'all'),
+    directoryIdentity(
+      { ...row, visibility: { visible: true, kind: 'internal' } },
+      repositoryOwner(new Request('https://example.org'), 'person-id', 'org'),
+      'all',
+    ),
   ).toMatchObject({ private: true })
 })
 
@@ -1206,6 +1261,8 @@ it('uses the same authenticated user resource on PATCH and GET and rejects wrapp
     following: 2,
     public_repos: 4,
     owned_private_repos: 2,
+    collaborators: 2,
+    total_private_repos: 5,
     private_gists: 3,
     public_gists: 1,
     updated_at: '2026-02-01T00:00:00.000Z',
@@ -1345,7 +1402,7 @@ it('binds initial workflow, parent, milestone and label choices to Issue authori
 })
 
 it('uses the authorized document branch in directory and detail without exposing summary history', async () => {
-  const { directoryIdentity, repositoryState } =
+  const { repositoryOwner, directoryIdentity, repositoryState } =
     await import('../../src/contexts/collaboration/contracts/repository-projection.schema.ts')
   const row = {
     id: 'r',
@@ -1357,7 +1414,11 @@ it('uses the authorized document branch in directory and detail without exposing
     pushedAt: 0,
     visibility: { visible: false, kind: 'internal', version: 2 },
   }
-  for (const project of [(r: typeof row) => directoryIdentity(r, 'org'), repositoryState]) {
+  for (const project of [
+    (r: typeof row) =>
+      directoryIdentity(r, repositoryOwner(new Request('https://example.org'), 'person-id', 'org')),
+    repositoryState,
+  ]) {
     const full = project(row)
     expect(full).toMatchObject({
       default_branch: 'review',
@@ -1429,12 +1490,13 @@ it('requires an organization address on creation and on every organization direc
     await import('../../src/contexts/collaboration/contracts/repository-create-organization-repository.contract.ts')
   const { listOrganizationRepositoriesContract: list } =
     await import('../../src/contexts/collaboration/contracts/repository-list-organization-repositories.contract.ts')
-  const { repositoryIdentity } =
+  const { repositoryIdentity, repositoryOwner } =
     await import('../../src/contexts/collaboration/contracts/repository-projection.schema.ts')
   const { safeParse } = await import('valibot')
   const row = {
     id: 'r',
     name: 'site',
+    governanceVersion: 0,
     node_id: 'Repository:r',
     has_issues: true,
     has_wiki: true,
@@ -1456,7 +1518,11 @@ it('requires an organization address on creation and on every organization direc
   }
   const { organizationIdentity } =
     await import('../../src/contexts/governance/contracts/organization-membership-rest.schema.ts')
-  const identity = repositoryIdentity('r', 'org', 'site')
+  const identity = repositoryIdentity(
+    'r',
+    repositoryOwner(new Request('https://example.org'), 'person-id', 'org'),
+    'site',
+  )
   const owner = {
     ...organizationIdentity(new Request('https://example.org'), 'org', 'org-id'),
     html_url: 'https://example.org/org',
@@ -1498,4 +1564,36 @@ it('rejects ambiguous classification and duplicate closure while preserving immu
     { labels: [], assignee: 'a' },
   ])
     expect(parse(body).success).toBe(false)
+})
+
+it('requires owner settings version, separates feature changes from publication, and disables new work without erasing history', async () => {
+  const { repositoryPatch } =
+    await import('../../src/contexts/collaboration/contracts/repository-manage-repository.contract.ts')
+  const { repositoryState } =
+    await import('../../src/contexts/collaboration/contracts/repository-projection.schema.ts')
+  const { mayWriteWiki } =
+    await import('../../src/contexts/collaboration/domain/repository-wiki.aggregate.ts')
+  const { canLinkRepository } =
+    await import('../../src/contexts/collaboration/domain/project-repository-link.vo.ts')
+  const flags = { has_issues: false, has_wiki: false, has_discussions: false, has_projects: false }
+  const row = {
+    ownerId: 'a',
+    features: { issues: false, wiki: false, discussions: false, projects: false },
+    governanceVersion: 3,
+  }
+  expect(repositoryState(row)).toMatchObject({ ...flags, governanceVersion: 3 })
+  expect(repositoryState({ ...row, summaryOnly: true })).not.toHaveProperty('governanceVersion')
+  expect(mayWriteWiki(row)).toBe(false)
+  expect(canLinkRepository('a', row)).toBe(false)
+  for (const fields of [
+    flags,
+    { ...flags, archived: true, expectedVersion: 3 },
+    { ...flags, private: true, visibilityVersion: 1 },
+    { has_issues: 'false', expectedVersion: 3 },
+  ])
+    expect(() => repositoryPatch(fields)).toThrow()
+  expect(repositoryPatch({ ...flags, expectedVersion: 3 })).toMatchObject({
+    ...flags,
+    expectedVersion: 3,
+  })
 })

@@ -13,9 +13,16 @@ function isRepositoryOwnerKind(kind: unknown) {
   return kind === 'User' || kind === 'Organization'
 }
 
+export type RepositoryFeatures = Readonly<{
+  issues?: boolean
+  projects?: boolean
+  wiki?: boolean
+  discussions?: boolean
+}>
 export type Repository = Readonly<{
   id: string
   name: string
+  features?: RepositoryFeatures
   homepage?: string
   description?: string
   address?: string
@@ -120,6 +127,7 @@ export function createRepository(
     repositoryCreation(
       {
         ...normalized,
+        ...(repository.features && { features: repository.features }),
         ...(repository.homepage !== undefined && { homepage: repository.homepage }),
         ...(repository.description?.trim() && { description: repository.description.trim() }),
       },

@@ -79,6 +79,7 @@ export async function readRepositorySummary(scope: TransactionScope, id: string,
   return {
     ownerId: repository.ownerId,
     ownerGeneration: repository.ownerGeneration,
+    features: repository.features,
     name: repository.name,
     archived: Boolean(repository.archived),
     canWrite,

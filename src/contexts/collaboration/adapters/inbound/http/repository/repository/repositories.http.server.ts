@@ -1,8 +1,10 @@
 import {
   directoryIdentity,
+  featurePatch,
   organizationRepositoryIdentity,
   repositoryFeatures,
   repositoryIdentity,
+  repositoryOwner,
 } from '../../../../../contracts/repository-projection.schema.ts'
 import { withPrincipal } from '../../../../../../../bootstrap/bootstrap-public.server.ts'
 import {
@@ -29,6 +31,7 @@ import { listOrganizationRepositoriesContract } from '../../../../../contracts/r
 import { createOrganizationRepositoryContract } from '../../../../../contracts/repository-create-organization-repository.contract.ts'
 
 function projectPage(
+  request: Request,
   result:
     | Awaited<ReturnType<typeof listRepositoriesForActor>>
     | { status: 'unauthenticated' | 'forbidden' },
@@ -49,7 +52,11 @@ function projectPage(
   return directoryPage(result.repositories, data).map((row) => {
     return {
       ...row,
-      ...directoryIdentity(row, login, data.type),
+      ...directoryIdentity(
+        row,
+        login ? repositoryOwner(request, data.ownerId, login) : undefined,
+        data.type,
+      ),
       node_id: 'Repository:' + row.id,
     }
   })
@@ -101,7 +108,7 @@ export async function listUserRepositories({
     (data) => withPrincipal(request, data, listRepositoriesForActor),
     {},
     () => directoryQuery(request, ownerId),
-    (result, data) => projectPage(result, data, params.username),
+    (result, data) => projectPage(request, result, data, params.username),
   )
 }
 export async function listOrganizationRepositories({ request, params }: OrganizationRequest) {
@@ -114,7 +121,7 @@ export async function listOrganizationRepositories({ request, params }: Organiza
     {},
     () => directoryQuery(request, ownerId),
     (result, data) => {
-      const rows = projectPage(result, data)
+      const rows = projectPage(request, result, data)
       return Array.isArray(rows)
         ? rows.map((row) => ({
             ...row,
@@ -142,15 +149,19 @@ export async function listPersonalRepositories({ request }: { request: Request }
     (data) => withPrincipal(request, data, listRepositoriesForActor),
     {},
     () => directoryQuery(request, actor.subject, true),
-    (result, data) => projectPage(result, data, login),
+    (result, data) => projectPage(request, result, data, login),
   )
 }
-function initialState(repository: { id: string; createdAt?: number; defaultBranch?: string }) {
+function initialState(
+  repository: { id: string; createdAt?: number; defaultBranch?: string },
+  features: ReturnType<typeof featurePatch>,
+) {
   if (repository.createdAt === undefined || !repository.defaultBranch)
     throw Error('Incomplete creation receipt')
   const at = new Date(repository.createdAt).toISOString()
   return {
-    ...repositoryFeatures,
+    ...repositoryFeatures(features),
+    governanceVersion: 0 as const,
     open_issues: 0,
     open_issues_count: 0,
     visibility: 'private' as const,
@@ -173,7 +184,7 @@ export function createPersonalRepository({ request }: { request: Request }) {
         })
         const created = await createRepository(
           actor,
-          { ...fields, ownerId: actor.subject },
+          { ...fields, features: featurePatch(fields), ownerId: actor.subject },
           account.status === 'current' ? account.username : undefined,
         )
         if (created.status !== 'ok') return created
@@ -182,9 +193,9 @@ export function createPersonalRepository({ request }: { request: Request }) {
           ...created,
           homepage: fields.homepage ?? null,
           description: fields.description || null,
-          ...initialState(created.repository),
+          ...initialState(created.repository, featurePatch(fields)),
           ...(creationLogin
-            ? repositoryIdentity(id, creationLogin, name)
+            ? repositoryIdentity(id, repositoryOwner(request, actor.subject, creationLogin), name)
             : { id, name, node_id: 'Repository:' + id }),
         }
       }),
@@ -197,13 +208,17 @@ export async function createOrganizationRepository({ request, params }: Organiza
   return contractJsonEndpoint(request, createOrganizationRepositoryContract, (data) =>
     httpResult(
       withPrincipal(request, data, async (actor, fields) => {
-        const created = await createRepository(actor, { ...fields, ownerId }, params.org)
+        const created = await createRepository(
+          actor,
+          { ...fields, features: featurePatch(fields), ownerId },
+          params.org,
+        )
         if (created.status !== 'ok') return created
         return {
           ...created,
           homepage: fields.homepage ?? null,
           description: fields.description || null,
-          ...initialState(created.repository),
+          ...initialState(created.repository, featurePatch(fields)),
           ...organizationRepositoryIdentity(
             request,
             ownerId,

@@ -127,7 +127,7 @@ export function RepositoryGeneral({
           edit={
             rename
               ? { action: 'rename', name: value }
-              : { action: 'set-description', description: value || null }
+              : { action: 'update-settings', description: value || null }
           }
           disabled={rename ? !value || value === name : value === (description ?? '')}
           saveLabel={rename ? m.save_name() : m.save() + label}

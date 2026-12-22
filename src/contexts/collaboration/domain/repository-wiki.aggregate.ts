@@ -23,8 +23,10 @@ export function wikiVersion(value: unknown, minimum: number) {
 }
 
 /** Wiki 寫入須有當前可管理的儲存庫，封存後仍可依讀權查閱歷史版本。 */
-export function mayWriteWiki(repository: { archived?: boolean } | undefined) {
-  return !!repository && !repository.archived
+export function mayWriteWiki(
+  repository: { archived?: boolean; features?: { wiki?: boolean } } | undefined,
+) {
+  return !!repository && !repository.archived && repository.features?.wiki !== false
 }
 
 /** The initial path is part of the create intent only. Later edits can replay after a rename. */

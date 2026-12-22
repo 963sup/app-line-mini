@@ -250,6 +250,7 @@ export function firestoreIssues(
       const event = (await transaction.get(eventRef)).data() as RepositoryEvent | undefined
       return { ...plan.result(event), ...facts }
     }
+    if (repository.features?.issues === false) return
     // Only the first accepted allocation needs the bounded snapshot of earlier pulls.
     const existingPulls =
       numbered.get('shared') === true

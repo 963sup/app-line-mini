@@ -12,6 +12,8 @@ export const currentUser = v.object({
   public_gists: count,
   private_gists: count,
   owned_private_repos: count,
+  collaborators: count,
+  total_private_repos: count,
   updated_at: v.pipe(v.string(), v.isoTimestamp()),
   created_at: v.pipe(v.string(), v.isoTimestamp()),
   events_url: v.nullable(v.string()),

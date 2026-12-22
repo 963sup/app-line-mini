@@ -1,3 +1,4 @@
+import { manageAccessForActor } from '../../../../../../../bootstrap/operations/repository/repository-public.server.ts'
 import type { InferOutput } from 'valibot'
 import { organizationIdentity } from '../../../../../contracts/organization-membership-rest.schema.ts'
 import { updateTeamContract } from '../../../../../contracts/organization-team-update-team.contract.ts'
@@ -25,20 +26,40 @@ import { removalPrecondition } from '../../../../../../../infrastructure/http/re
 const missing = { status: 'not-found' } as const
 type Org = { org: string }
 type Team = Org & { team_slug: string }
-type Rename = { name: string; expectedVersion: number }
-function rename(request: Request, body: unknown) {
-  if (!isInputRecord(body) || Object.keys(body).some((key) => key !== 'name'))
-    throw Error('Expected a display name')
-  return { name: body.name, expectedVersion: removalPrecondition(request, {}) }
+type OrganizationUpdate = InferOutput<typeof updateOrganizationContract.input>
+function organizationUpdate(request: Request, body: unknown) {
+  if (
+    !isInputRecord(body) ||
+    Object.keys(body).length !== 1 ||
+    !('name' in body || 'default_repository_permission' in body)
+  )
+    throw Error('Expected one organization setting')
+  return { ...body, expectedVersion: removalPrecondition(request, {}) }
 }
 async function organization(actor: Principal, org: string) {
   const result = await resolveUsernameForActor(actor, { subject: actor.subject, username: org })
   if (result.status === 'current' && result.target.kind === 'Organization') return result.target.id
 }
-async function orgSettings(actor: Principal, request: Request, { org }: Org, change?: Rename) {
+async function orgSettings(
+  actor: Principal,
+  request: Request,
+  { org }: Org,
+  change?: OrganizationUpdate,
+) {
   const accountId = await organization(actor, org)
   if (!accountId) return missing
-  if (change) {
+  if (change?.default_repository_permission !== undefined) {
+    const changed = await manageAccessForActor(actor, {
+      action: 'set-base',
+      organizationId: accountId,
+      expectedVersion: change.expectedVersion,
+      permission: change.default_repository_permission,
+    })
+    if (changed.status !== 'ok')
+      return changed.status === 'forbidden'
+        ? ({ status: 'forbidden' } as const)
+        : ({ status: 'conflict' } as const)
+  } else if (change?.name !== undefined) {
     const updated = await manageOwnersForActor(actor, {
       accountId,
       action: 'rename',
@@ -209,7 +230,7 @@ export function updateOrganization({ request, params }: { request: Request; para
         withPrincipal(request, data, (actor, input) => orgSettings(actor, request, input, input)),
       ),
     { 'last-owner': 409 },
-    (body) => ({ ...params, ...rename(request, body) }),
+    (body) => ({ ...params, ...organizationUpdate(request, body) }),
   )
 }
 /** @publicHttpRoute /api/orgs/$org/teams/$team_slug */

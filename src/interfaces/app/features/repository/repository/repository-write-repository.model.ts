@@ -12,7 +12,7 @@ import type { RepositoryDirectoryEntry } from './repository-directory-query.mode
 
 export type RepositoryEdit =
   | { action: 'rename'; name: string }
-  | { action: 'set-description'; description: string | null }
+  | { action: 'update-settings'; description: string | null }
   | {
       action: 'set-address'
       address: string | null

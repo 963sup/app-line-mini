@@ -1,5 +1,10 @@
 import { validHomepage } from '../domain/repository-definition.factory.ts'
-import { repositoryIdentityFields, repositoryStateFields } from './repository-projection.schema.ts'
+import {
+  featurePatch,
+  repositoryFeatureInput,
+  repositoryIdentityFields,
+  repositoryStateFields,
+} from './repository-projection.schema.ts'
 import { isInputRecord } from '../../../core/operation/operation-record.core.ts'
 import { resourceFieldSchema, resourceInputSchema } from './repository-resource-fields.schema.ts'
 import * as v from 'valibot'
@@ -30,6 +35,7 @@ const metadata = {
 }
 const updates = { ...metadata, archived: v.optional(v.boolean()) }
 const settings = v.strictObject({
+  ...repositoryFeatureInput,
   name: v.optional(resourceFieldSchema),
   ...updates,
   expectedVersion: managementTarget.expectedVersion,
@@ -67,6 +73,15 @@ export function repositoryPatch(body: unknown) {
   )
     return { ...body, action: 'set-address' as const }
   const parsed = v.parse(settings, body)
+  if (featurePatch(parsed)) {
+    if (
+      parsed.expectedVersion === undefined ||
+      parsed.archived !== undefined ||
+      parsed.name !== undefined
+    )
+      throw Error('Feature changes require an independent versioned settings write')
+    return { ...parsed, action: 'update-settings' as const }
+  }
   if (
     parsed.archived !== undefined &&
     parsed.expectedVersion === undefined &&
@@ -77,7 +92,7 @@ export function repositoryPatch(body: unknown) {
   if (parsed.archived !== undefined)
     return { ...parsed, action: parsed.archived ? ('archive' as const) : ('unarchive' as const) }
   if (parsed.description !== undefined || parsed.homepage !== undefined)
-    return { ...parsed, action: 'set-description' as const }
+    return { ...parsed, action: 'update-settings' as const }
   throw Error('Missing repository fields')
 }
 
@@ -94,8 +109,19 @@ function parseRepositoryManagement(value: unknown) {
       target: currentTarget,
       ...v.parse(v.object(metadata), value),
     } as const
-  if (action === 'set-description') {
-    const patch = v.parse(v.object(metadata), value)
+  if (action === 'update-settings') {
+    const patch = v.parse(v.object({ ...metadata, ...repositoryFeatureInput }), value)
+    const features = featurePatch(patch)
+    if (features) {
+      if (expectedVersion === undefined) throw Error('Missing settings version')
+      return {
+        action,
+        target: currentTarget,
+        features,
+        description: patch.description,
+        homepage: patch.homepage,
+      } as const
+    }
     if (patch.description === undefined && patch.homepage === undefined)
       throw Error('Missing metadata')
     return { action, target: currentTarget, ...patch } as const
@@ -153,11 +179,12 @@ const actions = {
     operationId: 'repository.repository.unarchive',
     input: inputSchema({ ...managementTarget, ...updates, action: v.literal('unarchive') }),
   },
-  'set-description': {
-    operationId: 'repository.repository.setDescription',
+  'update-settings': {
+    operationId: 'repository.repository.updateSettings',
     input: inputSchema({
       ...managementTarget,
-      action: v.literal('set-description'),
+      action: v.literal('update-settings'),
+      ...repositoryFeatureInput,
       ...metadata,
     }),
   },
@@ -184,7 +211,7 @@ export const manageRepositoryContract = {
     actions.rename.input,
     actions.archive.input,
     actions.unarchive.input,
-    actions['set-description'].input,
+    actions['update-settings'].input,
     actions['set-address'].input,
   ]),
   output: v.union([

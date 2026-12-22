@@ -59,7 +59,7 @@ type RepositorySummaryReader = (
   scope: TransactionScope,
   repositoryId: string,
   subject: string,
-) => Promise<{ ownerId: string; name: string } | undefined>
+) => Promise<{ ownerId: string; name: string; features?: { projects?: boolean } } | undefined>
 
 type ProjectSources = {
   applyDraftConversion: ApplyDraftConversion
@@ -662,7 +662,7 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
       return ({ projectId, repositoryId, action }) =>
         change(scope, projectId, async (transaction, atomic) => {
           const repository = await readRepositorySummary(atomic, repositoryId, subject)
-          if (!canLinkRepository(scope.ownerId, repository)) return false
+          if (!canLinkRepository(scope.ownerId, repository, action)) return false
           const reference = links.doc(stableTupleKey([projectId, repositoryId]))
           if (action === 'link') transaction.set(reference, { projectId, repositoryId })
           else {

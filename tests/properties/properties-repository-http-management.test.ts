@@ -26,7 +26,7 @@ vi.mock('../../src/bootstrap/operations/repository/repository-public.server.ts',
   readAddressForActor: (_actor: unknown, { repo }: { repo: string }) => ({
     status: 'ok',
     id: 'resolved',
-    owner: { login: 'alice' },
+    owner: { id: 'me', login: 'alice' },
     name: repo,
     description: null,
     homepage: null,

@@ -49,12 +49,19 @@ export async function setFollowForActor(
   )
 }
 
-/** Only count publications belonging to the authenticated personal account. */
+/** Personal publication and membership counts are visible only to the account holder. */
 export async function ownPublicationCounts({ subject }: Principal) {
   const db = adminFirestore()
   const [library, counts] = await Promise.all([
     firestoreGistLibrary(db).read(subject),
-    firestoreRepositories(db).personalRepositoryCounts(subject),
+    firestoreOwnership(db)
+      .membershipSummaries(subject)
+      .then((accounts) =>
+        firestoreRepositories(db).personalRepositoryCounts(
+          subject,
+          accounts.map((x) => x.id).filter((id) => id.startsWith('organization:')),
+        ),
+      ),
   ])
   if (!library) return
   const public_gists = library.gists.filter((gist) => gist.public === true).length

@@ -23,7 +23,9 @@ export function wikiStore(
   subject: string,
   access: {
     mayRead: (attempt: TransactionScope) => Promise<boolean>
-    writeSource: (attempt: TransactionScope) => Promise<{ archived?: boolean } | undefined>
+    writeSource: (
+      attempt: TransactionScope,
+    ) => Promise<{ archived?: boolean; features?: { wiki?: boolean } } | undefined>
   },
 ) {
   const paths = db.collection('wikiSlugs')

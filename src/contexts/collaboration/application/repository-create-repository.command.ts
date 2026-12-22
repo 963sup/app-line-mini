@@ -1,3 +1,4 @@
+import type { RepositoryFeatures } from '../domain/repository-definition.factory.ts'
 import { isResourceField } from '../../../core/resource/resource-input.core.ts'
 import type { ResolveWriteOwner } from '../ports/outbound/repository-manage-repository.out-port.ts'
 import {
@@ -14,6 +15,7 @@ export async function createRepositoryForActor(
     ownerId: string
     name: string
     description?: string
+    features?: RepositoryFeatures
     homepage?: string
     requestId?: string
   },
@@ -35,6 +37,7 @@ export async function createRepositoryForActor(
     {
       id: facts.id,
       name,
+      features: input.features,
       homepage: input.homepage,
       description: input.description,
       owner: access.owner,

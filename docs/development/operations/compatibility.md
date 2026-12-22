@@ -19,7 +19,8 @@ Mutations require a single strong If-Match tag with the observed version in quot
 Organization and team versions start at one. Direct repository grants start at zero.
 A stale write returns 409. A removal cannot supply another target in the body.
 
-- Organization changes apply to the display name. The login remains the public address.
+- An organization PATCH changes either the display name or `default_repository_permission`.
+  The latter uses the existing base permission command and ownership version. Neither changes login.
 - Team updates use the display name and may include a description and mention notifications.
 - Collaborator removal revokes both direct sources in one version and keeps inherited sources.
 - Account deletion uses the signed-in subject, an explicit confirmation and the existing identity cleanup.
@@ -30,6 +31,30 @@ Public project pages require a resolvable creator for each returned row. A missi
 public login yields a conflict for the page. The owner cannot stand in for the creator.
 The current user response counts published repositories and Gists separately from social edges.
 Repository homepage updates share the metadata transaction and accept null to clear the URL.
+
+### Repository settings and ownership
+
+A named repository exposes the resolved User or Organization identity. A qualified work
+reference uses the target owner, even when the request starts from another repository.
+IDs stay strings. Work numbers stay positive integers.
+
+Creation and settings share four switches. An absent switch defaults to enabled on creation
+and retains its stored value on PATCH. The creation receipt binds the submitted switches.
+Changing a switch needs Owner authority and the observed `governanceVersion` as
+`expectedVersion`. Send visibility, rename and archive transitions separately.
+A Maintainer can still change descriptive metadata independently.
+
+| Field             | Effect when disabled                                         |
+| ----------------- | ------------------------------------------------------------ |
+| `has_issues`      | Reject new issues before number allocation. Preserve replay. |
+| `has_discussions` | Reject new categories and discussion openings.               |
+| `has_projects`    | Reject new links. Permit removal from active repositories.   |
+| `has_wiki`        | Reject Wiki writes. Preserve historical reads.               |
+
+The authenticated user's `collaborators` counts distinct direct grantees across owned
+private repositories, excluding the owner. `total_private_repos` adds readable private
+repositories under other owners to `owned_private_repos`. Exclude summary-only grants,
+public repositories and internal visibility from that addition.
 
 ### Authorized REST fields
 

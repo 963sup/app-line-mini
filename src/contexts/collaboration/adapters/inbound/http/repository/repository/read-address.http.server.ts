@@ -1,4 +1,7 @@
-import { repositoryIdentity } from '../../../../../contracts/repository-projection.schema.ts'
+import {
+  repositoryIdentity,
+  repositoryOwner,
+} from '../../../../../contracts/repository-projection.schema.ts'
 import { withPrincipal } from '../../../../../../../bootstrap/bootstrap-public.server.ts'
 import {
   contractJsonEndpoint,
@@ -20,7 +23,12 @@ export function readAddress({
     async (data) => {
       const r = await httpResult(withPrincipal(request, data, readAddressForActor))
       if (r.status !== 'ok') return r
-      return { ...repositoryIdentity(r.id, r.owner.login, r.name), ...r }
+      return {
+        ...r,
+        ...repositoryIdentity(r.id, repositoryOwner(request, r.owner.id, r.owner.login), r.name),
+        url: r.url,
+        html_url: r.html_url,
+      }
     },
     {},
     (body) => ({ ...Object(body), ...params }),

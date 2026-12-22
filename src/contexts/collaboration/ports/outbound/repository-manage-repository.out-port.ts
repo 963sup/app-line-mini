@@ -1,3 +1,4 @@
+import type { RepositoryFeatures } from '../../domain/repository-definition.factory.ts'
 import type { VisibilityChange } from '../../contracts/repository-visibility.schema.ts'
 import type { AdditionalSite } from '../../domain/repository-location-address.vo.ts'
 
@@ -25,6 +26,7 @@ export type RepositoryManagement = {
     id: string,
     patch: {
       name?: string
+      features?: RepositoryFeatures
       homepage?: string | null
       description?: string | null
       archived?: boolean

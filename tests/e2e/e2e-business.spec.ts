@@ -234,7 +234,20 @@ test('only owners can change membership, teams and governance', async ({ page, b
       code: 200,
       body: { name: 'Retiring', version: 2 },
     })
-    expect((await mutate(orgPath, 'DELETE', 2)).status()).toBe(202)
+    const base = () =>
+      page.request.fetch(orgPath, {
+        method: 'PATCH',
+        headers: { origin: 'http://127.0.0.1:15873', 'if-match': '"2"' },
+        data: { default_repository_permission: 'none' },
+      })
+    const changedBase = await base()
+    expect(changedBase.status()).toBe(200)
+    expect(await changedBase.json()).toMatchObject({
+      version: 3,
+      default_repository_permission: 'none',
+    })
+    expect((await base()).status()).toBe(409)
+    expect((await mutate(orgPath, 'DELETE', 3)).status()).toBe(202)
     const enterprise = 'enterprise:' + randomUUID()
     const establish = {
       action: 'create',

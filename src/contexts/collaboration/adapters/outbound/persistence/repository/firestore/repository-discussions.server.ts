@@ -254,6 +254,7 @@ export function firestoreDiscussions(
         const [record, reserved] = await readSnapshots(transaction, [reference, reservation])
         if (record.exists) return sameDiscussionCategory(record.data()!, repositoryId, command)
         if (reserved.exists) return false
+        if (repository.features?.discussions === false) return false
         transaction.create(reservation, { categoryId: id })
         transaction.create(reference, { repositoryId, name, format } satisfies Category)
         return true
@@ -283,6 +284,7 @@ export function firestoreDiscussions(
             format,
             intentHash,
           )
+        if (repository.features?.discussions === false) return false
         const number = Number(numbered.get('last') ?? 0) + 1
         const mentionedUserIds = await readableMentions(atomic, repositoryId, body, subject)
         const now = Date.now()

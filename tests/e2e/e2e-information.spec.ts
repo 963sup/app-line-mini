@@ -423,6 +423,7 @@ test('named repository addresses share numbers, isolate readers and follow renam
     code: 200,
     body: {
       id,
+      owner: { login: username, id: subject, type: 'User', node_id: 'User:' + subject },
       full_name: username + '/' + name,
       private: true,
       archived: false,
@@ -651,6 +652,49 @@ test('named repository addresses share numbers, isolate readers and follow renam
     body: { version: 5, duplicate_issue_id: null },
   })
   expect((await api(page, path + '?ref=%23' + p.body.number)).body.kind).toBe('pull')
+  const countsBefore = (await api(page, '/api/user')).body
+  const policyName = 'policy-' + name
+  const policyIntent = {
+    name: policyName,
+    has_issues: false,
+    has_wiki: false,
+    has_projects: false,
+    has_discussions: false,
+    requestId: randomUUID(),
+  }
+  const policy = await api(page, '/api/user/repos', policyIntent)
+  expect(policy).toMatchObject({
+    code: 201,
+    body: { has_issues: false, has_wiki: false, has_projects: false, has_discussions: false },
+  })
+  expect((await api(page, '/api/user')).body).toMatchObject({
+    total_private_repos: countsBefore.total_private_repos + 1,
+    owned_private_repos: countsBefore.owned_private_repos + 1,
+    collaborators: countsBefore.collaborators,
+  })
+  const policyPath = '/api/repos/' + username + '/' + policyName
+  const createWork = { title: 'Governed', requestId: randomUUID() }
+  expect((await api(page, policyPath + '/issues', createWork)).code).toBe(409)
+  expect((await api(page, '/api/user/repos', { ...policyIntent, has_issues: true })).code).toBe(409)
+  expect(
+    await api(page, policyPath, { has_issues: true, expectedVersion: 0 }, 'PATCH'),
+  ).toMatchObject({
+    code: 200,
+    body: { has_issues: true, has_projects: false, governanceVersion: 1 },
+  })
+  expect(
+    (await api(page, policyPath, { has_issues: false, expectedVersion: 0 }, 'PATCH')).code,
+  ).toBe(409)
+  expect(await api(page, policyPath + '/issues', createWork)).toMatchObject({
+    code: 201,
+    body: { number: 1 },
+  })
+  expect(
+    (await api(page, policyPath, { has_issues: false, expectedVersion: 1 }, 'PATCH')).code,
+  ).toBe(200)
+  expect((await api(page, policyPath + '/issues/1')).code).toBe(200)
+  expect((await api(page, policyPath + '/issues', createWork)).code).toBe(201)
+  expect(await api(page, '/api/user/repos', policyIntent)).toEqual(policy)
   const source = await api(page, '/api/user/repos', {
     name: 'source-' + name,
     requestId: randomUUID(),

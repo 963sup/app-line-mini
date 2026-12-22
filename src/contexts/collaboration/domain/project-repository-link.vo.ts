@@ -5,7 +5,15 @@ export function sharesProjectOwner(ownerId: string, repository: { ownerId: strin
 
 export function canLinkRepository(
   ownerId: string,
-  repository: { ownerId: string; archived?: boolean } | undefined,
+  repository:
+    | { ownerId: string; archived?: boolean; features?: { projects?: boolean } }
+    | undefined,
+  action: 'link' | 'unlink' = 'link',
 ) {
-  return repository !== undefined && sharesProjectOwner(ownerId, repository) && !repository.archived
+  return (
+    repository !== undefined &&
+    sharesProjectOwner(ownerId, repository) &&
+    !repository.archived &&
+    (action === 'unlink' || repository.features?.projects !== false)
+  )
 }

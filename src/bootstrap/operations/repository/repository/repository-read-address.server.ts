@@ -51,5 +51,5 @@ export async function readAddressForActor(
   )
   const row = rows.at(0)
   if (!row || row.name !== result.name) return { status: 'not-found' } as const
-  return { ...result, ...repositoryState(row) }
+  return { ...result, owner: { ...result.owner, id: ownerId }, ...repositoryState(row) }
 }

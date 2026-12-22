@@ -1,4 +1,7 @@
-import { repositoryIdentity } from '../../../../../contracts/repository-projection.schema.ts'
+import {
+  repositoryIdentity,
+  repositoryOwner,
+} from '../../../../../contracts/repository-projection.schema.ts'
 import {
   manageRepositoryContract,
   repositoryPatch,
@@ -38,8 +41,12 @@ export async function PATCH({ request, params }: RouteRequest) {
           if (snapshot.status !== 'ok' || snapshot.id !== resource.repositoryId)
             return { status: 'conflict' } as const
           return {
-            ...repositoryIdentity(snapshot.id, snapshot.owner.login, snapshot.name),
             ...snapshot,
+            ...repositoryIdentity(
+              snapshot.id,
+              repositoryOwner(request, snapshot.owner.id, snapshot.owner.login),
+              snapshot.name,
+            ),
           }
         }),
       )

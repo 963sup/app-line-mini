@@ -46,6 +46,7 @@ vi.mock('../../src/bootstrap/operations/account/account-public.server.ts', () =>
   manageOwnersForActor: write,
   organizationPublication: () =>
     Promise.resolve({
+      default_repository_permission: 'read',
       public_repos: 3,
       public_gists: 4,
       followers: 5,
@@ -193,6 +194,7 @@ it('reads authorized organization and team names and requires versioned patches 
     {
       id: accountId,
       name: 'Acme',
+      default_repository_permission: 'read',
       public_repos: 3,
       public_gists: 4,
       followers: 5,

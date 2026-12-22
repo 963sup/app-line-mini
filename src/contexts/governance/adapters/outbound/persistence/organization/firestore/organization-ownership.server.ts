@@ -458,6 +458,7 @@ export function firestoreOwnership(db: Firestore) {
       if (account?.kind !== 'Organization') return
       // An organization is removed on deletion. There is no archived organization state.
       return {
+        default_repository_permission: account.repositoryBasePermission ?? ('read' as const),
         created_at: doc.createTime.toDate().toISOString(),
         updated_at: doc.updateTime.toDate().toISOString(),
         archived_at: null,

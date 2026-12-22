@@ -1,7 +1,11 @@
+import type { RepositoryFeatures } from '../domain/repository-definition.factory.ts'
 import * as v from 'valibot'
 import {
+  isOrganizationId,
   organizationIdentity,
   organizationSummary,
+  publicUser,
+  publicUserIdentity,
 } from '../../governance/contracts/organization-public.api.ts'
 import { repositoryRoles } from './repository-role.schema.ts'
 
@@ -40,16 +44,29 @@ export const repositoryProjectionFields = {
   modifiedAt: v.optional(v.number()),
   viewGeneration: v.optional(v.string()),
   governanceVersion: v.optional(v.number()),
+  features: v.optional(
+    v.object({
+      issues: v.optional(v.boolean()),
+      projects: v.optional(v.boolean()),
+      wiki: v.optional(v.boolean()),
+      discussions: v.optional(v.boolean()),
+    }),
+  ),
   summaryOnly: v.optional(v.literal(true)),
   visibility: v.optional(v.object({ visible: v.boolean(), version: v.number() })),
   archived: v.optional(v.literal(true)),
 }
 
+const organizationOwner = v.object({
+  ...organizationSummary.entries,
+  type: v.literal('Organization'),
+  html_url: v.string(),
+})
 export const repositoryIdentityFields = {
   id: v.pipe(v.string(), v.nonEmpty(), v.maxLength(1500)),
   node_id: v.string(),
   name: v.string(),
-  owner: v.object({ login: v.string() }),
+  owner: v.union([publicUser, organizationOwner]),
   full_name: v.string(),
   html_url: v.string(),
   url: v.string(),
@@ -66,11 +83,19 @@ export const repositoryIdentityFields = {
 }
 export const organizationRepositoryFields = {
   ...repositoryIdentityFields,
-  owner: v.object({
-    ...organizationSummary.entries,
-    type: v.literal('Organization'),
-    html_url: v.string(),
-  }),
+  owner: organizationOwner,
+}
+function organizationOwnerIdentity(request: Request, ownerId: string, login: string) {
+  return {
+    ...organizationIdentity(request, login, ownerId),
+    type: 'Organization' as const,
+    html_url: new URL('/' + encodeURIComponent(login), request.url).href,
+  }
+}
+export function repositoryOwner(request: Request, ownerId: string, login: string) {
+  return isOrganizationId(ownerId)
+    ? organizationOwnerIdentity(request, ownerId, login)
+    : publicUserIdentity(request, login, ownerId)
 }
 export function organizationRepositoryIdentity(
   request: Request,
@@ -78,23 +103,21 @@ export function organizationRepositoryIdentity(
   login: string,
   row: { id: string; name: string },
 ) {
-  return {
-    ...repositoryIdentity(row.id, login, row.name),
-    owner: {
-      ...organizationIdentity(request, login, ownerId),
-      type: 'Organization' as const,
-      html_url: new URL('/' + encodeURIComponent(login), request.url).href,
-    },
-  }
+  return repositoryIdentity(row.id, organizationOwnerIdentity(request, ownerId, login), row.name)
 }
-export function repositoryIdentity(id: string, login: string, name: string) {
+export function repositoryIdentity<T extends ReturnType<typeof repositoryOwner>>(
+  id: string,
+  owner: T,
+  name: string,
+) {
+  const { login } = owner
   const html_url = '/' + encodeURIComponent(login) + '/' + encodeURIComponent(name)
   const url = '/api/repos' + html_url
   return {
     id,
     node_id: 'Repository:' + id,
     name,
-    owner: { login },
+    owner,
     full_name: login + '/' + name,
     html_url,
     url,
@@ -120,24 +143,44 @@ export function directoryIdentity(
     homepage?: string
     visibility?: { visible: boolean; kind?: string }
   },
-  login: string | undefined,
+  owner: ReturnType<typeof repositoryOwner> | undefined,
   scope?: string,
 ) {
   return {
-    ...(login && scope !== 'member' ? repositoryIdentity(row.id, login, row.name) : {}),
+    ...(owner && scope !== 'member' ? repositoryIdentity(row.id, owner, row.name) : {}),
     ...repositoryState(row),
   }
 }
 
-// Availability is platform-wide. Archival restricts writes, not access to those modules.
-// Project links and document reviews are supported. Hosting a separate Pages site is not.
-export const repositoryFeatures = {
-  has_issues: true,
-  has_wiki: true,
-  has_discussions: true,
-  has_projects: true,
-  has_pages: false,
-} as const
+export const repositoryFeatureInput = {
+  has_issues: v.optional(v.boolean()),
+  has_wiki: v.optional(v.boolean()),
+  has_projects: v.optional(v.boolean()),
+  has_discussions: v.optional(v.boolean()),
+}
+export function featurePatch(fields: {
+  has_issues?: boolean
+  has_wiki?: boolean
+  has_projects?: boolean
+  has_discussions?: boolean
+}) {
+  const patch = {
+    ...(fields.has_issues !== undefined && { issues: fields.has_issues }),
+    ...(fields.has_wiki !== undefined && { wiki: fields.has_wiki }),
+    ...(fields.has_projects !== undefined && { projects: fields.has_projects }),
+    ...(fields.has_discussions !== undefined && { discussions: fields.has_discussions }),
+  }
+  return Object.keys(patch).length ? patch : undefined
+}
+export function repositoryFeatures(features?: RepositoryFeatures) {
+  return {
+    has_issues: features?.issues ?? true,
+    has_wiki: features?.wiki ?? true,
+    has_projects: features?.projects ?? true,
+    has_discussions: features?.discussions ?? true,
+    has_pages: false,
+  }
+}
 export const repositoryFeatureFields = {
   has_issues: v.boolean(),
   has_wiki: v.boolean(),
@@ -155,6 +198,7 @@ export const repositoryStateFields = {
   private: v.boolean(),
   archived: v.boolean(),
   visibility: v.picklist(['public', 'private', 'internal']),
+  governanceVersion: v.optional(count),
   visibilityVersion: v.optional(v.pipe(v.number(), v.safeInteger(), v.minValue(0))),
   created_at: v.optional(v.string()),
   updated_at: v.optional(v.string()),
@@ -163,6 +207,8 @@ export const repositoryStateFields = {
   fork: v.optional(v.boolean()),
 }
 type RepositorySnapshot = {
+  features?: RepositoryFeatures
+  governanceVersion?: number
   description?: string
   homepage?: string
   archived?: boolean
@@ -184,7 +230,7 @@ export function repositoryState(row: RepositorySnapshot) {
         ? 'public'
         : 'private'
   const basic = {
-    ...repositoryFeatures,
+    ...repositoryFeatures(row.features),
     description: row.description ?? null,
     homepage: row.homepage ?? null,
     private: visibility !== 'public',
@@ -198,6 +244,7 @@ export function repositoryState(row: RepositorySnapshot) {
       open_issues: row.openWork,
       open_issues_count: row.openWork,
     }),
+    ...(row.governanceVersion !== undefined && { governanceVersion: row.governanceVersion }),
     visibilityVersion: row.visibility?.version ?? 0,
     ...(row.createdAt !== undefined && { created_at: new Date(row.createdAt).toISOString() }),
     ...(row.modifiedAt !== undefined && { updated_at: new Date(row.modifiedAt).toISOString() }),

@@ -431,7 +431,7 @@
         "repository/repository.rows",
         "repository/repository/manage-repository/set-address",
         "repository/repository/manage-repository/publish",
-        "repository/repository/manage-repository/set-description",
+        "repository/repository/manage-repository/update-settings",
         "repository/repository/manage-repository/unarchive",
         "repository/set-visibility",
         "repository/transfer-repository"
@@ -1014,8 +1014,8 @@
     }
   ],
   "cases": [
-    {"file":"tests/properties/properties-governance-rest.test.ts","title":"reads authorized organization and team names and requires versioned patches with no injected selector","digest":"d905568db0f0539dff4a06483ffeba3e4bfc5b1160f72ab8f5f8e1274e79aa6d","observations":{"account/ownership/read-organization":"現行組織及團隊名稱只從授權範圍讀取","account/ownership/update-organization":"拒絕注入目標與版本衝突","account/team/read-team":"現行組織及團隊名稱只從授權範圍讀取","account/team/update-team":"拒絕注入目標與版本衝突"}},
-    {"file":"tests/properties/properties-governance-rest.test.ts","title":"removes direct read and role together at one observed version and preserves independent sources","digest":"7543cabfe438cc24626c6ffd64fbb740a4e77c7cddcc28c0407f14523a768300","observations":{"repository/access/remove-collaborator":"同一版本撤除兩種直接授權並保留獨立來源"}},
+    {"file":"tests/properties/properties-governance-rest.test.ts","title":"reads authorized organization and team names and requires versioned patches with no injected selector","digest":"371f05a510d1e6b77d48b85d9ddafc228b5f5c20b935d9c86ddbdaf34df5117c","observations":{"account/ownership/read-organization":"現行組織及團隊名稱只從授權範圍讀取","account/ownership/update-organization":"拒絕注入目標與版本衝突","account/team/read-team":"現行組織及團隊名稱只從授權範圍讀取","account/team/update-team":"拒絕注入目標與版本衝突"}},
+    {"file":"tests/properties/properties-governance-rest.test.ts","title":"removes direct read and role together at one observed version and preserves independent sources","digest":"aad3650c89a5d064219a2c4f2f6361ee75c40345e3cb8321b07037fd591a8e9b","observations":{"repository/access/remove-collaborator":"同一版本撤除兩種直接授權並保留獨立來源"}},
     {"file":"tests/properties/properties-governance-rest.test.ts","title":"rejects injected identities, stale names and unversioned removal before dispatch","digest":"85d1e3d0ce3511c0f0119c0b7dcc6c508c3c21e10e072045cb1afede2da0862d","observations":{"account/ownership/delete-organization":"拒絕舊名稱、注入與無版本請求，衝突回傳 409","account/team/delete-team":"拒絕舊名稱、注入與無版本請求，衝突回傳 409","repository/access/remove-collaborator":"拒絕舊名稱、注入與無版本請求，衝突回傳 409"}},
     {"file":"tests/properties/properties-governance-rest.test.ts","title":"checks actual collaborators and binds a single versioned role grant to the named user","digest":"0293b62c33042eb5914dedc49ab6afe52b5e94d37766dfb4f53ef7232f1fb895","observations":{"repository/access/check-collaborator":"按現行名稱查詢並拒絕指定其他使用者，版本 0 寫入指定角色","repository/access/add-collaborator":"按現行名稱查詢並拒絕指定其他使用者，版本 0 寫入指定角色"}},
     {
@@ -1075,7 +1075,7 @@
     {
       "file": "tests/e2e/e2e-information.spec.ts",
       "title": "named repository addresses share numbers, isolate readers and follow renames",
-      "digest": "d6a19db33181d181731750346bf50623234fe07057a575034ea8e953fe269954",
+      "digest": "0e035abb5267a499ed1163c1c363b551e9f9e4603b9bb71b81406c1801eefc96",
       "observations": {
         "repository/issue/manage-issue/classify": "無效里程碑回滾標籤變更，清空後拒絕舊版並重新指派分類。",
         "repository/repository/manage-repository/publish": "公開後拒絕舊版本隱藏，現行版本可收回並讀回私有狀態",
@@ -1267,7 +1267,7 @@
     {
       "file": "tests/e2e/e2e-business.spec.ts",
       "title": "only owners can change membership, teams and governance",
-      "digest": "43f2797e56c5e80826269d2ff85881f3f045fb31a6cda882be186fc4d086b054",
+      "digest": "d5870544d05ad1690769941d379765a68c6d5a7362cc2648f8e61da137de6b86",
       "observations": {
         "iam/membership/add-member": "具版本條件加入，舊版重送回傳衝突",
         "iam/membership/read-member": "直接擁有者讀回，非擁有者被拒絕",
@@ -1291,7 +1291,7 @@
     {
       "file": "tests/e2e/e2e-preference.spec.ts",
       "title": "private language survives session resume and rejects a stale account",
-      "digest": "724a7bd5c36e3688b4af674307c526a6ce9e510a5656f0b1222406fa56ef0cf7",
+      "digest": "05f9e12701eb4a09f78c8ecc522641fe5261d6f16151a5c8abfa537ecfac302b",
       "observations": {
         "account/profile/user-profile/set-interface-locale": "跨帳戶拒絕、重載及覆寫"
       }

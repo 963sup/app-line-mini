@@ -1,3 +1,4 @@
+import type { RepositoryFeatures } from '../domain/repository-definition.factory.ts'
 import type { TransactionScope } from '../../../core/transaction/transaction-scope.core.ts'
 import { isResourceField } from '../../../core/resource/resource-input.core.ts'
 import { repositoryName, validHomepage } from '../domain/repository-definition.factory.ts'
@@ -20,7 +21,12 @@ type Management = {
       description?: string | null
       archived?: boolean
     }
-  | { action: 'set-description'; homepage?: string | null; description?: string | null }
+  | {
+      action: 'update-settings'
+      features?: RepositoryFeatures
+      homepage?: string | null
+      description?: string | null
+    }
   | ({ action: 'set-address' } & ReturnType<typeof addressSettings>)
 )
 
@@ -38,12 +44,16 @@ export async function manageRepository(
   if ('homepage' in command && command.homepage != null && !validHomepage(command.homepage))
     return { status: 'invalid' } as const
   if (
-    command.action === 'set-description' &&
+    command.action === 'update-settings' &&
+    !command.features &&
     command.homepage === undefined &&
     command.description === undefined
   )
     return { status: 'invalid' } as const
-  if (command.action === 'set-address' || command.action === 'set-description') {
+  if (
+    command.action === 'set-address' ||
+    (command.action === 'update-settings' && !command.features)
+  ) {
     const store = ports.store()
     return updateRepositoryMetadata(
       organizationId ?? subject,
@@ -72,6 +82,7 @@ export async function manageRepository(
     )
   }
   if (
+    (command.action === 'update-settings' && expectedVersion === undefined) ||
     !isResourceField(id) ||
     (organizationId !== undefined && !ports.isOrganizationId(organizationId))
   )
@@ -91,7 +102,12 @@ export async function manageRepository(
             name: rename,
             description: command.description,
             homepage: command.homepage,
-            archived: command.action === 'rename' ? command.archived : command.action === 'archive',
+            ...(command.action === 'update-settings'
+              ? { features: command.features }
+              : {
+                  archived:
+                    command.action === 'rename' ? command.archived : command.action === 'archive',
+                }),
           },
           subject,
           owner.version,

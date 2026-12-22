@@ -1,5 +1,6 @@
 import {
   repositoryFeatureFields,
+  repositoryFeatureInput,
   repositoryIdentityFields,
 } from './repository-projection.schema.ts'
 import { validHomepage } from '../domain/repository-definition.factory.ts'
@@ -11,6 +12,7 @@ export const createRepositoryContract = {
   authentication: 'required',
   http: { method: 'POST', path: '/api/user/repos', status: 201 },
   input: v.strictObject({
+    ...repositoryFeatureInput,
     name: resourceFieldSchema,
     homepage: v.optional(v.pipe(v.string(), v.trim(), v.check(validHomepage))),
     description: v.optional(v.pipe(v.string(), v.trim(), v.maxLength(512))),
@@ -26,6 +28,7 @@ export const createRepositoryContract = {
       homepage: v.nullable(v.string()),
       description: v.nullable(v.string()),
       ...repositoryFeatureFields,
+      governanceVersion: v.literal(0),
       open_issues: v.pipe(v.number(), v.safeInteger(), v.minValue(0)),
       open_issues_count: v.pipe(v.number(), v.safeInteger(), v.minValue(0)),
       visibility: v.literal('private'),

@@ -33,13 +33,21 @@ export async function createRepository(
     name,
     requestId,
     description,
+    features,
     homepage,
-  }: { ownerId: string; name: string; description?: string; homepage?: string; requestId?: string },
+  }: {
+    ownerId: string
+    name: string
+    description?: string
+    features?: Parameters<typeof createRepositoryForActor>[1]['features']
+    homepage?: string
+    requestId?: string
+  },
   creationLogin?: string,
 ) {
   return createRepositoryForActor(
     subject,
-    { ownerId, name, requestId, description, homepage },
+    { ownerId, name, requestId, description, homepage, features },
     {
       owner: repositoryCreationOwner.bind(undefined, resolveResourceWriteOwner),
       create: (creation, actor, version, intent) =>

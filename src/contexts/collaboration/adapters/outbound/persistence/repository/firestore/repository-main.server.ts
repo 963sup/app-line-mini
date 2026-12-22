@@ -3,6 +3,7 @@ import type {
   AdditionalSite,
   NamedAccessCommand,
   RepositoryCreation,
+  RepositoryFeatures,
   RepositoryMetadata,
   SetVisibility,
   Transfer,
@@ -59,6 +60,7 @@ export type RepositoryDocument = {
   additionalSites?: Array<AdditionalSite>
   ownerId: string
   name: string
+  features?: RepositoryFeatures
   homepage?: string
   description?: string
   snapshotWorkflowEnabled?: boolean
@@ -73,7 +75,7 @@ export type RepositoryDocument = {
   accessVersion: number
   nameKey: string
   archived: boolean
-  visibility?: { visible: boolean; version: number }
+  visibility?: { visible: boolean; version: number; kind?: 'internal' }
   teamReads?: Array<{ id: string; incarnation: string; role?: RepositoryRole }>
 }
 export type RepositoryScope = RepositoryAccessTarget
@@ -241,6 +243,40 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
       ...new Map(groups.flatMap((docs) => docs.map((doc) => [doc.id, doc] as const))).values(),
     ]
   }
+  async function memberRepositories(
+    tx: Transaction,
+    subject: string,
+    memberOwners: Array<string>,
+    facts?: { sort: string; type?: string },
+  ) {
+    const grants = await directAccessDocuments(tx, subject)
+    const direct = new Map<string, typeof grants>()
+    for (const doc of grants) {
+      const owner = storedRepository(doc.data()).ownerId
+      const group = direct.get(owner)
+      if (group) group.push(doc)
+      else direct.set(owner, [doc])
+    }
+    const owners = new Set([...memberOwners, ...direct.keys()])
+    owners.delete(subject)
+    const results = []
+    for (const owner of owners) {
+      results.push(
+        ...(await listVisibleInTransaction(
+          tx,
+          owner,
+          subject,
+          undefined,
+          'directory',
+          undefined,
+          false,
+          facts,
+          direct.get(owner) ?? [],
+        )),
+      )
+    }
+    return results
+  }
   async function listVisibleInTransaction(
     transaction: Transaction,
     ownerId: string,
@@ -250,6 +286,7 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
     repositoryId?: string,
     organizationMap = false,
     directoryFacts?: { sort: string; type?: string },
+    direct?: Awaited<ReturnType<typeof directAccessDocuments>>,
   ) {
     const account = ownerId.startsWith('organization:')
       ? await withFirestoreTransactionScope(db, transaction, (scope) =>
@@ -264,7 +301,7 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
       ? (await transaction.get(repositories.where(FieldPath.documentId(), '==', repositoryId))).docs
       : ownerId === subject || isAccountMember(subject, account)
         ? await queryDocuments(transaction, repositories.where('ownerId', '==', ownerId))
-        : await directAccessDocuments(transaction, subject)
+        : (direct ?? (await directAccessDocuments(transaction, subject)))
     const visible = documents
       .flatMap((doc) => {
         const repository = storedRepository(doc.data())
@@ -286,6 +323,7 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
               {
                 id: doc.id,
                 name: repository.name,
+                ...(repository.features && { features: repository.features }),
                 ...(directoryFacts &&
                   permission.canRead && {
                     createdAt: doc.createTime.toMillis(),
@@ -666,27 +704,7 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
       if (memberOwners && subject === ownerId && directoryFacts) {
         return runFirestoreTransaction(
           db,
-          async (tx) => {
-            const owners = new Set(memberOwners)
-            for (const doc of await directAccessDocuments(tx, subject))
-              owners.add(storedRepository(doc.data()).ownerId)
-            owners.delete(subject)
-            const results = []
-            for (const owner of owners)
-              results.push(
-                ...(await listVisibleInTransaction(
-                  tx,
-                  owner,
-                  subject,
-                  undefined,
-                  'directory',
-                  undefined,
-                  false,
-                  directoryFacts,
-                )),
-              )
-            return results
-          },
+          (tx) => memberRepositories(tx, subject, memberOwners, directoryFacts),
           { readOnly: true },
         )
       }
@@ -740,18 +758,41 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
         { readOnly: true },
       )
     },
-    async personalRepositoryCounts(subject: string) {
+    async personalRepositoryCounts(subject: string, memberOwners: Array<string>) {
       const owned = repositories.where('ownerId', '==', subject)
-      return runFirestoreTransaction(db, async (transaction) => {
-        const [total, visible] = await Promise.all([
-          transaction.get(owned.count()),
-          transaction.get(owned.where('visibility.visible', '==', true).count()),
-        ])
-        return {
-          public_repos: visible.data().count,
-          owned_private_repos: total.data().count - visible.data().count,
-        }
-      })
+      return runFirestoreTransaction(
+        db,
+        async (tx) => {
+          const docs = await queryDocuments(
+            tx,
+            owned.select('visibility', 'directReaders', 'directRoles'),
+          )
+          const grantees = new Set<string>()
+          let privateCount = 0
+          for (const doc of docs) {
+            const row = doc.data() as RepositoryDocument
+            if (row.visibility?.visible) continue
+            privateCount++
+            for (const uid of row.directReaders ?? []) grantees.add(uid)
+            for (const grant of row.directRoles ?? []) grantees.add(grant.uid)
+          }
+          grantees.delete(subject)
+          const rows = await memberRepositories(tx, subject, memberOwners)
+          const total =
+            privateCount +
+            rows.filter(
+              (row) =>
+                !row.summaryOnly && !row.visibility?.visible && row.visibility?.kind !== 'internal',
+            ).length
+          return {
+            public_repos: docs.length - privateCount,
+            owned_private_repos: privateCount,
+            total_private_repos: total,
+            collaborators: grantees.size,
+          }
+        },
+        { readOnly: true },
+      )
     },
     async publicRepositoryCount(ownerId: string) {
       const result = await repositories
@@ -884,6 +925,7 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
         return false
       transaction.create(reference, {
         ...(repository.description && { description: repository.description }),
+        ...(repository.features && { features: repository.features }),
         ...(repository.homepage && { homepage: repository.homepage }),
         ownerId,
         name,
@@ -921,6 +963,7 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
         repository.name,
         ...(repository.description ? [repository.description] : []),
         ...(repository.homepage ? ['homepage', repository.homepage] : []),
+        ...(repository.features ? ['features', JSON.stringify(repository.features)] : []),
       ])
       return runFirestoreTransaction(db, async (transaction) => {
         if (receipt) {
@@ -982,6 +1025,7 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
       id: string,
       patch: {
         name?: string
+        features?: RepositoryFeatures
         homepage?: string | null
         description?: string | null
         archived?: boolean
@@ -1002,6 +1046,7 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
           }
           // An archived root must be reopened independently before any metadata write.
           const edit =
+            patch.features !== undefined ||
             patch.name !== undefined ||
             patch.description !== undefined ||
             patch.homepage !== undefined
@@ -1022,6 +1067,7 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
           }
           transaction.update(repositories.doc(id), {
             name,
+            ...(patch.features && { features: { ...current.features, ...patch.features } }),
             ...(patch.homepage !== undefined && {
               homepage: patch.homepage ?? FieldValue.delete(),
             }),
