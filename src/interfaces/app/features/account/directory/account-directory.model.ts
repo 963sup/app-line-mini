@@ -1,12 +1,7 @@
-import { listMyAccountsContract } from '../../../../../contexts/governance/contracts/organization-directory-list-my-accounts.contract'
+import { listMyAccounts } from '../../../../../contexts/governance/adapters/inbound/functions/iam/directory/list-my-accounts.functions'
 import { useEffect, useEffectEvent, useState } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { isOwnerAccountId } from '../../../../../contexts/governance/contracts/organization-client.api'
-
-import type {
-  AccountDirectoryEntry,
-  TeamSummary,
-} from '../../../../../contexts/governance/contracts/organization-client.api'
 
 import { accountDirectoryScope } from '../account-query-keys.model'
 
@@ -18,24 +13,15 @@ async function readDirectory(
   // Let a synchronous unsubscribe cancel the query before starting network I/O.
   await Promise.resolve()
   signal.throwIfAborted()
-  const query = selectedAccountId ? '?' + new URLSearchParams({ accountId: selectedAccountId }) : ''
-  const response = await fetch(listMyAccountsContract.http.path + query, {
+  const result = await listMyAccounts({
+    data: selectedAccountId ? { accountId: selectedAccountId } : {},
     signal,
-    method: listMyAccountsContract.http.method,
   })
-  if (response.status === 401) return { state: 'login' } as const
-  if (response.status === 403 && selectedAccountId && selectedAccountId !== subject)
+  if (result.status === 'unauthenticated') return { state: 'login' } as const
+  if (result.status === 'forbidden' && selectedAccountId && selectedAccountId !== subject)
     return { state: 'revoked' } as const
-  if (!response.ok) throw response
-  const {
-    accounts,
-    teams,
-    listedNames = [],
-  }: {
-    listedNames?: Array<string>
-    accounts: Array<AccountDirectoryEntry>
-    teams: Array<TeamSummary>
-  } = await response.json()
+  if (result.status !== 'ok') throw new Error('平台身分已變更')
+  const { accounts, teams, listedNames = [] } = result
   const personal = accounts.find((account) => account.kind === 'User' && account.id === subject)
   if (!personal) throw new Error('平台身分已變更')
   const selected = accounts.find((account) => account.id === selectedAccountId) ?? personal

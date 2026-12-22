@@ -1064,7 +1064,7 @@
     {
       "file": "tests/e2e/e2e-information.spec.ts",
       "title": "named repository addresses share numbers, isolate readers and follow renames",
-      "digest": "f53ebd69cd00ac128e62a341a752ede3581bb83d41a3181c5a5c3dc6efc22996",
+      "digest": "d643e099f563d0b44b76c5580a879dad5a709127b8ee8a3f24f22470d439c1ea",
       "observations": {
         "project/list-user-projects": "依登入者公開名稱讀回新專案及其編號",
         "project/add-user-item": "透過擁有者、儲存庫及議題編號新增專案項目",
@@ -1153,7 +1153,7 @@
     {
       "file": "tests/e2e/e2e-line-management.spec.ts",
       "title": "project binding needs a fresh group mention and cannot reuse consumed proof",
-      "digest": "ef277f311dbd92cb50d86da3faaa48d6b851efee17921f1e97e64ce8591537a8",
+      "digest": "74b346aeefff63b09544ac6d1eaf36bcafca6fd9d779b41fddefa6410dcb2b99",
       "observations": {
         "interaction/groupBinding/http": "專案綁定後由畫面填報並經 HTTP 重讀，跳階與重送交付衝突，完成質檢及驗收，解綁後工作不可見"
       }
@@ -1246,7 +1246,7 @@
     {
       "file": "tests/e2e/e2e-business.spec.ts",
       "title": "my directory recomputes enterprise qualification across organizations without expanding account access",
-      "digest": "231486e5d78c3d2a321e10c3c5c4d3d5dfe51c50cf67da61d7dc5aaa297fc7e0",
+      "digest": "1bdce077d8e683c8237c04281fd0decdf5457d99716b8f7907c6590dfa0175ce",
       "observations": {
         "account/list-my-accounts": "企業資格重算及跨帳戶拒絕"
       }
@@ -1278,7 +1278,7 @@
     {
       "file": "tests/e2e/e2e-preference.spec.ts",
       "title": "private language survives session resume and rejects a stale account",
-      "digest": "c528e8cc22c5485b53b47ba6b458ae5543326a72095020061dc54ba93223804f",
+      "digest": "4e2a4c63fd12973062fb952c922df5c9692cb16b6bdfb0e1306f4eb1fce85c21",
       "observations": {
         "account/profile/user-profile/set-interface-locale": "跨帳戶拒絕、重載及覆寫"
       }
@@ -1353,7 +1353,7 @@
     {
       "file": "tests/e2e/e2e-business.spec.ts",
       "title": "personal projects and expenses are private and versioned",
-      "digest": "f56bb4621166487e506fb0791fc972d367d0e77d4e7cb5bd76976f87052f61b0",
+      "digest": "091395d47475a5fbfa32a35720c4a63587f9247531fd66166870bf5123aaa21e",
       "observations": {
         "project/create-project": "同 requestId 重送回傳相同結果",
         "project/list-my-projects": "本人可讀且具建立、管理與連結能力，另一帳戶不可見",

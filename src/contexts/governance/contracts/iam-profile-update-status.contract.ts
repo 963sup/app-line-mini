@@ -1,5 +1,5 @@
 import * as v from 'valibot'
-import { changeOutput } from './iam-profile-change.schema.ts'
+import { failure } from './iam-profile-change.schema.ts'
 import { parseProfileStatus } from '../../engagement/contracts/social-public.api.ts'
 import { resourceFieldSchema } from './iam-resource-fields.schema.ts'
 import { tryResourceInput } from '../../../core/resource/resource-input.core.ts'
@@ -34,6 +34,5 @@ export const updateStatusContract = {
     v.guard((value) => value !== undefined, '無效的個人狀態'),
   ),
   authentication: 'required',
-  http: { method: 'PATCH', path: '/api/account/status', status: 200 },
-  output: changeOutput,
+  output: v.union([v.object({ status: v.literal('ok') }), v.omit(failure, ['message'])]),
 } as const

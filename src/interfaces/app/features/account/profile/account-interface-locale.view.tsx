@@ -1,5 +1,4 @@
-import { updateLocaleContract } from '../../../../../contexts/governance/contracts/iam-profile-update-locale.contract'
-import { patchJson } from '../../../../../infrastructure/http/request/http-json-client.browser'
+import { updateLocale } from '../../../../../contexts/governance/adapters/inbound/functions/iam/profile/update-locale.functions'
 import { getLocale } from '@/interfaces/app/i18n/generated/runtime.js'
 import { failureText } from '@/interfaces/app/feedback/feedback-failure-text.model'
 import * as m from '@/interfaces/app/i18n/generated/messages.js'
@@ -25,11 +24,14 @@ import { chooseLocale } from '@/interfaces/app/i18n/i18n-locale.model'
 export function useInterfaceLocaleMenu(subject: string) {
   const change = useMutation({
     mutationFn: async (locale: InterfaceLocale) => {
-      await patchJson(updateLocaleContract.http.path, {
-        action: 'set-interface-locale',
-        expectedSubject: subject,
-        locale,
-      } satisfies InterfaceLocaleCommand)
+      const result = await updateLocale({
+        data: {
+          action: 'set-interface-locale',
+          expectedSubject: subject,
+          locale,
+        } satisfies InterfaceLocaleCommand,
+      })
+      if (result.status !== 'ok') throw result
       return locale
     },
     onSuccess: async (locale) => {

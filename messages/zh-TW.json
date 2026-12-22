@@ -299,6 +299,7 @@
   "updated_minutes": "{count} 分鐘前更新",
   "updated_hours": "{count} 小時前更新",
   "updated_days": "{count} 天前更新",
+  "account_created_date": "帳戶建立於 {date}",
   "updated_date": "{date} 更新",
   "personal_account": "個人帳戶",
   "enterprise_account": "企業帳戶",

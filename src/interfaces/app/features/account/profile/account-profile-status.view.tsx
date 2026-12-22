@@ -1,5 +1,4 @@
-import { updateStatusContract } from '../../../../../contexts/governance/contracts/iam-profile-update-status.contract'
-import { patchJson } from '../../../../../infrastructure/http/request/http-json-client.browser'
+import { updateStatus } from '../../../../../contexts/governance/adapters/inbound/functions/iam/profile/update-status.functions'
 import * as navMsg from '@/interfaces/app/i18n/generated/messages.js'
 import { useEffect, useRef, useState } from 'react'
 import type { RefObject } from 'react'
@@ -135,7 +134,8 @@ export function ProfileStatusEditor({
   }, [ready, active])
   const save = useMutation({
     mutationFn: async (command: ProfileStatusCommand) => {
-      await patchJson(updateStatusContract.http.path, command)
+      const result = await updateStatus({ data: command })
+      if (result.status !== 'ok') throw result
     },
     onSuccess: async () => {
       await refresh()

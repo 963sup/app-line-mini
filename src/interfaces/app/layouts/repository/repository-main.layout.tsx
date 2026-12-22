@@ -178,7 +178,10 @@ function RepositoryShell({
             selectedBranch={selectedBranch}
             disabled={editing}
             onBranchChange={(branch) =>
-              void navigate({ search: (previous) => ({ ...previous, branch }), hash: true })
+              void navigate({
+                search: (previous: Record<string, unknown>) => ({ ...previous, branch }),
+                hash: true,
+              })
             }
             renderLinks={(branch, branches, commits) => (
               <>

@@ -7,7 +7,7 @@ import * as v from 'valibot'
 import { createProjectContract } from '../../../../../contracts/project-create-project.contract.ts'
 import { createProjectForActor } from '../../../../../../../bootstrap/operations/project/project-public.server.ts'
 
-// Older HTTP clients submit only the business fields. The UI also pins its original session.
+// Bind personal and organization creation to the session that initiated the request.
 const rpcInput = v.intersect([
   createProjectContract.input,
   v.pipe(

@@ -299,6 +299,7 @@
   "updated_minutes": "Updated {count} min ago",
   "updated_hours": "Updated {count} hr ago",
   "updated_days": "Updated {count} days ago",
+  "account_created_date": "Account created {date}",
   "updated_date": "Updated {date}",
   "personal_account": "Personal account",
   "enterprise_account": "Enterprise account",

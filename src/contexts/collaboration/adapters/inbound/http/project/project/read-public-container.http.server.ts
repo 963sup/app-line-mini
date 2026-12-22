@@ -1,8 +1,0 @@
-/** @publicHttpRoute /api/projects/summary */
-import { contractJsonEndpoint } from '../../../../../../../infrastructure/http/response/http-json-endpoint.server.ts'
-import { readPublicContainerContract } from '../../../../../contracts/project-read-public-container.contract.ts'
-import { readPublicProjectSummary } from '../../../../../../../bootstrap/operations/project/project-public.server.ts'
-
-export function GET({ request }: { request: Request }) {
-  return contractJsonEndpoint(request, readPublicContainerContract, readPublicProjectSummary)
-}

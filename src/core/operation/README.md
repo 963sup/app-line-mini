@@ -25,7 +25,7 @@ flowchart LR
 
 Application and Domain do not depend on transport contracts. Existing authorization and error states are maintained by the original entry points and use cases.
 
-See [Repository Contracts](../../contexts/collaboration/contracts/repository-read-public-container.contract.ts), [HTTP](../../contexts/collaboration/adapters/inbound/http/repository/repository/read-public-container.http.server.ts), and [RPC](../../contexts/collaboration/adapters/inbound/functions/repository/repository/read-public-container.functions.ts) for examples.
+See [Repository Contracts](../../contexts/collaboration/contracts/repository-read-public-container.contract.ts) and [RPC](../../contexts/collaboration/adapters/inbound/functions/repository/repository/read-public-container.functions.ts) for examples.
 
 Run from the project root:
 

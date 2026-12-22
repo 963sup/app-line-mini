@@ -125,14 +125,6 @@ export const routeComparison: Record<string, { reason: string; references: Array
       'Account erasure requires explicit confirmation and provider cleanup. No current-user DELETE operation.',
     references: [],
   },
-  'PATCH /api/account/locale': {
-    reason: 'Private interface preference is outside public profile edits.',
-    references: [],
-  },
-  'PATCH /api/account/status': {
-    reason: 'Audience and expiration apply to presence, not profile text.',
-    references: [],
-  },
   'POST /api/account/ownerships': {
     reason: 'Separate account administration, affiliation and ownership transitions.',
     references: [
@@ -150,14 +142,6 @@ export const routeComparison: Record<string, { reason: string; references: Array
       'DELETE /orgs/{org}/teams/{team_slug}',
     ],
   },
-  'GET /api/directory/account': {
-    reason: 'Stable ID selection mixes personal, organization and enterprise views.',
-    references: ['GET /user', 'GET /orgs/{org}'],
-  },
-  'GET /api/directory/accounts': {
-    reason: 'Separate account directory from effective organization and team membership.',
-    references: ['GET /user/orgs', 'GET /user/teams'],
-  },
   'POST /api/iam/memberships': {
     reason: 'Bind membership and visibility to distinct user operations.',
     references: [
@@ -174,26 +158,6 @@ export const routeComparison: Record<string, { reason: string; references: Array
       'DELETE /orgs/{org}/teams/{team_slug}/memberships/{username}',
     ],
   },
-  'GET /api/projects/boards': {
-    reason: 'Use named owner lists. Board details also depend on current source visibility.',
-    references: ['GET /users/{username}/projectsV2', 'GET /orgs/{org}/projectsV2'],
-  },
-  'POST /api/projects/boards': {
-    reason: 'Project creation has no corresponding POST in the pinned REST description.',
-    references: [],
-  },
-  'POST /api/projects/settings': {
-    reason:
-      'The pinned REST description has project reads only at this address. Keep change and removal evidence separate.',
-    references: [],
-  },
-  'GET /api/projects/summary': {
-    reason: 'Anonymous summaries may disclose only the public title.',
-    references: [
-      'GET /users/{username}/projectsV2/{project_number}',
-      'GET /orgs/{org}/projectsV2/{project_number}',
-    ],
-  },
   'POST /api/repository/access': {
     reason: 'Individual grants, team grants and base policy have different decision owners.',
     references: [
@@ -201,10 +165,6 @@ export const routeComparison: Record<string, { reason: string; references: Array
       'PUT /repos/{owner}/{repo}/collaborators/{username}',
       'PUT /orgs/{org}/teams/{team_slug}/repos/{owner}/{repo}',
     ],
-  },
-  'GET /api/repository/summary': {
-    reason: 'Resolve public names while preserving the anonymous disclosure limit.',
-    references: ['GET /repos/{owner}/{repo}'],
   },
 }
 

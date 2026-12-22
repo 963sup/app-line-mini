@@ -18,5 +18,4 @@ export const createProjectContract = {
     }),
     v.object({ status: v.picklist(['invalid', 'conflict', 'unauthenticated', 'forbidden']) }),
   ]),
-  http: { method: 'POST', path: '/api/projects/boards', status: 201 },
 } as const satisfies OperationContract

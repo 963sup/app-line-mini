@@ -45,14 +45,10 @@ import { Route as appPagesQuickQuickAppointmentDotrouteRouteImport } from './int
 import { Route as appPagesQuickQuickParticipationDotrouteRouteImport } from './interfaces/app/pages/quick/quick-participation.route'
 import { Route as appPagesQuickQuickReportDotrouteRouteImport } from './interfaces/app/pages/quick/quick-report.route'
 import { Route as ApiAccountDeletionRouteRouteImport } from './interfaces/routes/api/account/deletion/route'
-import { Route as ApiAccountLocaleRouteRouteImport } from './interfaces/routes/api/account/locale/route'
 import { Route as ApiAccountOwnershipsRouteRouteImport } from './interfaces/routes/api/account/ownerships/route'
-import { Route as ApiAccountStatusRouteRouteImport } from './interfaces/routes/api/account/status/route'
 import { Route as ApiAccountTeamsRouteRouteImport } from './interfaces/routes/api/account/teams/route'
 import { Route as ApiAutomationFollowUpsRouteRouteImport } from './interfaces/routes/api/automation/follow-ups/route'
 import { Route as ApiContentAnnouncementsRouteRouteImport } from './interfaces/routes/api/content/announcements/route'
-import { Route as ApiDirectoryAccountRouteRouteImport } from './interfaces/routes/api/directory/account/route'
-import { Route as ApiDirectoryAccountsRouteRouteImport } from './interfaces/routes/api/directory/accounts/route'
 import { Route as ApiFinanceClaimsRouteRouteImport } from './interfaces/routes/api/finance/claims/route'
 import { Route as ApiIamMembershipsRouteRouteImport } from './interfaces/routes/api/iam/memberships/route'
 import { Route as ApiIamTeamMembershipsRouteRouteImport } from './interfaces/routes/api/iam/team-memberships/route'
@@ -60,11 +56,7 @@ import { Route as ApiInternalRepositoryEventRetriesRouteRouteImport } from './in
 import { Route as ApiKnowledgeEntriesRouteRouteImport } from './interfaces/routes/api/knowledge/entries/route'
 import { Route as ApiLineGroupNotificationsRouteRouteImport } from './interfaces/routes/api/line/group-notifications/route'
 import { Route as webhooksLineRouteRouteImport } from './interfaces/webhooks/line/route'
-import { Route as ApiProjectsBoardsRouteRouteImport } from './interfaces/routes/api/projects/boards/route'
-import { Route as ApiProjectsSettingsRouteRouteImport } from './interfaces/routes/api/projects/settings/route'
-import { Route as ApiProjectsSummaryRouteRouteImport } from './interfaces/routes/api/projects/summary/route'
 import { Route as ApiRepositoryAccessRouteRouteImport } from './interfaces/routes/api/repository/access/route'
-import { Route as ApiRepositorySummaryRouteRouteImport } from './interfaces/routes/api/repository/summary/route'
 import { Route as ApiTelegramIdentityRouteRouteImport } from './interfaces/routes/api/telegram/identity/route'
 import { Route as webhooksTelegramRouteRouteImport } from './interfaces/webhooks/telegram/route'
 import { Route as ApiUserIndexRouteImport } from './interfaces/routes/api/user/index'
@@ -377,22 +369,12 @@ const ApiAccountDeletionRouteRoute = ApiAccountDeletionRouteRouteImport.update({
   path: '/api/account/deletion',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiAccountLocaleRouteRoute = ApiAccountLocaleRouteRouteImport.update({
-  id: '/api/account/locale',
-  path: '/api/account/locale',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ApiAccountOwnershipsRouteRoute =
   ApiAccountOwnershipsRouteRouteImport.update({
     id: '/api/account/ownerships',
     path: '/api/account/ownerships',
     getParentRoute: () => rootRouteImport,
   } as any)
-const ApiAccountStatusRouteRoute = ApiAccountStatusRouteRouteImport.update({
-  id: '/api/account/status',
-  path: '/api/account/status',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ApiAccountTeamsRouteRoute = ApiAccountTeamsRouteRouteImport.update({
   id: '/api/account/teams',
   path: '/api/account/teams',
@@ -408,18 +390,6 @@ const ApiContentAnnouncementsRouteRoute =
   ApiContentAnnouncementsRouteRouteImport.update({
     id: '/api/content/announcements',
     path: '/api/content/announcements',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiDirectoryAccountRouteRoute =
-  ApiDirectoryAccountRouteRouteImport.update({
-    id: '/api/directory/account',
-    path: '/api/directory/account',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiDirectoryAccountsRouteRoute =
-  ApiDirectoryAccountsRouteRouteImport.update({
-    id: '/api/directory/accounts',
-    path: '/api/directory/accounts',
     getParentRoute: () => rootRouteImport,
   } as any)
 const ApiFinanceClaimsRouteRoute = ApiFinanceClaimsRouteRouteImport.update({
@@ -461,32 +431,10 @@ const webhooksLineRouteRoute = webhooksLineRouteRouteImport.update({
   path: '/api/line/webhook',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiProjectsBoardsRouteRoute = ApiProjectsBoardsRouteRouteImport.update({
-  id: '/api/projects/boards',
-  path: '/api/projects/boards',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiProjectsSettingsRouteRoute =
-  ApiProjectsSettingsRouteRouteImport.update({
-    id: '/api/projects/settings',
-    path: '/api/projects/settings',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiProjectsSummaryRouteRoute = ApiProjectsSummaryRouteRouteImport.update({
-  id: '/api/projects/summary',
-  path: '/api/projects/summary',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ApiRepositoryAccessRouteRoute =
   ApiRepositoryAccessRouteRouteImport.update({
     id: '/api/repository/access',
     path: '/api/repository/access',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiRepositorySummaryRouteRoute =
-  ApiRepositorySummaryRouteRouteImport.update({
-    id: '/api/repository/summary',
-    path: '/api/repository/summary',
     getParentRoute: () => rootRouteImport,
   } as any)
 const ApiTelegramIdentityRouteRoute =
@@ -1089,14 +1037,10 @@ export interface FileRoutesByFullPath {
   '/quick/participation': typeof appPagesQuickQuickParticipationDotrouteRoute
   '/quick/report': typeof appPagesQuickQuickReportDotrouteRoute
   '/api/account/deletion': typeof ApiAccountDeletionRouteRoute
-  '/api/account/locale': typeof ApiAccountLocaleRouteRoute
   '/api/account/ownerships': typeof ApiAccountOwnershipsRouteRoute
-  '/api/account/status': typeof ApiAccountStatusRouteRoute
   '/api/account/teams': typeof ApiAccountTeamsRouteRoute
   '/api/automation/follow-ups': typeof ApiAutomationFollowUpsRouteRoute
   '/api/content/announcements': typeof ApiContentAnnouncementsRouteRoute
-  '/api/directory/account': typeof ApiDirectoryAccountRouteRoute
-  '/api/directory/accounts': typeof ApiDirectoryAccountsRouteRoute
   '/api/finance/claims': typeof ApiFinanceClaimsRouteRoute
   '/api/iam/memberships': typeof ApiIamMembershipsRouteRoute
   '/api/iam/team-memberships': typeof ApiIamTeamMembershipsRouteRoute
@@ -1104,11 +1048,7 @@ export interface FileRoutesByFullPath {
   '/api/knowledge/entries': typeof ApiKnowledgeEntriesRouteRoute
   '/api/line/group-notifications': typeof ApiLineGroupNotificationsRouteRoute
   '/api/line/webhook': typeof webhooksLineRouteRoute
-  '/api/projects/boards': typeof ApiProjectsBoardsRouteRoute
-  '/api/projects/settings': typeof ApiProjectsSettingsRouteRoute
-  '/api/projects/summary': typeof ApiProjectsSummaryRouteRoute
   '/api/repository/access': typeof ApiRepositoryAccessRouteRoute
-  '/api/repository/summary': typeof ApiRepositorySummaryRouteRoute
   '/api/telegram/identity': typeof ApiTelegramIdentityRouteRoute
   '/api/telegram/webhook': typeof webhooksTelegramRouteRoute
   '/api/user/repos': typeof ApiUserReposRouteRoute
@@ -1238,14 +1178,10 @@ export interface FileRoutesByTo {
   '/quick/participation': typeof appPagesQuickQuickParticipationDotrouteRoute
   '/quick/report': typeof appPagesQuickQuickReportDotrouteRoute
   '/api/account/deletion': typeof ApiAccountDeletionRouteRoute
-  '/api/account/locale': typeof ApiAccountLocaleRouteRoute
   '/api/account/ownerships': typeof ApiAccountOwnershipsRouteRoute
-  '/api/account/status': typeof ApiAccountStatusRouteRoute
   '/api/account/teams': typeof ApiAccountTeamsRouteRoute
   '/api/automation/follow-ups': typeof ApiAutomationFollowUpsRouteRoute
   '/api/content/announcements': typeof ApiContentAnnouncementsRouteRoute
-  '/api/directory/account': typeof ApiDirectoryAccountRouteRoute
-  '/api/directory/accounts': typeof ApiDirectoryAccountsRouteRoute
   '/api/finance/claims': typeof ApiFinanceClaimsRouteRoute
   '/api/iam/memberships': typeof ApiIamMembershipsRouteRoute
   '/api/iam/team-memberships': typeof ApiIamTeamMembershipsRouteRoute
@@ -1253,11 +1189,7 @@ export interface FileRoutesByTo {
   '/api/knowledge/entries': typeof ApiKnowledgeEntriesRouteRoute
   '/api/line/group-notifications': typeof ApiLineGroupNotificationsRouteRoute
   '/api/line/webhook': typeof webhooksLineRouteRoute
-  '/api/projects/boards': typeof ApiProjectsBoardsRouteRoute
-  '/api/projects/settings': typeof ApiProjectsSettingsRouteRoute
-  '/api/projects/summary': typeof ApiProjectsSummaryRouteRoute
   '/api/repository/access': typeof ApiRepositoryAccessRouteRoute
-  '/api/repository/summary': typeof ApiRepositorySummaryRouteRoute
   '/api/telegram/identity': typeof ApiTelegramIdentityRouteRoute
   '/api/telegram/webhook': typeof webhooksTelegramRouteRoute
   '/api/user/repos': typeof ApiUserReposRouteRoute
@@ -1384,14 +1316,10 @@ export interface FileRoutesById {
   '/_mini-app/quick/participation': typeof appPagesQuickQuickParticipationDotrouteRoute
   '/_mini-app/quick/report': typeof appPagesQuickQuickReportDotrouteRoute
   '/api/account/deletion': typeof ApiAccountDeletionRouteRoute
-  '/api/account/locale': typeof ApiAccountLocaleRouteRoute
   '/api/account/ownerships': typeof ApiAccountOwnershipsRouteRoute
-  '/api/account/status': typeof ApiAccountStatusRouteRoute
   '/api/account/teams': typeof ApiAccountTeamsRouteRoute
   '/api/automation/follow-ups': typeof ApiAutomationFollowUpsRouteRoute
   '/api/content/announcements': typeof ApiContentAnnouncementsRouteRoute
-  '/api/directory/account': typeof ApiDirectoryAccountRouteRoute
-  '/api/directory/accounts': typeof ApiDirectoryAccountsRouteRoute
   '/api/finance/claims': typeof ApiFinanceClaimsRouteRoute
   '/api/iam/memberships': typeof ApiIamMembershipsRouteRoute
   '/api/iam/team-memberships': typeof ApiIamTeamMembershipsRouteRoute
@@ -1399,11 +1327,7 @@ export interface FileRoutesById {
   '/api/knowledge/entries': typeof ApiKnowledgeEntriesRouteRoute
   '/api/line/group-notifications': typeof ApiLineGroupNotificationsRouteRoute
   '/api/line/webhook': typeof webhooksLineRouteRoute
-  '/api/projects/boards': typeof ApiProjectsBoardsRouteRoute
-  '/api/projects/settings': typeof ApiProjectsSettingsRouteRoute
-  '/api/projects/summary': typeof ApiProjectsSummaryRouteRoute
   '/api/repository/access': typeof ApiRepositoryAccessRouteRoute
-  '/api/repository/summary': typeof ApiRepositorySummaryRouteRoute
   '/api/telegram/identity': typeof ApiTelegramIdentityRouteRoute
   '/api/telegram/webhook': typeof webhooksTelegramRouteRoute
   '/api/user/repos': typeof ApiUserReposRouteRoute
@@ -1536,14 +1460,10 @@ export interface FileRouteTypes {
     | '/quick/participation'
     | '/quick/report'
     | '/api/account/deletion'
-    | '/api/account/locale'
     | '/api/account/ownerships'
-    | '/api/account/status'
     | '/api/account/teams'
     | '/api/automation/follow-ups'
     | '/api/content/announcements'
-    | '/api/directory/account'
-    | '/api/directory/accounts'
     | '/api/finance/claims'
     | '/api/iam/memberships'
     | '/api/iam/team-memberships'
@@ -1551,11 +1471,7 @@ export interface FileRouteTypes {
     | '/api/knowledge/entries'
     | '/api/line/group-notifications'
     | '/api/line/webhook'
-    | '/api/projects/boards'
-    | '/api/projects/settings'
-    | '/api/projects/summary'
     | '/api/repository/access'
-    | '/api/repository/summary'
     | '/api/telegram/identity'
     | '/api/telegram/webhook'
     | '/api/user/repos'
@@ -1685,14 +1601,10 @@ export interface FileRouteTypes {
     | '/quick/participation'
     | '/quick/report'
     | '/api/account/deletion'
-    | '/api/account/locale'
     | '/api/account/ownerships'
-    | '/api/account/status'
     | '/api/account/teams'
     | '/api/automation/follow-ups'
     | '/api/content/announcements'
-    | '/api/directory/account'
-    | '/api/directory/accounts'
     | '/api/finance/claims'
     | '/api/iam/memberships'
     | '/api/iam/team-memberships'
@@ -1700,11 +1612,7 @@ export interface FileRouteTypes {
     | '/api/knowledge/entries'
     | '/api/line/group-notifications'
     | '/api/line/webhook'
-    | '/api/projects/boards'
-    | '/api/projects/settings'
-    | '/api/projects/summary'
     | '/api/repository/access'
-    | '/api/repository/summary'
     | '/api/telegram/identity'
     | '/api/telegram/webhook'
     | '/api/user/repos'
@@ -1830,14 +1738,10 @@ export interface FileRouteTypes {
     | '/_mini-app/quick/participation'
     | '/_mini-app/quick/report'
     | '/api/account/deletion'
-    | '/api/account/locale'
     | '/api/account/ownerships'
-    | '/api/account/status'
     | '/api/account/teams'
     | '/api/automation/follow-ups'
     | '/api/content/announcements'
-    | '/api/directory/account'
-    | '/api/directory/accounts'
     | '/api/finance/claims'
     | '/api/iam/memberships'
     | '/api/iam/team-memberships'
@@ -1845,11 +1749,7 @@ export interface FileRouteTypes {
     | '/api/knowledge/entries'
     | '/api/line/group-notifications'
     | '/api/line/webhook'
-    | '/api/projects/boards'
-    | '/api/projects/settings'
-    | '/api/projects/summary'
     | '/api/repository/access'
-    | '/api/repository/summary'
     | '/api/telegram/identity'
     | '/api/telegram/webhook'
     | '/api/user/repos'
@@ -1950,14 +1850,10 @@ export interface RootRouteChildren {
   ApiFirebaseSessionRouteRoute: typeof ApiFirebaseSessionRouteRoute
   ApiFirebaseTokenRouteRoute: typeof ApiFirebaseTokenRouteRoute
   ApiAccountDeletionRouteRoute: typeof ApiAccountDeletionRouteRoute
-  ApiAccountLocaleRouteRoute: typeof ApiAccountLocaleRouteRoute
   ApiAccountOwnershipsRouteRoute: typeof ApiAccountOwnershipsRouteRoute
-  ApiAccountStatusRouteRoute: typeof ApiAccountStatusRouteRoute
   ApiAccountTeamsRouteRoute: typeof ApiAccountTeamsRouteRoute
   ApiAutomationFollowUpsRouteRoute: typeof ApiAutomationFollowUpsRouteRoute
   ApiContentAnnouncementsRouteRoute: typeof ApiContentAnnouncementsRouteRoute
-  ApiDirectoryAccountRouteRoute: typeof ApiDirectoryAccountRouteRoute
-  ApiDirectoryAccountsRouteRoute: typeof ApiDirectoryAccountsRouteRoute
   ApiFinanceClaimsRouteRoute: typeof ApiFinanceClaimsRouteRoute
   ApiIamMembershipsRouteRoute: typeof ApiIamMembershipsRouteRoute
   ApiIamTeamMembershipsRouteRoute: typeof ApiIamTeamMembershipsRouteRoute
@@ -1965,11 +1861,7 @@ export interface RootRouteChildren {
   ApiKnowledgeEntriesRouteRoute: typeof ApiKnowledgeEntriesRouteRoute
   ApiLineGroupNotificationsRouteRoute: typeof ApiLineGroupNotificationsRouteRoute
   webhooksLineRouteRoute: typeof webhooksLineRouteRoute
-  ApiProjectsBoardsRouteRoute: typeof ApiProjectsBoardsRouteRoute
-  ApiProjectsSettingsRouteRoute: typeof ApiProjectsSettingsRouteRoute
-  ApiProjectsSummaryRouteRoute: typeof ApiProjectsSummaryRouteRoute
   ApiRepositoryAccessRouteRoute: typeof ApiRepositoryAccessRouteRoute
-  ApiRepositorySummaryRouteRoute: typeof ApiRepositorySummaryRouteRoute
   ApiTelegramIdentityRouteRoute: typeof ApiTelegramIdentityRouteRoute
   webhooksTelegramRouteRoute: typeof webhooksTelegramRouteRoute
   ApiUserReposRouteRoute: typeof ApiUserReposRouteRoute
@@ -2253,25 +2145,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAccountDeletionRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/account/locale': {
-      id: '/api/account/locale'
-      path: '/api/account/locale'
-      fullPath: '/api/account/locale'
-      preLoaderRoute: typeof ApiAccountLocaleRouteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/api/account/ownerships': {
       id: '/api/account/ownerships'
       path: '/api/account/ownerships'
       fullPath: '/api/account/ownerships'
       preLoaderRoute: typeof ApiAccountOwnershipsRouteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/account/status': {
-      id: '/api/account/status'
-      path: '/api/account/status'
-      fullPath: '/api/account/status'
-      preLoaderRoute: typeof ApiAccountStatusRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/account/teams': {
@@ -2293,20 +2171,6 @@ declare module '@tanstack/react-router' {
       path: '/api/content/announcements'
       fullPath: '/api/content/announcements'
       preLoaderRoute: typeof ApiContentAnnouncementsRouteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/directory/account': {
-      id: '/api/directory/account'
-      path: '/api/directory/account'
-      fullPath: '/api/directory/account'
-      preLoaderRoute: typeof ApiDirectoryAccountRouteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/directory/accounts': {
-      id: '/api/directory/accounts'
-      path: '/api/directory/accounts'
-      fullPath: '/api/directory/accounts'
-      preLoaderRoute: typeof ApiDirectoryAccountsRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/finance/claims': {
@@ -2358,39 +2222,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof webhooksLineRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/projects/boards': {
-      id: '/api/projects/boards'
-      path: '/api/projects/boards'
-      fullPath: '/api/projects/boards'
-      preLoaderRoute: typeof ApiProjectsBoardsRouteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/projects/settings': {
-      id: '/api/projects/settings'
-      path: '/api/projects/settings'
-      fullPath: '/api/projects/settings'
-      preLoaderRoute: typeof ApiProjectsSettingsRouteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/projects/summary': {
-      id: '/api/projects/summary'
-      path: '/api/projects/summary'
-      fullPath: '/api/projects/summary'
-      preLoaderRoute: typeof ApiProjectsSummaryRouteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/api/repository/access': {
       id: '/api/repository/access'
       path: '/api/repository/access'
       fullPath: '/api/repository/access'
       preLoaderRoute: typeof ApiRepositoryAccessRouteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/repository/summary': {
-      id: '/api/repository/summary'
-      path: '/api/repository/summary'
-      fullPath: '/api/repository/summary'
-      preLoaderRoute: typeof ApiRepositorySummaryRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/telegram/identity': {
@@ -3562,14 +3398,10 @@ const rootRouteChildren: RootRouteChildren = {
   ApiFirebaseSessionRouteRoute: ApiFirebaseSessionRouteRoute,
   ApiFirebaseTokenRouteRoute: ApiFirebaseTokenRouteRoute,
   ApiAccountDeletionRouteRoute: ApiAccountDeletionRouteRoute,
-  ApiAccountLocaleRouteRoute: ApiAccountLocaleRouteRoute,
   ApiAccountOwnershipsRouteRoute: ApiAccountOwnershipsRouteRoute,
-  ApiAccountStatusRouteRoute: ApiAccountStatusRouteRoute,
   ApiAccountTeamsRouteRoute: ApiAccountTeamsRouteRoute,
   ApiAutomationFollowUpsRouteRoute: ApiAutomationFollowUpsRouteRoute,
   ApiContentAnnouncementsRouteRoute: ApiContentAnnouncementsRouteRoute,
-  ApiDirectoryAccountRouteRoute: ApiDirectoryAccountRouteRoute,
-  ApiDirectoryAccountsRouteRoute: ApiDirectoryAccountsRouteRoute,
   ApiFinanceClaimsRouteRoute: ApiFinanceClaimsRouteRoute,
   ApiIamMembershipsRouteRoute: ApiIamMembershipsRouteRoute,
   ApiIamTeamMembershipsRouteRoute: ApiIamTeamMembershipsRouteRoute,
@@ -3578,11 +3410,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiKnowledgeEntriesRouteRoute: ApiKnowledgeEntriesRouteRoute,
   ApiLineGroupNotificationsRouteRoute: ApiLineGroupNotificationsRouteRoute,
   webhooksLineRouteRoute: webhooksLineRouteRoute,
-  ApiProjectsBoardsRouteRoute: ApiProjectsBoardsRouteRoute,
-  ApiProjectsSettingsRouteRoute: ApiProjectsSettingsRouteRoute,
-  ApiProjectsSummaryRouteRoute: ApiProjectsSummaryRouteRoute,
   ApiRepositoryAccessRouteRoute: ApiRepositoryAccessRouteRoute,
-  ApiRepositorySummaryRouteRoute: ApiRepositorySummaryRouteRoute,
   ApiTelegramIdentityRouteRoute: ApiTelegramIdentityRouteRoute,
   webhooksTelegramRouteRoute: webhooksTelegramRouteRoute,
   ApiUserReposRouteRoute: ApiUserReposRouteRoute,

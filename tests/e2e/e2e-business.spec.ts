@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { expect, test } from '@playwright/test'
-import { api, login, repositoryOwnerName } from './e2e-actors.fixture'
+import { api, callOperation, login, repositoryOwnerName } from './e2e-actors.fixture'
 
 test('personal projects and expenses are private and versioned', async ({ page, browser }) => {
   const other = await browser.newPage()
@@ -9,19 +9,24 @@ test('personal projects and expenses are private and versioned', async ({ page, 
     await page.goto('about:blank')
     const peer = await login(other, 'Local developer')
     const title = 'private-' + randomUUID().slice(0, 10)
-    const project = { title, requestId: randomUUID() }
-    const create = await api(page, '/api/projects/boards', project)
-    expect(create).toMatchObject({ code: 201, body: { project: { title } } })
-    expect(await api(page, '/api/projects/boards', project)).toEqual(create)
-    const list = '/api/projects/boards'
-    const directory = (await api(page, list + '?' + new URLSearchParams({ expectedSubject }))).body
-    expect(directory).toMatchObject({ canCreate: true, canManage: true, canLinkRepository: true })
+    const project = { title, requestId: randomUUID(), subject: expectedSubject }
+    const createdProject = await callOperation(page, 'createProject', project)
+    expect(createdProject).toMatchObject({ status: 'ok', project: { title } })
+    expect(await callOperation(page, 'createProject', project)).toEqual(createdProject)
+    const directory = await callOperation(page, 'listProjects', { expectedSubject })
+    expect(directory).toMatchObject({
+      status: 'ok',
+      canCreate: true,
+      canManage: true,
+      canLinkRepository: true,
+    })
     expect(directory.projects).toContainEqual(expect.objectContaining({ title }))
-    expect(
-      JSON.stringify(
-        (await api(other, list + '?' + new URLSearchParams({ expectedSubject: peer }))).body,
-      ),
-    ).not.toContain(title)
+    const otherDirectory = await callOperation(other, 'listProjects', { expectedSubject: peer })
+    expect(otherDirectory.status).toBe('ok')
+    expect(JSON.stringify(otherDirectory)).not.toContain(title)
+    expect(await callOperation(other, 'createProject', project)).toMatchObject({
+      status: 'forbidden',
+    })
     const path = '/api/finance/claims'
     const draft = {
       expectedSubject,
@@ -387,9 +392,17 @@ test('my directory recomputes enterprise qualification across organizations with
         }),
       ).toMatchObject({ code: 200 })
     }
-    const directory = '/api/directory/accounts'
+    const directory = (accountId?: string) =>
+      callOperation(peer, 'directory', accountId ? { accountId } : {})
+    expect(await callOperation(peer, 'self', {})).toMatchObject({
+      status: 'ok',
+      account: { id: userId, createdAt: expect.any(String) },
+    })
+    expect(await callOperation(page, 'self', { accountId: userId })).toEqual({
+      status: 'forbidden',
+    })
     const check = async (hasOrganizationMembership: boolean) => {
-      expect((await api(peer, directory)).body.accounts).toContainEqual(
+      expect((await directory()).accounts).toContainEqual(
         expect.objectContaining({ id: enterpriseId, hasOrganizationMembership }),
       )
     }
@@ -405,15 +418,11 @@ test('my directory recomputes enterprise qualification across organizations with
       }),
     ).toMatchObject({ code: 200 })
     await change(a, 2, 'add-member')
-    expect(JSON.stringify((await api(peer, directory)).body)).not.toContain(enterpriseId)
-    expect(
-      (await api(peer, directory + '?' + new URLSearchParams({ accountId: enterpriseId }))).code,
-    ).toBe(403)
+    expect(JSON.stringify(await directory())).not.toContain(enterpriseId)
+    expect((await directory(enterpriseId)).status).toBe('forbidden')
     await change(enterpriseId, 1, 'add-member')
     await check(true)
-    expect((await api(peer, directory + '?' + new URLSearchParams({ accountId: b }))).code).toBe(
-      403,
-    )
+    expect((await directory(b)).status).toBe('forbidden')
     await change(b, 2, 'add-member')
     await change(a, 3, 'remove-member')
     await check(true)
@@ -500,9 +509,9 @@ test('a member-created child stays independent until a different session approve
     const move = { accountId, teamId, parentTeamId, action: 'set-parent', expectedVersion: 4 }
     expect((await api(other, endpoint, move)).code).toBe(403)
     expect((await api(other, endpoint, { ...move, review: 'request' })).code).toBe(200)
-    const list = () => api(page, '/api/directory/accounts?' + new URLSearchParams({ accountId }))
+    const list = () => callOperation(page, 'directory', { accountId })
     const snapshot = await list()
-    expect(snapshot.body.teams).toEqual(
+    expect(snapshot.teams).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
           id: parentTeamId,
@@ -514,7 +523,7 @@ test('a member-created child stays independent until a different session approve
     const approve = { ...move, review: 'approve', expectedVersion: 5 }
     expect((await api(other, endpoint, approve)).code).toBe(403)
     expect((await api(page, endpoint, approve)).code).toBe(200)
-    expect((await list()).body.teams).toContainEqual(
+    expect((await list()).teams).toContainEqual(
       expect.objectContaining({ id: teamId, parentTeamId }),
     )
     expect(await directory()).toContainEqual(

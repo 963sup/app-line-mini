@@ -49,5 +49,4 @@ export const manageProjectContract = {
   outputFor({ action }: { action: keyof typeof actions }) {
     return actions[action].output
   },
-  http: { method: 'POST', path: '/api/projects/settings', status: 200 },
 } as const

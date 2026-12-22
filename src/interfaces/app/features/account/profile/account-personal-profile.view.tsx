@@ -1,3 +1,4 @@
+import { readAccount } from '../../../../../contexts/governance/adapters/inbound/functions/iam/directory/read-account.functions'
 import { userProfileContract } from '../../../../../contexts/governance/contracts/iam-profile-user-profile.contract'
 import { patchJson } from '../../../../../infrastructure/http/request/http-json-client.browser'
 import { UsernameSettings } from '../username/account-username-settings.view'
@@ -11,7 +12,7 @@ import { Achievements } from '../achievement/account-achievements.view'
 import { failureText } from '@/interfaces/app/feedback/feedback-failure-text.model'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { useMutation } from '@tanstack/react-query'
+import { useMutation, useQuery } from '@tanstack/react-query'
 import type { MiniAppAccount } from '../../../../../contexts/governance/contracts/iam-client.api'
 
 /** Keeps profile editing on the shared Base Nova form controls without local visual overrides. */
@@ -38,6 +39,15 @@ export function PersonalProfile({
   organizations: ReactNode
   statusEditor: ReactNode
 }) {
+  const { data: createdAt } = useQuery({
+    queryKey: ['personal-account-created-at', account.id],
+    queryFn: async ({ signal }) => {
+      const result = await readAccount({ data: { accountId: account.id }, signal })
+      return result.status === 'ok' && result.account.id === account.id
+        ? result.account.createdAt
+        : null
+    },
+  })
   const [draft, setDraft] = useState<{
     name: string
     bio: string
@@ -66,6 +76,9 @@ export function PersonalProfile({
         <AvatarFallback className="text-3xl">{Array.from(account.displayName)[0]}</AvatarFallback>
       </Avatar>
       <h2 className="break-words text-xl font-semibold">{account.displayName}</h2>
+      {createdAt && (
+        <time dateTime={createdAt}>{m.account_created_date({ date: createdAt.slice(0, 10) })}</time>
+      )}
       <UsernameSettings renderUsername={renderUsername} subject={account.id} />
       <a href={referralShareUrl(account.id)}>{m.refer_friends_line()}</a>
       {statusEditor}

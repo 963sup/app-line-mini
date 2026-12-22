@@ -4,7 +4,6 @@ import { isAccountId } from './organization-account-selection.schema.ts'
 export const readAccountContract = {
   operationId: 'account.directory.read',
   authentication: 'required',
-  http: { method: 'GET', path: '/api/directory/account', status: 200 },
   input: v.pipe(
     v.unknown(),
     v.check((value) => !Array.isArray(value)),

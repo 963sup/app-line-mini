@@ -13,7 +13,7 @@ import { firestoreRepositoryScope } from '../../src/bootstrap/operations/reposit
 import { writeFileForActor } from '../../src/bootstrap/operations/content/file/content-write-file.server.ts'
 import { parseWriteFileInput } from '../../src/contexts/operations/contracts/resource-write-file-input.schema.ts'
 import { publishRepositoryFile } from '../../src/contexts/operations/contracts/resource-application.api.ts'
-import { api, login, repositoryOwnerName } from './e2e-actors.fixture'
+import { api, callOperation, login, repositoryOwnerName } from './e2e-actors.fixture'
 
 async function workspace(page: Page) {
   const ownerId = await login(page, 'Local owner')
@@ -457,9 +457,12 @@ test('named repository addresses share numbers, isolate readers and follow renam
   })
   const projectTitle = 'Review ' + randomUUID().slice(0, 8)
   expect(
-    (await api(page, '/api/projects/boards', { title: projectTitle, requestId: randomUUID() }))
-      .code,
-  ).toBe(201)
+    await callOperation(page, 'createProject', {
+      subject,
+      title: projectTitle,
+      requestId: randomUUID(),
+    }),
+  ).toMatchObject({ status: 'ok', project: { title: projectTitle } })
   const projects = '/api/users/' + username + '/projectsV2'
   const list = await api(page, projects + '?per_page=100')
   expect(list.code).toBe(200)

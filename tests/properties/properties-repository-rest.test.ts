@@ -46,7 +46,7 @@ it.each([
   },
 )
 
-it('reads directories and project collections with GET and creates on the same collection', async () => {
+it('binds private directories and project commands to distinct typed operations', async () => {
   const { listMyAccountsContract } =
     await import('../../src/contexts/governance/contracts/organization-directory-list-my-accounts.contract.ts')
   const { readAccountContract } =
@@ -55,13 +55,19 @@ it('reads directories and project collections with GET and creates on the same c
     await import('../../src/contexts/collaboration/contracts/project-list-my-projects.contract.ts')
   const { createProjectContract } =
     await import('../../src/contexts/collaboration/contracts/project-create-project.contract.ts')
-  for (const contract of [listMyAccountsContract, readAccountContract, listMyProjectsContract])
-    expect(contract.http.method).toBe('GET')
-  expect(createProjectContract.http).toMatchObject({
-    method: 'POST',
-    path: listMyProjectsContract.http.path,
-    status: 201,
-  })
+  for (const c of [listMyAccountsContract, readAccountContract])
+    expect(c).not.toHaveProperty('http')
+  const v = await import('valibot')
+  expect(v.safeParse(listMyProjectsContract.input, { projectNumber: 1, graph: true }).success).toBe(
+    true,
+  )
+  expect(
+    v.safeParse(listMyProjectsContract.input, { projectNumber: 1, summaryOnly: true }).success,
+  ).toBe(false)
+  expect(v.safeParse(createProjectContract.input, { title: 'demo' }).success).toBe(false)
+  expect(v.safeParse(createProjectContract.input, { title: 'demo', requestId: 'r' }).success).toBe(
+    true,
+  )
 })
 it('uses owner-specific collections and creates with 201', async () => {
   const { createRepositoryContract } =
@@ -974,4 +980,61 @@ it('uses the resolved repository owner on named lists and never assigns membersh
   expect(
     directoryIdentity({ ...row, visibility: { visible: true, kind: 'internal' } }, 'org', 'all'),
   ).toMatchObject({ private: true })
+})
+
+it('retires duplicate summary, lifecycle and presence endpoints only with validated source functions', async () => {
+  const { readApiRoutes, readOperationContracts, inspectOperationWiring } =
+    await import('../../scripts/operation/operation-contracts.tool.ts')
+  const routes = [...readApiRoutes()]
+  const operations = readOperationContracts()
+  for (const [path, ids] of [
+    ['directory/accounts', ['account.directory.listMine']],
+    ['directory/account', ['account.directory.read']],
+    ['projects/boards', ['project.project.listOwned', 'project.project.create']],
+    ['account/locale', ['account.profile.setInterfaceLocale']],
+    ['projects/summary', ['project.project.readPublicSummary']],
+    ['repository/summary', ['repository.readPublicRepositorySummary']],
+    [
+      'projects/settings',
+      [
+        'project.project.close',
+        'project.project.reopen',
+        'project.project.delete',
+        'project.project.rename',
+      ],
+    ],
+    ['account/status', ['account.profileStatus.set', 'account.profileStatus.clear']],
+  ] as const) {
+    expect(
+      routes.some((route) => route.path === '/api/' + path),
+      path,
+    ).toBe(false)
+    for (const id of ids) {
+      const operation = operations.find((o) => o.id === id)
+      if (!operation) throw Error('Missing operation ' + id)
+      expect(operation.endpoint, id).toBeUndefined()
+      inspectOperationWiring(operation)
+    }
+  }
+})
+it('keeps the public project boundary title-only, with a bounded owner-local number', async () => {
+  const { readPublicContainerContract: c } =
+    await import('../../src/contexts/collaboration/contracts/project-read-public-container.contract.ts')
+  const { readPublicContainerContract: r } =
+    await import('../../src/contexts/collaboration/contracts/repository-read-public-container.contract.ts')
+  const { parse, safeParse } = await import('valibot')
+  for (const number of ['0', '-1', '1.2', '2147483648'])
+    expect(safeParse(c.input, { ownerId: 'owner', number }).success).toBe(false)
+  expect(safeParse(c.input, { ownerId: 'owner', number: '2147483647' }).success).toBe(true)
+  for (const contract of [c, r]) {
+    expect(
+      parse(contract.output, {
+        status: 'ok',
+        container: { title: 'Public', members: ['private'], id: 'private' },
+      }),
+    ).toEqual({ status: 'ok', container: { title: 'Public' } })
+    expect(
+      parse(contract.output, { status: 'not-found', container: { title: 'private' } }),
+    ).toEqual({ status: 'not-found' })
+  }
 })

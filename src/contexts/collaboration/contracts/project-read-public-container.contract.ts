@@ -20,5 +20,4 @@ export const readPublicContainerContract = {
     v.object({ status: v.literal('not-found') }),
     v.object({ status: v.literal('ok'), container: v.object({ title: v.string() }) }),
   ]),
-  http: { method: 'GET', path: '/api/projects/summary', status: 200 },
 } as const satisfies OperationContract

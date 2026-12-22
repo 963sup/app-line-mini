@@ -54,3 +54,34 @@ export async function repositoryOwnerName(subject: string, organizationId?: stri
   expect(claim.status).toBe('ok')
   return username
 }
+
+// Invoke Vite's compiled TanStack client with this browser context's cookies.
+// Restore a blank page when the scenario intentionally left the app.
+const clients = {
+  directory: ['governance', 'iam/directory/list-my-accounts', 'listMyAccounts'],
+  self: ['governance', 'iam/directory/read-account', 'readAccount'],
+  createProject: ['collaboration', 'project/project/create-project', 'submitCreateProject'],
+  listProjects: ['collaboration', 'project/project/list-my-projects', 'run'],
+  locale: ['governance', 'iam/profile/update-locale', 'updateLocale'],
+} as const
+export async function callOperation(page: Page, operation: keyof typeof clients, data: object) {
+  const [area, resource, symbol] = clients[operation]
+  const url = '/src/contexts/' + area + '/adapters/inbound/functions/' + resource + '.functions.ts'
+  const client = page
+  const blank = page.url() === 'about:blank'
+  try {
+    if (blank) await client.goto('/home')
+    await client.waitForFunction(
+      () => typeof process !== 'undefined' && Boolean(process.env.TSS_SERVER_FN_BASE),
+    )
+    return await client.evaluate(
+      async (args) => {
+        const module = await import(args.url)
+        return module[args.symbol]({ data: args.data })
+      },
+      { url, symbol, data },
+    )
+  } finally {
+    if (blank) await client.goto('about:blank')
+  }
+}

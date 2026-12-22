@@ -54,7 +54,7 @@ Keep reporting each unmatched method until the wire contract is verified.
 - POST `/iam/memberships` and POST `/iam/team-memberships` retain ID-based operations for
   existing clients, enterprises and accounts without public names. They remain unmatched.
   Publishing or hiding membership is distinct from adding or removing a member.
-- GET `/projects/boards` retains the authenticated workspace projection with capabilities,
+- The Project directory RPC retains the authenticated workspace projection with capabilities,
   detail and graph selection. Named summaries use GET `/users/$username/projectsV2` or
   `/orgs/$org/projectsV2`. Personal lists require the signed-in owner. Organization lists recheck
   membership. The supported filters are `is:open` and `is:closed` with project-number cursors.
@@ -91,25 +91,25 @@ Keep reporting each unmatched method until the wire contract is verified.
 
 ### Projections and snapshot limits
 
-- GET `/directory/account` resolves multiple account kinds. Route user and organization reads
-  through their respective resources. Enterprise resolution remains distinct.
-- GET `/directory/accounts` lists the caller's accessible accounts. Membership, identity and
+- The private account RPC only returns the caller's own ID and creation time.
+  Public user and organization resources have separate visibility rules.
+- The signed-in directory RPC lists the caller's accessible accounts. Membership, identity and
   enterprise scopes cannot be reconstructed solely from the authenticated user's organizations.
-- GET `/projects/summary` exposes a public projection. Resolve owner kind and project number before
+- The Project summary RPC exposes a public projection. Resolve owner kind and project number before
   comparing with `projects/get-for-org` or `projects/get-for-user`. Preserve field visibility.
-- GET `/repository/summary` projects public repository data. Compare with `repos/get` after resolving
+- The Repository summary RPC projects public repository data. Compare with `repos/get` after resolving
   the owner and name. Do not expose private fields to fill the response.
 - GET `/repository/files/download` reads a stored file by repository, file ID and revision ID.
   GitHub contents uses a path and ref. No verified conversion exists for arbitrary stored files.
-- POST `/projects/boards` creates a project. The pinned REST snapshot supports creating views
+- The Project creation RPC creates a project. The pinned REST snapshot supports creating views
   and draft items, neither of which creates the project itself.
-- POST `/projects/settings` renames, closes, reopens or deletes a project. The snapshot's item
+- The Project settings RPC renames, closes, reopens or deletes a project. The snapshot's item
   update and deletion operations target a different resource. Keep these lifecycle gaps open.
 
 ### Profile and settings
 
 - PATCH `/user` updates profile fields. Platform language, presence and account deletion use
-  PATCH `/account/locale`, PATCH `/account/status` and DELETE `/account/deletion`.
+  the locale RPC, the profile status RPC and DELETE `/account/deletion`.
   These platform actions have distinct ownership and do not update GitHub profile attributes.
 - PATCH `/repos/$owner/$repo` applies name and description atomically. Combining either with
   archival requires an observed governance version. An archived repository must be reopened
