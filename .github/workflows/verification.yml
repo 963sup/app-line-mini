@@ -45,7 +45,10 @@ jobs:
         if: ${{ !cancelled() && steps.setup.conclusion == 'success' }}
       - run: pnpm check:contracts
         if: ${{ !cancelled() && steps.setup.conclusion == 'success' }}
-      - run: pnpm check:api-docs
+      - run: pnpm check:docs
+        if: ${{ !cancelled() && steps.setup.conclusion == 'success' }}
+      - run: pnpm exec vitest run --config tests/properties/vitest.config.ts tests/properties/properties-docs.test.ts
+        if: ${{ !cancelled() && steps.setup.conclusion == 'success' }}
       - run: pnpm check:dependencies
         if: ${{ !cancelled() && steps.setup.conclusion == 'success' }}
       - run: pnpm exec tsc -p tests/properties
