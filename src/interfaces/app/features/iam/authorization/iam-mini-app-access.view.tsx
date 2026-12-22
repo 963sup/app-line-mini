@@ -2,7 +2,7 @@ import * as m from '@/interfaces/app/i18n/generated/messages.js'
 import { failureText } from '@/interfaces/app/feedback/feedback-failure-text.model'
 import { Suspense, lazy, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { signedOut } from '../launch/iam-launch.entry'
+import { isTelegramLaunch, notifyEntryReady, signedOut } from '../launch/iam-launch.entry'
 import { miniAppSession, readPlatformSession } from '../identity/iam-mini-app-session.model'
 import type { MiniAppAccount } from '../../../../../contexts/governance/contracts/iam-client.api'
 
@@ -31,6 +31,7 @@ export function MiniAppAccess({
   >()
   const [attempt, retry] = useState(0)
   const knownActor = useRef<string | null | undefined>(undefined)
+  useEffect(notifyEntryReady, [])
   useEffect(() => {
     let generation = 0
     async function loadMiniAppSession(read: typeof miniAppSession) {
@@ -101,14 +102,24 @@ export function MiniAppAccess({
   if (!session)
     return renderNotice(
       <p role="status" className="text-muted-foreground">
-        {m.checking_line()}
+        {m.loading()}
+        <span
+          aria-hidden="true"
+          className="mt-4 block h-3 w-2/3 rounded bg-muted motion-safe:animate-pulse"
+        />
+        <span
+          aria-hidden="true"
+          className="mt-3 block h-3 rounded bg-muted motion-safe:animate-pulse"
+        />
       </p>,
     )
   if (session.state === 'authenticated') return children(session.account, () => retry((n) => n + 1))
+  if (isTelegramLaunch() && session.state !== 'error')
+    return renderNotice(<p role="status">{m.telegram_platform_login()}</p>)
   return (
     <>
       {renderNotice(
-        <Suspense fallback={<p role="status">{m.checking_line()}</p>}>
+        <Suspense fallback={<p role="status">{m.loading()}</p>}>
           {session.state === 'login' && MockLogin ? (
             <MockLogin />
           ) : (

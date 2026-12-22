@@ -277,6 +277,7 @@
   "accept_referral": "Accept referral and create account",
   "sign_in_again_line": "Sign in to LINE again",
   "sign_in_again": "Sign in again",
+  "telegram_platform_login": "Sign in to the platform in your browser. Telegram pairing only enables notifications.",
   "loading_login": "Loading sign-in options…",
   "open_line": "Open MINI App in LINE",
   "sign_out": "Sign out",

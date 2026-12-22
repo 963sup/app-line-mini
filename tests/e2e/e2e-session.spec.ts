@@ -54,3 +54,36 @@ test('an untrusted origin cannot resume a session', async ({ request }) => {
   expect(response.status()).toBe(403)
   expect(response.headers()['set-cookie']).toBeUndefined()
 })
+
+test('Telegram shows a public frame during resume without requesting LIFF', async ({ page }) => {
+  const liff: Array<string> = []
+  page.on('request', (request) => {
+    const path = new URL(request.url()).pathname
+    if (/liff/i.test(path)) liff.push(path)
+  })
+  await page.addInitScript(() => {
+    Object.assign(window, {
+      Telegram: { WebApp: { ready: () => performance.mark('telegram-ready') } },
+    })
+  })
+  const pending = page.waitForRequest('**/api/firebase-session')
+  const gate = Promise.withResolvers<void>()
+  await page.route('**/api/firebase-session', async (route) => {
+    await gate.promise
+    await route.continue()
+  })
+  await page.goto('/home?lineEntry=full#tgWebAppData=fixture', { waitUntil: 'domcontentloaded' })
+  try {
+    await pending
+    await expect(page.getByRole('status').filter({ hasText: /Loading|載入/ })).toBeVisible()
+    expect(
+      await page.evaluate(() => performance.getEntriesByName('telegram-ready').length),
+    ).toBeGreaterThan(0)
+    await expect(page.getByRole('button', { name: /^(Account menu|帳戶選單)$/ })).toHaveCount(0)
+  } finally {
+    gate.resolve()
+  }
+  await expect(page.getByRole('status').filter({ hasText: 'Telegram' })).toBeVisible()
+  await expect(page.getByRole('combobox', { name: '本機模擬的 LINE 使用者' })).toHaveCount(0)
+  expect(liff).toEqual([])
+})

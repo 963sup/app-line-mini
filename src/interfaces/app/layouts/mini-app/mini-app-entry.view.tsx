@@ -1,11 +1,7 @@
 import * as m from '@/interfaces/app/i18n/generated/messages.js'
-import { prepareLineLaunch } from '../../features/iam/launch/iam-launch.entry'
-import { Suspense, lazy, useEffect } from 'react'
+import { MiniAppAccess } from '../../features/iam/authorization/iam-authorization.entry'
+import { Suspense, lazy } from 'react'
 import type { ComponentProps, ComponentType, ReactNode } from 'react'
-
-const MiniAppAccess = lazy(async () => ({
-  default: (await import('../../features/iam/authorization/iam-authorization.entry')).MiniAppAccess,
-}))
 
 declare const __BUNDLED_CLIENT__: boolean
 
@@ -27,7 +23,7 @@ function entryNotice(content: ReactNode) {
     <section className="mx-auto my-10 grid w-full max-w-md gap-5 rounded-2xl border bg-background p-6 text-sm shadow-sm sm:my-20 sm:p-8">
       <h1 className="flex items-center gap-2 text-sm font-semibold tracking-tight">
         <span aria-hidden="true" className="size-3 rounded bg-[#06c755]" />
-        LINE Mini App
+        Mini App
       </h1>
       {content}
     </section>
@@ -38,15 +34,9 @@ function entryNotice(content: ReactNode) {
 export function MiniAppEntryPending() {
   return entryNotice(
     <p role="status" className="text-muted-foreground">
-      {m.checking_line()}
+      {m.loading()}
     </p>,
   )
-}
-
-// Only the initial lazy boundary can start LIFF. Destination and shell fallbacks are presentation only.
-function AccessPending() {
-  useEffect(prepareLineLaunch, [])
-  return <MiniAppEntryPending />
 }
 
 /** Keep the IAM session mounted across navigation; the route gate controls when the shell may mount. */
@@ -60,23 +50,21 @@ export function MiniAppEntry({
   destination: ComponentType<{ children: ReactNode }>
 }) {
   return (
-    <Suspense fallback={<AccessPending />}>
-      <MiniAppAccess
-        onIdentityChange={onIdentityChange}
-        guestContent={children}
-        renderNotice={entryNotice}
-      >
-        {(account, refreshSession) => (
-          <Destination key={account.id}>
-            <Suspense fallback={<MiniAppEntryPending />}>
-              <MiniAppShell account={account} refreshSession={refreshSession} {...selection}>
-                {children}
-              </MiniAppShell>
-            </Suspense>
-          </Destination>
-        )}
-      </MiniAppAccess>
-    </Suspense>
+    <MiniAppAccess
+      onIdentityChange={onIdentityChange}
+      guestContent={children}
+      renderNotice={entryNotice}
+    >
+      {(account, refreshSession) => (
+        <Destination key={account.id}>
+          <Suspense fallback={<MiniAppEntryPending />}>
+            <MiniAppShell account={account} refreshSession={refreshSession} {...selection}>
+              {children}
+            </MiniAppShell>
+          </Suspense>
+        </Destination>
+      )}
+    </MiniAppAccess>
   )
 }
 

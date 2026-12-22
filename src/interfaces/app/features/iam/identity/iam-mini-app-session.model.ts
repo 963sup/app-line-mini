@@ -5,7 +5,7 @@ import { applyAccountLocale, applyLineLocale } from '@/interfaces/app/i18n/i18n-
 import * as m from '@/interfaces/app/i18n/generated/messages.js'
 import type { MiniAppAccount } from '../../../../../contexts/governance/contracts/iam-client.api'
 import { isInterfaceLocale } from '../../../../../contexts/platform/contracts/preference-client.api'
-import { signedOut, takeLineLaunch } from '../launch/iam-launch.entry'
+import { isTelegramLaunch, signedOut, takeLineLaunch } from '../launch/iam-launch.entry'
 import {
   miniAppSdk,
   needsLineGesture,
@@ -116,7 +116,7 @@ export async function readPlatformSession(establish = false): Promise<PlatformSe
 
 async function authenticate(registerWithReferral?: string) {
   const [launch, current] = await Promise.all([takeLineLaunch(), readPlatformSession()])
-  if (current.state !== 'login') return current
+  if (current.state !== 'login' || isTelegramLaunch()) return current
   if (!launch && (await needsLineGesture())) return current
   const sdk = launch ?? (await miniAppSdk())
   const { exchangeLineLogin } = await import('./iam-exchange-line-login.model')
@@ -144,7 +144,10 @@ export const acceptReferral = (referral: string) => authenticate(referral)
 
 let pending: ReturnType<typeof authenticate> | undefined
 export function miniAppSession() {
-  return (pending ??= authenticate().finally(() => {
+  if (pending) return pending
+  performance.mark('mini-app:session-start')
+  return (pending = authenticate().finally(() => {
+    performance.mark('mini-app:session-settled')
     pending = undefined
   }))
 }

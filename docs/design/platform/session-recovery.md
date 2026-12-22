@@ -8,6 +8,10 @@ Keep the existing Firebase UID, five-day HttpOnly cookie, client persistence and
 
 On entry, start a same-origin cookie read alongside Firebase Auth restoration. Do not block either on a fresh LIFF login. Preserve SDK callback consumption before navigation. Client Firestore listeners and HTTP requests must agree on the actor before the shell mounts. Delay protected features, not the required UID comparison.
 
+Render the public frame with the IAM gate. Start Firebase restoration and the cookie probe on mount, alongside any required LINE callback. A normal Web guest loads LIFF only after a sign-in gesture. Telegram launch hints take precedence over LINE hints for SDK isolation. Notify the Telegram bridge when present. [Telegram proof](../../../src/infrastructure/integrations/telegram/README.md) grants no platform session.
+
+Compare browser paint entries with the User Timing marks `mini-app:frame`, `mini-app:session-start` and `mini-app:session-settled`. For LINE callbacks, compare `mini-app:liff-start` and `mini-app:liff-ready` with the session request. Settlement includes failures. Verify successful access separately with the account menu. Compare cold and returning devices separately by entry, using server timing to isolate backend cost.
+
 ## HTTP contract
 
 Extend the existing POST /api/firebase-session with a distinct JSON body containing only `{"resume":true}`. Require the existing Origin and bounded-body checks. Responses are private and no-store. Return 204 with no Set-Cookie on a hit, carrying encoded UID and display name and the optional locale. A miss returns 204 without identity. Report stale cookie presence without disclosing its contents. Never interpret malformed credentials as resume. Existing ID token POST still verifies revocation and profile and creates the cookie. DELETE still clears it. A provider outage must surface as a failure, never as a successful login.

@@ -277,6 +277,7 @@
   "accept_referral": "接受推薦並建立帳號",
   "sign_in_again_line": "重新登入 LINE",
   "sign_in_again": "重新登入",
+  "telegram_platform_login": "請使用瀏覽器登入平台。Telegram 綁定僅供通知使用。",
   "loading_login": "載入登入選項…",
   "open_line": "在 LINE 開啟 MINI App",
   "sign_out": "登出",

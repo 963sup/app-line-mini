@@ -69,6 +69,8 @@ export async function startLineLogin() {
 
 export async function needsLineGesture() {
   if (__FIREBASE_LOCAL__ || ready || initializedEntry) return false
+  // Only a LINE WebView candidate needs the SDK to confirm automatic login.
+  if (!/\bLine\//i.test(navigator.userAgent)) return true
   const { default: sdk } = await import('@line/liff')
   return !sdk.isInClient()
 }
