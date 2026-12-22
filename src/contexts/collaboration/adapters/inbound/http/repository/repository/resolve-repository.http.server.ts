@@ -1,22 +1,22 @@
 import { withPrincipal } from '../../../../../../../bootstrap/bootstrap-public.server.ts'
 import { slugsForActor } from '../../../../../../../bootstrap/operations/account/account-public.server.ts'
 import { privateJson } from '../../../../../../../infrastructure/http/response/http-private-json.server.ts'
-import { repositoryPathName } from '../../../../../../../core/resource/resource-location.core.ts'
+import {
+  parseSlug,
+  repositoryPathName,
+} from '../../../../../../../core/resource/resource-location.core.ts'
 
 export type RepositoryRoute = { owner: string; repo: string }
 
-/** Resolve public names before operation validation. Stable internal locators are explicit,
- * never inferred from a failed name lookup. Each operation rechecks access at its source. */
+/** Resolve only public addresses. Each source operation still verifies access. */
 export async function resolveRepositoryRoute<T extends RepositoryRoute>(
   request: Request,
   route: T,
 ) {
   const { owner, repo, ...rest } = route
-  if (owner.startsWith('~') && repo.startsWith('~')) {
-    return { ...rest, ownerId: owner.slice(1), repositoryId: repo.slice(1) }
-  }
-  const missing = () => privateJson({ status: 'not-found' }, 404)
-  if (!repositoryPathName(repo) || owner.length > 39) return missing()
+  const missing = () => privateJson({ status: 'not-found', message: 'Not Found' }, 404)
+  if (!repositoryPathName(repo) || !parseSlug(owner) || owner.length > 39 || owner.includes('_'))
+    return missing()
   const result = await withPrincipal(request, route, (actor) =>
     slugsForActor(actor, {
       subject: actor.subject,
@@ -26,8 +26,10 @@ export async function resolveRepositoryRoute<T extends RepositoryRoute>(
       slug: repo,
     }),
   )
-  if (result.status === 'unauthenticated') return privateJson({ status: result.status }, 401)
-  if (result.status === 'forbidden') return privateJson({ status: result.status }, 403)
+  if (result.status === 'unauthenticated')
+    return privateJson({ status: result.status, message: 'Requires authentication' }, 401)
+  if (result.status === 'forbidden')
+    return privateJson({ status: result.status, message: 'Forbidden' }, 403)
   if (result.status !== 'ok' || !result.slug) return missing()
   if (
     result.username.toLowerCase() !== owner.toLowerCase() ||

@@ -1,3 +1,4 @@
+import { groupNotificationsPath } from '../../../../../contexts/communication/contracts/channel-client.api'
 import { postJson } from '../../../../../infrastructure/http/request/http-json-client.browser'
 import * as m from '@/interfaces/app/i18n/generated/messages.js'
 import { useQuery } from '@tanstack/react-query'
@@ -43,7 +44,7 @@ export function day(row: Row) {
 
 /** Shared transport for the Conversation feature, with caller-controlled cancellation. */
 export async function conversationRequest(subject: string, input: object, signal?: AbortSignal) {
-  return postJson('/api/line/group-notifications', { ...input, expectedSubject: subject }, signal)
+  return postJson(groupNotificationsPath, { ...input, expectedSubject: subject }, signal)
 }
 
 /** Reads the confirmed items for the current subject, optionally including digest configuration. */

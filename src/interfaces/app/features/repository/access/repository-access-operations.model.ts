@@ -1,7 +1,7 @@
+import { manageAccessContract } from '../../../../../contexts/collaboration/contracts/repository-access-manage-access.contract'
 import { postJson } from '../../../../../infrastructure/http/request/http-json-client.browser'
 import { queryOptions } from '@tanstack/react-query'
 import type * as v from 'valibot'
-import type { manageAccessContract } from '../../../../../contexts/collaboration/contracts/repository-access-manage-access.contract'
 import { repositoryKeys } from '../repository-query-keys.model'
 
 type AccessRequest = v.InferOutput<typeof manageAccessContract.input>
@@ -16,7 +16,7 @@ export async function submitAccess<T extends AccessRequest>(
   command: T,
   signal?: AbortSignal,
 ): Promise<AccessResult<T['action']>> {
-  const response = await postJson('/api/repository/manage-access', command, signal)
+  const response = await postJson(manageAccessContract.http.path, command, signal)
   return response.json()
 }
 

@@ -1,4 +1,4 @@
-/** @publicHttpRoute /api/project/manage-issue-items */
+/** @publicHttpRoute /api/projects/items */
 import { contractJsonEndpoint } from '../../../../../../../infrastructure/http/response/http-json-endpoint.server.ts'
 import { manageIssueItemsContract } from '../../../../../contracts/project-item-manage-issue-items.contract.ts'
 import { manageIssueItemsForActor } from '../../../../../../../bootstrap/operations/project/project-public.server.ts'

@@ -17,7 +17,7 @@ export function useWorkflowRuns(
     queryKey,
 
     queryFn: async ({ signal }) => {
-      const runs = workflowRoot(ownerId, repositoryId) + '/runs'
+      const runs = (await workflowRoot(subject, ownerId, repositoryId)) + '/runs'
       const path = runId
         ? runs + '/' + encodeURIComponent(runId)
         : workflow

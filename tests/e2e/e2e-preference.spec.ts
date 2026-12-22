@@ -9,7 +9,7 @@ test('private language survives session resume and rejects a stale account', asy
   const { scope, actor } = await register(request)
   const uid = await login(page, actor.name, scope)
   const choose = (expectedSubject: string, locale: string) =>
-    api(page, '/api/user/profile', { action: 'set-interface-locale', expectedSubject, locale })
+    api(page, '/api/user/', { action: 'set-interface-locale', expectedSubject, locale }, 'PATCH')
   const resume = async () => {
     const response = await page.request.post('/api/firebase-session', {
       headers: { origin: 'http://127.0.0.1:15873' },

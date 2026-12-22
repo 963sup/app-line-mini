@@ -217,7 +217,7 @@ General command/reply jobs are written by the [Inbox](../../persistence/messagin
   - Delivery entry → Delivery entry: Do not send
 - Note (delivery entry, LINE): Platform acceptance does not prove actual delivery
 
-[App Event Wiring](../../../bootstrap/events/bootstrap-repository-event-bus.server.ts) · [Group Notification Composition](../../../bootstrap/operations/line-messaging/line-messaging-line-group-notifications.server.ts) · [Delivery Entry Point](../../../bootstrap/operations/line-messaging/line-messaging-line-delivery.server.ts) · [Schedule Entry Point](../../../interfaces/routes/api/internal/retry-repository-events/route.ts) · [LINE API retry key](https://developers.line.biz/en/docs/messaging-api/retrying-api-request/)
+[App Event Wiring](../../../bootstrap/events/bootstrap-repository-event-bus.server.ts) · [Group Notification Composition](../../../bootstrap/operations/line-messaging/line-messaging-line-group-notifications.server.ts) · [Delivery Entry Point](../../../bootstrap/operations/line-messaging/line-messaging-line-delivery.server.ts) · [Schedule Entry Point](../../../interfaces/routes/api/internal/repository-event-retries/route.ts) · [LINE API retry key](https://developers.line.biz/en/docs/messaging-api/retrying-api-request/)
 
 ## Rich Menu
 

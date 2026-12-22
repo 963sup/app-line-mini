@@ -44,31 +44,29 @@ import { Route as appPagesIamProfileIamAccountProfileDotrouteRouteImport } from 
 import { Route as appPagesQuickQuickAppointmentDotrouteRouteImport } from './interfaces/app/pages/quick/quick-appointment.route'
 import { Route as appPagesQuickQuickParticipationDotrouteRouteImport } from './interfaces/app/pages/quick/quick-participation.route'
 import { Route as appPagesQuickQuickReportDotrouteRouteImport } from './interfaces/app/pages/quick/quick-report.route'
-import { Route as ApiAccountListMyAccountsRouteRouteImport } from './interfaces/routes/api/account/list-my-accounts/route'
-import { Route as ApiAccountManageOwnersRouteRouteImport } from './interfaces/routes/api/account/manage-owners/route'
-import { Route as ApiAccountManageTeamsRouteRouteImport } from './interfaces/routes/api/account/manage-teams/route'
-import { Route as ApiAccountReadAccountRouteRouteImport } from './interfaces/routes/api/account/read-account/route'
+import { Route as ApiAccountOwnershipsRouteRouteImport } from './interfaces/routes/api/account/ownerships/route'
+import { Route as ApiAccountTeamsRouteRouteImport } from './interfaces/routes/api/account/teams/route'
 import { Route as ApiAutomationFollowUpsRouteRouteImport } from './interfaces/routes/api/automation/follow-ups/route'
 import { Route as ApiContentAnnouncementsRouteRouteImport } from './interfaces/routes/api/content/announcements/route'
+import { Route as ApiDirectoryAccountRouteRouteImport } from './interfaces/routes/api/directory/account/route'
+import { Route as ApiDirectoryAccountsRouteRouteImport } from './interfaces/routes/api/directory/accounts/route'
 import { Route as ApiFinanceClaimsRouteRouteImport } from './interfaces/routes/api/finance/claims/route'
-import { Route as ApiIamChangeOwnerEligibilityRouteRouteImport } from './interfaces/routes/api/iam/change-owner-eligibility/route'
-import { Route as ApiIamChangeTeamMembershipRouteRouteImport } from './interfaces/routes/api/iam/change-team-membership/route'
-import { Route as ApiInternalRetryRepositoryEventsRouteRouteImport } from './interfaces/routes/api/internal/retry-repository-events/route'
+import { Route as ApiIamMembershipsRouteRouteImport } from './interfaces/routes/api/iam/memberships/route'
+import { Route as ApiIamTeamMembershipsRouteRouteImport } from './interfaces/routes/api/iam/team-memberships/route'
+import { Route as ApiInternalRepositoryEventRetriesRouteRouteImport } from './interfaces/routes/api/internal/repository-event-retries/route'
 import { Route as ApiKnowledgeEntriesRouteRouteImport } from './interfaces/routes/api/knowledge/entries/route'
 import { Route as ApiLineGroupNotificationsRouteRouteImport } from './interfaces/routes/api/line/group-notifications/route'
 import { Route as webhooksLineRouteRouteImport } from './interfaces/webhooks/line/route'
-import { Route as ApiProjectCreateProjectRouteRouteImport } from './interfaces/routes/api/project/create-project/route'
-import { Route as ApiProjectListMyProjectsRouteRouteImport } from './interfaces/routes/api/project/list-my-projects/route'
-import { Route as ApiProjectManageRouteRouteImport } from './interfaces/routes/api/project/manage/route'
-import { Route as ApiProjectManageIssueItemsRouteRouteImport } from './interfaces/routes/api/project/manage-issue-items/route'
-import { Route as ApiProjectReadPublicContainerRouteRouteImport } from './interfaces/routes/api/project/read-public-container/route'
-import { Route as ApiRepositoryIndexRouteImport } from './interfaces/routes/api/repository/index'
-import { Route as ApiRepositoryManageRouteRouteImport } from './interfaces/routes/api/repository/manage/route'
-import { Route as ApiRepositoryManageAccessRouteRouteImport } from './interfaces/routes/api/repository/manage-access/route'
-import { Route as ApiRepositoryReadPublicContainerRouteRouteImport } from './interfaces/routes/api/repository/read-public-container/route'
+import { Route as ApiProjectsBoardsRouteRouteImport } from './interfaces/routes/api/projects/boards/route'
+import { Route as ApiProjectsItemsRouteRouteImport } from './interfaces/routes/api/projects/items/route'
+import { Route as ApiProjectsSettingsRouteRouteImport } from './interfaces/routes/api/projects/settings/route'
+import { Route as ApiProjectsSummaryRouteRouteImport } from './interfaces/routes/api/projects/summary/route'
+import { Route as ApiRepositoryAccessRouteRouteImport } from './interfaces/routes/api/repository/access/route'
+import { Route as ApiRepositorySummaryRouteRouteImport } from './interfaces/routes/api/repository/summary/route'
 import { Route as ApiTelegramIdentityRouteRouteImport } from './interfaces/routes/api/telegram/identity/route'
 import { Route as webhooksTelegramRouteRouteImport } from './interfaces/webhooks/telegram/route'
-import { Route as ApiUserProfileRouteRouteImport } from './interfaces/routes/api/user/profile/route'
+import { Route as ApiUserIndexRouteImport } from './interfaces/routes/api/user/index'
+import { Route as ApiUserReposRouteRouteImport } from './interfaces/routes/api/user/repos/route'
 import { Route as appPagesRepositoryRepositorySectionSlugDotrouteRouteImport } from './interfaces/app/pages/repository/repository-section-slug.route'
 import { Route as appPagesIamTeamIamTeamSlugDotrouteRouteImport } from './interfaces/app/pages/iam/team/iam-team-slug.route'
 import { Route as appPagesIamAccountIamOrganizationDotrouteRouteImport } from './interfaces/app/pages/iam/account/iam-organization.route'
@@ -76,7 +74,9 @@ import { Route as appPagesProjectProjectOwnerProjectsDotrouteRouteImport } from 
 import { Route as appLayoutsProjectProjectMainDotrouteRouteImport } from './interfaces/app/layouts/project/project-main.route'
 import { Route as appPagesRepositoryRepositoryOwnerRepositoriesDotrouteRouteImport } from './interfaces/app/pages/repository/repository-owner-repositories.route'
 import { Route as appLayoutsRepositoryRepositoryMainDotrouteRouteImport } from './interfaces/app/layouts/repository/repository-main.route'
+import { Route as ApiOrgsOrgReposRouteRouteImport } from './interfaces/routes/api/orgs/$org/repos/route'
 import { Route as ApiRepositoryFilesDownloadRouteRouteImport } from './interfaces/routes/api/repository/files/download/route'
+import { Route as ApiUsersUsernameReposRouteRouteImport } from './interfaces/routes/api/users/$username/repos/route'
 import { Route as appPagesRepositoryRepositoryItemSlugDotrouteRouteImport } from './interfaces/app/pages/repository/repository-item-slug.route'
 import { Route as appPagesIamTeamIamEnterpriseTeamAddressDotrouteRouteImport } from './interfaces/app/pages/iam/team/iam-enterprise-team-address.route'
 import { Route as appPagesProjectProjectOrganizationProjectDotrouteRouteImport } from './interfaces/app/pages/project/project-organization-project.route'
@@ -131,22 +131,22 @@ import { Route as appPagesRepositoryWikiRepositoryWikiArticleDotrouteRouteImport
 import { Route as ApiReposOwnerRepoBranchesBranchRouteRouteImport } from './interfaces/routes/api/repos/$owner/$repo/branches/$branch/route'
 import { Route as ApiReposOwnerRepoCommitsRefRouteRouteImport } from './interfaces/routes/api/repos/$owner/$repo/commits/$ref/route'
 import { Route as ApiReposOwnerRepoCompareBaseheadRouteRouteImport } from './interfaces/routes/api/repos/$owner/$repo/compare/$basehead/route'
-import { Route as ApiReposOwnerRepoContentsResourceIdRouteRouteImport } from './interfaces/routes/api/repos/$owner/$repo/contents/$resourceId/route'
+import { Route as ApiReposOwnerRepoContentsPathRouteRouteImport } from './interfaces/routes/api/repos/$owner/$repo/contents/$path/route'
 import { Route as ApiReposOwnerRepoIssuesIndexRouteImport } from './interfaces/routes/api/repos/$owner/$repo/issues/index'
-import { Route as ApiReposOwnerRepoIssuesIssueNumberRouteRouteImport } from './interfaces/routes/api/repos/$owner/$repo/issues/$issueNumber/route'
+import { Route as ApiReposOwnerRepoIssuesIssue_numberRouteRouteImport } from './interfaces/routes/api/repos/$owner/$repo/issues/$issue_number/route'
 import { Route as ApiReposOwnerRepoPropertiesValuesRouteRouteImport } from './interfaces/routes/api/repos/$owner/$repo/properties/values/route'
-import { Route as ApiReposOwnerRepoPullsPullNumberRouteRouteImport } from './interfaces/routes/api/repos/$owner/$repo/pulls/$pullNumber/route'
+import { Route as ApiReposOwnerRepoPullsPull_numberRouteRouteImport } from './interfaces/routes/api/repos/$owner/$repo/pulls/$pull_number/route'
 import { Route as appPagesRepositoryActionsRepositoryActionRunDotrouteRouteImport } from './interfaces/app/pages/repository/actions/repository-action-run.route'
 import { Route as appPagesRepositoryFilesRepositoryFilesDotrouteRouteImport } from './interfaces/app/pages/repository/files/repository-files.route'
 import { Route as appPagesRepositoryFilesRepositoryFileDetailsDotrouteRouteImport } from './interfaces/app/pages/repository/files/repository-file-details.route'
-import { Route as ApiReposOwnerRepoActionsRunsChar123RunIdChar125RouteRouteImport } from './interfaces/routes/api/repos/$owner/$repo/actions/runs/{-$runId}/route'
-import { Route as ApiReposOwnerRepoActionsWorkflowsSnapshotInventoryRouteRouteImport } from './interfaces/routes/api/repos/$owner/$repo/actions/workflows/snapshot-inventory/route'
-import { Route as ApiReposOwnerRepoIssuesIssueNumberCommentsRouteRouteImport } from './interfaces/routes/api/repos/$owner/$repo/issues/$issueNumber/comments/route'
-import { Route as ApiReposOwnerRepoActionsRunsRunIdCancelRouteRouteImport } from './interfaces/routes/api/repos/$owner/$repo/actions/runs/$runId/cancel/route'
-import { Route as ApiReposOwnerRepoActionsRunsRunIdRerunRouteRouteImport } from './interfaces/routes/api/repos/$owner/$repo/actions/runs/$runId/rerun/route'
-import { Route as ApiReposOwnerRepoActionsWorkflowsSnapshotInventoryDisableRouteRouteImport } from './interfaces/routes/api/repos/$owner/$repo/actions/workflows/snapshot-inventory/disable/route'
-import { Route as ApiReposOwnerRepoActionsWorkflowsSnapshotInventoryDispatchesRouteRouteImport } from './interfaces/routes/api/repos/$owner/$repo/actions/workflows/snapshot-inventory/dispatches/route'
-import { Route as ApiReposOwnerRepoActionsWorkflowsSnapshotInventoryEnableRouteRouteImport } from './interfaces/routes/api/repos/$owner/$repo/actions/workflows/snapshot-inventory/enable/route'
+import { Route as ApiReposOwnerRepoActionsRunsChar123Run_idChar125RouteRouteImport } from './interfaces/routes/api/repos/$owner/$repo/actions/runs/{-$run_id}/route'
+import { Route as ApiReposOwnerRepoActionsWorkflowsWorkflow_idRouteRouteImport } from './interfaces/routes/api/repos/$owner/$repo/actions/workflows/$workflow_id/route'
+import { Route as ApiReposOwnerRepoIssuesIssue_numberCommentsRouteRouteImport } from './interfaces/routes/api/repos/$owner/$repo/issues/$issue_number/comments/route'
+import { Route as ApiReposOwnerRepoActionsRunsRun_idCancelRouteRouteImport } from './interfaces/routes/api/repos/$owner/$repo/actions/runs/$run_id/cancel/route'
+import { Route as ApiReposOwnerRepoActionsRunsRun_idRerunRouteRouteImport } from './interfaces/routes/api/repos/$owner/$repo/actions/runs/$run_id/rerun/route'
+import { Route as ApiReposOwnerRepoActionsWorkflowsWorkflow_idDisableRouteRouteImport } from './interfaces/routes/api/repos/$owner/$repo/actions/workflows/$workflow_id/disable/route'
+import { Route as ApiReposOwnerRepoActionsWorkflowsWorkflow_idDispatchesRouteRouteImport } from './interfaces/routes/api/repos/$owner/$repo/actions/workflows/$workflow_id/dispatches/route'
+import { Route as ApiReposOwnerRepoActionsWorkflowsWorkflow_idEnableRouteRouteImport } from './interfaces/routes/api/repos/$owner/$repo/actions/workflows/$workflow_id/enable/route'
 
 const appLayoutsMiniAppMiniAppMainDotrouteRoute =
   appLayoutsMiniAppMiniAppMainDotrouteRouteImport.update({
@@ -361,30 +361,17 @@ const appPagesQuickQuickReportDotrouteRoute =
     path: '/quick/report',
     getParentRoute: () => appLayoutsMiniAppMiniAppMainDotrouteRoute,
   } as any)
-const ApiAccountListMyAccountsRouteRoute =
-  ApiAccountListMyAccountsRouteRouteImport.update({
-    id: '/api/account/list-my-accounts',
-    path: '/api/account/list-my-accounts',
+const ApiAccountOwnershipsRouteRoute =
+  ApiAccountOwnershipsRouteRouteImport.update({
+    id: '/api/account/ownerships',
+    path: '/api/account/ownerships',
     getParentRoute: () => rootRouteImport,
   } as any)
-const ApiAccountManageOwnersRouteRoute =
-  ApiAccountManageOwnersRouteRouteImport.update({
-    id: '/api/account/manage-owners',
-    path: '/api/account/manage-owners',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiAccountManageTeamsRouteRoute =
-  ApiAccountManageTeamsRouteRouteImport.update({
-    id: '/api/account/manage-teams',
-    path: '/api/account/manage-teams',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiAccountReadAccountRouteRoute =
-  ApiAccountReadAccountRouteRouteImport.update({
-    id: '/api/account/read-account',
-    path: '/api/account/read-account',
-    getParentRoute: () => rootRouteImport,
-  } as any)
+const ApiAccountTeamsRouteRoute = ApiAccountTeamsRouteRouteImport.update({
+  id: '/api/account/teams',
+  path: '/api/account/teams',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiAutomationFollowUpsRouteRoute =
   ApiAutomationFollowUpsRouteRouteImport.update({
     id: '/api/automation/follow-ups',
@@ -397,27 +384,38 @@ const ApiContentAnnouncementsRouteRoute =
     path: '/api/content/announcements',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiDirectoryAccountRouteRoute =
+  ApiDirectoryAccountRouteRouteImport.update({
+    id: '/api/directory/account',
+    path: '/api/directory/account',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiDirectoryAccountsRouteRoute =
+  ApiDirectoryAccountsRouteRouteImport.update({
+    id: '/api/directory/accounts',
+    path: '/api/directory/accounts',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiFinanceClaimsRouteRoute = ApiFinanceClaimsRouteRouteImport.update({
   id: '/api/finance/claims',
   path: '/api/finance/claims',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiIamChangeOwnerEligibilityRouteRoute =
-  ApiIamChangeOwnerEligibilityRouteRouteImport.update({
-    id: '/api/iam/change-owner-eligibility',
-    path: '/api/iam/change-owner-eligibility',
+const ApiIamMembershipsRouteRoute = ApiIamMembershipsRouteRouteImport.update({
+  id: '/api/iam/memberships',
+  path: '/api/iam/memberships',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiIamTeamMembershipsRouteRoute =
+  ApiIamTeamMembershipsRouteRouteImport.update({
+    id: '/api/iam/team-memberships',
+    path: '/api/iam/team-memberships',
     getParentRoute: () => rootRouteImport,
   } as any)
-const ApiIamChangeTeamMembershipRouteRoute =
-  ApiIamChangeTeamMembershipRouteRouteImport.update({
-    id: '/api/iam/change-team-membership',
-    path: '/api/iam/change-team-membership',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiInternalRetryRepositoryEventsRouteRoute =
-  ApiInternalRetryRepositoryEventsRouteRouteImport.update({
-    id: '/api/internal/retry-repository-events',
-    path: '/api/internal/retry-repository-events',
+const ApiInternalRepositoryEventRetriesRouteRoute =
+  ApiInternalRepositoryEventRetriesRouteRouteImport.update({
+    id: '/api/internal/repository-event-retries',
+    path: '/api/internal/repository-event-retries',
     getParentRoute: () => rootRouteImport,
   } as any)
 const ApiKnowledgeEntriesRouteRoute =
@@ -437,56 +435,37 @@ const webhooksLineRouteRoute = webhooksLineRouteRouteImport.update({
   path: '/api/line/webhook',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiProjectCreateProjectRouteRoute =
-  ApiProjectCreateProjectRouteRouteImport.update({
-    id: '/api/project/create-project',
-    path: '/api/project/create-project',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiProjectListMyProjectsRouteRoute =
-  ApiProjectListMyProjectsRouteRouteImport.update({
-    id: '/api/project/list-my-projects',
-    path: '/api/project/list-my-projects',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiProjectManageRouteRoute = ApiProjectManageRouteRouteImport.update({
-  id: '/api/project/manage',
-  path: '/api/project/manage',
+const ApiProjectsBoardsRouteRoute = ApiProjectsBoardsRouteRouteImport.update({
+  id: '/api/projects/boards',
+  path: '/api/projects/boards',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiProjectManageIssueItemsRouteRoute =
-  ApiProjectManageIssueItemsRouteRouteImport.update({
-    id: '/api/project/manage-issue-items',
-    path: '/api/project/manage-issue-items',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiProjectReadPublicContainerRouteRoute =
-  ApiProjectReadPublicContainerRouteRouteImport.update({
-    id: '/api/project/read-public-container',
-    path: '/api/project/read-public-container',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiRepositoryIndexRoute = ApiRepositoryIndexRouteImport.update({
-  id: '/api/repository/',
-  path: '/api/repository/',
+const ApiProjectsItemsRouteRoute = ApiProjectsItemsRouteRouteImport.update({
+  id: '/api/projects/items',
+  path: '/api/projects/items',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiRepositoryManageRouteRoute =
-  ApiRepositoryManageRouteRouteImport.update({
-    id: '/api/repository/manage',
-    path: '/api/repository/manage',
+const ApiProjectsSettingsRouteRoute =
+  ApiProjectsSettingsRouteRouteImport.update({
+    id: '/api/projects/settings',
+    path: '/api/projects/settings',
     getParentRoute: () => rootRouteImport,
   } as any)
-const ApiRepositoryManageAccessRouteRoute =
-  ApiRepositoryManageAccessRouteRouteImport.update({
-    id: '/api/repository/manage-access',
-    path: '/api/repository/manage-access',
+const ApiProjectsSummaryRouteRoute = ApiProjectsSummaryRouteRouteImport.update({
+  id: '/api/projects/summary',
+  path: '/api/projects/summary',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiRepositoryAccessRouteRoute =
+  ApiRepositoryAccessRouteRouteImport.update({
+    id: '/api/repository/access',
+    path: '/api/repository/access',
     getParentRoute: () => rootRouteImport,
   } as any)
-const ApiRepositoryReadPublicContainerRouteRoute =
-  ApiRepositoryReadPublicContainerRouteRouteImport.update({
-    id: '/api/repository/read-public-container',
-    path: '/api/repository/read-public-container',
+const ApiRepositorySummaryRouteRoute =
+  ApiRepositorySummaryRouteRouteImport.update({
+    id: '/api/repository/summary',
+    path: '/api/repository/summary',
     getParentRoute: () => rootRouteImport,
   } as any)
 const ApiTelegramIdentityRouteRoute =
@@ -500,9 +479,14 @@ const webhooksTelegramRouteRoute = webhooksTelegramRouteRouteImport.update({
   path: '/api/telegram/webhook',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiUserProfileRouteRoute = ApiUserProfileRouteRouteImport.update({
-  id: '/api/user/profile',
-  path: '/api/user/profile',
+const ApiUserIndexRoute = ApiUserIndexRouteImport.update({
+  id: '/api/user/',
+  path: '/api/user/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiUserReposRouteRoute = ApiUserReposRouteRouteImport.update({
+  id: '/api/user/repos',
+  path: '/api/user/repos',
   getParentRoute: () => rootRouteImport,
 } as any)
 const appPagesRepositoryRepositorySectionSlugDotrouteRoute =
@@ -547,10 +531,21 @@ const appLayoutsRepositoryRepositoryMainDotrouteRoute =
     path: '/repositories/$ownerId/$repositoryId',
     getParentRoute: () => appLayoutsMiniAppMiniAppMainDotrouteRoute,
   } as any)
+const ApiOrgsOrgReposRouteRoute = ApiOrgsOrgReposRouteRouteImport.update({
+  id: '/api/orgs/$org/repos',
+  path: '/api/orgs/$org/repos',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiRepositoryFilesDownloadRouteRoute =
   ApiRepositoryFilesDownloadRouteRouteImport.update({
     id: '/api/repository/files/download',
     path: '/api/repository/files/download',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiUsersUsernameReposRouteRoute =
+  ApiUsersUsernameReposRouteRouteImport.update({
+    id: '/api/users/$username/repos',
+    path: '/api/users/$username/repos',
     getParentRoute: () => rootRouteImport,
   } as any)
 const appPagesRepositoryRepositoryItemSlugDotrouteRoute =
@@ -880,10 +875,10 @@ const ApiReposOwnerRepoCompareBaseheadRouteRoute =
     path: '/api/repos/$owner/$repo/compare/$basehead',
     getParentRoute: () => rootRouteImport,
   } as any)
-const ApiReposOwnerRepoContentsResourceIdRouteRoute =
-  ApiReposOwnerRepoContentsResourceIdRouteRouteImport.update({
-    id: '/api/repos/$owner/$repo/contents/$resourceId',
-    path: '/api/repos/$owner/$repo/contents/$resourceId',
+const ApiReposOwnerRepoContentsPathRouteRoute =
+  ApiReposOwnerRepoContentsPathRouteRouteImport.update({
+    id: '/api/repos/$owner/$repo/contents/$path',
+    path: '/api/repos/$owner/$repo/contents/$path',
     getParentRoute: () => rootRouteImport,
   } as any)
 const ApiReposOwnerRepoIssuesIndexRoute =
@@ -892,10 +887,10 @@ const ApiReposOwnerRepoIssuesIndexRoute =
     path: '/api/repos/$owner/$repo/issues/',
     getParentRoute: () => rootRouteImport,
   } as any)
-const ApiReposOwnerRepoIssuesIssueNumberRouteRoute =
-  ApiReposOwnerRepoIssuesIssueNumberRouteRouteImport.update({
-    id: '/api/repos/$owner/$repo/issues/$issueNumber',
-    path: '/api/repos/$owner/$repo/issues/$issueNumber',
+const ApiReposOwnerRepoIssuesIssue_numberRouteRoute =
+  ApiReposOwnerRepoIssuesIssue_numberRouteRouteImport.update({
+    id: '/api/repos/$owner/$repo/issues/$issue_number',
+    path: '/api/repos/$owner/$repo/issues/$issue_number',
     getParentRoute: () => rootRouteImport,
   } as any)
 const ApiReposOwnerRepoPropertiesValuesRouteRoute =
@@ -904,10 +899,10 @@ const ApiReposOwnerRepoPropertiesValuesRouteRoute =
     path: '/api/repos/$owner/$repo/properties/values',
     getParentRoute: () => rootRouteImport,
   } as any)
-const ApiReposOwnerRepoPullsPullNumberRouteRoute =
-  ApiReposOwnerRepoPullsPullNumberRouteRouteImport.update({
-    id: '/$pullNumber',
-    path: '/$pullNumber',
+const ApiReposOwnerRepoPullsPull_numberRouteRoute =
+  ApiReposOwnerRepoPullsPull_numberRouteRouteImport.update({
+    id: '/$pull_number',
+    path: '/$pull_number',
     getParentRoute: () => ApiReposOwnerRepoPullsRouteRoute,
   } as any)
 const appPagesRepositoryActionsRepositoryActionRunDotrouteRoute =
@@ -928,63 +923,59 @@ const appPagesRepositoryFilesRepositoryFileDetailsDotrouteRoute =
     path: '/files/$fileId',
     getParentRoute: () => appLayoutsRepositoryRepositoryContentDotrouteRoute,
   } as any)
-const ApiReposOwnerRepoActionsRunsChar123RunIdChar125RouteRoute =
-  ApiReposOwnerRepoActionsRunsChar123RunIdChar125RouteRouteImport.update({
-    id: '/api/repos/$owner/$repo/actions/runs/{-$runId}',
-    path: '/api/repos/$owner/$repo/actions/runs/{-$runId}',
+const ApiReposOwnerRepoActionsRunsChar123Run_idChar125RouteRoute =
+  ApiReposOwnerRepoActionsRunsChar123Run_idChar125RouteRouteImport.update({
+    id: '/api/repos/$owner/$repo/actions/runs/{-$run_id}',
+    path: '/api/repos/$owner/$repo/actions/runs/{-$run_id}',
     getParentRoute: () => rootRouteImport,
   } as any)
-const ApiReposOwnerRepoActionsWorkflowsSnapshotInventoryRouteRoute =
-  ApiReposOwnerRepoActionsWorkflowsSnapshotInventoryRouteRouteImport.update({
-    id: '/api/repos/$owner/$repo/actions/workflows/snapshot-inventory',
-    path: '/api/repos/$owner/$repo/actions/workflows/snapshot-inventory',
+const ApiReposOwnerRepoActionsWorkflowsWorkflow_idRouteRoute =
+  ApiReposOwnerRepoActionsWorkflowsWorkflow_idRouteRouteImport.update({
+    id: '/api/repos/$owner/$repo/actions/workflows/$workflow_id',
+    path: '/api/repos/$owner/$repo/actions/workflows/$workflow_id',
     getParentRoute: () => rootRouteImport,
   } as any)
-const ApiReposOwnerRepoIssuesIssueNumberCommentsRouteRoute =
-  ApiReposOwnerRepoIssuesIssueNumberCommentsRouteRouteImport.update({
+const ApiReposOwnerRepoIssuesIssue_numberCommentsRouteRoute =
+  ApiReposOwnerRepoIssuesIssue_numberCommentsRouteRouteImport.update({
     id: '/comments',
     path: '/comments',
-    getParentRoute: () => ApiReposOwnerRepoIssuesIssueNumberRouteRoute,
+    getParentRoute: () => ApiReposOwnerRepoIssuesIssue_numberRouteRoute,
   } as any)
-const ApiReposOwnerRepoActionsRunsRunIdCancelRouteRoute =
-  ApiReposOwnerRepoActionsRunsRunIdCancelRouteRouteImport.update({
-    id: '/api/repos/$owner/$repo/actions/runs/$runId/cancel',
-    path: '/api/repos/$owner/$repo/actions/runs/$runId/cancel',
+const ApiReposOwnerRepoActionsRunsRun_idCancelRouteRoute =
+  ApiReposOwnerRepoActionsRunsRun_idCancelRouteRouteImport.update({
+    id: '/api/repos/$owner/$repo/actions/runs/$run_id/cancel',
+    path: '/api/repos/$owner/$repo/actions/runs/$run_id/cancel',
     getParentRoute: () => rootRouteImport,
   } as any)
-const ApiReposOwnerRepoActionsRunsRunIdRerunRouteRoute =
-  ApiReposOwnerRepoActionsRunsRunIdRerunRouteRouteImport.update({
-    id: '/api/repos/$owner/$repo/actions/runs/$runId/rerun',
-    path: '/api/repos/$owner/$repo/actions/runs/$runId/rerun',
+const ApiReposOwnerRepoActionsRunsRun_idRerunRouteRoute =
+  ApiReposOwnerRepoActionsRunsRun_idRerunRouteRouteImport.update({
+    id: '/api/repos/$owner/$repo/actions/runs/$run_id/rerun',
+    path: '/api/repos/$owner/$repo/actions/runs/$run_id/rerun',
     getParentRoute: () => rootRouteImport,
   } as any)
-const ApiReposOwnerRepoActionsWorkflowsSnapshotInventoryDisableRouteRoute =
-  ApiReposOwnerRepoActionsWorkflowsSnapshotInventoryDisableRouteRouteImport.update(
-    {
-      id: '/disable',
-      path: '/disable',
-      getParentRoute: () =>
-        ApiReposOwnerRepoActionsWorkflowsSnapshotInventoryRouteRoute,
-    } as any,
-  )
-const ApiReposOwnerRepoActionsWorkflowsSnapshotInventoryDispatchesRouteRoute =
-  ApiReposOwnerRepoActionsWorkflowsSnapshotInventoryDispatchesRouteRouteImport.update(
+const ApiReposOwnerRepoActionsWorkflowsWorkflow_idDisableRouteRoute =
+  ApiReposOwnerRepoActionsWorkflowsWorkflow_idDisableRouteRouteImport.update({
+    id: '/disable',
+    path: '/disable',
+    getParentRoute: () =>
+      ApiReposOwnerRepoActionsWorkflowsWorkflow_idRouteRoute,
+  } as any)
+const ApiReposOwnerRepoActionsWorkflowsWorkflow_idDispatchesRouteRoute =
+  ApiReposOwnerRepoActionsWorkflowsWorkflow_idDispatchesRouteRouteImport.update(
     {
       id: '/dispatches',
       path: '/dispatches',
       getParentRoute: () =>
-        ApiReposOwnerRepoActionsWorkflowsSnapshotInventoryRouteRoute,
+        ApiReposOwnerRepoActionsWorkflowsWorkflow_idRouteRoute,
     } as any,
   )
-const ApiReposOwnerRepoActionsWorkflowsSnapshotInventoryEnableRouteRoute =
-  ApiReposOwnerRepoActionsWorkflowsSnapshotInventoryEnableRouteRouteImport.update(
-    {
-      id: '/enable',
-      path: '/enable',
-      getParentRoute: () =>
-        ApiReposOwnerRepoActionsWorkflowsSnapshotInventoryRouteRoute,
-    } as any,
-  )
+const ApiReposOwnerRepoActionsWorkflowsWorkflow_idEnableRouteRoute =
+  ApiReposOwnerRepoActionsWorkflowsWorkflow_idEnableRouteRouteImport.update({
+    id: '/enable',
+    path: '/enable',
+    getParentRoute: () =>
+      ApiReposOwnerRepoActionsWorkflowsWorkflow_idRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof appPagesGlobalGlobalEntryDotrouteRoute
@@ -1021,31 +1012,29 @@ export interface FileRoutesByFullPath {
   '/quick/appointment': typeof appPagesQuickQuickAppointmentDotrouteRoute
   '/quick/participation': typeof appPagesQuickQuickParticipationDotrouteRoute
   '/quick/report': typeof appPagesQuickQuickReportDotrouteRoute
-  '/api/account/list-my-accounts': typeof ApiAccountListMyAccountsRouteRoute
-  '/api/account/manage-owners': typeof ApiAccountManageOwnersRouteRoute
-  '/api/account/manage-teams': typeof ApiAccountManageTeamsRouteRoute
-  '/api/account/read-account': typeof ApiAccountReadAccountRouteRoute
+  '/api/account/ownerships': typeof ApiAccountOwnershipsRouteRoute
+  '/api/account/teams': typeof ApiAccountTeamsRouteRoute
   '/api/automation/follow-ups': typeof ApiAutomationFollowUpsRouteRoute
   '/api/content/announcements': typeof ApiContentAnnouncementsRouteRoute
+  '/api/directory/account': typeof ApiDirectoryAccountRouteRoute
+  '/api/directory/accounts': typeof ApiDirectoryAccountsRouteRoute
   '/api/finance/claims': typeof ApiFinanceClaimsRouteRoute
-  '/api/iam/change-owner-eligibility': typeof ApiIamChangeOwnerEligibilityRouteRoute
-  '/api/iam/change-team-membership': typeof ApiIamChangeTeamMembershipRouteRoute
-  '/api/internal/retry-repository-events': typeof ApiInternalRetryRepositoryEventsRouteRoute
+  '/api/iam/memberships': typeof ApiIamMembershipsRouteRoute
+  '/api/iam/team-memberships': typeof ApiIamTeamMembershipsRouteRoute
+  '/api/internal/repository-event-retries': typeof ApiInternalRepositoryEventRetriesRouteRoute
   '/api/knowledge/entries': typeof ApiKnowledgeEntriesRouteRoute
   '/api/line/group-notifications': typeof ApiLineGroupNotificationsRouteRoute
   '/api/line/webhook': typeof webhooksLineRouteRoute
-  '/api/project/create-project': typeof ApiProjectCreateProjectRouteRoute
-  '/api/project/list-my-projects': typeof ApiProjectListMyProjectsRouteRoute
-  '/api/project/manage': typeof ApiProjectManageRouteRoute
-  '/api/project/manage-issue-items': typeof ApiProjectManageIssueItemsRouteRoute
-  '/api/project/read-public-container': typeof ApiProjectReadPublicContainerRouteRoute
-  '/api/repository/manage': typeof ApiRepositoryManageRouteRoute
-  '/api/repository/manage-access': typeof ApiRepositoryManageAccessRouteRoute
-  '/api/repository/read-public-container': typeof ApiRepositoryReadPublicContainerRouteRoute
+  '/api/projects/boards': typeof ApiProjectsBoardsRouteRoute
+  '/api/projects/items': typeof ApiProjectsItemsRouteRoute
+  '/api/projects/settings': typeof ApiProjectsSettingsRouteRoute
+  '/api/projects/summary': typeof ApiProjectsSummaryRouteRoute
+  '/api/repository/access': typeof ApiRepositoryAccessRouteRoute
+  '/api/repository/summary': typeof ApiRepositorySummaryRouteRoute
   '/api/telegram/identity': typeof ApiTelegramIdentityRouteRoute
   '/api/telegram/webhook': typeof webhooksTelegramRouteRoute
-  '/api/user/profile': typeof ApiUserProfileRouteRoute
-  '/api/repository/': typeof ApiRepositoryIndexRoute
+  '/api/user/repos': typeof ApiUserReposRouteRoute
+  '/api/user/': typeof ApiUserIndexRoute
   '/organizations/$organizationId/': typeof appPagesIamAccountIamOrganizationDotrouteRoute
   '/projects/$ownerId/': typeof appPagesProjectProjectOwnerProjectsDotrouteRoute
   '/repositories/$ownerId/': typeof appPagesRepositoryRepositoryOwnerRepositoriesDotrouteRoute
@@ -1053,7 +1042,9 @@ export interface FileRoutesByFullPath {
   '/$username/teams/$slug': typeof appPagesIamTeamIamTeamSlugDotrouteRoute
   '/projects/$ownerId/$projectNumber': typeof appLayoutsProjectProjectMainDotrouteRouteWithChildren
   '/repositories/$ownerId/$repositoryId': typeof appLayoutsRepositoryRepositoryMainDotrouteRouteWithChildren
+  '/api/orgs/$org/repos': typeof ApiOrgsOrgReposRouteRoute
   '/api/repository/files/download': typeof ApiRepositoryFilesDownloadRouteRoute
+  '/api/users/$username/repos': typeof ApiUsersUsernameReposRouteRoute
   '/projects/$ownerId/$projectNumber/': typeof appPagesProjectProjectItemsDotrouteRoute
   '/repositories/$ownerId/$repositoryId/': typeof appPagesRepositoryRepositoryIndexDotrouteRoute
   '/$username/$slug/$section/$number': typeof appPagesRepositoryRepositoryItemSlugDotrouteRoute
@@ -1108,22 +1099,22 @@ export interface FileRoutesByFullPath {
   '/api/repos/$owner/$repo/branches/$branch': typeof ApiReposOwnerRepoBranchesBranchRouteRoute
   '/api/repos/$owner/$repo/commits/$ref': typeof ApiReposOwnerRepoCommitsRefRouteRoute
   '/api/repos/$owner/$repo/compare/$basehead': typeof ApiReposOwnerRepoCompareBaseheadRouteRoute
-  '/api/repos/$owner/$repo/contents/$resourceId': typeof ApiReposOwnerRepoContentsResourceIdRouteRoute
-  '/api/repos/$owner/$repo/issues/$issueNumber': typeof ApiReposOwnerRepoIssuesIssueNumberRouteRouteWithChildren
+  '/api/repos/$owner/$repo/contents/$path': typeof ApiReposOwnerRepoContentsPathRouteRoute
+  '/api/repos/$owner/$repo/issues/$issue_number': typeof ApiReposOwnerRepoIssuesIssue_numberRouteRouteWithChildren
   '/api/repos/$owner/$repo/properties/values': typeof ApiReposOwnerRepoPropertiesValuesRouteRoute
-  '/api/repos/$owner/$repo/pulls/$pullNumber': typeof ApiReposOwnerRepoPullsPullNumberRouteRoute
+  '/api/repos/$owner/$repo/pulls/$pull_number': typeof ApiReposOwnerRepoPullsPull_numberRouteRoute
   '/api/repos/$owner/$repo/issues/': typeof ApiReposOwnerRepoIssuesIndexRoute
   '/repositories/$ownerId/$repositoryId/content/files/': typeof appPagesRepositoryFilesRepositoryFilesDotrouteRoute
   '/repositories/$ownerId/$repositoryId/actions/runs/$runId': typeof appPagesRepositoryActionsRepositoryActionRunDotrouteRoute
   '/repositories/$ownerId/$repositoryId/content/files/$fileId': typeof appPagesRepositoryFilesRepositoryFileDetailsDotrouteRoute
-  '/api/repos/$owner/$repo/actions/runs/{-$runId}': typeof ApiReposOwnerRepoActionsRunsChar123RunIdChar125RouteRoute
-  '/api/repos/$owner/$repo/actions/workflows/snapshot-inventory': typeof ApiReposOwnerRepoActionsWorkflowsSnapshotInventoryRouteRouteWithChildren
-  '/api/repos/$owner/$repo/issues/$issueNumber/comments': typeof ApiReposOwnerRepoIssuesIssueNumberCommentsRouteRoute
-  '/api/repos/$owner/$repo/actions/runs/$runId/cancel': typeof ApiReposOwnerRepoActionsRunsRunIdCancelRouteRoute
-  '/api/repos/$owner/$repo/actions/runs/$runId/rerun': typeof ApiReposOwnerRepoActionsRunsRunIdRerunRouteRoute
-  '/api/repos/$owner/$repo/actions/workflows/snapshot-inventory/disable': typeof ApiReposOwnerRepoActionsWorkflowsSnapshotInventoryDisableRouteRoute
-  '/api/repos/$owner/$repo/actions/workflows/snapshot-inventory/dispatches': typeof ApiReposOwnerRepoActionsWorkflowsSnapshotInventoryDispatchesRouteRoute
-  '/api/repos/$owner/$repo/actions/workflows/snapshot-inventory/enable': typeof ApiReposOwnerRepoActionsWorkflowsSnapshotInventoryEnableRouteRoute
+  '/api/repos/$owner/$repo/actions/runs/{-$run_id}': typeof ApiReposOwnerRepoActionsRunsChar123Run_idChar125RouteRoute
+  '/api/repos/$owner/$repo/actions/workflows/$workflow_id': typeof ApiReposOwnerRepoActionsWorkflowsWorkflow_idRouteRouteWithChildren
+  '/api/repos/$owner/$repo/issues/$issue_number/comments': typeof ApiReposOwnerRepoIssuesIssue_numberCommentsRouteRoute
+  '/api/repos/$owner/$repo/actions/runs/$run_id/cancel': typeof ApiReposOwnerRepoActionsRunsRun_idCancelRouteRoute
+  '/api/repos/$owner/$repo/actions/runs/$run_id/rerun': typeof ApiReposOwnerRepoActionsRunsRun_idRerunRouteRoute
+  '/api/repos/$owner/$repo/actions/workflows/$workflow_id/disable': typeof ApiReposOwnerRepoActionsWorkflowsWorkflow_idDisableRouteRoute
+  '/api/repos/$owner/$repo/actions/workflows/$workflow_id/dispatches': typeof ApiReposOwnerRepoActionsWorkflowsWorkflow_idDispatchesRouteRoute
+  '/api/repos/$owner/$repo/actions/workflows/$workflow_id/enable': typeof ApiReposOwnerRepoActionsWorkflowsWorkflow_idEnableRouteRoute
 }
 export interface FileRoutesByTo {
   '/': typeof appPagesGlobalGlobalEntryDotrouteRoute
@@ -1159,37 +1150,37 @@ export interface FileRoutesByTo {
   '/quick/appointment': typeof appPagesQuickQuickAppointmentDotrouteRoute
   '/quick/participation': typeof appPagesQuickQuickParticipationDotrouteRoute
   '/quick/report': typeof appPagesQuickQuickReportDotrouteRoute
-  '/api/account/list-my-accounts': typeof ApiAccountListMyAccountsRouteRoute
-  '/api/account/manage-owners': typeof ApiAccountManageOwnersRouteRoute
-  '/api/account/manage-teams': typeof ApiAccountManageTeamsRouteRoute
-  '/api/account/read-account': typeof ApiAccountReadAccountRouteRoute
+  '/api/account/ownerships': typeof ApiAccountOwnershipsRouteRoute
+  '/api/account/teams': typeof ApiAccountTeamsRouteRoute
   '/api/automation/follow-ups': typeof ApiAutomationFollowUpsRouteRoute
   '/api/content/announcements': typeof ApiContentAnnouncementsRouteRoute
+  '/api/directory/account': typeof ApiDirectoryAccountRouteRoute
+  '/api/directory/accounts': typeof ApiDirectoryAccountsRouteRoute
   '/api/finance/claims': typeof ApiFinanceClaimsRouteRoute
-  '/api/iam/change-owner-eligibility': typeof ApiIamChangeOwnerEligibilityRouteRoute
-  '/api/iam/change-team-membership': typeof ApiIamChangeTeamMembershipRouteRoute
-  '/api/internal/retry-repository-events': typeof ApiInternalRetryRepositoryEventsRouteRoute
+  '/api/iam/memberships': typeof ApiIamMembershipsRouteRoute
+  '/api/iam/team-memberships': typeof ApiIamTeamMembershipsRouteRoute
+  '/api/internal/repository-event-retries': typeof ApiInternalRepositoryEventRetriesRouteRoute
   '/api/knowledge/entries': typeof ApiKnowledgeEntriesRouteRoute
   '/api/line/group-notifications': typeof ApiLineGroupNotificationsRouteRoute
   '/api/line/webhook': typeof webhooksLineRouteRoute
-  '/api/project/create-project': typeof ApiProjectCreateProjectRouteRoute
-  '/api/project/list-my-projects': typeof ApiProjectListMyProjectsRouteRoute
-  '/api/project/manage': typeof ApiProjectManageRouteRoute
-  '/api/project/manage-issue-items': typeof ApiProjectManageIssueItemsRouteRoute
-  '/api/project/read-public-container': typeof ApiProjectReadPublicContainerRouteRoute
-  '/api/repository/manage': typeof ApiRepositoryManageRouteRoute
-  '/api/repository/manage-access': typeof ApiRepositoryManageAccessRouteRoute
-  '/api/repository/read-public-container': typeof ApiRepositoryReadPublicContainerRouteRoute
+  '/api/projects/boards': typeof ApiProjectsBoardsRouteRoute
+  '/api/projects/items': typeof ApiProjectsItemsRouteRoute
+  '/api/projects/settings': typeof ApiProjectsSettingsRouteRoute
+  '/api/projects/summary': typeof ApiProjectsSummaryRouteRoute
+  '/api/repository/access': typeof ApiRepositoryAccessRouteRoute
+  '/api/repository/summary': typeof ApiRepositorySummaryRouteRoute
   '/api/telegram/identity': typeof ApiTelegramIdentityRouteRoute
   '/api/telegram/webhook': typeof webhooksTelegramRouteRoute
-  '/api/user/profile': typeof ApiUserProfileRouteRoute
-  '/api/repository': typeof ApiRepositoryIndexRoute
+  '/api/user/repos': typeof ApiUserReposRouteRoute
+  '/api/user': typeof ApiUserIndexRoute
   '/organizations/$organizationId': typeof appPagesIamAccountIamOrganizationDotrouteRoute
   '/projects/$ownerId': typeof appPagesProjectProjectOwnerProjectsDotrouteRoute
   '/repositories/$ownerId': typeof appPagesRepositoryRepositoryOwnerRepositoriesDotrouteRoute
   '/$username/$slug/$section': typeof appPagesRepositoryRepositorySectionSlugDotrouteRoute
   '/$username/teams/$slug': typeof appPagesIamTeamIamTeamSlugDotrouteRoute
+  '/api/orgs/$org/repos': typeof ApiOrgsOrgReposRouteRoute
   '/api/repository/files/download': typeof ApiRepositoryFilesDownloadRouteRoute
+  '/api/users/$username/repos': typeof ApiUsersUsernameReposRouteRoute
   '/projects/$ownerId/$projectNumber': typeof appPagesProjectProjectItemsDotrouteRoute
   '/repositories/$ownerId/$repositoryId': typeof appPagesRepositoryRepositoryIndexDotrouteRoute
   '/$username/$slug/$section/$number': typeof appPagesRepositoryRepositoryItemSlugDotrouteRoute
@@ -1240,22 +1231,22 @@ export interface FileRoutesByTo {
   '/api/repos/$owner/$repo/branches/$branch': typeof ApiReposOwnerRepoBranchesBranchRouteRoute
   '/api/repos/$owner/$repo/commits/$ref': typeof ApiReposOwnerRepoCommitsRefRouteRoute
   '/api/repos/$owner/$repo/compare/$basehead': typeof ApiReposOwnerRepoCompareBaseheadRouteRoute
-  '/api/repos/$owner/$repo/contents/$resourceId': typeof ApiReposOwnerRepoContentsResourceIdRouteRoute
-  '/api/repos/$owner/$repo/issues/$issueNumber': typeof ApiReposOwnerRepoIssuesIssueNumberRouteRouteWithChildren
+  '/api/repos/$owner/$repo/contents/$path': typeof ApiReposOwnerRepoContentsPathRouteRoute
+  '/api/repos/$owner/$repo/issues/$issue_number': typeof ApiReposOwnerRepoIssuesIssue_numberRouteRouteWithChildren
   '/api/repos/$owner/$repo/properties/values': typeof ApiReposOwnerRepoPropertiesValuesRouteRoute
-  '/api/repos/$owner/$repo/pulls/$pullNumber': typeof ApiReposOwnerRepoPullsPullNumberRouteRoute
+  '/api/repos/$owner/$repo/pulls/$pull_number': typeof ApiReposOwnerRepoPullsPull_numberRouteRoute
   '/api/repos/$owner/$repo/issues': typeof ApiReposOwnerRepoIssuesIndexRoute
   '/repositories/$ownerId/$repositoryId/content/files': typeof appPagesRepositoryFilesRepositoryFilesDotrouteRoute
   '/repositories/$ownerId/$repositoryId/actions/runs/$runId': typeof appPagesRepositoryActionsRepositoryActionRunDotrouteRoute
   '/repositories/$ownerId/$repositoryId/content/files/$fileId': typeof appPagesRepositoryFilesRepositoryFileDetailsDotrouteRoute
-  '/api/repos/$owner/$repo/actions/runs/{-$runId}': typeof ApiReposOwnerRepoActionsRunsChar123RunIdChar125RouteRoute
-  '/api/repos/$owner/$repo/actions/workflows/snapshot-inventory': typeof ApiReposOwnerRepoActionsWorkflowsSnapshotInventoryRouteRouteWithChildren
-  '/api/repos/$owner/$repo/issues/$issueNumber/comments': typeof ApiReposOwnerRepoIssuesIssueNumberCommentsRouteRoute
-  '/api/repos/$owner/$repo/actions/runs/$runId/cancel': typeof ApiReposOwnerRepoActionsRunsRunIdCancelRouteRoute
-  '/api/repos/$owner/$repo/actions/runs/$runId/rerun': typeof ApiReposOwnerRepoActionsRunsRunIdRerunRouteRoute
-  '/api/repos/$owner/$repo/actions/workflows/snapshot-inventory/disable': typeof ApiReposOwnerRepoActionsWorkflowsSnapshotInventoryDisableRouteRoute
-  '/api/repos/$owner/$repo/actions/workflows/snapshot-inventory/dispatches': typeof ApiReposOwnerRepoActionsWorkflowsSnapshotInventoryDispatchesRouteRoute
-  '/api/repos/$owner/$repo/actions/workflows/snapshot-inventory/enable': typeof ApiReposOwnerRepoActionsWorkflowsSnapshotInventoryEnableRouteRoute
+  '/api/repos/$owner/$repo/actions/runs/{-$run_id}': typeof ApiReposOwnerRepoActionsRunsChar123Run_idChar125RouteRoute
+  '/api/repos/$owner/$repo/actions/workflows/$workflow_id': typeof ApiReposOwnerRepoActionsWorkflowsWorkflow_idRouteRouteWithChildren
+  '/api/repos/$owner/$repo/issues/$issue_number/comments': typeof ApiReposOwnerRepoIssuesIssue_numberCommentsRouteRoute
+  '/api/repos/$owner/$repo/actions/runs/$run_id/cancel': typeof ApiReposOwnerRepoActionsRunsRun_idCancelRouteRoute
+  '/api/repos/$owner/$repo/actions/runs/$run_id/rerun': typeof ApiReposOwnerRepoActionsRunsRun_idRerunRouteRoute
+  '/api/repos/$owner/$repo/actions/workflows/$workflow_id/disable': typeof ApiReposOwnerRepoActionsWorkflowsWorkflow_idDisableRouteRoute
+  '/api/repos/$owner/$repo/actions/workflows/$workflow_id/dispatches': typeof ApiReposOwnerRepoActionsWorkflowsWorkflow_idDispatchesRouteRoute
+  '/api/repos/$owner/$repo/actions/workflows/$workflow_id/enable': typeof ApiReposOwnerRepoActionsWorkflowsWorkflow_idEnableRouteRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -1294,31 +1285,29 @@ export interface FileRoutesById {
   '/_mini-app/quick/appointment': typeof appPagesQuickQuickAppointmentDotrouteRoute
   '/_mini-app/quick/participation': typeof appPagesQuickQuickParticipationDotrouteRoute
   '/_mini-app/quick/report': typeof appPagesQuickQuickReportDotrouteRoute
-  '/api/account/list-my-accounts': typeof ApiAccountListMyAccountsRouteRoute
-  '/api/account/manage-owners': typeof ApiAccountManageOwnersRouteRoute
-  '/api/account/manage-teams': typeof ApiAccountManageTeamsRouteRoute
-  '/api/account/read-account': typeof ApiAccountReadAccountRouteRoute
+  '/api/account/ownerships': typeof ApiAccountOwnershipsRouteRoute
+  '/api/account/teams': typeof ApiAccountTeamsRouteRoute
   '/api/automation/follow-ups': typeof ApiAutomationFollowUpsRouteRoute
   '/api/content/announcements': typeof ApiContentAnnouncementsRouteRoute
+  '/api/directory/account': typeof ApiDirectoryAccountRouteRoute
+  '/api/directory/accounts': typeof ApiDirectoryAccountsRouteRoute
   '/api/finance/claims': typeof ApiFinanceClaimsRouteRoute
-  '/api/iam/change-owner-eligibility': typeof ApiIamChangeOwnerEligibilityRouteRoute
-  '/api/iam/change-team-membership': typeof ApiIamChangeTeamMembershipRouteRoute
-  '/api/internal/retry-repository-events': typeof ApiInternalRetryRepositoryEventsRouteRoute
+  '/api/iam/memberships': typeof ApiIamMembershipsRouteRoute
+  '/api/iam/team-memberships': typeof ApiIamTeamMembershipsRouteRoute
+  '/api/internal/repository-event-retries': typeof ApiInternalRepositoryEventRetriesRouteRoute
   '/api/knowledge/entries': typeof ApiKnowledgeEntriesRouteRoute
   '/api/line/group-notifications': typeof ApiLineGroupNotificationsRouteRoute
   '/api/line/webhook': typeof webhooksLineRouteRoute
-  '/api/project/create-project': typeof ApiProjectCreateProjectRouteRoute
-  '/api/project/list-my-projects': typeof ApiProjectListMyProjectsRouteRoute
-  '/api/project/manage': typeof ApiProjectManageRouteRoute
-  '/api/project/manage-issue-items': typeof ApiProjectManageIssueItemsRouteRoute
-  '/api/project/read-public-container': typeof ApiProjectReadPublicContainerRouteRoute
-  '/api/repository/manage': typeof ApiRepositoryManageRouteRoute
-  '/api/repository/manage-access': typeof ApiRepositoryManageAccessRouteRoute
-  '/api/repository/read-public-container': typeof ApiRepositoryReadPublicContainerRouteRoute
+  '/api/projects/boards': typeof ApiProjectsBoardsRouteRoute
+  '/api/projects/items': typeof ApiProjectsItemsRouteRoute
+  '/api/projects/settings': typeof ApiProjectsSettingsRouteRoute
+  '/api/projects/summary': typeof ApiProjectsSummaryRouteRoute
+  '/api/repository/access': typeof ApiRepositoryAccessRouteRoute
+  '/api/repository/summary': typeof ApiRepositorySummaryRouteRoute
   '/api/telegram/identity': typeof ApiTelegramIdentityRouteRoute
   '/api/telegram/webhook': typeof webhooksTelegramRouteRoute
-  '/api/user/profile': typeof ApiUserProfileRouteRoute
-  '/api/repository/': typeof ApiRepositoryIndexRoute
+  '/api/user/repos': typeof ApiUserReposRouteRoute
+  '/api/user/': typeof ApiUserIndexRoute
   '/_mini-app/organizations/$organizationId/': typeof appPagesIamAccountIamOrganizationDotrouteRoute
   '/_mini-app/projects/$ownerId/': typeof appPagesProjectProjectOwnerProjectsDotrouteRoute
   '/_mini-app/repositories/$ownerId/': typeof appPagesRepositoryRepositoryOwnerRepositoriesDotrouteRoute
@@ -1326,7 +1315,9 @@ export interface FileRoutesById {
   '/_mini-app/$username/teams/$slug': typeof appPagesIamTeamIamTeamSlugDotrouteRoute
   '/_mini-app/projects/$ownerId/$projectNumber': typeof appLayoutsProjectProjectMainDotrouteRouteWithChildren
   '/_mini-app/repositories/$ownerId/$repositoryId': typeof appLayoutsRepositoryRepositoryMainDotrouteRouteWithChildren
+  '/api/orgs/$org/repos': typeof ApiOrgsOrgReposRouteRoute
   '/api/repository/files/download': typeof ApiRepositoryFilesDownloadRouteRoute
+  '/api/users/$username/repos': typeof ApiUsersUsernameReposRouteRoute
   '/_mini-app/projects/$ownerId/$projectNumber/': typeof appPagesProjectProjectItemsDotrouteRoute
   '/_mini-app/repositories/$ownerId/$repositoryId/': typeof appPagesRepositoryRepositoryIndexDotrouteRoute
   '/_mini-app/$username/$slug/$section/$number': typeof appPagesRepositoryRepositoryItemSlugDotrouteRoute
@@ -1381,22 +1372,22 @@ export interface FileRoutesById {
   '/api/repos/$owner/$repo/branches/$branch': typeof ApiReposOwnerRepoBranchesBranchRouteRoute
   '/api/repos/$owner/$repo/commits/$ref': typeof ApiReposOwnerRepoCommitsRefRouteRoute
   '/api/repos/$owner/$repo/compare/$basehead': typeof ApiReposOwnerRepoCompareBaseheadRouteRoute
-  '/api/repos/$owner/$repo/contents/$resourceId': typeof ApiReposOwnerRepoContentsResourceIdRouteRoute
-  '/api/repos/$owner/$repo/issues/$issueNumber': typeof ApiReposOwnerRepoIssuesIssueNumberRouteRouteWithChildren
+  '/api/repos/$owner/$repo/contents/$path': typeof ApiReposOwnerRepoContentsPathRouteRoute
+  '/api/repos/$owner/$repo/issues/$issue_number': typeof ApiReposOwnerRepoIssuesIssue_numberRouteRouteWithChildren
   '/api/repos/$owner/$repo/properties/values': typeof ApiReposOwnerRepoPropertiesValuesRouteRoute
-  '/api/repos/$owner/$repo/pulls/$pullNumber': typeof ApiReposOwnerRepoPullsPullNumberRouteRoute
+  '/api/repos/$owner/$repo/pulls/$pull_number': typeof ApiReposOwnerRepoPullsPull_numberRouteRoute
   '/api/repos/$owner/$repo/issues/': typeof ApiReposOwnerRepoIssuesIndexRoute
   '/_mini-app/repositories/$ownerId/$repositoryId/content/files/': typeof appPagesRepositoryFilesRepositoryFilesDotrouteRoute
   '/_mini-app/repositories/$ownerId/$repositoryId/actions/runs/$runId': typeof appPagesRepositoryActionsRepositoryActionRunDotrouteRoute
   '/_mini-app/repositories/$ownerId/$repositoryId/content/files/$fileId': typeof appPagesRepositoryFilesRepositoryFileDetailsDotrouteRoute
-  '/api/repos/$owner/$repo/actions/runs/{-$runId}': typeof ApiReposOwnerRepoActionsRunsChar123RunIdChar125RouteRoute
-  '/api/repos/$owner/$repo/actions/workflows/snapshot-inventory': typeof ApiReposOwnerRepoActionsWorkflowsSnapshotInventoryRouteRouteWithChildren
-  '/api/repos/$owner/$repo/issues/$issueNumber/comments': typeof ApiReposOwnerRepoIssuesIssueNumberCommentsRouteRoute
-  '/api/repos/$owner/$repo/actions/runs/$runId/cancel': typeof ApiReposOwnerRepoActionsRunsRunIdCancelRouteRoute
-  '/api/repos/$owner/$repo/actions/runs/$runId/rerun': typeof ApiReposOwnerRepoActionsRunsRunIdRerunRouteRoute
-  '/api/repos/$owner/$repo/actions/workflows/snapshot-inventory/disable': typeof ApiReposOwnerRepoActionsWorkflowsSnapshotInventoryDisableRouteRoute
-  '/api/repos/$owner/$repo/actions/workflows/snapshot-inventory/dispatches': typeof ApiReposOwnerRepoActionsWorkflowsSnapshotInventoryDispatchesRouteRoute
-  '/api/repos/$owner/$repo/actions/workflows/snapshot-inventory/enable': typeof ApiReposOwnerRepoActionsWorkflowsSnapshotInventoryEnableRouteRoute
+  '/api/repos/$owner/$repo/actions/runs/{-$run_id}': typeof ApiReposOwnerRepoActionsRunsChar123Run_idChar125RouteRoute
+  '/api/repos/$owner/$repo/actions/workflows/$workflow_id': typeof ApiReposOwnerRepoActionsWorkflowsWorkflow_idRouteRouteWithChildren
+  '/api/repos/$owner/$repo/issues/$issue_number/comments': typeof ApiReposOwnerRepoIssuesIssue_numberCommentsRouteRoute
+  '/api/repos/$owner/$repo/actions/runs/$run_id/cancel': typeof ApiReposOwnerRepoActionsRunsRun_idCancelRouteRoute
+  '/api/repos/$owner/$repo/actions/runs/$run_id/rerun': typeof ApiReposOwnerRepoActionsRunsRun_idRerunRouteRoute
+  '/api/repos/$owner/$repo/actions/workflows/$workflow_id/disable': typeof ApiReposOwnerRepoActionsWorkflowsWorkflow_idDisableRouteRoute
+  '/api/repos/$owner/$repo/actions/workflows/$workflow_id/dispatches': typeof ApiReposOwnerRepoActionsWorkflowsWorkflow_idDispatchesRouteRoute
+  '/api/repos/$owner/$repo/actions/workflows/$workflow_id/enable': typeof ApiReposOwnerRepoActionsWorkflowsWorkflow_idEnableRouteRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -1435,31 +1426,29 @@ export interface FileRouteTypes {
     | '/quick/appointment'
     | '/quick/participation'
     | '/quick/report'
-    | '/api/account/list-my-accounts'
-    | '/api/account/manage-owners'
-    | '/api/account/manage-teams'
-    | '/api/account/read-account'
+    | '/api/account/ownerships'
+    | '/api/account/teams'
     | '/api/automation/follow-ups'
     | '/api/content/announcements'
+    | '/api/directory/account'
+    | '/api/directory/accounts'
     | '/api/finance/claims'
-    | '/api/iam/change-owner-eligibility'
-    | '/api/iam/change-team-membership'
-    | '/api/internal/retry-repository-events'
+    | '/api/iam/memberships'
+    | '/api/iam/team-memberships'
+    | '/api/internal/repository-event-retries'
     | '/api/knowledge/entries'
     | '/api/line/group-notifications'
     | '/api/line/webhook'
-    | '/api/project/create-project'
-    | '/api/project/list-my-projects'
-    | '/api/project/manage'
-    | '/api/project/manage-issue-items'
-    | '/api/project/read-public-container'
-    | '/api/repository/manage'
-    | '/api/repository/manage-access'
-    | '/api/repository/read-public-container'
+    | '/api/projects/boards'
+    | '/api/projects/items'
+    | '/api/projects/settings'
+    | '/api/projects/summary'
+    | '/api/repository/access'
+    | '/api/repository/summary'
     | '/api/telegram/identity'
     | '/api/telegram/webhook'
-    | '/api/user/profile'
-    | '/api/repository/'
+    | '/api/user/repos'
+    | '/api/user/'
     | '/organizations/$organizationId/'
     | '/projects/$ownerId/'
     | '/repositories/$ownerId/'
@@ -1467,7 +1456,9 @@ export interface FileRouteTypes {
     | '/$username/teams/$slug'
     | '/projects/$ownerId/$projectNumber'
     | '/repositories/$ownerId/$repositoryId'
+    | '/api/orgs/$org/repos'
     | '/api/repository/files/download'
+    | '/api/users/$username/repos'
     | '/projects/$ownerId/$projectNumber/'
     | '/repositories/$ownerId/$repositoryId/'
     | '/$username/$slug/$section/$number'
@@ -1522,22 +1513,22 @@ export interface FileRouteTypes {
     | '/api/repos/$owner/$repo/branches/$branch'
     | '/api/repos/$owner/$repo/commits/$ref'
     | '/api/repos/$owner/$repo/compare/$basehead'
-    | '/api/repos/$owner/$repo/contents/$resourceId'
-    | '/api/repos/$owner/$repo/issues/$issueNumber'
+    | '/api/repos/$owner/$repo/contents/$path'
+    | '/api/repos/$owner/$repo/issues/$issue_number'
     | '/api/repos/$owner/$repo/properties/values'
-    | '/api/repos/$owner/$repo/pulls/$pullNumber'
+    | '/api/repos/$owner/$repo/pulls/$pull_number'
     | '/api/repos/$owner/$repo/issues/'
     | '/repositories/$ownerId/$repositoryId/content/files/'
     | '/repositories/$ownerId/$repositoryId/actions/runs/$runId'
     | '/repositories/$ownerId/$repositoryId/content/files/$fileId'
-    | '/api/repos/$owner/$repo/actions/runs/{-$runId}'
-    | '/api/repos/$owner/$repo/actions/workflows/snapshot-inventory'
-    | '/api/repos/$owner/$repo/issues/$issueNumber/comments'
-    | '/api/repos/$owner/$repo/actions/runs/$runId/cancel'
-    | '/api/repos/$owner/$repo/actions/runs/$runId/rerun'
-    | '/api/repos/$owner/$repo/actions/workflows/snapshot-inventory/disable'
-    | '/api/repos/$owner/$repo/actions/workflows/snapshot-inventory/dispatches'
-    | '/api/repos/$owner/$repo/actions/workflows/snapshot-inventory/enable'
+    | '/api/repos/$owner/$repo/actions/runs/{-$run_id}'
+    | '/api/repos/$owner/$repo/actions/workflows/$workflow_id'
+    | '/api/repos/$owner/$repo/issues/$issue_number/comments'
+    | '/api/repos/$owner/$repo/actions/runs/$run_id/cancel'
+    | '/api/repos/$owner/$repo/actions/runs/$run_id/rerun'
+    | '/api/repos/$owner/$repo/actions/workflows/$workflow_id/disable'
+    | '/api/repos/$owner/$repo/actions/workflows/$workflow_id/dispatches'
+    | '/api/repos/$owner/$repo/actions/workflows/$workflow_id/enable'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -1573,37 +1564,37 @@ export interface FileRouteTypes {
     | '/quick/appointment'
     | '/quick/participation'
     | '/quick/report'
-    | '/api/account/list-my-accounts'
-    | '/api/account/manage-owners'
-    | '/api/account/manage-teams'
-    | '/api/account/read-account'
+    | '/api/account/ownerships'
+    | '/api/account/teams'
     | '/api/automation/follow-ups'
     | '/api/content/announcements'
+    | '/api/directory/account'
+    | '/api/directory/accounts'
     | '/api/finance/claims'
-    | '/api/iam/change-owner-eligibility'
-    | '/api/iam/change-team-membership'
-    | '/api/internal/retry-repository-events'
+    | '/api/iam/memberships'
+    | '/api/iam/team-memberships'
+    | '/api/internal/repository-event-retries'
     | '/api/knowledge/entries'
     | '/api/line/group-notifications'
     | '/api/line/webhook'
-    | '/api/project/create-project'
-    | '/api/project/list-my-projects'
-    | '/api/project/manage'
-    | '/api/project/manage-issue-items'
-    | '/api/project/read-public-container'
-    | '/api/repository/manage'
-    | '/api/repository/manage-access'
-    | '/api/repository/read-public-container'
+    | '/api/projects/boards'
+    | '/api/projects/items'
+    | '/api/projects/settings'
+    | '/api/projects/summary'
+    | '/api/repository/access'
+    | '/api/repository/summary'
     | '/api/telegram/identity'
     | '/api/telegram/webhook'
-    | '/api/user/profile'
-    | '/api/repository'
+    | '/api/user/repos'
+    | '/api/user'
     | '/organizations/$organizationId'
     | '/projects/$ownerId'
     | '/repositories/$ownerId'
     | '/$username/$slug/$section'
     | '/$username/teams/$slug'
+    | '/api/orgs/$org/repos'
     | '/api/repository/files/download'
+    | '/api/users/$username/repos'
     | '/projects/$ownerId/$projectNumber'
     | '/repositories/$ownerId/$repositoryId'
     | '/$username/$slug/$section/$number'
@@ -1654,22 +1645,22 @@ export interface FileRouteTypes {
     | '/api/repos/$owner/$repo/branches/$branch'
     | '/api/repos/$owner/$repo/commits/$ref'
     | '/api/repos/$owner/$repo/compare/$basehead'
-    | '/api/repos/$owner/$repo/contents/$resourceId'
-    | '/api/repos/$owner/$repo/issues/$issueNumber'
+    | '/api/repos/$owner/$repo/contents/$path'
+    | '/api/repos/$owner/$repo/issues/$issue_number'
     | '/api/repos/$owner/$repo/properties/values'
-    | '/api/repos/$owner/$repo/pulls/$pullNumber'
+    | '/api/repos/$owner/$repo/pulls/$pull_number'
     | '/api/repos/$owner/$repo/issues'
     | '/repositories/$ownerId/$repositoryId/content/files'
     | '/repositories/$ownerId/$repositoryId/actions/runs/$runId'
     | '/repositories/$ownerId/$repositoryId/content/files/$fileId'
-    | '/api/repos/$owner/$repo/actions/runs/{-$runId}'
-    | '/api/repos/$owner/$repo/actions/workflows/snapshot-inventory'
-    | '/api/repos/$owner/$repo/issues/$issueNumber/comments'
-    | '/api/repos/$owner/$repo/actions/runs/$runId/cancel'
-    | '/api/repos/$owner/$repo/actions/runs/$runId/rerun'
-    | '/api/repos/$owner/$repo/actions/workflows/snapshot-inventory/disable'
-    | '/api/repos/$owner/$repo/actions/workflows/snapshot-inventory/dispatches'
-    | '/api/repos/$owner/$repo/actions/workflows/snapshot-inventory/enable'
+    | '/api/repos/$owner/$repo/actions/runs/{-$run_id}'
+    | '/api/repos/$owner/$repo/actions/workflows/$workflow_id'
+    | '/api/repos/$owner/$repo/issues/$issue_number/comments'
+    | '/api/repos/$owner/$repo/actions/runs/$run_id/cancel'
+    | '/api/repos/$owner/$repo/actions/runs/$run_id/rerun'
+    | '/api/repos/$owner/$repo/actions/workflows/$workflow_id/disable'
+    | '/api/repos/$owner/$repo/actions/workflows/$workflow_id/dispatches'
+    | '/api/repos/$owner/$repo/actions/workflows/$workflow_id/enable'
   id:
     | '__root__'
     | '/_mini-app'
@@ -1707,31 +1698,29 @@ export interface FileRouteTypes {
     | '/_mini-app/quick/appointment'
     | '/_mini-app/quick/participation'
     | '/_mini-app/quick/report'
-    | '/api/account/list-my-accounts'
-    | '/api/account/manage-owners'
-    | '/api/account/manage-teams'
-    | '/api/account/read-account'
+    | '/api/account/ownerships'
+    | '/api/account/teams'
     | '/api/automation/follow-ups'
     | '/api/content/announcements'
+    | '/api/directory/account'
+    | '/api/directory/accounts'
     | '/api/finance/claims'
-    | '/api/iam/change-owner-eligibility'
-    | '/api/iam/change-team-membership'
-    | '/api/internal/retry-repository-events'
+    | '/api/iam/memberships'
+    | '/api/iam/team-memberships'
+    | '/api/internal/repository-event-retries'
     | '/api/knowledge/entries'
     | '/api/line/group-notifications'
     | '/api/line/webhook'
-    | '/api/project/create-project'
-    | '/api/project/list-my-projects'
-    | '/api/project/manage'
-    | '/api/project/manage-issue-items'
-    | '/api/project/read-public-container'
-    | '/api/repository/manage'
-    | '/api/repository/manage-access'
-    | '/api/repository/read-public-container'
+    | '/api/projects/boards'
+    | '/api/projects/items'
+    | '/api/projects/settings'
+    | '/api/projects/summary'
+    | '/api/repository/access'
+    | '/api/repository/summary'
     | '/api/telegram/identity'
     | '/api/telegram/webhook'
-    | '/api/user/profile'
-    | '/api/repository/'
+    | '/api/user/repos'
+    | '/api/user/'
     | '/_mini-app/organizations/$organizationId/'
     | '/_mini-app/projects/$ownerId/'
     | '/_mini-app/repositories/$ownerId/'
@@ -1739,7 +1728,9 @@ export interface FileRouteTypes {
     | '/_mini-app/$username/teams/$slug'
     | '/_mini-app/projects/$ownerId/$projectNumber'
     | '/_mini-app/repositories/$ownerId/$repositoryId'
+    | '/api/orgs/$org/repos'
     | '/api/repository/files/download'
+    | '/api/users/$username/repos'
     | '/_mini-app/projects/$ownerId/$projectNumber/'
     | '/_mini-app/repositories/$ownerId/$repositoryId/'
     | '/_mini-app/$username/$slug/$section/$number'
@@ -1794,54 +1785,54 @@ export interface FileRouteTypes {
     | '/api/repos/$owner/$repo/branches/$branch'
     | '/api/repos/$owner/$repo/commits/$ref'
     | '/api/repos/$owner/$repo/compare/$basehead'
-    | '/api/repos/$owner/$repo/contents/$resourceId'
-    | '/api/repos/$owner/$repo/issues/$issueNumber'
+    | '/api/repos/$owner/$repo/contents/$path'
+    | '/api/repos/$owner/$repo/issues/$issue_number'
     | '/api/repos/$owner/$repo/properties/values'
-    | '/api/repos/$owner/$repo/pulls/$pullNumber'
+    | '/api/repos/$owner/$repo/pulls/$pull_number'
     | '/api/repos/$owner/$repo/issues/'
     | '/_mini-app/repositories/$ownerId/$repositoryId/content/files/'
     | '/_mini-app/repositories/$ownerId/$repositoryId/actions/runs/$runId'
     | '/_mini-app/repositories/$ownerId/$repositoryId/content/files/$fileId'
-    | '/api/repos/$owner/$repo/actions/runs/{-$runId}'
-    | '/api/repos/$owner/$repo/actions/workflows/snapshot-inventory'
-    | '/api/repos/$owner/$repo/issues/$issueNumber/comments'
-    | '/api/repos/$owner/$repo/actions/runs/$runId/cancel'
-    | '/api/repos/$owner/$repo/actions/runs/$runId/rerun'
-    | '/api/repos/$owner/$repo/actions/workflows/snapshot-inventory/disable'
-    | '/api/repos/$owner/$repo/actions/workflows/snapshot-inventory/dispatches'
-    | '/api/repos/$owner/$repo/actions/workflows/snapshot-inventory/enable'
+    | '/api/repos/$owner/$repo/actions/runs/{-$run_id}'
+    | '/api/repos/$owner/$repo/actions/workflows/$workflow_id'
+    | '/api/repos/$owner/$repo/issues/$issue_number/comments'
+    | '/api/repos/$owner/$repo/actions/runs/$run_id/cancel'
+    | '/api/repos/$owner/$repo/actions/runs/$run_id/rerun'
+    | '/api/repos/$owner/$repo/actions/workflows/$workflow_id/disable'
+    | '/api/repos/$owner/$repo/actions/workflows/$workflow_id/dispatches'
+    | '/api/repos/$owner/$repo/actions/workflows/$workflow_id/enable'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   appLayoutsMiniAppMiniAppMainDotrouteRoute: typeof appLayoutsMiniAppMiniAppMainDotrouteRouteWithChildren
   ApiFirebaseSessionRouteRoute: typeof ApiFirebaseSessionRouteRoute
   ApiFirebaseTokenRouteRoute: typeof ApiFirebaseTokenRouteRoute
-  ApiAccountListMyAccountsRouteRoute: typeof ApiAccountListMyAccountsRouteRoute
-  ApiAccountManageOwnersRouteRoute: typeof ApiAccountManageOwnersRouteRoute
-  ApiAccountManageTeamsRouteRoute: typeof ApiAccountManageTeamsRouteRoute
-  ApiAccountReadAccountRouteRoute: typeof ApiAccountReadAccountRouteRoute
+  ApiAccountOwnershipsRouteRoute: typeof ApiAccountOwnershipsRouteRoute
+  ApiAccountTeamsRouteRoute: typeof ApiAccountTeamsRouteRoute
   ApiAutomationFollowUpsRouteRoute: typeof ApiAutomationFollowUpsRouteRoute
   ApiContentAnnouncementsRouteRoute: typeof ApiContentAnnouncementsRouteRoute
+  ApiDirectoryAccountRouteRoute: typeof ApiDirectoryAccountRouteRoute
+  ApiDirectoryAccountsRouteRoute: typeof ApiDirectoryAccountsRouteRoute
   ApiFinanceClaimsRouteRoute: typeof ApiFinanceClaimsRouteRoute
-  ApiIamChangeOwnerEligibilityRouteRoute: typeof ApiIamChangeOwnerEligibilityRouteRoute
-  ApiIamChangeTeamMembershipRouteRoute: typeof ApiIamChangeTeamMembershipRouteRoute
-  ApiInternalRetryRepositoryEventsRouteRoute: typeof ApiInternalRetryRepositoryEventsRouteRoute
+  ApiIamMembershipsRouteRoute: typeof ApiIamMembershipsRouteRoute
+  ApiIamTeamMembershipsRouteRoute: typeof ApiIamTeamMembershipsRouteRoute
+  ApiInternalRepositoryEventRetriesRouteRoute: typeof ApiInternalRepositoryEventRetriesRouteRoute
   ApiKnowledgeEntriesRouteRoute: typeof ApiKnowledgeEntriesRouteRoute
   ApiLineGroupNotificationsRouteRoute: typeof ApiLineGroupNotificationsRouteRoute
   webhooksLineRouteRoute: typeof webhooksLineRouteRoute
-  ApiProjectCreateProjectRouteRoute: typeof ApiProjectCreateProjectRouteRoute
-  ApiProjectListMyProjectsRouteRoute: typeof ApiProjectListMyProjectsRouteRoute
-  ApiProjectManageRouteRoute: typeof ApiProjectManageRouteRoute
-  ApiProjectManageIssueItemsRouteRoute: typeof ApiProjectManageIssueItemsRouteRoute
-  ApiProjectReadPublicContainerRouteRoute: typeof ApiProjectReadPublicContainerRouteRoute
-  ApiRepositoryManageRouteRoute: typeof ApiRepositoryManageRouteRoute
-  ApiRepositoryManageAccessRouteRoute: typeof ApiRepositoryManageAccessRouteRoute
-  ApiRepositoryReadPublicContainerRouteRoute: typeof ApiRepositoryReadPublicContainerRouteRoute
+  ApiProjectsBoardsRouteRoute: typeof ApiProjectsBoardsRouteRoute
+  ApiProjectsItemsRouteRoute: typeof ApiProjectsItemsRouteRoute
+  ApiProjectsSettingsRouteRoute: typeof ApiProjectsSettingsRouteRoute
+  ApiProjectsSummaryRouteRoute: typeof ApiProjectsSummaryRouteRoute
+  ApiRepositoryAccessRouteRoute: typeof ApiRepositoryAccessRouteRoute
+  ApiRepositorySummaryRouteRoute: typeof ApiRepositorySummaryRouteRoute
   ApiTelegramIdentityRouteRoute: typeof ApiTelegramIdentityRouteRoute
   webhooksTelegramRouteRoute: typeof webhooksTelegramRouteRoute
-  ApiUserProfileRouteRoute: typeof ApiUserProfileRouteRoute
-  ApiRepositoryIndexRoute: typeof ApiRepositoryIndexRoute
+  ApiUserReposRouteRoute: typeof ApiUserReposRouteRoute
+  ApiUserIndexRoute: typeof ApiUserIndexRoute
+  ApiOrgsOrgReposRouteRoute: typeof ApiOrgsOrgReposRouteRoute
   ApiRepositoryFilesDownloadRouteRoute: typeof ApiRepositoryFilesDownloadRouteRoute
+  ApiUsersUsernameReposRouteRoute: typeof ApiUsersUsernameReposRouteRoute
   ApiReposOwnerRepoBranchesRouteRoute: typeof ApiReposOwnerRepoBranchesRouteRouteWithChildren
   ApiReposOwnerRepoCommitsRouteRoute: typeof ApiReposOwnerRepoCommitsRouteRouteWithChildren
   ApiReposOwnerRepoForksRouteRoute: typeof ApiReposOwnerRepoForksRouteRoute
@@ -1851,14 +1842,14 @@ export interface RootRouteChildren {
   ApiReposOwnerRepoVersionControlRouteRoute: typeof ApiReposOwnerRepoVersionControlRouteRoute
   ApiReposOwnerRepoIndexRoute: typeof ApiReposOwnerRepoIndexRoute
   ApiReposOwnerRepoCompareBaseheadRouteRoute: typeof ApiReposOwnerRepoCompareBaseheadRouteRoute
-  ApiReposOwnerRepoContentsResourceIdRouteRoute: typeof ApiReposOwnerRepoContentsResourceIdRouteRoute
-  ApiReposOwnerRepoIssuesIssueNumberRouteRoute: typeof ApiReposOwnerRepoIssuesIssueNumberRouteRouteWithChildren
+  ApiReposOwnerRepoContentsPathRouteRoute: typeof ApiReposOwnerRepoContentsPathRouteRoute
+  ApiReposOwnerRepoIssuesIssue_numberRouteRoute: typeof ApiReposOwnerRepoIssuesIssue_numberRouteRouteWithChildren
   ApiReposOwnerRepoPropertiesValuesRouteRoute: typeof ApiReposOwnerRepoPropertiesValuesRouteRoute
   ApiReposOwnerRepoIssuesIndexRoute: typeof ApiReposOwnerRepoIssuesIndexRoute
-  ApiReposOwnerRepoActionsRunsChar123RunIdChar125RouteRoute: typeof ApiReposOwnerRepoActionsRunsChar123RunIdChar125RouteRoute
-  ApiReposOwnerRepoActionsWorkflowsSnapshotInventoryRouteRoute: typeof ApiReposOwnerRepoActionsWorkflowsSnapshotInventoryRouteRouteWithChildren
-  ApiReposOwnerRepoActionsRunsRunIdCancelRouteRoute: typeof ApiReposOwnerRepoActionsRunsRunIdCancelRouteRoute
-  ApiReposOwnerRepoActionsRunsRunIdRerunRouteRoute: typeof ApiReposOwnerRepoActionsRunsRunIdRerunRouteRoute
+  ApiReposOwnerRepoActionsRunsChar123Run_idChar125RouteRoute: typeof ApiReposOwnerRepoActionsRunsChar123Run_idChar125RouteRoute
+  ApiReposOwnerRepoActionsWorkflowsWorkflow_idRouteRoute: typeof ApiReposOwnerRepoActionsWorkflowsWorkflow_idRouteRouteWithChildren
+  ApiReposOwnerRepoActionsRunsRun_idCancelRouteRoute: typeof ApiReposOwnerRepoActionsRunsRun_idCancelRouteRoute
+  ApiReposOwnerRepoActionsRunsRun_idRerunRouteRoute: typeof ApiReposOwnerRepoActionsRunsRun_idRerunRouteRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -2108,32 +2099,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof appPagesQuickQuickReportDotrouteRouteImport
       parentRoute: typeof appLayoutsMiniAppMiniAppMainDotrouteRoute
     }
-    '/api/account/list-my-accounts': {
-      id: '/api/account/list-my-accounts'
-      path: '/api/account/list-my-accounts'
-      fullPath: '/api/account/list-my-accounts'
-      preLoaderRoute: typeof ApiAccountListMyAccountsRouteRouteImport
+    '/api/account/ownerships': {
+      id: '/api/account/ownerships'
+      path: '/api/account/ownerships'
+      fullPath: '/api/account/ownerships'
+      preLoaderRoute: typeof ApiAccountOwnershipsRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/account/manage-owners': {
-      id: '/api/account/manage-owners'
-      path: '/api/account/manage-owners'
-      fullPath: '/api/account/manage-owners'
-      preLoaderRoute: typeof ApiAccountManageOwnersRouteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/account/manage-teams': {
-      id: '/api/account/manage-teams'
-      path: '/api/account/manage-teams'
-      fullPath: '/api/account/manage-teams'
-      preLoaderRoute: typeof ApiAccountManageTeamsRouteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/account/read-account': {
-      id: '/api/account/read-account'
-      path: '/api/account/read-account'
-      fullPath: '/api/account/read-account'
-      preLoaderRoute: typeof ApiAccountReadAccountRouteRouteImport
+    '/api/account/teams': {
+      id: '/api/account/teams'
+      path: '/api/account/teams'
+      fullPath: '/api/account/teams'
+      preLoaderRoute: typeof ApiAccountTeamsRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/automation/follow-ups': {
@@ -2150,6 +2127,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiContentAnnouncementsRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/directory/account': {
+      id: '/api/directory/account'
+      path: '/api/directory/account'
+      fullPath: '/api/directory/account'
+      preLoaderRoute: typeof ApiDirectoryAccountRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/directory/accounts': {
+      id: '/api/directory/accounts'
+      path: '/api/directory/accounts'
+      fullPath: '/api/directory/accounts'
+      preLoaderRoute: typeof ApiDirectoryAccountsRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/finance/claims': {
       id: '/api/finance/claims'
       path: '/api/finance/claims'
@@ -2157,25 +2148,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiFinanceClaimsRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/iam/change-owner-eligibility': {
-      id: '/api/iam/change-owner-eligibility'
-      path: '/api/iam/change-owner-eligibility'
-      fullPath: '/api/iam/change-owner-eligibility'
-      preLoaderRoute: typeof ApiIamChangeOwnerEligibilityRouteRouteImport
+    '/api/iam/memberships': {
+      id: '/api/iam/memberships'
+      path: '/api/iam/memberships'
+      fullPath: '/api/iam/memberships'
+      preLoaderRoute: typeof ApiIamMembershipsRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/iam/change-team-membership': {
-      id: '/api/iam/change-team-membership'
-      path: '/api/iam/change-team-membership'
-      fullPath: '/api/iam/change-team-membership'
-      preLoaderRoute: typeof ApiIamChangeTeamMembershipRouteRouteImport
+    '/api/iam/team-memberships': {
+      id: '/api/iam/team-memberships'
+      path: '/api/iam/team-memberships'
+      fullPath: '/api/iam/team-memberships'
+      preLoaderRoute: typeof ApiIamTeamMembershipsRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/internal/retry-repository-events': {
-      id: '/api/internal/retry-repository-events'
-      path: '/api/internal/retry-repository-events'
-      fullPath: '/api/internal/retry-repository-events'
-      preLoaderRoute: typeof ApiInternalRetryRepositoryEventsRouteRouteImport
+    '/api/internal/repository-event-retries': {
+      id: '/api/internal/repository-event-retries'
+      path: '/api/internal/repository-event-retries'
+      fullPath: '/api/internal/repository-event-retries'
+      preLoaderRoute: typeof ApiInternalRepositoryEventRetriesRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/knowledge/entries': {
@@ -2199,67 +2190,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof webhooksLineRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/project/create-project': {
-      id: '/api/project/create-project'
-      path: '/api/project/create-project'
-      fullPath: '/api/project/create-project'
-      preLoaderRoute: typeof ApiProjectCreateProjectRouteRouteImport
+    '/api/projects/boards': {
+      id: '/api/projects/boards'
+      path: '/api/projects/boards'
+      fullPath: '/api/projects/boards'
+      preLoaderRoute: typeof ApiProjectsBoardsRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/project/list-my-projects': {
-      id: '/api/project/list-my-projects'
-      path: '/api/project/list-my-projects'
-      fullPath: '/api/project/list-my-projects'
-      preLoaderRoute: typeof ApiProjectListMyProjectsRouteRouteImport
+    '/api/projects/items': {
+      id: '/api/projects/items'
+      path: '/api/projects/items'
+      fullPath: '/api/projects/items'
+      preLoaderRoute: typeof ApiProjectsItemsRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/project/manage': {
-      id: '/api/project/manage'
-      path: '/api/project/manage'
-      fullPath: '/api/project/manage'
-      preLoaderRoute: typeof ApiProjectManageRouteRouteImport
+    '/api/projects/settings': {
+      id: '/api/projects/settings'
+      path: '/api/projects/settings'
+      fullPath: '/api/projects/settings'
+      preLoaderRoute: typeof ApiProjectsSettingsRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/project/manage-issue-items': {
-      id: '/api/project/manage-issue-items'
-      path: '/api/project/manage-issue-items'
-      fullPath: '/api/project/manage-issue-items'
-      preLoaderRoute: typeof ApiProjectManageIssueItemsRouteRouteImport
+    '/api/projects/summary': {
+      id: '/api/projects/summary'
+      path: '/api/projects/summary'
+      fullPath: '/api/projects/summary'
+      preLoaderRoute: typeof ApiProjectsSummaryRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/project/read-public-container': {
-      id: '/api/project/read-public-container'
-      path: '/api/project/read-public-container'
-      fullPath: '/api/project/read-public-container'
-      preLoaderRoute: typeof ApiProjectReadPublicContainerRouteRouteImport
+    '/api/repository/access': {
+      id: '/api/repository/access'
+      path: '/api/repository/access'
+      fullPath: '/api/repository/access'
+      preLoaderRoute: typeof ApiRepositoryAccessRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/repository/': {
-      id: '/api/repository/'
-      path: '/api/repository'
-      fullPath: '/api/repository/'
-      preLoaderRoute: typeof ApiRepositoryIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/repository/manage': {
-      id: '/api/repository/manage'
-      path: '/api/repository/manage'
-      fullPath: '/api/repository/manage'
-      preLoaderRoute: typeof ApiRepositoryManageRouteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/repository/manage-access': {
-      id: '/api/repository/manage-access'
-      path: '/api/repository/manage-access'
-      fullPath: '/api/repository/manage-access'
-      preLoaderRoute: typeof ApiRepositoryManageAccessRouteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/repository/read-public-container': {
-      id: '/api/repository/read-public-container'
-      path: '/api/repository/read-public-container'
-      fullPath: '/api/repository/read-public-container'
-      preLoaderRoute: typeof ApiRepositoryReadPublicContainerRouteRouteImport
+    '/api/repository/summary': {
+      id: '/api/repository/summary'
+      path: '/api/repository/summary'
+      fullPath: '/api/repository/summary'
+      preLoaderRoute: typeof ApiRepositorySummaryRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/telegram/identity': {
@@ -2276,11 +2246,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof webhooksTelegramRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/user/profile': {
-      id: '/api/user/profile'
-      path: '/api/user/profile'
-      fullPath: '/api/user/profile'
-      preLoaderRoute: typeof ApiUserProfileRouteRouteImport
+    '/api/user/': {
+      id: '/api/user/'
+      path: '/api/user'
+      fullPath: '/api/user/'
+      preLoaderRoute: typeof ApiUserIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/user/repos': {
+      id: '/api/user/repos'
+      path: '/api/user/repos'
+      fullPath: '/api/user/repos'
+      preLoaderRoute: typeof ApiUserReposRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_mini-app/$username/$slug/$section': {
@@ -2332,11 +2309,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof appLayoutsRepositoryRepositoryMainDotrouteRouteImport
       parentRoute: typeof appLayoutsMiniAppMiniAppMainDotrouteRoute
     }
+    '/api/orgs/$org/repos': {
+      id: '/api/orgs/$org/repos'
+      path: '/api/orgs/$org/repos'
+      fullPath: '/api/orgs/$org/repos'
+      preLoaderRoute: typeof ApiOrgsOrgReposRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/repository/files/download': {
       id: '/api/repository/files/download'
       path: '/api/repository/files/download'
       fullPath: '/api/repository/files/download'
       preLoaderRoute: typeof ApiRepositoryFilesDownloadRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/users/$username/repos': {
+      id: '/api/users/$username/repos'
+      path: '/api/users/$username/repos'
+      fullPath: '/api/users/$username/repos'
+      preLoaderRoute: typeof ApiUsersUsernameReposRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_mini-app/$username/$slug/$section/$number': {
@@ -2717,11 +2708,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiReposOwnerRepoCompareBaseheadRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/repos/$owner/$repo/contents/$resourceId': {
-      id: '/api/repos/$owner/$repo/contents/$resourceId'
-      path: '/api/repos/$owner/$repo/contents/$resourceId'
-      fullPath: '/api/repos/$owner/$repo/contents/$resourceId'
-      preLoaderRoute: typeof ApiReposOwnerRepoContentsResourceIdRouteRouteImport
+    '/api/repos/$owner/$repo/contents/$path': {
+      id: '/api/repos/$owner/$repo/contents/$path'
+      path: '/api/repos/$owner/$repo/contents/$path'
+      fullPath: '/api/repos/$owner/$repo/contents/$path'
+      preLoaderRoute: typeof ApiReposOwnerRepoContentsPathRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/repos/$owner/$repo/issues/': {
@@ -2731,11 +2722,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiReposOwnerRepoIssuesIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/repos/$owner/$repo/issues/$issueNumber': {
-      id: '/api/repos/$owner/$repo/issues/$issueNumber'
-      path: '/api/repos/$owner/$repo/issues/$issueNumber'
-      fullPath: '/api/repos/$owner/$repo/issues/$issueNumber'
-      preLoaderRoute: typeof ApiReposOwnerRepoIssuesIssueNumberRouteRouteImport
+    '/api/repos/$owner/$repo/issues/$issue_number': {
+      id: '/api/repos/$owner/$repo/issues/$issue_number'
+      path: '/api/repos/$owner/$repo/issues/$issue_number'
+      fullPath: '/api/repos/$owner/$repo/issues/$issue_number'
+      preLoaderRoute: typeof ApiReposOwnerRepoIssuesIssue_numberRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/repos/$owner/$repo/properties/values': {
@@ -2745,11 +2736,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiReposOwnerRepoPropertiesValuesRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/repos/$owner/$repo/pulls/$pullNumber': {
-      id: '/api/repos/$owner/$repo/pulls/$pullNumber'
-      path: '/$pullNumber'
-      fullPath: '/api/repos/$owner/$repo/pulls/$pullNumber'
-      preLoaderRoute: typeof ApiReposOwnerRepoPullsPullNumberRouteRouteImport
+    '/api/repos/$owner/$repo/pulls/$pull_number': {
+      id: '/api/repos/$owner/$repo/pulls/$pull_number'
+      path: '/$pull_number'
+      fullPath: '/api/repos/$owner/$repo/pulls/$pull_number'
+      preLoaderRoute: typeof ApiReposOwnerRepoPullsPull_numberRouteRouteImport
       parentRoute: typeof ApiReposOwnerRepoPullsRouteRoute
     }
     '/_mini-app/repositories/$ownerId/$repositoryId/actions/runs/$runId': {
@@ -2773,61 +2764,61 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof appPagesRepositoryFilesRepositoryFileDetailsDotrouteRouteImport
       parentRoute: typeof appLayoutsRepositoryRepositoryContentDotrouteRoute
     }
-    '/api/repos/$owner/$repo/actions/runs/{-$runId}': {
-      id: '/api/repos/$owner/$repo/actions/runs/{-$runId}'
-      path: '/api/repos/$owner/$repo/actions/runs/{-$runId}'
-      fullPath: '/api/repos/$owner/$repo/actions/runs/{-$runId}'
-      preLoaderRoute: typeof ApiReposOwnerRepoActionsRunsChar123RunIdChar125RouteRouteImport
+    '/api/repos/$owner/$repo/actions/runs/{-$run_id}': {
+      id: '/api/repos/$owner/$repo/actions/runs/{-$run_id}'
+      path: '/api/repos/$owner/$repo/actions/runs/{-$run_id}'
+      fullPath: '/api/repos/$owner/$repo/actions/runs/{-$run_id}'
+      preLoaderRoute: typeof ApiReposOwnerRepoActionsRunsChar123Run_idChar125RouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/repos/$owner/$repo/actions/workflows/snapshot-inventory': {
-      id: '/api/repos/$owner/$repo/actions/workflows/snapshot-inventory'
-      path: '/api/repos/$owner/$repo/actions/workflows/snapshot-inventory'
-      fullPath: '/api/repos/$owner/$repo/actions/workflows/snapshot-inventory'
-      preLoaderRoute: typeof ApiReposOwnerRepoActionsWorkflowsSnapshotInventoryRouteRouteImport
+    '/api/repos/$owner/$repo/actions/workflows/$workflow_id': {
+      id: '/api/repos/$owner/$repo/actions/workflows/$workflow_id'
+      path: '/api/repos/$owner/$repo/actions/workflows/$workflow_id'
+      fullPath: '/api/repos/$owner/$repo/actions/workflows/$workflow_id'
+      preLoaderRoute: typeof ApiReposOwnerRepoActionsWorkflowsWorkflow_idRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/repos/$owner/$repo/issues/$issueNumber/comments': {
-      id: '/api/repos/$owner/$repo/issues/$issueNumber/comments'
+    '/api/repos/$owner/$repo/issues/$issue_number/comments': {
+      id: '/api/repos/$owner/$repo/issues/$issue_number/comments'
       path: '/comments'
-      fullPath: '/api/repos/$owner/$repo/issues/$issueNumber/comments'
-      preLoaderRoute: typeof ApiReposOwnerRepoIssuesIssueNumberCommentsRouteRouteImport
-      parentRoute: typeof ApiReposOwnerRepoIssuesIssueNumberRouteRoute
+      fullPath: '/api/repos/$owner/$repo/issues/$issue_number/comments'
+      preLoaderRoute: typeof ApiReposOwnerRepoIssuesIssue_numberCommentsRouteRouteImport
+      parentRoute: typeof ApiReposOwnerRepoIssuesIssue_numberRouteRoute
     }
-    '/api/repos/$owner/$repo/actions/runs/$runId/cancel': {
-      id: '/api/repos/$owner/$repo/actions/runs/$runId/cancel'
-      path: '/api/repos/$owner/$repo/actions/runs/$runId/cancel'
-      fullPath: '/api/repos/$owner/$repo/actions/runs/$runId/cancel'
-      preLoaderRoute: typeof ApiReposOwnerRepoActionsRunsRunIdCancelRouteRouteImport
+    '/api/repos/$owner/$repo/actions/runs/$run_id/cancel': {
+      id: '/api/repos/$owner/$repo/actions/runs/$run_id/cancel'
+      path: '/api/repos/$owner/$repo/actions/runs/$run_id/cancel'
+      fullPath: '/api/repos/$owner/$repo/actions/runs/$run_id/cancel'
+      preLoaderRoute: typeof ApiReposOwnerRepoActionsRunsRun_idCancelRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/repos/$owner/$repo/actions/runs/$runId/rerun': {
-      id: '/api/repos/$owner/$repo/actions/runs/$runId/rerun'
-      path: '/api/repos/$owner/$repo/actions/runs/$runId/rerun'
-      fullPath: '/api/repos/$owner/$repo/actions/runs/$runId/rerun'
-      preLoaderRoute: typeof ApiReposOwnerRepoActionsRunsRunIdRerunRouteRouteImport
+    '/api/repos/$owner/$repo/actions/runs/$run_id/rerun': {
+      id: '/api/repos/$owner/$repo/actions/runs/$run_id/rerun'
+      path: '/api/repos/$owner/$repo/actions/runs/$run_id/rerun'
+      fullPath: '/api/repos/$owner/$repo/actions/runs/$run_id/rerun'
+      preLoaderRoute: typeof ApiReposOwnerRepoActionsRunsRun_idRerunRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/repos/$owner/$repo/actions/workflows/snapshot-inventory/disable': {
-      id: '/api/repos/$owner/$repo/actions/workflows/snapshot-inventory/disable'
+    '/api/repos/$owner/$repo/actions/workflows/$workflow_id/disable': {
+      id: '/api/repos/$owner/$repo/actions/workflows/$workflow_id/disable'
       path: '/disable'
-      fullPath: '/api/repos/$owner/$repo/actions/workflows/snapshot-inventory/disable'
-      preLoaderRoute: typeof ApiReposOwnerRepoActionsWorkflowsSnapshotInventoryDisableRouteRouteImport
-      parentRoute: typeof ApiReposOwnerRepoActionsWorkflowsSnapshotInventoryRouteRoute
+      fullPath: '/api/repos/$owner/$repo/actions/workflows/$workflow_id/disable'
+      preLoaderRoute: typeof ApiReposOwnerRepoActionsWorkflowsWorkflow_idDisableRouteRouteImport
+      parentRoute: typeof ApiReposOwnerRepoActionsWorkflowsWorkflow_idRouteRoute
     }
-    '/api/repos/$owner/$repo/actions/workflows/snapshot-inventory/dispatches': {
-      id: '/api/repos/$owner/$repo/actions/workflows/snapshot-inventory/dispatches'
+    '/api/repos/$owner/$repo/actions/workflows/$workflow_id/dispatches': {
+      id: '/api/repos/$owner/$repo/actions/workflows/$workflow_id/dispatches'
       path: '/dispatches'
-      fullPath: '/api/repos/$owner/$repo/actions/workflows/snapshot-inventory/dispatches'
-      preLoaderRoute: typeof ApiReposOwnerRepoActionsWorkflowsSnapshotInventoryDispatchesRouteRouteImport
-      parentRoute: typeof ApiReposOwnerRepoActionsWorkflowsSnapshotInventoryRouteRoute
+      fullPath: '/api/repos/$owner/$repo/actions/workflows/$workflow_id/dispatches'
+      preLoaderRoute: typeof ApiReposOwnerRepoActionsWorkflowsWorkflow_idDispatchesRouteRouteImport
+      parentRoute: typeof ApiReposOwnerRepoActionsWorkflowsWorkflow_idRouteRoute
     }
-    '/api/repos/$owner/$repo/actions/workflows/snapshot-inventory/enable': {
-      id: '/api/repos/$owner/$repo/actions/workflows/snapshot-inventory/enable'
+    '/api/repos/$owner/$repo/actions/workflows/$workflow_id/enable': {
+      id: '/api/repos/$owner/$repo/actions/workflows/$workflow_id/enable'
       path: '/enable'
-      fullPath: '/api/repos/$owner/$repo/actions/workflows/snapshot-inventory/enable'
-      preLoaderRoute: typeof ApiReposOwnerRepoActionsWorkflowsSnapshotInventoryEnableRouteRouteImport
-      parentRoute: typeof ApiReposOwnerRepoActionsWorkflowsSnapshotInventoryRouteRoute
+      fullPath: '/api/repos/$owner/$repo/actions/workflows/$workflow_id/enable'
+      preLoaderRoute: typeof ApiReposOwnerRepoActionsWorkflowsWorkflow_idEnableRouteRouteImport
+      parentRoute: typeof ApiReposOwnerRepoActionsWorkflowsWorkflow_idRouteRoute
     }
   }
 }
@@ -3213,13 +3204,13 @@ const ApiReposOwnerRepoCommitsRouteRouteWithChildren =
   )
 
 interface ApiReposOwnerRepoPullsRouteRouteChildren {
-  ApiReposOwnerRepoPullsPullNumberRouteRoute: typeof ApiReposOwnerRepoPullsPullNumberRouteRoute
+  ApiReposOwnerRepoPullsPull_numberRouteRoute: typeof ApiReposOwnerRepoPullsPull_numberRouteRoute
 }
 
 const ApiReposOwnerRepoPullsRouteRouteChildren: ApiReposOwnerRepoPullsRouteRouteChildren =
   {
-    ApiReposOwnerRepoPullsPullNumberRouteRoute:
-      ApiReposOwnerRepoPullsPullNumberRouteRoute,
+    ApiReposOwnerRepoPullsPull_numberRouteRoute:
+      ApiReposOwnerRepoPullsPull_numberRouteRoute,
   }
 
 const ApiReposOwnerRepoPullsRouteRouteWithChildren =
@@ -3227,40 +3218,40 @@ const ApiReposOwnerRepoPullsRouteRouteWithChildren =
     ApiReposOwnerRepoPullsRouteRouteChildren,
   )
 
-interface ApiReposOwnerRepoIssuesIssueNumberRouteRouteChildren {
-  ApiReposOwnerRepoIssuesIssueNumberCommentsRouteRoute: typeof ApiReposOwnerRepoIssuesIssueNumberCommentsRouteRoute
+interface ApiReposOwnerRepoIssuesIssue_numberRouteRouteChildren {
+  ApiReposOwnerRepoIssuesIssue_numberCommentsRouteRoute: typeof ApiReposOwnerRepoIssuesIssue_numberCommentsRouteRoute
 }
 
-const ApiReposOwnerRepoIssuesIssueNumberRouteRouteChildren: ApiReposOwnerRepoIssuesIssueNumberRouteRouteChildren =
+const ApiReposOwnerRepoIssuesIssue_numberRouteRouteChildren: ApiReposOwnerRepoIssuesIssue_numberRouteRouteChildren =
   {
-    ApiReposOwnerRepoIssuesIssueNumberCommentsRouteRoute:
-      ApiReposOwnerRepoIssuesIssueNumberCommentsRouteRoute,
+    ApiReposOwnerRepoIssuesIssue_numberCommentsRouteRoute:
+      ApiReposOwnerRepoIssuesIssue_numberCommentsRouteRoute,
   }
 
-const ApiReposOwnerRepoIssuesIssueNumberRouteRouteWithChildren =
-  ApiReposOwnerRepoIssuesIssueNumberRouteRoute._addFileChildren(
-    ApiReposOwnerRepoIssuesIssueNumberRouteRouteChildren,
+const ApiReposOwnerRepoIssuesIssue_numberRouteRouteWithChildren =
+  ApiReposOwnerRepoIssuesIssue_numberRouteRoute._addFileChildren(
+    ApiReposOwnerRepoIssuesIssue_numberRouteRouteChildren,
   )
 
-interface ApiReposOwnerRepoActionsWorkflowsSnapshotInventoryRouteRouteChildren {
-  ApiReposOwnerRepoActionsWorkflowsSnapshotInventoryDisableRouteRoute: typeof ApiReposOwnerRepoActionsWorkflowsSnapshotInventoryDisableRouteRoute
-  ApiReposOwnerRepoActionsWorkflowsSnapshotInventoryDispatchesRouteRoute: typeof ApiReposOwnerRepoActionsWorkflowsSnapshotInventoryDispatchesRouteRoute
-  ApiReposOwnerRepoActionsWorkflowsSnapshotInventoryEnableRouteRoute: typeof ApiReposOwnerRepoActionsWorkflowsSnapshotInventoryEnableRouteRoute
+interface ApiReposOwnerRepoActionsWorkflowsWorkflow_idRouteRouteChildren {
+  ApiReposOwnerRepoActionsWorkflowsWorkflow_idDisableRouteRoute: typeof ApiReposOwnerRepoActionsWorkflowsWorkflow_idDisableRouteRoute
+  ApiReposOwnerRepoActionsWorkflowsWorkflow_idDispatchesRouteRoute: typeof ApiReposOwnerRepoActionsWorkflowsWorkflow_idDispatchesRouteRoute
+  ApiReposOwnerRepoActionsWorkflowsWorkflow_idEnableRouteRoute: typeof ApiReposOwnerRepoActionsWorkflowsWorkflow_idEnableRouteRoute
 }
 
-const ApiReposOwnerRepoActionsWorkflowsSnapshotInventoryRouteRouteChildren: ApiReposOwnerRepoActionsWorkflowsSnapshotInventoryRouteRouteChildren =
+const ApiReposOwnerRepoActionsWorkflowsWorkflow_idRouteRouteChildren: ApiReposOwnerRepoActionsWorkflowsWorkflow_idRouteRouteChildren =
   {
-    ApiReposOwnerRepoActionsWorkflowsSnapshotInventoryDisableRouteRoute:
-      ApiReposOwnerRepoActionsWorkflowsSnapshotInventoryDisableRouteRoute,
-    ApiReposOwnerRepoActionsWorkflowsSnapshotInventoryDispatchesRouteRoute:
-      ApiReposOwnerRepoActionsWorkflowsSnapshotInventoryDispatchesRouteRoute,
-    ApiReposOwnerRepoActionsWorkflowsSnapshotInventoryEnableRouteRoute:
-      ApiReposOwnerRepoActionsWorkflowsSnapshotInventoryEnableRouteRoute,
+    ApiReposOwnerRepoActionsWorkflowsWorkflow_idDisableRouteRoute:
+      ApiReposOwnerRepoActionsWorkflowsWorkflow_idDisableRouteRoute,
+    ApiReposOwnerRepoActionsWorkflowsWorkflow_idDispatchesRouteRoute:
+      ApiReposOwnerRepoActionsWorkflowsWorkflow_idDispatchesRouteRoute,
+    ApiReposOwnerRepoActionsWorkflowsWorkflow_idEnableRouteRoute:
+      ApiReposOwnerRepoActionsWorkflowsWorkflow_idEnableRouteRoute,
   }
 
-const ApiReposOwnerRepoActionsWorkflowsSnapshotInventoryRouteRouteWithChildren =
-  ApiReposOwnerRepoActionsWorkflowsSnapshotInventoryRouteRoute._addFileChildren(
-    ApiReposOwnerRepoActionsWorkflowsSnapshotInventoryRouteRouteChildren,
+const ApiReposOwnerRepoActionsWorkflowsWorkflow_idRouteRouteWithChildren =
+  ApiReposOwnerRepoActionsWorkflowsWorkflow_idRouteRoute._addFileChildren(
+    ApiReposOwnerRepoActionsWorkflowsWorkflow_idRouteRouteChildren,
   )
 
 const rootRouteChildren: RootRouteChildren = {
@@ -3268,36 +3259,33 @@ const rootRouteChildren: RootRouteChildren = {
     appLayoutsMiniAppMiniAppMainDotrouteRouteWithChildren,
   ApiFirebaseSessionRouteRoute: ApiFirebaseSessionRouteRoute,
   ApiFirebaseTokenRouteRoute: ApiFirebaseTokenRouteRoute,
-  ApiAccountListMyAccountsRouteRoute: ApiAccountListMyAccountsRouteRoute,
-  ApiAccountManageOwnersRouteRoute: ApiAccountManageOwnersRouteRoute,
-  ApiAccountManageTeamsRouteRoute: ApiAccountManageTeamsRouteRoute,
-  ApiAccountReadAccountRouteRoute: ApiAccountReadAccountRouteRoute,
+  ApiAccountOwnershipsRouteRoute: ApiAccountOwnershipsRouteRoute,
+  ApiAccountTeamsRouteRoute: ApiAccountTeamsRouteRoute,
   ApiAutomationFollowUpsRouteRoute: ApiAutomationFollowUpsRouteRoute,
   ApiContentAnnouncementsRouteRoute: ApiContentAnnouncementsRouteRoute,
+  ApiDirectoryAccountRouteRoute: ApiDirectoryAccountRouteRoute,
+  ApiDirectoryAccountsRouteRoute: ApiDirectoryAccountsRouteRoute,
   ApiFinanceClaimsRouteRoute: ApiFinanceClaimsRouteRoute,
-  ApiIamChangeOwnerEligibilityRouteRoute:
-    ApiIamChangeOwnerEligibilityRouteRoute,
-  ApiIamChangeTeamMembershipRouteRoute: ApiIamChangeTeamMembershipRouteRoute,
-  ApiInternalRetryRepositoryEventsRouteRoute:
-    ApiInternalRetryRepositoryEventsRouteRoute,
+  ApiIamMembershipsRouteRoute: ApiIamMembershipsRouteRoute,
+  ApiIamTeamMembershipsRouteRoute: ApiIamTeamMembershipsRouteRoute,
+  ApiInternalRepositoryEventRetriesRouteRoute:
+    ApiInternalRepositoryEventRetriesRouteRoute,
   ApiKnowledgeEntriesRouteRoute: ApiKnowledgeEntriesRouteRoute,
   ApiLineGroupNotificationsRouteRoute: ApiLineGroupNotificationsRouteRoute,
   webhooksLineRouteRoute: webhooksLineRouteRoute,
-  ApiProjectCreateProjectRouteRoute: ApiProjectCreateProjectRouteRoute,
-  ApiProjectListMyProjectsRouteRoute: ApiProjectListMyProjectsRouteRoute,
-  ApiProjectManageRouteRoute: ApiProjectManageRouteRoute,
-  ApiProjectManageIssueItemsRouteRoute: ApiProjectManageIssueItemsRouteRoute,
-  ApiProjectReadPublicContainerRouteRoute:
-    ApiProjectReadPublicContainerRouteRoute,
-  ApiRepositoryManageRouteRoute: ApiRepositoryManageRouteRoute,
-  ApiRepositoryManageAccessRouteRoute: ApiRepositoryManageAccessRouteRoute,
-  ApiRepositoryReadPublicContainerRouteRoute:
-    ApiRepositoryReadPublicContainerRouteRoute,
+  ApiProjectsBoardsRouteRoute: ApiProjectsBoardsRouteRoute,
+  ApiProjectsItemsRouteRoute: ApiProjectsItemsRouteRoute,
+  ApiProjectsSettingsRouteRoute: ApiProjectsSettingsRouteRoute,
+  ApiProjectsSummaryRouteRoute: ApiProjectsSummaryRouteRoute,
+  ApiRepositoryAccessRouteRoute: ApiRepositoryAccessRouteRoute,
+  ApiRepositorySummaryRouteRoute: ApiRepositorySummaryRouteRoute,
   ApiTelegramIdentityRouteRoute: ApiTelegramIdentityRouteRoute,
   webhooksTelegramRouteRoute: webhooksTelegramRouteRoute,
-  ApiUserProfileRouteRoute: ApiUserProfileRouteRoute,
-  ApiRepositoryIndexRoute: ApiRepositoryIndexRoute,
+  ApiUserReposRouteRoute: ApiUserReposRouteRoute,
+  ApiUserIndexRoute: ApiUserIndexRoute,
+  ApiOrgsOrgReposRouteRoute: ApiOrgsOrgReposRouteRoute,
   ApiRepositoryFilesDownloadRouteRoute: ApiRepositoryFilesDownloadRouteRoute,
+  ApiUsersUsernameReposRouteRoute: ApiUsersUsernameReposRouteRoute,
   ApiReposOwnerRepoBranchesRouteRoute:
     ApiReposOwnerRepoBranchesRouteRouteWithChildren,
   ApiReposOwnerRepoCommitsRouteRoute:
@@ -3312,21 +3300,21 @@ const rootRouteChildren: RootRouteChildren = {
   ApiReposOwnerRepoIndexRoute: ApiReposOwnerRepoIndexRoute,
   ApiReposOwnerRepoCompareBaseheadRouteRoute:
     ApiReposOwnerRepoCompareBaseheadRouteRoute,
-  ApiReposOwnerRepoContentsResourceIdRouteRoute:
-    ApiReposOwnerRepoContentsResourceIdRouteRoute,
-  ApiReposOwnerRepoIssuesIssueNumberRouteRoute:
-    ApiReposOwnerRepoIssuesIssueNumberRouteRouteWithChildren,
+  ApiReposOwnerRepoContentsPathRouteRoute:
+    ApiReposOwnerRepoContentsPathRouteRoute,
+  ApiReposOwnerRepoIssuesIssue_numberRouteRoute:
+    ApiReposOwnerRepoIssuesIssue_numberRouteRouteWithChildren,
   ApiReposOwnerRepoPropertiesValuesRouteRoute:
     ApiReposOwnerRepoPropertiesValuesRouteRoute,
   ApiReposOwnerRepoIssuesIndexRoute: ApiReposOwnerRepoIssuesIndexRoute,
-  ApiReposOwnerRepoActionsRunsChar123RunIdChar125RouteRoute:
-    ApiReposOwnerRepoActionsRunsChar123RunIdChar125RouteRoute,
-  ApiReposOwnerRepoActionsWorkflowsSnapshotInventoryRouteRoute:
-    ApiReposOwnerRepoActionsWorkflowsSnapshotInventoryRouteRouteWithChildren,
-  ApiReposOwnerRepoActionsRunsRunIdCancelRouteRoute:
-    ApiReposOwnerRepoActionsRunsRunIdCancelRouteRoute,
-  ApiReposOwnerRepoActionsRunsRunIdRerunRouteRoute:
-    ApiReposOwnerRepoActionsRunsRunIdRerunRouteRoute,
+  ApiReposOwnerRepoActionsRunsChar123Run_idChar125RouteRoute:
+    ApiReposOwnerRepoActionsRunsChar123Run_idChar125RouteRoute,
+  ApiReposOwnerRepoActionsWorkflowsWorkflow_idRouteRoute:
+    ApiReposOwnerRepoActionsWorkflowsWorkflow_idRouteRouteWithChildren,
+  ApiReposOwnerRepoActionsRunsRun_idCancelRouteRoute:
+    ApiReposOwnerRepoActionsRunsRun_idCancelRouteRoute,
+  ApiReposOwnerRepoActionsRunsRun_idRerunRouteRoute:
+    ApiReposOwnerRepoActionsRunsRun_idRerunRouteRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

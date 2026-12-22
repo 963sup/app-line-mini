@@ -13,7 +13,7 @@ test('retrying a reward after the HTTP response is lost spends the budget once',
   const organizationId = 'organization:' + randomUUID()
   const enterpriseId = 'enterprise:' + randomUUID()
   const create = async (accountId: string, parent?: string) => {
-    const result = await api(page, '/api/account/manage-owners', {
+    const result = await api(page, '/api/account/ownerships', {
       action: 'create',
       accountId,
       name: 'Finance' + randomUUID().slice(0, 8),

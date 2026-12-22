@@ -166,7 +166,7 @@ const actions = {
 
 export const manageAccessContract = {
   authentication: 'required',
-  http: { method: 'POST', path: '/api/repository/manage-access', status: 200 },
+  http: { method: 'POST', path: '/api/repository/access', status: 200 },
   actions,
   input: v.union([
     actions.inspect.input,

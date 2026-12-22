@@ -1,13 +1,13 @@
-import { workflowActions, workflowCommandSchema } from './repository-manual-workflow.schema.ts'
+import { workflowActions, workflowHttpOutput } from './repository-manual-workflow.schema.ts'
 
 export const enableWorkflowContract = {
   operationId: 'repository.workflow.enable',
   authentication: 'required',
   http: {
     method: 'PUT',
-    path: '/api/repos/$owner/$repo/actions/workflows/snapshot-inventory/enable',
-    status: 200,
+    path: '/api/repos/$owner/$repo/actions/workflows/$workflow_id/enable',
+    status: 204,
   },
   input: workflowActions.enable.input,
-  output: workflowCommandSchema.output,
+  output: workflowHttpOutput,
 } as const

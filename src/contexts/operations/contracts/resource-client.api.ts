@@ -8,3 +8,5 @@ export {
   maxExtractionSources,
   type ExtractionSource,
 } from './resource-public.api.ts'
+
+export const downloadFilePath = '/api/repository/files/download' as const

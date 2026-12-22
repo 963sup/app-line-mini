@@ -1,4 +1,5 @@
-import { postJson } from '../../../../../infrastructure/http/request/http-json-client.browser'
+import { userProfileContract } from '../../../../../contexts/governance/contracts/iam-profile-user-profile.contract'
+import { patchJson } from '../../../../../infrastructure/http/request/http-json-client.browser'
 import { UsernameSettings } from '../username/account-username-settings.view'
 import * as m from '@/interfaces/app/i18n/generated/messages.js'
 import { referralShareUrl } from '../../../../../infrastructure/integrations/line/mini-app/line-sharing.protocol'
@@ -46,7 +47,9 @@ export function PersonalProfile({
   }>()
   const save = useMutation({
     mutationFn: async (fields: NonNullable<typeof draft>) => {
-      const response = await postJson('/api/user/profile', { action: 'rename', ...fields })
+      const response = await patchJson(userProfileContract.http.path, {
+        ...fields,
+      })
       const result: { user: { name: string } } = await response.json()
       return result.user.name
     },

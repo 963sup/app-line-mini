@@ -1,3 +1,4 @@
+import { repositoryApiRoot } from './repository-api-root.model'
 import { requestOk } from '../../../../../infrastructure/http/request/http-json-client.browser'
 import { timelineRows } from '../views/repository-issue-timeline.model'
 import { queryOptions } from '@tanstack/react-query'
@@ -9,8 +10,13 @@ export async function issueRequest<T>(path: string, init: RequestInit): Promise<
   return response.json()
 }
 
-export function issuePath(ownerId: string, repositoryId: string, number?: number) {
-  const path = `/api/repos/~${encodeURIComponent(ownerId)}/~${encodeURIComponent(repositoryId)}/issues`
+export async function issuePath(
+  subject: string,
+  ownerId: string,
+  repositoryId: string,
+  number?: number,
+) {
+  const path = (await repositoryApiRoot(subject, ownerId, repositoryId)) + '/issues'
   return number === undefined ? path : `${path}/${number}`
 }
 
@@ -24,7 +30,7 @@ export function issueListOptions(
     queryKey: repositoryKeys.issueView(subject, ownerId, repositoryId, detailNumber),
     queryFn: async ({ signal }) => {
       const result = await issueRequest<{ issues: Array<Issue>; canManage: boolean }>(
-        `${issuePath(ownerId, repositoryId, detailNumber)}?${new URLSearchParams({ expectedSubject: subject })}`,
+        `${await issuePath(subject, ownerId, repositoryId, detailNumber)}?${new URLSearchParams({ expectedSubject: subject })}`,
         { signal },
       )
       return {

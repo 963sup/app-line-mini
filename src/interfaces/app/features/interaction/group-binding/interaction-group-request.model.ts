@@ -1,3 +1,4 @@
+import { groupNotificationsPath } from '../../../../../contexts/communication/contracts/channel-client.api'
 import { postJson } from '../../../../../infrastructure/http/request/http-json-client.browser'
 import type {
   LineBindingInput,
@@ -13,7 +14,7 @@ type GroupInput =
 
 /** Send a group request for the original actor. Only cancellable reads pass an abort signal. */
 export async function groupRequest(subject: string, input: GroupInput, signal?: AbortSignal) {
-  return postJson('/api/line/group-notifications', { ...input, expectedSubject: subject }, signal)
+  return postJson(groupNotificationsPath, { ...input, expectedSubject: subject }, signal)
 }
 
 /** Match binding changes to all affected list variants and the original work detail. */

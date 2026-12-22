@@ -1,5 +1,8 @@
 import { withPrincipal } from '../../../../../../../bootstrap/bootstrap-public.server.ts'
-import { contractJsonEndpoint } from '../../../../../../../infrastructure/http/response/http-json-endpoint.server.ts'
+import {
+  contractJsonEndpoint,
+  httpResult,
+} from '../../../../../../../infrastructure/http/response/http-json-endpoint.server.ts'
 import { readAddressForActor } from '../../../../../../../bootstrap/operations/repository/repository-public.server.ts'
 import { readAddressContract } from '../../../../../contracts/repository-read-address.contract.ts'
 
@@ -13,7 +16,7 @@ export function readAddress({
   return contractJsonEndpoint(
     request,
     readAddressContract,
-    (data) => withPrincipal(request, data, readAddressForActor),
+    (data) => httpResult(withPrincipal(request, data, readAddressForActor)),
     {},
     (body) => ({ ...Object(body), ...params }),
   )

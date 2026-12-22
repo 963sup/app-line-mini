@@ -8,12 +8,13 @@ import type {
 } from '../../../core/operation/operation-contract.core.ts'
 import { privateJson } from './http-private-json.server.ts'
 
-export async function jsonEndpoint<TInput, TOutput extends { status: string }>(
+export async function jsonEndpoint<TInput, TOutput extends { status: string } | Array<unknown>>(
   request: Request,
   parse: (value: unknown) => TInput,
   invoke: (input: TInput) => TOutput | Promise<TOutput>,
   errors: Readonly<Record<string, number>> = {},
   successStatus = 200,
+  describeFailure = false,
 ) {
   let input: TInput
   try {
@@ -21,13 +22,25 @@ export async function jsonEndpoint<TInput, TOutput extends { status: string }>(
       input = parse(Object.fromEntries(new URL(request.url).searchParams))
     else {
       const bytes = await readBoundedBody(request)
-      if (!bytes) return privateJson({ status: 'invalid' }, 413)
-      input = parse(JSON.parse(new TextDecoder().decode(bytes)))
+      if (!bytes)
+        return privateJson(
+          { status: 'invalid', ...(describeFailure ? { message: 'Payload too large' } : {}) },
+          413,
+        )
+      input = parse(
+        request.method === 'DELETE' && bytes.length === 0
+          ? {}
+          : JSON.parse(new TextDecoder().decode(bytes)),
+      )
     }
   } catch {
-    return privateJson({ status: 'invalid' }, 400)
+    return privateJson(
+      { status: 'invalid', ...(describeFailure ? { message: 'Invalid request' } : {}) },
+      400,
+    )
   }
   const result = await invoke(input)
+  if (Array.isArray(result)) return privateJson(result, successStatus)
   const status =
     result.status === 'unauthenticated'
       ? 401
@@ -47,7 +60,7 @@ export async function jsonEndpoint<TInput, TOutput extends { status: string }>(
 
 export function contractJsonEndpoint<
   TInput extends v.GenericSchema,
-  TOutput extends v.GenericSchema<unknown, { status: string }>,
+  TOutput extends v.GenericSchema<unknown, { status: string } | Array<unknown>>,
 >(
   request: Request,
   contract: (Pick<OperationContract, 'authentication' | 'operationId'> | OperationDispatch) & {
@@ -64,5 +77,22 @@ export function contractJsonEndpoint<
     async (input) => v.parse(operationOutputFor(contract, input), await invoke(input)),
     errors,
     contract.http.status,
+    true,
   )
+}
+
+const messages: Partial<Record<string, string>> = {
+  invalid: 'Invalid request',
+  forbidden: 'Forbidden',
+  unauthenticated: 'Requires authentication',
+  conflict: 'Conflict',
+  'not-found': 'Not Found',
+  limit: 'Validation Failed',
+}
+export async function httpResult<T extends { status: string }>(promise: Promise<T>) {
+  const result = await promise
+  return {
+    ...result,
+    message: result.status === 'ok' ? 'OK' : (messages[result.status] ?? 'Request failed'),
+  }
 }

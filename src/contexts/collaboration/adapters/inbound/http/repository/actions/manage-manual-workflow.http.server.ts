@@ -1,8 +1,13 @@
+import { snapshotWorkflow } from '../../../../../contracts/repository-client.api.ts'
+import { privateJson } from '../../../../../../../infrastructure/http/response/http-private-json.server.ts'
 import { resolveRepositoryRoute } from '../repository/resolve-repository.http.server.ts'
 import type { RepositoryRoute } from '../repository/resolve-repository.http.server.ts'
 import { isInputRecord } from '../../../../../../../core/operation/operation-record.core.ts'
 import { withPrincipal } from '../../../../../../../bootstrap/bootstrap-public.server.ts'
-import { contractJsonEndpoint } from '../../../../../../../infrastructure/http/response/http-json-endpoint.server.ts'
+import {
+  contractJsonEndpoint,
+  httpResult,
+} from '../../../../../../../infrastructure/http/response/http-json-endpoint.server.ts'
 import {
   manageManualWorkflowForActor,
   readManualWorkflowForActor,
@@ -27,14 +32,16 @@ export async function dispatchWorkflow({
   params: route,
 }: {
   request: Request
-  params: RepositoryRoute
+  params: RepositoryRoute & { workflow_id: string }
 }) {
-  const params = await resolveRepositoryRoute(request, route)
+  if (route.workflow_id !== snapshotWorkflow)
+    return privateJson({ status: 'not-found', message: 'Not Found' }, 404)
+  const params = await resolveRepositoryRoute(request, { owner: route.owner, repo: route.repo })
   if (params instanceof Response) return params
   return contractJsonEndpoint(
     request,
     dispatchWorkflowContract,
-    (input) => withPrincipal(request, input, manageManualWorkflowForActor),
+    (input) => httpResult(withPrincipal(request, input, manageManualWorkflowForActor)),
     { limit: 422 },
     (body) => bind(body, params, 'dispatch'),
   )
@@ -45,14 +52,16 @@ export async function enableWorkflow({
   params: route,
 }: {
   request: Request
-  params: RepositoryRoute
+  params: RepositoryRoute & { workflow_id: string }
 }) {
-  const params = await resolveRepositoryRoute(request, route)
+  if (route.workflow_id !== snapshotWorkflow)
+    return privateJson({ status: 'not-found', message: 'Not Found' }, 404)
+  const params = await resolveRepositoryRoute(request, { owner: route.owner, repo: route.repo })
   if (params instanceof Response) return params
   return contractJsonEndpoint(
     request,
     enableWorkflowContract,
-    (input) => withPrincipal(request, input, manageManualWorkflowForActor),
+    (input) => httpResult(withPrincipal(request, input, manageManualWorkflowForActor)),
     { limit: 422 },
     (body) => bind(body, params, 'enable'),
   )
@@ -63,14 +72,16 @@ export async function disableWorkflow({
   params: route,
 }: {
   request: Request
-  params: RepositoryRoute
+  params: RepositoryRoute & { workflow_id: string }
 }) {
-  const params = await resolveRepositoryRoute(request, route)
+  if (route.workflow_id !== snapshotWorkflow)
+    return privateJson({ status: 'not-found', message: 'Not Found' }, 404)
+  const params = await resolveRepositoryRoute(request, { owner: route.owner, repo: route.repo })
   if (params instanceof Response) return params
   return contractJsonEndpoint(
     request,
     disableWorkflowContract,
-    (input) => withPrincipal(request, input, manageManualWorkflowForActor),
+    (input) => httpResult(withPrincipal(request, input, manageManualWorkflowForActor)),
     { limit: 422 },
     (body) => bind(body, params, 'disable'),
   )
@@ -81,14 +92,18 @@ export async function cancelWorkflow({
   params: route,
 }: {
   request: Request
-  params: RepositoryRoute & { runId: string }
+  params: RepositoryRoute & { run_id: string }
 }) {
-  const params = await resolveRepositoryRoute(request, route)
+  const params = await resolveRepositoryRoute(request, {
+    owner: route.owner,
+    repo: route.repo,
+    runId: route.run_id,
+  })
   if (params instanceof Response) return params
   return contractJsonEndpoint(
     request,
     cancelWorkflowContract,
-    (input) => withPrincipal(request, input, manageManualWorkflowForActor),
+    (input) => httpResult(withPrincipal(request, input, manageManualWorkflowForActor)),
     { limit: 422 },
     (body) => bind(body, params, 'cancel'),
   )
@@ -99,14 +114,18 @@ export async function rerunWorkflow({
   params: route,
 }: {
   request: Request
-  params: RepositoryRoute & { runId: string }
+  params: RepositoryRoute & { run_id: string }
 }) {
-  const params = await resolveRepositoryRoute(request, route)
+  const params = await resolveRepositoryRoute(request, {
+    owner: route.owner,
+    repo: route.repo,
+    runId: route.run_id,
+  })
   if (params instanceof Response) return params
   return contractJsonEndpoint(
     request,
     rerunWorkflowContract,
-    (input) => withPrincipal(request, input, manageManualWorkflowForActor),
+    (input) => httpResult(withPrincipal(request, input, manageManualWorkflowForActor)),
     { limit: 422 },
     (body) => bind(body, params, 'rerun'),
   )
@@ -117,9 +136,11 @@ export async function readWorkflow({
   params: route,
 }: {
   request: Request
-  params: RepositoryRoute
+  params: RepositoryRoute & { workflow_id: string }
 }) {
-  const params = await resolveRepositoryRoute(request, route)
+  if (route.workflow_id !== snapshotWorkflow)
+    return privateJson({ status: 'not-found', message: 'Not Found' }, 404)
+  const params = await resolveRepositoryRoute(request, { owner: route.owner, repo: route.repo })
   if (params instanceof Response) return params
   return contractJsonEndpoint(
     request,

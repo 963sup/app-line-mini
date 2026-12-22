@@ -1,3 +1,4 @@
+import { firebaseTokenPath } from '../../../../../contexts/governance/contracts/iam-client.api'
 import { registrationChatUrl } from '../../../../../infrastructure/integrations/line/mini-app/line-sharing.protocol'
 import { getLocale } from '@/interfaces/app/i18n/generated/runtime.js'
 import * as m from '@/interfaces/app/i18n/generated/messages.js'
@@ -10,7 +11,7 @@ export async function exchangeLineLogin(
 ) {
   const identity = sessionFromLiff(sdk)
   if (identity.state !== 'authenticated') return { state: identity.state }
-  const response = await fetch('/api/firebase-token', {
+  const response = await fetch(firebaseTokenPath, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ idToken: identity.idToken, registerWithReferral }),

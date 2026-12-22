@@ -1,5 +1,5 @@
 import * as v from 'valibot'
-import { failure, propertySchema, resource } from './repository-version-resource.schema.ts'
+import { failure, resource } from './repository-version-resource.schema.ts'
 
 export const readPropertiesContract = {
   operationId: 'repository.repository.properties',
@@ -10,8 +10,5 @@ export const readPropertiesContract = {
     status: 200,
   },
   input: v.strictObject({ ...resource }),
-  output: v.union([
-    v.object({ status: v.literal('ok'), properties: v.array(propertySchema), version: v.number() }),
-    failure,
-  ]),
+  output: v.union([v.array(v.object({ property_name: v.string(), value: v.string() })), failure]),
 } as const

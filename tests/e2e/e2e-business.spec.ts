@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { expect, test } from '@playwright/test'
-import { api, login } from './e2e-actors.fixture'
+import { api, login, repositoryOwnerName } from './e2e-actors.fixture'
 
 test('personal projects and expenses are private and versioned', async ({ page, browser }) => {
   const other = await browser.newPage()
@@ -10,16 +10,18 @@ test('personal projects and expenses are private and versioned', async ({ page, 
     const peer = await login(other, 'Local developer')
     const title = 'private-' + randomUUID().slice(0, 10)
     const project = { title, requestId: randomUUID() }
-    const create = await api(page, '/api/project/create-project', project)
-    expect(create).toMatchObject({ code: 200, body: { project: { title } } })
-    expect(await api(page, '/api/project/create-project', project)).toEqual(create)
-    const list = '/api/project/list-my-projects'
-    const directory = (await api(page, list, { expectedSubject })).body
+    const create = await api(page, '/api/projects/boards', project)
+    expect(create).toMatchObject({ code: 201, body: { project: { title } } })
+    expect(await api(page, '/api/projects/boards', project)).toEqual(create)
+    const list = '/api/projects/boards'
+    const directory = (await api(page, list + '?' + new URLSearchParams({ expectedSubject }))).body
     expect(directory).toMatchObject({ canCreate: true, canManage: true, canLinkRepository: true })
     expect(directory.projects).toContainEqual(expect.objectContaining({ title }))
-    expect(JSON.stringify((await api(other, list, { expectedSubject: peer })).body)).not.toContain(
-      title,
-    )
+    expect(
+      JSON.stringify(
+        (await api(other, list + '?' + new URLSearchParams({ expectedSubject: peer }))).body,
+      ),
+    ).not.toContain(title)
     const path = '/api/finance/claims'
     const draft = {
       expectedSubject,
@@ -56,9 +58,9 @@ test('only owners can change membership, teams and governance', async ({ page, b
     await page.goto('about:blank')
     const userId = await login(other, 'Local developer')
     const accountId = 'organization:' + randomUUID()
-    const owner = '/api/account/manage-owners'
-    const membership = '/api/iam/change-owner-eligibility'
-    const team = '/api/account/manage-teams'
+    const owner = '/api/account/ownerships'
+    const membership = '/api/iam/memberships'
+    const team = '/api/account/teams'
     const name = 'Org' + randomUUID().slice(0, 8)
     const create = await api(page, owner, { action: 'create', accountId, name })
     expect(create).toMatchObject({ code: 200, body: { version: 1 } })
@@ -72,7 +74,7 @@ test('only owners can change membership, teams and governance', async ({ page, b
     expect(
       (await api(other, owner, { action: 'delete', accountId, expectedVersion: 3 })).code,
     ).toBe(403)
-    const memberPath = '/api/iam/change-team-membership'
+    const memberPath = '/api/iam/team-memberships'
     const assignment = { accountId, teamId, userId }
     expect(
       await api(page, memberPath, { ...assignment, action: 'grant', expectedVersion: 3 }),
@@ -117,13 +119,13 @@ test('versioned content rejects stale writes and isolates private revisions', as
     const ownerId = await login(page, 'Local owner')
     await page.goto('about:blank')
     const peer = await login(other, 'Local developer')
-    const repo = await api(page, '/api/repository', {
-      ownerId,
+    const repo = await api(page, '/api/user/repos', {
       name: 'docs-' + randomUUID().slice(0, 8),
       requestId: randomUUID(),
     })
-    expect(repo.code).toBe(200)
-    const path = '/api/repos/~' + ownerId + '/~' + repo.body.repository.id
+    expect(repo.code).toBe(201)
+    const path =
+      '/api/repos/' + (await repositoryOwnerName(ownerId)) + '/' + repo.body.repository.name
     const control = path + '/version-control'
     const subject = ownerId
     const initialize = { action: 'initialize', subject, requestId: randomUUID() }
@@ -132,13 +134,13 @@ test('versioned content rejects stale writes and isolates private revisions', as
       body: { status: 'ok' },
     })
     const branches = await api(page, path + '/branches')
-    expect(branches).toMatchObject({ code: 200, body: { branches: [{ name: 'main' }] } })
+    expect(branches).toMatchObject({ code: 200, body: [{ name: 'main' }] })
     const push = {
       action: 'push',
       subject,
       requestId: randomUUID(),
       branch: 'main',
-      expectedHeadCommitId: branches.body.branches[0].headCommitId,
+      expectedHeadCommitId: branches.body[0].commit.sha,
       message: 'first revision',
       resourceId: 'manual',
       format: 'text',
@@ -179,7 +181,7 @@ test('a member submits evidence and only an independent manager can approve', as
     const payerId = 'organization:' + randomUUID()
     expect(
       (
-        await api(page, '/api/account/manage-owners', {
+        await api(page, '/api/account/ownerships', {
           action: 'create',
           accountId: payerId,
           name: 'Payer',
@@ -188,7 +190,7 @@ test('a member submits evidence and only an independent manager can approve', as
     ).toBe(200)
     expect(
       (
-        await api(page, '/api/iam/change-owner-eligibility', {
+        await api(page, '/api/iam/memberships', {
           action: 'add-member',
           accountId: payerId,
           userId: expectedSubject,
@@ -266,7 +268,7 @@ test('my directory recomputes enterprise qualification across organizations with
       enterpriseId = 'enterprise:' + randomUUID()
     const create = async (accountId: string, organizationId?: string) => {
       expect(
-        await api(page, '/api/account/manage-owners', {
+        await api(page, '/api/account/ownerships', {
           action: 'create',
           accountId,
           organizationId,
@@ -280,7 +282,7 @@ test('my directory recomputes enterprise qualification across organizations with
       action: 'add-member' | 'remove-member',
     ) => {
       expect(
-        await api(page, '/api/iam/change-owner-eligibility', {
+        await api(page, '/api/iam/memberships', {
           accountId,
           userId,
           action,
@@ -288,9 +290,9 @@ test('my directory recomputes enterprise qualification across organizations with
         }),
       ).toMatchObject({ code: 200 })
     }
-    const directory = '/api/account/list-my-accounts'
+    const directory = '/api/directory/accounts'
     const check = async (hasOrganizationMembership: boolean) => {
-      expect((await api(peer, directory, {})).body.accounts).toContainEqual(
+      expect((await api(peer, directory)).body.accounts).toContainEqual(
         expect.objectContaining({ id: enterpriseId, hasOrganizationMembership }),
       )
     }
@@ -298,7 +300,7 @@ test('my directory recomputes enterprise qualification across organizations with
     await create(b)
     await create(enterpriseId, a)
     expect(
-      await api(page, '/api/account/manage-teams', {
+      await api(page, '/api/account/teams', {
         action: 'affiliate',
         accountId: b,
         enterpriseId,
@@ -306,11 +308,15 @@ test('my directory recomputes enterprise qualification across organizations with
       }),
     ).toMatchObject({ code: 200 })
     await change(a, 2, 'add-member')
-    expect(JSON.stringify((await api(peer, directory, {})).body)).not.toContain(enterpriseId)
-    expect((await api(peer, directory, { accountId: enterpriseId })).code).toBe(403)
+    expect(JSON.stringify((await api(peer, directory)).body)).not.toContain(enterpriseId)
+    expect(
+      (await api(peer, directory + '?' + new URLSearchParams({ accountId: enterpriseId }))).code,
+    ).toBe(403)
     await change(enterpriseId, 1, 'add-member')
     await check(true)
-    expect((await api(peer, directory, { accountId: b })).code).toBe(403)
+    expect((await api(peer, directory + '?' + new URLSearchParams({ accountId: b }))).code).toBe(
+      403,
+    )
     await change(b, 2, 'add-member')
     await change(a, 3, 'remove-member')
     await check(true)
@@ -327,16 +333,16 @@ test('a member-created child stays independent until a different session approve
 }) => {
   const other = await browser.newPage()
   try {
-    await login(page, 'Local owner')
+    const ownerSubject = await login(page, 'Local owner')
     await page.goto('about:blank')
     const userId = await login(other, 'Local developer')
     const accountId = 'organization:' + randomUUID()
-    const endpoint = '/api/account/manage-teams'
+    const endpoint = '/api/account/teams'
     const parentTeamId = accountId + '/' + randomUUID()
     const teamId = accountId + '/' + randomUUID()
     expect(
       (
-        await api(page, '/api/account/manage-owners', {
+        await api(page, '/api/account/ownerships', {
           accountId,
           action: 'create',
           name: 'Review' + randomUUID().slice(0, 8),
@@ -345,7 +351,7 @@ test('a member-created child stays independent until a different session approve
     ).toBe(200)
     expect(
       (
-        await api(page, '/api/iam/change-owner-eligibility', {
+        await api(page, '/api/iam/memberships', {
           accountId,
           action: 'add-member',
           expectedVersion: 1,
@@ -368,13 +374,16 @@ test('a member-created child stays independent until a different session approve
       (await api(other, endpoint, { ...create, teamId, name: 'Frontend', expectedVersion: 3 }))
         .code,
     ).toBe(200)
-    const repository = await api(page, '/api/repository', {
-      ownerId: accountId,
-      name: 'governance',
-      requestId: randomUUID(),
-    })
+    const repository = await api(
+      page,
+      '/api/orgs/' + (await repositoryOwnerName(ownerSubject, accountId)) + '/repos',
+      {
+        name: 'governance',
+        requestId: randomUUID(),
+      },
+    )
     const repositoryId = repository.body.repository.id
-    const access = '/api/repository/manage-access'
+    const access = '/api/repository/access'
     const directory = async () =>
       (await api(page, access, { ownerId: accountId, repositoryId, action: 'inspect-direct' })).body
         .effectiveAccess
@@ -394,7 +403,7 @@ test('a member-created child stays independent until a different session approve
     const move = { accountId, teamId, parentTeamId, action: 'set-parent', expectedVersion: 4 }
     expect((await api(other, endpoint, move)).code).toBe(403)
     expect((await api(other, endpoint, { ...move, review: 'request' })).code).toBe(200)
-    const list = () => api(page, '/api/account/list-my-accounts', { accountId })
+    const list = () => api(page, '/api/directory/accounts?' + new URLSearchParams({ accountId }))
     const snapshot = await list()
     expect(snapshot.body.teams).toEqual(
       expect.arrayContaining([

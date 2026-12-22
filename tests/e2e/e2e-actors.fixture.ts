@@ -36,3 +36,21 @@ export async function api(page: Page, path: string, data?: object, method = 'POS
   })
   return { code: response.status(), body: await response.json() }
 }
+
+export async function repositoryOwnerName(subject: string, organizationId?: string) {
+  const { readManagedUsername, changeUsernameForActor } =
+    await import('../../src/bootstrap/operations/account/username/account-username.server.ts')
+  const target = organizationId
+    ? { kind: 'Organization' as const, id: organizationId }
+    : { kind: 'User' as const, id: subject }
+  const current = await readManagedUsername({ subject }, { subject, target })
+  if (current.status === 'current') return current.username
+  if (current.status !== 'unassigned') throw Error('Cannot claim login: ' + current.status)
+  const username = 'owner-' + crypto.randomUUID().slice(0, 8)
+  const claim = await changeUsernameForActor(
+    { subject },
+    { subject, target, username, expectedVersion: 0, requestId: crypto.randomUUID() },
+  )
+  expect(claim.status).toBe('ok')
+  return username
+}

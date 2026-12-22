@@ -1,4 +1,4 @@
-/** @publicHttpRoute /api/account/manage-teams */
+/** @publicHttpRoute /api/account/teams */
 import { contractJsonEndpoint } from '../../../../../../../infrastructure/http/response/http-json-endpoint.server.ts'
 import { manageTeamsContract } from '../../../../../contracts/organization-team-manage-teams.contract.ts'
 import { manageTeamsForActor } from '../../../../../../../bootstrap/operations/account/account-public.server.ts'

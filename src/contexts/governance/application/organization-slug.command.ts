@@ -16,7 +16,7 @@ import {
 import { isAccountMember } from '../domain/organization-membership.aggregate.ts'
 import { mayManageOwners } from '../domain/organization-ownership.policy.ts'
 import type { UsernameReader } from '../ports/outbound/organization-username-store.out-port.ts'
-import { readUsername, resolveUsername } from './organization-read-username.query.ts'
+import { boundUsername, readUsername, resolveUsername } from './organization-read-username.query.ts'
 import { teamAddressGeneration } from '../domain/organization-username-address-access.policy.ts'
 import { slugTarget } from '../domain/organization-username-address.vo.ts'
 import type { Namespace } from '../domain/organization-account-addressing.aggregate.ts'
@@ -205,9 +205,18 @@ export async function accessAccountSlug(
       id: input.ownerId,
       kind: isOrganizationId(input.ownerId) ? 'Organization' : 'User',
     })
+  // A resource grant can outlive organization membership. Never disclose the binding
+  // before checking the current repository and its owner generation in this snapshot.
+  async function repositoryOwner(login: string) {
+    if (!(await names.account({ kind: 'User', id: subject }))) return missing
+    const owner = await boundUsername(login, names)
+    return owner ? { ...owner, status: 'bound' as const } : missing
+  }
   const result =
     input.action === 'resolve'
-      ? await resolveUsername(subject, input.username, names)
+      ? input.collection === 'Repository'
+        ? await repositoryOwner(input.username)
+        : await resolveUsername(subject, input.username, names)
       : managed
         ? await readUsername(subject, managed, names)
         : missing
@@ -253,8 +262,8 @@ export async function accessAccountSlug(
           }
           const current = (await names.account(target))?.current.name
           if (!current) return missing
-          const dest = await resolveUsername(subject, current, names)
-          if (!('target' in dest) || dest.target.id !== repo.ownerId) return missing
+          const dest = await boundUsername(current, names)
+          if (!dest || dest.target.id !== repo.ownerId) return missing
           canonical = dest.username
         }
         return {

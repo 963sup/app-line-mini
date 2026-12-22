@@ -138,5 +138,5 @@ export const listMyProjectsContract = {
     }),
     v.object({ status: v.picklist(['forbidden', 'unauthenticated']) }),
   ]),
-  http: { method: 'POST', path: '/api/project/list-my-projects', status: 200 },
+  http: { method: 'GET', path: '/api/projects/boards', status: 200 },
 } as const satisfies OperationContract

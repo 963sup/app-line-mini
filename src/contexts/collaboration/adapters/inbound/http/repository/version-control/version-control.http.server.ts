@@ -3,7 +3,10 @@ import type { RepositoryRoute } from '../repository/resolve-repository.http.serv
 import { isInputRecord } from '../../../../../../../core/operation/operation-record.core.ts'
 import * as v from 'valibot'
 import { withPrincipal } from '../../../../../../../bootstrap/bootstrap-public.server.ts'
-import { contractJsonEndpoint } from '../../../../../../../infrastructure/http/response/http-json-endpoint.server.ts'
+import {
+  contractJsonEndpoint,
+  httpResult,
+} from '../../../../../../../infrastructure/http/response/http-json-endpoint.server.ts'
 import {
   manageVersionControlForActor,
   readVersionResourceForActor,
@@ -48,6 +51,20 @@ export async function writeVersion({
   )
 }
 
+function pageOf<T>(
+  rows: ReadonlyArray<T>,
+  { page, per_page: size }: { page: number; per_page: number },
+) {
+  const start = (page - 1) * size
+  return rows.slice(start, start + size)
+}
+function collectionQuery(request: Request, params: { ownerId: string; repositoryId: string }) {
+  const q = new URL(request.url).searchParams
+  const entries = Object.fromEntries(q)
+  if (q.size !== Object.keys(entries).length || 'ownerId' in entries || 'repositoryId' in entries)
+    throw Error('Ambiguous query')
+  return { ...entries, ...params }
+}
 export async function listBranches({
   request,
   params: route,
@@ -60,15 +77,40 @@ export async function listBranches({
   return contractJsonEndpoint(
     request,
     listBranchesContract,
-    async (input) =>
-      v.parse(
-        listBranchesContract.output,
-        await withPrincipal(request, input, (actor, fields) =>
-          readVersionResourceForActor(actor, fields, { ...fields, kind: 'branches' }),
+    async (input) => {
+      const value = await httpResult(
+        withPrincipal(request, input, (actor) =>
+          readVersionResourceForActor(actor, params, { ...params, kind: 'branches' }),
         ),
-      ),
+      )
+      if (value.status !== 'ok') return value
+      if (!value.branches) throw Error('Unexpected version resource')
+      return v.parse(
+        listBranchesContract.output,
+        pageOf(
+          value.branches
+            .filter(
+              (row) => input.protected === undefined || Boolean(row.protected) === input.protected,
+            )
+            .map((row) => ({
+              name: row.name,
+              protected: Boolean(row.protected),
+              commit: row.headCommitId
+                ? {
+                    sha: row.headCommitId,
+                    url: new URL(
+                      '../commits/' + encodeURIComponent(row.headCommitId),
+                      request.url.replace(/\?.*$/, '').replace(/\/?$/, '/'),
+                    ).href,
+                  }
+                : null,
+            })),
+          input,
+        ),
+      )
+    },
     {},
-    () => ({ ...params }),
+    () => collectionQuery(request, params),
   )
 }
 
@@ -87,8 +129,10 @@ export async function readBranch({
     async (input) =>
       v.parse(
         readBranchContract.output,
-        await withPrincipal(request, input, (actor, fields) =>
-          readVersionResourceForActor(actor, fields, { ...fields, kind: 'branch' }),
+        await httpResult(
+          withPrincipal(request, input, (actor, fields) =>
+            readVersionResourceForActor(actor, fields, { ...fields, kind: 'branch' }),
+          ),
         ),
       ),
     {},
@@ -108,15 +152,18 @@ export async function listTags({
   return contractJsonEndpoint(
     request,
     listTagsContract,
-    async (input) =>
-      v.parse(
-        listTagsContract.output,
-        await withPrincipal(request, input, (actor, fields) =>
-          readVersionResourceForActor(actor, fields, { ...fields, kind: 'tags' }),
+    async (input) => {
+      const value = await httpResult(
+        withPrincipal(request, input, (actor) =>
+          readVersionResourceForActor(actor, params, { ...params, kind: 'tags' }),
         ),
-      ),
+      )
+      if (value.status !== 'ok') return value
+      if (!value.tags) throw Error('Unexpected version resource')
+      return v.parse(listTagsContract.output, pageOf(value.tags, input))
+    },
     {},
-    () => ({ ...params }),
+    () => collectionQuery(request, params),
   )
 }
 
@@ -132,20 +179,22 @@ export async function listCommits({
   return contractJsonEndpoint(
     request,
     listCommitsContract,
-    async (input) =>
-      v.parse(
-        listCommitsContract.output,
-        await withPrincipal(request, input, (actor, fields) =>
-          readVersionResourceForActor(actor, fields, { ...fields, kind: 'commits' }),
+    async (input) => {
+      const value = await httpResult(
+        withPrincipal(request, input, (actor) =>
+          readVersionResourceForActor(actor, params, {
+            ...params,
+            kind: 'commits',
+            ref: input.sha,
+          }),
         ),
-      ),
+      )
+      if (value.status !== 'ok') return value
+      if (!value.commits) throw Error('Unexpected version resource')
+      return v.parse(listCommitsContract.output, pageOf(value.commits, input))
+    },
     {},
-    (query) => ({
-      ...params,
-      ...((query as Record<string, string>).ref
-        ? { ref: (query as Record<string, string>).ref }
-        : {}),
-    }),
+    () => collectionQuery(request, params),
   )
 }
 
@@ -164,8 +213,10 @@ export async function readCommit({
     async (input) =>
       v.parse(
         readCommitContract.output,
-        await withPrincipal(request, input, (actor, fields) =>
-          readVersionResourceForActor(actor, fields, { ...fields, kind: 'commit' }),
+        await httpResult(
+          withPrincipal(request, input, (actor, fields) =>
+            readVersionResourceForActor(actor, fields, { ...fields, kind: 'commit' }),
+          ),
         ),
       ),
     {},
@@ -188,8 +239,10 @@ export async function compareCommits({
     async (input) =>
       v.parse(
         compareCommitsContract.output,
-        await withPrincipal(request, input, (actor, fields) =>
-          readVersionResourceForActor(actor, fields, { ...fields, kind: 'compare' }),
+        await httpResult(
+          withPrincipal(request, input, (actor, fields) =>
+            readVersionResourceForActor(actor, fields, { ...fields, kind: 'compare' }),
+          ),
         ),
       ),
     {},
@@ -209,15 +262,28 @@ export async function listForks({
   return contractJsonEndpoint(
     request,
     listForksContract,
-    async (input) =>
-      v.parse(
-        listForksContract.output,
-        await withPrincipal(request, input, (actor, fields) =>
-          readVersionResourceForActor(actor, fields, { ...fields, kind: 'forks' }),
+    async (input) => {
+      const value = await httpResult(
+        withPrincipal(request, input, (actor) =>
+          readVersionResourceForActor(actor, params, { ...params, kind: 'forks' }),
         ),
-      ),
+      )
+      if (value.status !== 'ok') return value
+      if (!value.forks) throw Error('Unexpected version resource')
+      return v.parse(
+        listForksContract.output,
+        pageOf(
+          value.forks
+            .slice()
+            .sort((a, b) =>
+              input.sort === 'newest' ? b.createdAt - a.createdAt : a.createdAt - b.createdAt,
+            ),
+          input,
+        ),
+      )
+    },
     {},
-    () => ({ ...params }),
+    () => collectionQuery(request, params),
   )
 }
 
@@ -233,15 +299,36 @@ export async function listPulls({
   return contractJsonEndpoint(
     request,
     listPullsContract,
-    async (input) =>
-      v.parse(
-        listPullsContract.output,
-        await withPrincipal(request, input, (actor, fields) =>
-          readVersionResourceForActor(actor, fields, { ...fields, kind: 'pulls' }),
+    async (input) => {
+      const value = await httpResult(
+        withPrincipal(request, input, (actor) =>
+          readVersionResourceForActor(actor, params, { ...params, kind: 'pulls' }),
         ),
-      ),
+      )
+      if (value.status !== 'ok') return value
+      if (!value.pulls) throw Error('Unexpected version resource')
+      return v.parse(
+        listPullsContract.output,
+        pageOf(
+          value.pulls
+            .filter(
+              ({ request: r }) =>
+                (input.state === 'all' ||
+                  (input.state === 'closed' ? r.state !== 'open' : r.state === 'open')) &&
+                (!input.base || input.base === r.base.name) &&
+                (!input.head || input.head === r.head.name),
+            )
+            .sort((a, b) =>
+              input.direction === 'asc'
+                ? a.request.createdAt - b.request.createdAt
+                : b.request.createdAt - a.request.createdAt,
+            ),
+          input,
+        ),
+      )
+    },
     {},
-    () => ({ ...params }),
+    () => collectionQuery(request, params),
   )
 }
 
@@ -250,9 +337,13 @@ export async function readPull({
   params: route,
 }: {
   request: Request
-  params: RepositoryRoute & { pullNumber: string }
+  params: RepositoryRoute & { pull_number: string }
 }) {
-  const params = await resolveRepositoryRoute(request, route)
+  const params = await resolveRepositoryRoute(request, {
+    owner: route.owner,
+    repo: route.repo,
+    pullNumber: route.pull_number,
+  })
   if (params instanceof Response) return params
   return contractJsonEndpoint(
     request,
@@ -260,8 +351,10 @@ export async function readPull({
     async (input) =>
       v.parse(
         readPullContract.output,
-        await withPrincipal(request, input, (actor, fields) =>
-          readVersionResourceForActor(actor, fields, { ...fields, kind: 'pull' }),
+        await httpResult(
+          withPrincipal(request, input, (actor, fields) =>
+            readVersionResourceForActor(actor, fields, { ...fields, kind: 'pull' }),
+          ),
         ),
       ),
     {},
@@ -274,9 +367,13 @@ export async function readContent({
   params: route,
 }: {
   request: Request
-  params: RepositoryRoute & { resourceId: string }
+  params: RepositoryRoute & { path: string }
 }) {
-  const params = await resolveRepositoryRoute(request, route)
+  const params = await resolveRepositoryRoute(request, {
+    owner: route.owner,
+    repo: route.repo,
+    resourceId: route.path,
+  })
   if (params instanceof Response) return params
   return contractJsonEndpoint(
     request,
@@ -284,8 +381,10 @@ export async function readContent({
     async (input) =>
       v.parse(
         readContentContract.output,
-        await withPrincipal(request, input, (actor, fields) =>
-          readVersionResourceForActor(actor, fields, { ...fields, kind: 'content' }),
+        await httpResult(
+          withPrincipal(request, input, (actor, fields) =>
+            readVersionResourceForActor(actor, fields, { ...fields, kind: 'content' }),
+          ),
         ),
       ),
     {},
@@ -310,15 +409,22 @@ export async function readTopics({
   return contractJsonEndpoint(
     request,
     readTopicsContract,
-    async (input) =>
-      v.parse(
-        readTopicsContract.output,
-        await withPrincipal(request, input, (actor, fields) =>
-          readVersionResourceForActor(actor, fields, { ...fields, kind: 'topics' }),
+    async (input) => {
+      const value = await httpResult(
+        withPrincipal(request, input, (actor) =>
+          readVersionResourceForActor(actor, params, { ...params, kind: 'topics' }),
         ),
-      ),
+      )
+      if (value.status !== 'ok') return value
+      if (!value.topics) throw Error('Unexpected version resource')
+      return v.parse(readTopicsContract.output, {
+        status: 'ok',
+        names: pageOf(value.topics, input),
+        version: value.version,
+      })
+    },
     {},
-    () => ({ ...params }),
+    () => collectionQuery(request, params),
   )
 }
 
@@ -334,14 +440,20 @@ export async function readProperties({
   return contractJsonEndpoint(
     request,
     readPropertiesContract,
-    async (input) =>
-      v.parse(
-        readPropertiesContract.output,
-        await withPrincipal(request, input, (actor, fields) =>
-          readVersionResourceForActor(actor, fields, { ...fields, kind: 'properties' }),
+    async (input) => {
+      const value = await httpResult(
+        withPrincipal(request, input, (actor) =>
+          readVersionResourceForActor(actor, params, { ...params, kind: 'properties' }),
         ),
-      ),
+      )
+      if (value.status !== 'ok') return value
+      if (!value.properties) throw Error('Unexpected version resource')
+      return v.parse(
+        readPropertiesContract.output,
+        value.properties.map((row) => ({ property_name: row.name, value: row.value })),
+      )
+    },
     {},
-    () => ({ ...params }),
+    () => params,
   )
 }

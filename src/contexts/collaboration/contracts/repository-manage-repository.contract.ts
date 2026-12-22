@@ -23,7 +23,7 @@ function parseRepositoryManagement(value: unknown) {
       ? (value.expectedVersion as number | undefined)
       : undefined
   const currentTarget = { id: inputId, ...organizationScope(value), expectedVersion }
-  if (action === 'delete' || action === 'archive' || action === 'unarchive')
+  if (action === 'archive' || action === 'unarchive')
     return { action, target: currentTarget } as const
   if (action === 'set-description') {
     const description =
@@ -38,22 +38,18 @@ function parseRepositoryManagement(value: unknown) {
   return { action, target: currentTarget, ...resourceFields(value, ['name']) } as const
 }
 
-const output = v.object({
-  status: v.picklist(['ok', 'invalid', 'forbidden', 'conflict', 'unauthenticated']),
-})
-
+export const managementOutput = v.union([
+  v.object({ status: v.literal('ok') }),
+  v.object({
+    message: v.string(),
+    status: v.picklist(['invalid', 'forbidden', 'conflict', 'unauthenticated']),
+  }),
+])
 const actions = {
   rename: {
     operationId: 'repository.repository.rename',
     input: parsedResourceInput(
       { ...target, action: v.literal('rename'), name: resourceFieldSchema },
-      parseRepositoryManagement,
-    ),
-  },
-  delete: {
-    operationId: 'repository.repository.delete',
-    input: parsedResourceInput(
-      { ...target, action: v.literal('delete') },
       parseRepositoryManagement,
     ),
   },
@@ -96,15 +92,24 @@ const actions = {
 
 export const manageRepositoryContract = {
   authentication: 'required',
-  http: { method: 'POST', path: '/api/repository/manage', status: 200 },
+  http: { method: 'PATCH', path: '/api/repos/$owner/$repo/', status: 200 },
   actions,
   input: v.union([
     actions.rename.input,
-    actions.delete.input,
     actions.archive.input,
     actions.unarchive.input,
     actions['set-description'].input,
     actions['set-address'].input,
   ]),
-  output: output,
+  output: managementOutput,
 } as const
+
+export function repositoryTarget({
+  ownerId,
+  repositoryId,
+}: {
+  ownerId: string
+  repositoryId: string
+}) {
+  return { id: repositoryId, ...(isOrganizationId(ownerId) ? { organizationId: ownerId } : {}) }
+}

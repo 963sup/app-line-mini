@@ -112,8 +112,13 @@ const issue = v.object({
   version: v.number(),
 }) satisfies v.GenericSchema<unknown, Omit<Issue, 'collaborationRevision'>>
 const failure = v.object({
+  message: v.string(),
   status: v.picklist(['forbidden', 'unauthenticated', 'not-found', 'invalid', 'conflict']),
 })
+export const issueCommentOutput = v.union([
+  v.object({ status: v.literal('ok'), issue }),
+  v.omit(failure, ['message']),
+])
 export const issueMutationOutput = v.union([v.object({ status: v.literal('ok'), issue }), failure])
 export const issueListOutput = v.union([
   v.object({ status: v.literal('ok'), canManage: v.boolean(), issues: v.array(issue) }),

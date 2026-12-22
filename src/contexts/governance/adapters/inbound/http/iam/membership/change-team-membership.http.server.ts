@@ -1,4 +1,4 @@
-/** @publicHttpRoute /api/iam/change-team-membership */
+/** @publicHttpRoute /api/iam/team-memberships */
 import { contractJsonEndpoint } from '../../../../../../../infrastructure/http/response/http-json-endpoint.server.ts'
 import { changeTeamMembershipContract } from '../../../../../contracts/organization-membership-change-team-membership.contract.ts'
 import { changeTeamMembershipForActor } from '../../../../../../../bootstrap/operations/iam/iam-public.server.ts'

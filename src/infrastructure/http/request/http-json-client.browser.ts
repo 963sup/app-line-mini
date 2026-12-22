@@ -13,3 +13,11 @@ export function postJson(path: string, input: object, signal?: AbortSignal): Pro
     signal,
   })
 }
+
+export function patchJson(path: string, input: object): Promise<Response> {
+  return requestOk(path, {
+    method: 'PATCH',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(input),
+  })
+}

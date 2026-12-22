@@ -13,17 +13,16 @@ import { firestoreRepositoryScope } from '../../src/bootstrap/operations/reposit
 import { writeFileForActor } from '../../src/bootstrap/operations/content/file/content-write-file.server.ts'
 import { parseWriteFileInput } from '../../src/contexts/operations/contracts/resource-write-file-input.schema.ts'
 import { publishRepositoryFile } from '../../src/contexts/operations/contracts/resource-application.api.ts'
-import { api, login } from './e2e-actors.fixture'
+import { api, login, repositoryOwnerName } from './e2e-actors.fixture'
 
 async function workspace(page: Page) {
   const ownerId = await login(page, 'Local owner')
   await page.goto('about:blank')
-  const created = await api(page, '/api/repository', {
-    ownerId,
+  const created = await api(page, '/api/user/repos', {
     name: 'info-' + randomUUID().slice(0, 8),
     requestId: randomUUID(),
   })
-  expect(created.code).toBe(200)
+  expect(created.code).toBe(201)
   const repositoryId: string = created.body.repository.id
   const upload = (text: string, fields: Record<string, string>) => {
     const data = new FormData()
@@ -40,6 +39,7 @@ async function workspace(page: Page) {
   return {
     ownerId,
     repositoryId,
+    name: String(created.body.repository.name),
     upload,
     reader: firestoreFiles(adminFirestore()).reader(repositoryId, ownerId),
   }
@@ -149,7 +149,7 @@ test('pinned knowledge follows current access and a revoked in-flight writer lea
   try {
     const uid = await login(peer, 'Local developer')
     const changeRole = (version: number, role: 'write' | null) =>
-      api(page, '/api/repository/manage-access', {
+      api(page, '/api/repository/access', {
         action: 'set-role',
         ownerId,
         repositoryId,
@@ -224,8 +224,8 @@ test('issue list and detail keep the linked edition and omit a mismatched histor
     await import('../../src/bootstrap/operations/repository/issue/repository-manage-issue-evidence.server.ts')
   const { stableTupleKey } =
     await import('../../src/infrastructure/persistence/firestore/firestore-stable-tuple-key.server.ts')
-  const { ownerId, repositoryId, upload } = await workspace(page)
-  const path = '/api/repos/~' + ownerId + '/~' + repositoryId + '/issues'
+  const { ownerId, repositoryId, upload, name } = await workspace(page)
+  const path = '/api/repos/' + (await repositoryOwnerName(ownerId)) + '/' + name + '/issues'
   const created = await api(page, path, { title: 'Review evidence', requestId: randomUUID() })
   expect(created.code).toBe(201)
   const issueId: string = created.body.issue.id
@@ -338,12 +338,11 @@ test('the same actor and request in two repositories cannot cross-resolve identi
   page,
 }) => {
   const { ownerId, repositoryId, upload } = await workspace(page)
-  const other = await api(page, '/api/repository', {
-    ownerId,
+  const other = await api(page, '/api/user/repos', {
     name: 'other-' + randomUUID().slice(0, 8),
     requestId: randomUUID(),
   })
-  expect(other.code).toBe(200)
+  expect(other.code).toBe(201)
   const secondId: string = other.body.repository.id
   const request = { action: 'create', title: 'Same title', requestId: randomUUID() }
   const first = await upload('one', request)
@@ -389,8 +388,7 @@ test('named repository addresses share numbers, isolate readers and follow renam
   )
   expect(claim.status).toBe('ok')
   const name = 'Work.' + randomUUID().slice(0, 8)
-  const created = await api(page, '/api/repository', {
-    ownerId: subject,
+  const created = await api(page, '/api/user/repos', {
     name,
     requestId: randomUUID(),
   })
@@ -449,6 +447,19 @@ test('named repository addresses share numbers, isolate readers and follow renam
     api(page, path + '/version-control', pull),
   ])
   expect(i.code).toBe(201)
+  expect(await api(page, '/api/user')).toMatchObject({
+    code: 200,
+    body: { id: subject, login: username },
+  })
+  const commentsPath = path + '/issues/' + i.body.issue.number + '/comments'
+  expect(await api(page, commentsPath)).toEqual({ code: 200, body: [] })
+  expect((await api(page, commentsPath, { body: 'Reviewed', requestId: randomUUID() })).code).toBe(
+    201,
+  )
+  expect(await api(page, commentsPath + '?per_page=1')).toMatchObject({
+    code: 200,
+    body: [{ body: 'Reviewed' }],
+  })
   expect(p.code).toBe(200)
   expect([i.body.issue.number, p.body.number].sort((a, b) => a - b)).toEqual([1, 2])
   expect(await api(page, path + '/version-control', pull)).toEqual(p)
@@ -458,12 +469,11 @@ test('named repository addresses share numbers, isolate readers and follow renam
       .number,
   ).toBe(3)
   expect((await api(page, path + '?ref=%23' + p.body.number)).body.kind).toBe('pull')
-  const source = await api(page, '/api/repository', {
-    ownerId: subject,
+  const source = await api(page, '/api/user/repos', {
     name: 'source-' + name,
     requestId: randomUUID(),
   })
-  expect(source.code).toBe(200)
+  expect(source.code).toBe(201)
   expect(
     (
       await api(
@@ -477,9 +487,7 @@ test('named repository addresses share numbers, isolate readers and follow renam
       )
     ).body.kind,
   ).toBe('issue')
-  expect(
-    (await api(page, '/api/repository/manage', { action: 'rename', id, name: 'new-' + name })).code,
-  ).toBe(200)
+  expect((await api(page, path, { name: 'new-' + name }, 'PATCH')).code).toBe(200)
   const redirect = await page.request.get(path + '/issues?state=open', { maxRedirects: 0 })
   expect(redirect.status()).toBe(307)
   expect(redirect.headers().location).toBe(
@@ -491,7 +499,7 @@ test('named repository addresses share numbers, isolate readers and follow renam
   const org = 'group-' + randomUUID().slice(0, 8)
   expect(
     (
-      await api(page, '/api/account/manage-owners', {
+      await api(page, '/api/account/ownerships', {
         action: 'create',
         accountId: destinationOwnerId,
         name: org,
@@ -541,11 +549,10 @@ test('named repository addresses share numbers, isolate readers and follow renam
   await expect(
     page.getByRole('heading', { name: '#' + i.body.issue.number + ' Concurrent work' }),
   ).toBeVisible()
-  const replacement = await api(page, '/api/repository', {
-    ownerId: subject,
+  const replacement = await api(page, '/api/user/repos', {
     name,
     requestId: randomUUID(),
   })
-  expect(replacement.code).toBe(200)
+  expect(replacement.code).toBe(201)
   expect((await api(page, path)).body.id).toBe(replacement.body.repository.id)
 })

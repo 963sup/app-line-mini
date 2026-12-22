@@ -1,5 +1,5 @@
-import { repositoryPath } from '../../../../../contexts/collaboration/contracts/repository-client.api'
+import { repositoryApiRoot } from '../sources/repository-api-root.model'
 
-export function workflowRoot(ownerId: string, repositoryId: string) {
-  return '/api' + repositoryPath({ ownerId, repositoryId }) + '/actions'
+export async function workflowRoot(subject: string, ownerId: string, repositoryId: string) {
+  return (await repositoryApiRoot(subject, ownerId, repositoryId)) + '/actions'
 }

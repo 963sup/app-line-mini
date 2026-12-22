@@ -62,10 +62,13 @@ export async function listAddresses(
       subject,
       owners.filter((o) => !!o),
     )
-    const visible = owners.map((o) => {
+    const visible = owners.map((o, index) => {
       if (!o) return
       const account = names.get(resourceRefKey(o))
-      if (account && canResolveUsername(subject, o, account))
+      if (
+        account &&
+        (input.targets[index].kind === 'Repository' || canResolveUsername(subject, o, account))
+      )
         return { owner: o, username: account.name }
     })
     const ids = new Set<string>(),

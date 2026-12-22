@@ -1,6 +1,6 @@
 import { resolveRepositoryRoute } from '../repository/resolve-repository.http.server.ts'
 import type { RepositoryRoute } from '../repository/resolve-repository.http.server.ts'
-/** @publicHttpRoute /api/repos/$owner/$repo/actions/runs/{-$runId} */
+/** @publicHttpRoute /api/repos/$owner/$repo/actions/runs/{-$run_id} */
 import { withPrincipal } from '../../../../../../../bootstrap/bootstrap-public.server.ts'
 import { contractJsonEndpoint } from '../../../../../../../infrastructure/http/response/http-json-endpoint.server.ts'
 import { readRepositoryActionRuns } from '../../../../../../../bootstrap/operations/repository/repository-public.server.ts'
@@ -11,9 +11,13 @@ export async function readActionRuns({
   params: route,
 }: {
   request: Request
-  params: RepositoryRoute & { runId?: string }
+  params: RepositoryRoute & { run_id?: string }
 }) {
-  const params = await resolveRepositoryRoute(request, route)
+  const params = await resolveRepositoryRoute(request, {
+    owner: route.owner,
+    repo: route.repo,
+    runId: route.run_id,
+  })
   if (params instanceof Response) return params
   return contractJsonEndpoint(
     request,

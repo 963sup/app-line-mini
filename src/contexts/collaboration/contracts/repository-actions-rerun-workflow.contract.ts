@@ -1,13 +1,13 @@
-import { workflowActions, workflowCommandSchema } from './repository-manual-workflow.schema.ts'
+import { workflowActions, workflowHttpOutput } from './repository-manual-workflow.schema.ts'
 
 export const rerunWorkflowContract = {
   operationId: 'repository.actionRun.rerun',
   authentication: 'required',
   http: {
     method: 'POST',
-    path: '/api/repos/$owner/$repo/actions/runs/$runId/rerun',
-    status: 200,
+    path: '/api/repos/$owner/$repo/actions/runs/$run_id/rerun',
+    status: 201,
   },
   input: workflowActions.rerun.input,
-  output: workflowCommandSchema.output,
+  output: workflowHttpOutput,
 } as const

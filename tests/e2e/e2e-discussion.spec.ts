@@ -8,8 +8,8 @@ test('discussion survives navigation and notification inbox remains accessible',
   page.setDefaultTimeout(15000)
   const ownerId = await login(page, 'Local owner')
   const name = 'forum-' + randomUUID().slice(0, 8)
-  const repo = await api(page, '/api/repository', { ownerId, name, requestId: randomUUID() })
-  expect(repo.code).toBe(200)
+  const repo = await api(page, '/api/user/repos', { name, requestId: randomUUID() })
+  expect(repo.code).toBe(201)
   const path = '/repositories/' + ownerId + '/' + repo.body.repository.id + '/discussions'
   await page.goto(path)
   const button = (label: string) => page.getByRole('button', { name: label, exact: true })

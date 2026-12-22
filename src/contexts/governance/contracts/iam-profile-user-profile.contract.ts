@@ -38,6 +38,7 @@ function parseUserProfile(value: unknown) {
 }
 
 const failure = v.object({
+  message: v.string(),
   status: v.picklist(['invalid', 'forbidden', 'conflict', 'not-found', 'unauthenticated']),
 })
 const changeOutput = v.union([v.object({ status: v.literal('ok') }), failure])
@@ -107,7 +108,7 @@ const actions = {
 
 export const userProfileContract = {
   authentication: 'required',
-  http: { method: 'POST', path: '/api/user/profile', status: 200 },
+  http: { method: 'PATCH', path: '/api/user/', status: 200 },
   actions,
   input: v.union([
     actions['set-interface-locale'].input,

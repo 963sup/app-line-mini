@@ -26,7 +26,8 @@ export async function writeIssue(
     if (result.status !== 'ok') throw result
     return result
   }
-  const path = issuePath(
+  const path = await issuePath(
+    subject,
     ownerId,
     repositoryId,
     command.action === 'create' ? undefined : command.issueNumber,

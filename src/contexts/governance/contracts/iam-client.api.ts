@@ -14,3 +14,7 @@ export type { ResourceScope } from '../../../core/resource/resource-scope.core.t
 
 export type { GlobalResource, ResourceView } from './iam-all-resources.schema.ts'
 export { compareByTitle, type TitledResource } from './organization-public.api.ts'
+
+export const firebaseTokenPath = '/api/firebase-token' as const
+
+export const firebaseSessionPath = '/api/firebase-session' as const

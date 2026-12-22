@@ -9,17 +9,16 @@ test('existing deep links render their source pages after interface module renam
   const ownerId = await login(page, 'Local owner')
   await page.goto('about:blank')
   const name = 'navigation-' + randomUUID().slice(0, 8)
-  const repository = await api(page, '/api/repository', {
-    ownerId,
+  const repository = await api(page, '/api/user/repos', {
     name,
     requestId: randomUUID(),
   })
-  expect(repository.code).toBe(200)
-  const project = await api(page, '/api/project/create-project', {
+  expect(repository.code).toBe(201)
+  const project = await api(page, '/api/projects/boards', {
     title: name,
     requestId: randomUUID(),
   })
-  expect(project).toMatchObject({ code: 200, body: { project: { title: name } } })
+  expect(project).toMatchObject({ code: 201, body: { project: { title: name } } })
 
   const repoPath = '/repositories/' + ownerId + '/' + repository.body.repository.id
   const projectPath = '/projects/' + ownerId + '/' + project.body.project.number
@@ -85,14 +84,14 @@ test('team navigation uses the committed public address and rejects an unresolve
   const slug = 'crew-' + suffix
   const name = 'Navigation Crew ' + suffix
   expect(
-    await api(page, '/api/account/manage-owners', {
+    await api(page, '/api/account/ownerships', {
       action: 'create',
       accountId,
       name: 'Navigation ' + suffix,
     }),
   ).toMatchObject({ code: 200, body: { version: 1 } })
   expect(
-    await api(page, '/api/account/manage-teams', {
+    await api(page, '/api/account/teams', {
       action: 'create',
       accountId,
       teamId: accountId + '/' + teamId,

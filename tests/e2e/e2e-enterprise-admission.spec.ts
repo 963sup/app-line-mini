@@ -15,7 +15,7 @@ test('enterprise admission across separate owners and atomic transfer', async ({
       b = 'enterprise:' + randomUUID(),
       id = org(),
       child = org()
-    const call = (input: object, actor = page) => api(actor, '/api/account/manage-owners', input)
+    const call = (input: object, actor = page) => api(actor, '/api/account/ownerships', input)
     const ok = async (input: object, actor = page) => {
       const result = await call(input, actor)
       expect(result).toMatchObject({ code: 200 })

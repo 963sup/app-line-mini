@@ -74,3 +74,8 @@ export const workflowCommandSchema = {
     }),
   ]),
 } as const
+
+export const workflowHttpOutput = v.union([
+  workflowCommandSchema.output.options[0],
+  v.object({ ...workflowCommandSchema.output.options[1].entries, message: v.string() }),
+])

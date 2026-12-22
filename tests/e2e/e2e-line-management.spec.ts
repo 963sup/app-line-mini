@@ -94,23 +94,27 @@ test('private creation commits four resource kinds only after current confirmati
   const org = 'org-' + randomUUID()
   const team = 'team-' + randomUUID()
   await create('建立專案', title)
-  const projects = await api(page, '/api/project/list-my-projects', { expectedSubject })
+  const projects = await api(
+    page,
+    '/api/projects/boards?' + new URLSearchParams({ expectedSubject }),
+  )
   expect(projects.body.projects.filter((p: { title: string }) => p.title === title)).toHaveLength(1)
   await create('建立儲存庫', repo)
-  const list = await api(page, '/api/repository?ownerId=' + encodeURIComponent(expectedSubject))
+  const list = await api(page, '/api/user/repos')
   expect(list.body.repositories.filter((p: { name: string }) => p.name === repo)).toHaveLength(1)
-  const directory = '/api/account/list-my-accounts'
+  const directory = '/api/directory/accounts'
   const id = await text('建立組織 ' + org)
   await click('create:' + id + ':1:edit')
   await click('create:' + id + ':1:confirm')
-  expect(JSON.stringify((await api(page, directory, {})).body)).not.toContain(org)
+  expect(JSON.stringify((await api(page, directory)).body)).not.toContain(org)
   await text(org)
   await click('create:' + id + ':3:confirm')
-  const accounts = (await api(page, directory, {})).body.accounts
+  const accounts = (await api(page, directory)).body.accounts
   const owned = accounts.filter((a: { name: string }) => a.name === org)
   expect(owned).toHaveLength(1)
   await create('建立團隊', team)
-  const teams = (await api(page, directory, { accountId: owned[0].id })).body.teams
+  const teams = (await api(page, directory + '?' + new URLSearchParams({ accountId: owned[0].id })))
+    .body.teams
   expect(teams.filter((t: { name: string }) => t.name === team)).toHaveLength(1)
   await page.goto('/home?line=organizations')
   await expect(page.getByRole('link', { name: org, exact: true })).toBeVisible()
@@ -134,8 +138,8 @@ test('project binding needs a fresh group mention and cannot reuse consumed proo
   const expectedSubject = await login(page, actor.name, scope)
   const groupId = 'C' + randomBytes(16).toString('hex')
   const title = 'project-' + randomBytes(5).toString('hex')
-  const created = await api(page, '/api/project/create-project', { title, requestId: randomUUID() })
-  expect(created.code).toBe(200)
+  const created = await api(page, '/api/projects/boards', { title, requestId: randomUUID() })
+  expect(created.code).toBe(201)
   const resource = { kind: 'Project', id: created.body.project.id }
   const endpoint = '/api/line/group-notifications'
   const bind = () => api(page, endpoint, { expectedSubject, action: 'bind', resource, groupId })

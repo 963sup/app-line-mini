@@ -38,7 +38,7 @@ const team = v.object({
 export const listMyAccountsContract = {
   operationId: 'account.directory.listMine',
   authentication: 'required',
-  http: { method: 'POST', path: '/api/account/list-my-accounts', status: 200 },
+  http: { method: 'GET', path: '/api/directory/accounts', status: 200 },
   input: v.pipe(
     v.unknown(),
     v.check((value) => !Array.isArray(value)),

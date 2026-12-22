@@ -1,4 +1,4 @@
-/** @publicHttpRoute /api/account/manage-owners */
+/** @publicHttpRoute /api/account/ownerships */
 import { contractJsonEndpoint } from '../../../../../../../infrastructure/http/response/http-json-endpoint.server.ts'
 import { manageOwnersContract } from '../../../../../contracts/organization-ownership-manage-owners.contract.ts'
 import { manageOwnersForActor } from '../../../../../../../bootstrap/operations/account/account-public.server.ts'

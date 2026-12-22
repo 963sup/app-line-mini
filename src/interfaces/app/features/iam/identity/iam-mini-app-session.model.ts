@@ -1,3 +1,4 @@
+import { firebaseSessionPath } from '../../../../../contexts/governance/contracts/iam-client.api'
 import { requestOk } from '../../../../../infrastructure/http/request/http-json-client.browser'
 import { getLocale } from '@/interfaces/app/i18n/generated/runtime.js'
 import { applyAccountLocale, applyLineLocale } from '@/interfaces/app/i18n/i18n-locale.model'
@@ -30,7 +31,7 @@ export function resumeMiniAppLogin() {
 }
 
 async function clearPlatformSession(idToken?: string) {
-  await requestOk('/api/firebase-session', {
+  await requestOk(firebaseSessionPath, {
     method: 'DELETE',
     headers: idToken ? { 'x-session-scope': 'all', authorization: 'Bearer ' + idToken } : undefined,
   })
@@ -53,7 +54,7 @@ export async function signOutMiniApp(allDevices = false) {
 }
 
 function postSession(body: { resume: true } | { idToken: string }) {
-  return fetch('/api/firebase-session', {
+  return fetch(firebaseSessionPath, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify(body),

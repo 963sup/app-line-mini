@@ -1,7 +1,7 @@
 import * as v from 'valibot'
 import { resourceFieldSchema } from '../../../core/resource/resource-input.core.ts'
 import { commentReactionKind } from './repository-comment-reaction.schema.ts'
-import { issueMutationOutput } from './repository-issue.schema.ts'
+import { issueCommentOutput } from './repository-issue.schema.ts'
 
 /** Source-scoped comment commands; actor and Issue number are resolved by the existing composition. */
 const scope = {
@@ -52,5 +52,5 @@ export const manageIssueCommentsContract = {
     actions['add-reaction'].input,
     actions['remove-reaction'].input,
   ]),
-  output: issueMutationOutput,
+  output: issueCommentOutput,
 } as const

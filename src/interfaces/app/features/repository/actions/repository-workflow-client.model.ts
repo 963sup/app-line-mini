@@ -8,7 +8,7 @@ type Result =
   | { status: 'forbidden' | 'not-found' | 'conflict' | 'invalid' | 'limit' | 'unauthenticated' }
 export async function manageWorkflow({ data }: { data: WorkflowCommand }): Promise<Result> {
   if (data.action === 'configureTriggers') return configureTriggers({ data })
-  const root = workflowRoot(data.ownerId, data.repositoryId)
+  const root = await workflowRoot(data.subject, data.ownerId, data.repositoryId)
   const path =
     data.action === 'cancel' || data.action === 'rerun'
       ? '/runs/' + encodeURIComponent(data.runId) + '/' + data.action
@@ -21,6 +21,8 @@ export async function manageWorkflow({ data }: { data: WorkflowCommand }): Promi
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify(data),
   })
+  if (response.status === 204 && (data.action === 'enable' || data.action === 'disable'))
+    return { status: 'ok' }
   const result = (await response.json()) as Result | null
   if (!result || typeof result.status !== 'string' || (result.status === 'ok' && !response.ok))
     throw Error('Workflow response not confirmed')

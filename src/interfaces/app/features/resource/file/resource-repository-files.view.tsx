@@ -34,6 +34,7 @@ import type { Scope } from './resource-file-operations.model'
 import { FileExtraction } from './resource-file-extraction.view'
 import type { ExtractionTarget, Picker } from './resource-file-extraction.view'
 import {
+  downloadFilePath,
   maxExtractionSources,
   maxFileBytes,
 } from '../../../../../contexts/operations/contracts/resource-client.api.ts'
@@ -254,7 +255,8 @@ export function RepositoryFiles({
                 <a
                   className="underline"
                   href={
-                    '/api/repository/files/download?' +
+                    downloadFilePath +
+                    '?' +
                     new URLSearchParams({
                       repositoryId: scope.repositoryId,
                       fileId: revision.fileId,

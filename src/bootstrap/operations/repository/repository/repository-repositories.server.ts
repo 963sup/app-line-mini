@@ -1,3 +1,4 @@
+import type { deleteRepositoryContract } from '../../../../contexts/collaboration/contracts/repository-delete-repository.contract.ts'
 import type { Principal } from '../../../../core/identity/identity-principal.core.ts'
 import { adminFirestore } from '../../../../infrastructure/integrations/firebase-admin/firestore/firebase-admin-firestore.server.ts'
 import {
@@ -58,7 +59,9 @@ export function listRepositoriesForActor(
   })
 }
 
-type Management = v.InferOutput<typeof manageRepositoryContract.input>
+type Management =
+  | v.InferOutput<typeof manageRepositoryContract.input>
+  | v.InferOutput<typeof deleteRepositoryContract.input>
 
 /** Supply owner resolution and the source store. */
 export function manageRepositoryForActor({ subject }: Principal, command: Management) {

@@ -80,7 +80,7 @@ export const readActionRunsContract = {
   authentication: 'required',
   http: {
     method: 'GET',
-    path: '/api/repos/$owner/$repo/actions/runs/{-$runId}',
+    path: '/api/repos/$owner/$repo/actions/runs/{-$run_id}',
     status: 200,
   },
   actions,

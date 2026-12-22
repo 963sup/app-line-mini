@@ -1,4 +1,4 @@
-/** @publicHttpRoute /api/iam/change-owner-eligibility */
+/** @publicHttpRoute /api/iam/memberships */
 import { contractJsonEndpoint } from '../../../../../../../infrastructure/http/response/http-json-endpoint.server.ts'
 import { changeOwnerEligibilityContract } from '../../../../../contracts/organization-membership-change-owner-eligibility.contract.ts'
 import { changeOwnerEligibilityForActor } from '../../../../../../../bootstrap/operations/iam/iam-public.server.ts'

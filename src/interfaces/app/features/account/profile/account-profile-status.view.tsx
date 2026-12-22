@@ -1,4 +1,5 @@
-import { postJson } from '../../../../../infrastructure/http/request/http-json-client.browser'
+import { userProfileContract } from '../../../../../contexts/governance/contracts/iam-profile-user-profile.contract'
+import { patchJson } from '../../../../../infrastructure/http/request/http-json-client.browser'
 import * as navMsg from '@/interfaces/app/i18n/generated/messages.js'
 import { useEffect, useRef, useState } from 'react'
 import type { RefObject } from 'react'
@@ -134,7 +135,7 @@ export function ProfileStatusEditor({
   }, [ready, active])
   const save = useMutation({
     mutationFn: async (command: ProfileStatusCommand) => {
-      await postJson('/api/user/profile', command)
+      await patchJson(userProfileContract.http.path, command)
     },
     onSuccess: async () => {
       await refresh()

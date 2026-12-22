@@ -6,7 +6,7 @@ export const readIssueContract = {
   authentication: 'required',
   http: {
     method: 'GET',
-    path: '/api/repos/$owner/$repo/issues/$issueNumber',
+    path: '/api/repos/$owner/$repo/issues/$issue_number',
     status: 200,
   },
   input: issueQueryInput(true),

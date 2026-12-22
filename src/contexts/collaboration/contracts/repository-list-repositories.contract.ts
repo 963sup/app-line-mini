@@ -5,7 +5,7 @@ import { repositoryProjectionFields } from './repository-projection.schema.ts'
 export const listRepositoriesContract = {
   operationId: 'repository.repository.list',
   authentication: 'required',
-  http: { method: 'GET', path: '/api/repository/', status: 200 },
+  http: { method: 'GET', path: '/api/users/$username/repos', status: 200 },
   input: v.object({ ownerId: resourceFieldSchema }),
   output: v.union([
     v.object({

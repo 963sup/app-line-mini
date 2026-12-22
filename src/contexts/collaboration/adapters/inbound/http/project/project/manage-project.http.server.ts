@@ -1,4 +1,4 @@
-/** @publicHttpRoute /api/project/manage */
+/** @publicHttpRoute /api/projects/settings */
 import { withPrincipal } from '../../../../../../../bootstrap/bootstrap-public.server.ts'
 import { contractJsonEndpoint } from '../../../../../../../infrastructure/http/response/http-json-endpoint.server.ts'
 import { manageProjectContract } from '../../../../../contracts/project-manage-project.contract.ts'

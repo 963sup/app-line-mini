@@ -1,3 +1,4 @@
+import { listMyAccountsContract } from '../../../../../contexts/governance/contracts/organization-directory-list-my-accounts.contract'
 import { useEffect, useEffectEvent, useState } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { isOwnerAccountId } from '../../../../../contexts/governance/contracts/organization-client.api'
@@ -17,11 +18,10 @@ async function readDirectory(
   // Let a synchronous unsubscribe cancel the query before starting network I/O.
   await Promise.resolve()
   signal.throwIfAborted()
-  const response = await fetch('/api/account/list-my-accounts', {
+  const query = selectedAccountId ? '?' + new URLSearchParams({ accountId: selectedAccountId }) : ''
+  const response = await fetch(listMyAccountsContract.http.path + query, {
     signal,
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ accountId: selectedAccountId }),
+    method: listMyAccountsContract.http.method,
   })
   if (response.status === 401) return { state: 'login' } as const
   if (response.status === 403 && selectedAccountId && selectedAccountId !== subject)

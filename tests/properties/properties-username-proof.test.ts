@@ -185,3 +185,32 @@ test('team slug claim is recorded once and a new incarnation cannot read or repl
   expect(await read()).toEqual({ status: 'not-found' })
   expect(writes).toEqual(['reserve', 'update', 'record'])
 })
+
+test('a repository grant exposes only its own address, never the organization or another repository', async () => {
+  const row = { ownerId, ownerGeneration: 1, name: 'Shared.repo' }
+  const lookup = () =>
+    listAddresses(
+      subject,
+      { subject, targets: [target, { kind: 'Repository', ownerId, id }] },
+      run,
+      () => ({
+        store: {
+          accounts: () =>
+            Promise.resolve(
+              new Map([
+                [JSON.stringify(['Organization', ownerId]), { name: 'private-org', members: [] }],
+              ]),
+            ),
+          children: () => Promise.resolve(new Map()),
+        },
+        readableMany: () => Promise.resolve(new Map([[id, row]])),
+        readAccounts: () => Promise.resolve(new Map()),
+      }),
+    )
+  expect(await lookup()).toEqual({
+    status: 'ok',
+    addresses: [null, { username: 'private-org', slug: 'Shared.repo' }],
+  })
+  row.ownerId = 'transferred'
+  expect(await lookup()).toEqual({ status: 'ok', addresses: [null, null] })
+})

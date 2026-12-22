@@ -1,3 +1,5 @@
+import { changeTeamMembershipContract } from '../../../../../contexts/governance/contracts/organization-membership-change-team-membership.contract'
+import { changeOwnerEligibilityContract } from '../../../../../contexts/governance/contracts/organization-membership-change-owner-eligibility.contract'
 import { postJson } from '../../../../../infrastructure/http/request/http-json-client.browser'
 import { LabeledSwitch } from '@/interfaces/shadcn/components/ui/labeled-switch'
 import type { ComponentType, ReactNode } from 'react'
@@ -55,7 +57,9 @@ export function Members({
       remove: boolean
       version: number
     }) {
-      const endpoint = teamId ? 'change-team-membership' : 'change-owner-eligibility'
+      const endpoint = teamId
+        ? changeTeamMembershipContract.http.path
+        : changeOwnerEligibilityContract.http.path
       const action = teamId
         ? remove
           ? 'revoke'
@@ -63,7 +67,7 @@ export function Members({
         : remove
           ? 'remove-member'
           : 'add-member'
-      await postJson('/api/iam/' + endpoint, {
+      await postJson(endpoint, {
         accountId,
         teamId,
         role,

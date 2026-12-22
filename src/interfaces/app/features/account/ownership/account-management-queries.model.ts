@@ -1,3 +1,5 @@
+import { manageOwnersContract } from '../../../../../contexts/governance/contracts/organization-ownership-manage-owners.contract'
+import { manageTeamsContract } from '../../../../../contexts/governance/contracts/organization-team-manage-teams.contract'
 import { postJson } from '../../../../../infrastructure/http/request/http-json-client.browser'
 import type { AffiliationRow } from '@/contexts/governance/contracts/organization-client.api'
 import { accountManagementScope } from '../account-query-keys.model'
@@ -6,14 +8,17 @@ export async function postAccountManagement(
   endpoint: 'manage-owners' | 'manage-teams',
   data: object,
 ) {
-  return postJson('/api/account/' + endpoint, data)
+  return postJson(
+    endpoint === 'manage-owners' ? manageOwnersContract.http.path : manageTeamsContract.http.path,
+    data,
+  )
 }
 
 export function ownershipOptions(subject: string, accountId: string) {
   return {
     queryKey: accountManagementScope(subject, accountId),
     queryFn: async () => {
-      const response = await fetch('/api/account/manage-owners', {
+      const response = await fetch(manageOwnersContract.http.path, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ action: 'inspect', accountId }),

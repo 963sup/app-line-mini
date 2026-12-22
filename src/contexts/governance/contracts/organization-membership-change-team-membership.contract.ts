@@ -39,7 +39,7 @@ const actions = {
 
 export const changeTeamMembershipContract = {
   authentication: 'required',
-  http: { method: 'POST', path: '/api/iam/change-team-membership', status: 200 },
+  http: { method: 'POST', path: '/api/iam/team-memberships', status: 200 },
   actions,
   input: v.union([actions.grant.input, actions.revoke.input]),
   output,

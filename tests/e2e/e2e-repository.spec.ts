@@ -2,7 +2,7 @@ import { EventEmitter, once } from 'node:events'
 import { randomUUID } from 'node:crypto'
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
-import { accountMenu, api, login, sessionUid } from './e2e-actors.fixture'
+import { accountMenu, api, login, repositoryOwnerName, sessionUid } from './e2e-actors.fixture'
 import { register } from './e2e-registration.fixture'
 
 test('private repository access follows the active grant', async ({
@@ -24,13 +24,13 @@ test('private repository access follows the active grant', async ({
     const outsider = await login(c, actor.name, scope)
     expect(new Set([ownerId, uid, outsider]).size).toBe(3)
     const name = 'private-' + randomUUID().slice(0, 10)
-    const create = { ownerId, name, requestId: randomUUID() }
-    const created = await api(a, '/api/repository', create)
-    expect(created).toMatchObject({ code: 200, body: { repository: { name } } })
+    const create = { name, requestId: randomUUID() }
+    const created = await api(a, '/api/user/repos', create)
+    expect(created).toMatchObject({ code: 201, body: { repository: { name } } })
     const repositoryId = created.body.repository.id
     const target = { ownerId, repositoryId }
     const access = (p: Page, action: string, version?: number) =>
-      api(p, '/api/repository/manage-access', {
+      api(p, '/api/repository/access', {
         ...target,
         action,
         version,
@@ -38,13 +38,14 @@ test('private repository access follows the active grant', async ({
         role: action === 'set-role' ? (version === 0 ? 'write' : null) : undefined,
       })
     const path = '/repositories/' + ownerId + '/' + repositoryId
-    const issues = '/api' + path + '/issues'
-    const list = '/api/repository?ownerId=' + ownerId
+    const loginName = await repositoryOwnerName(ownerId)
+    const issues = '/api/repos/' + loginName + '/' + name + '/issues'
+    const list = '/api/users/' + loginName + '/repos'
     const title = 'issue-' + randomUUID()
     const command = { title, requestId: randomUUID() }
     const inspect = () => access(a, 'inspect-direct')
     expect(await inspect()).toMatchObject({ code: 200, body: { version: 0, directRoles: [] } })
-    expect(await api(a, '/api/repository', create)).toEqual(created)
+    expect(await api(a, '/api/user/repos', create)).toEqual(created)
     const [first, second] = await Promise.all([api(a, issues, command), api(a, issues, command)])
     expect(first).toMatchObject({ code: 201, body: { issue: { title, number: 1 } } })
     expect(second.body.issue.id).toBe(first.body.issue.id)
@@ -83,7 +84,10 @@ test('private repository access follows the active grant', async ({
     await expect(heading).toBeVisible()
     async function denied(page: Page) {
       expect(await api(page, list)).toEqual({ code: 403, body: { status: 'forbidden' } })
-      expect(await api(page, issues)).toEqual({ code: 404, body: { status: 'not-found' } })
+      expect(await api(page, issues)).toEqual({
+        code: 404,
+        body: { status: 'not-found', message: 'Not Found' },
+      })
       await page.goto(path)
       await expect(page.getByRole('alert').filter({ hasText: 'forbidden' })).toBeVisible()
       await expect(page.getByText(name, { exact: true })).toHaveCount(0)
@@ -185,16 +189,16 @@ test('enterprise team write ends at unlink and cannot revive on relink', async (
   test.setTimeout(160000)
   const peer = await browser.newPage()
   try {
-    await login(page, 'Local owner')
+    const subject = await login(page, 'Local owner')
     await page.goto('about:blank')
     const userId = await login(peer, 'Local developer')
     await peer.goto('about:blank')
     const organizationId = 'organization:' + randomUUID()
     const accountId = 'enterprise:' + randomUUID()
     const teamId = accountId + '/' + randomUUID()
-    const owner = '/api/account/manage-owners'
-    const teams = '/api/account/manage-teams'
-    const access = '/api/repository/manage-access'
+    const owner = '/api/account/ownerships'
+    const teams = '/api/account/teams'
+    const access = '/api/repository/access'
     const name = 'Linked' + randomUUID().slice(0, 8)
     const ok = async (path: string, data: object) => {
       const response = await api(page, path, data)
@@ -203,14 +207,14 @@ test('enterprise team write ends at unlink and cannot revive on relink', async (
     }
     await ok(owner, { action: 'create', accountId: organizationId, name })
     await ok(owner, { action: 'create', accountId, organizationId, name: 'Ent' + name })
-    await ok('/api/iam/change-owner-eligibility', {
+    await ok('/api/iam/memberships', {
       action: 'add-member',
       accountId,
       userId,
       expectedVersion: 1,
     })
     await ok(teams, { action: 'create', accountId, teamId, name: 'Ops', expectedVersion: 2 })
-    await ok('/api/iam/change-team-membership', {
+    await ok('/api/iam/team-memberships', {
       accountId,
       teamId,
       userId,
@@ -219,8 +223,10 @@ test('enterprise team write ends at unlink and cannot revive on relink', async (
     })
     const link = { accountId: organizationId, teamId }
     await ok(teams, { ...link, action: 'link', expectedVersion: 2 })
-    const { repository } = await ok('/api/repository', {
-      ownerId: organizationId,
+    const org = await repositoryOwnerName(subject, organizationId)
+    const {
+      body: { repository },
+    } = await api(page, '/api/orgs/' + org + '/repos', {
       name,
       requestId: randomUUID(),
     })
@@ -253,7 +259,7 @@ test('enterprise team write ends at unlink and cannot revive on relink', async (
     )
     expect((await inspect()).repositories[0].teamRoles).toEqual([{ id: teamId, role: 'write' }])
     const path = '/repositories/' + organizationId + '/' + repositoryId
-    const issues = '/api' + path + '/issues'
+    const issues = '/api/repos/' + org + '/' + name + '/issues'
     const title = 'linked-' + randomUUID()
     expect(await api(peer, issues, { title, requestId: randomUUID() })).toMatchObject({ code: 201 })
     await peer.goto(path)

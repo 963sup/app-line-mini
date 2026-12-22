@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test'
 import '../../mocks/firebase/firebase-require-emulators.mock.ts'
 import { adminFirestore } from '../../src/infrastructure/integrations/firebase-admin/firestore/firebase-admin-firestore.server.ts'
 import { stableTupleKey } from '../../src/infrastructure/persistence/firestore/firestore-stable-tuple-key.server.ts'
-import { api, login } from './e2e-actors.fixture'
+import { api, login, repositoryOwnerName } from './e2e-actors.fixture'
 
 test('organization owner publishes a schedule shared by two repositories and personal checkout stays separate', async ({
   page,
@@ -16,19 +16,19 @@ test('organization owner publishes a schedule shared by two repositories and per
   const ownerId = 'organization:' + randomUUID()
   expect(
     (
-      await api(page, '/api/account/manage-owners', {
+      await api(page, '/api/account/ownerships', {
         action: 'create',
         accountId: ownerId,
         name: 'Org' + randomUUID().slice(0, 8),
       })
     ).code,
   ).toBe(200)
-  const created = await api(page, '/api/repository', {
-    ownerId,
+  const org = await repositoryOwnerName(member, ownerId)
+  const created = await api(page, '/api/orgs/' + org + '/repos', {
     name: 'work-' + randomUUID().slice(0, 10),
     requestId: randomUUID(),
   })
-  expect(created.code).toBe(200)
+  expect(created.code).toBe(201)
   const repositoryId = created.body.repository.id
   const db = adminFirestore()
   const today = Temporal.Now.plainDateISO('Asia/Taipei')
@@ -77,8 +77,7 @@ test('organization owner publishes a schedule shared by two repositories and per
   await expect(summary).toBeVisible()
   await expect(page.getByText(/加班候選|Overtime candidate/, { exact: true }).first()).toBeVisible()
   await expect(page.getByText(/休息日|Rest day/).first()).toBeVisible()
-  const other = await api(page, '/api/repository', {
-    ownerId,
+  const other = await api(page, '/api/orgs/' + org + '/repos', {
     name: 'other-' + randomUUID().slice(0, 8),
     requestId: randomUUID(),
   })
@@ -91,8 +90,7 @@ test('organization owner publishes a schedule shared by two repositories and per
   await page.locator('[data-operation-id="repository.activity.checkOut"]').click()
   await expect(summary).toBeVisible()
   await expect(page.getByText(/^(加班候選|Overtime candidate)$/)).toBeVisible()
-  const personal = await api(page, '/api/repository', {
-    ownerId: member,
+  const personal = await api(page, '/api/user/repos', {
     name: 'mine-' + randomUUID().slice(0, 8),
     requestId: randomUUID(),
   })
