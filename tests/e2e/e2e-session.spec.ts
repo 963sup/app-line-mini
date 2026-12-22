@@ -67,9 +67,12 @@ test('Telegram shows a public frame during resume without requesting LIFF', asyn
     })
   })
   const pending = page.waitForRequest('**/api/firebase-session')
-  const gate = Promise.withResolvers<void>()
+  let release!: () => void
+  const gate = new Promise<void>((resolve) => {
+    release = resolve
+  })
   await page.route('**/api/firebase-session', async (route) => {
-    await gate.promise
+    await gate
     await route.continue()
   })
   await page.goto('/home?lineEntry=full#tgWebAppData=fixture', { waitUntil: 'domcontentloaded' })
@@ -81,7 +84,7 @@ test('Telegram shows a public frame during resume without requesting LIFF', asyn
     ).toBeGreaterThan(0)
     await expect(page.getByRole('button', { name: /^(Account menu|帳戶選單)$/ })).toHaveCount(0)
   } finally {
-    gate.resolve()
+    release()
   }
   await expect(page.getByRole('status').filter({ hasText: 'Telegram' })).toBeVisible()
   await expect(page.getByRole('combobox', { name: '本機模擬的 LINE 使用者' })).toHaveCount(0)
