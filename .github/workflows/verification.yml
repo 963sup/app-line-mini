@@ -44,6 +44,7 @@ jobs:
       - run: pnpm lint
         if: ${{ !cancelled() && steps.setup.conclusion == 'success' }}
       - run: pnpm check:contracts
+        if: ${{ !cancelled() && steps.setup.conclusion == 'success' }}
       - run: pnpm check:api-docs
       - run: pnpm check:dependencies
         if: ${{ !cancelled() && steps.setup.conclusion == 'success' }}
