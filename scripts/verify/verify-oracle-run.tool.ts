@@ -11,7 +11,8 @@ import {
   rmSync,
   writeFileSync,
 } from 'node:fs'
-import { resolve } from 'node:path'
+import { relative, resolve } from 'node:path'
+import { parseArgs } from 'node:util'
 import { references } from './verify-oracle-catalog.tool.ts'
 
 type Limit = { minKilled: number; maxGaps: number; maxUnowned: number }
@@ -112,14 +113,27 @@ export function portableEvidence(
   }
 }
 function main() {
-  const args = process.argv.slice(2)
-  const check = args.length === 1 && args[0] === '--check'
-  assert(
-    check ||
-      args.length === 0 ||
-      (args.length === 2 && args[0] === '--seed' && /^-?\d+$/.test(args[1])),
-    'Use --check or --seed <integer>',
+  const { values } = parseArgs({
+    options: {
+      check: { type: 'boolean' },
+      fast: { type: 'boolean' },
+      list: { type: 'boolean' },
+      seed: { type: 'string' },
+      context: { type: 'string' },
+      source: { type: 'string' },
+      law: { type: 'string' },
+      'diff-base': { type: 'string' },
+    },
+  })
+  const selectors = (['context', 'source', 'law', 'diff-base'] as const).filter(
+    (key) => values[key] !== undefined,
   )
+  assert(selectors.length <= 1, 'Choose one Oracle selector')
+  assert(values.seed === undefined || /^-?\d+$/.test(values.seed), 'Seed must be an integer')
+  assert(!values.fast || !values.seed, 'Seed applies to the mutation campaign, not fast feedback')
+  assert(!values.check || process.argv.length === 3, '--check must run alone')
+  const check = values.check
+  const args = values.seed === undefined ? [] : ['--seed', values.seed]
   const pkg = JSON.parse(readFileSync('package.json', 'utf8'))
   assert.equal(process.versions.node, pkg.engines.node, 'Restore pinned Node')
   assert.equal(
@@ -152,18 +166,128 @@ function main() {
   const help = execFileSync(cli, ['--help'], { encoding: 'utf8' })
   for (const flag of ['--source', '--config', '--package', '--out', '--contexts', '--seed'])
     assert(help.includes(flag), 'CLI missing ' + flag)
-  const { files, sources } = references()
+  const { files, sources, registry, evidence } = references()
   const baseline = JSON.parse(readFileSync('tests/oracles/baseline.json', 'utf8'))
   for (const file of Object.keys(baseline.tests))
     assert(files.includes(file), 'Missing baseline file ' + file)
   for (const source of Object.keys(baseline.sources))
     assert(sources.has(source), 'Missing source ' + source)
-  if (!check) {
+  const config = 'vitest.oracles.config.ts'
+  const vitest = resolve('node_modules/.bin/vitest')
+  const selected = new Set<string>()
+  const catalogRows = [...evidence.values()]
+  const sourceOf = (owner: string) => owner.split('#')[0]
+  const selector = selectors[0]
+  const input = selector ? values[selector]! : ''
+  assert(!selector || input.trim().length > 0, 'Oracle selector must not be empty')
+  if (selector === 'law') {
+    const file = registry.get(input)
+    assert(file, 'Unknown Oracle law: ' + input)
+    selected.add(file)
+  } else if (selector === 'context') {
+    // The catalog directories and invariant registry are the existing ownership authorities.
+    for (const file of files) {
+      if (file.startsWith('tests/oracles/' + input + '/')) selected.add(file)
+    }
+    for (const row of catalogRows) {
+      if (row.owns.some((owner) => sourceOf(owner).startsWith('src/contexts/' + input + '/'))) {
+        selected.add(row.file)
+      }
+    }
+    const invariants = JSON.parse(readFileSync('scripts/verify/invariants.json', 'utf8')) as Array<
+      [string, string, string, string[]]
+    >
+    for (const [, owner, , laws] of invariants) {
+      if (owner === input || owner.startsWith(input + '/')) {
+        for (const law of laws) {
+          const file = registry.get(law)
+          if (file) selected.add(file)
+        }
+      }
+    }
+  } else if (selector === 'source') {
+    assert(
+      sources.has(input),
+      'Source has no registered Oracle owner; use --diff-base or the full run',
+    )
+    for (const row of catalogRows) {
+      if (row.owns.some((owner) => sourceOf(owner) === input)) selected.add(row.file)
+    }
+  } else if (selector === 'diff-base') {
+    const base = execFileSync(
+      'git',
+      ['rev-parse', '--verify', '--end-of-options', input + '^{commit}'],
+      {
+        encoding: 'utf8',
+      },
+    ).trim()
+    const gitPaths = (args: string[]) =>
+      execFileSync('git', args, { encoding: 'utf8' }).split('\0').filter(Boolean)
+    const changed = gitPaths(['diff', '--name-only', '--no-renames', '-z', base, '--'])
+    const untracked = gitPaths(['ls-files', '--others', '--exclude-standard', '-z'])
+    // Unregistered paths (including dependencies, deleted files and tooling) can
+    // affect behavior outside declared owners. Escalate rather than guess.
+    if (
+      untracked.length ||
+      !changed.length ||
+      changed.some((path) => !sources.has(path) && !files.includes(path))
+    ) {
+      console.log('Oracle diff scope is unbounded; selecting full inventory')
+      files.forEach((file) => selected.add(file))
+    } else {
+      for (const row of catalogRows) {
+        if (
+          changed.includes(row.file) ||
+          row.owns.some((owner) => changed.includes(sourceOf(owner)))
+        ) {
+          selected.add(row.file)
+        }
+      }
+      // Native Vitest dependency selection supplements declared owners, including
+      // other Oracle files importing the changed source. It is not a new graph.
+      const related = JSON.parse(
+        execFileSync(
+          vitest,
+          ['list', '--config', config, '--changed', base, '--filesOnly', '--json'],
+          { encoding: 'utf8' },
+        ),
+      ) as Array<{ file: string }>
+      for (const row of related) {
+        const file = relative(process.cwd(), row.file)
+        assert(files.includes(file), 'Unexpected Vitest Oracle file: ' + file)
+        selected.add(file)
+      }
+    }
+  } else {
+    files.forEach((file) => selected.add(file))
+  }
+  assert(selected.size, 'No Oracle files match selector')
+  const selectedSources = new Set(
+    catalogRows.filter((row) => selected.has(row.file)).flatMap((row) => row.owns.map(sourceOf)),
+  )
+  assert(selectedSources.size, 'No Oracle sources match selector')
+  const selectedFiles = [...selected].sort()
+  if (values.list) {
+    console.log(JSON.stringify({ files: selectedFiles, sources: [...selectedSources].sort() }))
+  } else if (values.fast) {
+    console.log('Fast feedback only; mutation verification is still required')
+    const run = spawnSync(vitest, ['run', '--config', config, ...selectedFiles], {
+      stdio: 'inherit',
+    })
+    if (run.error) throw run.error
+    process.exitCode = run.status ?? 1
+  } else if (!check) {
+    console.log(
+      'Mutation scope: ' +
+        selectedSources.size +
+        '/' +
+        sources.size +
+        ' sources; full Oracle baseline',
+    )
     const root = resolve('.data/oracle-reports')
     mkdirSync(root, { recursive: true })
     const out = mkdtempSync(root + '/run.')
     const dir = mkdtempSync(resolve('.data/oracle.'))
-    const config = 'vitest.oracles.config.ts'
     try {
       for (const entry of ['package.json', config, 'src', 'tests/oracles']) {
         cpSync(entry, dir + '/' + entry, {
@@ -173,7 +297,7 @@ function main() {
       }
       // Separate V8 processes bound the number of source ASTs and mutant copies
       // resident at once; each batch must still pass the entire Oracle baseline.
-      const manifest = sourceBatches(sources).map((batch, index) => ({
+      const manifest = sourceBatches(selectedSources).map((batch, index) => ({
         directory: 'batch-' + String(index + 1).padStart(3, '0'),
         sources: batch,
         status: 'pending',
@@ -181,7 +305,16 @@ function main() {
       }))
       const reports = new Map<string, Report>()
       const save = () => {
-        const evidence = portableEvidence(manifest, reports)
+        const evidence = {
+          ...portableEvidence(manifest, reports),
+          fullInventory: selectedSources.size === sources.size,
+          selection: {
+            selector: selector ?? 'full',
+            input,
+            sourceCount: selectedSources.size,
+            totalSources: sources.size,
+          },
+        }
         writeFileSync(out + '/manifest.json', JSON.stringify(manifest, null, 2))
         writeFileSync(out + '/results.json', JSON.stringify(evidence, null, 2))
         writeFileSync(
@@ -189,7 +322,12 @@ function main() {
           [
             '# Oracle campaign',
             '',
-            'Verified: ' + evidence.verified + '; complete: ' + evidence.complete,
+            'Verified: ' +
+              evidence.verified +
+              '; complete: ' +
+              evidence.complete +
+              '; full inventory: ' +
+              evidence.fullInventory,
             '',
             ...manifest.flatMap((entry) => [
               '## ' + entry.directory + ' — ' + entry.status,

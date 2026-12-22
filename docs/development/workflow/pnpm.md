@@ -57,6 +57,28 @@ Run `pnpm check:oracle-docs` after generation. The read-only check requires one 
 3. Run `pnpm check:oracle-docs` independently of the mutation CLI. Run `pnpm test:oracles --seed 42` for the full isolated campaign. Vitest discovers files and oracle-gaps selects owners from the union of declared sources. Reports under .data/oracle-reports are local. Any missing baseline, failed or skipped test, nondeterminism, provisional report or surviving mutant requires investigation.
 4. If CI fails, reproduce from the same commit and seed. Use the report replay command for diagnosis. A docs-only check never substitutes for a failed campaign. Keep prior reports outside Git and remove local runs after review. No production accounts, external credentials or emulator services are needed.
 
+### Feedback by task impact
+
+| Level  | Command                                            | Evidence                                                     |
+| ------ | -------------------------------------------------- | ------------------------------------------------------------ |
+| Fast   | `pnpm test:oracles --fast --law PREF-LOCALE-01`    | Native Vitest on selected files; no mutation claim           |
+| Impact | `pnpm test:oracles --context preference --seed 42` | Full Oracle baseline and all mutations of selected sources   |
+| Full   | `pnpm test:oracles --seed 42`                      | Unchanged CI gate: every registered source and full baseline |
+
+Select one of `--law <ID>`, `--context <owner>`, `--source <registered src path>` or
+`--diff-base <commit>`. Context accepts a catalog area, invariant registry owner or physical Bounded Context.
+A law selects its entire file, not just one test; source selects every declaring file.
+Mutation scope includes all sources declared by those files. Other laws remain in the
+full baseline. A source without registered ownership is rejected.
+
+Preview with `pnpm test:oracles --list --diff-base HEAD`. The Git selector combines
+declared owners and native Vitest affected-file discovery; untracked, unknown, removed,
+tooling or otherwise unbounded changes conservatively select the full inventory.
+An empty diff also selects the full inventory. Do not interpret an empty selection as a pass.
+The scoped campaign never replaces the full CI gate. Avoid running a separate Vitest
+baseline immediately before the same mutation campaign unless fast feedback is useful:
+oracle-gaps executes its own baseline. Record actual durations, exit codes and scope.
+
 ### Oracle lint
 
 Run `pnpm lint:oracles` with the official recommended and production presets. The separate `tooling/oracle-lint` npm lockfile pins ESLint 10, its TypeScript parser and TypeScript 6 for syntax analysis only; the application retains its pinned native TypeScript 7 compiler. Install that toolchain with `npm ci --prefix tooling/oracle-lint --ignore-scripts`. Do not force incompatible peers or disable Oracle rules. Exclude the generated TanStack route tree and Paraglide output, which are not maintained source. Ordinary LINE operation integration cases run separately through `tests/properties/vitest.config.ts`; the actor law remains in the Oracle suite.
