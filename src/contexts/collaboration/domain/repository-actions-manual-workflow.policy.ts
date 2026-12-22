@@ -1,3 +1,11 @@
+import { validRunHistory, workflowVersion } from './repository-actions-run.vo.ts'
+import type {
+  WorkflowConclusion,
+  WorkflowRunAttempt,
+  WorkflowRunNumber,
+  WorkflowRunStatus,
+  WorkflowVersion,
+} from './repository-actions-run.vo.ts'
 import { nextUtcHourOfDay } from '../../../core/time/time-calendar-day.core.ts'
 import { attemptTiming, isAttemptTime } from './repository-actions-attempt-timing.vo.ts'
 import { snapshotWorkflow } from './repository-actions-automations.service.ts'
@@ -8,11 +16,11 @@ import type { Commit } from './repository-version-control-commit.entity.ts'
 export { snapshotWorkflow }
 export type Inventory = Readonly<{ commitId: string; documents: number; characters: number }>
 type WorkflowAttempt = Readonly<{
-  number: number
+  number: WorkflowRunAttempt
   actorId: string
   queuedAt: number
-  status: 'queued' | 'completed'
-  conclusion?: 'success' | 'failure' | 'cancelled'
+  status: WorkflowRunStatus
+  conclusion?: WorkflowConclusion
   startedAt?: number
   completedAt?: number
   debugLogging?: boolean
@@ -46,11 +54,13 @@ export type AutomaticWorkflowTrigger =
       sourceActorId: string
     }
 
+type WorkflowTrigger = (typeof snapshotTriggers)[number]
 export type ManualRun = Readonly<{
   workflow: typeof snapshotWorkflow
-  workflowVersion: 1
+  workflowVersion: WorkflowVersion
+  runNumber: WorkflowRunNumber
   trigger: Readonly<{
-    type: (typeof snapshotTriggers)[number]
+    type: WorkflowTrigger
     configurationVersion?: number
     sourceEventId?: string
     sourceActorId?: string
@@ -64,7 +74,7 @@ export type ManualRun = Readonly<{
   ownerId: string
   ownerGeneration: number
   attempts: ReadonlyArray<WorkflowAttempt>
-  conclusion: 'success' | 'failure' | 'cancelled' | null
+  conclusion: WorkflowConclusion | null
 }>
 /** A workflow's durable configuration, attempts, and receipts belong to the same ownership era. */
 type WorkflowOwner = Pick<ManualRun, 'ownerId' | 'ownerGeneration'>
@@ -72,6 +82,7 @@ export function matchesWorkflowOwner(record: WorkflowOwner, owner: WorkflowOwner
   return record.ownerId === owner.ownerId && record.ownerGeneration === owner.ownerGeneration
 }
 export function queueRun(input: {
+  runNumber: WorkflowRunNumber | undefined
   id: string
   repositoryId: string
   actorId: string
@@ -82,10 +93,17 @@ export function queueRun(input: {
   ownerGeneration: number
   automatic?: AutomaticWorkflowTrigger
 }): ManualRun | undefined {
-  if (!isAttemptTime(input.at)) return
+  if (
+    !input.runNumber ||
+    !Number.isSafeInteger(input.runNumber) ||
+    input.runNumber < 1 ||
+    !isAttemptTime(input.at)
+  )
+    return
   return {
     workflow: snapshotWorkflow,
-    workflowVersion: 1,
+    workflowVersion,
+    runNumber: input.runNumber,
     trigger: {
       type: 'workflow_dispatch',
       id: input.id,
@@ -108,6 +126,7 @@ export function retryRun(
   at: number,
   debugLogging = false,
 ): ManualRun | undefined {
+  if (!validRunHistory(run)) return
   const previous = run.attempts.at(-1)
   if (
     !previous ||
@@ -141,6 +160,7 @@ export function finishRun(
     | { conclusion: 'success'; startedAt: number; artifact: Inventory }
     | { conclusion: 'failure' | 'cancelled'; startedAt?: number; log: string },
 ): ManualRun | undefined {
+  if (!validRunHistory(run)) return
   const previous = run.attempts.at(-1)
   if (
     !previous ||

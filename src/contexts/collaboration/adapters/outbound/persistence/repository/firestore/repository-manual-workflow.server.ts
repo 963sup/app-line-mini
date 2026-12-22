@@ -23,6 +23,7 @@ export function firestoreManualWorkflow(
 ): WorkflowStore {
   const repositories = firestoreRepositories(db)
   const repo = db.collection('repositories').doc(repositoryId)
+  const counters = repo.collection('workflowCounters')
   const runs = repo.collection('actionRuns')
   const queue = db.collection('repositoryWorkflowQueue')
   const receipt = db
@@ -32,6 +33,10 @@ export function firestoreManualWorkflow(
     transact: (work) => {
       const perform = (tx: Transaction) =>
         work({
+          lastRunNumber: async (workflow) => {
+            const counter = await tx.get(counters.doc(workflow))
+            return counter.exists ? counter.get('last') : 0
+          },
           access: async (subject) => {
             const scope = await repositories.readableScope(tx, repositoryId, subject)
             if (!scope) return
@@ -64,7 +69,10 @@ export function firestoreManualWorkflow(
             if (plan.configuration)
               tx.update(repo, { snapshotWorkflowTriggers: plan.configuration })
             if (plan.run) {
-              tx.set(runs.doc(plan.run.trigger.id), plan.run)
+              if (plan.newRun) {
+                tx.set(counters.doc(plan.run.workflow), { last: plan.run.runNumber })
+                tx.create(runs.doc(plan.run.trigger.id), plan.run)
+              } else tx.set(runs.doc(plan.run.trigger.id), plan.run)
               const item = queue.doc(plan.run.trigger.id)
               if (plan.queue === 'enqueue')
                 tx.set(item, {

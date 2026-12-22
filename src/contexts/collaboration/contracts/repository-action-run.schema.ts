@@ -1,3 +1,9 @@
+import {
+  conclusions,
+  runStatuses,
+  validRunHistory,
+  workflowVersion,
+} from '../domain/repository-actions-run.vo.ts'
 import { calendarDayTimestamp, utcDayMs } from '../../../core/time/time-calendar-day.core.ts'
 import { pagination } from './repository-version-resource.schema.ts'
 import * as v from 'valibot'
@@ -89,7 +95,8 @@ const inventory = v.object({
 })
 export const manualRun = v.object({
   workflow: v.literal(snapshotWorkflow),
-  workflowVersion: v.literal(1),
+  runNumber: v.pipe(v.number(), v.safeInteger(), v.minValue(1)),
+  workflowVersion: v.literal(workflowVersion),
   trigger: v.object({
     type: v.picklist(snapshotTriggers),
     configurationVersion: v.optional(v.number()),
@@ -109,16 +116,20 @@ export const manualRun = v.object({
       number: v.number(),
       actorId: resourceFieldSchema,
       queuedAt: v.number(),
-      status: v.picklist(['queued', 'completed']),
-      conclusion: v.optional(v.picklist(['success', 'failure', 'cancelled'])),
+      status: v.picklist(runStatuses),
+      conclusion: v.optional(v.picklist(conclusions)),
       startedAt: v.optional(v.number()),
       completedAt: v.optional(v.number()),
       log: v.optional(v.string()),
       artifact: v.optional(inventory),
     }),
   ),
-  conclusion: v.nullable(v.picklist(['success', 'failure', 'cancelled'])),
+  conclusion: v.nullable(v.picklist(conclusions)),
 })
+export const checkedRun = v.pipe(
+  manualRun,
+  v.check((run) => validRunHistory(run)),
+)
 export const runFailure = v.object({
   status: v.picklist(['not-found', 'forbidden', 'unauthenticated']),
   message: v.string(),

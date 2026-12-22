@@ -21,6 +21,7 @@ export type WorkflowReceipt = {
   result: Extract<WorkflowResult, { status: 'ok' }>
 }
 export type WorkflowTransaction = {
+  lastRunNumber: (workflow: ManualRun['workflow']) => Promise<unknown>
   access: (subject: string) => Promise<(VersionAccess & { enabled: boolean }) | undefined>
   state: () => Promise<VersionState | undefined>
   configuration: () => Promise<WorkflowTriggerConfiguration | undefined>
@@ -28,6 +29,7 @@ export type WorkflowTransaction = {
   receipt: () => Promise<WorkflowReceipt | undefined>
   save: (plan: {
     run?: ManualRun
+    newRun?: boolean
     enabled?: boolean
     configuration?: WorkflowTriggerConfiguration
     receipt?: WorkflowReceipt

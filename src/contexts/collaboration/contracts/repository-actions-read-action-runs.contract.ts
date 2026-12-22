@@ -1,5 +1,5 @@
 import * as v from 'valibot'
-import { manualRun, runFailure, runInput } from './repository-action-run.schema.ts'
+import { checkedRun, runFailure, runInput } from './repository-action-run.schema.ts'
 
 export const readActionRunsContract = {
   operationId: 'repository.actionRun.list',
@@ -10,7 +10,7 @@ export const readActionRunsContract = {
     v.object({
       status: v.literal('ok'),
       total_count: v.pipe(v.number(), v.safeInteger(), v.minValue(0)),
-      workflow_runs: v.array(manualRun),
+      workflow_runs: v.array(checkedRun),
     }),
     runFailure,
   ]),

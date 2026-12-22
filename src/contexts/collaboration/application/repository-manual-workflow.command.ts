@@ -1,3 +1,4 @@
+import { nextRunNumber, workflowState } from '../domain/repository-actions-run.vo.ts'
 import { canAdvanceVersion } from '../../../core/resource/resource-version.core.ts'
 import {
   finishRun,
@@ -6,6 +7,7 @@ import {
   nextWorkflowDay,
   queueRun,
   retryRun,
+  snapshotWorkflow,
 } from '../domain/repository-actions-manual-workflow.policy.ts'
 import type {
   AutomaticWorkflowTrigger,
@@ -96,12 +98,13 @@ export async function manageManualWorkflow(
     }
     let run: ManualRun | undefined
     if (input.action === 'dispatch') {
-      if (!access.enabled) return { status: 'forbidden' }
+      if (workflowState(access.enabled) !== 'active') return { status: 'forbidden' }
       const state = await tx.state()
       const branch = branchAt(state, input.branch, input.expectedHeadCommitId)
       if (!branch) return { status: 'conflict' }
       if (await tx.run(facts.id)) return { status: 'conflict' }
       run = queueRun({
+        runNumber: nextRunNumber(await tx.lastRunNumber(snapshotWorkflow)),
         id: facts.id,
         repositoryId: input.repositoryId,
         actorId: subject,
@@ -125,7 +128,7 @@ export async function manageManualWorkflow(
           log: 'Cancelled before execution',
         })
       else {
-        if (!access.enabled) return { status: 'forbidden' }
+        if (workflowState(access.enabled) !== 'active') return { status: 'forbidden' }
         const original = await tx.access(existing.trigger.actorId)
         if (!(await currentAutomaticGrant(tx, existing, original))) return { status: 'forbidden' }
         if (!original?.canWrite || original.ownerGeneration !== access.ownerGeneration)
@@ -137,6 +140,7 @@ export async function manageManualWorkflow(
     const result = { status: 'ok', runId: run.trigger.id } as const
     tx.save({
       run,
+      newRun: input.action === 'dispatch',
       queue: run.conclusion === null ? 'enqueue' : 'remove',
       receipt: receipt(result),
     })
@@ -310,7 +314,7 @@ export async function triggerAutomaticWorkflow(
     }
     const access = await tx.access(config.actorId)
     const grant = access?.owner && access.canWrite && matchesWorkflowOwner(config, access)
-    if (!grant || access.archived || !access.enabled) {
+    if (!grant || access.archived || workflowState(access.enabled) !== 'active') {
       if (advance) tx.save({ configuration: grant ? advance : { ...advance, nextAt: null } })
       return false
     }
@@ -330,6 +334,7 @@ export async function triggerAutomaticWorkflow(
       return false
     }
     const run = queueRun({
+      runNumber: nextRunNumber(await tx.lastRunNumber(snapshotWorkflow)),
       id,
       repositoryId,
       actorId: config.actorId,
@@ -350,7 +355,7 @@ export async function triggerAutomaticWorkflow(
       inventoryOutcome(state?.commits, branch.headCommitId, occurrence.now),
     )
     if (!completed) return false
-    tx.save({ run: completed, ...(advance && { configuration: advance }) })
+    tx.save({ run: completed, newRun: true, ...(advance && { configuration: advance }) })
     return true
   })
 }

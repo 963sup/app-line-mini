@@ -5,7 +5,7 @@ import {
   publicWorkflows,
 } from './repository-actions-automations.service.ts'
 // Only user-facing workflows belong in the Actions directory.
-export type WorkflowId = string
+export type WorkflowId = (typeof publicWorkflows)[number]['id']
 export const repositoryWorkflows: ReadonlyArray<{ id: WorkflowId; name: string }> = publicWorkflows
 
 export function findWorkflow(value: unknown) {
@@ -15,7 +15,7 @@ export function findWorkflow(value: unknown) {
 export type WorkflowRun = ManualRun | ClosureRun
 export type ClosureRun = Readonly<{
   trigger: IssueClosed
-  workflow: WorkflowId
+  workflow: typeof internalClosureWorkflow
   workflowVersion: 1
   startedAt?: number
   conclusion: 'success'

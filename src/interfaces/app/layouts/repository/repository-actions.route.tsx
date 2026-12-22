@@ -9,6 +9,9 @@ import type { WorkflowId } from '../../../../contexts/collaboration/contracts/re
 import { Outlet, createFileRoute, useMatchRoute } from '@tanstack/react-router'
 import { RepositorySectionLayout } from './repository-section.layout'
 
+const workflowLabels: Record<WorkflowId, () => string> = {
+  [snapshotWorkflow]: msg.snapshot_inventory_nav,
+}
 export const Route = createFileRoute('/_mini-app/repositories/$ownerId/$repositoryId/actions')({
   validateSearch: (search: Record<string, unknown>): { workflow?: WorkflowId } => ({
     workflow: findWorkflow(search.workflow)?.id,
@@ -37,11 +40,7 @@ function RoutePage() {
               activeOptions={{ exact: true, includeSearch: true, explicitUndefined: true }}
               aria-current={!activity && workflow === item.id ? 'page' : undefined}
             >
-              {item.id === undefined
-                ? msg.all_workflows_nav()
-                : item.id === snapshotWorkflow
-                  ? msg.snapshot_inventory_nav()
-                  : item.name}
+              {item.id === undefined ? msg.all_workflows_nav() : workflowLabels[item.id]()}
             </RepositoryNavLink>
           ))}
           <RepositoryNavLink

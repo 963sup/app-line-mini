@@ -276,6 +276,7 @@ it('enables diagnostic timing only for the requested workflow attempt', async ()
     safeParse(rerunWorkflowContract.input, { ...command, enable_debug_logging: 'true' }).success,
   ).toBe(false)
   const initial = queueRun({
+    runNumber: 17,
     ...command,
     id: command.runId,
     actorId: 'actor',
@@ -285,10 +286,23 @@ it('enables diagnostic timing only for the requested workflow attempt', async ()
     ownerGeneration: 1,
   })
   if (!initial) throw Error('missing initial run')
+  expect(initial.runNumber).toBe(17)
+  expect(
+    finishRun({ ...initial, conclusion: 'failure' }, 1, 2, { conclusion: 'cancelled', log: 'x' }),
+  ).toBeUndefined()
   const first = finishRun(initial, 1, 2, { conclusion: 'failure', log: 'failed' })
   if (!first) throw Error('missing first attempt')
   for (const debug of [true, false]) {
     const queued = retryRun(first, 'actor', 3, debug)
+    expect(queued?.runNumber).toBe(17)
+    expect(queued?.attempts.at(-1)?.number).toBe(2)
+    expect(
+      retryRun(
+        { ...first, attempts: first.attempts.map((a) => ({ ...a, number: 9 })) },
+        'actor',
+        3,
+      ),
+    ).toBeUndefined()
     if (!queued) throw Error('missing retry')
     const run = finishRun(queued, 2, 11, { conclusion: 'failure', startedAt: 5, log: 'failed' })
     expect(run?.attempts[0].log).toBe('failed')
@@ -296,6 +310,19 @@ it('enables diagnostic timing only for the requested workflow attempt', async ()
       debug ? 'failed\nAttempt 2, queued 2 ms, processing 6 ms' : 'failed',
     )
   }
+})
+
+it('allocates one positive run number per new execution and rejects unsafe counters', async () => {
+  const { nextRunNumber } =
+    await import('../../src/contexts/collaboration/domain/repository-actions-run.vo.ts')
+  expect([0, 1, 17, Number.MAX_SAFE_INTEGER - 1].map(nextRunNumber)).toEqual([
+    1,
+    2,
+    18,
+    Number.MAX_SAFE_INTEGER,
+  ])
+  for (const value of [undefined, null, -1, 0.5, '1', Number.MAX_SAFE_INTEGER])
+    expect(nextRunNumber(value)).toBeUndefined()
 })
 
 it('binds dispatch ref and the pinned head once, varying only the success representation', async () => {
