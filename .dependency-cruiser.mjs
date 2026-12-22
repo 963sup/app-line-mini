@@ -1,4 +1,4 @@
-import { activeOwners, layerRoot } from './scripts/operation/operation-context-path.tool.ts'
+import { activeOwners } from './scripts/operation/operation-context-path.tool.ts'
 import { validModulePath } from './scripts/check/check-naming.tool.ts'
 import { existsSync, globSync } from 'node:fs'
 
@@ -74,32 +74,12 @@ for (const file of globSync('src/contexts/**/*.{ts,tsx,mts,cts}')) {
   if (!validModulePath(file)) throw new Error('Invalid context module, nesting or role: ' + file)
 }
 const layerPath = contexts + '[a-z-]+/'
-const entry = (owner) => layerRoot(owner) + '/contracts/' + owner + '-public.api.ts'
 const openai = area('infrastructure/integrations/openai')
 const infra = area('infrastructure')
 const providers = infra + 'integrations/'
 const admin = providers + 'firebase-admin/'
-const firebaseEnvironment = admin + 'firebase-admin-environment\\.server\\.ts$'
 const exact = (file) => '^' + file.replaceAll('.', '\\.') + '$'
 
-// Each exception is one existing source and its actual targets, including types.
-// Remove with its last consumer. See infrastructure/README.md#infrastructure-standard.
-const existingEdges = (name, from, target, entries) => [
-  deny(name, { path: from, pathNot: Object.keys(entries).map(exact) }, target),
-  ...Object.entries(entries).map(([source, allowed]) =>
-    restrict(
-      name + '-' + source.split('/').pop().split('.')[0],
-      exact(source),
-      target,
-      allowed.map(exact),
-    ),
-  ),
-]
-const preferenceEntry = entry('preference')
-const channelEntry = entry('channel')
-const lineMessages = 'src/infrastructure/integrations/line/messaging/'
-const storage = 'src/infrastructure/persistence/messaging/'
-const protocol = lineMessages + 'delivery/line-protocol.protocol.ts'
 const contracts = layerPath + 'contracts/' + ownerPattern + '-'
 const publicFeature = [
   features + '[^/]+/[^/]+\\.entry\\.tsx?$',
@@ -135,6 +115,17 @@ const cycle = { path: modules, circular: true }
 
 export default {
   forbidden: [
+    restrict('rest-route-inbound-only', area('routes') + 'api/', modules, driving + 'http/'),
+    deny('rest-no-rpc-dispatch', driving + 'http/', driving + 'functions/'),
+    deny('rpc-no-http-dispatch', driving + 'functions/', driving + 'http/'),
+    deny('app-no-http-adapter', app, driving + 'http/'),
+    deny('rest-no-storage', driving + 'http/', infra + '(?:integrations|persistence|execution)/'),
+    deny(
+      'rest-contract-no-transport',
+      operation,
+      area('interfaces') + '|' + infra + '|' + localAdapter + '|' + area('bootstrap'),
+    ),
+
     restrict('openai-public-entry-only', { path: modules, pathNot: openai }, openai, [
       openai +
         '(?:responses/openai-responses|audio/openai-transcription|embeddings/openai-embeddings|files/openai-documents)\\.server\\.ts$',
@@ -265,38 +256,16 @@ export default {
     ),
     restrict(
       'infrastructure-provider-isolation',
-      { path: providers + '([^/]+)/', pathNot: firebaseEnvironment },
+      providers + '([^/]+)/',
       providers,
       providers + '$1/',
     ),
-    restrict('firebase-admin-emulator-address', firebaseEnvironment, providers, [
-      admin,
-      providers + 'firebase/emulators/firebase-address\\.protocol\\.ts$',
-    ]),
-    ...existingEdges('integration-no-contexts', providers + '(?!openai/)', contexts, {
-      [lineMessages + 'group/line-conversation-content.server.ts']: [channelEntry],
-      [lineMessages + 'group/line-conversation-delivery.server.ts']: [
-        preferenceEntry,
-        channelEntry,
-      ],
-      [lineMessages + 'messages/line-locale.protocol.ts']: [preferenceEntry],
-      [lineMessages + 'messages/line-review-trial.server.ts']: [entry('organization')],
-    }),
+    deny('integration-no-contexts', providers, contexts),
     deny('persistence-no-delivery', infra + 'persistence/', infra + 'messaging/'),
-    ...existingEdges(
+    deny(
       'persistence-storage-only',
       infra + 'persistence/',
       providers + '(?!firebase-admin/firestore/)',
-      {
-        [storage + 'messaging-line-inbox.server.ts']: [
-          protocol,
-          lineMessages + 'events/line-events.protocol.ts',
-        ],
-        [storage + 'messaging-line-outbox.server.ts']: [
-          protocol,
-          lineMessages + 'delivery/line-retry-protocol.server.ts',
-        ],
-      },
     ),
     restrict('messaging-no-channel-or-source-storage', infra + 'messaging/', infra, [
       infra + 'messaging/',
@@ -366,16 +335,9 @@ export default {
       area('bootstrap'),
       '^src/bootstrap/(?:operations/|bootstrap-public\\.server\\.ts$)',
     ),
-    // Only personal achievements still consume a live collection.
-    // Do not broaden the set of consumers that may access the live observation implementation.
     deny(
       'app-live-collection-entry',
-      {
-        path: app,
-        pathNot: [
-          '^src/interfaces/app/features/account/achievement/account-achievements\\.view\\.tsx$',
-        ],
-      },
+      app,
       '^src/infrastructure/integrations/firebase/client/firestore/firebase-(?:collection|use-observed-collection)\\.browser\\.ts$',
     ),
     // Keep separately loaded session and rendering handlers lazy.

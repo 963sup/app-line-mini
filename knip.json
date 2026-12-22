@@ -6,13 +6,10 @@
     "tests/rich-menu-native.test.ts",
     "src/infrastructure/integrations/openai/*/*.test.ts",
     "vitest.oracles.config.ts",
-    "mocks/**/*.ts",
     "scripts/check/check-firebase.tool.ts",
     "scripts/verify/verify-oracle-catalog.tool.ts",
     "scripts/verify/verify-oracle-run.tool.ts",
     "src/bootstrap/operations/line-messaging/line-messaging-line-worker-entry.server.ts!",
-    "src/infrastructure/integrations/line/**/*.protocol.ts",
-    "src/infrastructure/integrations/line/messaging/messages/flex/line-{bubble,carousel,message}.protocol.ts",
     "src/interfaces/routes/__root.tsx!",
     "src/{router.tsx,start.ts,server.ts}!",
     "playwright.config.ts",
@@ -21,19 +18,14 @@
   "project": [
     "src/**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs,css}",
     "scripts/**/*.{ts,mjs}",
-    "mocks/**/*.{ts,tsx,mjs}"
-  ],
-  "ignoreBinaries": ["cloudflared"],
-  "ignoreDependencies": [
-    "@inlang/plugin-message-format",
-    "@ast-grep/cli",
-    "@tanstack/cli",
-    "@tanstack/intent",
-    "@tanstack/router-cli",
-    "skills"
+    "mocks/**/*.{ts,tsx,mjs}",
+    "tests/**/*.{ts,tsx,mts,cts,mjs}",
+    "*.config.{ts,mjs}",
+    ".dependency-cruiser.mjs"
   ],
   "playwright": {
     "config": [],
     "entry": ["tests/e2e/**/*.spec.ts"]
-  }
+  },
+  "includeEntryExports": true
 }

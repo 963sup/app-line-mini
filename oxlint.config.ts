@@ -17,17 +17,33 @@ const compositionQueries = {
 }
 const coreImportBoundary = {
   regex: '^[^.]',
-  message: 'Core is dependency-free except for explicitly admitted structural contracts.',
+  message: 'Keep Core independent of third-party dependencies.',
 }
 
 export default defineConfig({
   ...tanstackConfig,
-  // This vendored CommonJS package has its own manifest and lockfile.
-  ignorePatterns: [...tanstackConfig.ignorePatterns, '.agents/skills/playwright-skill/**'],
   plugins: [...(tanstackConfig.plugins ?? []), 'oxc'],
   categories: { ...tanstackConfig.categories, correctness: 'warn' },
   options: { ...tanstackConfig.options, typeAware: true },
+  jsPlugins: [
+    ...(tanstackConfig.jsPlugins ?? []),
+    { name: 'rest', specifier: './scripts/check/check-rest.tool.mjs' },
+  ],
   overrides: [
+    { files: ['src/interfaces/app/**/*.{ts,tsx}'], rules: { 'rest/manual-url': 'error' } },
+    {
+      files: [
+        'src/interfaces/routes/api/**/*.{ts,tsx}',
+        'src/interfaces/webhooks/**/*.{ts,tsx}',
+        'src/contexts/*/contracts/**/*.ts',
+      ],
+      rules: { 'rest/action-path': 'error', 'rest/identity-path': 'error' },
+    },
+    {
+      files: ['src/contexts/*/adapters/inbound/http/**/*.ts'],
+      rules: { 'rest/id-fallback': 'error' },
+    },
+
     ...(tanstackConfig.overrides ?? []),
     {
       files: [
@@ -154,23 +170,6 @@ export default defineConfig({
             object: 'crypto',
             property: 'getRandomValues',
             message: 'Supply entropy from the caller.',
-          },
-        ],
-      },
-    },
-    {
-      // The one admitted Standard Schema implementation in Core.
-      files: ['src/core/resource/resource-input.core.ts'],
-      rules: {
-        'no-restricted-imports': [
-          'error',
-          {
-            patterns: [
-              {
-                group: ['**', '!./**', '!../**', '!valibot'],
-                message: coreImportBoundary.message,
-              },
-            ],
           },
         ],
       },

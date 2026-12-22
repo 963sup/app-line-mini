@@ -72,12 +72,10 @@ export function property(object: SyntaxNode | undefined, key: string | undefined
 }
 
 export function* readApiRoutes() {
-  for (const file of globSync(
-    ['src/interfaces/routes/api/**/{route,index}.{ts,tsx}', 'src/interfaces/webhooks/*/route.ts'],
-    {
-      exclude: ['src/interfaces/routes/api/handlers/**'],
-    },
-  ).sort()) {
+  for (const file of globSync([
+    'src/interfaces/routes/api/**/{route,index}.{ts,tsx}',
+    'src/interfaces/webhooks/*/route.ts',
+  ]).sort()) {
     const ast = syntax(file)
     const route = ast.find(
       (n) => n.type === 'CallExpression' && n.callee?.callee?.name === 'createFileRoute',
@@ -1071,7 +1069,27 @@ if (import.meta.main && process.argv[2] === '--available') {
     else routesByPath.set(route.path, [route])
   }
   for (const operation of operations) inspectOperationWiring(operation, false, routesByPath)
-  if (inventory) checkInventory(process.argv[3], operations, routes)
+  if (inventory) {
+    checkInventory(process.argv[3], operations, routes)
+    import('./operation-openapi.tool.ts')
+      .then(async ({ auditGitHub }) => {
+        const result = await auditGitHub(routes, operations)
+        for (const issue of result.issues) console.error(JSON.stringify(issue))
+        console.log(
+          JSON.stringify({
+            revision: result.revision,
+            checked: result.checked,
+            matched: result.matched,
+            findings: result.issues.length,
+          }),
+        )
+        if (result.issues.length) process.exitCode = 1
+      })
+      .catch((error) => {
+        console.error(error)
+        process.exitCode = 1
+      })
+  }
 }
 
 export function* operationRows(file: string) {
