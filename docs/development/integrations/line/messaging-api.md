@@ -2,13 +2,13 @@
 
 Use the [official Messaging API reference](https://developers.line.biz/en/reference/messaging-api/) as the platform contract. Choose chat context, event, action, message format and delivery independently; see [LINE SPEC](spec.md).
 
-| Capability           | Guide                                     |
-| -------------------- | ----------------------------------------- |
-| One-on-one chat      | [Private chat](messaging-api.md#private-spec)      |
-| Group chat           | [Group integration](group.md) |
-| Message presentation | [Flex Message](messaging-api.md#flex-spec)              |
-| Persistent menu      | [Rich Menu](messaging-api.md#rich-menu-spec)            |
-| Incoming events      | [Webhook](messaging-api.md#webhook-spec)                |
+| Capability           | Guide                                         |
+| -------------------- | --------------------------------------------- |
+| One-on-one chat      | [Private chat](messaging-api.md#private-spec) |
+| Group chat           | [Group integration](group.md)                 |
+| Message presentation | [Flex Message](messaging-api.md#flex-spec)    |
+| Persistent menu      | [Rich Menu](messaging-api.md#rich-menu-spec)  |
+| Incoming events      | [Webhook](messaging-api.md#webhook-spec)      |
 
 <a id="private-spec"></a>
 

@@ -8,14 +8,14 @@ A group can outlive one channel pairing. Changing membership need not revoke an 
 
 ## Decision
 
-Use [L1–L5 governance](../../../src/contexts/AGENTS.md) and the [strategy register](../../../src/contexts/strategy.json). Established means an accepted target boundary, candidate requires evidence of independent language, lifecycle and invariants, planned means no implementation mandate. All three are design maturity. Track deployment separately:
+Use L1–L5 governance in `src/contexts/AGENTS.md` and the [strategy register](../../../src/contexts/strategy.json). Established means an accepted target boundary, candidate requires evidence of independent language, lifecycle and invariants, planned means no implementation mandate. All three are design maturity. Track deployment separately:
 
-| State | Evidence | Write authority |
-| --- | --- | --- |
-| Current | Source charter, contracts, runtime writer and transaction | Existing source |
-| Target | Named decision, proposed consumer and rejection case | Unchanged |
-| Migrating | Approved transfer record, old writer fence, checkpoint, rollback owner | Exactly one source per fact and generation |
-| Verified | Compared contracts, reconciled facts and replay, denial, transaction and mutation evidence at a named revision | Accepted successor |
+| State     | Evidence                                                                                                       | Write authority                            |
+| --------- | -------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| Current   | Source charter, contracts, runtime writer and transaction                                                      | Existing source                            |
+| Target    | Named decision, proposed consumer and rejection case                                                           | Unchanged                                  |
+| Migrating | Approved transfer record, old writer fence, checkpoint, rollback owner                                         | Exactly one source per fact and generation |
+| Verified  | Compared contracts, reconciled facts and replay, denial, transaction and mutation evidence at a named revision | Accepted successor                         |
 
 Physical placement follows the [flat layer layout](../../../src/contexts/ARCHITECTURE.md#現行目錄). Source files use the registered owner as their prefix. [Domain models and invariant guides](../../domain/README.md) carry the charters independently of physical layers. An owner change requires a separate authority review. Stable public operation IDs, transport aliases, fixed revision references, history and receipts survive a move. Do not rename Firestore roots implicitly.
 

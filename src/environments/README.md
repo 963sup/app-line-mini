@@ -70,10 +70,10 @@ If public eligibility is uncertain, default to Server-only; first verify platfor
 
 ## Public Entry Points
 
-| File                                             | Existing Exports                          | Purpose                                              |
-| ------------------------------------------------ | ----------------------------------------- | ---------------------------------------------------- |
+| File                                                         | Existing Exports                          | Purpose                                              |
+| ------------------------------------------------------------ | ----------------------------------------- | ---------------------------------------------------- |
 | [client.browser.ts](environment-client.browser.ts)           | clientEnv                                 | Named public configuration                           |
-| [line.ts](environment-line.config.ts)                               | lineEntries, LineEntry, resolveLineEntry  | Public entry mapping and resolution                  |
+| [line.ts](environment-line.config.ts)                        | lineEntries, LineEntry, resolveLineEntry  | Public entry mapping and resolution                  |
 | [server.server.ts](environment-server.server.ts)             | ServerKey, serverEnv, requiredProviderKey | Server environment values and required Provider Keys |
 | [required-env.server.ts](environment-required-env.server.ts) | requiredEnv                               | Required configuration validation                    |
 

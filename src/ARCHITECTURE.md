@@ -24,18 +24,18 @@ src/
 A → B 表示 A 可以匯入 B 指定的公開入口。權限不具傳遞性，也不自動允許反向匯入。
 型別、動態匯入與重新匯出均適用。下表連結指向各層目標結構。
 
-| 匯入端 | 允許方向與用途 | 禁止方向 |
-| --- | --- | --- |
-| [app](interfaces/app/ARCHITECTURE.md) | → shadcn、Context 入站轉接器的具名 RPC、Contexts 客戶端契約、Infrastructure 指定瀏覽器入口 | → routes/api、Bootstrap、伺服器實作或機密 |
-| [shadcn](interfaces/shadcn/ARCHITECTURE.md) | → 層內模組與必要 UI 套件 | → 其他 src 層 |
-| Webhooks | → 同通道 Bootstrap 公開入口。接收器可使用 Core 與所需入站協定轉換 | → UI、資料庫、出站轉接器與業務決策 |
-| [routes](interfaces/routes/ARCHITECTURE.md) 的 HTTP 與 RPC | → Context 的 adapters/inbound、Bootstrap 具名入口、Contexts 操作契約、Core、必要的 HTTP 機制與具名設定 | → App、出站轉接器、模型服務或資料庫實作 |
-| [adapters](contexts/ARCHITECTURE.md#context-adapters) | → 同一 Context 同方向模組、Core、核准的公開契約與所需技術機制 | inbound 與 outbound 互引、跨 Context 私有依賴或直接匯入用例實作。入站不可依賴持久化契約 |
-| [bootstrap](bootstrap/ARCHITECTURE.md) | → Contexts 公開用例與 Port、Adapters 雙向入口、Infrastructure 伺服器入口、Core、Environments | → Domain 內部實作、App 或 Routes |
-| [Context 核心](contexts/ARCHITECTURE.md) | → 本域模組、Core、逐項核准的跨域公開契約 | → 其他域私有模組、技術實作、組裝層或介面層 |
-| [core](core/ARCHITECTURE.md) | → 層內純協定，外部驗證例外見分層文件 | → 其他 src 層 |
-| [infrastructure](infrastructure/ARCHITECTURE.md) | → Contexts 公開 Port、資料與事件契約、Core、對應環境設定及技術套件 | → 用例實作、Bootstrap、App 或 Routes |
-| [environments](environments/ARCHITECTURE.md) | → 層內解析器與設定工具 | → 其他 src 層與 SDK 客戶端 |
+| 匯入端                                                     | 允許方向與用途                                                                                         | 禁止方向                                                                                |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------- |
+| [app](interfaces/app/ARCHITECTURE.md)                      | → shadcn、Context 入站轉接器的具名 RPC、Contexts 客戶端契約、Infrastructure 指定瀏覽器入口             | → routes/api、Bootstrap、伺服器實作或機密                                               |
+| [shadcn](interfaces/shadcn/ARCHITECTURE.md)                | → 層內模組與必要 UI 套件                                                                               | → 其他 src 層                                                                           |
+| Webhooks                                                   | → 同通道 Bootstrap 公開入口。接收器可使用 Core 與所需入站協定轉換                                      | → UI、資料庫、出站轉接器與業務決策                                                      |
+| [routes](interfaces/routes/ARCHITECTURE.md) 的 HTTP 與 RPC | → Context 的 adapters/inbound、Bootstrap 具名入口、Contexts 操作契約、Core、必要的 HTTP 機制與具名設定 | → App、出站轉接器、模型服務或資料庫實作                                                 |
+| [adapters](contexts/ARCHITECTURE.md#context-adapters)      | → 同一 Context 同方向模組、Core、核准的公開契約與所需技術機制                                          | inbound 與 outbound 互引、跨 Context 私有依賴或直接匯入用例實作。入站不可依賴持久化契約 |
+| [bootstrap](bootstrap/ARCHITECTURE.md)                     | → Contexts 公開用例與 Port、Adapters 雙向入口、Infrastructure 伺服器入口、Core、Environments           | → Domain 內部實作、App 或 Routes                                                        |
+| [Context 核心](contexts/ARCHITECTURE.md)                   | → 本域模組、Core、逐項核准的跨域公開契約                                                               | → 其他域私有模組、技術實作、組裝層或介面層                                              |
+| [core](core/ARCHITECTURE.md)                               | → 層內純協定，外部驗證例外見分層文件                                                                   | → 其他 src 層                                                                           |
+| [infrastructure](infrastructure/ARCHITECTURE.md)           | → Contexts 公開 Port、資料與事件契約、Core、對應環境設定及技術套件                                     | → 用例實作、Bootstrap、App 或 Routes                                                    |
+| [environments](environments/ARCHITECTURE.md)               | → 層內解析器與設定工具                                                                                 | → 其他 src 層與 SDK 客戶端                                                              |
 
 ### 框架入口與例外
 

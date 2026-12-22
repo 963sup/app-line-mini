@@ -10,7 +10,7 @@ description: 'Check app-line-mini fact ownership, RG rules and context handovers
 3. For ownership changes consult src/contexts/responsibility-transfer.md. Require evidence for cutover, replay, old writer retirement and rollback before claiming a transfer.
 4. Return a table of fact, owner, evidence and discrepancy. Run focused tests for denial, concurrent writes and reread where relevant. Report unresolved decisions separately.
 
-For a module or model decision apply the [semantic review contract](../../../src/contexts/AGENTS.md#semantic-review-contract). Compare the nearest peer and the smallest counterexample. Use the [decision inventory](../../../scripts/README.md#semantic-evidence) to distinguish registered law, supporting scenario and observed failure before proposing a transfer.
+For a module or model decision apply the semantic review contract in `src/contexts/AGENTS.md#semantic-review-contract`. Compare the nearest peer and the smallest counterexample. Use the [decision inventory](../../../scripts/README.md#semantic-evidence) to distinguish registered law, supporting scenario and observed failure before proposing a transfer.
 
 ## 上線前的內部契約
 
@@ -18,4 +18,4 @@ For a module or model decision apply the [semantic review contract](../../../src
 
 Use [active models and invariants](../../../docs/domain/README.md) and [collection owners](../../../src/contexts/collections.json). Do not infer an owner from a directory.
 
-Use the [tactical role and transaction rules](../../../src/contexts/AGENTS.md#tactical-roles-and-transaction-ownership). Compare pnpm check:domain before and after changes. Exercise denials, replay and failed commits at the calling boundary. Keep publicly observable behavior under contract tests.
+Use the tactical role and transaction rules in `src/contexts/AGENTS.md#tactical-roles-and-transaction-ownership`. Compare pnpm check:domain before and after changes. Exercise denials, replay and failed commits at the calling boundary. Keep publicly observable behavior under contract tests.

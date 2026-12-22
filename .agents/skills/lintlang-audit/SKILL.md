@@ -6,7 +6,7 @@ risk: safe
 source: https://github.com/hermes-labs-ai/lintlang/tree/c0cab00048220286858f227aaf4b13cc043f718b/integrations/claude-code/skills/lintlang-audit
 source_repo: hermes-labs-ai/lintlang
 source_type: official
-date_added: "2026-09-26"
+date_added: '2026-09-26'
 author: Hermes Labs
 tags: [ai-agents, linting, prompts, static-analysis]
 license: Apache-2.0
@@ -68,6 +68,7 @@ those Cursor-specific checks.
    If asked to check for conflicts across named Markdown or plain text files,
    pass them together in one scan with `--orchestration`. Ordinary scans
    check each file independently and can miss direct conflicts.
+
 3. Read each JSON result's `input_error` and `verdict` before interpreting the
    process status. A non-null `input_error` with `ERROR` means that file was not
    inspected. If a YAML number in a config or Markdown front matter exceeds
@@ -105,11 +106,13 @@ If the user asks for an H2 example, label these as synthetic prompts.
 A reviewer can compare them as separate JSON inputs:
 
 ```json
-{"system_prompt": "Retry the request. Keep trying until the request succeeds."}
+{ "system_prompt": "Retry the request. Keep trying until the request succeeds." }
 ```
 
 ```json
-{"system_prompt": "Retry the request at most 3 times. If it still fails, stop and report the final error."}
+{
+  "system_prompt": "Retry the request at most 3 times. If it still fails, stop and report the final error."
+}
 ```
 
 The first triggers H2. The second limits attempts and specifies when to

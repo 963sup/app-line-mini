@@ -4,20 +4,20 @@
 
 ## 目前已成立的領域邊界
 
-| 來源                                             | 掌握的事實與決策                     | 協作邊界                     |
-| ------------------------------------------------ | ------------------------------------ | ---------------------------- |
-| [IAM](docs/domain/iam.model.md#scope)               | 身分驗證、邀請核銷與有效角色     | 提供操作判斷所需的資格       |
-| [Organization](docs/domain/organization.model.md#scope) | 帳戶、名冊、所有權、團隊與歸附 | 提供當前版本和世代 |
-| [Gist](docs/domain/gist.model.md#scope) | 個人發表、修訂、可見性與容量 | 依帳戶識別讀取個人庫 |
-| [Repository](docs/domain/repository.model.md#scope) | 庫內協作、存取管理、來源工作         | 發起作業，依資格彙整結果     |
-| [Project](docs/domain/project.model.md#scope)       | 跨來源工作規劃、組織與追蹤           | 保留原始工作的來源權威       |
-| [Workforce](docs/domain/workforce.model.md#scope) | 出勤、移動、班表、假別及更正 | [移交條件](src/contexts/responsibility-transfer.md#operations-and-communication) |
-| [Social](docs/domain/social.model.md#scope) | 公開資料、追蹤、贊助頁與收藏 | [移交條件](src/contexts/responsibility-transfer.md#operations-and-communication) |
-| [Recognition](docs/domain/recognition.model.md#scope) | 成就判定與首次授予 | [移交條件](src/contexts/responsibility-transfer.md#operations-and-communication) |
-| [Channel](docs/domain/channel.model.md#scope) | 端點、配對、綁定、會話與證據 | [移交條件](src/contexts/responsibility-transfer.md#operations-and-communication) |
-| [Preference](docs/domain/preference.model.md#scope) | 私人介面語言 | IAM 驗證本人，Organization 保管帳戶 |
-| [Notification](docs/domain/notification.model.md#scope) | 訂閱、提醒、摘要、收件匣與已讀 | [移交條件](src/contexts/responsibility-transfer.md#operations-and-communication) |
-| [Resource](docs/domain/resource.model.md#scope)     | 人力、財務、資訊、實體及無形資源的業務事實 | 各模組裁定自身合法狀態與寫入 |
+| 來源                                                    | 掌握的事實與決策                           | 協作邊界                                                                         |
+| ------------------------------------------------------- | ------------------------------------------ | -------------------------------------------------------------------------------- |
+| [IAM](docs/domain/iam.model.md#scope)                   | 身分驗證、邀請核銷與有效角色               | 提供操作判斷所需的資格                                                           |
+| [Organization](docs/domain/organization.model.md#scope) | 帳戶、名冊、所有權、團隊與歸附             | 提供當前版本和世代                                                               |
+| [Gist](docs/domain/gist.model.md#scope)                 | 個人發表、修訂、可見性與容量               | 依帳戶識別讀取個人庫                                                             |
+| [Repository](docs/domain/repository.model.md#scope)     | 庫內協作、存取管理、來源工作               | 發起作業，依資格彙整結果                                                         |
+| [Project](docs/domain/project.model.md#scope)           | 跨來源工作規劃、組織與追蹤                 | 保留原始工作的來源權威                                                           |
+| [Workforce](docs/domain/workforce.model.md#scope)       | 出勤、移動、班表、假別及更正               | [移交條件](src/contexts/responsibility-transfer.md#operations-and-communication) |
+| [Social](docs/domain/social.model.md#scope)             | 公開資料、追蹤、贊助頁與收藏               | [移交條件](src/contexts/responsibility-transfer.md#operations-and-communication) |
+| [Recognition](docs/domain/recognition.model.md#scope)   | 成就判定與首次授予                         | [移交條件](src/contexts/responsibility-transfer.md#operations-and-communication) |
+| [Channel](docs/domain/channel.model.md#scope)           | 端點、配對、綁定、會話與證據               | [移交條件](src/contexts/responsibility-transfer.md#operations-and-communication) |
+| [Preference](docs/domain/preference.model.md#scope)     | 私人介面語言                               | IAM 驗證本人，Organization 保管帳戶                                              |
+| [Notification](docs/domain/notification.model.md#scope) | 訂閱、提醒、摘要、收件匣與已讀             | [移交條件](src/contexts/responsibility-transfer.md#operations-and-communication) |
+| [Resource](docs/domain/resource.model.md#scope)         | 人力、財務、資訊、實體及無形資源的業務事實 | 各模組裁定自身合法狀態與寫入                                                     |
 
 ## 六種治理角色
 

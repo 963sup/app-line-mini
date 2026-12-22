@@ -828,7 +828,7 @@ The following are candidate logical relationships; names do not prescribe physic
 | Dependency          | Which work item blocks another?                                |
 | Project Item        | Which work item or draft is included in this project?          |
 | Project Item Status | What is the work item's planning state in this Project?        |
-| Notification inbox    | Who received a notification, why and how is it marked?         |
+| Notification inbox  | Who received a notification, why and how is it marked?         |
 
 <a id="21-核心業務規則business-rules"></a>
 

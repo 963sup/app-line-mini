@@ -38,4 +38,4 @@ Report the owning rule, before and after paths, migrated callers and outstanding
 
 Check the registered prefix against the [model and invariants](../../../docs/domain/README.md). Follow the [Context layout](../../../src/contexts/ARCHITECTURE.md#現行目錄) for business modules, directional ports and adapters.
 
-Use the [tactical role and transaction rules](../../../src/contexts/AGENTS.md#tactical-roles-and-transaction-ownership). Compare pnpm check:domain before and after changes. Exercise denials, replay and failed commits at the calling boundary. Keep publicly observable behavior under contract tests.
+Use the tactical role and transaction rules in `src/contexts/AGENTS.md#tactical-roles-and-transaction-ownership`. Compare pnpm check:domain before and after changes. Exercise denials, replay and failed commits at the calling boundary. Keep publicly observable behavior under contract tests.

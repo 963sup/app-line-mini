@@ -38,7 +38,7 @@ For example, a Project Item represents inclusion and a Repository Issue represen
 
 The architecture checks compared code with the overall graph, the modules selected for the conversion example, and direct imports for each Context separately. When the first direct import appears between two groups or the last disappears, update the graph and code together. Groups describe actual dependencies only. The [cross-boundary dependency matrix](#跨邊界依賴矩陣) and [source rules](../../src/README.md) determine which imports are allowed.
 
-**Framework and UI composition**
+#### Framework and UI composition
 
 The framework mounts entry points and the route tree. Pages and Layouts arrange screens, Widgets combine interactions, Workflows coordinate steps, and Features provide operations.
 
@@ -63,7 +63,7 @@ flowchart TD
   Feature --> Query
 ```
 
-**Shared UI contracts and presentation**
+#### Shared UI contracts and presentation
 
 Each composition layer can access the client contracts it needs. Features use browser capabilities, platform formats, and remote calls as required by each operation, as shown in the next view.
 
@@ -86,7 +86,7 @@ flowchart TD
   Presentation --> UI
 ```
 
-**Client and transport entry points**
+#### Client and transport entry points
 
 Two parent routes query RPC directly. HTTP and RPC validate inputs and outputs against named operation contracts and obtain use cases through the composition root.
 
@@ -108,7 +108,7 @@ flowchart TD
   RPC --> Transport
 ```
 
-**Server wiring and data access**
+#### Server wiring and data access
 
 The composition root selects implementations. Source use cases coordinate named operations. Server Adapters depend on public Ports and data contracts. Within a transaction, persistence can apply pure rules published by the source to the latest facts. Transport utilities read size-limited requests and handle upstream responses.
 
@@ -134,7 +134,7 @@ flowchart TD
   Transport --> Core
 ```
 
-**Domain rules and use cases**
+#### Domain rules and use cases
 
 Public use cases appear separately from other contracts. Use cases and Ports reference registered contracts. When a node groups multiple modules, check bidirectional arrows at the file level for cycles.
 
@@ -159,7 +159,7 @@ flowchart TD
   Domain --> Core
 ```
 
-**Platform integrations and runtimes**
+#### Platform integrations and runtimes
 
 Formats, settings, and re-exports live in separate files in the integration directory. Browsers and servers may load only the subset compatible with their runtime.
 

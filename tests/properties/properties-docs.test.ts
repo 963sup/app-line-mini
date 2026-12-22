@@ -238,22 +238,26 @@ test('unregistered law and invariant owners are distinct from review-only claims
     'api-path',
   )
 })
-test('format and structure gates accept a valid page and reject a skipped heading without writes', () => {
+test('check formatting independently from heading structure and permitted markup', () => {
   const dir = mkdtempSync(join(tmpdir(), 'docs-gate-'))
   try {
     const file = join(dir, 'sample.md')
-    for (const [text, status] of [
-      ['# Title\n\n## Section\n\nText.\n', 0],
-      ['# Title\n###   Bad   \n', 1],
+    for (const [text, formatStatus, issue] of [
+      ['# Title\n\n## Section\n\nText.\n', 0, ''],
+      ['<a id="old"></a>\n\n# Title\n\n## A\n\n### Scope\n\n## B\n\n### Scope\n', 0, ''],
+      ['# Title\n###   Bad   \n', 1, 'MD001'],
+      ['# Title\n\n## Scope\n\n## Scope\n', 0, 'MD024'],
+      ['# Title\n\n<unknown>Example</unknown>\n', 0, 'MD033'],
+      ['## Missing title\n', 0, 'MD041'],
     ] as const) {
       writeFileSync(file, text)
       const format = spawnSync('oxfmt', ['--check', file])
-      expect(format.status).toBe(status)
+      expect(format.status).toBe(formatStatus)
       const lint = spawnSync('markdownlint-cli2', ['--config', '.markdownlint-cli2.jsonc', file], {
         encoding: 'utf8',
       })
-      expect(lint.status).toBe(status)
-      if (status === 1) expect(lint.stdout + lint.stderr).toContain('MD001')
+      expect(lint.status).toBe(issue ? 1 : 0)
+      if (issue) expect(lint.stdout + lint.stderr).toContain(issue)
     }
   } finally {
     rmSync(dir, { recursive: true, force: true })

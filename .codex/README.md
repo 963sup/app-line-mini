@@ -22,6 +22,6 @@ flowchart TD
 | Reusable practices loaded on demand                                      | [Skills](../docs/development/workflow/codex.md#外部文件技能與來源封裝); TanStack package knowledge loaded on demand via [Intent CLI](../docs/development/stack/tanstack.md#intent) |
 | Allow, prompt, or deny command execution outside sandbox                 | Codex native [Rules](https://developers.openai.com/codex/rules/)                                                                                                                   |
 | Consult external tools or data                                           | [Enable MCP on demand](../docs/development/workflow/codex.md#mcp-按需啟用) and confirm authorization                                                                               |
-| Preserve business specifications, entry points, operations, and evidence | Use the model and invariants linked in [the domain index](../docs/domain/README.md)                                                                                                                                        |
+| Preserve business specifications, entry points, operations, and evidence | Use the model and invariants linked in [the domain index](../docs/domain/README.md)                                                                                                |
 
 The project has no persistent Intent hook. Package scripts and tests perform type, architecture, contract, and behavioral verification.

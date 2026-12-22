@@ -18,7 +18,7 @@
 
 保留 notification.* 與既有 RPC。公告已讀須與授權讀取同交易。來源 outbox 隨業務事件提交，傳輸失敗以既有收據重試。
 
-#### 個人提醒
+### 個人提醒
 
 [來源期限提醒](../../src/contexts/communication/application/notification-manage-source-reminder.command.ts) 提供讀取、訂閱、取消、清單及已讀；Account 在同一交易重驗來源資格、判斷 UTC 期限並提交應用內收據。[契約](../../src/contexts/communication/contracts/notification-reminder-source-reminder.contract.ts)
 

@@ -1,6 +1,12 @@
 # governance
 
-[領域索引](../../../docs/domain/README.md) · [架構](../ARCHITECTURE.md) · [區域規則](AGENTS.md)
+[架構](../ARCHITECTURE.md) · [區域規則](AGENTS.md)
+
+[ADR-0010](../../../docs/architecture/adr/0010-governance-authority.md)
+
+[Notification](../../../docs/domain/notification.invariants.md#rules)
+
+[ADR-0008](../../../docs/architecture/adr/0008-verification-obligations.md)
 
 ## 身分、資格與邀請
 

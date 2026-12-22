@@ -4,14 +4,14 @@
 
 Place persistence implementations according to data owners. Each Context's Ports, collection inventory, and business invariants determine the accessible data scope; Firebase handles technical transactions and Bootstrap assembles cross-domain collaboration.
 
-| Location                                                                               | Responsibility                                                                           |
-| -------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| `src/contexts/<area>/adapters/outbound/persistence/<owner>/firestore/`                                                                 | Firestore Adapter of the source Context                                                  |
+| Location                                                                                         | Responsibility                                                                           |
+| ------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
+| `src/contexts/<area>/adapters/outbound/persistence/<owner>/firestore/`                           | Firestore Adapter of the source Context                                                  |
 | [firestore/owner-generation-page.server.ts](firestore/firestore-owner-generation-page.server.ts) | Named shared pagination mechanism                                                        |
-| [IAM](../../contexts/governance/adapters/outbound/persistence/iam)                                                                            | Accounts, rosters, invitations, and group matching                                       |
-| [Project](../../contexts/collaboration/adapters/outbound/persistence/project)                                                                    | Projects, tasks, and repository relationships                                            |
-| [Resource](../../contexts/operations/adapters/outbound/persistence/resource)                                                                  | Workforce matching, finance and points, physical resources, files, and knowledge entries |
-| [Repository](repository/README.md)                                                     | Repositories, announcements, conversation snapshots, and confirmation dates              |
+| [IAM](../../contexts/governance/adapters/outbound/persistence/iam)                               | Accounts, rosters, invitations, and group matching                                       |
+| [Project](../../contexts/collaboration/adapters/outbound/persistence/project)                    | Projects, tasks, and repository relationships                                            |
+| [Resource](../../contexts/operations/adapters/outbound/persistence/resource)                     | Workforce matching, finance and points, physical resources, files, and knowledge entries |
+| [Repository](repository/README.md)                                                               | Repositories, announcements, conversation snapshots, and confirmation dates              |
 
 Locate the source `src/contexts/collections.json` and `contracts/<module>-persistence.api.ts` (when present) from the [Context Index](../../contexts/README.md), then consult the Bootstrap dependency providers for transactions and consumers. Data read/write implementations belong in this directory; Bootstrap providers only inject named source capabilities, use cases, and transaction scopes. All Firestore collection and document reads/writes follow source inventories and architecture checks.
 

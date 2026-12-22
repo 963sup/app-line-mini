@@ -27,7 +27,7 @@ Composition layer holds neither domain models nor transport formats.
 
 | Location                                                           | Responsibility                                                 |
 | ------------------------------------------------------------------ | -------------------------------------------------------------- |
-| `<context>/<context>-public.server.ts`                                        | Named operations and types statically imported by HTTP and RPC |
+| `<context>/<context>-public.server.ts`                             | Named operations and types statically imported by HTTP and RPC |
 | `<context>/<capability>/*.server.ts`                               | Named source Operation composition                             |
 | [line-identity](line-identity/), [line-messaging](line-messaging/) | LINE identity, Webhook, delivery, and named worker wiring      |
 | [repository-events](repository-events/)                            | Repository event redelivery entry point                        |

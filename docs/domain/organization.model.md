@@ -10,7 +10,7 @@
 
 Governance owns account addressing (User and Organization root claims and owner-scoped child claims), separately from Organization rosters, affiliations and direct ownership. IAM authenticates and evaluates grants; source Contexts own the addressed resources and current access.
 
-Retain account.* and iam.member.*, iam.membership.* and iam.teamMembership.* IDs. Registration, invitation acceptance, namespace claims and account creation reuse the caller transaction. Recheck ownership at commit.
+Retain `account.*`, `iam.member.*`, `iam.membership.*` and `iam.teamMembership.*` IDs. Registration, invitation acceptance, namespace claims and account creation reuse the caller transaction. Recheck ownership at commit.
 
 <a id="language"></a>
 
@@ -30,7 +30,7 @@ Check current direct-owner eligibility and expected version in the same attempt.
 
 A governed account owns its roster and version. A team is scoped to its parent account. Membership, ownership and eligibility projections share that root. A two-account affiliation checks both parties. Namespace reservations retain account identity.
 
-#### 帳戶種類、聚合與身分
+### 帳戶種類、聚合與身分
 
 Account 名冊允許的具名意圖 （加入成員）→ Account 查核目標 User，Organization 核對操作者是否為有效直接 Owner；Account 名冊允許的具名意圖 （移除成員）→ 同步撤銷直接指派；Account 名冊允許的具名意圖 （單獨撤銷直接 Owner）→ 保留成員資格；Account 名冊允許的具名意圖 （授予或移轉）→ 變更直接 Owner 指派。
 
@@ -38,14 +38,14 @@ Account 名冊允許的具名意圖 （加入成員）→ Account 查核目標 U
 
 Account 是 User、Enterprise、Organization 三種來源模型的聯合，不是三種帳戶共同的寫入聚合。Account Directory Entry 是受授權的讀取投影，不具來源寫入權。
 
-| Domain Module | Domain Model | 專屬責任與 Aggregate Boundary |
-| --- | --- | --- |
-| [username](../../src/contexts/governance/domain/organization-account-addressing.aggregate.ts) | UsernameState、UsernameReceipt | 同一交易保護現名、不可移轉的名稱綁定與請求收據 |
-| [account](../../src/contexts/governance/domain/organization-account-user.entity.ts) | User | 平台 UID 識別自然人；本人帳戶及註冊／移除的身分生命週期。Profile、LineBinding、Gist 等仍按原有不變量各自維護，不納入一個巨型聚合。 |
-| [account](../../src/contexts/governance/domain/organization-account-enterprise.entity.ts) | Enterprise | 每個企業 ID／version 是獨立治理根，含企業名冊、Owner、Team；企業必須由獨立 Organization 建立，不隸屬其他企業。旗下組織由其歸附事實推導，不保存第二份組織名單。 |
-| [account](../../src/contexts/governance/domain/organization-account-organization.entity.ts) | Organization、EnterpriseAffiliation | 每個組織 ID／version 是獨立治理根，含自己的名冊、Owner、Team、可選企業歸附及獨立歸附世代。庫的基礎權限設定也是組織來源事實，由 IAM 評估。 |
-| [account](../../src/contexts/governance/domain/organization-account-governed-account.entity.ts) | GovernedAccount、[GovernanceState](../../src/contexts/governance/domain/organization-account-governance-state.aggregate.ts) | Enterprise／Organization 共用治理規則及初始有效 Owner；不為 User 建立成員名冊。建立及寫入檢查種類，不能將組織專屬欄位寫入 Enterprise。 |
-| [account](../../src/contexts/governance/domain/organization-account-team.aggregate.ts) | Team、Team Link、Parent Team | Team 歸屬其 Enterprise 或 Organization；父子關係僅適用組織。企業團隊連結引用來源 Team，不複製名冊。 |
+| Domain Module                                                                                   | Domain Model                                                                                                                | 專屬責任與 Aggregate Boundary                                                                                                                                  |
+| ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [username](../../src/contexts/governance/domain/organization-account-addressing.aggregate.ts)   | UsernameState、UsernameReceipt                                                                                              | 同一交易保護現名、不可移轉的名稱綁定與請求收據                                                                                                                 |
+| [account](../../src/contexts/governance/domain/organization-account-user.entity.ts)             | User                                                                                                                        | 平台 UID 識別自然人；本人帳戶及註冊／移除的身分生命週期。Profile、LineBinding、Gist 等仍按原有不變量各自維護，不納入一個巨型聚合。                             |
+| [account](../../src/contexts/governance/domain/organization-account-enterprise.entity.ts)       | Enterprise                                                                                                                  | 每個企業 ID／version 是獨立治理根，含企業名冊、Owner、Team；企業必須由獨立 Organization 建立，不隸屬其他企業。旗下組織由其歸附事實推導，不保存第二份組織名單。 |
+| [account](../../src/contexts/governance/domain/organization-account-organization.entity.ts)     | Organization、EnterpriseAffiliation                                                                                         | 每個組織 ID／version 是獨立治理根，含自己的名冊、Owner、Team、可選企業歸附及獨立歸附世代。庫的基礎權限設定也是組織來源事實，由 IAM 評估。                      |
+| [account](../../src/contexts/governance/domain/organization-account-governed-account.entity.ts) | GovernedAccount、[GovernanceState](../../src/contexts/governance/domain/organization-account-governance-state.aggregate.ts) | Enterprise／Organization 共用治理規則及初始有效 Owner；不為 User 建立成員名冊。建立及寫入檢查種類，不能將組織專屬欄位寫入 Enterprise。                         |
+| [account](../../src/contexts/governance/domain/organization-account-team.aggregate.ts)          | Team、Team Link、Parent Team                                                                                                | Team 歸屬其 Enterprise 或 Organization；父子關係僅適用組織。企業團隊連結引用來源 Team，不複製名冊。                                                            |
 
 企業團隊一律以可見模式建立，不設父子或維護者。既有隱藏資料需明確發布。組織直接成員預設可建立團隊並成為維護者，Owner 可關閉。巢狀團隊限同組織可見團隊，變更父團隊需 Owner 或同時維護兩隊。子團隊繼承祖先資源權限，衍生成員不寫入直接名冊。Owner 刪除父團隊會一併移除子樹。
 
@@ -61,7 +61,7 @@ Firestore 保留 `users/{uid}`、`accounts/{accountId}` 及既有識別和世代
 
 LINE 身分解析以主綁定決定是否已註冊，替代識別與主 UID 不一致時停止。個人檔案刪除與 Auth 清理工作一併登記，外部身分移除失敗可接續。Core 提供 Principal 形狀，驗證 Token、簽發及刪除 Auth 使用者由技術 Adapter 執行。[身分政策](../../src/contexts/governance/domain/iam-identity-line-binding.entity.ts) · [清理用例](../../src/contexts/governance/application/iam-delete-firebase-identity.command.ts)
 
-#### Username 一致性邊界
+### Username 一致性邊界
 
 [Username 目標](../../src/contexts/governance/domain/organization-account-addressing.aggregate.ts)只接受個人 UID 或組織識別。Profile 顯示名稱與 LINE 綁定不參與目標識別。遵循[名稱規格](#公開名稱與轉址規格)。`users` 或 `accounts` 的 `username` 欄位持有現名與獨立版本，缺欄位代表尚未設定、版本 0。實際改名才加一，與組織治理版本分開。每個正規化名稱只占用一個 `accountUsernames/{name}` 文件，值為固定 kind 和 ID。新增綁定只可建立，不能覆寫。讀取歷史名稱時核對目標存續、權限和現名反向綁定。刪除帳戶後保留名稱，停止解析，穩定 ID 不得重用。
 
@@ -101,7 +101,7 @@ Effective Owners are only the intersection of direct account roster and direct O
 
 <a id="domain-account-cases-2"></a>
 
-#### Public and Private
+### Public and Private
 
 Enterprises and organizations retain their own visibility, defaulting to Private when unset. Only direct Owners on the roster can switch based on the account version read. Only one concurrent update succeeds; reread after conflict. Switching does not change parent, child, or Repository settings.
 
@@ -139,7 +139,7 @@ Recheck effective eligibility after removing a Team link.
 
 Parent Team → Child Team → Grandchild Team; Grandchild Team (attempt to become parent of Parent Team) → Reject cycle; Child Team (recheck eligibility after detaching parent Team) → Retain B and direct members; Child Team (enterprise Team link) → Determine separately by affiliation; parent-child relationship is not a substitute.
 
-#### Team names and visibility
+### Team names and visibility
 
 - For a new Team, trim the name and replace consecutive spaces with hyphens, then attempt to obtain an alias in the same transaction under the [Core naming contract](../../src/core/README.md). Retain stable ID when format is inapplicable or name reserved. Owner maintains existing aliases independently.
 - `account.team.setVisibility` requires the current account version and either effective direct ownership or current maintainer status on that Organization team. Default to Secret when unset. Visible additionally lists names to members of that account, without roster, selectable Team ID, or cross-account links. Secret removes that display. Team members' and managers' existing eligibility is still decided by their respective sources.
@@ -230,15 +230,15 @@ Snapshot tests do not prove atomic reservation, receipts, concurrent writes or d
 
 #### URLs and visibility
 
-| Resource | Canonical URL | Name scope |
-| --- | --- | --- |
-| User, Organization | `/:username` | Shared platform root names |
-| Enterprise | `/enterprises/:enterprise` | Enterprise collection |
-| Enterprise Team | `/enterprises/:enterprise/teams/:slug` | Owning enterprise |
-| Organization Team | `/orgs/:username/teams/:slug` | Owning organization, retain `/:username/teams/:slug` |
-| Repository | `/:username/:name` | Owning person or organization |
-| Organization Project | `/orgs/:username/projects/:number` | Organization-local number, resolved after sign-in |
-| Issue, Discussion, Pull Request | [Repository subresources](../../src/interfaces/app/pages/README.md) | Repository-local type and number |
+| Resource                        | Canonical URL                                                       | Name scope                                           |
+| ------------------------------- | ------------------------------------------------------------------- | ---------------------------------------------------- |
+| User, Organization              | `/:username`                                                        | Shared platform root names                           |
+| Enterprise                      | `/enterprises/:enterprise`                                          | Enterprise collection                                |
+| Enterprise Team                 | `/enterprises/:enterprise/teams/:slug`                              | Owning enterprise                                    |
+| Organization Team               | `/orgs/:username/teams/:slug`                                       | Owning organization, retain `/:username/teams/:slug` |
+| Repository                      | `/:username/:name`                                                  | Owning person or organization                        |
+| Organization Project            | `/orgs/:username/projects/:number`                                  | Organization-local number, resolved after sign-in    |
+| Issue, Discussion, Pull Request | [Repository subresources](../../src/interfaces/app/pages/README.md) | Repository-local type and number                     |
 
 - **MUST** Recheck Owner, collection, and current generation for subresources. Public Repositories can be shared independently of private organizations; responses omit Owner rosters. User profiles retain sign-in restrictions. Public parents do not override children's own visibility settings.
 - **MUST** Recheck management eligibility, version, and generation on name writes. Retain old names; replay does not roll back current names. After account deletion, Repository transfer, or Team recreation, original bindings must not grant access to new targets.

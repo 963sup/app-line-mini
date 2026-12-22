@@ -301,7 +301,7 @@ Conversation Scope 是聊天來源，Interaction Surface 是呈現介面，Inter
 
 以下依[章程](#scope)區分來源與衍生結果。驗證時固定身分及版本，分別比較成功、拒絕和重送後的狀態。
 
-**名稱空間與資源**
+#### 名稱空間與資源
 
 判定範圍 （Project 或 Repository 容器入口）→ 按 Account 當前名冊判定本人或組織成員；按 Account 當前名冊判定本人或組織成員 （管理）→ 須為有效 Owner；判定範圍 （Repository 個別資源）→ 依來源 Grant、基礎角色與 Team 有效版本推導資格；依來源 Grant、基礎角色與 Team 有效版本推導資格 → 來源交易提交前重查；依來源 Grant、基礎角色與 Team 有效版本推導資格 （Summary Grant）→ 只涵蓋摘要。
 

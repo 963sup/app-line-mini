@@ -12,14 +12,14 @@ The summary model processes data outside transactions; the use case revalidates 
 
 ## Responsibilities and authorization
 
-| Boundary                                                                       | Responsibility                                                                                                                                                           |
-| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| IAM.Account                                                                    | Maintain group bindings, presence and resource generation.                                                                                                               |
-| [Channel.Conversation](../../domain/channel.model.md#model) | Own collection policy, notice and purpose authorization, and the lifecycle of messages, candidates, reviews and summaries.                                               |
-| Account/IAM and source Context                                                 | Verify actor, management rights, resource ownership and authorization for processing, reading and revocation. Group membership grants no platform resource permission.   |
-| LINE Infrastructure                                                            | Verify signatures, extract platform message IDs and events, and translate protocols. Channel decides whether messages may be stored or processed downstream. |
-| Bootstrap                                                                      | Inject authorization, policies and persistence dependencies; preserve cross-use-case transactions and observable outcomes.                                               |
-| Repository                                                                     | Use authorized results for notification purposes and maintain delivery policies and recipient state.                                                                     |
+| Boundary                                                    | Responsibility                                                                                                                                                         |
+| ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| IAM.Account                                                 | Maintain group bindings, presence and resource generation.                                                                                                             |
+| [Channel.Conversation](../../domain/channel.model.md#model) | Own collection policy, notice and purpose authorization, and the lifecycle of messages, candidates, reviews and summaries.                                             |
+| Account/IAM and source Context                              | Verify actor, management rights, resource ownership and authorization for processing, reading and revocation. Group membership grants no platform resource permission. |
+| LINE Infrastructure                                         | Verify signatures, extract platform message IDs and events, and translate protocols. Channel decides whether messages may be stored or processed downstream.           |
+| Bootstrap                                                   | Inject authorization, policies and persistence dependencies; preserve cross-use-case transactions and observable outcomes.                                             |
+| Repository                                                  | Use authorized results for notification purposes and maintain delivery policies and recipient state.                                                                   |
 
 <a id="收集排除與保存"></a>
 

@@ -2,8 +2,8 @@
 name: obsidian-markdown
 description: Create and edit Obsidian Flavored Markdown with wikilinks, embeds, callouts, properties, and other Obsidian-specific syntax. Use when working with .md files in Obsidian, or when the user mentions wikilinks, callouts, frontmatter, tags, embeds, or Obsidian notes.
 risk: critical
-source: "https://github.com/kepano/obsidian-skills"
-date_added: "2026-03-21"
+source: 'https://github.com/kepano/obsidian-skills'
+date_added: '2026-03-21'
 ---
 
 # Obsidian Flavored Markdown Skill
@@ -11,6 +11,7 @@ date_added: "2026-03-21"
 Create and edit valid Obsidian Flavored Markdown. Obsidian extends CommonMark and GFM with wikilinks, embeds, callouts, properties, comments, and other syntax. This skill covers only Obsidian-specific extensions -- standard Markdown (headings, bold, italic, lists, quotes, code blocks, tables) is assumed knowledge.
 
 ## When to Use
+
 - Use when writing or editing Markdown notes intended for Obsidian.
 - Use when the task involves wikilinks, embeds, callouts, frontmatter properties, or Obsidian-specific syntax.
 - Use when the user wants notes that render correctly inside an Obsidian vault.
@@ -29,11 +30,11 @@ Create and edit valid Obsidian Flavored Markdown. Obsidian extends CommonMark an
 ## Internal Links (Wikilinks)
 
 ```markdown
-[[Note Name]]                          Link to note
-[[Note Name|Display Text]]             Custom display text
-[[Note Name#Heading]]                  Link to heading
-[[Note Name#^block-id]]                Link to block
-[[#Heading in same note]]              Same-note heading link
+[[Note Name]] Link to note
+[[Note Name|Display Text]] Custom display text
+[[Note Name#Heading]] Link to heading
+[[Note Name#^block-id]] Link to block
+[[#Heading in same note]] Same-note heading link
 ```
 
 Define a block ID by appending `^block-id` to any paragraph:
@@ -104,8 +105,8 @@ See [PROPERTIES.md](references/PROPERTIES.md) for all property types, tag syntax
 ## Tags
 
 ```markdown
-#tag                    Inline tag
-#nested/tag             Nested tag with hierarchy
+#tag Inline tag
+#nested/tag Nested tag with hierarchy
 ```
 
 Tags can contain letters, numbers (not first character), underscores, hyphens, and forward slashes. Tags can also be defined in frontmatter under the `tags` property.
@@ -123,7 +124,7 @@ This entire block is hidden in reading view.
 ## Obsidian-Specific Formatting
 
 ```markdown
-==Highlighted text==                   Highlight syntax
+==Highlighted text== Highlight syntax
 ```
 
 ## Math (LaTeX)
@@ -132,6 +133,7 @@ This entire block is hidden in reading view.
 Inline: $e^{i\pi} + 1 = 0$
 
 Block:
+
 $$
 \frac{a}{b} = c
 $$
@@ -162,7 +164,7 @@ Inline footnote.^[This is inline.]
 
 ## Complete Example
 
-````markdown
+```markdown
 ---
 title: Project Alpha
 date: 2024-01-15
@@ -193,7 +195,7 @@ The algorithm uses $O(n \log n)$ sorting. See [[Algorithm Notes#Sorting]] for de
 ![[Architecture Diagram.png|600]]
 
 Reviewed in [[Meeting Notes 2024-01-10#Decisions]].
-````
+```
 
 ## References
 
@@ -204,6 +206,7 @@ Reviewed in [[Meeting Notes 2024-01-10#Decisions]].
 - [Properties](https://help.obsidian.md/properties)
 
 ## Limitations
+
 - Use this skill only when the task clearly matches the scope described above.
 - Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
 - Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.

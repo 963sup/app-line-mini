@@ -23,9 +23,9 @@ flowchart LR
 
 In-app named RPC entry createServerFn → Validate input and identity consistency; Validate input and identity consistency → Execute source use case via Bootstrap; Execute source use case via Bootstrap → Map response.
 
-| Location                                | Responsibility                                                                     |
-| --------------------------------------- | ---------------------------------------------------------------------------------- |
-| `<context>/<capability>/*.functions.ts` | Named source RPC                                                                   |
+| Location                                | Responsibility   |
+| --------------------------------------- | ---------------- |
+| `<context>/<capability>/*.functions.ts` | Named source RPC |
 
 For a new operation, use [Operation Scaffold](../../../../scripts/operation/README.md) to locate source Contract, RPC, and tests; preserve existing named IDs and compatibility entry points. HTTP/RPC for the same business intent use the same source use case. Server obtains actual Principal; expectedSubject checks consistency only.
 

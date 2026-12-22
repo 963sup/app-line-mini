@@ -18,9 +18,9 @@ account.gist.* via the existing IAM RPC and account bootstrap. accountGistLibrar
 
 Only the owner sees private entries. Order visible entries by descending update time.
 
-| 能力與用例 | 操作者、資源、授權及狀態效果 | 模型／用例、入口或 Port | Adapter／組裝與驗收 |
-| --- | --- | --- | --- |
-| 個人 Gist 庫 | 已登入者依 owner 查可見項目；本人在版本與容量限制內建立、編輯、刪除。私人內容只對本人可見。 | [manage-gists](../../src/contexts/collaboration/application/gist-manage-gists.command.ts) · [契約](../../src/contexts/collaboration/contracts/gist-gists-gists.contract.ts) | [接線](../../src/contexts/collaboration/adapters/outbound/persistence/gist/firestore/gist-gists.server.ts)|
+| 能力與用例   | 操作者、資源、授權及狀態效果                                                                | 模型／用例、入口或 Port                                                                                                                                                     | Adapter／組裝與驗收                                                                                        |
+| ------------ | ------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| 個人 Gist 庫 | 已登入者依 owner 查可見項目；本人在版本與容量限制內建立、編輯、刪除。私人內容只對本人可見。 | [manage-gists](../../src/contexts/collaboration/application/gist-manage-gists.command.ts) · [契約](../../src/contexts/collaboration/contracts/gist-gists-gists.contract.ts) | [接線](../../src/contexts/collaboration/adapters/outbound/persistence/gist/firestore/gist-gists.server.ts) |
 
 ## Publication
 

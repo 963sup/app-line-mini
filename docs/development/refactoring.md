@@ -216,7 +216,7 @@ flowchart TD
 
 On regression, isolate the affected operation, retain all source receipts and bytes, and restore the previous bindings and clients together from the scoped diff. Keep mismatched links hidden. Do not replay a mutation with a fresh identifier to investigate an uncertain outcome. Durable reconciliation requires an explicit retention policy, a source of in-flight attempts and proof that a path is unreferenced.
 
-**Next execution request**
+#### Next execution request
 
 > 功能凍結下，依 ADR-0011 進行 Phase 4 蒸餾。推論預留與原日結算歸 Channel；未核定的逾時或補扣政策維持原行為。保留現行資料與契約，驗證 Oracle、Property、Integration 及 E2E。
 
@@ -464,3 +464,53 @@ completes it. Cancellation requires a matching local record and global journey.
 The standalone Human start and end commands are removed, including receipt replay.
 A missing destination cannot enable a direct end or cancellation. Normal check-out
 without a journey and independent break pairing remain supported.
+
+<a id="尚未完成"></a>
+
+## Outstanding work
+
+| Owner                        | Current status and risk                                                                                                                                                                                                                                 | Evidence for closure                                                                                                                      |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Channels and source Contexts | The [use case semantics review](verification/use-case-semantics.md#尚需證明的風險) still requires manual comparison of untyped callbacks, compatibility dispatch, and business conditions in persistence, as well as verification of actual read costs. | Compare authorization, retries, and failure outcomes for each path. Remove duplicate decisions and add tests for production entry points. |
+| Release owner                | Simulations cannot prove production platform settings.                                                                                                                                                                                                  | Retain evidence from physical devices, external services, and recovery exercises per the [pre-release checks](#發布前核對).               |
+
+<a id="執行順序"></a>
+
+## Execution order
+
+| Batch                             | Scope                                                                                                                                                                                                                                                                 | Acceptance criteria                                                                                                                                                                                     |
+| --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0 Baseline                        | Use the authorized baseline. Compare the [operation inventory](operations.md), collection registers, roles, routes, query keys and direct dependencies by identity.                                                                                                   | Compare file cycles and Context-level type and value dependencies separately. Compare each ID, verification requirement, output, status code, and data key individually. Totals alone are insufficient. |
+| 1 Binding                         | Trace Channel’s manageLineGroup and GroupBindingSettings through Account wiring to Firestore. Gradually move decisions out of the wiring while retaining source eligibility and capability windows.                                                                   | Only one concurrent binding succeeds. Bot departure, resource generation changes, revocation, stale evidence, and retries never produce a second success record.                                        |
+| 2 Group operations                | Trace the LINE handoff separately from the MINI App confirmation. Channel supplies binding evidence, Workforce owns target selection and interaction receipts, Repository provides workplace access facts and Workforce records accepted activity.                    | Each attempt shares one opaque TransactionScope. Retries take effect once. Rejection or rollback produces no success reply.                                                                             |
+| 3 Reliable delivery               | Separate Inbox receipt, Outbox scheduling, and the LINE protocol. The source decides recipient eligibility. The technical layer handles leases, acknowledgments, and retries.                                                                                         | Test partial batch failures, expired leases, unknown outcomes, duplicate pushes, and cancellation. Keep external calls outside retryable transactions.                                                  |
+| 4 Conversations and announcements | Check conversation evidence in Channel, daily capacity in Channel.Conversation, fixed revisions in Resource.Information, announcements in Repository and personal read receipts in Notification. Locate native transaction use in archiving, digest, and tool wiring. | Never reuse stale data after revocation, withdrawal, or a source version change. Confirmation and delivery each have a single source. Cost and resource writes follow their source contracts.           |
+| 5 Technical boundaries            | Hand over persistence, integration, and messaging implementations with existing consumers one at a time. Keep Bootstrap free of native transaction dependencies and verify authorization and SDK boundaries.                                                          | For each handover, rewire consumers, remove old paths, and update dependency diagrams and positive and negative tests in the same batch. Add forwarding layers only for concrete needs.                 |
+| 6 Rich Menu                       | List the 18 buttons from production definitions. Record menu position, action, intent, operation or navigation target, identity, denial outcome, readback, and tests for each.                                                                                        | Verify all 18 individually. Test destination and return for navigation, and authorization, idempotency, and persistence for writes. List unwired items as gaps without inventing operations.            |
+| 7 Release readiness               | Verify affected entry points on physical devices and in staging. Identify the release owner, alerts, and rollback version.                                                                                                                                            | Review authorization denials, retries, pending job backlogs, and read costs. Simulation evidence alone cannot establish real-platform acceptance.                                                       |
+
+Batches 1 through 3 build a single business flow with regression coverage in sequence. Inventory for batch 4 may start early. Delivery cutovers must preserve batch 3 semantics. Add batch 5 dependency checks as each batch progresses. Inventory for batch 6 can start immediately, with the full journey tested at the end. Telegram retains only the existing private-chat /ping. Adding Callback Query or Mini App capabilities requires separate requirements.
+
+<a id="每批如何交付"></a>
+
+## Delivering each batch
+
+1. Fix the starting SHA, scope, and consumers. Read the applicable AGENTS and Override files first and compare them with authoritative contracts. Confirm package behavior with Context7 and pinned versions. Use Graphify to identify candidate paths and the native TypeScript LSP, AST, and type checker to verify actual references.
+2. Establish baselines for rejection, concurrency, retries, and readback first. Use Oracles to explore independently modelable invariants and add minimal counterexamples to the permanent tests. Reuse existing Ports when their technical interfaces meet the need.
+3. Update code, public contracts, mappings, documentation, and tests in the same batch. Run formatting, type, lint, and architecture checks and relevant tests. Verify the production build and bundle when changes affect frontend loading. Run the Emulator with isolated ports and temporary data. Run Playwright in batches with one worker to avoid memory contention with large builds.
+4. Compare the changes with actual side effects. Remove temporary Overrides only after their work is complete and verified. After committing, verify the remote SHA before removing the batch worktree. Record unverified platforms and residual risks.
+5. Stop the release on cross-tenant reads, ineffective revocation, duplicate writes, public contract drift, or unauthorized data migration. Revert the batch with a new commit while preserving existing receipts and event identities. Resolve unknown delivery outcomes before deciding whether to retry. For data format changes, also prepare bidirectional compatibility, backups, and a recovery drill.
+
+<a id="發布前核對"></a>
+
+## Pre-release checks
+
+This round establishes regression coverage and simulation evidence only. The [18-button acceptance matrix](integrations/line/README.md#18-個按鈕的驗收對照) distinguishes routing, source operations, and physical-device evidence. Record the following evidence in a single release record before deploying to production.
+
+| Responsible role       | Evidence to verify                                                                                                                                                                                                      | Stop conditions                                                                                                               |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Release owner          | Record the on-call person’s name, candidate SHA, deployment environment, last successful version, and rollback drill. Test login, revocation, and cross-tenant isolation in staging on the same version.                | Missing owner, version mismatch, unauthorized access, or duplicate writes                                                     |
+| LINE integration owner | On a physical device using the test Channel, open each menu tile and return, switch tabs, reread after denial, leave the group, and retry. Also test rescheduling, multimedia, and daily digests with the actual model. | Invalidated evidence remains visible, notification recipients differ from expectations, or the same action takes effect twice |
+| Operations owner       | Under consistent load, compare authorization denials, retry counts, Firestore reads, the longest pending times in `lineJobs` and `lineDeliveries`, and unconfirmed counts. Verify that alerts reached on-call staff.    | Persistent queue growth, retries beyond the safe window, or unexplained deviations from baseline read volume                  |
+
+Keep acceptance pending until physical-device, staging, and alert delivery evidence is available. During rollback, preserve original receipts and events according to the delivery steps on this page. Check the last successful version on the deployment platform separately. The code baseline alone does not establish which version is deployed in production.

@@ -31,7 +31,7 @@ flowchart TD
     UseCase -->|Allowed| Result["Return the result specified by the contract"]
 ```
 
-**Transport compatibility**
+## Transport compatibility
 
 - Preserve published HTTP paths, responses, and rejection status codes. For RPC, generally use GET for pure queries and POST for mutations. Before switching methods, check identity middleware, caching, and request data visibility. Test both entry points separately.
 - Keep the original protocols for sessions, LINE signatures, downloads, and streaming. Even if the path contains internal, Vercel Cron still requires an external HTTP GET endpoint, service authentication, and the existing retry responses.

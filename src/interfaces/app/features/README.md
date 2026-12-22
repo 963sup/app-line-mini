@@ -28,12 +28,12 @@ flowchart LR
 - Feature presents source capabilities → Forms, drafts, queries, and mutations; Feature presents source capabilities → Subscription and cache semantics; Feature presents source capabilities → Widget composition across domains.
 - Feature presents source capabilities → Workflow orchestrates journeys; Widget composes across domains → Page arranges the screen; Workflow orchestrates journeys → Page arranges the screen.
 
-| Location                                             | Responsibility                                                               |
-| ---------------------------------------------------- | ---------------------------------------------------------------------------- |
-| `<context>/<capability>/`                            | UI, Hook, Query, Mutation, and View Model for source resources or operations |
-| `<context>/<context>-public.entry.ts` or a named sub-entry point      | Public API consumed by other presentation components                         |
-| `<context>/<context>-query-keys.model.ts` (where present)            | Source query keys                                                            |
-| [geolocation](geolocation/geolocation-public.entry.ts) | Named platform presentation capabilities; no cross-domain business dispatch  |
+| Location                                                         | Responsibility                                                               |
+| ---------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `<context>/<capability>/`                                        | UI, Hook, Query, Mutation, and View Model for source resources or operations |
+| `<context>/<context>-public.entry.ts` or a named sub-entry point | Public API consumed by other presentation components                         |
+| `<context>/<context>-query-keys.model.ts` (where present)        | Source query keys                                                            |
+| [geolocation](geolocation/geolocation-public.entry.ts)           | Named platform presentation capabilities; no cross-domain business dispatch  |
 
 Existing Feature directories are not equivalent to Bounded Contexts; actual source ownership follows the [Domain Map](../../../contexts/domain-map.md). For new functionality, identify the business source, select the existing capability, then integrate the official RPC or established protocol according to the [Operation Contract](../../../core/operation/README.md). Data flows from source contracts and Features to public presentation entry points; Workflows may coordinate source caches but do not own source data.
 

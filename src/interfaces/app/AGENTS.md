@@ -26,6 +26,6 @@
 ## Native routing
 
 - **MUST** Register semantic Page/Layout modules in Vite Virtual File Routes, retaining URLs, Route IDs, parent lifecycles and intent-based splitting. Never manually edit the generated tree or introduce a separate routing layer.
-- **MUST** Limit Loader/BeforeLoad to reads or navigation decisions, safe for preload replay. Never grant authority from Path, Search, SSR output or private cache. Loader/BeforeLoad MUST obtain source reads through public Feature entries; direct RPC imports belong only to Features.
+- **MUST** Limit Loader/BeforeLoad to reads or navigation decisions, safe for preload replay. Never grant authority from Path, Search, SSR output or private cache. Obtain source reads through public Feature entries; direct RPC imports belong only to Features.
 - **MUST NOT** Import another File Route module from App; use native typed navigation and explicit props/slots for Feature, Widget and Workflow composition. Keep RPC and HTTP in the transport layer.
 - **MUST** Verify native generation, static dependencies, production build, deep links, reload and applicable identity switching.

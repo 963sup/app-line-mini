@@ -46,13 +46,13 @@
 
 ### 邊界決策與拒絕語意
 
-| 操作語意 | 所需依據 | 成立結果 | 拒絕或重送 |
-| --- | --- | --- | --- |
-| 參與配對 | 本人、場次與來源資格 | 有效配對或簽退事實 | 跨庫衝突不得覆寫 |
-| 預算支用 | 授權意圖與預算世代 | 核定異動與收據 | 餘額不足不留下部分異動 |
-| 引用文件 | 讀者與固定版次 | 授權內容 | 不得改取最新版本 |
-| 確認群聊事項 | 主體、綁定與政策版本 | 可追溯的確認結果 | 過期或撤回時拒絕 |
-| 清冊移交（候選） | 物品、數量與持有人 | 持有量變動 | 不足時不得部分扣除 |
+| 操作語意         | 所需依據             | 成立結果           | 拒絕或重送             |
+| ---------------- | -------------------- | ------------------ | ---------------------- |
+| 參與配對         | 本人、場次與來源資格 | 有效配對或簽退事實 | 跨庫衝突不得覆寫       |
+| 預算支用         | 授權意圖與預算世代   | 核定異動與收據     | 餘額不足不留下部分異動 |
+| 引用文件         | 讀者與固定版次       | 授權內容           | 不得改取最新版本       |
+| 確認群聊事項     | 主體、綁定與政策版本 | 可追溯的確認結果   | 過期或撤回時拒絕       |
+| 清冊移交（候選） | 物品、數量與持有人   | 持有量變動         | 不足時不得部分扣除     |
 
 表內為契約語意索引。下列已發布操作保留識別、方向和相容格式；候選操作不代表現有能力。外部依賴由[章程](resource.model.md#scope)指定來源。驗收以來源重讀、授權失效與重送後效果為準。
 
@@ -72,12 +72,12 @@
 
 首個候選操作是為指定作業預約設備時段。實作前先與實際消費者確認可信操作者、作業與設備識別、授權範圍、時段、請求識別及結果契約。
 
-| 候選驗收情境 | 應觀察的結果 |
-| --- | --- |
-| 合格操作者預約可用設備 | 資源來源保存承諾，作業可關聯預約識別。 |
-| 同設備的排他預約競爭重疊時段 | 最多一筆成立，拒絕端沒有成功承諾。 |
-| 成功後重送相同意圖 | 沿用已確認結果，沒有第二筆預約，讀取仍依當前資格。 |
-| 來源拒絕或結果未確認 | 作業端保持未確認或拒絕，依來源契約對帳。 |
+| 候選驗收情境                 | 應觀察的結果                                       |
+| ---------------------------- | -------------------------------------------------- |
+| 合格操作者預約可用設備       | 資源來源保存承諾，作業可關聯預約識別。             |
+| 同設備的排他預約競爭重疊時段 | 最多一筆成立，拒絕端沒有成功承諾。                 |
+| 成功後重送相同意圖           | 沿用已確認結果，沒有第二筆預約，讀取仍依當前資格。 |
+| 來源拒絕或結果未確認         | 作業端保持未確認或拒絕，依來源契約對帳。           |
 
 現階段為候選設計，Operation ID、接線、集合與跨域准入待確認。現行操作見[來源索引](../../src/contexts/README.md#從既有-operation-id-找來源)。
 
@@ -87,29 +87,29 @@
 
 [Information 純模型](resource.model.md#domain-information-model)統一檔案、版次、選取、知識狀態轉移及固定引用。Resource.Information 持有並提交檔案、版次及知識來源事實，Bootstrap 在同一授權範圍內組合查詢。[驗收規格](resource.model.md#cases)適用於兩個內部入口。無新增 RPC、集合或讀權。
 
-| 入口 | 來源與輸出 |
-| --- | --- |
-| [readFiles](../../src/contexts/operations/application/resource-read-files.query.ts) | 已綁定觀看者和儲存庫的清冊來源，回傳授權摘要或不可見 |
+| 入口                                                                                                                                           | 來源與輸出                                                                                   |
+| ---------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| [readFiles](../../src/contexts/operations/application/resource-read-files.query.ts)                                                            | 已綁定觀看者和儲存庫的清冊來源，回傳授權摘要或不可見                                         |
 | [contentFileRevisionExists](../../src/contexts/operations/adapters/outbound/persistence/resource/firestore/resource-file-references.server.ts) | 所屬作業交易授權後核對指定資產與版次，只回傳證據成立與否。來源異常向上傳遞，未確認時不得寫入 |
 
 ### 財務純契約
 
 [Financial 純模型](resource.model.md#domain-financial-model)透過 [Resource 公開契約](../../src/contexts/operations/contracts/resource-public.api.ts)提供預算、撥配、耗用、財務意圖、費用核銷與交易證據規則；無新增 RPC 或資料集合。Resource.Financial 持有具名財務與 Points 帳本用例、原 Operation 契約、原集合及原交易接線。
 
-| 消費者 | 交易內的責任 |
-| --- | --- |
-| [Finance 預算](../../src/contexts/operations/application/resource-operate-budget.command.ts) | 先核對預算身分、歸屬與權限，再使用[容量計算與摘要](../../src/contexts/operations/domain/resource-financial-capacity.vo.ts) |
-| [Points 具名查帳](../../src/contexts/operations/application/resource-operate-points.command.ts) | 重驗授權、發行者與持有人，交由[收據投影](../../src/contexts/operations/domain/resource-financial-receipt.vo.ts)核對意圖及來源組織 |
-| [Finance 對帳](../../src/contexts/operations/application/resource-operate-disbursement.command.ts) | 依已核定金額核對原交易及沖銷，保留來源的拒絕與未執行語意 |
+| 消費者                                                                                             | 交易內的責任                                                                                                                      |
+| -------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| [Finance 預算](../../src/contexts/operations/application/resource-operate-budget.command.ts)       | 先核對預算身分、歸屬與權限，再使用[容量計算與摘要](../../src/contexts/operations/domain/resource-financial-capacity.vo.ts)        |
+| [Points 具名查帳](../../src/contexts/operations/application/resource-operate-points.command.ts)    | 重驗授權、發行者與持有人，交由[收據投影](../../src/contexts/operations/domain/resource-financial-receipt.vo.ts)核對意圖及來源組織 |
+| [Finance 對帳](../../src/contexts/operations/application/resource-operate-disbursement.command.ts) | 依已核定金額核對原交易及沖銷，保留來源的拒絕與未執行語意                                                                          |
 
 ### 財務與資訊用例入口
 
-| 語意 | Resource Application／Port | 原來源接線 |
-| --- | --- | --- |
-| 預算、支用及簽退審核 | [operateBudget](../../src/contexts/operations/application/resource-operate-budget.command.ts)、[operateDisbursement](../../src/contexts/operations/application/resource-operate-disbursement.command.ts)、[receiveCheckout](../../src/contexts/operations/application/resource-receive-checkout.handler.ts) | Finance Operation、原 Finance 集合、Points 同交易 |
+| 語意                       | Resource Application／Port                                                                                                                                                                                                                                                                                                                                                                           | 原來源接線                                          |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| 預算、支用及簽退審核       | [operateBudget](../../src/contexts/operations/application/resource-operate-budget.command.ts)、[operateDisbursement](../../src/contexts/operations/application/resource-operate-disbursement.command.ts)、[receiveCheckout](../../src/contexts/operations/application/resource-receive-checkout.handler.ts)                                                                                          | Finance Operation、原 Finance 集合、Points 同交易   |
 | 費用申報、草稿、查詢與彙總 | [庫內申報與彙總](../../src/contexts/operations/application/resource-repository-expenses.service.ts)、[個人](../../src/contexts/operations/application/resource-manage-personal-expense.command.ts)、[群聊](../../src/contexts/operations/application/resource-manage-conversation-expense.command.ts)、[Port](../../src/contexts/operations/ports/outbound/resource-expense-claim-store.out-port.ts) | 原 Finance Operation 與授權、固定證據及資料 Adapter |
-| 檔案發布、歷史及擷取 | [publishRepositoryFile](../../src/contexts/operations/application/resource-write-file.command.ts)、[readFiles](../../src/contexts/operations/application/resource-read-files.query.ts)、[extractWorkItems](../../src/contexts/operations/application/resource-extract-work-items.query.ts) | 原 Content Operation、Storage 及 Firestore |
-| 知識生命週期 | [operateKnowledgeEntry](../../src/contexts/operations/application/resource-manage-knowledge-entry.command.ts)、[Knowledge Port](../../src/contexts/operations/ports/outbound/resource-knowledge-entry-store.out-port.ts) | Repository 來源權限、固定證據及原交易 |
+| 檔案發布、歷史及擷取       | [publishRepositoryFile](../../src/contexts/operations/application/resource-write-file.command.ts)、[readFiles](../../src/contexts/operations/application/resource-read-files.query.ts)、[extractWorkItems](../../src/contexts/operations/application/resource-extract-work-items.query.ts)                                                                                                           | 原 Content Operation、Storage 及 Firestore          |
+| 知識生命週期               | [operateKnowledgeEntry](../../src/contexts/operations/application/resource-manage-knowledge-entry.command.ts)、[Knowledge Port](../../src/contexts/operations/ports/outbound/resource-knowledge-entry-store.out-port.ts)                                                                                                                                                                             | Repository 來源權限、固定證據及原交易               |
 
 Bootstrap 由 [Resource application 契約](../../src/contexts/operations/contracts/resource-application.api.ts) 組裝上述用例；Infrastructure 經 [Resource persistence 契約](../../src/contexts/operations/contracts/resource-persistence.api.ts) 實作 Port。保留原 Operation ID、集合與歷史資料，無新授權或資料移轉。
 
@@ -121,12 +121,12 @@ Resource.Information 持有檔案和不可變修訂。讀取及寫入由來源 R
 
 上傳前以工作階段辨識主體。表單提供 expectedSubject 時必須相符，既有省略此欄的請求沿用工作階段。Repository 的 writeRole 同時約束預檢與提交。發布交易重驗歸屬及世代，依[版次政策](../../src/contexts/operations/domain/resource-information-file.aggregate.ts)辨識舊收據，再檢查新寫入所需的未封存狀態與目前版次。舊收據即使在更新或封存後也必須重驗權限。
 
-| 暫存與提交結果 | [發布用例](../../src/contexts/operations/application/resource-write-file.command.ts)的處理 |
-|---|---|
-| 尚未上傳或上傳未確認 | 不提交中繼資料。上傳回應遺失可能留下物件 |
-| 採用本次物件 | 同交易建立 fileRevisions、更新 files，保留該物件 |
-| 明確拒絕、未採用或重放另一路徑 | 只清除本次新路徑。清除失敗傳回錯誤，保留原收據 |
-| 提交拋錯，結果未知 | 不刪除。重查清單與歷史，可按原意圖同鍵重送。重送不處置早先結果未知的物件 |
+| 暫存與提交結果                 | [發布用例](../../src/contexts/operations/application/resource-write-file.command.ts)的處理 |
+| ------------------------------ | ------------------------------------------------------------------------------------------ |
+| 尚未上傳或上傳未確認           | 不提交中繼資料。上傳回應遺失可能留下物件                                                   |
+| 採用本次物件                   | 同交易建立 fileRevisions、更新 files，保留該物件                                           |
+| 明確拒絕、未採用或重放另一路徑 | 只清除本次新路徑。清除失敗傳回錯誤，保留原收據                                             |
+| 提交拋錯，結果未知             | 不刪除。重查清單與歷史，可按原意圖同鍵重送。重送不處置早先結果未知的物件                   |
 
 Storage 使用唯一物件路徑與建立前置條件。Firestore 交易只涵蓋來源事實及中繼資料。清理前必須證明沒有已提交的固定版次引用，也沒有仍可能提交的寫入。禁止依時間或目前檔頭單獨判定孤兒。[整合案例](../../tests/e2e/e2e-information.spec.ts)比對實際儲存清冊及舊版位元組。
 
@@ -239,18 +239,18 @@ Storage 使用唯一物件路徑與建立前置條件。Firestore 交易只涵�
 
 ## Points 操作與驗收
 
-| Operation | Actor / Resource | 結果 |
-| --- | --- | --- |
-| points.program.create | 有效 Enterprise Owner／企業 | 唯一計畫；同名稱重送成功 |
-| points.authorization.set | 有效 Enterprise Owner／當前旗下 Organization | 依 expectedVersion 與歸附世代授權或撤銷發放 |
-| points.account.list | 本人 | 當前企業及已持有的歷史企業帳戶 |
-| points.account.read | 本人、有效企業 Owner，或授權組織 Owner／自己的成員 | 本人與企業 Owner 查餘額及 50 筆交易；委派對他人僅顯示發放資格。balanceOnly 僅限本人指定企業，不接受組織與游標，回傳已確認餘額，未啟用計畫時為 null |
+| Operation                | Actor / Resource                                   | 結果                                                                                                                                               |
+| ------------------------ | -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| points.program.create    | 有效 Enterprise Owner／企業                        | 唯一計畫；同名稱重送成功                                                                                                                           |
+| points.authorization.set | 有效 Enterprise Owner／當前旗下 Organization       | 依 expectedVersion 與歸附世代授權或撤銷發放                                                                                                        |
+| points.account.list      | 本人                                               | 當前企業及已持有的歷史企業帳戶                                                                                                                     |
+| points.account.read      | 本人、有效企業 Owner，或授權組織 Owner／自己的成員 | 本人與企業 Owner 查餘額及 50 筆交易；委派對他人僅顯示發放資格。balanceOnly 僅限本人指定企業，不接受組織與游標，回傳已確認餘額，未啟用計畫時為 null |
 
 Points 交易 （points.transaction.grant）→ 企業 Owner 或受委派組織 Owner 向有效成員發放；企業 Owner 或受委派組織 Owner 向有效成員發放 → 同企業正 Delta，委派回執隱藏他人餘額；Points 交易 （points.transaction.deduct）→ 企業 Owner 對有效成員扣除，負 Delta 且不得透支；Points 交易 （points.transaction.reverse）→ 企業 Owner 對有效成員原交易一次完整沖銷。
 
 入口：[RPC](../../src/contexts/operations/adapters/inbound/functions/resource/financial/points/points.functions.ts) · [Composition](../../src/bootstrap/operations/points/points-main.server.ts) · [Store](../../src/contexts/operations/adapters/outbound/persistence/resource/firestore/resource-points.server.ts) · [頁面](../../src/interfaces/app/pages/resource/financial/points/resource-points.route.tsx)。
 
- 驗證整數、來源重送及沖銷。 驗證跨組織累積、分權、重送、並行扣除、撤銷、重新歸附及歷史隔離。 驗證建立、授權、發放、扣除及沖銷後重讀。交付依實際驗收。
+驗證整數、來源重送及沖銷。 驗證跨組織累積、分權、重送、並行扣除、撤銷、重新歸附及歷史隔離。 驗證建立、授權、發放、扣除及沖銷後重讀。交付依實際驗收。
 
 計畫、帳戶、委派與交易回執皆受[帳本身分](resource.model.md#domain-financial-points-model)約束。來源錯配沿用 conflict，無效委派不授予資格。
 
@@ -284,30 +284,30 @@ Finance 交易的 financeIntentId 接受既有 UUID 或來源固定的 64 位十
 
 預算及財務意圖共用[資源路徑與世代欄位](../../src/contexts/operations/contracts/resource-budget-scope.schema.ts)。[BudgetStore](../../src/contexts/operations/ports/outbound/resource-budget-dependencies.out-port.ts) 讀取單筆及列出子層時都必須傳入完整的 BudgetIdentity。企業根預算的兩個世代皆為 0。組織預算只固定歸附世代，儲存庫預算另固定所有權世代。[儲存鍵](../../src/contexts/operations/adapters/outbound/persistence/resource/firestore/resource-budget-key.server.ts)依序編碼企業、組織、儲存庫、歸附世代及所有權世代。缺少的組織或儲存庫以 `null` 表示，預算文件、子層查詢、費率回執與財務意圖沿用相同編碼。
 
-| Operation | 意圖 |
-| --- | --- |
-| finance.budget.create | 企業根預算建立 |
-| finance.budget.read | 單一授權範圍及可用容量 |
-| finance.budget.setCheckoutRate | 具庫完整讀權的組織直接 Owner 設定或停用該庫的簽退費率 |
-| finance.budget.adjust | 企業根容量調整 |
-| finance.allocation.allocate | 父子原子撥配 |
-| finance.allocation.reclaim | 父子原子收回 |
-| finance.allocation.list | 原父層的現行及歷史直接撥配分頁 |
-| finance.allocation.readHistorical / recover | 原父層讀取及回收凍結額度 |
+| Operation                                   | 意圖                                                  |
+| ------------------------------------------- | ----------------------------------------------------- |
+| finance.budget.create                       | 企業根預算建立                                        |
+| finance.budget.read                         | 單一授權範圍及可用容量                                |
+| finance.budget.setCheckoutRate              | 具庫完整讀權的組織直接 Owner 設定或停用該庫的簽退費率 |
+| finance.budget.adjust                       | 企業根容量調整                                        |
+| finance.allocation.allocate                 | 父子原子撥配                                          |
+| finance.allocation.reclaim                  | 父子原子收回                                          |
+| finance.allocation.list                     | 原父層的現行及歷史直接撥配分頁                        |
+| finance.allocation.readHistorical / recover | 原父層讀取及回收凍結額度                              |
 
 [RPC](../../src/contexts/operations/adapters/inbound/functions/resource/financial/budget/budget.functions.ts) · [契約](../../src/contexts/operations/contracts/resource-budget-budget.contract.ts) · [用例](../../src/contexts/operations/application/resource-operate-budget.command.ts) · [Port](../../src/contexts/operations/ports/outbound/resource-budget-dependencies.out-port.ts)。正式生效依章程及發布驗收。
 
 ### 財務意圖入口
 
-| Operation | 意圖 |
-| --- | --- |
-| finance.request.submit / read / list | 本人提交、依當前資格查閱 |
-| finance.request.approve / reject / withdraw | 具名獨立審核或本人撤回 |
-| finance.request.history | 本人歷史，僅本人財務投影；可依原意圖撤回及核對 |
-| finance.reward.recipients | 已授權管理範圍內分頁名冊選擇，不授予發放資格 |
-| finance.reward.grant | 指定預算發放獎勵 |
-| finance.disbursement.reconcile | 依來源授權核對原始及沖銷回執，不披露餘額 |
-| finance.disbursement.reverse | 合法原交易沖銷及返還原消耗 |
+| Operation                                   | 意圖                                           |
+| ------------------------------------------- | ---------------------------------------------- |
+| finance.request.submit / read / list        | 本人提交、依當前資格查閱                       |
+| finance.request.approve / reject / withdraw | 具名獨立審核或本人撤回                         |
+| finance.request.history                     | 本人歷史，僅本人財務投影；可依原意圖撤回及核對 |
+| finance.reward.recipients                   | 已授權管理範圍內分頁名冊選擇，不授予發放資格   |
+| finance.reward.grant                        | 指定預算發放獎勵                               |
+| finance.disbursement.reconcile              | 依來源授權核對原始及沖銷回執，不披露餘額       |
+| finance.disbursement.reverse                | 合法原交易沖銷及返還原消耗                     |
 
 建立請款與直接獎勵時，從授權範圍的 list 或 recipients 取得 affiliationVersion 及 ownerGeneration，隨意圖固定傳入。無對應層級用 0。缺少世代的舊用戶端須重新載入後選定範圍，世代不符回傳衝突，不得自動改用新預算。
 

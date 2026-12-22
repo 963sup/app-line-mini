@@ -1,9 +1,9 @@
 ---
 name: agent-creator
-description: "Create custom AI subagents with proper plugin structure, persona generation, and companion routing skills."
+description: 'Create custom AI subagents with proper plugin structure, persona generation, and companion routing skills.'
 risk: critical
 source: community
-date_added: "2026-06-20"
+date_added: '2026-06-20'
 plugin:
   targets:
     codex: blocked
@@ -32,7 +32,8 @@ process so the user can go from "I want an agent that reviews code" to a reviewa
 ## Target directory
 
 Confirm the user's target host and its supported schema/path first. Codex and Claude distribution remain intentionally blocked in this skill's metadata until compatible packaging is validated. Do not remove these blocks merely because a folder can be created. The legacy example layout is:
-```
+
+```text
 <appDataDir>\config\plugins\<plugin-name>\
 ```
 
@@ -101,7 +102,7 @@ For example, if the user says "for reviewing code", generate a persona like:
 
 Create the following structure:
 
-```
+```text
 plugins/<plugin-name>/
 ├── plugin.json
 ├── agents/
@@ -133,8 +134,8 @@ Write the `<agent-name>.md` file in the `agents/` folder following this exact st
 ---
 name: <agent-name>
 description: <One-line summary of what this agent does.>
-tools: ["Read", "Grep", "Glob"]
-model: <explicitly-selected-supported-model>  # Omit when inheriting the host default
+tools: ['Read', 'Grep', 'Glob']
+model: <explicitly-selected-supported-model> # Omit when inheriting the host default
 ---
 
 ## Prompt Defense Baseline
@@ -192,11 +193,11 @@ When <specific trigger conditions> and delegation is authorized, delegate the ta
 
 ## When to delegate
 
-| User says / context | Action |
-|---|---|
-| <trigger phrase 1> | Delegate to `<agent-name>` |
-| <trigger phrase 2> | Delegate to `<agent-name>` |
-| <simple version of same task> | Handle in main thread |
+| User says / context           | Action                     |
+| ----------------------------- | -------------------------- |
+| <trigger phrase 1>            | Delegate to `<agent-name>` |
+| <trigger phrase 2>            | Delegate to `<agent-name>` |
+| <simple version of same task> | Handle in main thread      |
 
 ## How to delegate
 
@@ -234,7 +235,7 @@ After creating all files, present the user with:
 If the user wants to create multiple related agents, put them all in the same
 plugin. For example, a "dev-team-plugin" might contain:
 
-```
+```text
 plugins/dev-team-plugin/
 ├── plugin.json
 ├── agents/

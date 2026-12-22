@@ -80,7 +80,7 @@ Keep the viewer, group and action in list keys and the full resource in work key
 
 3. **Bind the group**. Select the bot using LINE’s native mention feature and send “綁定”. Open the returned MINI App link under the same account, select or create the resource and confirm within ten minutes. Each resource pairing requires a fresh check. Expired or reused checks, mismatched accounts, and missing management permissions prevent binding.
 4. **Enable capabilities**. Set the toggles according to [capabilities and eligibility](../../../design/line/SPEC.md#六種資源的綁定契約).
-5. **Run and verify**. Mention the bot in the group using LINE’s native mention feature and enter “簽到” (check in) or “簽退” (check out). For multiple repositories, use “簽到 <Repository ID>” or “簽退 <Repository ID>”. For one eligible target, verify that the reply opens the MINI App and that the message alone creates no attendance record. Confirm location and submit in the app. Verify the accepted result under Automation → Attendance records (`/actions/activity`). Repeat with access revoked before submission. The app must refuse the write even if the earlier link is still available.
+5. **Run and verify**. Mention the bot in the group using LINE’s native mention feature and enter “簽到” (check in) or “簽退” (check out). For multiple repositories, use “簽到 `<Repository ID>`” or “簽退 `<Repository ID>`”. For one eligible target, verify that the reply opens the MINI App and that the message alone creates no attendance record. Confirm location and submit in the app. Verify the accepted result under Automation → Attendance records (`/actions/activity`). Repeat with access revoked before submission. The app must refuse the write even if the earlier link is still available.
 6. **Disable or unbind**. Disable a capability, toggle “Enable group,” or click “Unbind.” When the bot leaves, the panel displays “Bot has left the group.” Repeat verification after the bot rejoins.
 
 In the settings API example, `resource` is the selected resource’s stable identifier. Make a same-origin request using the browser’s existing Firebase session and set `expectedSubject` to the current UID.
@@ -155,7 +155,7 @@ Run the following journeys in an isolated working directory with the Firebase Em
 
 On each of the six settings pages, bind the same synthetic group, reread the binding, disable it, reenable it, and unbind it. For User, end the user’s own session to verify loss of management rights. For the other five types, remove the active Owner in the emulator. To test invalidation, remove the source document or Team record, query and write through the actual settings endpoint, then restore the test data. All six types passed in Chromium, including rejection of actions from an already open page after permission revocation and removal of stale group lists. A separate Repository journey also passed in Chromium, covering enabling check-in and check-out, performing both actions, rereading activity, and unbinding.
 
-**Pending LINE device checks**
+##### Pending LINE device checks
 
 - In the LINE mobile client, add the bot to a test group, mention it with “綁定”, open the link, sign in through LIFF, and complete the binding.
 - Verify how check-in, check-out, and Issue closure notifications appear on the device, which group receives them, and when.
