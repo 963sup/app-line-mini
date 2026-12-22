@@ -2,7 +2,14 @@ import { EventEmitter, once } from 'node:events'
 import { randomUUID } from 'node:crypto'
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
-import { accountMenu, api, login, repositoryOwnerName, sessionUid } from './e2e-actors.fixture'
+import {
+  accountMenu,
+  api,
+  callOperation,
+  login,
+  repositoryOwnerName,
+  sessionUid,
+} from './e2e-actors.fixture'
 import { register } from './e2e-registration.fixture'
 
 test('private repository access follows the active grant', async ({
@@ -34,7 +41,7 @@ test('private repository access follows the active grant', async ({
         ...target,
         action,
         version,
-        uid,
+        ...(action === 'inspect-direct' ? {} : { uid }),
         role: action === 'set-role' ? (version === 0 ? 'write' : null) : undefined,
       })
     const path = '/repositories/' + ownerId + '/' + repositoryId
@@ -47,7 +54,10 @@ test('private repository access follows the active grant', async ({
     expect(await inspect()).toMatchObject({ code: 200, body: { version: 0, directRoles: [] } })
     expect(await api(a, '/api/user/repos', create)).toEqual(created)
     const [first, second] = await Promise.all([api(a, issues, command), api(a, issues, command)])
-    expect(first).toMatchObject({ code: 201, body: { title, number: 1 } })
+    expect(first).toMatchObject({
+      code: 201,
+      body: { title, number: 1, locked: false, labels: [], milestone: null, comments: 0 },
+    })
     expect(second.body.id).toBe(first.body.id)
     const issue = issues + '/1'
     expect((await api(a, issue, { state: 'closed', expectedVersion: 1 }, 'PATCH')).code).toBe(200)
@@ -222,20 +232,24 @@ test('enterprise team write ends at unlink and cannot revive on relink', async (
     }
     await ok(owner, { action: 'create', accountId: organizationId, name })
     await ok(owner, { action: 'create', accountId, organizationId, name: 'Ent' + name })
-    await ok('/api/iam/memberships', {
-      action: 'add-member',
-      accountId,
-      userId,
-      expectedVersion: 1,
-    })
+    expect(
+      await callOperation(page, 'membership', {
+        action: 'add-member',
+        accountId,
+        userId,
+        expectedVersion: 1,
+      }),
+    ).toMatchObject({ status: 'ok' })
     await ok(teams, { action: 'create', accountId, teamId, name: 'Ops', expectedVersion: 2 })
-    await ok('/api/iam/team-memberships', {
-      accountId,
-      teamId,
-      userId,
-      action: 'grant',
-      expectedVersion: 3,
-    })
+    expect(
+      await callOperation(page, 'teamRoster', {
+        accountId,
+        teamId,
+        userId,
+        action: 'grant',
+        expectedVersion: 3,
+      }),
+    ).toMatchObject({ status: 'ok' })
     const link = { accountId: organizationId, teamId }
     await ok(teams, { ...link, action: 'link', expectedVersion: 2 })
     const org = await repositoryOwnerName(subject, organizationId)

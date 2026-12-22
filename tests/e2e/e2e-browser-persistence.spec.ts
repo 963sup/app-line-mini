@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { expect, test } from '@playwright/test'
 import '../../mocks/firebase/firebase-require-emulators.mock.ts'
 import { adminFirestore } from '../../src/infrastructure/integrations/firebase-admin/firestore/firebase-admin-firestore.server.ts'
-import { api, login } from './e2e-actors.fixture'
+import { api, callOperation, login } from './e2e-actors.fixture'
 
 test('personal templates persist and reread only in their own library', async ({
   page,
@@ -78,15 +78,22 @@ test('membership change signal rereads the directory without reloading the peer 
     await expect(peer.getByRole('heading', { name: /^(Profile|個人檔案)$/ })).toBeVisible()
     const link = peer.getByRole('link', { name, exact: true })
     await expect(link).toHaveCount(0)
-    const membership = '/api/iam/memberships'
     const input = { accountId, userId }
     expect(
-      await api(page, membership, { ...input, action: 'add-member', expectedVersion: 1 }),
-    ).toMatchObject({ code: 200, body: { version: 2 } })
+      await callOperation(page, 'membership', {
+        ...input,
+        action: 'add-member',
+        expectedVersion: 1,
+      }),
+    ).toMatchObject({ status: 'ok', version: 2 })
     await expect(link.first()).toBeVisible()
     expect(
-      await api(page, membership, { ...input, action: 'remove-member', expectedVersion: 2 }),
-    ).toMatchObject({ code: 200, body: { version: 3 } })
+      await callOperation(page, 'membership', {
+        ...input,
+        action: 'remove-member',
+        expectedVersion: 2,
+      }),
+    ).toMatchObject({ status: 'ok', version: 3 })
     await expect(link).toHaveCount(0)
   } finally {
     await peer.close()

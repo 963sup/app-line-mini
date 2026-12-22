@@ -61,6 +61,24 @@ export type Issue = Readonly<{
   issueFields?: Array<{ field_id: string; value: string | number }>
   closedAt?: number | null
   commentCount?: number
+  repositoryArchived?: boolean
+  classification?: {
+    labels: Array<{ id: string; name: string; color: string; description: string }>
+    milestone: {
+      createdAt: number
+      updatedAt: number
+      closedAt: number | null
+      createdBy: string
+      openIssues: number
+      closedIssues: number
+      id: string
+      number: number
+      title: string
+      state: 'open' | 'closed'
+      description: string
+      dueOn: string | null
+    } | null
+  }
   assigneeId: string | null
   id: string
   repositoryId: string

@@ -64,35 +64,45 @@ test('only owners can change membership, teams and governance', async ({ page, b
     const userId = await login(other, 'Local developer')
     const accountId = 'organization:' + randomUUID()
     const owner = '/api/account/ownerships'
-    const membership = '/api/iam/memberships'
     const team = '/api/account/teams'
     const name = 'Org' + randomUUID().slice(0, 8)
     const create = await api(page, owner, { action: 'create', accountId, name })
     expect(create).toMatchObject({ code: 200, body: { version: 1 } })
     const add = { action: 'add-member', accountId, userId, expectedVersion: 1 }
-    expect((await api(other, membership, add)).code).toBe(403)
-    expect(await api(page, membership, add)).toMatchObject({ code: 200, body: { version: 2 } })
-    expect((await api(page, membership, add)).code).toBe(409)
+    expect((await callOperation(other, 'membership', add)).status).toBe('forbidden')
+    expect(await callOperation(page, 'membership', add)).toMatchObject({ status: 'ok', version: 2 })
+    expect((await callOperation(page, 'membership', add)).status).toBe('conflict')
     const teamId = accountId + '/' + randomUUID()
     const command = { accountId, teamId, action: 'create', name: 'Crew', expectedVersion: 2 }
     expect(await api(page, team, command)).toMatchObject({ code: 200, body: { version: 3 } })
     expect(
       (await api(other, owner, { action: 'delete', accountId, expectedVersion: 3 })).code,
     ).toBe(403)
-    const memberPath = '/api/iam/team-memberships'
     const assignment = { accountId, teamId, userId }
     expect(
-      await api(page, memberPath, { ...assignment, action: 'grant', expectedVersion: 3 }),
-    ).toMatchObject({ code: 200, body: { version: 4 } })
+      await callOperation(page, 'teamRoster', {
+        ...assignment,
+        action: 'grant',
+        expectedVersion: 3,
+      }),
+    ).toMatchObject({ status: 'ok', version: 4 })
     expect(
-      await api(page, memberPath, { ...assignment, action: 'revoke', expectedVersion: 4 }),
-    ).toMatchObject({ code: 200, body: { version: 5 } })
+      await callOperation(page, 'teamRoster', {
+        ...assignment,
+        action: 'revoke',
+        expectedVersion: 4,
+      }),
+    ).toMatchObject({ status: 'ok', version: 5 })
     expect(
-      await api(page, team, { ...command, action: 'delete', expectedVersion: 5 }),
+      await api(page, team, { accountId, teamId, action: 'delete', expectedVersion: 5 }),
     ).toMatchObject({ code: 200, body: { version: 6 } })
     expect(
-      await api(page, membership, { ...add, action: 'remove-member', expectedVersion: 6 }),
-    ).toMatchObject({ code: 200, body: { version: 7 } })
+      await callOperation(page, 'membership', {
+        ...add,
+        action: 'remove-member',
+        expectedVersion: 6,
+      }),
+    ).toMatchObject({ status: 'ok', version: 7 })
     expect(await api(page, owner, { action: 'inspect', accountId })).toMatchObject({
       code: 200,
       body: { ownership: { version: 7, members: [ownerId], directOwners: [ownerId] } },
@@ -292,14 +302,14 @@ test('a member submits evidence and only an independent manager can approve', as
     ).toBe(200)
     expect(
       (
-        await api(page, '/api/iam/memberships', {
+        await callOperation(page, 'membership', {
           action: 'add-member',
           accountId: payerId,
           userId: expectedSubject,
           expectedVersion: 1,
         })
-      ).code,
-    ).toBe(200)
+      ).status,
+    ).toBe('ok')
     const path = '/api/finance/claims'
     const id = randomUUID()
     const source = { id, expectedSubject }
@@ -384,13 +394,13 @@ test('my directory recomputes enterprise qualification across organizations with
       action: 'add-member' | 'remove-member',
     ) => {
       expect(
-        await api(page, '/api/iam/memberships', {
+        await callOperation(page, 'membership', {
           accountId,
           userId,
           action,
           expectedVersion,
         }),
-      ).toMatchObject({ code: 200 })
+      ).toMatchObject({ status: 'ok' })
     }
     const directory = (accountId?: string) =>
       callOperation(peer, 'directory', accountId ? { accountId } : {})
@@ -457,14 +467,14 @@ test('a member-created child stays independent until a different session approve
     ).toBe(200)
     expect(
       (
-        await api(page, '/api/iam/memberships', {
+        await callOperation(page, 'membership', {
           accountId,
           action: 'add-member',
           expectedVersion: 1,
           userId,
         })
-      ).code,
-    ).toBe(200)
+      ).status,
+    ).toBe('ok')
     const create = { accountId, action: 'create', visible: true }
     expect(
       (

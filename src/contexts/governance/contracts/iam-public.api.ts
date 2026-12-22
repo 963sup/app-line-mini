@@ -61,3 +61,4 @@ export type {
   RegistrationInput,
   RegistrationResult,
 } from '../ports/inbound/iam-register-line-chat.in-port.ts'
+export { publicUser, publicUserIdentity } from './organization-public.api.ts'

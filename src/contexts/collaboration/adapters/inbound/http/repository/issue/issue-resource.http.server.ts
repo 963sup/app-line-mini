@@ -12,7 +12,9 @@ function root(route: RepositoryRoute) {
 }
 export async function issueActors(request: Request, rows: ReadonlyArray<Issue>) {
   const ids = rows.flatMap((row) =>
-    [row.createdBy, row.assigneeId].filter((id): id is string => !!id),
+    [row.createdBy, row.assigneeId, row.classification?.milestone?.createdBy].filter(
+      (id): id is string => !!id,
+    ),
   )
   if (!ids.length) return new Map<string, string>()
   const result = await withPrincipal(request, {}, (actor) => publicUsernamesForActor(actor, ids))
@@ -28,7 +30,18 @@ export function issueResource(
     const login = id && names.get(id)
     return login && id ? publicUserIdentity(request, login, id) : null
   }
-  const { comments, commentCount, issueType, issueFields, ...rest } = issue
+  const {
+    comments,
+    commentCount,
+    issueType,
+    issueFields,
+    classification,
+    repositoryArchived,
+    ...rest
+  } = issue
+  if (issue.createdAt === undefined) throw Error('Missing issue creation time')
+  const milestone = classification?.milestone
+  const api = '/api/repos' + root(route)
   const path = root(route) + '/issues/' + issue.number
   return {
     ...rest,
@@ -40,19 +53,45 @@ export function issueResource(
     closed_at: issue.closeReason === null ? null : iso(issue.closedAt ?? undefined),
     type: issueType ?? null,
     issue_field_values: issueFields ?? [],
-    ...(commentCount !== undefined && { comments: commentCount }),
+    comments: comments?.filter((row) => !row.deleted && !row.moderated).length ?? commentCount ?? 0,
+    locked: repositoryArchived === true,
+    labels: (classification?.labels ?? []).map((label) => ({
+      ...label,
+      node_id: 'Label:' + label.id,
+      url: new URL(api + '/labels/' + encodeURIComponent(label.name), request.url).href,
+    })),
+    milestone: milestone
+      ? {
+          id: milestone.id,
+          node_id: 'Milestone:' + milestone.id,
+          number: milestone.number,
+          labels_url: new URL(api + '/milestones/' + milestone.number + '/labels', request.url)
+            .href,
+          html_url: new URL(root(route) + '/milestone/' + milestone.number, request.url).href,
+          created_at: new Date(milestone.createdAt).toISOString(),
+          updated_at: new Date(milestone.updatedAt).toISOString(),
+          closed_at: iso(milestone.closedAt ?? undefined),
+          creator: user(milestone.createdBy),
+          open_issues: milestone.openIssues,
+          closed_issues: milestone.closedIssues,
+          title: milestone.title,
+          description: milestone.description,
+          state: milestone.state,
+          due_on: milestone.dueOn,
+          url: new URL(api + '/milestones/' + milestone.number, request.url).href,
+        }
+      : null,
     state: issue.closeReason === null ? ('open' as const) : ('closed' as const),
     state_reason: issue.closeReason,
     url: new URL('/api/repos' + path, request.url).href,
     html_url: new URL(path, request.url).href,
     repository_url: new URL('/api/repos' + root(route), request.url).href,
     comments_url: new URL('/api/repos' + path + '/comments', request.url).href,
-    created_at: iso(issue.createdAt),
-    updated_at: iso(issue.updatedAt ?? issue.createdAt),
+    created_at: new Date(issue.createdAt).toISOString(),
+    updated_at: new Date(issue.updatedAt ?? issue.createdAt).toISOString(),
     ...(comments
       ? {
           discussion: comments,
-          comments: comments.filter((row) => !row.deleted && !row.moderated).length,
         }
       : {}),
   }

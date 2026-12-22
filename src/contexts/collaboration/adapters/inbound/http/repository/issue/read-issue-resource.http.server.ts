@@ -48,14 +48,7 @@ export async function listIssues({
         withPrincipal(request, data.scope, async (actor, scope) => {
           const selection = await listIssuesForActor(actor, {
             ...scope,
-            classification:
-              data.labels || data.milestone || data.sort === 'comments'
-                ? {
-                    labels: data.labels,
-                    milestone: data.milestone,
-                    ...(data.sort === 'comments' && { counts: true }),
-                  }
-                : undefined,
+            classification: { labels: data.labels, milestone: data.milestone, counts: true },
           })
           if (selection.status !== 'ok') return selection
           const identify = async (name?: string) => {

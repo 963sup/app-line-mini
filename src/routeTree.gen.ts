@@ -50,8 +50,6 @@ import { Route as ApiAccountTeamsRouteRouteImport } from './interfaces/routes/ap
 import { Route as ApiAutomationFollowUpsRouteRouteImport } from './interfaces/routes/api/automation/follow-ups/route'
 import { Route as ApiContentAnnouncementsRouteRouteImport } from './interfaces/routes/api/content/announcements/route'
 import { Route as ApiFinanceClaimsRouteRouteImport } from './interfaces/routes/api/finance/claims/route'
-import { Route as ApiIamMembershipsRouteRouteImport } from './interfaces/routes/api/iam/memberships/route'
-import { Route as ApiIamTeamMembershipsRouteRouteImport } from './interfaces/routes/api/iam/team-memberships/route'
 import { Route as ApiInternalRepositoryEventRetriesRouteRouteImport } from './interfaces/routes/api/internal/repository-event-retries/route'
 import { Route as ApiKnowledgeEntriesRouteRouteImport } from './interfaces/routes/api/knowledge/entries/route'
 import { Route as ApiLineGroupNotificationsRouteRouteImport } from './interfaces/routes/api/line/group-notifications/route'
@@ -397,17 +395,6 @@ const ApiFinanceClaimsRouteRoute = ApiFinanceClaimsRouteRouteImport.update({
   path: '/api/finance/claims',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiIamMembershipsRouteRoute = ApiIamMembershipsRouteRouteImport.update({
-  id: '/api/iam/memberships',
-  path: '/api/iam/memberships',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiIamTeamMembershipsRouteRoute =
-  ApiIamTeamMembershipsRouteRouteImport.update({
-    id: '/api/iam/team-memberships',
-    path: '/api/iam/team-memberships',
-    getParentRoute: () => rootRouteImport,
-  } as any)
 const ApiInternalRepositoryEventRetriesRouteRoute =
   ApiInternalRepositoryEventRetriesRouteRouteImport.update({
     id: '/api/internal/repository-event-retries',
@@ -1042,8 +1029,6 @@ export interface FileRoutesByFullPath {
   '/api/automation/follow-ups': typeof ApiAutomationFollowUpsRouteRoute
   '/api/content/announcements': typeof ApiContentAnnouncementsRouteRoute
   '/api/finance/claims': typeof ApiFinanceClaimsRouteRoute
-  '/api/iam/memberships': typeof ApiIamMembershipsRouteRoute
-  '/api/iam/team-memberships': typeof ApiIamTeamMembershipsRouteRoute
   '/api/internal/repository-event-retries': typeof ApiInternalRepositoryEventRetriesRouteRoute
   '/api/knowledge/entries': typeof ApiKnowledgeEntriesRouteRoute
   '/api/line/group-notifications': typeof ApiLineGroupNotificationsRouteRoute
@@ -1183,8 +1168,6 @@ export interface FileRoutesByTo {
   '/api/automation/follow-ups': typeof ApiAutomationFollowUpsRouteRoute
   '/api/content/announcements': typeof ApiContentAnnouncementsRouteRoute
   '/api/finance/claims': typeof ApiFinanceClaimsRouteRoute
-  '/api/iam/memberships': typeof ApiIamMembershipsRouteRoute
-  '/api/iam/team-memberships': typeof ApiIamTeamMembershipsRouteRoute
   '/api/internal/repository-event-retries': typeof ApiInternalRepositoryEventRetriesRouteRoute
   '/api/knowledge/entries': typeof ApiKnowledgeEntriesRouteRoute
   '/api/line/group-notifications': typeof ApiLineGroupNotificationsRouteRoute
@@ -1321,8 +1304,6 @@ export interface FileRoutesById {
   '/api/automation/follow-ups': typeof ApiAutomationFollowUpsRouteRoute
   '/api/content/announcements': typeof ApiContentAnnouncementsRouteRoute
   '/api/finance/claims': typeof ApiFinanceClaimsRouteRoute
-  '/api/iam/memberships': typeof ApiIamMembershipsRouteRoute
-  '/api/iam/team-memberships': typeof ApiIamTeamMembershipsRouteRoute
   '/api/internal/repository-event-retries': typeof ApiInternalRepositoryEventRetriesRouteRoute
   '/api/knowledge/entries': typeof ApiKnowledgeEntriesRouteRoute
   '/api/line/group-notifications': typeof ApiLineGroupNotificationsRouteRoute
@@ -1465,8 +1446,6 @@ export interface FileRouteTypes {
     | '/api/automation/follow-ups'
     | '/api/content/announcements'
     | '/api/finance/claims'
-    | '/api/iam/memberships'
-    | '/api/iam/team-memberships'
     | '/api/internal/repository-event-retries'
     | '/api/knowledge/entries'
     | '/api/line/group-notifications'
@@ -1606,8 +1585,6 @@ export interface FileRouteTypes {
     | '/api/automation/follow-ups'
     | '/api/content/announcements'
     | '/api/finance/claims'
-    | '/api/iam/memberships'
-    | '/api/iam/team-memberships'
     | '/api/internal/repository-event-retries'
     | '/api/knowledge/entries'
     | '/api/line/group-notifications'
@@ -1743,8 +1720,6 @@ export interface FileRouteTypes {
     | '/api/automation/follow-ups'
     | '/api/content/announcements'
     | '/api/finance/claims'
-    | '/api/iam/memberships'
-    | '/api/iam/team-memberships'
     | '/api/internal/repository-event-retries'
     | '/api/knowledge/entries'
     | '/api/line/group-notifications'
@@ -1855,8 +1830,6 @@ export interface RootRouteChildren {
   ApiAutomationFollowUpsRouteRoute: typeof ApiAutomationFollowUpsRouteRoute
   ApiContentAnnouncementsRouteRoute: typeof ApiContentAnnouncementsRouteRoute
   ApiFinanceClaimsRouteRoute: typeof ApiFinanceClaimsRouteRoute
-  ApiIamMembershipsRouteRoute: typeof ApiIamMembershipsRouteRoute
-  ApiIamTeamMembershipsRouteRoute: typeof ApiIamTeamMembershipsRouteRoute
   ApiInternalRepositoryEventRetriesRouteRoute: typeof ApiInternalRepositoryEventRetriesRouteRoute
   ApiKnowledgeEntriesRouteRoute: typeof ApiKnowledgeEntriesRouteRoute
   ApiLineGroupNotificationsRouteRoute: typeof ApiLineGroupNotificationsRouteRoute
@@ -2178,20 +2151,6 @@ declare module '@tanstack/react-router' {
       path: '/api/finance/claims'
       fullPath: '/api/finance/claims'
       preLoaderRoute: typeof ApiFinanceClaimsRouteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/iam/memberships': {
-      id: '/api/iam/memberships'
-      path: '/api/iam/memberships'
-      fullPath: '/api/iam/memberships'
-      preLoaderRoute: typeof ApiIamMembershipsRouteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/iam/team-memberships': {
-      id: '/api/iam/team-memberships'
-      path: '/api/iam/team-memberships'
-      fullPath: '/api/iam/team-memberships'
-      preLoaderRoute: typeof ApiIamTeamMembershipsRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/internal/repository-event-retries': {
@@ -3403,8 +3362,6 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAutomationFollowUpsRouteRoute: ApiAutomationFollowUpsRouteRoute,
   ApiContentAnnouncementsRouteRoute: ApiContentAnnouncementsRouteRoute,
   ApiFinanceClaimsRouteRoute: ApiFinanceClaimsRouteRoute,
-  ApiIamMembershipsRouteRoute: ApiIamMembershipsRouteRoute,
-  ApiIamTeamMembershipsRouteRoute: ApiIamTeamMembershipsRouteRoute,
   ApiInternalRepositoryEventRetriesRouteRoute:
     ApiInternalRepositoryEventRetriesRouteRoute,
   ApiKnowledgeEntriesRouteRoute: ApiKnowledgeEntriesRouteRoute,

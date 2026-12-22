@@ -75,10 +75,14 @@ test('every team edit requires the requested account, current role and observed 
       false,
     )
     expect(safeParse(manageTeamsContract.input, { ...input, teamId: 'bad' }).success).toBe(false)
+    const other = 'organization:dddddddd-dddd-dddd-dddd-dddddddddddd'
+    expect(safeParse(manageTeamsContract.input, { ...input, accountId: other }).success).toBe(false)
     expect(
       await run('owner', {
         ...command,
-        accountId: 'organization:dddddddd-dddd-dddd-dddd-dddddddddddd',
+        accountId: other,
+        teamId: command.teamId.replace(accountId, other),
+        ...('parentTeamId' in command && { parentTeamId: root.id.replace(accountId, other) }),
       }),
     ).toEqual({ status: 'forbidden' })
     expect(await run('former', command)).toEqual({ status: 'forbidden' })

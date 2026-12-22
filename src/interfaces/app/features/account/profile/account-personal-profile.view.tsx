@@ -60,8 +60,8 @@ export function PersonalProfile({
       const response = await patchJson(userProfileContract.http.path, {
         ...fields,
       })
-      const result: { user: { name: string } } = await response.json()
-      return result.user.name
+      const result: { name: string } = await response.json()
+      return result.name
     },
     onSuccess: (inputName) => {
       onNameChange(inputName)

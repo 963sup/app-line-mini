@@ -1,8 +1,5 @@
-import {
-  ownershipTarget,
-  teamId,
-  versionedAccountTarget,
-} from './organization-ownership-input.schema.ts'
+import { isEnterpriseId, isOrganizationId } from './organization-account-selection.schema.ts'
+import { teamId, versionedAccountTarget } from './organization-ownership-input.schema.ts'
 import type { TeamCommand } from '../domain/organization-structure-team-change.policy.ts'
 
 export function parseManageTeamsInput(value: unknown): TeamCommand {
@@ -16,14 +13,22 @@ export function parseManageTeamsInput(value: unknown): TeamCommand {
     data.visible === false
   )
     throw Error('企業團隊不支援私密設定')
-  if (action === 'affiliate' || action === 'detach')
-    return {
-      accountId,
-      expectedVersion,
-      action,
-      enterpriseId: ownershipTarget({ accountId: data.enterpriseId }).accountId,
-    }
+  if (action === 'affiliate' || action === 'detach') {
+    if (!isOrganizationId(accountId) || !isEnterpriseId(data.enterpriseId))
+      throw Error('組織只能加入或離開企業')
+    return { accountId, expectedVersion, action, enterpriseId: data.enterpriseId }
+  }
   const id = teamId(data.teamId)
+  if (action === 'link' || action === 'unlink') {
+    if (!isOrganizationId(accountId) || !isEnterpriseId(id.split('/')[0]))
+      throw Error('只能連結企業團隊')
+    return { accountId, expectedVersion, action, teamId: id }
+  }
+  if (
+    !id.startsWith(accountId + '/') ||
+    (data.parentTeamId != null && !teamId(data.parentTeamId).startsWith(accountId + '/'))
+  )
+    throw Error('團隊與上層團隊必須屬於相同帳戶')
   if (action === 'visibility' && typeof data.visible === 'boolean')
     return { action, accountId, teamId: id, expectedVersion, visible: data.visible }
   const review = data.review
@@ -47,8 +52,7 @@ export function parseManageTeamsInput(value: unknown): TeamCommand {
       teamId: id,
       parentTeamId: data.parentTeamId === null ? null : teamId(data.parentTeamId),
     }
-  if (action === 'link' || action === 'unlink' || action === 'delete')
-    return { accountId, expectedVersion, action, teamId: id }
+  if (action === 'delete') return { accountId, expectedVersion, action, teamId: id }
   if (
     (action !== 'create' && action !== 'rename') ||
     typeof name !== 'string' ||

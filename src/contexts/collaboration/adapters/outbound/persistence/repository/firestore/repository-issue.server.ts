@@ -72,7 +72,7 @@ type ClassificationProvider = (
   scope: RepositoryScope,
 ) => Pick<
   ReturnType<typeof ImportedFirestoreClassifications>,
-  'copyDiscussionLabels' | 'copyBlockLabels' | 'issueFilter'
+  'copyDiscussionLabels' | 'copyInitialLabels' | 'issueFilter' | 'issueClassifications'
 >
 
 type Scope = Omit<RepositoryScope, 'repositoryId'> & { id: string }
@@ -85,6 +85,9 @@ type IssueDocument = Omit<
   | 'comments'
   | 'participants'
   | 'timelineEvents'
+  | 'classification'
+  | 'repositoryArchived'
+  | 'commentCount'
   | 'contentHistory'
   | 'canEditContent'
 > & { createIntentHash?: string; copyOrigin?: ContentBlock['copyOrigin'] }
@@ -181,6 +184,27 @@ export function firestoreIssues(
     return repositories.scope(transaction, { ...scope, repositoryId: scope.id }, required)
   }
 
+  async function issueFacts(
+    transaction: Transaction,
+    id: string,
+    scope: RepositoryScope,
+    repositoryArchived: boolean,
+  ) {
+    const [classify, comments] = await Promise.all([
+      firestoreClassifications(db, scope).issueClassifications(transaction, id),
+      readCompleteView(
+        transaction,
+        issues.doc(id).collection('comments').select('deleted', 'moderated'),
+      ),
+    ])
+    return {
+      classification: classify(id),
+      repositoryArchived,
+      commentCount: comments.docs.filter((row) => !row.get('deleted') && !row.get('moderated'))
+        .length,
+    }
+  }
+
   async function create(
     atomic: TransactionScope,
     scope: Scope,
@@ -206,14 +230,20 @@ export function firestoreIssues(
     )
     if (!plan) return
     if (plan.kind === 'replay') {
-      if (!plan.eventId) return plan.result()
+      const facts = await issueFacts(
+        transaction,
+        id,
+        { ...scope, repositoryId: scope.id },
+        repository.archived,
+      )
+      if (!plan.eventId) return { ...plan.result(), ...facts }
       const eventRef = db
         .collection('repositories')
         .doc(scope.id)
         .collection('events')
         .doc(plan.eventId)
       const event = (await transaction.get(eventRef)).data() as RepositoryEvent | undefined
-      return plan.result(event)
+      return { ...plan.result(event), ...facts }
     }
     // Only the first accepted allocation needs the bounded snapshot of earlier pulls.
     const existingPulls =
@@ -254,23 +284,22 @@ export function firestoreIssues(
       assignmentEvent = accepted.published
       Object.assign(issue, accepted.patch)
     }
+    let copied: NonNullable<Issue['classification']>['labels'] = []
     if (content.sourceBlock) {
       const state = await versionReader(db, repositories, transaction).state(scope.id)
       const resolved = resolveIssueCreationBlock(scope.id, content, state)
       if (!resolved) return
       if (resolved.copyOrigin) issue.copyOrigin = resolved.copyOrigin
-      await firestoreClassifications(db, { ...scope, repositoryId: scope.id }).copyBlockLabels(
-        atomic,
-        resolved.labelIds,
-        id,
-      )
+      copied = await firestoreClassifications(db, {
+        ...scope,
+        repositoryId: scope.id,
+      }).copyInitialLabels(atomic, resolved.labelIds, id)
     }
     if (content.sourceDiscussionId)
-      await firestoreClassifications(db, { ...scope, repositoryId: scope.id }).copyDiscussionLabels(
-        atomic,
-        content.sourceDiscussionId,
-        id,
-      )
+      copied = await firestoreClassifications(db, {
+        ...scope,
+        repositoryId: scope.id,
+      }).copyDiscussionLabels(atomic, content.sourceDiscussionId, id)
     transaction.create(reference, issue)
     transaction.set(counter, { last: number, shared: true })
     bus.publish(atomic, event)
@@ -278,7 +307,13 @@ export function firestoreIssues(
       transaction.create(assignments.doc(assignmentEvent.id), assignmentEvent)
       bus.publish(atomic, assignmentEvent)
     }
-    return { id, ...issue }
+    return {
+      id,
+      ...issue,
+      classification: { labels: copied, milestone: null },
+      commentCount: 0,
+      repositoryArchived: repository.archived,
+    }
   }
 
   async function change(
@@ -291,7 +326,7 @@ export function firestoreIssues(
   ) {
     const committed = await runFirestoreTransaction(db, async (transaction, atomic) => {
       const repository = await readableScope(transaction, scope, 'triage')
-      if (!canChangeIssue(repository)) return
+      if (!repository || !canChangeIssue(repository)) return
       const reference = issues.doc(id)
       const current = (await transaction.get(reference)).data() as IssueDocument | undefined
       if (!current) return
@@ -331,12 +366,25 @@ export function firestoreIssues(
             ? { closedAt: null }
             : {}),
       }
+      const facts = await issueFacts(
+        transaction,
+        id,
+        { ...scope, repositoryId: scope.id },
+        repository.archived,
+      )
+      // The snapshot precedes the write. Include this transition in its returned milestone totals.
+      const milestone = facts.classification.milestone
+      if (milestone && (current.closeReason === null) !== (next.closeReason === null)) {
+        const delta = next.closeReason === null ? 1 : -1
+        milestone.openIssues += delta
+        milestone.closedIssues -= delta
+      }
       if (published?.type === 'issue.assigned')
         transaction.create(assignments.doc(published.id), published)
       if (timeline) recordIssueTimeline(transaction, reference, scope.id, scope.subject, timeline)
       if (published) bus.publish(atomic, published)
       transaction.set(reference, next)
-      return { issue: { id, ...next }, published }
+      return { issue: { id, ...next, ...facts }, published }
     })
     if (committed?.published) await bus.dispatch(committed.published)
     return committed?.issue
@@ -375,7 +423,25 @@ export function firestoreIssues(
       const current = (await transaction.get(issues.doc(id))).data() as IssueDocument | undefined
       if (!current || !matchesIssueTarget(current, target.repositoryId, target.issueNumber))
         return undefined
-      return { issue: { ...current, id }, canWrite: access.writeRole, archived: access.archived }
+      return {
+        issue: {
+          ...current,
+          id,
+          ...(await issueFacts(
+            transaction,
+            id,
+            {
+              repositoryId: target.repositoryId,
+              subject: target.subject,
+              ownerId: target.ownerId,
+              ownerVersion: null,
+            },
+            access.archived,
+          )),
+        },
+        canWrite: access.writeRole,
+        archived: access.archived,
+      }
     },
     editMentions(
       this: void,
@@ -756,7 +822,8 @@ export function firestoreIssues(
       return runFirestoreTransaction(
         db,
         async (transaction, atomic) => {
-          if (!(await readableScope(transaction, scope, 'read'))) return []
+          const currentRepository = await readableScope(transaction, scope, 'read')
+          if (!currentRepository) return []
           const localIssues = issues.where('repositoryId', '==', scope.id)
           const detail =
             detailNumber === undefined
@@ -953,6 +1020,16 @@ export function firestoreIssues(
               repositoryId: scope.id,
             }).issueFilter(transaction, classification)
             for (const id of results.keys()) if (!matches(id)) results.delete(id)
+          }
+          if (classification?.counts || detailNumber !== undefined) {
+            const facts = await firestoreClassifications(db, {
+              ...scope,
+              repositoryId: scope.id,
+            }).issueClassifications(transaction, detailId)
+            for (const row of results.values()) {
+              row.classification = facts(row.id)
+              row.repositoryArchived = currentRepository.archived
+            }
           }
           if (classification?.counts) {
             for (const row of results.values()) {

@@ -51,8 +51,8 @@ Keep reporting each unmatched method until the wire contract is verified.
   `/orgs/$org/teams/$team_slug/memberships/$username`. Resolve current names and require the
   observed roster version in `If-Match` on writes. Only a direct active member can be read back.
   Local admission does not implement pending invitations or admin promotion.
-- POST `/iam/memberships` and POST `/iam/team-memberships` retain ID-based operations for
-  existing clients, enterprises and accounts without public names. They remain unmatched.
+- Private membership and team roster RPCs support enterprises and accounts without public names.
+  Named organization and team changes use the REST methods above.
   Publishing or hiding membership is distinct from adding or removing a member.
 - The Project directory RPC retains the authenticated workspace projection with capabilities,
   detail and graph selection. Named summaries use GET `/users/$username/projectsV2` or
@@ -110,6 +110,11 @@ Keep reporting each unmatched method until the wire contract is verified.
 
 - PATCH `/user` updates profile fields. Platform language, presence and account deletion use
   the locale RPC, the profile status RPC and DELETE `/account/deletion`.
+  Deletion requires literal confirmation and the expected session subject. Only IAM holds
+  the durable removal port. Profile and status commands cannot invoke it.
+- Issue responses resolve active labels, milestone totals and visible comment counts in the
+  repository snapshot. Archival locks discussion. A close or reopen includes its own change
+  in milestone counts. Missing public usernames never expose private actor IDs.
   These platform actions have distinct ownership and do not update GitHub profile attributes.
 - PATCH `/repos/$owner/$repo` applies name and description atomically. Combining either with
   archival requires an observed governance version. An archived repository must be reopened
@@ -150,7 +155,7 @@ references. Regenerate the live findings with `pnpm check:contracts`.
 - 049–054 cover repository, workflow, commit and issue selection. Filter authorized results
   before pagination. Personal repository selection is currently owner-scoped. Workflow creation
   accepts one UTC day or inclusive day range. The source has no GitHub check suite or Git SHA.
-  Commit filters use snapshot provenance. Issue types and organization issue fields are absent.
+  Commit filters use snapshot provenance. Issue filters use type and custom field values.
 - 055–060 and 071 use repository creation and settings. Creation supports a description and
   explicit private visibility. Publication and access changes have distinct authorization.
   Unsupported Git hosting, security and feature settings remain rejected.
@@ -158,7 +163,7 @@ references. Regenerate the live findings with `pnpm check:contracts`.
   assignees array or an empty assignment can map to the local single-assignee model.
   Creation does not silently attach labels, milestones or project fields.
 - 066–070 separate account actions from profile updates. Email, blog, Twitter username and
-  hiring availability have no corresponding fields in the editable profile.
+  hiring availability are public contact preferences, separate from login identity.
 - 083, 094–097, 100 and 104 cover composite schema checks. Require every intersection member,
   a proven union match and exclusive alternatives for oneOf. Unproved overlap stays visible.
 - 091–093 and 098 cover comments, detail and list responses. Return the committed comment,

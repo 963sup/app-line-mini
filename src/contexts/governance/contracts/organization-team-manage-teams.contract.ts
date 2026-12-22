@@ -5,16 +5,16 @@ import {
 } from './organization-ownership-input.schema.ts'
 import * as v from 'valibot'
 import { parseManageTeamsInput } from './organization-manage-teams-input.schema.ts'
-import { isOwnerAccountId, isTeamId } from './organization-account-selection.schema.ts'
+import { isEnterpriseId, isTeamId } from './organization-account-selection.schema.ts'
 
 const teamId = v.custom<string>(isTeamId)
-const enterpriseId = v.custom<string>(isOwnerAccountId)
+const enterpriseId = v.custom<string>(isEnterpriseId)
 const name = v.string()
 
 const readTeamCommand = tryResourceInput(parseManageTeamsInput)
 function inputSchema<const TEntries extends v.ObjectEntries>(entries: TEntries) {
   return v.pipe(
-    v.looseObject(entries),
+    v.strictObject(entries),
     v.transform((value) => readTeamCommand(value)),
     v.guard((value) => value !== undefined, '無效的操作輸入'),
   )

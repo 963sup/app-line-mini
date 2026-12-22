@@ -12,6 +12,7 @@ export {
 export { gistsForActor } from './gists/account-gists.server.ts'
 export { readGovernanceForActor } from './governance/account-read-governance.server.ts'
 export { manageOwnersForActor } from './ownership/account-manage-owners.server.ts'
+export { deleteProfileForActor } from './account-identity-deletion.server.ts'
 export { changeUserProfile } from './profile/account-user-profile.server.ts'
 export { slugsForActor } from './slugs/account-slugs.server.ts'
 export { sponsorsForActor } from './sponsors/account-sponsors.server.ts'

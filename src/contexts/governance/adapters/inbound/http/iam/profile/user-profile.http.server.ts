@@ -1,5 +1,8 @@
-import { deleteProfileContract } from '../../../../../contracts/iam-profile-delete-profile.contract.ts'
-import { readCurrentUserContract } from '../../../../../contracts/iam-profile-read-current-user.contract.ts'
+import type { Principal } from '../../../../../../../core/identity/identity-principal.core.ts'
+import {
+  publicUserIdentity,
+  readCurrentUserContract,
+} from '../../../../../contracts/iam-profile-read-current-user.contract.ts'
 /** @publicHttpRoute /api/user/ */
 import { userProfileContract } from '../../../../../contracts/iam-profile-user-profile.contract.ts'
 import {
@@ -9,61 +12,73 @@ import {
 import { withPrincipal } from '../../../../../../../bootstrap/bootstrap-public.server.ts'
 import {
   changeUserProfile,
+  readAccountForActor,
   readManagedUsername,
   readPublicProfileForActor,
 } from '../../../../../../../bootstrap/operations/account/account-public.server.ts'
 
 export function manageUserProfile({ request }: { request: Request }) {
   return contractJsonEndpoint(request, userProfileContract, async (input) => {
-    const result = await httpResult(withPrincipal(request, input, changeUserProfile))
-    if (result.status !== 'ok') return result
-    if (!('user' in result)) throw Error('Missing updated user')
-    return result
+    return httpResult(
+      withPrincipal(request, input, async (actor, command) => {
+        const result = await changeUserProfile(actor, command)
+        if (result.status !== 'ok') return result
+        return currentProfile(request, actor)
+      }),
+    )
   })
 }
 
 export function readCurrentUser({ request }: { request: Request }) {
   return contractJsonEndpoint(request, readCurrentUserContract, (input) =>
-    httpResult(
-      withPrincipal(request, input, async (actor) => {
-        const subject = actor.subject
-        const [user, login] = await Promise.all([
-          readPublicProfileForActor(actor, { subject, profileId: subject }),
-          readManagedUsername(actor, { subject, target: { kind: 'User', id: subject } }),
-        ])
-        if (user.status !== 'ok') return user
-        if (login.status !== 'current' && login.status !== 'unassigned')
-          return { status: 'not-found' } as const
-        const profile = user.profile
-        return {
-          status: 'ok',
+    httpResult(withPrincipal(request, input, (actor) => currentProfile(request, actor))),
+  )
+}
+
+async function currentProfile(request: Request, actor: Principal) {
+  const subject = actor.subject
+  const [user, login, account] = await Promise.all([
+    readPublicProfileForActor(actor, { subject, profileId: subject }),
+    readManagedUsername(actor, { subject, target: { kind: 'User', id: subject } }),
+    readAccountForActor(actor, {}),
+  ])
+  if (account.status !== 'ok') return account
+  if (user.status !== 'ok') return user
+  if (login.status !== 'current' && login.status !== 'unassigned')
+    return { status: 'not-found' } as const
+  const profile = user.profile
+  return {
+    status: 'ok',
+    ...(login.status === 'current'
+      ? publicUserIdentity(request, login.username, profile.id)
+      : {
           id: profile.id,
           node_id: 'User:' + profile.id,
           url: new URL('/api/user', request.url).href,
           repos_url: new URL('/api/user/repos', request.url).href,
-          html_url:
-            login.status === 'current'
-              ? new URL('/' + encodeURIComponent(login.username), request.url).href
-              : null,
-          login: login.status === 'current' ? login.username : null,
-          name: profile.displayName,
-          type: 'User',
-          email: profile.publicEmail ?? null,
-          blog: profile.blog ?? null,
-          twitter_username: profile.twitterUsername ?? null,
-          hireable: profile.hireable ?? null,
-          bio: profile.bio ?? null,
-          company: profile.company ?? null,
-          location: profile.location ?? null,
-          avatar_url: profile.avatarUrl ?? null,
-        } as const
-      }),
-    ),
-  )
-}
-
-export function deleteProfile({ request }: { request: Request }) {
-  return contractJsonEndpoint(request, deleteProfileContract, (input) =>
-    httpResult(withPrincipal(request, input, changeUserProfile)),
-  )
+          login: null,
+          html_url: null,
+          gravatar_id: null,
+          site_admin: false,
+          events_url: null,
+          followers_url: null,
+          following_url: null,
+          gists_url: null,
+          starred_url: null,
+          subscriptions_url: null,
+          organizations_url: null,
+          received_events_url: null,
+        }),
+    created_at: account.account.createdAt,
+    name: profile.displayName,
+    type: 'User',
+    email: profile.publicEmail ?? null,
+    blog: profile.blog ?? null,
+    twitter_username: profile.twitterUsername ?? null,
+    hireable: profile.hireable ?? null,
+    bio: profile.bio ?? null,
+    company: profile.company ?? null,
+    location: profile.location ?? null,
+    avatar_url: profile.avatarUrl ?? null,
+  } as const
 }

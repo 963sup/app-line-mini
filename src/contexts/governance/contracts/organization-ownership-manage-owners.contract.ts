@@ -53,7 +53,7 @@ const inspectionOutput = v.union([
 const actions = {
   createInEnterprise: {
     operationId: 'organization.organization.createInEnterprise',
-    input: v.object({
+    input: v.strictObject({
       accountId: organizationId,
       action: v.literal('create-in-enterprise'),
       enterpriseId,
@@ -63,7 +63,7 @@ const actions = {
   },
   admission: {
     operationId: 'organization.enterpriseAffiliation.manage',
-    input: v.object({
+    input: v.strictObject({
       accountId: organizationId,
       action: v.literal('admission'),
       enterpriseId,
@@ -74,7 +74,7 @@ const actions = {
   },
   transferOrganization: {
     operationId: 'organization.enterpriseAffiliation.transfer',
-    input: v.object({
+    input: v.strictObject({
       accountId: organizationId,
       action: v.literal('admission'),
       enterpriseId,
@@ -86,7 +86,7 @@ const actions = {
   },
   createOrganization: {
     operationId: 'account.organization.create',
-    input: v.object({
+    input: v.strictObject({
       accountId: organizationId,
       action: v.literal('create'),
       name,
@@ -95,7 +95,7 @@ const actions = {
   },
   visibilityOrganization: {
     operationId: 'account.organization.setVisibility',
-    input: v.object({
+    input: v.strictObject({
       accountId: organizationId,
       action: v.literal('visibility'),
       expectedVersion,
@@ -105,7 +105,7 @@ const actions = {
   },
   renameOrganization: {
     operationId: 'account.organization.rename',
-    input: v.object({
+    input: v.strictObject({
       accountId: organizationId,
       action: v.literal('rename'),
       expectedVersion,
@@ -115,7 +115,7 @@ const actions = {
   },
   deleteOrganization: {
     operationId: 'account.organization.delete',
-    input: v.object({
+    input: v.strictObject({
       accountId: organizationId,
       action: v.literal('delete'),
       expectedVersion,
@@ -124,7 +124,7 @@ const actions = {
   },
   inspectOrganization: {
     operationId: 'account.organization.inspect',
-    input: v.object({
+    input: v.strictObject({
       accountId: organizationId,
       action: v.literal('inspect'),
     }),
@@ -132,7 +132,7 @@ const actions = {
   },
   createEnterprise: {
     operationId: 'account.enterprise.create',
-    input: v.object({
+    input: v.strictObject({
       accountId: enterpriseId,
       action: v.literal('create'),
       name,
@@ -142,7 +142,7 @@ const actions = {
   },
   visibilityEnterprise: {
     operationId: 'account.enterprise.setVisibility',
-    input: v.object({
+    input: v.strictObject({
       accountId: enterpriseId,
       action: v.literal('visibility'),
       expectedVersion,
@@ -152,7 +152,7 @@ const actions = {
   },
   renameEnterprise: {
     operationId: 'account.enterprise.rename',
-    input: v.object({
+    input: v.strictObject({
       accountId: enterpriseId,
       action: v.literal('rename'),
       expectedVersion,
@@ -162,7 +162,7 @@ const actions = {
   },
   deleteEnterprise: {
     operationId: 'account.enterprise.delete',
-    input: v.object({
+    input: v.strictObject({
       accountId: enterpriseId,
       action: v.literal('delete'),
       expectedVersion,
@@ -171,7 +171,7 @@ const actions = {
   },
   inspectEnterprise: {
     operationId: 'account.enterprise.inspect',
-    input: v.object({
+    input: v.strictObject({
       accountId: enterpriseId,
       action: v.literal('inspect'),
     }),
@@ -179,7 +179,7 @@ const actions = {
   },
   grant: {
     operationId: 'account.owner.grant',
-    input: v.object({
+    input: v.strictObject({
       accountId,
       action: v.literal('grant'),
       expectedVersion,
@@ -189,7 +189,7 @@ const actions = {
   },
   remove: {
     operationId: 'account.owner.remove',
-    input: v.object({
+    input: v.strictObject({
       accountId,
       action: v.literal('remove'),
       expectedVersion,
@@ -199,7 +199,7 @@ const actions = {
   },
   transfer: {
     operationId: 'account.owner.transfer',
-    input: v.object({
+    input: v.strictObject({
       accountId,
       action: v.literal('transfer'),
       expectedVersion,

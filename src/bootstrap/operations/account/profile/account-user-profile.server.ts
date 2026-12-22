@@ -8,7 +8,6 @@ import {
   writeFirestoreInterfaceLocale,
   writeFirestoreProfileStatus,
 } from '../../../dependencies/account/firestore/account-profile.server.ts'
-import { removeFirestoreProfile } from '../account-identity-deletion.server.ts'
 
 export function changeUserProfile(
   { subject }: Principal,
@@ -19,6 +18,5 @@ export function changeUserProfile(
   return changeProfile(subject, command, {
     status: writeFirestoreProfileStatus,
     rename: renameFirestoreProfile,
-    remove: removeFirestoreProfile,
   })
 }

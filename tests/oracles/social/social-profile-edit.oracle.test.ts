@@ -21,7 +21,7 @@
 
 ## Invariants
 
-跨主體狀態命令不寫入。不存在的個人檔不會得到更新成功的回應。
+刪除須明確確認且與目前主體相同。跨主體狀態命令不寫入。不存在的個人檔不會得到更新成功的回應。
 
 ## State Transitions
 
@@ -44,6 +44,7 @@
 名稱與治理資料的長期分欄責任需另行審查。
 */
 import { differs, oracleProperty, pass } from '@tanstack/oracles'
+import { deleteOwnProfile } from '../../../src/contexts/governance/application/iam-delete-firebase-identity.command.ts'
 import { changeUserProfile } from '../../../src/contexts/engagement/application/social-change-user-profile.command.ts'
 
 const id = 'SOCIAL-PROFILE-01'
@@ -61,7 +62,9 @@ const set = {
 const ok = { status: 'ok' } as const
 const histories: Array<{
   name: string
-  input: Parameters<typeof changeUserProfile>[1]
+  input:
+    | Parameters<typeof changeUserProfile>[1]
+    | { action: 'delete'; confirm: boolean; expectedSubject: string }
   exists: boolean
   expected: unknown
   calls: Array<unknown>
@@ -89,17 +92,31 @@ const histories: Array<{
   },
   {
     name: 'remove',
-    input: { action: 'delete' },
+    input: { action: 'delete', confirm: true, expectedSubject: 'u' },
     exists: true,
     expected: ok,
     calls: [['remove', 'u']],
   },
   {
     name: 'blocked',
-    input: { action: 'delete' },
+    input: { action: 'delete', confirm: true, expectedSubject: 'u' },
     exists: false,
     expected: { status: 'conflict' },
     calls: [['remove', 'u']],
+  },
+  {
+    name: 'no confirmation',
+    input: { action: 'delete', confirm: false, expectedSubject: 'u' },
+    exists: true,
+    expected: { status: 'forbidden' },
+    calls: [],
+  },
+  {
+    name: 'stale account',
+    input: { action: 'delete', confirm: true, expectedSubject: 'v' },
+    exists: true,
+    expected: { status: 'forbidden' },
+    calls: [],
   },
   { name: 'clear', input: clear, exists: true, expected: ok, calls: [['status', 'u', clear]] },
   { name: 'set', input: set, exists: true, expected: ok, calls: [['status', 'u', set]] },
@@ -119,6 +136,7 @@ oracleProperty<(typeof histories)[number], unknown>({
     limits: '不驗證持久化與上游請求驗證。',
   },
   owns: [
+    'src/contexts/governance/application/iam-delete-firebase-identity.command.ts#deleteOwnProfile',
     'src/contexts/engagement/application/social-change-user-profile.command.ts#changeUserProfile',
   ],
   histories,
@@ -126,20 +144,22 @@ oracleProperty<(typeof histories)[number], unknown>({
   model: (h) => [h.expected, h.calls],
   async driver(h, observe) {
     const calls: Array<unknown> = []
-    const result = await changeUserProfile('u', structuredClone(h.input), {
-      rename(...args) {
-        calls.push(['rename', ...args])
-        return Promise.resolve(h.exists)
-      },
-      status(...args) {
-        calls.push(['status', ...args])
-        return Promise.resolve({ status: 'ok' as const })
-      },
-      remove(...args) {
-        calls.push(['remove', ...args])
-        return Promise.resolve(h.exists)
-      },
-    })
+    const result =
+      h.input.action === 'delete'
+        ? await deleteOwnProfile('u', h.input, (uid) => {
+            calls.push(['remove', uid])
+            return Promise.resolve(h.exists)
+          })
+        : await changeUserProfile('u', structuredClone(h.input), {
+            rename(...args) {
+              calls.push(['rename', ...args])
+              return Promise.resolve(h.exists)
+            },
+            status(...args) {
+              calls.push(['status', ...args])
+              return Promise.resolve({ status: 'ok' as const })
+            },
+          })
     observe('edit', [result, calls])
   },
   check: (_, trace, expected) =>

@@ -18,6 +18,10 @@ import type {
 
 type LabelRecord = Omit<Label, 'id' | 'assigned'> & { repositoryId: string; deleted: boolean }
 type MilestoneRecord = {
+  createdBy: string
+  createdAt: number
+  updatedAt: number
+  closedAt: number | null
   repositoryId: string
   number: number
   title: string
@@ -280,8 +284,13 @@ export function firestoreClassifications(
           const counter = milestoneNumbers.doc(repositoryId)
           const number = Number((await transaction.get(counter)).get('last') ?? 0) + 1
           transaction.set(counter, { last: number })
+          const now = Date.now()
           transaction.create(reference, {
             repositoryId,
+            createdBy: subject,
+            createdAt: now,
+            updatedAt: now,
+            closedAt: null,
             title,
             description,
             dueOn,
@@ -291,7 +300,13 @@ export function firestoreClassifications(
           } satisfies MilestoneRecord)
         } else {
           if (current?.version !== version || !canAdvanceVersion(version)) return false
-          transaction.update(reference, { title, description, dueOn, version: version + 1 })
+          transaction.update(reference, {
+            title,
+            description,
+            dueOn,
+            updatedAt: Date.now(),
+            version: version + 1,
+          })
         }
         return true
       }
@@ -317,14 +332,20 @@ export function firestoreClassifications(
           transaction.delete(assignment.ref)
         }
       }
-      transaction.update(reference, { state, version: current.version + 1 })
+      const now = Date.now()
+      transaction.update(reference, {
+        state,
+        updatedAt: now,
+        closedAt: state === 'closed' ? now : null,
+        version: current.version + 1,
+      })
       return true
     })
 
-  /** Versioned IDs may refer to deleted labels or the upstream repository of a fork. */
-  async function copyBlockLabels(attempt: TransactionScope, ids: Array<string>, issueId: string) {
+  /** Copy only active labels owned by the destination repository. */
+  async function copyInitialLabels(attempt: TransactionScope, ids: Array<string>, issueId: string) {
     const { transaction } = firestoreTransaction(attempt)
-    if (!ids.length) return
+    if (!ids.length) return []
     const selected = new Set(ids)
     const live = await readAt<LabelRecord>(transaction, labels.where('deleted', '==', false))
     for (const label of live) {
@@ -336,6 +357,9 @@ export function firestoreClassifications(
         labelName: label.name,
       })
     }
+    return live
+      .filter((row) => selected.has(row.id))
+      .map(({ id, name, color, description }) => ({ id, name, color, description }))
   }
 
   async function copyDiscussionLabels(
@@ -347,10 +371,10 @@ export function firestoreClassifications(
     const assigned = await transaction.get(
       labelAssignments.where('targetId', '==', discussionId).where('kind', '==', 'discussion'),
     )
-    for (const edge of assigned.docs) {
-      if (edge.get('repositoryId') !== repositoryId) continue
-      assignInitialLabel(transaction, issueId, String(edge.get('labelId')))
-    }
+    const ids = assigned.docs
+      .filter((edge) => edge.get('repositoryId') === repositoryId)
+      .map((edge) => String(edge.get('labelId')))
+    return copyInitialLabels(attempt, ids, issueId)
   }
 
   function assignInitialLabel(transaction: Transaction, issueId: string, labelId: string) {
@@ -373,9 +397,83 @@ export function firestoreClassifications(
     ])
     return classificationMatches(filter, active, assigned, definitions, edges)
   }
+  // Resolve only active facts from this repository in the authorized Issue snapshot.
+  async function issueClassifications(transaction: Transaction, issueId?: string) {
+    const [definitions, edges, records, links] = await Promise.all([
+      readAt<LabelRecord>(transaction, labels.where('deleted', '==', false)),
+      readAt<{ labelId: string; targetId: string }>(
+        transaction,
+        (issueId ? labelAssignments.where('targetId', '==', issueId) : labelAssignments).where(
+          'kind',
+          '==',
+          'issue',
+        ),
+      ),
+      readAt<MilestoneRecord>(transaction, milestones),
+      readAt<{ milestoneId: string }>(transaction, issueMilestones),
+    ])
+    const active = new Map(
+      definitions.map(({ id, name, color, description }) => [id, { id, name, color, description }]),
+    )
+    const byIssue = new Map<
+      string,
+      Array<{ id: string; name: string; color: string; description: string }>
+    >()
+    for (const { targetId, labelId } of edges) {
+      const label = active.get(labelId)
+      if (!label) continue
+      const group = byIssue.get(targetId) ?? []
+      group.push(label)
+      byIssue.set(targetId, group)
+    }
+    const byId = new Map(records.map((row) => [row.id, row]))
+    const assigned = new Map(links.map((row) => [row.id, byId.get(row.milestoneId)]))
+    const totals = new Map<string, { openIssues: number; closedIssues: number }>()
+    const selected = issueId ? assigned.get(issueId)?.id : undefined
+    const targets = links.filter(
+      (link) => assigned.get(link.id) && (!issueId || link.milestoneId === selected),
+    )
+    if (targets.length) {
+      const sources = await transaction.getAll(...targets.map((link) => issues.doc(link.id)), {
+        fieldMask: ['repositoryId', 'closeReason'],
+      })
+      for (const source of sources) {
+        const record = assigned.get(source.id)
+        if (!record || source.get('repositoryId') !== repositoryId) continue
+        const total = totals.get(record.id) ?? { openIssues: 0, closedIssues: 0 }
+        if (source.get('closeReason') === null) total.openIssues++
+        else total.closedIssues++
+        totals.set(record.id, total)
+      }
+    }
+    return (id: string) => {
+      const record = assigned.get(id)
+      return {
+        labels: (byIssue.get(id) ?? []).sort((a, b) => a.name.localeCompare(b.name)),
+        milestone:
+          record && record.state !== 'deleted'
+            ? {
+                id: record.id,
+                createdAt: record.createdAt,
+                updatedAt: record.updatedAt,
+                closedAt: record.closedAt,
+                createdBy: record.createdBy,
+                openIssues: totals.get(record.id)?.openIssues ?? 0,
+                closedIssues: totals.get(record.id)?.closedIssues ?? 0,
+                title: record.title,
+                number: record.number,
+                description: record.description,
+                state: record.state,
+                dueOn: record.dueOn,
+              }
+            : null,
+      }
+    }
+  }
   return {
+    issueClassifications,
     issueFilter,
-    copyBlockLabels,
+    copyInitialLabels,
     listLabels,
     saveLabel,
     listMilestones,

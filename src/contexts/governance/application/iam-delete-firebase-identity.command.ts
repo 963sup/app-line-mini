@@ -86,3 +86,14 @@ export async function stageProfileRemoval(ports: {
   ports.enqueueDeletion()
   return true
 }
+
+/** Confirm the selected account again before staging any durable removal. */
+export async function deleteOwnProfile(
+  subject: string,
+  command: { confirm: boolean; expectedSubject: string },
+  remove: (uid: string) => Promise<boolean>,
+) {
+  if (command.confirm !== true || !subject || command.expectedSubject !== subject)
+    return { status: 'forbidden' } as const
+  return (await remove(subject)) ? ({ status: 'ok' } as const) : ({ status: 'conflict' } as const)
+}

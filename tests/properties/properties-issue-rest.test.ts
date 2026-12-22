@@ -259,3 +259,53 @@ it('projects author and assignee independently and uses only the actual close oc
     issueResource(new Request(base), params, { ...row, closeReason: null }, new Map()),
   ).toMatchObject({ user: null, assignee: null, closed_at: null })
 })
+
+it('returns current issue labels, milestone, lock and moderated count on lists and mutations', async () => {
+  const { issueResource } =
+    await import('../../src/contexts/collaboration/adapters/inbound/http/repository/issue/issue-resource.http.server.ts')
+  const label = { id: 'l', name: 'Needs review', color: '123456', description: 'Review' }
+  const milestone = {
+    id: 'm',
+    createdAt: 1000,
+    updatedAt: 2000,
+    closedAt: null,
+    createdBy: 'unbound',
+    openIssues: 2,
+    closedIssues: 1,
+    number: 4,
+    title: 'Phase',
+    description: 'Close',
+    state: 'open' as const,
+    dueOn: null,
+  }
+  const row = {
+    ...rows[0],
+    closeReason: null,
+    classification: { labels: [label], milestone },
+    repositoryArchived: true,
+  }
+  const result = issueResource(new Request(base), params, row, new Map())
+  expect(result).toMatchObject({
+    comments: 1,
+    locked: true,
+    labels: [{ ...label, url: 'https://example.org/api/repos/owner/demo/labels/Needs%20review' }],
+    milestone: {
+      id: 'm',
+      number: 4,
+      title: 'Phase',
+      state: 'open',
+      due_on: null,
+      creator: null,
+      open_issues: 2,
+      closed_issues: 1,
+      created_at: '1970-01-01T00:00:01.000Z',
+      updated_at: '1970-01-01T00:00:02.000Z',
+      closed_at: null,
+    },
+  })
+  expect(result).not.toHaveProperty('classification')
+  expect(result).not.toHaveProperty('repositoryArchived')
+  expect(await (await list('?state=all')).json()).toContainEqual(
+    expect.objectContaining({ id: '1', labels: [], milestone: null, locked: false, comments: 1 }),
+  )
+})

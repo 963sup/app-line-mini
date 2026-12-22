@@ -663,7 +663,12 @@ it('reports shared PATCH coverage once, retaining response and incomplete dispat
   expect(full.filter((i) => i.rule === 'request')).toHaveLength(1)
   expect(full.find((i) => i.rule === 'request')?.detail).toContain('labels')
   expect(full.find((i) => i.rule === 'request')?.detail).not.toContain('title')
-  expect(full.some((i) => i.rule === 'response')).toBe(true)
+  expect(full.filter((i) => i.rule === 'response')).toEqual([])
+  const auditResult = await auditGitHub(routes, ops)
+  const representations = auditResult.representations.filter((i) => i.endpoint === 'PATCH ' + path)
+  expect(representations).toHaveLength(ops.length)
+  for (const op of ops)
+    expect(representations.some((i) => i.detail.startsWith(op.id + ' '))).toBe(true)
   expect((await audit(ops.slice(1))).some((i) => i.rule === 'dispatch')).toBe(true)
 })
 
@@ -718,10 +723,15 @@ it('checks distinct action selectors without allowing an unmapped route to pass'
   const { auditGitHub } = await import('../../scripts/operation/operation-openapi.tool.ts')
   const { readApiRoutes, readOperationContracts } =
     await import('../../scripts/operation/operation-contracts.tool.ts')
-  const routes = [...readApiRoutes()].filter((r) => r.path === '/api/iam/team-memberships')
-  const ops = readOperationContracts().filter(
-    (o) => o.endpoint === 'POST /api/iam/team-memberships',
-  )
+  const routes = [...readApiRoutes()]
+    .filter((r) => r.path === '/api/account/teams')
+    .map((r) => ({ ...r, path: '/api/iam/team-memberships' }))
+  const ops = readOperationContracts()
+    .filter(
+      (o) => o.id.startsWith('iam.teamMembership.') && ['grant', 'revoke'].includes(o.action ?? ''),
+    )
+    .map((o) => ({ ...o, endpoint: 'POST /api/iam/team-memberships' }))
+  expect(ops).toHaveLength(2)
   expect((await auditGitHub(routes, ops)).issues.map((x) => x.rule)).toEqual(['unmapped'])
   expect((await auditGitHub(routes, [ops[0], ops[0]])).issues.map((x) => x.rule)).toContain(
     'dispatch',
@@ -880,9 +890,11 @@ it('keeps endpoint differences blocking and validates every reference against th
       expect(spec.paths[path]?.[method.toLowerCase()], ref).toBeDefined()
     }
   }
-  expect(routeComparison['POST /api/iam/team-memberships'].references).toContain(
-    'PUT /orgs/{org}/teams/{team_slug}/memberships/{username}',
-  )
+  const path = '/orgs/{org}/teams/{team_slug}/memberships/{username}'
+  for (const method of ['put', 'delete']) expect(spec.paths[path]?.[method]).toBeDefined()
+  expect(
+    routes.some((r) => r.path === '/api/orgs/$org/teams/$team_slug/memberships/$username'),
+  ).toBe(true)
 })
 it('keeps public identities on successful writes and enforces integer references', async () => {
   const v = await import('valibot')
@@ -988,6 +1000,8 @@ it('retires duplicate summary, lifecycle and presence endpoints only with valida
   const routes = [...readApiRoutes()]
   const operations = readOperationContracts()
   for (const [path, ids] of [
+    ['iam/memberships', ['iam.member.add', 'iam.member.remove', 'iam.member.setVisibility']],
+    ['iam/team-memberships', ['iam.teamMembership.grant', 'iam.teamMembership.revoke']],
     ['directory/accounts', ['account.directory.listMine']],
     ['directory/account', ['account.directory.read']],
     ['projects/boards', ['project.project.listOwned', 'project.project.create']],
@@ -1036,5 +1050,111 @@ it('keeps the public project boundary title-only, with a bounded owner-local num
     expect(
       parse(contract.output, { status: 'not-found', container: { title: 'private' } }),
     ).toEqual({ status: 'not-found' })
+  }
+})
+
+it('rejects mixed governance intents before actor dispatch and never infers account deletion', async () => {
+  const v = await import('valibot')
+  const { manageOwnersContract: owners } =
+    await import('../../src/contexts/governance/contracts/organization-ownership-manage-owners.contract.ts')
+  const { manageTeamsContract: teams } =
+    await import('../../src/contexts/governance/contracts/organization-team-manage-teams.contract.ts')
+  const { changeOwnerEligibilityContract: members } =
+    await import('../../src/contexts/governance/contracts/organization-membership-change-owner-eligibility.contract.ts')
+  const { changeTeamMembershipContract: roster } =
+    await import('../../src/contexts/governance/contracts/organization-membership-change-team-membership.contract.ts')
+  const { manageAccessContract: access } =
+    await import('../../src/contexts/collaboration/contracts/repository-access-manage-access.contract.ts')
+  const { deleteProfileContract: erase } =
+    await import('../../src/contexts/governance/contracts/iam-profile-delete-profile.contract.ts')
+  const uuid = '11111111-1111-4111-8111-111111111111'
+  const accountId = 'organization:' + uuid
+  const teamId = accountId + '/' + uuid
+  const scope = { accountId, expectedVersion: 1 }
+  for (const [contract, command, foreign] of [
+    [owners, { ...scope, action: 'grant', userId: 'alice' }, { teamId }],
+    [teams, { ...scope, action: 'delete', teamId }, { userId: 'alice' }],
+    [members, { ...scope, action: 'add-member', userId: 'alice' }, { visible: true }],
+    [roster, { ...scope, action: 'grant', teamId, userId: 'alice' }, { visible: true }],
+    [
+      access,
+      { action: 'inspect-direct', ownerId: accountId, repositoryId: 'repo' },
+      { organizationId: accountId },
+    ],
+    [erase, { confirm: true, expectedSubject: 'alice' }, { action: 'rename' }],
+  ] as const) {
+    expect(v.safeParse(contract.input, command).success).toBe(true)
+    expect
+      .soft(
+        v.safeParse(contract.input, { ...command, ...foreign }).success,
+        JSON.stringify(command),
+      )
+      .toBe(false)
+  }
+  for (const confirm of [false, 1, 'true', undefined])
+    expect(v.safeParse(erase.input, { confirm }).success).toBe(false)
+})
+
+it('separates organization affiliation, local team lifecycle and enterprise links', async () => {
+  const { safeParse } = await import('valibot')
+  const {
+    manageTeamsContract: { input },
+  } =
+    await import('../../src/contexts/governance/contracts/organization-team-manage-teams.contract.ts')
+  const uuid = '12345678-1111-4111-8111-111111111111'
+  const org = 'organization:' + uuid,
+    enterprise = 'enterprise:' + uuid
+  const teamId = org + '/' + uuid,
+    remote = enterprise + '/' + uuid
+  const scope = { accountId: org, expectedVersion: 1 }
+  for (const command of [
+    { action: 'link', teamId: remote },
+    { action: 'delete', teamId },
+    { action: 'affiliate', enterpriseId: enterprise },
+  ])
+    expect(safeParse(input, { ...scope, ...command }).success).toBe(true)
+  for (const command of [
+    { action: 'link', teamId },
+    { action: 'delete', teamId: remote },
+    { action: 'affiliate', enterpriseId: org },
+    { action: 'set-parent', teamId, parentTeamId: remote },
+    { action: 'detach', accountId: enterprise, enterpriseId: enterprise },
+  ])
+    expect.soft(safeParse(input, { ...scope, ...command }).success, command.action).toBe(false)
+})
+it('binds erasure to the explicitly confirmed current principal before provider cleanup', async () => {
+  const { safeParse } = await import('valibot')
+  const { deleteProfileContract: c } =
+    await import('../../src/contexts/governance/contracts/iam-profile-delete-profile.contract.ts')
+  expect(safeParse(c.input, { confirm: true }).success).toBe(false)
+  expect(safeParse(c.input, { confirm: true, expectedSubject: 'alice' }).success).toBe(true)
+})
+
+it('uses the same authenticated user resource on PATCH and GET and rejects wrapped receipts', async () => {
+  const { readCurrentUserContract: read } =
+    await import('../../src/contexts/governance/contracts/iam-profile-read-current-user.contract.ts')
+  const { userProfileContract: write } =
+    await import('../../src/contexts/governance/contracts/iam-profile-user-profile.contract.ts')
+  const { publicUserIdentity } =
+    await import('../../src/contexts/governance/contracts/organization-membership-rest.schema.ts')
+  const { safeParse } = await import('valibot')
+  const user = {
+    ...publicUserIdentity(new Request('https://example.org'), 'alice', 'u'),
+    status: 'ok',
+    name: 'Alice',
+    created_at: '2026-01-01T00:00:00.000Z',
+    email: null,
+    blog: null,
+    twitter_username: null,
+    hireable: null,
+    bio: null,
+    company: null,
+    location: null,
+  }
+  for (const schema of [read.output, write.output]) {
+    expect(safeParse(schema, user).output).toEqual(user)
+    expect(safeParse(schema, { status: 'ok', user: { name: 'Alice', id: 'u' } }).success).toBe(
+      false,
+    )
   }
 })

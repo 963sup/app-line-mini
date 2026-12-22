@@ -34,7 +34,6 @@ const actions = {
 
 export const changeOwnerEligibilityContract = {
   authentication: 'required',
-  http: { method: 'POST', path: '/api/iam/memberships', status: 200 },
   actions,
   input: v.union([
     actions['membership-visibility'].input,

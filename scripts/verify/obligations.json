@@ -1246,7 +1246,7 @@
     {
       "file": "tests/e2e/e2e-business.spec.ts",
       "title": "my directory recomputes enterprise qualification across organizations without expanding account access",
-      "digest": "1bdce077d8e683c8237c04281fd0decdf5457d99716b8f7907c6590dfa0175ce",
+      "digest": "93102db41aa64f3cb4b0c8c1fac8bc7caa978e7b7d63702f12126b06720e1d91",
       "observations": {
         "account/list-my-accounts": "企業資格重算及跨帳戶拒絕"
       }
@@ -1254,7 +1254,7 @@
     {
       "file": "tests/e2e/e2e-business.spec.ts",
       "title": "only owners can change membership, teams and governance",
-      "digest": "83804a7dc40394055118d2998d763231f905cb66fca0a260c2136b5d4f0c149b",
+      "digest": "38dafa1901941a16ce7cc84abf8253fe654bbf6901ab66e903b203fef7bb472e",
       "observations": {
         "iam/membership/add-member": "具版本條件加入，舊版重送回傳衝突",
         "iam/membership/read-member": "直接擁有者讀回，非擁有者被拒絕",
@@ -1278,7 +1278,7 @@
     {
       "file": "tests/e2e/e2e-preference.spec.ts",
       "title": "private language survives session resume and rejects a stale account",
-      "digest": "4e2a4c63fd12973062fb952c922df5c9692cb16b6bdfb0e1306f4eb1fce85c21",
+      "digest": "40115d703139656ad678aa389e5bc57015ed309d8b91b938aca8715df83625a1",
       "observations": {
         "account/profile/user-profile/set-interface-locale": "跨帳戶拒絕、重載及覆寫"
       }
@@ -1286,7 +1286,7 @@
     {
       "file": "tests/e2e/e2e-repository.spec.ts",
       "title": "enterprise team write ends at unlink and cannot revive on relink",
-      "digest": "0429d3efb111e37256a1b945558199d6f3fe5760ddc5e072a1edc2b963cd223b",
+      "digest": "06788e7a32b0f3b7566da137d760e81e3a465d83928c4df05f40153d29621a86",
       "observations": {
         "account/team/manage-teams/link": "連結後可見，重連不復活原授權",
         "account/team/manage-teams/unlink": "解除後更新資格",
@@ -1317,7 +1317,7 @@
     {
       "file": "tests/e2e/e2e-repository.spec.ts",
       "title": "private repository access follows the active grant",
-      "digest": "2f382d90aca0181180cdba50090a14d3c3b261ebebe421b007c8f7711bb6349d",
+      "digest": "d0f0e7f0f0d5ecbb23d039686af26a3b3976194818f3e1fe4db00560b4fb3d7e",
       "observations": {
         "repository/access/manage-access/inspect-direct": "初始角色與版本",
         "repository/access/manage-access/set-role": "設定、重試衝突、寫入者無管理能力及撤回",
@@ -1375,7 +1375,7 @@
     {
       "file": "tests/e2e/e2e-business.spec.ts",
       "title": "a member submits evidence and only an independent manager can approve",
-      "digest": "caceda363665efd2ef750900181311d9d3b3635d909b776e4571123b0d9067ab",
+      "digest": "1ddb5b2a07d151f0a779c825b0b0c2fc25852db593cc5e8dab71f3e62cd4a488",
       "observations": {
         "finance/expense-claim/attachReceipt": "附證後版本更新",
         "finance/expense-claim/submitPersonal": "缺證拒絕及重送相同結果",
@@ -1604,7 +1604,7 @@
   {
     "file": "tests/properties/properties-team-proof.test.ts",
     "title": "every team edit requires the requested account, current role and observed version",
-    "digest": "4f67e5a708e24d08aaa402ae6b005c80becacce04d0e0220074c1c888de74c76",
+    "digest": "3f05cbf6cfaded0cfcaeb37d58ee7b214e736e50010613330482bc6903abf2ab",
     "observations": {
       "account/team/manage-teams/create": "請求格式、不同帳戶、失效 Owner、缺少所需團隊權限及舊版本拒絕，不呼叫提交 Port。",
       "account/team/manage-teams/delete": "請求格式、不同帳戶、失效 Owner、缺少所需團隊權限及舊版本拒絕，不呼叫提交 Port。",

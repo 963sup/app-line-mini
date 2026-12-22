@@ -2,7 +2,6 @@ import type { ProfileStatusCommand } from '../../domain/social-profile-status.vo
 
 export type ProfileChange =
   | ProfileStatusCommand
-  | { action: 'delete' }
   | {
       action: 'rename'
       name: string

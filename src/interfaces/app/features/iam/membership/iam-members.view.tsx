@@ -1,11 +1,8 @@
-import { changeTeamMembershipContract } from '../../../../../contexts/governance/contracts/organization-membership-change-team-membership.contract'
-import { changeOwnerEligibilityContract } from '../../../../../contexts/governance/contracts/organization-membership-change-owner-eligibility.contract'
+import { changeTeamMembership } from '../../../../../contexts/governance/adapters/inbound/functions/iam/membership/change-team-membership.functions'
+import { changeOwnerEligibility } from '../../../../../contexts/governance/adapters/inbound/functions/iam/membership/change-owner-eligibility.functions'
 import { membershipRequest } from './iam-membership-request.model'
 import { run as addresses } from '../../../../../contexts/governance/adapters/inbound/functions/iam/addresses/list-addresses.functions'
-import {
-  postJson,
-  requestOk,
-} from '../../../../../infrastructure/http/request/http-json-client.browser'
+import { requestOk } from '../../../../../infrastructure/http/request/http-json-client.browser'
 import { LabeledSwitch } from '@/interfaces/shadcn/components/ui/labeled-switch'
 import type { ComponentType, ReactNode } from 'react'
 import * as m from '@/interfaces/app/i18n/generated/messages.js'
@@ -89,25 +86,20 @@ export function Members({
           return
         }
       }
-      const endpoint = teamId
-        ? changeTeamMembershipContract.http.path
-        : changeOwnerEligibilityContract.http.path
-      const action = teamId
-        ? remove
-          ? 'revoke'
-          : 'grant'
-        : remove
-          ? 'remove-member'
-          : 'add-member'
-      await postJson(endpoint, {
-        accountId,
-        teamId,
-        role,
-        visible,
-        action: visible === undefined ? action : 'membership-visibility',
-        userId: inputUserId,
-        expectedVersion: version,
-      })
+      const target = { accountId, userId: inputUserId, expectedVersion: version }
+      const result = teamId
+        ? await changeTeamMembership({
+            data: remove
+              ? { ...target, teamId, action: 'revoke' }
+              : { ...target, teamId, action: 'grant', role },
+          })
+        : await changeOwnerEligibility({
+            data:
+              visible === undefined
+                ? { ...target, action: remove ? 'remove-member' : 'add-member' }
+                : { ...target, action: 'membership-visibility', visible },
+          })
+      if (result.status !== 'ok') throw result
     },
     onSuccess: () => setUserId(''),
     onSettled: () => client.invalidateQueries(),

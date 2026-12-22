@@ -8,6 +8,17 @@ test('private language survives session resume and rejects a stale account', asy
 }) => {
   const { scope, actor } = await register(request)
   const uid = await login(page, actor.name, scope)
+  expect((await api(page, '/api/account/deletion', { confirm: true }, 'DELETE')).code).toBe(400)
+  expect(
+    (
+      await api(
+        page,
+        '/api/account/deletion',
+        { confirm: true, expectedSubject: 'other-account' },
+        'DELETE',
+      )
+    ).code,
+  ).toBe(403)
   const own = await callOperation(page, 'self', {})
   expect(own.status).toBe('ok')
   await page.goto('/profile')
@@ -38,7 +49,13 @@ test('private language survives session resume and rejects a stale account', asy
   ).toBe(400)
   expect(await api(page, '/api/user/', { name: 'Profile', bio: 'Notes' }, 'PATCH')).toMatchObject({
     code: 200,
-    body: { user: { name: 'Profile' } },
+    body: { id: uid, name: 'Profile', bio: 'Notes', created_at: own.account.createdAt },
+  })
+  expect((await api(page, '/api/user/')).body).toMatchObject({
+    id: uid,
+    name: 'Profile',
+    bio: 'Notes',
+    created_at: own.account.createdAt,
   })
   expect(await choose(uid, 'en')).toMatchObject({ status: 'ok' })
   await page.reload()

@@ -13,7 +13,7 @@ export const teamChangeOutput = v.union([
   }),
 ])
 
-export function ownershipTarget(data: unknown) {
+function ownershipTarget(data: unknown) {
   if (!isInputRecord(data)) throw new Error('無效的操作')
   if (!isOwnerAccountId(data.accountId)) throw new Error('需要帶有帳戶類型的 UUID')
   return { data, accountId: data.accountId }

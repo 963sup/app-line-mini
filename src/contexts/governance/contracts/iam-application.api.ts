@@ -8,6 +8,7 @@ export { readInvitations } from '../application/iam-read-invitations.query.ts'
 export { changeAccessInvitation } from '../application/iam-access-invitation.command.ts'
 
 export {
+  deleteOwnProfile,
   removeProfileWithIdentity,
   retryIdentityDeletionJobs,
   stageProfileRemoval,

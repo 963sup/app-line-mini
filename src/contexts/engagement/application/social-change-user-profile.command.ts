@@ -2,7 +2,7 @@ import type { ProfileStatusCommand } from '../domain/social-profile-status.vo.ts
 
 import type { ProfileChange } from '../ports/inbound/social-change-user-profile.in-port.ts'
 
-/** Select one profile operation. Deletion reports the durable Account result even when Auth retries. */
+/** Select one profile operation. Account erasure belongs to IAM. */
 export async function changeUserProfile(
   subject: string,
   command: ProfileChange,
@@ -11,7 +11,6 @@ export async function changeUserProfile(
       uid: string,
       status: ProfileStatusCommand,
     ) => Promise<{ status: 'not-found' | 'forbidden' | 'conflict' } | { status: 'ok' }>
-    remove: (uid: string) => Promise<boolean>
     rename: (
       uid: string,
       name: string,
@@ -27,10 +26,6 @@ export async function changeUserProfile(
   if (command.action === 'set-status' || command.action === 'clear-status') {
     if (command.expectedSubject !== subject) return { status: 'forbidden' } as const
     return ports.status(subject, command)
-  }
-  if (command.action === 'delete') {
-    const removed = await ports.remove(subject)
-    return removed ? { status: 'ok' } : { status: 'conflict' }
   }
   const renamed = await ports.rename(subject, command.name, command.bio, command.details)
   return renamed

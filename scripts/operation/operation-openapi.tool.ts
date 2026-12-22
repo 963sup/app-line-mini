@@ -142,22 +142,6 @@ export const routeComparison: Record<string, { reason: string; references: Array
       'DELETE /orgs/{org}/teams/{team_slug}',
     ],
   },
-  'POST /api/iam/memberships': {
-    reason: 'Bind membership and visibility to distinct user operations.',
-    references: [
-      'PUT /orgs/{org}/memberships/{username}',
-      'DELETE /orgs/{org}/memberships/{username}',
-      'PUT /orgs/{org}/public_members/{username}',
-      'DELETE /orgs/{org}/public_members/{username}',
-    ],
-  },
-  'POST /api/iam/team-memberships': {
-    reason: 'Use the existing named team routes after resolving both identities.',
-    references: [
-      'PUT /orgs/{org}/teams/{team_slug}/memberships/{username}',
-      'DELETE /orgs/{org}/teams/{team_slug}/memberships/{username}',
-    ],
-  },
   'POST /api/repository/access': {
     reason: 'Individual grants, team grants and base policy have different decision owners.',
     references: [

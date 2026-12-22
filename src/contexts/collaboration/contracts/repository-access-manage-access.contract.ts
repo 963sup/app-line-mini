@@ -1,4 +1,5 @@
-import { resourceFieldSchema, resourceInputSchema } from './repository-resource-fields.schema.ts'
+import { tryResourceInput } from '../../../core/resource/resource-input.core.ts'
+import { resourceFieldSchema } from './repository-resource-fields.schema.ts'
 import * as v from 'valibot'
 import { parseManageAccessInput } from './repository-manage-access-input.schema.ts'
 import { isOrganizationId } from '../../governance/contracts/organization-public.api.ts'
@@ -82,7 +83,14 @@ const peopleOutput = v.union([
   failure,
 ])
 
-const inputSchema = resourceInputSchema(parseManageAccessInput)
+const readAccess = tryResourceInput(parseManageAccessInput)
+function inputSchema<const T extends v.ObjectEntries>(entries: T) {
+  return v.pipe(
+    v.strictObject(entries),
+    v.transform((value) => readAccess(value)),
+    v.guard((value) => value !== undefined, '無效的授權操作'),
+  )
+}
 const actions = {
   inspect: {
     operationId: 'repository.accessPolicy.read',

@@ -1,3 +1,4 @@
+import { currentUser } from './iam-current-user.schema.ts'
 import { failure } from './iam-profile-change.schema.ts'
 import * as v from 'valibot'
 import { resourceFieldSchema } from './iam-resource-fields.schema.ts'
@@ -50,10 +51,7 @@ function profileContact(value: unknown) {
     ...(hireable !== undefined && { hireable }),
   }
 }
-const renameOutput = v.union([
-  v.object({ status: v.literal('ok'), user: v.object({ id: v.string(), name: v.string() }) }),
-  failure,
-])
+const renameOutput = v.union([currentUser, failure])
 
 const parseInput = tryResourceInput(parseUserProfile)
 export const userProfileContract = {
