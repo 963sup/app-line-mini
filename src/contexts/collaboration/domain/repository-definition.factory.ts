@@ -16,11 +16,17 @@ function isRepositoryOwnerKind(kind: unknown) {
 export type Repository = Readonly<{
   id: string
   name: string
+  homepage?: string
   description?: string
   address?: string
   owner: RepositoryOwner
 }>
 
+export function validHomepage(value: string) {
+  if (typeof value !== 'string' || value.length > 2048 || !URL.canParse(value)) return false
+  const url = new URL(value)
+  return (url.protocol === 'https:' || url.protocol === 'http:') && !url.username && !url.password
+}
 export function repositoryName(value: unknown): string | undefined {
   return isResourceField(value) ? value.trim() : undefined
 }
@@ -48,6 +54,7 @@ export type RepositoryCreation = Readonly<{ repository: Repository; version: Ver
 export function isValidRepositoryCreation({ repository, version }: RepositoryCreation): boolean {
   const branch = version.branches.at(0)
   if (
+    (repository.homepage !== undefined && !validHomepage(repository.homepage)) ||
     (repository.description !== undefined &&
       (typeof repository.description !== 'string' || repository.description.length > 512)) ||
     !repository.id.trim() ||
@@ -113,6 +120,7 @@ export function createRepository(
     repositoryCreation(
       {
         ...normalized,
+        ...(repository.homepage !== undefined && { homepage: repository.homepage }),
         ...(repository.description?.trim() && { description: repository.description.trim() }),
       },
       version,

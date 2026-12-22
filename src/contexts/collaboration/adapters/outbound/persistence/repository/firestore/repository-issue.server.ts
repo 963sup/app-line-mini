@@ -88,10 +88,8 @@ type IssueDocument = Omit<
   | 'contentHistory'
   | 'canEditContent'
 > & { createIntentHash?: string; copyOrigin?: ContentBlock['copyOrigin'] }
-const createIntentHash = (
-  title: string,
-  content: Pick<Issue, 'issueFields' | 'issueType' | 'body' | 'sourceDiscussionId' | 'sourceBlock'>,
-) => stableTupleKey(issueCreationIdentity(title, content))
+const createIntentHash = (title: string, content: Parameters<typeof issueCreationIdentity>[1]) =>
+  stableTupleKey(issueCreationIdentity(title, content))
 
 export function firestoreIssues(
   firestoreRepositories: RepositoryProvider,
@@ -188,10 +186,7 @@ export function firestoreIssues(
     scope: Scope,
     id: string,
     title: string,
-    content: Pick<
-      Issue,
-      'issueFields' | 'issueType' | 'body' | 'sourceDiscussionId' | 'sourceBlock'
-    > = {},
+    content: Parameters<typeof issueCreationIdentity>[1] = {},
     bus = defaultEvents,
   ) {
     const { db: activeDb, transaction } = firestoreTransaction(atomic)
@@ -236,6 +231,29 @@ export function firestoreIssues(
     const mentionedUserIds = await readableMentions(atomic, scope.id, content.body, scope.subject)
     const { issue: initial, event } = plan.prepare(number, now, mentionedUserIds)
     const issue: IssueDocument = initial
+    let assignmentEvent
+    if (content.initialAssigneeId) {
+      const recipient = content.initialAssigneeId
+      const assignmentPlan = planIssueChange(
+        initial,
+        { repositoryId: scope.id, issueId: id, actorId: scope.subject },
+        initial.version,
+        { action: 'assign', assigneeId: recipient },
+      )
+      if (!assignmentPlan) return
+      const exists = await accountUserExists(atomic, recipient)
+      const readable = exists && !!(await repositories.readable(scope.id, recipient, transaction))
+      const accepted = acceptIssueChange(
+        assignmentPlan,
+        { id: recipient, exists, readable },
+        now,
+        now,
+        stableTupleKey,
+      )
+      if (accepted?.published?.type !== 'issue.assigned') return
+      assignmentEvent = accepted.published
+      Object.assign(issue, accepted.patch)
+    }
     if (content.sourceBlock) {
       const state = await versionReader(db, repositories, transaction).state(scope.id)
       const resolved = resolveIssueCreationBlock(scope.id, content, state)
@@ -256,6 +274,10 @@ export function firestoreIssues(
     transaction.create(reference, issue)
     transaction.set(counter, { last: number, shared: true })
     bus.publish(atomic, event)
+    if (assignmentEvent) {
+      transaction.create(assignments.doc(assignmentEvent.id), assignmentEvent)
+      bus.publish(atomic, assignmentEvent)
+    }
     return { id, ...issue }
   }
 
@@ -300,7 +322,15 @@ export function firestoreIssues(
       const accepted = acceptIssueChange(plan, candidate, observedAt, occurredAt, stableTupleKey)
       if (!accepted) return
       const { patch, timeline, published } = accepted
-      const next: IssueDocument = { ...current, ...patch }
+      const next: IssueDocument = {
+        ...current,
+        ...patch,
+        ...(command.action === 'close'
+          ? { closedAt: occurredAt }
+          : command.action === 'reopen'
+            ? { closedAt: null }
+            : {}),
+      }
       if (published?.type === 'issue.assigned')
         transaction.create(assignments.doc(published.id), published)
       if (timeline) recordIssueTimeline(transaction, reference, scope.id, scope.subject, timeline)

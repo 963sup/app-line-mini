@@ -14,6 +14,7 @@ vi.mock('../../src/bootstrap/bootstrap-public.server.ts', () => ({
   ) => invoke({ subject: 'person' }, input),
 }))
 vi.mock('../../src/bootstrap/operations/account/account-public.server.ts', () => ({
+  publicUsernamesForActor: vi.fn(() => Promise.resolve(new Map([['u', 'alice']]))),
   resolveUsernameForActor: (_actor: unknown, { username }: { username: string }) =>
     username === 'alice'
       ? { status: 'current', target: { kind: 'User', id: 'actor-alice' } }
@@ -196,4 +197,65 @@ it('resolves one current assignee login, and rejects ambiguous or unknown assign
   expect((await patch({ assignee: 'missing' })).status).toBe(404)
   expect((await patch({ assignee: 'alice', assigneeId: 'forged' })).status).toBe(400)
   expect((await patch({ assignees: ['alice', 'bob'] })).status).toBe(400)
+})
+it('binds comment author links to current public names and hides unbound identities', async () => {
+  const get = async () =>
+    (
+      await listIssueComments({
+        params: { ...params, issue_number: '1' },
+        request: new Request(base + '/1/comments'),
+      })
+    ).json()
+  expect(await get()).toMatchObject([
+    {
+      user: {
+        id: 'u',
+        login: 'alice',
+        url: 'https://example.org/api/users/alice',
+        repos_url: 'https://example.org/api/users/alice/repos',
+      },
+    },
+  ])
+  const { publicUsernamesForActor } =
+    await import('../../src/bootstrap/operations/account/account-public.server.ts')
+  vi.mocked(publicUsernamesForActor).mockResolvedValueOnce(new Map())
+  expect(await get()).toMatchObject([{ user: null }])
+})
+it('resolves one create-time assignee, refusing ambiguous and unknown names before creation', async () => {
+  const { createIssue } =
+    await import('../../src/contexts/collaboration/adapters/inbound/http/repository/issue/manage-issue.http.server.ts')
+  const create = (body: object) =>
+    createIssue({
+      params,
+      request: new Request(base, {
+        method: 'POST',
+        body: JSON.stringify({ title: 'A', requestId: 'r', ...body }),
+      }),
+    })
+  expect((await create({ assignee: 'alice' })).status).toBe(201)
+  expect((await create({ assignees: ['alice'] })).status).toBe(201)
+  expect((await create({ assignee: 'other' })).status).toBe(404)
+  expect((await create({ assignee: 'alice', assignees: [] })).status).toBe(400)
+  expect((await create({ assignees: ['alice', 'other'] })).status).toBe(400)
+})
+it('projects author and assignee independently and uses only the actual close occurrence', async () => {
+  const { issueResource } =
+    await import('../../src/contexts/collaboration/adapters/inbound/http/repository/issue/issue-resource.http.server.ts')
+  const row = { ...rows[0], closeReason: 'completed' as const, closedAt: 2000, updatedAt: 5000 }
+  const names = new Map([
+    ['actor-bob', 'bob'],
+    ['actor-alice', 'alice'],
+  ])
+  const projected = issueResource(new Request(base), params, row, names)
+  expect(projected).toMatchObject({
+    user: { login: 'bob' },
+    assignee: { login: 'alice' },
+    closed_at: '1970-01-01T00:00:02.000Z',
+    comments: 1,
+    labels_url: base + '/1/labels{/name}',
+    events_url: base + '/1/events',
+  })
+  expect(
+    issueResource(new Request(base), params, { ...row, closeReason: null }, new Map()),
+  ).toMatchObject({ user: null, assignee: null, closed_at: null })
 })

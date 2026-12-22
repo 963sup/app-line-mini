@@ -1,4 +1,5 @@
 import { repositoryIdentityFields } from './repository-projection.schema.ts'
+import { validHomepage } from '../domain/repository-definition.factory.ts'
 import * as v from 'valibot'
 import { resourceFieldSchema } from './repository-resource-fields.schema.ts'
 
@@ -8,6 +9,7 @@ export const createRepositoryContract = {
   http: { method: 'POST', path: '/api/user/repos', status: 201 },
   input: v.strictObject({
     name: resourceFieldSchema,
+    homepage: v.optional(v.pipe(v.string(), v.trim(), v.check(validHomepage))),
     description: v.optional(v.pipe(v.string(), v.trim(), v.maxLength(512))),
     private: v.optional(v.literal(true)),
     visibility: v.optional(v.literal('private')),
@@ -18,6 +20,11 @@ export const createRepositoryContract = {
       status: v.literal('ok'),
       id: repositoryIdentityFields.id,
       name: v.string(),
+      homepage: v.nullable(v.string()),
+      description: v.nullable(v.string()),
+      private: v.boolean(),
+      archived: v.boolean(),
+      fork: v.boolean(),
       node_id: v.string(),
       ...v.partial(v.omit(v.object(repositoryIdentityFields), ['id', 'name', 'node_id'])).entries,
       repository: v.object({ id: v.string(), name: v.string() }),

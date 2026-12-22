@@ -59,6 +59,7 @@ export type IssueTimelineEvent = Readonly<{
 export type Issue = Readonly<{
   issueType?: string
   issueFields?: Array<{ field_id: string; value: string | number }>
+  closedAt?: number | null
   commentCount?: number
   assigneeId: string | null
   id: string

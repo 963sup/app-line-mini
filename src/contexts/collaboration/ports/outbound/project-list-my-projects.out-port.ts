@@ -43,9 +43,11 @@ type ItemTimes = { createdAt?: number; updatedAt?: number; archivedAt?: number }
 export type ProjectItem = (DraftProjectItem | IssueProjectItem) & ItemTimes
 
 export interface ProjectListEntry {
+  createdAt?: number
+  createdBy?: string
   updatedAt?: number
   visibility?: { visible: boolean; version: number }
-  lifecycle?: { closed: boolean; version: number }
+  lifecycle?: { closed: boolean; version: number; closedAt?: number }
   views?: Array<ProjectViewSummary>
   fields?: Array<ProjectField>
   id: string

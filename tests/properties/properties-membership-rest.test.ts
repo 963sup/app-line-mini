@@ -243,3 +243,74 @@ it('never upgrades indirect team membership or a stale maintainer marker to a di
   expect(await (await get()).json()).toMatchObject({ role: 'member', state: 'active', version: 7 })
   expect(teamWrite).not.toHaveBeenCalled()
 })
+
+it('separates account membership from team grants and binds each team to its owning account', async () => {
+  const { safeParse } = await import('valibot')
+  const { changeTeamMembershipContract: t } =
+    await import('../../src/contexts/governance/contracts/organization-membership-change-team-membership.contract.ts')
+  const { changeOwnerEligibilityContract: m } =
+    await import('../../src/contexts/governance/contracts/organization-membership-change-owner-eligibility.contract.ts')
+  for (const owner of [accountId, accountId.replace('organization', 'enterprise')]) {
+    const base = { accountId: owner, userId: 'uid', expectedVersion: 1 }
+    const member = { ...base, action: 'add-member' }
+    const grant = { ...base, teamId: owner + '/' + id, action: 'grant' }
+    expect(safeParse(t.input, grant).success).toBe(true)
+    expect(safeParse(m.input, member).success).toBe(true)
+    expect(
+      safeParse(t.input, { ...grant, teamId: owner.replace('1111', '3333') + '/' + id }).success,
+    ).toBe(false)
+    expect(safeParse(m.input, { ...member, teamId: grant.teamId }).success).toBe(false)
+    expect(safeParse(t.input, { ...grant, visible: true }).success).toBe(false)
+  }
+})
+it('exposes separate canonical organization and member link templates without request query data', async () => {
+  const response = await addMember({ params, request: request('PUT', { role: 'member' }) })
+  expect(await response.json()).toMatchObject({
+    organization: {
+      members_url: 'https://example.org/api/orgs/studio/members{/member}',
+      public_members_url: 'https://example.org/api/orgs/studio/public_members{/member}',
+      description: null,
+    },
+    user: {
+      followers_url: 'https://example.org/api/users/alice/followers',
+      following_url: 'https://example.org/api/users/alice/following{/other_user}',
+      site_admin: false,
+    },
+  })
+})
+it('routes organization changes by current names and enterprise changes by stable scope', async () => {
+  const { membershipRequest } =
+    await import('../../src/interfaces/app/features/iam/membership/iam-membership-request.model.ts')
+  const address = { username: 'studio', slug: 'ops' }
+  const user = { username: 'alice', slug: null }
+  const input = {
+    accountId,
+    teamId: accountId + '/' + id,
+    userId: 'uid',
+    version: 7,
+    remove: false,
+    role: 'maintainer' as const,
+  }
+  expect(membershipRequest(input, address, user)).toEqual({
+    path: '/api/orgs/studio/teams/ops/memberships/alice',
+    method: 'PUT',
+    body: { role: 'maintainer' },
+    version: 7,
+  })
+  expect(
+    membershipRequest(
+      { ...input, teamId: undefined, role: undefined, remove: true },
+      { ...address, slug: null },
+      user,
+    ),
+  ).toMatchObject({ path: '/api/orgs/studio/memberships/alice', method: 'DELETE', body: {} })
+  expect(membershipRequest(input, { ...address, slug: null }, user)).toBeUndefined()
+  expect(
+    membershipRequest(
+      { ...input, accountId: accountId.replace('organization', 'enterprise') },
+      address,
+      user,
+    ),
+  ).toBeUndefined()
+  expect(membershipRequest({ ...input, visible: true }, address, user)).toBeUndefined()
+})

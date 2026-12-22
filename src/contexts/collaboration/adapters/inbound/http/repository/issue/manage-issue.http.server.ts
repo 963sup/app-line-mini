@@ -1,5 +1,8 @@
-import { resolveUsernameForActor } from '../../../../../../../bootstrap/operations/account/account-public.server.ts'
-import { commentProjection, issueResource } from './issue-resource.http.server.ts'
+import {
+  publicUsernamesForActor,
+  resolveUsernameForActor,
+} from '../../../../../../../bootstrap/operations/account/account-public.server.ts'
+import { commentProjection, issueActors, issueResource } from './issue-resource.http.server.ts'
 import { resolveRepositoryRoute } from '../repository/resolve-repository.http.server.ts'
 import type { RepositoryRoute } from '../repository/resolve-repository.http.server.ts'
 import { issueOperation } from '../../../../../../../bootstrap/operations/issue/issue-public.server.ts'
@@ -28,9 +31,26 @@ export async function createIssue({ request, params: route }: IssueRequest) {
     request,
     createIssueContract,
     async (data) => {
-      const result = await httpResult(withPrincipal(request, data, issueOperation(request)))
+      const result = await httpResult(
+        withPrincipal(request, data, async (actor, input) => {
+          const execute = issueOperation(request)
+          if (input.action !== 'create' || !('initialLogin' in input)) return execute(actor, input)
+          const { initialLogin, ...command } = input
+          if (!initialLogin) return execute(actor, command)
+          const name = await resolveUsernameForActor(actor, {
+            subject: actor.subject,
+            username: initialLogin,
+          })
+          if (name.status !== 'current' || name.target.kind !== 'User')
+            return { status: 'not-found' } as const
+          return execute(actor, { ...command, initialAssigneeId: name.target.id })
+        }),
+      )
       if (result.status !== 'ok') return result
-      return { status: 'ok' as const, ...issueResource(request, route, result.issue) }
+      return {
+        status: 'ok' as const,
+        ...issueResource(request, route, result.issue, await issueActors(request, [result.issue])),
+      }
     },
     {},
     (body) => ({ resource: params, body }),
@@ -48,14 +68,24 @@ export async function commentOnIssue({ request, params: route }: IssueRequest) {
     request,
     commentIssueContract,
     async (data) => {
-      const result = await httpResult(withPrincipal(request, data, issueOperation(request)))
-      if (result.status !== 'ok') return result
-      const row = result.issue.comments?.find((item) => !item.deleted && !item.moderated)
-      if (!row) return { status: 'not-found' as const, message: 'Not Found' }
-      return {
-        status: 'ok' as const,
-        ...commentProjection(request, route, result.issue.number, row),
-      }
+      return httpResult(
+        withPrincipal(request, data, async (actor, input) => {
+          const result = await issueOperation(request)(actor, input)
+          if (result.status !== 'ok') return result
+          const row = result.issue.comments?.find((item) => !item.deleted && !item.moderated)
+          if (!row) return { status: 'not-found' as const, message: 'Not Found' }
+          return {
+            status: 'ok' as const,
+            ...commentProjection(
+              request,
+              route,
+              result.issue.number,
+              row,
+              (await publicUsernamesForActor(actor, [row.authorId])).get(row.authorId),
+            ),
+          }
+        }),
+      )
     },
     {},
     (body) => ({ resource: params, body }),
@@ -90,7 +120,10 @@ export async function updateIssue({ request, params: route }: IssueRequest) {
         }),
       )
       if (result.status !== 'ok') return result
-      return { status: 'ok' as const, ...issueResource(request, route, result.issue) }
+      return {
+        status: 'ok' as const,
+        ...issueResource(request, route, result.issue, await issueActors(request, [result.issue])),
+      }
     },
     {},
     (body) => ({ resource: params, body }),

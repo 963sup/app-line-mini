@@ -46,6 +46,7 @@ vi.mock('../../src/bootstrap/operations/account/account-public.server.ts', () =>
       status: 'current',
       target: { kind: username === 'org' ? 'Organization' : 'User', id: username },
     }),
+  publicUsernamesForActor: () => Promise.resolve(new Map([['creator', 'bob']])),
   slugsForActor: vi.fn(),
 }))
 vi.mock('../../src/bootstrap/operations/repository/repository-public.server.ts', () => ({
@@ -74,7 +75,15 @@ vi.mock('../../src/bootstrap/operations/project/project-public.server.ts', () =>
                   },
                 ],
               },
-              { id: 'two', number: 2, title: 'Two', lifecycle: { closed: true } },
+              {
+                id: 'two',
+                number: 2,
+                title: 'Two',
+                createdBy: 'creator',
+                createdAt: 1000,
+                updatedAt: 3000,
+                lifecycle: { closed: true, closedAt: 2000 },
+              },
             ],
           },
     ),
@@ -98,8 +107,14 @@ it('never defaults another username to the caller and binds item paths by owner,
   ).toBe(403)
   expect(
     await (await listOrganizationProjects({ request, params: { org: 'org' } })).json(),
-  ).toEqual([
+  ).toMatchObject([
     {
+      creator: { id: 'creator', login: 'bob' },
+      created_at: '1970-01-01T00:00:01.000Z',
+      closed_at: '1970-01-01T00:00:02.000Z',
+      updated_at: '1970-01-01T00:00:03.000Z',
+      deleted_by: null,
+      deleted_at: null,
       id: 'two',
       number: 2,
       title: 'Two',

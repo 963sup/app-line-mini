@@ -1,5 +1,8 @@
 /** Named account operations shared by transport adapters. Keep deferred entry points separate. */
-export { listAddressesForActor } from './addresses/account-list-addresses.server.ts'
+export {
+  listAddressesForActor,
+  publicUsernamesForActor,
+} from './addresses/account-list-addresses.server.ts'
 export { listMyAccountsForActor } from './directory/account-list-my-accounts.server.ts'
 export { readAccountForActor } from './directory/account-read-account.server.ts'
 export {

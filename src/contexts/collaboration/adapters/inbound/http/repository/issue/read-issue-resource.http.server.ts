@@ -1,5 +1,8 @@
-import { resolveUsernameForActor } from '../../../../../../../bootstrap/operations/account/account-public.server.ts'
-import { commentProjection, issueResource } from './issue-resource.http.server.ts'
+import {
+  publicUsernamesForActor,
+  resolveUsernameForActor,
+} from '../../../../../../../bootstrap/operations/account/account-public.server.ts'
+import { commentProjection, issueActors, issueResource } from './issue-resource.http.server.ts'
 
 import { listIssueCommentsContract } from '../../../../../contracts/repository-issue-list-issue-comments.contract.ts'
 import { resolveRepositoryRoute } from '../repository/resolve-repository.http.server.ts'
@@ -94,7 +97,7 @@ export async function listIssues({
         data.sort === 'comments'
           ? (row.commentCount ?? 0)
           : ((data.sort === 'updated' ? row.updatedAt : undefined) ?? row.createdAt ?? 0)
-      return result.issues
+      const page = result.issues
         .filter(
           (row) =>
             (data.state === 'all' || (row.closeReason === null) === (data.state === 'open')) &&
@@ -102,7 +105,8 @@ export async function listIssues({
         )
         .sort((a, b) => sign * (timestamp(a) - timestamp(b) || a.number - b.number))
         .slice(start, start + data.per_page)
-        .map((row) => issueResource(request, route, row))
+      const names = await issueActors(request, page)
+      return page.map((row) => issueResource(request, route, row, names))
     },
     {},
     () => {
@@ -137,7 +141,10 @@ export async function readIssue({
       const row = result.issues.find((item) => item.number === data.detailNumber)
       if (!row) return { status: 'not-found' as const, message: 'Not Found' }
       headers.set('x-can-manage-issues', String(result.canManage))
-      return { status: 'ok' as const, ...issueResource(request, route, row) }
+      return {
+        status: 'ok' as const,
+        ...issueResource(request, route, row, await issueActors(request, [row])),
+      }
     },
     {},
     (body) => {
@@ -166,21 +173,36 @@ export async function listIssueComments({
     request,
     listIssueCommentsContract,
     async (input) => {
-      const result = await httpResult(withPrincipal(request, input.issue, listIssuesForActor))
-      if (result.status !== 'ok') return result
-      const issue = result.issues.find((row) => row.number === input.issue.detailNumber)
-      if (!issue) return { status: 'not-found' as const, message: 'Not Found' }
-      const start = (input.page - 1) * input.per_page
-      const since = input.since ? Date.parse(input.since) : undefined
-      return (issue.comments ?? [])
-        .filter(
-          (row) =>
-            !row.deleted &&
-            !row.moderated &&
-            (since === undefined || (row.updatedAt ?? row.createdAt ?? 0) > since),
-        )
-        .slice(start, start + input.per_page)
-        .map((row) => commentProjection(request, route, issue.number, row))
+      const response = await httpResult(
+        withPrincipal(request, input.issue, async (actor, query) => {
+          const result = await listIssuesForActor(actor, query)
+          if (result.status !== 'ok') return result
+          const issue = result.issues.find((row) => row.number === input.issue.detailNumber)
+          if (!issue) return { status: 'not-found' as const }
+          const start = (input.page - 1) * input.per_page
+          const since = input.since ? Date.parse(input.since) : undefined
+          const page = (issue.comments ?? [])
+            .filter(
+              (row) =>
+                !row.deleted &&
+                !row.moderated &&
+                (since === undefined || (row.updatedAt ?? row.createdAt ?? 0) > since),
+            )
+            .slice(start, start + input.per_page)
+
+          const names = await publicUsernamesForActor(
+            actor,
+            page.map((row) => row.authorId),
+          )
+          return {
+            status: 'ok' as const,
+            rows: page.map((row) =>
+              commentProjection(request, route, issue.number, row, names.get(row.authorId)),
+            ),
+          }
+        }),
+      )
+      return response.status === 'ok' ? response.rows : response
     },
     {},
     () => {

@@ -16,15 +16,19 @@ const output = v.union([
 const actions = {
   'membership-visibility': {
     operationId: 'iam.member.setVisibility',
-    input: v.object({ ...scope, action: v.literal('membership-visibility'), visible: v.boolean() }),
+    input: v.strictObject({
+      ...scope,
+      action: v.literal('membership-visibility'),
+      visible: v.boolean(),
+    }),
   },
   'add-member': {
     operationId: 'iam.member.add',
-    input: v.object({ ...scope, action: v.literal('add-member') }),
+    input: v.strictObject({ ...scope, action: v.literal('add-member') }),
   },
   'remove-member': {
     operationId: 'iam.member.remove',
-    input: v.object({ ...scope, action: v.literal('remove-member') }),
+    input: v.strictObject({ ...scope, action: v.literal('remove-member') }),
   },
 }
 

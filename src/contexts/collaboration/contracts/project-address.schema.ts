@@ -1,3 +1,4 @@
+import { publicUser } from '../../governance/contracts/organization-public.api.ts'
 import * as v from 'valibot'
 import { isAsciiResourceId } from '../../../core/resource/resource-input.core.ts'
 import { resourceFieldSchema } from './project-resource-fields.schema.ts'
@@ -25,11 +26,19 @@ export const projectDirectoryOutput = v.union([
       id: v.pipe(v.string(), v.nonEmpty(), v.maxLength(1500)),
       node_id: v.string(),
       owner: v.object({
+        ...publicUser.entries,
         id: v.pipe(v.string(), v.nonEmpty(), v.maxLength(128)),
         login: v.string(),
         type: v.picklist(['Organization', 'User']),
       }),
-      updated_at: v.optional(v.string()),
+      creator: v.nullable(publicUser),
+      description: v.nullable(v.string()),
+      short_description: v.nullable(v.string()),
+      deleted_at: v.nullable(v.string()),
+      deleted_by: v.nullable(publicUser),
+      closed_at: v.nullable(v.string()),
+      created_at: v.string(),
+      updated_at: v.string(),
       title: v.string(),
       number: v.pipe(v.number(), v.safeInteger(), v.minValue(1)),
       public: v.boolean(),
@@ -102,3 +111,5 @@ export const projectInclusionOutput = v.union([
 ])
 export const projectRemovalInput = v.strictObject({ ...project, item_id: id })
 export const projectRemovalOutput = v.union([v.object({ status: v.literal('ok') }), failure])
+
+export { publicUserIdentity } from '../../governance/contracts/organization-public.api.ts'

@@ -17,6 +17,8 @@ const commandBodies = {
   create: v.strictObject({
     ...actor,
     title: resourceFieldSchema,
+    assignee: v.optional(v.nullable(login)),
+    assignees: v.optional(v.pipe(v.array(login), v.maxLength(1))),
     type: v.optional(
       v.pipe(
         v.string(),
@@ -84,9 +86,12 @@ export function issueCommandInput(
           comments: action === 'comment',
         })
         if (command.action !== action) throw new Error('Issue action mismatch')
+        if (command.action === 'create' && 'assignee' in body && 'assignees' in body)
+          throw Error('Ambiguous assignment')
         if (command.action === 'create' && 'title' in body && 'requestId' in body)
           return {
             ...command,
+            initialLogin: body.assignee ?? body.assignees?.[0],
             ...(body.type && { issueType: body.type }),
             ...(body.issue_field_values && { issueFields: body.issue_field_values }),
           }

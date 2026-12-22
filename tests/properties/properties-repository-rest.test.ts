@@ -229,6 +229,9 @@ it('keeps creation authority on the directory RPC and exposes repository arrays 
   const rows = directory.repositories.map((row) => ({
     ...row,
     node_id: 'Repository:' + row.id,
+    private: true,
+    description: null,
+    homepage: null,
     archived: false,
   }))
   expect(parse(c.output, rows)).toEqual(rows)
@@ -849,7 +852,7 @@ it('projects comment identity, author and timestamps without fabricating a missi
   const request = new Request('https://example.org')
   const route = { owner: 'org', repo: 'repo' }
   const row = { authorId: 'author', id: 'comment', body: 'ok', createdAt: 1000 }
-  expect(commentProjection(request, route, 3, row)).toMatchObject({
+  expect(commentProjection(request, route, 3, row, 'alice')).toMatchObject({
     id: 'comment',
     node_id: 'IssueComment:comment',
     user: { id: 'author' },
@@ -886,7 +889,89 @@ it('keeps public identities on successful writes and enforces integer references
   const repository = { id: 'stable', name: 'site' }
   expect(v.safeParse(creation.output, { status: 'ok', repository }).success).toBe(false)
   const resource = { status: 'ok', ...repositoryIdentity('stable', 'acme', 'site') }
-  expect(v.safeParse(creation.output, { ...resource, repository }).success).toBe(true)
+  expect(
+    v.safeParse(creation.output, {
+      ...resource,
+      repository,
+      homepage: null,
+      description: null,
+      private: true,
+      archived: false,
+      fork: false,
+    }).success,
+  ).toBe(true)
   for (const number of ['1', 0, -1, 1.1, Number.MAX_SAFE_INTEGER + 1])
     expect(v.safeParse(read.output, { ...resource, number }).success).toBe(false)
+})
+it('requires triage authority and binds initial assignment to the creation receipt', async () => {
+  const { issueCreationAccess, issueCreationIdentity, planIssueCreation } =
+    await import('../../src/contexts/collaboration/domain/repository-issue-publication.policy.ts')
+  const metadata = { initialAssigneeId: 'alice' }
+  expect(issueCreationAccess(metadata)).toBe('triage')
+  expect(issueCreationIdentity('A', metadata)).not.toEqual(
+    issueCreationIdentity('A', { initialAssigneeId: 'bob' }),
+  )
+  const target = { repositoryId: 'repo', actorId: 'sender', archived: false, id: 'id' }
+  const first = planIssueCreation(undefined, target, 'A', metadata, 'key')
+  if (first?.kind !== 'create') throw Error('Expected create')
+  const { issue } = first.prepare(1, 1000, [])
+  const again = planIssueCreation(
+    { ...issue, assigneeId: 'bob', collaborationRevision: 3 },
+    target,
+    'A',
+    metadata,
+    'key',
+  )
+  if (again?.kind !== 'replay') throw Error('Expected replay')
+  expect(again.result()).toMatchObject({
+    assigneeId: 'alice',
+    version: 2,
+    collaborationRevision: 2,
+  })
+  expect(
+    planIssueCreation(issue, target, 'A', { initialAssigneeId: 'bob' }, 'changed'),
+  ).toBeUndefined()
+})
+it('keeps a repository homepage separate from its public owner address', async () => {
+  const { createRepositoryForActor } =
+    await import('../../src/contexts/collaboration/application/repository-create-repository.command.ts')
+  const { createRepositoryContract: c } =
+    await import('../../src/contexts/collaboration/contracts/repository-create-repository.contract.ts')
+  const { parse, safeParse } = await import('valibot')
+  for (const homepage of ['javascript:alert(1)', 'https://user:pass@example.org', 'invalid'])
+    expect(safeParse(c.input, { name: 'demo', homepage }).success).toBe(false)
+  const homepage = 'https://example.org/info'
+  const fields = parse(c.input, { name: 'demo', homepage })
+  const result = await createRepositoryForActor(
+    'u',
+    { ownerId: 'u', ...fields },
+    {
+      owner: () => Promise.resolve({ owner: { kind: 'User', id: 'u' } }),
+      create: ({ repository }) => {
+        expect(repository).toMatchObject({ homepage })
+        return Promise.resolve({ id: 'r', name: 'demo' })
+      },
+    },
+    { id: 'r', at: 1 },
+  )
+  expect(result.status).toBe('ok')
+})
+it('uses the resolved repository owner on named lists and never assigns membership rows to the viewer', async () => {
+  const { directoryIdentity } =
+    await import('../../src/contexts/collaboration/contracts/repository-projection.schema.ts')
+  const row = { id: 'r', name: 'demo' }
+  expect(directoryIdentity(row, 'org', undefined)).toMatchObject({
+    full_name: 'org/demo',
+    url: '/api/repos/org/demo',
+    private: true,
+    description: null,
+    homepage: null,
+  })
+  expect(directoryIdentity(row, 'viewer', 'member')).not.toHaveProperty('full_name')
+  expect(directoryIdentity({ ...row, visibility: { visible: true } }, 'org', 'all')).toMatchObject({
+    private: false,
+  })
+  expect(
+    directoryIdentity({ ...row, visibility: { visible: true, kind: 'internal' } }, 'org', 'all'),
+  ).toMatchObject({ private: true })
 })

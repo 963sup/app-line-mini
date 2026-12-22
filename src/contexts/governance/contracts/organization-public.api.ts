@@ -102,3 +102,5 @@ export type TitledResource = { id: string; title: string }
 export function compareByTitle(a: TitledResource, b: TitledResource) {
   return a.title.toLowerCase().localeCompare(b.title.toLowerCase()) || a.id.localeCompare(b.id)
 }
+
+export { publicUser, publicUserIdentity } from './organization-membership-rest.schema.ts'

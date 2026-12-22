@@ -9,7 +9,7 @@ import type { Issue } from './repository-issue-detail.entity.ts'
 type Content = Pick<
   Issue,
   'issueType' | 'issueFields' | 'body' | 'sourceDiscussionId' | 'sourceBlock'
->
+> & { initialAssigneeId?: string }
 type Source = Pick<
   Issue,
   | 'repositoryId'
@@ -26,7 +26,11 @@ type Created = Source &
   Pick<Issue, 'title' | 'contentRevision'> & { createIntentHash?: string }
 
 export function issueCreationAccess(content: Content) {
-  return content.sourceBlock || content.issueFields || content.issueType ? 'write' : 'read'
+  return content.sourceBlock || content.issueFields || content.issueType
+    ? 'write'
+    : content.initialAssigneeId
+      ? 'triage'
+      : 'read'
 }
 
 /** The ordered components of the existing creation receipt, including a pinned block when present. */
@@ -44,6 +48,7 @@ export function issueCreationIdentity(title: string, content: Content) {
           ]),
         ]
       : []),
+    ...(content.initialAssigneeId ? ['assignee', content.initialAssigneeId] : []),
     ...(block ? [block.branch, block.commitId, block.documentId, block.blockId] : []),
   ]
 }
@@ -93,12 +98,14 @@ export function planIssueCreation(
   content: Content,
   createIntentHash: string,
 ) {
+  const { initialAssigneeId, ...fields } = content
   const { repositoryId, id, actorId } = target
   if (current) {
     const matches =
       current.createIntentHash !== undefined
         ? current.createIntentHash === createIntentHash
-        : !content.issueFields &&
+        : !content.initialAssigneeId &&
+          !content.issueFields &&
           !content.issueType &&
           !content.sourceBlock &&
           !current.sourceBlock &&
@@ -128,7 +135,7 @@ export function planIssueCreation(
           repositoryId,
           number: current.number,
           title,
-          ...content,
+          ...fields,
           createdBy: current.createdBy,
           createdAt: current.createdAt,
           updatedAt: current.createdAt,
@@ -136,6 +143,11 @@ export function planIssueCreation(
           collaborationRevision: 1,
           ...(mentions?.length && { mentionedUserIds: mentions }),
           ...initialIssueState(),
+          ...(initialAssigneeId && {
+            assigneeId: initialAssigneeId,
+            version: 2,
+            collaborationRevision: 2,
+          }),
         }
       },
     }
@@ -148,7 +160,7 @@ export function planIssueCreation(
         repositoryId,
         number,
         title,
-        ...content,
+        ...fields,
         createdBy: actorId,
         createdAt: now,
         updatedAt: now,

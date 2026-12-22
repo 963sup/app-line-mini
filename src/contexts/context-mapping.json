@@ -1,4 +1,6 @@
 {
+  "collaboration/contracts/project-address.schema.ts": ["organization"],
+  "collaboration/contracts/repository-issue-list-issue-comments.contract.ts": ["organization"],
   "collaboration/ports/outbound/project-list-my-projects.out-port.ts": ["repository"],
   "collaboration/application/repository-read-pulse.query.ts": ["workforce"],
   "collaboration/contracts/project-set-visibility.contract.ts": ["repository"],

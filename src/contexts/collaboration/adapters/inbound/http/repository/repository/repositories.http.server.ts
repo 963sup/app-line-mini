@@ -1,4 +1,7 @@
-import { repositoryIdentity } from '../../../../../contracts/repository-projection.schema.ts'
+import {
+  directoryIdentity,
+  repositoryIdentity,
+} from '../../../../../contracts/repository-projection.schema.ts'
 import { withPrincipal } from '../../../../../../../bootstrap/bootstrap-public.server.ts'
 import {
   contractJsonEndpoint,
@@ -27,7 +30,14 @@ function projectPage(
   result:
     | Awaited<ReturnType<typeof listRepositoriesForActor>>
     | { status: 'unauthenticated' | 'forbidden' },
-  data: { ownerId: string; page: number; per_page: number; direction?: 'asc' | 'desc' },
+  data: {
+    ownerId: string
+    page: number
+    per_page: number
+    direction?: 'asc' | 'desc'
+    type?: string
+  },
+  login?: string,
 ) {
   if (result.status !== 'ok')
     return {
@@ -44,6 +54,7 @@ function projectPage(
     } = row
     return {
       ...row,
+      ...directoryIdentity(row, login, data.type),
       node_id: 'Repository:' + row.id,
       archived: Boolean(facts.archived),
       ...(facts.createdAt !== undefined && { created_at: new Date(facts.createdAt).toISOString() }),
@@ -101,7 +112,7 @@ export async function listUserRepositories({
     (data) => withPrincipal(request, data, listRepositoriesForActor),
     {},
     () => directoryQuery(request, ownerId),
-    projectPage,
+    (result, data) => projectPage(result, data, params.username),
   )
 }
 export async function listOrganizationRepositories({ request, params }: OrganizationRequest) {
@@ -113,7 +124,7 @@ export async function listOrganizationRepositories({ request, params }: Organiza
     (data) => withPrincipal(request, data, listRepositoriesForActor),
     {},
     () => directoryQuery(request, ownerId),
-    projectPage,
+    (result, data) => projectPage(result, data, params.org),
   )
 }
 export async function listPersonalRepositories({ request }: { request: Request }) {
@@ -123,13 +134,18 @@ export async function listPersonalRepositories({ request }: { request: Request }
       { status: actor.status, message: 'Authentication failed' },
       actor.status === 'forbidden' ? 403 : 401,
     )
+  const account = await readManagedUsername(actor, {
+    subject: actor.subject,
+    target: { kind: 'User', id: actor.subject },
+  })
+  const login = account.status === 'current' ? account.username : undefined
   return contractJsonEndpoint(
     request,
     listPersonalRepositoriesContract,
     (data) => withPrincipal(request, data, listRepositoriesForActor),
     {},
     () => directoryQuery(request, actor.subject, true),
-    projectPage,
+    (result, data) => projectPage(result, data, login),
   )
 }
 export function createPersonalRepository({ request }: { request: Request }) {
@@ -140,13 +156,22 @@ export function createPersonalRepository({ request }: { request: Request }) {
           subject: actor.subject,
           target: { kind: 'User', id: actor.subject },
         })
-        const created = await createRepository(actor, { ...fields, ownerId: actor.subject })
+        const created = await createRepository(
+          actor,
+          { ...fields, ownerId: actor.subject },
+          account.status === 'current' ? account.username : undefined,
+        )
         if (created.status !== 'ok') return created
-        const { id, name } = created.repository
+        const { id, name, creationLogin } = created.repository
         return {
           ...created,
-          ...(account.status === 'current'
-            ? repositoryIdentity(id, account.username, name)
+          homepage: fields.homepage ?? null,
+          description: fields.description || null,
+          private: true,
+          archived: false,
+          fork: false,
+          ...(creationLogin
+            ? repositoryIdentity(id, creationLogin, name)
             : { id, name, node_id: 'Repository:' + id }),
         }
       }),
@@ -159,11 +184,20 @@ export async function createOrganizationRepository({ request, params }: Organiza
   return contractJsonEndpoint(request, createOrganizationRepositoryContract, (data) =>
     httpResult(
       withPrincipal(request, data, async (actor, fields) => {
-        const created = await createRepository(actor, { ...fields, ownerId })
+        const created = await createRepository(actor, { ...fields, ownerId }, params.org)
         if (created.status !== 'ok') return created
         return {
           ...created,
-          ...repositoryIdentity(created.repository.id, params.org, created.repository.name),
+          homepage: fields.homepage ?? null,
+          description: fields.description || null,
+          private: true,
+          archived: false,
+          fork: false,
+          ...repositoryIdentity(
+            created.repository.id,
+            created.repository.creationLogin ?? params.org,
+            created.repository.name,
+          ),
         }
       }),
     ),

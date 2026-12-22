@@ -1,3 +1,4 @@
+import { addressBatchLimit } from '../../../../contexts/governance/contracts/organization-client.api.ts'
 import type { Principal } from '../../../../core/identity/identity-principal.core.ts'
 import { listAddresses } from '../../../../contexts/governance/contracts/organization-application.api.ts'
 import type { AddressTarget } from '../../../../contexts/governance/contracts/organization-application.api.ts'
@@ -23,4 +24,21 @@ export function listAddressesForActor(
       readAccounts: (ids) => readAccountsOwnership(scope, ids),
     }),
   )
+}
+
+/** Input is restricted to users on the authorized page. Preserve withheld or unassigned slots. */
+export async function publicUsernamesForActor(actor: Principal, ids: ReadonlyArray<string>) {
+  const targets = [...new Set(ids)].map((id) => ({ kind: 'User' as const, id }))
+  const names = new Map<string, string>()
+  for (let offset = 0; offset < targets.length; offset += addressBatchLimit) {
+    const result = await listAddressesForActor(actor, {
+      subject: actor.subject,
+      targets: targets.slice(offset, offset + addressBatchLimit),
+    })
+    if (result.status === 'ok')
+      result.addresses.forEach((address, i) => {
+        if (address) names.set(targets[offset + i].id, address.username)
+      })
+  }
+  return names
 }

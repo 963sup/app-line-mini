@@ -59,6 +59,7 @@ export type RepositoryDocument = {
   additionalSites?: Array<AdditionalSite>
   ownerId: string
   name: string
+  homepage?: string
   description?: string
   snapshotWorkflowEnabled?: boolean
   metadata?: RepositoryMetadata
@@ -324,6 +325,8 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
                   }),
                 ...(disclosure.directory &&
                   repository.description && { description: repository.description }),
+                ...(disclosure.directory &&
+                  repository.homepage && { homepage: repository.homepage }),
                 ...((disclosure.modifiedAt ||
                   (projection === 'directory' && ownerId === subject && permission.canRead)) && {
                   modifiedAt: doc.updateTime.toMillis(),
@@ -797,6 +800,7 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
         return false
       transaction.create(reference, {
         ...(repository.description && { description: repository.description }),
+        ...(repository.homepage && { homepage: repository.homepage }),
         ownerId,
         name,
         nameKey,
@@ -817,6 +821,7 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
       actorId: string,
       ownerVersion?: number,
       requestId?: string,
+      creationLogin?: string,
     ) {
       if (
         !validRepositoryCreation(creation) ||
@@ -831,6 +836,7 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
         repository.owner.id,
         repository.name,
         ...(repository.description ? [repository.description] : []),
+        ...(repository.homepage ? ['homepage', repository.homepage] : []),
       ])
       return runFirestoreTransaction(db, async (transaction) => {
         if (receipt) {
@@ -846,13 +852,23 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
             // A receipt is not authorization and cannot recreate a deleted or transferred resource.
             if (!current || !matchesRepositoryCreation(current, repository.owner.id))
               return false as const
-            return { id: id as string, name: current.name }
+            const login = recorded.get('creationLogin')
+            return {
+              id: id as string,
+              name: repository.name,
+              ...(typeof login === 'string' && { creationLogin: login }),
+            }
           }
         }
         if (!(await this.createInTransaction(transaction, creation, ownerVersion)))
           return false as const
-        if (receipt) transaction.create(receipt, { repositoryId: repository.id, fingerprint })
-        return { id: repository.id, name: repository.name }
+        if (receipt)
+          transaction.create(receipt, {
+            repositoryId: repository.id,
+            fingerprint,
+            ...(creationLogin && { creationLogin }),
+          })
+        return { id: repository.id, name: repository.name, ...(creationLogin && { creationLogin }) }
       })
     },
     updateSettings(

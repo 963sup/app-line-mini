@@ -16,18 +16,20 @@ const actions = {
   grant: {
     operationId: 'iam.teamMembership.grant',
     input: v.pipe(
-      v.object({
+      v.strictObject({
         ...scope,
         action: v.literal('grant'),
         role: v.optional(v.picklist(['member', 'maintainer'])),
       }),
+      v.check(({ teamId, accountId }) => teamId.startsWith(accountId + '/')),
       v.transform(({ role, ...member }) => (role === undefined ? member : { ...member, role })),
     ),
   },
   revoke: {
     operationId: 'iam.teamMembership.revoke',
     input: v.pipe(
-      v.object({ ...scope, action: v.literal('revoke'), role: v.optional(v.undefined()) }),
+      v.strictObject({ ...scope, action: v.literal('revoke'), role: v.optional(v.undefined()) }),
+      v.check(({ teamId, accountId }) => teamId.startsWith(accountId + '/')),
       v.transform(({ role: _role, ...member }) => member),
     ),
   },

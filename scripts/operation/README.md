@@ -59,3 +59,31 @@ They do not suppress a failing comparison against the pinned specification.
 
 Project item queries support title matching and selected status filters.
 They do not implement the complete GitHub search language.
+
+### Interpreting enterprise REST differences
+
+Use the operation identifier and the field path together. A URL template identifies
+a related resource. Its presence alone does not certify a mounted operation.
+The following decisions supplement the pinned comparison.
+
+| Boundary                            | Source of truth                                            | Remaining difference                                                                                                                 |
+| ----------------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Account deletion, locale and status | Confirmed erasure, private preferences and scoped presence | No equivalent profile write                                                                                                          |
+| Ownership and teams                 | Current account, direct owners and hierarchy               | Enterprise affiliation and transfer need separate commands                                                                           |
+| Account directory and detail        | Authorized personal, organization and enterprise entries   | A single named organization read cannot return this mixed view                                                                       |
+| Membership and team membership      | Current name bindings, team generation and account version | Named organization changes use PUT or DELETE with If-Match. Enterprise, visibility and unnamed targets still require scoped commands |
+| Board list, creation and settings   | Project owner, current lifecycle and readable sources      | The pinned named lists do not cover creation, settings or the full board graph                                                       |
+| Project and repository summaries    | Anonymous title or name only                               | An authenticated full response would disclose additional information                                                                 |
+| Repository access                   | Direct, team and enterprise grants                         | The combined command still needs distinct target addresses                                                                           |
+
+Named writes never retry through a second address after rejection. Membership
+visibility is a separate operation. Assignment during Issue creation requires
+triage and a readable recipient. The source commits creation and assignment
+together. A changed recipient does not match the original receipt. The current
+model permits one assignee and rejects multiple names.
+
+Project creator lookup uses the original actor and the current public binding.
+An unavailable binding returns null and remains a contract difference. An
+organization owner must never substitute for the creator. Repository creation
+receipts preserve the original public name even if a username is assigned later.
+The receipt does not authorize a replay after transfer or loss of access.

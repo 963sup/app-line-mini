@@ -1,3 +1,4 @@
+import { publicUserIdentity } from '../../../../../contracts/organization-membership-rest.schema.ts'
 import { readMemberContract } from '../../../../../contracts/organization-membership-read-member.contract.ts'
 import { readTeamMemberContract } from '../../../../../contracts/organization-membership-read-team-member.contract.ts'
 import {
@@ -194,28 +195,26 @@ function organizationLinks(
   { org, username }: Address,
   target: { accountId: string; userId: string },
 ) {
+  const avatar_url = new URL('/account-avatar.svg', request.url).href
   const organization_url = new URL('/api/orgs/' + encodeURIComponent(org), request.url).href
-  const html_url = new URL('/' + encodeURIComponent(username), request.url).href
-  const url = new URL('/api/users/' + encodeURIComponent(username), request.url).href
   return {
     url: membershipUrl(request),
     organization_url,
     organization: {
       login: org,
+      avatar_url,
+      description: null,
+      events_url: organization_url + '/events',
+      hooks_url: organization_url + '/hooks',
+      issues_url: organization_url + '/issues',
+      members_url: organization_url + '/members{/member}',
+      public_members_url: organization_url + '/public_members{/member}',
       url: organization_url,
       id: target.accountId,
       node_id: 'Organization:' + target.accountId,
       repos_url: organization_url + '/repos',
     },
-    user: {
-      login: username,
-      id: target.userId,
-      node_id: 'User:' + target.userId,
-      url,
-      html_url,
-      repos_url: url + '/repos',
-      type: 'User' as const,
-    },
+    user: publicUserIdentity(request, username, target.userId),
   }
 }
 function pathOnly(route: Route) {

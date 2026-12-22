@@ -27,6 +27,7 @@ export const repositoryProjectionFields = {
   ),
   addressCenter: v.optional(v.string()),
   description: v.optional(v.string()),
+  homepage: v.optional(v.string()),
   modifiedAt: v.optional(v.number()),
   viewGeneration: v.optional(v.string()),
   governanceVersion: v.optional(v.number()),
@@ -73,5 +74,25 @@ export function repositoryIdentity(id: string, login: string, name: string) {
     contents_url: url + '/contents/{+path}',
     compare_url: url + '/compare/{base}...{head}',
     tags_url: url + '/tags',
+  }
+}
+
+/** A member query can cross owners. Never turn the viewer's login into a repository address. */
+export function directoryIdentity(
+  row: {
+    id: string
+    name: string
+    description?: string
+    homepage?: string
+    visibility?: { visible: boolean; kind?: string }
+  },
+  login: string | undefined,
+  scope?: string,
+) {
+  return {
+    ...(login && scope !== 'member' ? repositoryIdentity(row.id, login, row.name) : {}),
+    private: row.visibility?.kind === 'internal' || row.visibility?.visible !== true,
+    description: row.description ?? null,
+    homepage: row.homepage ?? null,
   }
 }

@@ -21,6 +21,11 @@ export async function manageIssue(
     !access.canModerate
   )
     return { status: 'forbidden' } as const
+  if (command.action === 'create' && command.initialAssigneeId) {
+    if (!access.canManage) return { status: 'forbidden' } as const
+    if (!(await access.canAssignTo(command.initialAssigneeId)))
+      return { status: 'invalid' } as const
+  }
   if (command.action === 'add-reaction' || command.action === 'remove-reaction') {
     const issue = await store.reactToComment(command.id, command)
     return issue ? ({ status: 'ok', issue } as const) : ({ status: 'conflict' } as const)
@@ -46,6 +51,7 @@ export async function manageIssue(
   const issue =
     command.action === 'create'
       ? await store.create(command.requestId, command.title, command.body, command.sourceBlock, {
+          ...(command.initialAssigneeId && { initialAssigneeId: command.initialAssigneeId }),
           ...(command.issueType && { issueType: command.issueType }),
           ...(command.issueFields && { issueFields: command.issueFields }),
         })

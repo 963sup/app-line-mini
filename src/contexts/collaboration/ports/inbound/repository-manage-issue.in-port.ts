@@ -14,6 +14,7 @@ export type ManageIssueCommand<TTarget = { id: string }> =
       title: string
       body?: string
       sourceBlock?: BlockSource
+      initialAssigneeId?: string
       issueType?: string
       issueFields?: Array<{ field_id: string; value: string | number }>
     }

@@ -33,15 +33,23 @@ export async function createRepository(
     name,
     requestId,
     description,
-  }: { ownerId: string; name: string; description?: string; requestId?: string },
+    homepage,
+  }: { ownerId: string; name: string; description?: string; homepage?: string; requestId?: string },
+  creationLogin?: string,
 ) {
   return createRepositoryForActor(
     subject,
-    { ownerId, name, requestId, description },
+    { ownerId, name, requestId, description, homepage },
     {
       owner: repositoryCreationOwner.bind(undefined, resolveResourceWriteOwner),
       create: (creation, actor, version, intent) =>
-        firestoreRepositories(adminFirestore()).create(creation, actor, version, intent),
+        firestoreRepositories(adminFirestore()).create(
+          creation,
+          actor,
+          version,
+          intent,
+          creationLogin,
+        ),
     },
     { id: crypto.randomUUID(), at: Date.now() },
   )

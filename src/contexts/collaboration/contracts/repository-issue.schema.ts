@@ -1,3 +1,4 @@
+import { publicUser } from './repository-issue-list-issue-comments.contract.ts'
 import { issueCloseReasons } from '../domain/repository-issue.aggregate.ts'
 import type { Issue } from '../domain/repository-issue-detail.entity.ts'
 import * as v from 'valibot'
@@ -137,6 +138,11 @@ const issueResource = v.object({
   html_url: v.string(),
   repository_url: v.string(),
   comments_url: v.string(),
+  events_url: v.string(),
+  labels_url: v.string(),
+  closed_at: v.nullable(v.string()),
+  user: v.nullable(publicUser),
+  assignee: v.nullable(publicUser),
   created_at: v.nullable(v.string()),
   updated_at: v.nullable(v.string()),
   comments: v.optional(v.pipe(v.number(), v.safeInteger())),

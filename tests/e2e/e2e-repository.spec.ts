@@ -131,6 +131,18 @@ test('private repository access follows the active grant', async ({
     }
     await a.goto(path)
     await expect(a.getByRole('heading', { name, exact: true })).toBeVisible()
+    const assignedAtCreation = {
+      title: 'assigned-' + randomUUID(),
+      requestId: randomUUID(),
+      assignee: loginName,
+    }
+    const accepted = await api(a, issues, assignedAtCreation)
+    expect(accepted).toMatchObject({
+      code: 201,
+      body: { assigneeId: ownerId, number: 2, version: 2 },
+    })
+    expect(await api(a, issues, assignedAtCreation)).toEqual(accepted)
+    expect((await api(a, issues, { ...assignedAtCreation, assignee: null })).code).toBe(409)
     let held = false
     const events = new EventEmitter()
     const delivered = once(events, 'delivered')

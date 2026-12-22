@@ -1317,7 +1317,7 @@
     {
       "file": "tests/e2e/e2e-repository.spec.ts",
       "title": "private repository access follows the active grant",
-      "digest": "7f2e20cec248603b39289756633975819da55f15ba5ee4679cd5e943ada37182",
+      "digest": "2f382d90aca0181180cdba50090a14d3c3b261ebebe421b007c8f7711bb6349d",
       "observations": {
         "repository/access/manage-access/inspect-direct": "初始角色與版本",
         "repository/access/manage-access/set-role": "設定、重試衝突、寫入者無管理能力及撤回",

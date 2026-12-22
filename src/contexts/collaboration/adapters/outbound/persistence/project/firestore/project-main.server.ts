@@ -91,7 +91,10 @@ type ProjectSources = {
   ) => Promise<{ ownerId: string; ownerVersion: number | null; canManage: boolean } | undefined>
 }
 
-type ProjectDocument = Pick<ProjectListEntry, 'number' | 'title' | 'visibility' | 'lifecycle'> & {
+type ProjectDocument = Pick<
+  ProjectListEntry,
+  'number' | 'title' | 'visibility' | 'lifecycle' | 'createdBy'
+> & {
   ownerId: string
 }
 type Scope = { ownerId: string; ownerVersion: number | null }
@@ -259,7 +262,13 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
     })
   }
 
-  function create(ownerId: string, id: string, title: string, ownerVersion?: number) {
+  function create(
+    ownerId: string,
+    id: string,
+    title: string,
+    ownerVersion?: number,
+    createdBy?: string,
+  ) {
     const receipt = receipts.doc(id)
     const counter = numbers.doc(ownerId)
     return runFirestoreTransaction(db, async (transaction, atomic) => {
@@ -270,7 +279,12 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
           ? { id, number: Number(recorded.get('number')), title }
           : undefined
       const number = Number(numbered.get('last') ?? 0) + 1
-      transaction.create(projects.doc(id), { ownerId, number, title } satisfies ProjectDocument)
+      transaction.create(projects.doc(id), {
+        ownerId,
+        number,
+        title,
+        ...(createdBy && { createdBy }),
+      } satisfies ProjectDocument)
       const status = defaultStatusField()
       transaction.create(projects.doc(id).collection('fields').doc(status.id), status)
       transaction.create(receipt, { ownerId, number, title })
@@ -342,7 +356,12 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
             (a, b) => Number(a.get('number')) - Number(b.get('number')),
           )) {
             const { ownerId: _, ...project } = doc.data() as ProjectDocument
-            const entry = { ...project, updatedAt: doc.updateTime.toMillis(), id: doc.id }
+            const entry = {
+              ...project,
+              createdAt: doc.createTime.toMillis(),
+              updatedAt: doc.updateTime.toMillis(),
+              id: doc.id,
+            }
             if (summaryOnly) {
               entries.push({ ...entry, items: [], repositories: [] })
               continue
@@ -408,7 +427,7 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
       title: string,
       receipt: ReadonlyArray<string>,
     ) {
-      return create(owner.id, stableTupleKey(receipt), title, owner.version)
+      return create(owner.id, stableTupleKey(receipt), title, owner.version, receipt[0])
     },
     create,
     rename(this: void, ownerId: string, id: string, title: string, ownerVersion?: number) {
@@ -431,7 +450,13 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
         Promise.try(() => {
           const lifecycle = changeProjectLifecycle(project.lifecycle, closed, version)
           if (!lifecycle) return false
-          transaction.update(projects.doc(id), { lifecycle })
+          transaction.update(projects.doc(id), {
+            lifecycle: {
+              closed: lifecycle.closed,
+              version: lifecycle.version,
+              ...(lifecycle.closed && { closedAt: Date.now() }),
+            },
+          })
           return true
         }),
       )

@@ -81,9 +81,13 @@ const project: v.GenericSchema<unknown, ProjectListEntry> = v.looseObject({
   id: v.string(),
   number: v.number(),
   title: v.string(),
+  createdAt: v.optional(v.number()),
+  createdBy: v.optional(v.string()),
   updatedAt: v.optional(v.number()),
   visibility: v.optional(v.looseObject({ visible: v.boolean(), version: v.number() })),
-  lifecycle: v.optional(v.looseObject({ closed: v.boolean(), version: v.number() })),
+  lifecycle: v.optional(
+    v.looseObject({ closed: v.boolean(), version: v.number(), closedAt: v.optional(v.number()) }),
+  ),
   views: v.optional(
     v.array(
       v.looseObject({

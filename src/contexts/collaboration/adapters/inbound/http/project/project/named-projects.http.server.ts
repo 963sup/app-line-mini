@@ -15,7 +15,11 @@ import type { Principal } from '../../../../../../../core/identity/identity-prin
 import { isInputRecord } from '../../../../../../../core/operation/operation-record.core.ts'
 import { contractJsonEndpoint } from '../../../../../../../infrastructure/http/response/http-json-endpoint.server.ts'
 import { withPrincipal } from '../../../../../../../bootstrap/bootstrap-public.server.ts'
-import { resolveUsernameForActor } from '../../../../../../../bootstrap/operations/account/account-public.server.ts'
+import { publicUserIdentity } from '../../../../../contracts/project-address.schema.ts'
+import {
+  publicUsernamesForActor,
+  resolveUsernameForActor,
+} from '../../../../../../../bootstrap/operations/account/account-public.server.ts'
 import {
   listMyProjectsForActor,
   manageFieldsForActor,
@@ -72,6 +76,7 @@ async function ownerProjects(
   return listed.status === 'ok' ? { ...listed, ownerId: owner.target.id } : listed
 }
 async function directory(
+  request: Request,
   actor: Principal,
   kind: OwnerKind,
   input: v.InferOutput<typeof listUserProjectsContract.input>,
@@ -85,20 +90,46 @@ async function directory(
       (after === undefined || project.number > after) &&
       (q === undefined || Boolean(project.lifecycle?.closed) === (q === 'is:closed')),
   )
-  return (before === undefined ? rows.slice(0, per_page) : rows.slice(-per_page)).map(
-    (project) => ({
+  const page = before === undefined ? rows.slice(0, per_page) : rows.slice(-per_page)
+  const names = await publicUsernamesForActor(
+    actor,
+    page.flatMap((p) => (p.createdBy ? [p.createdBy] : [])),
+  )
+  const identity = publicUserIdentity(request, input.login, result.ownerId)
+  const owner = { ...identity, type: kind, node_id: kind + ':' + result.ownerId }
+  if (kind === 'Organization') {
+    const url = new URL('/api/orgs/' + encodeURIComponent(input.login), request.url).href
+    owner.url = url
+    owner.repos_url = url + '/repos'
+    owner.events_url = url + '/events'
+  }
+  return page.map((project) => {
+    if (project.createdAt === undefined || project.updatedAt === undefined)
+      throw Error('Missing project snapshot times')
+    const login = project.createdBy && names.get(project.createdBy)
+    const closed = project.lifecycle?.closed ?? false
+    return {
       id: project.id,
       node_id: 'Project:' + project.id,
-      owner: { id: result.ownerId, login: input.login, type: kind },
-      ...(project.updatedAt !== undefined && {
-        updated_at: new Date(project.updatedAt).toISOString(),
-      }),
+      owner,
+      creator:
+        project.createdBy && login ? publicUserIdentity(request, login, project.createdBy) : null,
+      description: null,
+      short_description: null,
+      deleted_at: null,
+      deleted_by: null,
+      closed_at:
+        closed && project.lifecycle?.closedAt !== undefined
+          ? new Date(project.lifecycle.closedAt).toISOString()
+          : null,
+      created_at: new Date(project.createdAt).toISOString(),
+      updated_at: new Date(project.updatedAt).toISOString(),
       number: project.number,
       title: project.title,
       public: project.visibility?.visible ?? false,
-      closed: project.lifecycle?.closed ?? false,
-    }),
-  )
+      closed,
+    }
+  })
 }
 async function binding(
   actor: Principal,
@@ -169,8 +200,8 @@ export function listUserProjects({
     request,
     listUserProjectsContract,
     (input) =>
-      withPrincipal(request, input, (actor) => directory(actor, 'User', input)).then((result) =>
-        v.parse(listUserProjectsContract.output, describe(result)),
+      withPrincipal(request, input, (actor) => directory(request, actor, 'User', input)).then(
+        (result) => v.parse(listUserProjectsContract.output, describe(result)),
       ),
     {},
     () => queryFields(request, params.username),
@@ -223,9 +254,9 @@ export function listOrganizationProjects({
     request,
     listOrganizationProjectsContract,
     (input) =>
-      withPrincipal(request, input, (actor) => directory(actor, 'Organization', input)).then(
-        (result) => v.parse(listOrganizationProjectsContract.output, describe(result)),
-      ),
+      withPrincipal(request, input, (actor) =>
+        directory(request, actor, 'Organization', input),
+      ).then((result) => v.parse(listOrganizationProjectsContract.output, describe(result))),
     {},
     () => queryFields(request, params.org),
   )

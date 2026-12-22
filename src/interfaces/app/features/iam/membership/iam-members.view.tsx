@@ -1,6 +1,11 @@
 import { changeTeamMembershipContract } from '../../../../../contexts/governance/contracts/organization-membership-change-team-membership.contract'
 import { changeOwnerEligibilityContract } from '../../../../../contexts/governance/contracts/organization-membership-change-owner-eligibility.contract'
-import { postJson } from '../../../../../infrastructure/http/request/http-json-client.browser'
+import { membershipRequest } from './iam-membership-request.model'
+import { run as addresses } from '../../../../../contexts/governance/adapters/inbound/functions/iam/addresses/list-addresses.functions'
+import {
+  postJson,
+  requestOk,
+} from '../../../../../infrastructure/http/request/http-json-client.browser'
 import { LabeledSwitch } from '@/interfaces/shadcn/components/ui/labeled-switch'
 import type { ComponentType, ReactNode } from 'react'
 import * as m from '@/interfaces/app/i18n/generated/messages.js'
@@ -57,6 +62,33 @@ export function Members({
       remove: boolean
       version: number
     }) {
+      if (accountId.startsWith('organization:') && visible === undefined) {
+        const result = await addresses({
+          data: {
+            subject,
+            targets: [
+              teamId
+                ? { kind: 'Team', ownerId: accountId, id: teamId.slice(accountId.length + 1) }
+                : { kind: 'Organization', id: accountId },
+              { kind: 'User', id: inputUserId },
+            ],
+          },
+        })
+        if (result.status !== 'ok') throw new Response(null, { status: 403 })
+        const named = membershipRequest(
+          { accountId, teamId, userId: inputUserId, version, remove, role },
+          result.addresses[0],
+          result.addresses[1],
+        )
+        if (named) {
+          await requestOk(named.path, {
+            method: named.method,
+            headers: { 'content-type': 'application/json', 'if-match': '"' + named.version + '"' },
+            body: JSON.stringify(named.body),
+          })
+          return
+        }
+      }
       const endpoint = teamId
         ? changeTeamMembershipContract.http.path
         : changeOwnerEligibilityContract.http.path

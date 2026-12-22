@@ -1,15 +1,13 @@
+import { publicUser } from '../../governance/contracts/organization-public.api.ts'
 import * as v from 'valibot'
 import { failure, pagination } from './repository-version-resource.schema.ts'
 import { issueQueryInput } from './repository-issue-operation-input.schema.ts'
 
+export { publicUser }
 export const commentResource = v.object({
   id: v.pipe(v.string(), v.nonEmpty(), v.maxLength(1500)),
   node_id: v.string(),
-  user: v.object({
-    id: v.pipe(v.string(), v.nonEmpty(), v.maxLength(128)),
-    node_id: v.string(),
-    type: v.literal('User'),
-  }),
+  user: v.nullable(publicUser),
   body: v.string(),
   url: v.string(),
   issue_url: v.string(),
@@ -32,3 +30,5 @@ export const listIssueCommentsContract = {
   }),
   output: v.union([v.array(commentResource), failure]),
 } as const
+
+export { publicUserIdentity } from '../../governance/contracts/organization-public.api.ts'

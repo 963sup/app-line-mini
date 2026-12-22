@@ -14,5 +14,5 @@ export type RepositoryCreationPort = {
     subject: string,
     ownerVersion?: number,
     requestId?: string,
-  ) => Promise<false | { id: string; name: string }>
+  ) => Promise<false | { id: string; name: string; creationLogin?: string }>
 }
