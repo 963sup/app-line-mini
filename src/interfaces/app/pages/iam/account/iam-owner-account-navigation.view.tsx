@@ -4,8 +4,8 @@ import { isOrganizationId } from '../../../../../contexts/governance/contracts/o
 
 import { RepositoryTargetLink } from '../../../layouts/repository/repository-navigation-entry.view'
 import { RepositoryLink } from '../../../layouts/mini-app/mini-app-resource-navigation.view'
-import { renderTeamLink } from '../team/iam-team-navigation.view'
-import { PublicAddress } from './iam-public-address-navigation.view'
+import { renderTeamLink } from '../../../layouts/mini-app/mini-app-team-navigation-entry.view'
+import { PublicAddress } from '../../../layouts/mini-app/mini-app-public-address-navigation-entry.view'
 import * as msg from '@/interfaces/app/i18n/generated/messages.js'
 import { Link } from '@tanstack/react-router'
 import type { OwnerAccountLinks } from './iam-owner-account.page'

@@ -1,5 +1,5 @@
 import { formatDuration } from '@/interfaces/app/i18n/i18n-formatting.model'
-import { workforceKeys } from '../workforce-query-keys.model'
+import { workforceKeys } from '../workforce-operations.model'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import * as m from '@/interfaces/app/i18n/generated/messages.js'

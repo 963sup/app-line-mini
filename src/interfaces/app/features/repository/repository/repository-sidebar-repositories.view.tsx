@@ -1,5 +1,5 @@
 import * as m from '@/interfaces/app/i18n/generated/messages.js'
-import { useRepositoryList } from './repository-directory.view'
+import { useRepositoryList } from './repository-directory-query.model'
 import type { ReactElement } from 'react'
 import { Button } from '@/interfaces/shadcn/components/ui/button'
 import { Plus } from 'lucide-react'

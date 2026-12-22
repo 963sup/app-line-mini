@@ -1,4 +1,4 @@
-import { useView, workforceKeys } from '../workforce-query-keys.model'
+import { useView, workforceKeys } from '../workforce-operations.model'
 import { readOwnActiveActivity } from '../../../../../contexts/operations/adapters/inbound/functions/workforce/activity/read-own-active.functions'
 import { listEligibleActivities } from '../../../../../contexts/operations/adapters/inbound/functions/workforce/activity/list-eligible.functions'
 

@@ -1,7 +1,7 @@
 import * as m from '@/interfaces/app/i18n/generated/messages.js'
 import { Suspense, lazy } from 'react'
 import { useMiniAppContext } from '../../../layouts/mini-app/mini-app-context.model'
-import { ConfirmedWorkPage } from '../../repository/conversation/repository-confirmed-work.page'
+import { ConfirmedWorkTool } from '../../../widgets/confirmed-work/confirmed-work-public.entry'
 import { PersonalFinancialHistory } from '../../../features/finance/disbursement/finance-disbursement.entry'
 
 const FinanceWorkspace = lazy(() =>
@@ -56,7 +56,15 @@ export function FinancePage({ view }: { view: keyof typeof screens }) {
         </Suspense>
       )}
       {view === 'applications' ? (
-        <ConfirmedWorkPage key={subject} view="expenses" />
+        <ConfirmedWorkTool
+          key={subject}
+          view="expenses"
+          scope={{
+            subject,
+            owners: session.resourceOwners,
+            selectedOwnerId: session.selected?.id,
+          }}
+        />
       ) : view === 'budget' ? null : (
         <Suspense fallback={<p role="status">{m.loading_financial_data()}</p>}>
           <FinanceWorkspace

@@ -53,7 +53,7 @@
 
 | resource.human 操作 | 輸入與結果 |
 | --- | --- |
-| list | 當前作用域，依申請或開始時間降冪列出可見紀錄。超過 5,000 筆報錯，避免不完整清單 |
+| list | 當前作用域，依申請或開始時間降冪列出可見紀錄。附帶當下來源審核條件允許的 availableReviewActions（含本人撤回），不是寫入授權；命令仍於原交易重驗當前資格、狀態與時間。超過 5,000 筆報錯，避免不完整清單 |
 | startBreak | 開始本人該類區間，回傳紀錄 ID |
 | endMovement、endBreak | targetId 指定當前同類區間，endMovement 只供無目的地的舊紀錄使用。 |
 | requestLeave、correctParticipation | 起訖、原因（1 至 500 字元）。補卡可指定 sessionId，起訖均不得晚於現在 |

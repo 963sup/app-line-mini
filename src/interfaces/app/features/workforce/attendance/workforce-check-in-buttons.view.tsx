@@ -1,6 +1,6 @@
 import { CheckoutTime } from './workforce-working-time.view'
 import { refreshFamilies } from '../../../query/query-refresh.model'
-import { useCommand, workforceKeys } from '../workforce-query-keys.model'
+import { useCommand, workforceKeys } from '../workforce-operations.model'
 import { useOwnParticipation } from './workforce-activity-list-query.model'
 import * as m from '@/interfaces/app/i18n/generated/messages.js'
 import { useQueryClient } from '@tanstack/react-query'

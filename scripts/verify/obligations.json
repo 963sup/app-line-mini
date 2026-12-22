@@ -1047,11 +1047,11 @@
     {
       "file": "tests/e2e/e2e-information.spec.ts",
       "title": "issue list and detail keep the linked edition and omit a mismatched historical file",
-      "digest": "ad201d21647c171ef9f34546c5643ec92fdfde1197cd0508500a2848a9ecd177",
+      "digest": "cb59e51d426f9df008a9ee24336ecb7ca8ab113ad46c4d3ed181484eeaa761f3",
       "observations": {
-        "repository/issue/manage-issue-evidence/link": "固定首版且拒絕錯配，拒絕後仍可在相同鍵建立測試資料",
-        "repository/issue.detail": "詳情只回原本固定證據，忽略錯配版本且不修復歷史列",
-        "repository/issue.list": "清單仍保留舊版且排除錯配列"
+        "repository/issue/manage-issue-evidence/link": "固定首版且拒絕錯配與非法版次定位，拒絕後仍可在相同鍵建立測試資料",
+        "repository/issue.detail": "詳情只回原本固定證據，忽略錯配與非法版次定位且不修復歷史列",
+        "repository/issue.list": "清單仍保留舊版且排除錯配與非法版次定位列"
       }
     },
     {

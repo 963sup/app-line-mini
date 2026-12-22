@@ -18,7 +18,7 @@ import { Route as appPagesRepositoryConversationRepositoryChatImportDotrouteRout
 import { Route as appPagesGlobalGlobalDashboardDotrouteRouteImport } from './interfaces/app/pages/global/global-dashboard.route'
 import { Route as appPagesExploreExploreMainDotrouteRouteImport } from './interfaces/app/pages/explore/explore-main.route'
 import { Route as appPagesGlobalGlobalFeedDotrouteRouteImport } from './interfaces/app/pages/global/global-feed.route'
-import { Route as appPagesGeolocationGeolocationMainDotpageRouteImport } from './interfaces/app/pages/geolocation/geolocation-main.page'
+import { Route as appPagesGeolocationGeolocationMainDotrouteRouteImport } from './interfaces/app/pages/geolocation/geolocation-main.route'
 import { Route as appPagesIamAccountIamGistsDotrouteRouteImport } from './interfaces/app/pages/iam/account/iam-gists.route'
 import { Route as appPagesGlobalGlobalHomeDotrouteRouteImport } from './interfaces/app/pages/global/global-home.route'
 import { Route as appPagesNotificationNotificationNotificationsDotrouteRouteImport } from './interfaces/app/pages/notification/notification-notifications.route'
@@ -29,7 +29,7 @@ import { Route as appPagesRichMenuRichMenuMainDotrouteRouteImport } from './inte
 import { Route as appPagesExploreExploreSearchDotrouteRouteImport } from './interfaces/app/pages/explore/explore-search.route'
 import { Route as appPagesIamAccountIamSponsorsDotrouteRouteImport } from './interfaces/app/pages/iam/account/iam-sponsors.route'
 import { Route as appPagesProjectProjectTasksDotrouteRouteImport } from './interfaces/app/pages/project/project-tasks.route'
-import { Route as appPagesRepositoryIssuesRepositoryTemplatesDotpageRouteImport } from './interfaces/app/pages/repository/issues/repository-templates.page'
+import { Route as appPagesRepositoryIssuesRepositoryTemplatesDotrouteRouteImport } from './interfaces/app/pages/repository/issues/repository-templates.route'
 import { Route as ApiFirebaseSessionRouteRouteImport } from './interfaces/routes/api/firebase-session/route'
 import { Route as ApiFirebaseTokenRouteRouteImport } from './interfaces/routes/api/firebase-token/route'
 import { Route as appPagesRepositoryRepositorySlugDotrouteRouteImport } from './interfaces/app/pages/repository/repository-slug.route'
@@ -83,7 +83,7 @@ import { Route as appPagesIamTeamIamEnterpriseTeamAddressDotrouteRouteImport } f
 import { Route as appPagesProjectProjectOrganizationProjectDotrouteRouteImport } from './interfaces/app/pages/project/project-organization-project.route'
 import { Route as appPagesIamTeamIamOrganizationTeamAddressDotrouteRouteImport } from './interfaces/app/pages/iam/team/iam-organization-team-address.route'
 import { Route as appPagesProjectProjectItemsDotrouteRouteImport } from './interfaces/app/pages/project/project-items.route'
-import { Route as appPagesProjectProjectInsightsDotpageRouteImport } from './interfaces/app/pages/project/project-insights.page'
+import { Route as appPagesProjectProjectInsightsDotrouteRouteImport } from './interfaces/app/pages/project/project-insights.route'
 import { Route as appPagesProjectProjectSettingsDotrouteRouteImport } from './interfaces/app/pages/project/project-settings.route'
 import { Route as appPagesRepositoryRepositoryIndexDotrouteRouteImport } from './interfaces/app/pages/repository/repository-index.route'
 import { Route as appLayoutsRepositoryRepositoryActionsDotrouteRouteImport } from './interfaces/app/layouts/repository/repository-actions.route'
@@ -92,9 +92,9 @@ import { Route as appLayoutsRepositoryRepositoryContentDotrouteRouteImport } fro
 import { Route as appPagesRepositoryVersionControlRepositoryForkDotrouteRouteImport } from './interfaces/app/pages/repository/version-control/repository-fork.route'
 import { Route as appLayoutsRepositoryRepositoryInsightsDotrouteRouteImport } from './interfaces/app/layouts/repository/repository-insights.route'
 import { Route as appLayoutsRepositoryRepositoryIssuesDotrouteRouteImport } from './interfaces/app/layouts/repository/repository-issues.route'
-import { Route as appPagesRepositoryIssuesRepositoryLabelsDotpageRouteImport } from './interfaces/app/pages/repository/issues/repository-labels.page'
+import { Route as appPagesRepositoryIssuesRepositoryLabelsDotrouteRouteImport } from './interfaces/app/pages/repository/issues/repository-labels.route'
 import { Route as appPagesRepositoryRepositoryLocationDotrouteRouteImport } from './interfaces/app/pages/repository/repository-location.route'
-import { Route as appPagesRepositoryIssuesRepositoryMilestonesDotpageRouteImport } from './interfaces/app/pages/repository/issues/repository-milestones.page'
+import { Route as appPagesRepositoryIssuesRepositoryMilestonesDotrouteRouteImport } from './interfaces/app/pages/repository/issues/repository-milestones.route'
 import { Route as appPagesRepositoryRepositoryProjectsDotrouteRouteImport } from './interfaces/app/pages/repository/repository-projects.route'
 import { Route as appPagesRepositoryVersionControlRepositoryPullsDotrouteRouteImport } from './interfaces/app/pages/repository/version-control/repository-pulls.route'
 import { Route as appPagesRepositoryInsightsRepositoryPulseDotrouteRouteImport } from './interfaces/app/pages/repository/insights/repository-pulse.route'
@@ -111,7 +111,7 @@ import { Route as ApiRepositoriesOwnerIdRepositoryIdVersionControlRouteRouteImpo
 import { Route as appPagesIamTeamIamTeamDotrouteRouteImport } from './interfaces/app/pages/iam/team/iam-team.route'
 import { Route as appPagesProjectProjectViewDotrouteRouteImport } from './interfaces/app/pages/project/project-view.route'
 import { Route as appPagesRepositoryActionsRepositoryActionsDotrouteRouteImport } from './interfaces/app/pages/repository/actions/repository-actions.route'
-import { Route as appPagesRepositoryRepositoryActivityDotpageRouteImport } from './interfaces/app/pages/repository/repository-activity.page'
+import { Route as appPagesRepositoryRepositoryActivityDotrouteRouteImport } from './interfaces/app/pages/repository/repository-activity.route'
 import { Route as appPagesRepositoryFilesRepositoryContentIndexDotrouteRouteImport } from './interfaces/app/pages/repository/files/repository-content-index.route'
 import { Route as appPagesRepositoryVersionControlRepositoryBranchesDotrouteRouteImport } from './interfaces/app/pages/repository/version-control/repository-branches.route'
 import { Route as appPagesRepositoryVersionControlRepositoryCommitsDotrouteRouteImport } from './interfaces/app/pages/repository/version-control/repository-commits.route'
@@ -203,8 +203,8 @@ const appPagesGlobalGlobalFeedDotrouteRoute =
     path: '/feed',
     getParentRoute: () => appLayoutsMiniAppMiniAppMainDotrouteRoute,
   } as any)
-const appPagesGeolocationGeolocationMainDotpageRoute =
-  appPagesGeolocationGeolocationMainDotpageRouteImport.update({
+const appPagesGeolocationGeolocationMainDotrouteRoute =
+  appPagesGeolocationGeolocationMainDotrouteRouteImport.update({
     id: '/geolocation',
     path: '/geolocation',
     getParentRoute: () => appLayoutsMiniAppMiniAppMainDotrouteRoute,
@@ -269,8 +269,8 @@ const appPagesProjectProjectTasksDotrouteRoute =
     path: '/tasks',
     getParentRoute: () => appLayoutsMiniAppMiniAppMainDotrouteRoute,
   } as any)
-const appPagesRepositoryIssuesRepositoryTemplatesDotpageRoute =
-  appPagesRepositoryIssuesRepositoryTemplatesDotpageRouteImport.update({
+const appPagesRepositoryIssuesRepositoryTemplatesDotrouteRoute =
+  appPagesRepositoryIssuesRepositoryTemplatesDotrouteRouteImport.update({
     id: '/templates',
     path: '/templates',
     getParentRoute: () => appLayoutsMiniAppMiniAppMainDotrouteRoute,
@@ -589,8 +589,8 @@ const appPagesProjectProjectItemsDotrouteRoute =
     path: '/',
     getParentRoute: () => appLayoutsProjectProjectMainDotrouteRoute,
   } as any)
-const appPagesProjectProjectInsightsDotpageRoute =
-  appPagesProjectProjectInsightsDotpageRouteImport.update({
+const appPagesProjectProjectInsightsDotrouteRoute =
+  appPagesProjectProjectInsightsDotrouteRouteImport.update({
     id: '/insights',
     path: '/insights',
     getParentRoute: () => appLayoutsProjectProjectMainDotrouteRoute,
@@ -643,8 +643,8 @@ const appLayoutsRepositoryRepositoryIssuesDotrouteRoute =
     path: '/issues',
     getParentRoute: () => appLayoutsRepositoryRepositoryMainDotrouteRoute,
   } as any)
-const appPagesRepositoryIssuesRepositoryLabelsDotpageRoute =
-  appPagesRepositoryIssuesRepositoryLabelsDotpageRouteImport.update({
+const appPagesRepositoryIssuesRepositoryLabelsDotrouteRoute =
+  appPagesRepositoryIssuesRepositoryLabelsDotrouteRouteImport.update({
     id: '/labels',
     path: '/labels',
     getParentRoute: () => appLayoutsRepositoryRepositoryMainDotrouteRoute,
@@ -655,8 +655,8 @@ const appPagesRepositoryRepositoryLocationDotrouteRoute =
     path: '/location',
     getParentRoute: () => appLayoutsRepositoryRepositoryMainDotrouteRoute,
   } as any)
-const appPagesRepositoryIssuesRepositoryMilestonesDotpageRoute =
-  appPagesRepositoryIssuesRepositoryMilestonesDotpageRouteImport.update({
+const appPagesRepositoryIssuesRepositoryMilestonesDotrouteRoute =
+  appPagesRepositoryIssuesRepositoryMilestonesDotrouteRouteImport.update({
     id: '/milestones',
     path: '/milestones',
     getParentRoute: () => appLayoutsRepositoryRepositoryMainDotrouteRoute,
@@ -757,8 +757,8 @@ const appPagesRepositoryActionsRepositoryActionsDotrouteRoute =
     path: '/',
     getParentRoute: () => appLayoutsRepositoryRepositoryActionsDotrouteRoute,
   } as any)
-const appPagesRepositoryRepositoryActivityDotpageRoute =
-  appPagesRepositoryRepositoryActivityDotpageRouteImport.update({
+const appPagesRepositoryRepositoryActivityDotrouteRoute =
+  appPagesRepositoryRepositoryActivityDotrouteRouteImport.update({
     id: '/activity',
     path: '/activity',
     getParentRoute: () => appLayoutsRepositoryRepositoryActionsDotrouteRoute,
@@ -1007,6 +1007,7 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof appPagesGlobalGlobalDashboardDotrouteRoute
   '/explore': typeof appPagesExploreExploreMainDotrouteRoute
   '/feed': typeof appPagesGlobalGlobalFeedDotrouteRoute
+  '/geolocation': typeof appPagesGeolocationGeolocationMainDotrouteRoute
   '/gists': typeof appPagesIamAccountIamGistsDotrouteRoute
   '/home': typeof appPagesGlobalGlobalHomeDotrouteRoute
   '/notifications': typeof appPagesNotificationNotificationNotificationsDotrouteRoute
@@ -1017,10 +1018,9 @@ export interface FileRoutesByFullPath {
   '/search': typeof appPagesExploreExploreSearchDotrouteRoute
   '/sponsors': typeof appPagesIamAccountIamSponsorsDotrouteRoute
   '/tasks': typeof appPagesProjectProjectTasksDotrouteRoute
+  '/templates': typeof appPagesRepositoryIssuesRepositoryTemplatesDotrouteRoute
   '/api/firebase-session': typeof ApiFirebaseSessionRouteRoute
   '/api/firebase-token': typeof ApiFirebaseTokenRouteRoute
-  '/geolocation': typeof appPagesGeolocationGeolocationMainDotpageRoute
-  '/templates': typeof appPagesRepositoryIssuesRepositoryTemplatesDotpageRoute
   '/profile/': typeof appPagesIamProfileIamCurrentProfileDotrouteRoute
   '/$username/$slug': typeof appPagesRepositoryRepositorySlugDotrouteRoute
   '/browse/$section': typeof appPagesGlobalGlobalBrowseDotrouteRoute
@@ -1073,6 +1073,7 @@ export interface FileRoutesByFullPath {
   '/enterprises/$username/teams/$slug': typeof appPagesIamTeamIamEnterpriseTeamAddressDotrouteRoute
   '/orgs/$username/projects/$projectNumber': typeof appPagesProjectProjectOrganizationProjectDotrouteRoute
   '/orgs/$username/teams/$slug': typeof appPagesIamTeamIamOrganizationTeamAddressDotrouteRoute
+  '/projects/$ownerId/$projectNumber/insights': typeof appPagesProjectProjectInsightsDotrouteRoute
   '/projects/$ownerId/$projectNumber/settings': typeof appPagesProjectProjectSettingsDotrouteRoute
   '/repositories/$ownerId/$repositoryId/actions': typeof appLayoutsRepositoryRepositoryActionsDotrouteRouteWithChildren
   '/repositories/$ownerId/$repositoryId/activity': typeof appPagesRepositoryRepositoryActivityRedirectDotrouteRoute
@@ -1080,7 +1081,9 @@ export interface FileRoutesByFullPath {
   '/repositories/$ownerId/$repositoryId/fork': typeof appPagesRepositoryVersionControlRepositoryForkDotrouteRoute
   '/repositories/$ownerId/$repositoryId/insights': typeof appLayoutsRepositoryRepositoryInsightsDotrouteRouteWithChildren
   '/repositories/$ownerId/$repositoryId/issues': typeof appLayoutsRepositoryRepositoryIssuesDotrouteRouteWithChildren
+  '/repositories/$ownerId/$repositoryId/labels': typeof appPagesRepositoryIssuesRepositoryLabelsDotrouteRoute
   '/repositories/$ownerId/$repositoryId/location': typeof appPagesRepositoryRepositoryLocationDotrouteRoute
+  '/repositories/$ownerId/$repositoryId/milestones': typeof appPagesRepositoryIssuesRepositoryMilestonesDotrouteRoute
   '/repositories/$ownerId/$repositoryId/projects': typeof appPagesRepositoryRepositoryProjectsDotrouteRoute
   '/repositories/$ownerId/$repositoryId/pulls': typeof appPagesRepositoryVersionControlRepositoryPullsDotrouteRoute
   '/repositories/$ownerId/$repositoryId/pulse': typeof appPagesRepositoryInsightsRepositoryPulseDotrouteRoute
@@ -1094,9 +1097,6 @@ export interface FileRoutesByFullPath {
   '/api/repositories/$ownerId/$repositoryId/tags': typeof ApiRepositoriesOwnerIdRepositoryIdTagsRouteRoute
   '/api/repositories/$ownerId/$repositoryId/topics': typeof ApiRepositoriesOwnerIdRepositoryIdTopicsRouteRoute
   '/api/repositories/$ownerId/$repositoryId/version-control': typeof ApiRepositoriesOwnerIdRepositoryIdVersionControlRouteRoute
-  '/projects/$ownerId/$projectNumber/insights': typeof appPagesProjectProjectInsightsDotpageRoute
-  '/repositories/$ownerId/$repositoryId/labels': typeof appPagesRepositoryIssuesRepositoryLabelsDotpageRoute
-  '/repositories/$ownerId/$repositoryId/milestones': typeof appPagesRepositoryIssuesRepositoryMilestonesDotpageRoute
   '/repositories/$ownerId/$repositoryId/actions/': typeof appPagesRepositoryActionsRepositoryActionsDotrouteRoute
   '/repositories/$ownerId/$repositoryId/content/': typeof appPagesRepositoryFilesRepositoryContentIndexDotrouteRoute
   '/repositories/$ownerId/$repositoryId/discussions/': typeof appPagesRepositoryDiscussionsRepositoryDiscussionsDotrouteRoute
@@ -1106,6 +1106,7 @@ export interface FileRoutesByFullPath {
   '/repositories/$ownerId/$repositoryId/wiki/': typeof appPagesRepositoryWikiRepositoryWikiDotrouteRoute
   '/organizations/$organizationId/teams/$teamId/{-$teamPage}': typeof appPagesIamTeamIamTeamDotrouteRoute
   '/projects/$ownerId/$projectNumber/views/$viewId': typeof appPagesProjectProjectViewDotrouteRoute
+  '/repositories/$ownerId/$repositoryId/actions/activity': typeof appPagesRepositoryRepositoryActivityDotrouteRoute
   '/repositories/$ownerId/$repositoryId/content/branches': typeof appPagesRepositoryVersionControlRepositoryBranchesDotrouteRoute
   '/repositories/$ownerId/$repositoryId/content/commits': typeof appPagesRepositoryVersionControlRepositoryCommitsDotrouteRoute
   '/repositories/$ownerId/$repositoryId/content/documents': typeof appPagesRepositoryFilesRepositoryDocumentsDotrouteRoute
@@ -1123,7 +1124,6 @@ export interface FileRoutesByFullPath {
   '/api/repositories/$ownerId/$repositoryId/issues/$issueNumber': typeof ApiRepositoriesOwnerIdRepositoryIdIssuesIssueNumberRouteRouteWithChildren
   '/api/repositories/$ownerId/$repositoryId/properties/values': typeof ApiRepositoriesOwnerIdRepositoryIdPropertiesValuesRouteRoute
   '/api/repositories/$ownerId/$repositoryId/pulls/$pullNumber': typeof ApiRepositoriesOwnerIdRepositoryIdPullsPullNumberRouteRoute
-  '/repositories/$ownerId/$repositoryId/actions/activity': typeof appPagesRepositoryRepositoryActivityDotpageRoute
   '/api/repositories/$ownerId/$repositoryId/issues/': typeof ApiRepositoriesOwnerIdRepositoryIdIssuesIndexRoute
   '/repositories/$ownerId/$repositoryId/content/files/': typeof appPagesRepositoryFilesRepositoryFilesDotrouteRoute
   '/repositories/$ownerId/$repositoryId/actions/runs/$runId': typeof appPagesRepositoryActionsRepositoryActionRunDotrouteRoute
@@ -1146,6 +1146,7 @@ export interface FileRoutesByTo {
   '/dashboard': typeof appPagesGlobalGlobalDashboardDotrouteRoute
   '/explore': typeof appPagesExploreExploreMainDotrouteRoute
   '/feed': typeof appPagesGlobalGlobalFeedDotrouteRoute
+  '/geolocation': typeof appPagesGeolocationGeolocationMainDotrouteRoute
   '/gists': typeof appPagesIamAccountIamGistsDotrouteRoute
   '/home': typeof appPagesGlobalGlobalHomeDotrouteRoute
   '/notifications': typeof appPagesNotificationNotificationNotificationsDotrouteRoute
@@ -1155,10 +1156,9 @@ export interface FileRoutesByTo {
   '/search': typeof appPagesExploreExploreSearchDotrouteRoute
   '/sponsors': typeof appPagesIamAccountIamSponsorsDotrouteRoute
   '/tasks': typeof appPagesProjectProjectTasksDotrouteRoute
+  '/templates': typeof appPagesRepositoryIssuesRepositoryTemplatesDotrouteRoute
   '/api/firebase-session': typeof ApiFirebaseSessionRouteRoute
   '/api/firebase-token': typeof ApiFirebaseTokenRouteRoute
-  '/geolocation': typeof appPagesGeolocationGeolocationMainDotpageRoute
-  '/templates': typeof appPagesRepositoryIssuesRepositoryTemplatesDotpageRoute
   '/profile': typeof appPagesIamProfileIamCurrentProfileDotrouteRoute
   '/$username/$slug': typeof appPagesRepositoryRepositorySlugDotrouteRoute
   '/browse/$section': typeof appPagesGlobalGlobalBrowseDotrouteRoute
@@ -1209,10 +1209,13 @@ export interface FileRoutesByTo {
   '/enterprises/$username/teams/$slug': typeof appPagesIamTeamIamEnterpriseTeamAddressDotrouteRoute
   '/orgs/$username/projects/$projectNumber': typeof appPagesProjectProjectOrganizationProjectDotrouteRoute
   '/orgs/$username/teams/$slug': typeof appPagesIamTeamIamOrganizationTeamAddressDotrouteRoute
+  '/projects/$ownerId/$projectNumber/insights': typeof appPagesProjectProjectInsightsDotrouteRoute
   '/projects/$ownerId/$projectNumber/settings': typeof appPagesProjectProjectSettingsDotrouteRoute
   '/repositories/$ownerId/$repositoryId/activity': typeof appPagesRepositoryRepositoryActivityRedirectDotrouteRoute
   '/repositories/$ownerId/$repositoryId/fork': typeof appPagesRepositoryVersionControlRepositoryForkDotrouteRoute
+  '/repositories/$ownerId/$repositoryId/labels': typeof appPagesRepositoryIssuesRepositoryLabelsDotrouteRoute
   '/repositories/$ownerId/$repositoryId/location': typeof appPagesRepositoryRepositoryLocationDotrouteRoute
+  '/repositories/$ownerId/$repositoryId/milestones': typeof appPagesRepositoryIssuesRepositoryMilestonesDotrouteRoute
   '/repositories/$ownerId/$repositoryId/projects': typeof appPagesRepositoryRepositoryProjectsDotrouteRoute
   '/repositories/$ownerId/$repositoryId/pulls': typeof appPagesRepositoryVersionControlRepositoryPullsDotrouteRoute
   '/repositories/$ownerId/$repositoryId/pulse': typeof appPagesRepositoryInsightsRepositoryPulseDotrouteRoute
@@ -1226,9 +1229,6 @@ export interface FileRoutesByTo {
   '/api/repositories/$ownerId/$repositoryId/tags': typeof ApiRepositoriesOwnerIdRepositoryIdTagsRouteRoute
   '/api/repositories/$ownerId/$repositoryId/topics': typeof ApiRepositoriesOwnerIdRepositoryIdTopicsRouteRoute
   '/api/repositories/$ownerId/$repositoryId/version-control': typeof ApiRepositoriesOwnerIdRepositoryIdVersionControlRouteRoute
-  '/projects/$ownerId/$projectNumber/insights': typeof appPagesProjectProjectInsightsDotpageRoute
-  '/repositories/$ownerId/$repositoryId/labels': typeof appPagesRepositoryIssuesRepositoryLabelsDotpageRoute
-  '/repositories/$ownerId/$repositoryId/milestones': typeof appPagesRepositoryIssuesRepositoryMilestonesDotpageRoute
   '/repositories/$ownerId/$repositoryId/actions': typeof appPagesRepositoryActionsRepositoryActionsDotrouteRoute
   '/repositories/$ownerId/$repositoryId/content': typeof appPagesRepositoryFilesRepositoryContentIndexDotrouteRoute
   '/repositories/$ownerId/$repositoryId/discussions': typeof appPagesRepositoryDiscussionsRepositoryDiscussionsDotrouteRoute
@@ -1238,6 +1238,7 @@ export interface FileRoutesByTo {
   '/repositories/$ownerId/$repositoryId/wiki': typeof appPagesRepositoryWikiRepositoryWikiDotrouteRoute
   '/organizations/$organizationId/teams/$teamId/{-$teamPage}': typeof appPagesIamTeamIamTeamDotrouteRoute
   '/projects/$ownerId/$projectNumber/views/$viewId': typeof appPagesProjectProjectViewDotrouteRoute
+  '/repositories/$ownerId/$repositoryId/actions/activity': typeof appPagesRepositoryRepositoryActivityDotrouteRoute
   '/repositories/$ownerId/$repositoryId/content/branches': typeof appPagesRepositoryVersionControlRepositoryBranchesDotrouteRoute
   '/repositories/$ownerId/$repositoryId/content/commits': typeof appPagesRepositoryVersionControlRepositoryCommitsDotrouteRoute
   '/repositories/$ownerId/$repositoryId/content/documents': typeof appPagesRepositoryFilesRepositoryDocumentsDotrouteRoute
@@ -1255,7 +1256,6 @@ export interface FileRoutesByTo {
   '/api/repositories/$ownerId/$repositoryId/issues/$issueNumber': typeof ApiRepositoriesOwnerIdRepositoryIdIssuesIssueNumberRouteRouteWithChildren
   '/api/repositories/$ownerId/$repositoryId/properties/values': typeof ApiRepositoriesOwnerIdRepositoryIdPropertiesValuesRouteRoute
   '/api/repositories/$ownerId/$repositoryId/pulls/$pullNumber': typeof ApiRepositoriesOwnerIdRepositoryIdPullsPullNumberRouteRoute
-  '/repositories/$ownerId/$repositoryId/actions/activity': typeof appPagesRepositoryRepositoryActivityDotpageRoute
   '/api/repositories/$ownerId/$repositoryId/issues': typeof ApiRepositoriesOwnerIdRepositoryIdIssuesIndexRoute
   '/repositories/$ownerId/$repositoryId/content/files': typeof appPagesRepositoryFilesRepositoryFilesDotrouteRoute
   '/repositories/$ownerId/$repositoryId/actions/runs/$runId': typeof appPagesRepositoryActionsRepositoryActionRunDotrouteRoute
@@ -1280,6 +1280,7 @@ export interface FileRoutesById {
   '/_mini-app/dashboard': typeof appPagesGlobalGlobalDashboardDotrouteRoute
   '/_mini-app/explore': typeof appPagesExploreExploreMainDotrouteRoute
   '/_mini-app/feed': typeof appPagesGlobalGlobalFeedDotrouteRoute
+  '/_mini-app/geolocation': typeof appPagesGeolocationGeolocationMainDotrouteRoute
   '/_mini-app/gists': typeof appPagesIamAccountIamGistsDotrouteRoute
   '/_mini-app/home': typeof appPagesGlobalGlobalHomeDotrouteRoute
   '/_mini-app/notifications': typeof appPagesNotificationNotificationNotificationsDotrouteRoute
@@ -1290,10 +1291,9 @@ export interface FileRoutesById {
   '/_mini-app/search': typeof appPagesExploreExploreSearchDotrouteRoute
   '/_mini-app/sponsors': typeof appPagesIamAccountIamSponsorsDotrouteRoute
   '/_mini-app/tasks': typeof appPagesProjectProjectTasksDotrouteRoute
+  '/_mini-app/templates': typeof appPagesRepositoryIssuesRepositoryTemplatesDotrouteRoute
   '/api/firebase-session': typeof ApiFirebaseSessionRouteRoute
   '/api/firebase-token': typeof ApiFirebaseTokenRouteRoute
-  '/_mini-app/geolocation': typeof appPagesGeolocationGeolocationMainDotpageRoute
-  '/_mini-app/templates': typeof appPagesRepositoryIssuesRepositoryTemplatesDotpageRoute
   '/_mini-app/profile/': typeof appPagesIamProfileIamCurrentProfileDotrouteRoute
   '/_mini-app/$username/$slug': typeof appPagesRepositoryRepositorySlugDotrouteRoute
   '/_mini-app/browse/$section': typeof appPagesGlobalGlobalBrowseDotrouteRoute
@@ -1346,6 +1346,7 @@ export interface FileRoutesById {
   '/_mini-app/enterprises/$username/teams/$slug': typeof appPagesIamTeamIamEnterpriseTeamAddressDotrouteRoute
   '/_mini-app/orgs/$username/projects/$projectNumber': typeof appPagesProjectProjectOrganizationProjectDotrouteRoute
   '/_mini-app/orgs/$username/teams/$slug': typeof appPagesIamTeamIamOrganizationTeamAddressDotrouteRoute
+  '/_mini-app/projects/$ownerId/$projectNumber/insights': typeof appPagesProjectProjectInsightsDotrouteRoute
   '/_mini-app/projects/$ownerId/$projectNumber/settings': typeof appPagesProjectProjectSettingsDotrouteRoute
   '/_mini-app/repositories/$ownerId/$repositoryId/actions': typeof appLayoutsRepositoryRepositoryActionsDotrouteRouteWithChildren
   '/_mini-app/repositories/$ownerId/$repositoryId/activity': typeof appPagesRepositoryRepositoryActivityRedirectDotrouteRoute
@@ -1353,7 +1354,9 @@ export interface FileRoutesById {
   '/_mini-app/repositories/$ownerId/$repositoryId/fork': typeof appPagesRepositoryVersionControlRepositoryForkDotrouteRoute
   '/_mini-app/repositories/$ownerId/$repositoryId/insights': typeof appLayoutsRepositoryRepositoryInsightsDotrouteRouteWithChildren
   '/_mini-app/repositories/$ownerId/$repositoryId/issues': typeof appLayoutsRepositoryRepositoryIssuesDotrouteRouteWithChildren
+  '/_mini-app/repositories/$ownerId/$repositoryId/labels': typeof appPagesRepositoryIssuesRepositoryLabelsDotrouteRoute
   '/_mini-app/repositories/$ownerId/$repositoryId/location': typeof appPagesRepositoryRepositoryLocationDotrouteRoute
+  '/_mini-app/repositories/$ownerId/$repositoryId/milestones': typeof appPagesRepositoryIssuesRepositoryMilestonesDotrouteRoute
   '/_mini-app/repositories/$ownerId/$repositoryId/projects': typeof appPagesRepositoryRepositoryProjectsDotrouteRoute
   '/_mini-app/repositories/$ownerId/$repositoryId/pulls': typeof appPagesRepositoryVersionControlRepositoryPullsDotrouteRoute
   '/_mini-app/repositories/$ownerId/$repositoryId/pulse': typeof appPagesRepositoryInsightsRepositoryPulseDotrouteRoute
@@ -1367,9 +1370,6 @@ export interface FileRoutesById {
   '/api/repositories/$ownerId/$repositoryId/tags': typeof ApiRepositoriesOwnerIdRepositoryIdTagsRouteRoute
   '/api/repositories/$ownerId/$repositoryId/topics': typeof ApiRepositoriesOwnerIdRepositoryIdTopicsRouteRoute
   '/api/repositories/$ownerId/$repositoryId/version-control': typeof ApiRepositoriesOwnerIdRepositoryIdVersionControlRouteRoute
-  '/_mini-app/projects/$ownerId/$projectNumber/insights': typeof appPagesProjectProjectInsightsDotpageRoute
-  '/_mini-app/repositories/$ownerId/$repositoryId/labels': typeof appPagesRepositoryIssuesRepositoryLabelsDotpageRoute
-  '/_mini-app/repositories/$ownerId/$repositoryId/milestones': typeof appPagesRepositoryIssuesRepositoryMilestonesDotpageRoute
   '/_mini-app/repositories/$ownerId/$repositoryId/actions/': typeof appPagesRepositoryActionsRepositoryActionsDotrouteRoute
   '/_mini-app/repositories/$ownerId/$repositoryId/content/': typeof appPagesRepositoryFilesRepositoryContentIndexDotrouteRoute
   '/_mini-app/repositories/$ownerId/$repositoryId/discussions/': typeof appPagesRepositoryDiscussionsRepositoryDiscussionsDotrouteRoute
@@ -1379,6 +1379,7 @@ export interface FileRoutesById {
   '/_mini-app/repositories/$ownerId/$repositoryId/wiki/': typeof appPagesRepositoryWikiRepositoryWikiDotrouteRoute
   '/_mini-app/organizations/$organizationId/teams/$teamId/{-$teamPage}': typeof appPagesIamTeamIamTeamDotrouteRoute
   '/_mini-app/projects/$ownerId/$projectNumber/views/$viewId': typeof appPagesProjectProjectViewDotrouteRoute
+  '/_mini-app/repositories/$ownerId/$repositoryId/actions/activity': typeof appPagesRepositoryRepositoryActivityDotrouteRoute
   '/_mini-app/repositories/$ownerId/$repositoryId/content/branches': typeof appPagesRepositoryVersionControlRepositoryBranchesDotrouteRoute
   '/_mini-app/repositories/$ownerId/$repositoryId/content/commits': typeof appPagesRepositoryVersionControlRepositoryCommitsDotrouteRoute
   '/_mini-app/repositories/$ownerId/$repositoryId/content/documents': typeof appPagesRepositoryFilesRepositoryDocumentsDotrouteRoute
@@ -1396,7 +1397,6 @@ export interface FileRoutesById {
   '/api/repositories/$ownerId/$repositoryId/issues/$issueNumber': typeof ApiRepositoriesOwnerIdRepositoryIdIssuesIssueNumberRouteRouteWithChildren
   '/api/repositories/$ownerId/$repositoryId/properties/values': typeof ApiRepositoriesOwnerIdRepositoryIdPropertiesValuesRouteRoute
   '/api/repositories/$ownerId/$repositoryId/pulls/$pullNumber': typeof ApiRepositoriesOwnerIdRepositoryIdPullsPullNumberRouteRoute
-  '/_mini-app/repositories/$ownerId/$repositoryId/actions/activity': typeof appPagesRepositoryRepositoryActivityDotpageRoute
   '/api/repositories/$ownerId/$repositoryId/issues/': typeof ApiRepositoriesOwnerIdRepositoryIdIssuesIndexRoute
   '/_mini-app/repositories/$ownerId/$repositoryId/content/files/': typeof appPagesRepositoryFilesRepositoryFilesDotrouteRoute
   '/_mini-app/repositories/$ownerId/$repositoryId/actions/runs/$runId': typeof appPagesRepositoryActionsRepositoryActionRunDotrouteRoute
@@ -1421,6 +1421,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/explore'
     | '/feed'
+    | '/geolocation'
     | '/gists'
     | '/home'
     | '/notifications'
@@ -1431,10 +1432,9 @@ export interface FileRouteTypes {
     | '/search'
     | '/sponsors'
     | '/tasks'
+    | '/templates'
     | '/api/firebase-session'
     | '/api/firebase-token'
-    | '/geolocation'
-    | '/templates'
     | '/profile/'
     | '/$username/$slug'
     | '/browse/$section'
@@ -1487,6 +1487,7 @@ export interface FileRouteTypes {
     | '/enterprises/$username/teams/$slug'
     | '/orgs/$username/projects/$projectNumber'
     | '/orgs/$username/teams/$slug'
+    | '/projects/$ownerId/$projectNumber/insights'
     | '/projects/$ownerId/$projectNumber/settings'
     | '/repositories/$ownerId/$repositoryId/actions'
     | '/repositories/$ownerId/$repositoryId/activity'
@@ -1494,7 +1495,9 @@ export interface FileRouteTypes {
     | '/repositories/$ownerId/$repositoryId/fork'
     | '/repositories/$ownerId/$repositoryId/insights'
     | '/repositories/$ownerId/$repositoryId/issues'
+    | '/repositories/$ownerId/$repositoryId/labels'
     | '/repositories/$ownerId/$repositoryId/location'
+    | '/repositories/$ownerId/$repositoryId/milestones'
     | '/repositories/$ownerId/$repositoryId/projects'
     | '/repositories/$ownerId/$repositoryId/pulls'
     | '/repositories/$ownerId/$repositoryId/pulse'
@@ -1508,9 +1511,6 @@ export interface FileRouteTypes {
     | '/api/repositories/$ownerId/$repositoryId/tags'
     | '/api/repositories/$ownerId/$repositoryId/topics'
     | '/api/repositories/$ownerId/$repositoryId/version-control'
-    | '/projects/$ownerId/$projectNumber/insights'
-    | '/repositories/$ownerId/$repositoryId/labels'
-    | '/repositories/$ownerId/$repositoryId/milestones'
     | '/repositories/$ownerId/$repositoryId/actions/'
     | '/repositories/$ownerId/$repositoryId/content/'
     | '/repositories/$ownerId/$repositoryId/discussions/'
@@ -1520,6 +1520,7 @@ export interface FileRouteTypes {
     | '/repositories/$ownerId/$repositoryId/wiki/'
     | '/organizations/$organizationId/teams/$teamId/{-$teamPage}'
     | '/projects/$ownerId/$projectNumber/views/$viewId'
+    | '/repositories/$ownerId/$repositoryId/actions/activity'
     | '/repositories/$ownerId/$repositoryId/content/branches'
     | '/repositories/$ownerId/$repositoryId/content/commits'
     | '/repositories/$ownerId/$repositoryId/content/documents'
@@ -1537,7 +1538,6 @@ export interface FileRouteTypes {
     | '/api/repositories/$ownerId/$repositoryId/issues/$issueNumber'
     | '/api/repositories/$ownerId/$repositoryId/properties/values'
     | '/api/repositories/$ownerId/$repositoryId/pulls/$pullNumber'
-    | '/repositories/$ownerId/$repositoryId/actions/activity'
     | '/api/repositories/$ownerId/$repositoryId/issues/'
     | '/repositories/$ownerId/$repositoryId/content/files/'
     | '/repositories/$ownerId/$repositoryId/actions/runs/$runId'
@@ -1560,6 +1560,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/explore'
     | '/feed'
+    | '/geolocation'
     | '/gists'
     | '/home'
     | '/notifications'
@@ -1569,10 +1570,9 @@ export interface FileRouteTypes {
     | '/search'
     | '/sponsors'
     | '/tasks'
+    | '/templates'
     | '/api/firebase-session'
     | '/api/firebase-token'
-    | '/geolocation'
-    | '/templates'
     | '/profile'
     | '/$username/$slug'
     | '/browse/$section'
@@ -1623,10 +1623,13 @@ export interface FileRouteTypes {
     | '/enterprises/$username/teams/$slug'
     | '/orgs/$username/projects/$projectNumber'
     | '/orgs/$username/teams/$slug'
+    | '/projects/$ownerId/$projectNumber/insights'
     | '/projects/$ownerId/$projectNumber/settings'
     | '/repositories/$ownerId/$repositoryId/activity'
     | '/repositories/$ownerId/$repositoryId/fork'
+    | '/repositories/$ownerId/$repositoryId/labels'
     | '/repositories/$ownerId/$repositoryId/location'
+    | '/repositories/$ownerId/$repositoryId/milestones'
     | '/repositories/$ownerId/$repositoryId/projects'
     | '/repositories/$ownerId/$repositoryId/pulls'
     | '/repositories/$ownerId/$repositoryId/pulse'
@@ -1640,9 +1643,6 @@ export interface FileRouteTypes {
     | '/api/repositories/$ownerId/$repositoryId/tags'
     | '/api/repositories/$ownerId/$repositoryId/topics'
     | '/api/repositories/$ownerId/$repositoryId/version-control'
-    | '/projects/$ownerId/$projectNumber/insights'
-    | '/repositories/$ownerId/$repositoryId/labels'
-    | '/repositories/$ownerId/$repositoryId/milestones'
     | '/repositories/$ownerId/$repositoryId/actions'
     | '/repositories/$ownerId/$repositoryId/content'
     | '/repositories/$ownerId/$repositoryId/discussions'
@@ -1652,6 +1652,7 @@ export interface FileRouteTypes {
     | '/repositories/$ownerId/$repositoryId/wiki'
     | '/organizations/$organizationId/teams/$teamId/{-$teamPage}'
     | '/projects/$ownerId/$projectNumber/views/$viewId'
+    | '/repositories/$ownerId/$repositoryId/actions/activity'
     | '/repositories/$ownerId/$repositoryId/content/branches'
     | '/repositories/$ownerId/$repositoryId/content/commits'
     | '/repositories/$ownerId/$repositoryId/content/documents'
@@ -1669,7 +1670,6 @@ export interface FileRouteTypes {
     | '/api/repositories/$ownerId/$repositoryId/issues/$issueNumber'
     | '/api/repositories/$ownerId/$repositoryId/properties/values'
     | '/api/repositories/$ownerId/$repositoryId/pulls/$pullNumber'
-    | '/repositories/$ownerId/$repositoryId/actions/activity'
     | '/api/repositories/$ownerId/$repositoryId/issues'
     | '/repositories/$ownerId/$repositoryId/content/files'
     | '/repositories/$ownerId/$repositoryId/actions/runs/$runId'
@@ -1693,6 +1693,7 @@ export interface FileRouteTypes {
     | '/_mini-app/dashboard'
     | '/_mini-app/explore'
     | '/_mini-app/feed'
+    | '/_mini-app/geolocation'
     | '/_mini-app/gists'
     | '/_mini-app/home'
     | '/_mini-app/notifications'
@@ -1703,10 +1704,9 @@ export interface FileRouteTypes {
     | '/_mini-app/search'
     | '/_mini-app/sponsors'
     | '/_mini-app/tasks'
+    | '/_mini-app/templates'
     | '/api/firebase-session'
     | '/api/firebase-token'
-    | '/_mini-app/geolocation'
-    | '/_mini-app/templates'
     | '/_mini-app/profile/'
     | '/_mini-app/$username/$slug'
     | '/_mini-app/browse/$section'
@@ -1759,6 +1759,7 @@ export interface FileRouteTypes {
     | '/_mini-app/enterprises/$username/teams/$slug'
     | '/_mini-app/orgs/$username/projects/$projectNumber'
     | '/_mini-app/orgs/$username/teams/$slug'
+    | '/_mini-app/projects/$ownerId/$projectNumber/insights'
     | '/_mini-app/projects/$ownerId/$projectNumber/settings'
     | '/_mini-app/repositories/$ownerId/$repositoryId/actions'
     | '/_mini-app/repositories/$ownerId/$repositoryId/activity'
@@ -1766,7 +1767,9 @@ export interface FileRouteTypes {
     | '/_mini-app/repositories/$ownerId/$repositoryId/fork'
     | '/_mini-app/repositories/$ownerId/$repositoryId/insights'
     | '/_mini-app/repositories/$ownerId/$repositoryId/issues'
+    | '/_mini-app/repositories/$ownerId/$repositoryId/labels'
     | '/_mini-app/repositories/$ownerId/$repositoryId/location'
+    | '/_mini-app/repositories/$ownerId/$repositoryId/milestones'
     | '/_mini-app/repositories/$ownerId/$repositoryId/projects'
     | '/_mini-app/repositories/$ownerId/$repositoryId/pulls'
     | '/_mini-app/repositories/$ownerId/$repositoryId/pulse'
@@ -1780,9 +1783,6 @@ export interface FileRouteTypes {
     | '/api/repositories/$ownerId/$repositoryId/tags'
     | '/api/repositories/$ownerId/$repositoryId/topics'
     | '/api/repositories/$ownerId/$repositoryId/version-control'
-    | '/_mini-app/projects/$ownerId/$projectNumber/insights'
-    | '/_mini-app/repositories/$ownerId/$repositoryId/labels'
-    | '/_mini-app/repositories/$ownerId/$repositoryId/milestones'
     | '/_mini-app/repositories/$ownerId/$repositoryId/actions/'
     | '/_mini-app/repositories/$ownerId/$repositoryId/content/'
     | '/_mini-app/repositories/$ownerId/$repositoryId/discussions/'
@@ -1792,6 +1792,7 @@ export interface FileRouteTypes {
     | '/_mini-app/repositories/$ownerId/$repositoryId/wiki/'
     | '/_mini-app/organizations/$organizationId/teams/$teamId/{-$teamPage}'
     | '/_mini-app/projects/$ownerId/$projectNumber/views/$viewId'
+    | '/_mini-app/repositories/$ownerId/$repositoryId/actions/activity'
     | '/_mini-app/repositories/$ownerId/$repositoryId/content/branches'
     | '/_mini-app/repositories/$ownerId/$repositoryId/content/commits'
     | '/_mini-app/repositories/$ownerId/$repositoryId/content/documents'
@@ -1809,7 +1810,6 @@ export interface FileRouteTypes {
     | '/api/repositories/$ownerId/$repositoryId/issues/$issueNumber'
     | '/api/repositories/$ownerId/$repositoryId/properties/values'
     | '/api/repositories/$ownerId/$repositoryId/pulls/$pullNumber'
-    | '/_mini-app/repositories/$ownerId/$repositoryId/actions/activity'
     | '/api/repositories/$ownerId/$repositoryId/issues/'
     | '/_mini-app/repositories/$ownerId/$repositoryId/content/files/'
     | '/_mini-app/repositories/$ownerId/$repositoryId/actions/runs/$runId'
@@ -1941,7 +1941,7 @@ declare module '@tanstack/react-router' {
       id: '/_mini-app/geolocation'
       path: '/geolocation'
       fullPath: '/geolocation'
-      preLoaderRoute: typeof appPagesGeolocationGeolocationMainDotpageRouteImport
+      preLoaderRoute: typeof appPagesGeolocationGeolocationMainDotrouteRouteImport
       parentRoute: typeof appLayoutsMiniAppMiniAppMainDotrouteRoute
     }
     '/_mini-app/gists': {
@@ -2018,7 +2018,7 @@ declare module '@tanstack/react-router' {
       id: '/_mini-app/templates'
       path: '/templates'
       fullPath: '/templates'
-      preLoaderRoute: typeof appPagesRepositoryIssuesRepositoryTemplatesDotpageRouteImport
+      preLoaderRoute: typeof appPagesRepositoryIssuesRepositoryTemplatesDotrouteRouteImport
       parentRoute: typeof appLayoutsMiniAppMiniAppMainDotrouteRoute
     }
     '/api/firebase-session': {
@@ -2396,7 +2396,7 @@ declare module '@tanstack/react-router' {
       id: '/_mini-app/projects/$ownerId/$projectNumber/insights'
       path: '/insights'
       fullPath: '/projects/$ownerId/$projectNumber/insights'
-      preLoaderRoute: typeof appPagesProjectProjectInsightsDotpageRouteImport
+      preLoaderRoute: typeof appPagesProjectProjectInsightsDotrouteRouteImport
       parentRoute: typeof appLayoutsProjectProjectMainDotrouteRoute
     }
     '/_mini-app/projects/$ownerId/$projectNumber/settings': {
@@ -2459,7 +2459,7 @@ declare module '@tanstack/react-router' {
       id: '/_mini-app/repositories/$ownerId/$repositoryId/labels'
       path: '/labels'
       fullPath: '/repositories/$ownerId/$repositoryId/labels'
-      preLoaderRoute: typeof appPagesRepositoryIssuesRepositoryLabelsDotpageRouteImport
+      preLoaderRoute: typeof appPagesRepositoryIssuesRepositoryLabelsDotrouteRouteImport
       parentRoute: typeof appLayoutsRepositoryRepositoryMainDotrouteRoute
     }
     '/_mini-app/repositories/$ownerId/$repositoryId/location': {
@@ -2473,7 +2473,7 @@ declare module '@tanstack/react-router' {
       id: '/_mini-app/repositories/$ownerId/$repositoryId/milestones'
       path: '/milestones'
       fullPath: '/repositories/$ownerId/$repositoryId/milestones'
-      preLoaderRoute: typeof appPagesRepositoryIssuesRepositoryMilestonesDotpageRouteImport
+      preLoaderRoute: typeof appPagesRepositoryIssuesRepositoryMilestonesDotrouteRouteImport
       parentRoute: typeof appLayoutsRepositoryRepositoryMainDotrouteRoute
     }
     '/_mini-app/repositories/$ownerId/$repositoryId/projects': {
@@ -2592,7 +2592,7 @@ declare module '@tanstack/react-router' {
       id: '/_mini-app/repositories/$ownerId/$repositoryId/actions/activity'
       path: '/activity'
       fullPath: '/repositories/$ownerId/$repositoryId/actions/activity'
-      preLoaderRoute: typeof appPagesRepositoryRepositoryActivityDotpageRouteImport
+      preLoaderRoute: typeof appPagesRepositoryRepositoryActivityDotrouteRouteImport
       parentRoute: typeof appLayoutsRepositoryRepositoryActionsDotrouteRoute
     }
     '/_mini-app/repositories/$ownerId/$repositoryId/content/': {
@@ -2863,8 +2863,8 @@ const appPagesIamProfileIamProfileDotrouteRouteWithChildren =
 
 interface appLayoutsProjectProjectMainDotrouteRouteChildren {
   appPagesProjectProjectItemsDotrouteRoute: typeof appPagesProjectProjectItemsDotrouteRoute
+  appPagesProjectProjectInsightsDotrouteRoute: typeof appPagesProjectProjectInsightsDotrouteRoute
   appPagesProjectProjectSettingsDotrouteRoute: typeof appPagesProjectProjectSettingsDotrouteRoute
-  appPagesProjectProjectInsightsDotpageRoute: typeof appPagesProjectProjectInsightsDotpageRoute
   appPagesProjectProjectViewDotrouteRoute: typeof appPagesProjectProjectViewDotrouteRoute
 }
 
@@ -2872,10 +2872,10 @@ const appLayoutsProjectProjectMainDotrouteRouteChildren: appLayoutsProjectProjec
   {
     appPagesProjectProjectItemsDotrouteRoute:
       appPagesProjectProjectItemsDotrouteRoute,
+    appPagesProjectProjectInsightsDotrouteRoute:
+      appPagesProjectProjectInsightsDotrouteRoute,
     appPagesProjectProjectSettingsDotrouteRoute:
       appPagesProjectProjectSettingsDotrouteRoute,
-    appPagesProjectProjectInsightsDotpageRoute:
-      appPagesProjectProjectInsightsDotpageRoute,
     appPagesProjectProjectViewDotrouteRoute:
       appPagesProjectProjectViewDotrouteRoute,
   }
@@ -2887,7 +2887,7 @@ const appLayoutsProjectProjectMainDotrouteRouteWithChildren =
 
 interface appLayoutsRepositoryRepositoryActionsDotrouteRouteChildren {
   appPagesRepositoryActionsRepositoryActionsDotrouteRoute: typeof appPagesRepositoryActionsRepositoryActionsDotrouteRoute
-  appPagesRepositoryRepositoryActivityDotpageRoute: typeof appPagesRepositoryRepositoryActivityDotpageRoute
+  appPagesRepositoryRepositoryActivityDotrouteRoute: typeof appPagesRepositoryRepositoryActivityDotrouteRoute
   appPagesRepositoryActionsRepositoryActionRunDotrouteRoute: typeof appPagesRepositoryActionsRepositoryActionRunDotrouteRoute
 }
 
@@ -2895,8 +2895,8 @@ const appLayoutsRepositoryRepositoryActionsDotrouteRouteChildren: appLayoutsRepo
   {
     appPagesRepositoryActionsRepositoryActionsDotrouteRoute:
       appPagesRepositoryActionsRepositoryActionsDotrouteRoute,
-    appPagesRepositoryRepositoryActivityDotpageRoute:
-      appPagesRepositoryRepositoryActivityDotpageRoute,
+    appPagesRepositoryRepositoryActivityDotrouteRoute:
+      appPagesRepositoryRepositoryActivityDotrouteRoute,
     appPagesRepositoryActionsRepositoryActionRunDotrouteRoute:
       appPagesRepositoryActionsRepositoryActionRunDotrouteRoute,
   }
@@ -2986,15 +2986,15 @@ interface appLayoutsRepositoryRepositoryMainDotrouteRouteChildren {
   appPagesRepositoryVersionControlRepositoryForkDotrouteRoute: typeof appPagesRepositoryVersionControlRepositoryForkDotrouteRoute
   appLayoutsRepositoryRepositoryInsightsDotrouteRoute: typeof appLayoutsRepositoryRepositoryInsightsDotrouteRouteWithChildren
   appLayoutsRepositoryRepositoryIssuesDotrouteRoute: typeof appLayoutsRepositoryRepositoryIssuesDotrouteRouteWithChildren
+  appPagesRepositoryIssuesRepositoryLabelsDotrouteRoute: typeof appPagesRepositoryIssuesRepositoryLabelsDotrouteRoute
   appPagesRepositoryRepositoryLocationDotrouteRoute: typeof appPagesRepositoryRepositoryLocationDotrouteRoute
+  appPagesRepositoryIssuesRepositoryMilestonesDotrouteRoute: typeof appPagesRepositoryIssuesRepositoryMilestonesDotrouteRoute
   appPagesRepositoryRepositoryProjectsDotrouteRoute: typeof appPagesRepositoryRepositoryProjectsDotrouteRoute
   appPagesRepositoryVersionControlRepositoryPullsDotrouteRoute: typeof appPagesRepositoryVersionControlRepositoryPullsDotrouteRoute
   appPagesRepositoryInsightsRepositoryPulseDotrouteRoute: typeof appPagesRepositoryInsightsRepositoryPulseDotrouteRoute
   appPagesRepositoryRepositorySecurityDotrouteRoute: typeof appPagesRepositoryRepositorySecurityDotrouteRoute
   appPagesRepositoryRepositorySettingsDotrouteRoute: typeof appPagesRepositoryRepositorySettingsDotrouteRoute
   appPagesRepositoryRepositoryViewsDotrouteRoute: typeof appPagesRepositoryRepositoryViewsDotrouteRoute
-  appPagesRepositoryIssuesRepositoryLabelsDotpageRoute: typeof appPagesRepositoryIssuesRepositoryLabelsDotpageRoute
-  appPagesRepositoryIssuesRepositoryMilestonesDotpageRoute: typeof appPagesRepositoryIssuesRepositoryMilestonesDotpageRoute
   appPagesRepositoryDiscussionsRepositoryDiscussionsDotrouteRoute: typeof appPagesRepositoryDiscussionsRepositoryDiscussionsDotrouteRoute
   appPagesRepositoryFilesRepositoryFilesRedirectDotrouteRoute: typeof appPagesRepositoryFilesRepositoryFilesRedirectDotrouteRoute
   appPagesRepositoryWikiRepositoryWikiDotrouteRoute: typeof appPagesRepositoryWikiRepositoryWikiDotrouteRoute
@@ -3019,8 +3019,12 @@ const appLayoutsRepositoryRepositoryMainDotrouteRouteChildren: appLayoutsReposit
       appLayoutsRepositoryRepositoryInsightsDotrouteRouteWithChildren,
     appLayoutsRepositoryRepositoryIssuesDotrouteRoute:
       appLayoutsRepositoryRepositoryIssuesDotrouteRouteWithChildren,
+    appPagesRepositoryIssuesRepositoryLabelsDotrouteRoute:
+      appPagesRepositoryIssuesRepositoryLabelsDotrouteRoute,
     appPagesRepositoryRepositoryLocationDotrouteRoute:
       appPagesRepositoryRepositoryLocationDotrouteRoute,
+    appPagesRepositoryIssuesRepositoryMilestonesDotrouteRoute:
+      appPagesRepositoryIssuesRepositoryMilestonesDotrouteRoute,
     appPagesRepositoryRepositoryProjectsDotrouteRoute:
       appPagesRepositoryRepositoryProjectsDotrouteRoute,
     appPagesRepositoryVersionControlRepositoryPullsDotrouteRoute:
@@ -3033,10 +3037,6 @@ const appLayoutsRepositoryRepositoryMainDotrouteRouteChildren: appLayoutsReposit
       appPagesRepositoryRepositorySettingsDotrouteRoute,
     appPagesRepositoryRepositoryViewsDotrouteRoute:
       appPagesRepositoryRepositoryViewsDotrouteRoute,
-    appPagesRepositoryIssuesRepositoryLabelsDotpageRoute:
-      appPagesRepositoryIssuesRepositoryLabelsDotpageRoute,
-    appPagesRepositoryIssuesRepositoryMilestonesDotpageRoute:
-      appPagesRepositoryIssuesRepositoryMilestonesDotpageRoute,
     appPagesRepositoryDiscussionsRepositoryDiscussionsDotrouteRoute:
       appPagesRepositoryDiscussionsRepositoryDiscussionsDotrouteRoute,
     appPagesRepositoryFilesRepositoryFilesRedirectDotrouteRoute:
@@ -3065,6 +3065,7 @@ interface appLayoutsMiniAppMiniAppMainDotrouteRouteChildren {
   appPagesGlobalGlobalDashboardDotrouteRoute: typeof appPagesGlobalGlobalDashboardDotrouteRoute
   appPagesExploreExploreMainDotrouteRoute: typeof appPagesExploreExploreMainDotrouteRoute
   appPagesGlobalGlobalFeedDotrouteRoute: typeof appPagesGlobalGlobalFeedDotrouteRoute
+  appPagesGeolocationGeolocationMainDotrouteRoute: typeof appPagesGeolocationGeolocationMainDotrouteRoute
   appPagesIamAccountIamGistsDotrouteRoute: typeof appPagesIamAccountIamGistsDotrouteRoute
   appPagesGlobalGlobalHomeDotrouteRoute: typeof appPagesGlobalGlobalHomeDotrouteRoute
   appPagesNotificationNotificationNotificationsDotrouteRoute: typeof appPagesNotificationNotificationNotificationsDotrouteRoute
@@ -3075,8 +3076,7 @@ interface appLayoutsMiniAppMiniAppMainDotrouteRouteChildren {
   appPagesExploreExploreSearchDotrouteRoute: typeof appPagesExploreExploreSearchDotrouteRoute
   appPagesIamAccountIamSponsorsDotrouteRoute: typeof appPagesIamAccountIamSponsorsDotrouteRoute
   appPagesProjectProjectTasksDotrouteRoute: typeof appPagesProjectProjectTasksDotrouteRoute
-  appPagesGeolocationGeolocationMainDotpageRoute: typeof appPagesGeolocationGeolocationMainDotpageRoute
-  appPagesRepositoryIssuesRepositoryTemplatesDotpageRoute: typeof appPagesRepositoryIssuesRepositoryTemplatesDotpageRoute
+  appPagesRepositoryIssuesRepositoryTemplatesDotrouteRoute: typeof appPagesRepositoryIssuesRepositoryTemplatesDotrouteRoute
   appPagesRepositoryRepositorySlugDotrouteRoute: typeof appPagesRepositoryRepositorySlugDotrouteRoute
   appPagesGlobalGlobalBrowseDotrouteRoute: typeof appPagesGlobalGlobalBrowseDotrouteRoute
   appPagesIamAccountIamEnterpriseDotrouteRoute: typeof appPagesIamAccountIamEnterpriseDotrouteRoute
@@ -3120,6 +3120,8 @@ const appLayoutsMiniAppMiniAppMainDotrouteRouteChildren: appLayoutsMiniAppMiniAp
       appPagesExploreExploreMainDotrouteRoute,
     appPagesGlobalGlobalFeedDotrouteRoute:
       appPagesGlobalGlobalFeedDotrouteRoute,
+    appPagesGeolocationGeolocationMainDotrouteRoute:
+      appPagesGeolocationGeolocationMainDotrouteRoute,
     appPagesIamAccountIamGistsDotrouteRoute:
       appPagesIamAccountIamGistsDotrouteRoute,
     appPagesGlobalGlobalHomeDotrouteRoute:
@@ -3140,10 +3142,8 @@ const appLayoutsMiniAppMiniAppMainDotrouteRouteChildren: appLayoutsMiniAppMiniAp
       appPagesIamAccountIamSponsorsDotrouteRoute,
     appPagesProjectProjectTasksDotrouteRoute:
       appPagesProjectProjectTasksDotrouteRoute,
-    appPagesGeolocationGeolocationMainDotpageRoute:
-      appPagesGeolocationGeolocationMainDotpageRoute,
-    appPagesRepositoryIssuesRepositoryTemplatesDotpageRoute:
-      appPagesRepositoryIssuesRepositoryTemplatesDotpageRoute,
+    appPagesRepositoryIssuesRepositoryTemplatesDotrouteRoute:
+      appPagesRepositoryIssuesRepositoryTemplatesDotrouteRoute,
     appPagesRepositoryRepositorySlugDotrouteRoute:
       appPagesRepositoryRepositorySlugDotrouteRoute,
     appPagesGlobalGlobalBrowseDotrouteRoute:

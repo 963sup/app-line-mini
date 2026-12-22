@@ -27,7 +27,7 @@ export const RepositoryAddressSettings = lazy(async () => ({
 export {
   useRepositoryList,
   type RepositoryDirectoryEntry,
-} from './repository/repository-directory.view'
+} from './repository/repository-directory-query.model'
 
 export { RepositoryActions } from './actions/repository-actions.view'
 export { RepositoryStar } from './star/repository-stars.view'

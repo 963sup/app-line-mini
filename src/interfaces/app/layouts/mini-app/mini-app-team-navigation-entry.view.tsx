@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router'
-import { usePublicAddress } from '../../../features/account/address-links/account-address-links.entry'
-import { useMiniAppContext } from '../../../layouts/mini-app/mini-app-context.model'
+import { usePublicAddress } from '../../features/account/address-links/account-address-links.entry'
+import { useMiniAppContext } from './mini-app-context.model'
 
 export function renderTeamLink(organizationId: string, team: { id: string; name: string }) {
   return <TeamLink organizationId={organizationId} team={team} />

@@ -1,5 +1,5 @@
 import { postJson } from '../../../../../infrastructure/http/request/http-json-client.browser'
-import type { RepositoryDirectoryEntry } from './repository-directory.view'
+import type { RepositoryDirectoryEntry } from './repository-directory-query.model'
 
 export type RepositoryEdit =
   | { action: 'rename'; name: string }

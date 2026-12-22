@@ -1,7 +1,11 @@
 import type { HumanRecord } from '../contracts/workforce-public.api.ts'
+import { availableRequestDecisions } from '../domain/workforce-review-request-review.policy.ts'
 
-/** Only project records already scoped by Human. Never forward storage metadata. */
-export function projectHumanActivity(rows: ReadonlyArray<HumanRecord>) {
+/** Project already scoped records and fresh review intents, never storage metadata or write grants. */
+export function projectHumanActivity(
+  rows: ReadonlyArray<HumanRecord>,
+  review: { subject: string; canReview: boolean; active: boolean; now: number },
+) {
   return rows
     .map(
       ({
@@ -24,6 +28,13 @@ export function projectHumanActivity(rows: ReadonlyArray<HumanRecord>) {
         status,
         from,
         requestedAt,
+        availableReviewActions: review.active
+          ? availableRequestDecisions(
+              { subject, kind, status, requestedAt, until },
+              review,
+              review.now,
+            )
+          : [],
         ...(destination && { requiresArrival: true as const }),
         ...(until !== undefined && { until }),
         ...(reason !== undefined && { reason }),

@@ -1,5 +1,5 @@
 import * as m from '@/interfaces/app/i18n/generated/messages.js'
-import { inboxOptions, useNotificationView } from './notification-inbox-query.model'
+import { inboxOptions, useNotificationView } from './notification-operations.model'
 import { Button } from '../../../shadcn/components/ui/button'
 
 export function UnreadSummary({ subject }: { subject: string }) {

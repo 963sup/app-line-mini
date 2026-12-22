@@ -10,7 +10,7 @@ const MiniAppAccess = lazy(async () => ({
 declare const __BUNDLED_CLIENT__: boolean
 
 const MiniAppShell = lazy(() => {
-  const shell = import('./mini-app-shell.view')
+  const shell = import('./mini-app-shell.layout')
   // Warm the SDK only at the authenticated destination. The scoped effect still owns
   // subscription, error reporting and retry, so slow imports never block shell rendering.
   // In Vite dev this competes with hundreds of unbundled shell requests.

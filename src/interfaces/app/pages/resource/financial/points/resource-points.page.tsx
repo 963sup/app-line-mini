@@ -1,4 +1,5 @@
-import { CheckoutUpdates } from '../resource-checkout-updates-content.view'
+import { CheckoutUpdates } from '../../../../widgets/checkout-updates/checkout-updates-public.entry'
+import { renderCheckoutSource } from '../../../../layouts/repository/repository-navigation-entry.view'
 import * as m from '@/interfaces/app/i18n/generated/messages.js'
 import { NativeSelect, NativeSelectOption } from '@/interfaces/shadcn/components/ui/native-select'
 import {
@@ -66,6 +67,7 @@ export function PointsPage({
           personal={personal}
           renderCheckout={(id, transactionId) => (
             <CheckoutUpdates
+              renderSource={renderCheckoutSource}
               subject={subject}
               enterpriseId={enterpriseId}
               ids={[id]}

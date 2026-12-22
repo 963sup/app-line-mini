@@ -11,12 +11,8 @@ import type {
   InboxSort,
   InboxView,
 } from '../../../../contexts/communication/contracts/notification-client.api'
-import {
-  inboxOptions,
-  useNoticeChange,
-  useNotificationView,
-} from './notification-inbox-query.model'
-import type { InboxGroup } from './notification-inbox-query.model'
+import { inboxOptions, useNoticeChange, useNotificationView } from './notification-operations.model'
+import type { InboxGroup } from './notification-operations.model'
 
 type InboxProps = {
   subject: string

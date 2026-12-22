@@ -122,7 +122,7 @@ flowchart TD
 ### 查詢及耦合審查
 
 - [工作區協調](../../../src/interfaces/app/workflows/financial-operations/financial-operations-workspace.view.tsx)在撥付元件刷新本身後經 onReconcile 刷新 Points 與 Budget。只讀元件會誤判漏刷新。驗收須涵蓋同時掛載、失聯後重查、切換 actor 與撤權，避免把前端快取當授權來源。
-- [工時查詢鍵](../../../src/interfaces/app/features/workforce/workforce-query-keys.model.ts)保留舊操作識別。[共用查詢政策](../../../src/interfaces/app/query/query-policy.model.ts)負責觀察、失敗隱藏與防重送。場域 scope 只界定一次讀寫，跨庫總時數由 Workforce 決定。管理員與本人不能共用不含主體的結果。
+- [工時查詢鍵](../../../src/interfaces/app/features/workforce/workforce-operations.model.ts)保留舊操作識別。[共用查詢政策](../../../src/interfaces/app/query/query-policy.model.ts)負責觀察、失敗隱藏與防重送。場域 scope 只界定一次讀寫，跨庫總時數由 Workforce 決定。管理員與本人不能共用不含主體的結果。
 - 共用候選限於有相同值語意及失敗條件的 ResourceScope、識別比對及版本遞增。交易 scope 是基礎機制。工作時間與設備時段先比較空區間、端點及精度再抽取。跨域只交付不可變識別、世代、時間、版本和最少事實，禁止傳遞可修改的 Aggregate。
 - 靜態圖的 Repository → Workforce → Channel → Resource → Workforce 包含契約、型別及用例層的不同方向。維持注入的查詢與事件訂閱。不以循環的情境名稱推論執行期 import 循環。唯一被依賴掃描標記的檔案迴圈為 router.tsx 與 routeTree.gen.ts，其中回邊只匯入型別。
 

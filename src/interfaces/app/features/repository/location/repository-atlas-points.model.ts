@@ -2,7 +2,7 @@ import {
   distanceInKm,
   sitePoint,
 } from '../../../../../contexts/collaboration/contracts/repository-client.api'
-import type { RepositoryDirectoryEntry } from '../repository/repository-directory.view'
+import type { RepositoryDirectoryEntry } from '../repository/repository-directory-query.model'
 
 export type Point = {
   key: string

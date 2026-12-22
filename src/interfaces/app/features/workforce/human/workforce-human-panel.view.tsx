@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router'
 import { formText } from '@/interfaces/shadcn/lib/form-text'
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { workforceKeys } from '../workforce-query-keys.model'
+import { workforceKeys } from '../workforce-operations.model'
 import { refreshFamilies } from '../../../query/query-refresh.model'
 import * as m from '@/interfaces/app/i18n/generated/messages.js'
 import { formatDateTime } from '@/interfaces/app/i18n/i18n-formatting.model'
@@ -116,7 +116,7 @@ function Records({
         {query.isError ? m.human_unknown() : m.human_denied()} {refresh}
       </div>
     )
-  if (intent === 'review' && (!data.canManage || !data.organization || data.archived))
+  if (intent === 'review' && (!data.canManage || data.archived))
     return <p role="alert">{m.human_denied()}</p>
   if (intent === 'cancel-movement') {
     const current = data.rows.find(
@@ -166,9 +166,7 @@ function Records({
     (row) =>
       !intent ||
       (intent === 'review'
-        ? row.subject !== subject &&
-          row.status === 'pending' &&
-          (row.kind === 'leave' || row.kind === 'correction')
+        ? row.availableReviewActions.some((action) => action.startsWith('approve'))
         : row.kind === intent && row.subject === subject),
   )
   const names = {
@@ -353,62 +351,47 @@ function Records({
       <p role="status">{message}</p>
       {!rows.length && <p>{m.human_empty()}</p>}
       <ul className="divide-y">
-        {rows.map((row) => {
-          const self = row.subject === subject
-          const leave = row.kind === 'leave'
-          const options = self
-            ? ([leave ? 'cancelLeave' : 'cancelCorrection'] as const)
-            : data.canManage
-              ? ([
-                  leave ? 'approveLeave' : 'approveCorrection',
-                  leave ? 'rejectLeave' : 'rejectCorrection',
-                ] as const)
-              : []
-          return (
-            <li key={row.id} className="space-y-1 py-2">
-              <strong>
-                {names[row.kind]} · {states[row.status]}
-              </strong>
-              <p className="break-all text-sm">
-                {row.subject} · {time(row.from)}{' '}
-                {row.until !== undefined && ' – ' + time(row.until)}
+        {rows.map((row) => (
+          <li key={row.id} className="space-y-1 py-2">
+            <strong>
+              {names[row.kind]} · {states[row.status]}
+            </strong>
+            <p className="break-all text-sm">
+              {row.subject} · {time(row.from)} {row.until !== undefined && ' – ' + time(row.until)}
+            </p>
+            {row.reason && <p className="break-words">{row.reason}</p>}
+            {row.sessionId && <p className="break-all text-xs">{row.sessionId}</p>}
+            {row.decidedBy && row.decidedAt !== undefined && (
+              <p>
+                {row.decidedBy} · {time(row.decidedAt)}
               </p>
-              {row.reason && <p className="break-words">{row.reason}</p>}
-              {row.sessionId && <p className="break-all text-xs">{row.sessionId}</p>}
-              {row.decidedBy && row.decidedAt !== undefined && (
-                <p>
-                  {row.decidedBy} · {time(row.decidedAt)}
-                </p>
-              )}
-              {!data.archived &&
-                row.status === 'pending' &&
-                options.map((action) => (
-                  <Button
-                    type="button"
-                    className="mr-2"
-                    variant="outline"
-                    key={action}
-                    data-operation-id={humanContract.actions[action].operationId}
-                    disabled={locked}
-                    onClick={() =>
-                      submit({
-                        ...scope,
-                        action,
-                        targetId: row.id,
-                        requestId: crypto.randomUUID(),
-                      })
-                    }
-                  >
-                    {self
-                      ? m.human_cancel()
-                      : action.startsWith('approve')
-                        ? m.human_approve()
-                        : m.human_reject()}
-                  </Button>
-                ))}
-            </li>
-          )
-        })}
+            )}
+            {row.availableReviewActions.map((action) => (
+              <Button
+                type="button"
+                className="mr-2"
+                variant="outline"
+                key={action}
+                data-operation-id={humanContract.actions[action].operationId}
+                disabled={locked}
+                onClick={() =>
+                  submit({
+                    ...scope,
+                    action,
+                    targetId: row.id,
+                    requestId: crypto.randomUUID(),
+                  })
+                }
+              >
+                {action.startsWith('cancel')
+                  ? m.human_cancel()
+                  : action.startsWith('approve')
+                    ? m.human_approve()
+                    : m.human_reject()}
+              </Button>
+            ))}
+          </li>
+        ))}
       </ul>
     </div>
   )

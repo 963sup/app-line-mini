@@ -6,7 +6,7 @@ import {
   settingsPanels,
   settingsSearch,
 } from '../../layouts/repository/repository-navigation-entry.view'
-import { PublicAddress } from '../iam/account/iam-public-address-navigation.view'
+import { PublicAddress } from '../../layouts/mini-app/mini-app-public-address-navigation-entry.view'
 import * as m from '@/interfaces/app/i18n/generated/messages.js'
 import { Link as ProfileLink, createFileRoute, redirect } from '@tanstack/react-router'
 import { VersionsPage } from './version-control/repository-versions.page'

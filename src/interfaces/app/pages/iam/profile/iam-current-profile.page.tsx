@@ -22,7 +22,7 @@ import {
 } from '../../../features/account/profile-view/account-profile-view.entry'
 import type { useMiniAppContext } from '../../../layouts/mini-app/mini-app-context.model'
 import { RepositoryLink } from '../../../layouts/mini-app/mini-app-resource-navigation.view'
-import { PublicAddress } from '../account/iam-public-address-navigation.view'
+import { PublicAddress } from '../../../layouts/mini-app/mini-app-public-address-navigation-entry.view'
 
 const profileRoute = getRouteApi('/_mini-app/profile/')
 

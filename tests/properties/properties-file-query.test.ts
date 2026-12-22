@@ -11,7 +11,7 @@ import { RepositoryScopeContext } from '../../src/interfaces/app/query/query-rep
 import {
   useFilePublication,
   useFileQuery,
-} from '../../src/interfaces/app/features/resource/file/resource-file-query.model.ts'
+} from '../../src/interfaces/app/features/resource/file/resource-file-operations.model.ts'
 
 const publish = vi.hoisted(() => vi.fn())
 vi.mock(

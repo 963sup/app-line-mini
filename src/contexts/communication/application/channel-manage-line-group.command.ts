@@ -31,8 +31,7 @@ export async function manageGroupSettings(
   sources: GroupSources & {
     canEnableGroupCheckIn: (facts: { organizationOwned: boolean; archived: boolean }) => boolean
     eligibleForGroupDelivery: (facts: {
-      ownerId: string
-      incarnation: string
+      organizationOwned: boolean
       public: boolean
       archived: boolean
     }) => boolean
@@ -48,7 +47,7 @@ export async function manageGroupSettings(
   const facts = resolved.target
   const target = bindingSettingsTarget(resource.kind, facts, {
     'check-in-out': facts.archived !== undefined && sources.canEnableGroupCheckIn(facts),
-    'issue-closed': facts.organizationOwned === true && sources.eligibleForGroupDelivery(facts),
+    'issue-closed': facts.archived !== undefined && sources.eligibleForGroupDelivery(facts),
   })
   const now = sources.now()
   if (command.kind === 'work') {

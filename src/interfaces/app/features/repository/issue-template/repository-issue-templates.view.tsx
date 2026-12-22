@@ -6,7 +6,7 @@ import * as v from 'valibot'
 import { useEffect, useId, useRef, useState } from 'react'
 import { useForm } from '@tanstack/react-form'
 import { doc, setDoc } from 'firebase/firestore'
-import { issueTemplateLibrary, useIssueTemplates } from './repository-template-source.view'
+import { issueTemplateLibrary, useIssueTemplates } from './repository-template-source.model'
 import { failureText } from '@/interfaces/app/feedback/feedback-failure-text.model'
 import {
   Accordion,

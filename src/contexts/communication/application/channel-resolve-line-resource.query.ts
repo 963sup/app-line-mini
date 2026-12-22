@@ -180,7 +180,7 @@ export async function workScope(
       incarnation: String(access.ownerGeneration),
       public: access.publicSummary,
       archived: access.archived,
-      organizationOwned: access.ownerId.startsWith('organization:'),
+      organizationOwned: isOrganizationId(access.ownerId),
     },
   }
 }

@@ -2,7 +2,7 @@ import {
   repositoryWatchKey,
   useNotificationView,
   useWatchChange,
-} from './notification-inbox-query.model'
+} from './notification-operations.model'
 import * as m from '@/interfaces/app/i18n/generated/messages.js'
 import { ChevronDown, Eye } from 'lucide-react'
 import { Button } from '@/interfaces/shadcn/components/ui/button'

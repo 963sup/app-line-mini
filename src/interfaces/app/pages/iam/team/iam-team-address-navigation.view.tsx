@@ -1,9 +1,11 @@
 import { Navigate } from '@tanstack/react-router'
-import { SlugAddress } from '../account/iam-slug-navigation.view'
+import { SlugAddress } from '../../../layouts/mini-app/mini-app-slug-navigation-entry.view'
+import { NotFoundPage } from '../../pages-not-found.page'
 
 export function TeamAddress(params: { username: string; slug: string }) {
   return (
     <SlugAddress
+      notFound={<NotFoundPage announce />}
       {...params}
       collection="Team"
       render={({ ownerId, id, username, slug }) => (

@@ -7,6 +7,7 @@ import { lineGroupBindingAccess } from '../account/account-line-group-bindings.s
 import type { IssueClosed } from '../../../contexts/collaboration/contracts/repository-public.api.ts'
 import type { LineGroupDelivery } from '../../../contexts/communication/contracts/notification-public.api.ts'
 import { eligibleForGroupDelivery } from '../../../contexts/collaboration/contracts/repository-application.api.ts'
+import { isOrganizationId } from '../../../contexts/governance/contracts/organization-public.api.ts'
 import {
   mayDeliverLineGroupNotification,
   notifyLineGroupOfIssueClosure,
@@ -46,7 +47,10 @@ function deliverySources(scope: TransactionScope) {
         state && {
           ownerId: state.ownerId,
           incarnation: state.incarnation,
-          eligible: eligibleForGroupDelivery(state),
+          eligible: eligibleForGroupDelivery({
+            ...state,
+            organizationOwned: isOrganizationId(state.ownerId),
+          }),
         }
       )
     },

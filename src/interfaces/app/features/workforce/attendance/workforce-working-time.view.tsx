@@ -1,7 +1,7 @@
 import { isOrganizationId } from '../../../../../contexts/governance/contracts/organization-client.api'
 import * as m from '@/interfaces/app/i18n/generated/messages.js'
 import { formatDuration } from '@/interfaces/app/i18n/i18n-formatting.model'
-import { useView } from '../workforce-query-keys.model'
+import { useView } from '../workforce-operations.model'
 import { activityListOptions } from './workforce-activity-list-query.model'
 import type { repositoryActivity } from '../../../../../contexts/operations/adapters/inbound/functions/workforce/activity/repository-activity.functions'
 import { Button } from '../../../../shadcn/components/ui/button'

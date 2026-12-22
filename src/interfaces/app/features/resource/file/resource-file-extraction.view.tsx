@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { useFileCommand } from './resource-file-query.model'
+import { useFileCommand } from './resource-file-operations.model'
 import * as m from '@/interfaces/app/i18n/generated/messages.js'
 import { Button } from '@/interfaces/shadcn/components/ui/button'
 import { Input } from '@/interfaces/shadcn/components/ui/input'

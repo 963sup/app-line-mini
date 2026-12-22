@@ -194,7 +194,7 @@ Inbox、未讀篩選與 Dashboard 使用同一讀取操作。讀取、計數及�
 
 **模組接線。** 收件匣接線先在讀寫交易核對各筆收件者及來源可見性，再使用 Thread 規則計算旗標 Patch。技術 Adapter 維持現有資料格式。
 
-群組 Issue 關閉事件的入列與重送資格由 Repository 群組派送接線管理。Account 提供綁定定位、歸屬世代、啟用狀態及能力時點。確認在席使用群組識別與捕捉時間。Repository 提供關閉及當前公開、封存狀態。
+群組 Issue 關閉事件的入列與重送資格由 Repository 群組派送接線管理。Account 提供綁定定位、歸屬世代、啟用狀態及能力時點。確認在席使用群組識別與捕捉時間。Repository 提供關閉及當前群組派送的來源庫資格，使用 Organization 的歸屬識別與來源可見性、封存狀態；Notification 不另判斷來源庫歸屬。
 
 [Issue 新提及](../../src/contexts/communication/application/notification-receive-issue-mention.handler.ts) 透過 [Port](../../src/contexts/communication/ports/outbound/notification-issue-mention.out-port.ts) 重查每位接收者來源讀權，批次先讀後寫；Thread 效果與消費確認同筆提交。
 

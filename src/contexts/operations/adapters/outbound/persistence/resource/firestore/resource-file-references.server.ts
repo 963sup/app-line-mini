@@ -24,6 +24,9 @@ export async function readFileRevision(
   pin?: { fileId: string },
 ) {
   const { db, transaction } = firestoreTransaction(scope)
+  // A revision key names a root-collection document, never a relative provider path.
+  if (typeof revisionId !== 'string' || revisionId.length === 0 || revisionId.includes('/'))
+    return undefined
   const result = (await transaction.get(db.collection('fileRevisions').doc(revisionId))).data() as
     | Revision
     | undefined

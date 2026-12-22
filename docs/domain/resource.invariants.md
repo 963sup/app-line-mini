@@ -117,7 +117,7 @@ Bootstrap 由 [Resource application 契約](../../src/contexts/operations/contra
 
 ### Files
 
-Resource.Information 持有檔案和不可變修訂。讀取及寫入由來源 Repository 的現行資格決定，下載按固定版次解析實體物件。跨域消費者在原有交易內經 Resource.Information 查核版本。Issue 證據關係仍由 Repository 寫入。[領域契約](resource.model.md#domain-information-file-cases) · [Content 版本查核](../../src/contexts/operations/adapters/outbound/persistence/resource/firestore/resource-file-references.server.ts)。
+Resource.Information 持有檔案和不可變修訂。讀取及寫入由來源 Repository 的現行資格決定，下載按固定版次解析實體物件。跨域消費者在原有交易內經 Resource.Information 查核精確版次。持久化轉接器只接受直接文件鍵，不將斜線路徑解析為巢狀文件或別名；非法鍵不讀取 Provider。Issue 證據關係仍由 Repository 寫入，無效歷史引用不自動修復。[領域契約](resource.model.md#domain-information-file-cases) · [Content 版本查核](../../src/contexts/operations/adapters/outbound/persistence/resource/firestore/resource-file-references.server.ts)。
 
 上傳前以工作階段辨識主體。表單提供 expectedSubject 時必須相符，既有省略此欄的請求沿用工作階段。Repository 的 writeRole 同時約束預檢與提交。發布交易重驗歸屬及世代，依[版次政策](../../src/contexts/operations/domain/resource-information-file.aggregate.ts)辨識舊收據，再檢查新寫入所需的未封存狀態與目前版次。舊收據即使在更新或封存後也必須重驗權限。
 

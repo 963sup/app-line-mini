@@ -253,12 +253,18 @@ test('issue list and detail keep the linked edition and omit a mismatched histor
   if (latest.status !== 'ok') throw Error(latest.status)
   expect(await link(other.fileId, latest.revisionId)).toEqual({ status: 'conflict' })
 
-  // Only the historical mismatch bypasses the writer. The real document key proves the refusal wrote nothing.
-  const row = { repositoryId, issueId, fileId: other.fileId, revisionId: latest.revisionId }
-  const malformed = adminFirestore()
-    .collection('issueEvidence')
-    .doc(stableTupleKey([issueId, latest.revisionId]))
-  await malformed.create(row)
+  const invalidRevision = 'a/b'
+  expect(await link(original.fileId, invalidRevision)).toEqual({ status: 'conflict' })
+
+  // Only historical invalid evidence bypasses the writer. Each actual key proves refusal wrote nothing.
+  const evidenceRows = [
+    { repositoryId, issueId, fileId: other.fileId, revisionId: latest.revisionId },
+    { repositoryId, issueId, fileId: original.fileId, revisionId: invalidRevision },
+  ]
+  const historical = adminFirestore().collection('issueEvidence')
+  for (const row of evidenceRows) {
+    await historical.doc(stableTupleKey([issueId, row.revisionId])).create(row)
+  }
   const evidence = [
     { fileId: original.fileId, revisionId: original.revisionId, version: 1, title: 'Record' },
   ]
@@ -268,7 +274,11 @@ test('issue list and detail keep the linked edition and omit a mismatched histor
       body: { issues: [{ id: issueId, evidence }] },
     })
   }
-  expect((await malformed.get()).data()).toEqual(row)
+  for (const row of evidenceRows) {
+    expect((await historical.doc(stableTupleKey([issueId, row.revisionId])).get()).data()).toEqual(
+      row,
+    )
+  }
 })
 
 test('the browser refreshes files after losing the upload response and reuses the same intent', async ({

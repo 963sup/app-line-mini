@@ -10,7 +10,7 @@ export async function notifyLineGroupOfIssueClosure(
   enqueue: (notification: LineGroupClosure) => void,
 ) {
   const repository = await sources.repository(event.repositoryId)
-  if (!repository || !repository.ownerId.startsWith('organization:') || !repository.eligible) return
+  if (!repository || !repository.eligible) return
   const bindings = await sources.bindings({ kind: 'Repository', id: event.repositoryId })
   const eligible = await Promise.all(
     bindings.map(async (binding) =>

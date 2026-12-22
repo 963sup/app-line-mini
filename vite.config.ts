@@ -249,7 +249,7 @@ export default defineConfig(async ({ command, mode, isPreview }): Promise<UserCo
                   {
                     type: 'route',
                     path: '/geolocation',
-                    file: 'app/pages/geolocation/geolocation-main.page.tsx',
+                    file: 'app/pages/geolocation/geolocation-main.route.tsx',
                   },
                   {
                     type: 'route',
@@ -274,7 +274,7 @@ export default defineConfig(async ({ command, mode, isPreview }): Promise<UserCo
                   {
                     type: 'route',
                     path: '/templates',
-                    file: 'app/pages/repository/issues/repository-templates.page.tsx',
+                    file: 'app/pages/repository/issues/repository-templates.route.tsx',
                   },
                   {
                     type: 'route',
@@ -310,7 +310,7 @@ export default defineConfig(async ({ command, mode, isPreview }): Promise<UserCo
                       {
                         type: 'route',
                         path: '/insights',
-                        file: 'app/pages/project/project-insights.page.tsx',
+                        file: 'app/pages/project/project-insights.route.tsx',
                       },
                       {
                         type: 'route',
@@ -352,7 +352,7 @@ export default defineConfig(async ({ command, mode, isPreview }): Promise<UserCo
                           {
                             type: 'route',
                             path: '/activity',
-                            file: 'app/pages/repository/repository-activity.page.tsx',
+                            file: 'app/pages/repository/repository-activity.route.tsx',
                           },
                           {
                             type: 'route',
@@ -452,12 +452,12 @@ export default defineConfig(async ({ command, mode, isPreview }): Promise<UserCo
                       {
                         type: 'route',
                         path: '/labels',
-                        file: 'app/pages/repository/issues/repository-labels.page.tsx',
+                        file: 'app/pages/repository/issues/repository-labels.route.tsx',
                       },
                       {
                         type: 'route',
                         path: '/milestones',
-                        file: 'app/pages/repository/issues/repository-milestones.page.tsx',
+                        file: 'app/pages/repository/issues/repository-milestones.route.tsx',
                       },
                       {
                         type: 'route',

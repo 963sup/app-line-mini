@@ -13,8 +13,8 @@ Transport handles format, identity, and results; it does not directly call priva
 ```mermaid
 flowchart TD
     Root["Transport Routes"]
-    Root --> N1["api · HTTP Route / Handler"]
-    Root --> N2["functions · Named Server Function / RPC"]
+    Root --> N1["api · HTTP route registration"]
+    Root --> N2["functions · RPC placement guide (documentation only)"]
     Root --> N3["__root.tsx · Shared root route"]
     Root --> N4["Bootstrap · Trusted identity and use case wiring"]
 ```
@@ -63,7 +63,7 @@ Page-specific arrangements belong to app/pages, shared shells to app/layouts, an
 
 Bootstrap assembles use cases and technical dependencies; App owns pages, interactions, and workflows; check remaining responsibilities against Infrastructure or Core.
 
-What does the entry point handle? (Page URL, navigation, parameters, or Loader) → Named Page or Layout Native Route; What does the entry point handle? (External HTTP or Webhook) → Route or Handler in api/; What does the entry point handle? (In-app RPC) → adapters/inbound/functions/; What does the entry point handle? (Shared transport schema or business policy) → Source Context; What does the entry point handle? (Other) → Check composition, presentation, or technical responsibility with the repository-wide decision tree.
+What does the entry point handle? (Page URL, navigation, parameters, or Loader) → Named Page or Layout Native Route; What does the entry point handle? (External HTTP or Webhook) → HTTP registration in api/ or webhook registration in ../webhooks/; source transport handlers in Context inbound adapters; What does the entry point handle? (In-app RPC) → adapters/inbound/functions/; What does the entry point handle? (Shared transport schema or business policy) → Source Context; What does the entry point handle? (Other) → Check composition, presentation, or technical responsibility with the repository-wide decision tree.
 
 External HTTP and in-app RPC may share the same Operation Contract and business use case; do not establish a second business policy because the transport entry differs. Existing platform-specific protocols retain their original entry points.
 
@@ -79,7 +79,7 @@ The Content main tab of a repository defaults to documents at /content/documents
 
 ## Naming Conventions
 
-Pages use filenames with business semantics; HTTP continues using Directory Routes. Examples: `pages/iam/account/organization-route.tsx`, `layouts/repository/actions-route.tsx`, and `webhooks/line/route.ts`.
+Pages use filenames with business semantics; HTTP continues using Directory Routes. Examples: `pages/iam/account/iam-organization.route.tsx`, `layouts/repository/repository-actions.route.tsx`, and `webhooks/line/route.ts`.
 
 Path Params retain domain model Id, Number, and Slug, such as fileId, discussionNumber, and slug; index and parent routes follow existing Route IDs, and renaming files must not change URLs. HTTP Adapters use <operation>.http.server.ts, and RPC uses <operation>.functions.ts; named page components belong to App. [TanStack File Naming Conventions](https://tanstack.com/router/latest/docs/framework/react/routing/file-naming-conventions).
 
@@ -113,7 +113,7 @@ The HTTP API README is maintained by the existing generator, listing methods, pa
 
 ### Responsibilities and Dependencies
 
-Shared root handles the framework shell → api mounts HTTP; api mounts HTTP → Context handlers remain outside route scanning; Shared root handles the framework shell → functions provides RPC; Shared root handles the framework shell → App declares pages.
+Shared root handles the framework shell → api mounts HTTP; api mounts HTTP → Context handlers remain outside route scanning; Context inbound adapters provide RPC independently of route scanning; Shared root handles the framework shell → App declares pages.
 
 [Shared Root](__root.tsx)
 

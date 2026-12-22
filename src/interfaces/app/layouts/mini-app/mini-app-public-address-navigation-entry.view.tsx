@@ -1,5 +1,5 @@
 import { Link, linkOptions, useRouter } from '@tanstack/react-router'
-import { ShareAddress } from '../../../features/account/public-address/account-public-address.entry'
+import { ShareAddress } from '../../features/account/public-address/account-public-address.entry'
 
 type Address = { username: string } & (
   | { collection?: never; slug?: never }

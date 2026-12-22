@@ -1,0 +1,146 @@
+import { randomUUID } from 'node:crypto'
+import { expect, test } from '@playwright/test'
+import { api, login } from './e2e-actors.fixture'
+
+// Route generation and the lazy browser modules must agree, not merely retain a route ID.
+test('existing deep links render their source pages after interface module renames', async ({
+  page,
+}) => {
+  const ownerId = await login(page, 'Local owner')
+  await page.goto('about:blank')
+  const name = 'navigation-' + randomUUID().slice(0, 8)
+  const repository = await api(page, '/api/repository', {
+    ownerId,
+    name,
+    requestId: randomUUID(),
+  })
+  expect(repository.code).toBe(200)
+  const project = await api(page, '/api/project/create-project', {
+    title: name,
+    requestId: randomUUID(),
+  })
+  expect(project).toMatchObject({ code: 200, body: { project: { title: name } } })
+
+  const repoPath = '/repositories/' + ownerId + '/' + repository.body.repository.id
+  const projectPath = '/projects/' + ownerId + '/' + project.body.project.number
+
+  async function open(path: string, heading: RegExp) {
+    const response = await page.goto(path)
+    expect(response?.ok()).toBe(true)
+    await expect(page.getByRole('heading', { name: heading })).toBeVisible()
+    expect(new URL(page.url()).pathname).toBe(path)
+  }
+
+  await test.step('personal tools retain their direct paths', async () => {
+    await open('/geolocation', /^(Location|定位)$/)
+    await expect(
+      page.getByRole('button', { name: /^(Get current location|取得目前位置)$/ }),
+    ).toBeVisible()
+    await open('/templates', /^(Procedure template|工序模板)$/)
+  })
+  await test.step('project insights resolves and renders under the original project number', async () => {
+    await open(projectPath + '/insights', /^(Insights|洞察)$/)
+    await expect(page.getByRole('heading', { name, exact: true })).toBeVisible()
+  })
+  await test.step('repository features retain their original nested routes', async () => {
+    await open(repoPath + '/labels', /^(Labels|標籤)$/)
+    await open(repoPath + '/milestones', /^(Milestones|里程碑)$/)
+    await open(repoPath + '/actions/activity', /^(Activity|打卡紀錄)$/)
+    await expect(
+      page.getByRole('heading', { name: /^(My activity records|我的活動紀錄)$/ }),
+    ).toBeVisible()
+  })
+  await test.step('moved ConfirmedWork widget renders through its existing routes', async () => {
+    await open('/calendar', /^(Calendar|月曆)$/)
+    await expect(
+      page.getByRole('button', { name: /^(Agenda for the next 90 days|未來 90 天議程)$/ }),
+    ).toBeVisible()
+    await open('/reminders', /^(Reminders|提醒)$/)
+    await expect(
+      page.getByRole('heading', { name: /^(Source deadline reminders|來源期限提醒)$/ }),
+    ).toBeVisible()
+  })
+})
+
+test('team navigation uses the committed public address and rejects an unresolved slug', async ({
+  page,
+}) => {
+  await login(page, 'Local owner')
+  await page.goto('about:blank')
+  const accountId = 'organization:' + randomUUID()
+  const teamId = randomUUID()
+  const suffix = randomUUID().slice(0, 8)
+  const username = 'navigation-' + suffix
+  const slug = 'crew-' + suffix
+  const name = 'Navigation Crew ' + suffix
+  expect(
+    await api(page, '/api/account/manage-owners', {
+      action: 'create',
+      accountId,
+      name: 'Navigation ' + suffix,
+    }),
+  ).toMatchObject({ code: 200, body: { version: 1 } })
+  expect(
+    await api(page, '/api/account/manage-teams', {
+      action: 'create',
+      accountId,
+      teamId: accountId + '/' + teamId,
+      name,
+      expectedVersion: 1,
+    }),
+  ).toMatchObject({ code: 200, body: { version: 2 } })
+
+  const ownerPath = '/organizations/' + accountId
+  const teamPath = ownerPath + '/teams/' + teamId
+  const workspace = '?workspace=' + encodeURIComponent(accountId)
+  const initialSlug = 'navigation-crew-' + suffix
+  const initialPath = '/orgs/' + username + '/teams/' + initialSlug
+  const committedPath = '/orgs/' + username + '/teams/' + slug
+  const committedLink = page.getByRole('link', { name: committedPath, exact: true })
+  const teamLink = page.getByRole('link', { name, exact: true })
+
+  await test.step('publish the organization username', async () => {
+    await page.goto(ownerPath + workspace + '&section=settings')
+    await page.getByText(/^(Username settings|公開 ID 設定)$/).click()
+    await page.getByRole('textbox', { name: /^(Username|公開 ID)$/ }).fill(username)
+    await page.getByRole('button', { name: /^(Save username|儲存公開 ID)$/ }).click()
+    const link = page.getByRole('link', { name: '/' + username, exact: true })
+    await expect(link).toBeVisible()
+    await expect(link).toHaveAttribute('href', '/' + username)
+  })
+
+  await test.step('retain the committed generated address until a new slug is saved', async () => {
+    await page.goto(ownerPath + workspace + '&section=teams')
+    await expect(teamLink).toHaveAttribute('href', initialPath)
+    await page.goto(teamPath + '/settings' + workspace)
+    await page.getByText(/^(Custom URL|自訂網址)$/).click()
+    const initialLink = page.getByRole('link', { name: initialPath, exact: true })
+    const slugInput = page.getByRole('textbox', { name: /^(URL slug|網址代稱)$/ })
+    await expect(initialLink).toHaveAttribute('href', initialPath)
+    await expect(slugInput).toHaveValue(initialSlug)
+    await slugInput.fill(slug)
+    await expect(initialLink).toHaveAttribute('href', initialPath)
+    await expect(committedLink).toHaveCount(0)
+    await page.getByRole('button', { name: /^(Save URL|儲存網址)$/ }).click()
+    await expect(committedLink).toBeVisible()
+    await expect(committedLink).toHaveAttribute('href', committedPath)
+  })
+
+  await test.step('resolve the committed team address without changing the visible public path', async () => {
+    await page.goto(ownerPath + workspace + '&section=teams')
+    await expect(teamLink).toHaveAttribute('href', committedPath)
+    await teamLink.click()
+    await expect(page.getByRole('heading', { name, exact: true })).toBeVisible()
+    expect(new URL(page.url()).pathname).toBe(committedPath)
+    await page.reload()
+    await expect(page.getByRole('heading', { name, exact: true })).toBeVisible()
+    expect(new URL(page.url()).pathname).toBe(committedPath)
+  })
+
+  await test.step('an unresolved valid slug renders the not-found view', async () => {
+    await page.goto('/orgs/' + username + '/teams/missing-' + suffix)
+    await expect(
+      page.getByRole('alert').getByRole('heading', { name: /^(Page not found|找不到頁面)$/ }),
+    ).toBeVisible()
+  })
+})

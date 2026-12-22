@@ -25,12 +25,12 @@ import type {
   InboxSort,
   NotificationRepository,
 } from '../../../../contexts/communication/contracts/notification-client.api'
-import { inboxOptions, useNotificationView, useWatchChange } from './notification-inbox-query.model'
+import { inboxOptions, useNotificationView, useWatchChange } from './notification-operations.model'
 import type {
   InboxGroup,
   NotificationFilters,
   NotificationPanel,
-} from './notification-inbox-query.model'
+} from './notification-operations.model'
 
 type Preset = Pick<NotificationFilters, 'repository' | 'term' | 'unread' | 'sort' | 'group'> & {
   id: string

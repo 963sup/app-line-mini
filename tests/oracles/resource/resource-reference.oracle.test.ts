@@ -56,7 +56,7 @@ const next = { ...original, title: 'edited', version: 2 }
 const proof = { repositoryId: 'repo', fileId: 'file', revisionId: 'one', issueId: 'issue' }
 type History = {
   name: string
-  request?: Partial<{ repositoryId: string; fileId: unknown; revisionId: string; issueId: string }>
+  request?: Partial<{ repositoryId: string; fileId: unknown; revisionId: unknown; issueId: string }>
   row?: Partial<{ repositoryId: string; fileId: unknown }>
   absent?: boolean
   access?: 'denied' | 'archived'
@@ -81,6 +81,21 @@ const histories: Array<History> = [
   { name: 'unknown revision', request: { revisionId: 'missing' } },
   { name: 'empty scope', request: { repositoryId: '' }, row: { repositoryId: '' } },
   { name: 'empty revision', request: { revisionId: '' } },
+  { name: 'invalid document path', request: { revisionId: 'a/b' } },
+  { name: 'leading slash cannot alias root revision', request: { revisionId: '/one' } },
+  { name: 'trailing slash cannot alias root revision', request: { revisionId: 'one/' } },
+  { name: 'double slash document path', request: { revisionId: 'a//b' } },
+  { name: 'non-string revision locator', request: { revisionId: 1 } },
+  {
+    name: 'nested document is not a revision key',
+    request: { revisionId: 'a/b/c' },
+    rowKey: 'a/b/c',
+  },
+  {
+    name: 'invalid revision cannot reach a failing provider',
+    request: { revisionId: '' },
+    failure: true,
+  },
   { name: 'blank matched revision', request: { revisionId: ' ' }, rowKey: ' ' },
   { name: 'missing work', request: { issueId: ' ' } },
   { name: 'provider failure', failure: true },
@@ -117,12 +132,24 @@ oracleProperty<History, unknown>({
   // The documented key and scope select a receipt. A fixed reference also needs a valid exact asset.
   model(h) {
     const { request, revisions } = facts(h)
-    const stored = revisions.get(request.revisionId) as typeof original | undefined
+    const stored =
+      typeof request.revisionId === 'string'
+        ? (revisions.get(request.revisionId) as typeof original | undefined)
+        : undefined
     const receipt = stored?.repositoryId === request.repositoryId ? stored : undefined
     const absentKeys = [request.repositoryId, request.revisionId, request.fileId].some(
       (key) => typeof key !== 'string' || !key.trim(),
     )
     const valid = !absentKeys && receipt !== undefined && receipt.fileId === request.fileId
+    // A revision document key locates one document in the root fileRevisions collection.
+    // A nested provider path cannot establish this source fact, even with matching row fields.
+    const topLevel =
+      typeof request.revisionId === 'string' &&
+      request.revisionId !== '' &&
+      request.revisionId.split('/').length === 1
+    const sourceReceipt = topLevel ? receipt : undefined
+    const sourceValid = topLevel && valid
+    const providerFailure = topLevel && h.failure
     const evidenceRef = {
       repositoryId: request.repositoryId,
       issueId: request.issueId,
@@ -132,7 +159,7 @@ oracleProperty<History, unknown>({
     const evidenceKey = createHash('sha256')
       .update(JSON.stringify([request.issueId, request.revisionId]))
       .digest('hex')
-    const reads: Array<unknown> = Array.from({ length: h.failure ? 1 : 3 }, () => [
+    const reads: Array<unknown> = Array.from({ length: topLevel ? (h.failure ? 1 : 3) : 0 }, () => [
       'get',
       'fileRevisions',
       request.revisionId,
@@ -141,8 +168,8 @@ oracleProperty<History, unknown>({
     if (!h.access) reads.push(['get', 'issues', request.issueId, 'repositoryId'])
     const eligible =
       !h.access && issueRepository(h) === request.repositoryId && Boolean(request.issueId.trim())
-    if (eligible) reads.push(['get', 'fileRevisions', request.revisionId])
-    const confirmed = eligible && valid && !h.failure
+    if (eligible && topLevel) reads.push(['get', 'fileRevisions', request.revisionId])
+    const confirmed = eligible && sourceValid && !h.failure
     if (confirmed && h.unlink) reads.push(['get', 'issueEvidence', evidenceKey])
     const linked = confirmed && h.unlink !== 'absent'
     if (linked)
@@ -152,16 +179,28 @@ oracleProperty<History, unknown>({
           : ['set', 'issueEvidence', evidenceKey, evidenceRef],
       )
     return [
-      h.failure ? 'provider error' : [receipt ?? null, valid ? receipt : null, valid],
-      h.failure && eligible ? 'provider error' : linked,
+      providerFailure
+        ? 'provider error'
+        : [sourceReceipt ?? null, sourceValid ? sourceReceipt : null, sourceValid],
+      providerFailure && eligible ? 'provider error' : linked,
       [receipt !== undefined, valid],
       reads,
     ]
   },
   async driver(h, observe) {
     const { request, revisions } = facts(h)
+    // The persisted/transport boundary may pass a malformed runtime value despite its static contract.
+    const revisionId = request.revisionId as string
     const reads: Array<unknown> = []
-    const doc = (collection: string, key: string) => ({ collection, key })
+    const doc = (collection: string, key: string) => {
+      // Model SDK relative paths: reject empty, doubled, or non-document paths;
+      // accept aliases with leading/trailing slashes and odd-component nested documents.
+      if (typeof key !== 'string' || !key || key.includes('//'))
+        throw Error('invalid document path')
+      const segments = key.split('/').filter(Boolean)
+      if (segments.length % 2 === 0) throw Error('invalid document path')
+      return { collection, key: segments.join('/') }
+    }
     const db = {
       collection: (name: string) => ({ doc: (key: string) => doc(name, key) }),
       runTransaction: (work: (tx: Transaction) => Promise<unknown>) => work(tx),
@@ -191,18 +230,18 @@ oracleProperty<History, unknown>({
     let source: unknown
     try {
       source = await withFirestoreAttemptScope(db, tx, async (attempt) => [
-        (await readFileRevision(attempt, request.repositoryId, request.revisionId)) ?? null,
+        (await readFileRevision(attempt, request.repositoryId, revisionId)) ?? null,
         (await pinnedRevision(
           attempt,
           request.repositoryId,
           request.fileId as string,
-          request.revisionId,
+          revisionId,
         )) ?? null,
         await contentFileRevisionExists(
           attempt,
           request.repositoryId,
           request.fileId as string,
-          request.revisionId,
+          revisionId,
         ),
       ])
     } catch (e) {
@@ -228,6 +267,7 @@ oracleProperty<History, unknown>({
     try {
       linked = await write({
         ...request,
+        revisionId,
         fileId: request.fileId as string,
         action: h.unlink ? 'unlink' : 'link',
       })
@@ -236,12 +276,12 @@ oracleProperty<History, unknown>({
         e instanceof Error && e.message === 'provider' ? 'provider error' : 'unexpected error'
     }
     // The Issue writes the exact identity and no content, and never writes on a denied result.
-    const row = revisions.get(request.revisionId) as typeof original | undefined
+    const row = revisions.get(revisionId) as typeof original | undefined
     let verdicts: unknown
     try {
       verdicts = [
-        matchesFileRevision(request.repositoryId, request.revisionId, row),
-        matchesFileRevision(request.repositoryId, request.revisionId, row, {
+        matchesFileRevision(request.repositoryId, revisionId, row),
+        matchesFileRevision(request.repositoryId, revisionId, row, {
           fileId: request.fileId as string,
         }),
       ]

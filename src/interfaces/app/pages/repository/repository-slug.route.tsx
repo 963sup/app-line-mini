@@ -3,7 +3,8 @@ import { repositoryLocation } from '../../layouts/repository/repository-navigati
 import { Navigate, createFileRoute, notFound, useLocation } from '@tanstack/react-router'
 import { parseUsername } from '../../../../contexts/governance/contracts/organization-client.api'
 import { parseSlug } from '../../../../contexts/collaboration/contracts/repository-client.api'
-import { SlugAddress } from '../iam/account/iam-slug-navigation.view'
+import { SlugAddress } from '../../layouts/mini-app/mini-app-slug-navigation-entry.view'
+import { NotFoundPage } from '../pages-not-found.page'
 
 export const Route = createFileRoute('/_mini-app/$username/$slug')({
   beforeLoad: ({ params }) => {
@@ -19,6 +20,7 @@ function SlugRoute() {
     <SlugAddress
       publicTitle={Route.useLoaderData()}
       {...Route.useParams()}
+      notFound={<NotFoundPage announce />}
       collection="Repository"
       render={(address) => {
         const location = repositoryLocation(address, 'documents', undefined, search, hash)

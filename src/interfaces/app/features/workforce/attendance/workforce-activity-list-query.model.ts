@@ -1,6 +1,6 @@
 import { queryOptions } from '@tanstack/react-query'
 import { repositoryActivity } from '../../../../../contexts/operations/adapters/inbound/functions/workforce/activity/repository-activity.functions'
-import { useView, workforceKeys } from '../workforce-query-keys.model'
+import { useView, workforceKeys } from '../workforce-operations.model'
 
 /** Share a list only when viewer, repository, session and every filter match. */
 export function activityListOptions(

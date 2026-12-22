@@ -1,5 +1,5 @@
 import { parse } from 'valibot'
-import { workforceKeys } from '../../src/interfaces/app/features/workforce/workforce-query-keys.model.ts'
+import { workforceKeys } from '../../src/interfaces/app/features/workforce/workforce-operations.model.ts'
 import { refreshFamilies } from '../../src/interfaces/app/query/query-refresh.model.ts'
 import { repositoryActivityContract } from '../../src/contexts/operations/contracts/workforce-activity-repository-activity.contract.ts'
 import { operateParticipation } from '../../src/contexts/operations/application/workforce-operate-participation.command.ts'

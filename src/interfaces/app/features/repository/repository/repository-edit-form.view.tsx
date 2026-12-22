@@ -7,7 +7,7 @@ import { Button } from '@/interfaces/shadcn/components/ui/button'
 import { failureText } from '@/interfaces/app/feedback/feedback-failure-text.model'
 import { browseScope } from '../repository-query-keys.model'
 import { writeRepository } from './repository-write-repository.model'
-import type { RepositoryDirectoryEntry } from './repository-directory.view'
+import type { RepositoryDirectoryEntry } from './repository-directory-query.model'
 import type { RepositoryEdit } from './repository-write-repository.model'
 
 /** Shared read model only. Each command sends the explicit fields of its own edit. */

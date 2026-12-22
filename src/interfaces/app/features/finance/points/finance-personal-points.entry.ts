@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { usePointsWallets } from './finance-points-wallets.view'
+import { usePointsWallets } from './finance-points-wallets-query.model'
 import { useEffect, useMemo } from 'react'
 import type { AccountDirectoryEntry } from '../../../../../contexts/governance/contracts/organization-client.api'
 

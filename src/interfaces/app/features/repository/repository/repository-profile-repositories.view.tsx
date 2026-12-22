@@ -1,7 +1,7 @@
 import { failureText } from '@/interfaces/app/feedback/feedback-failure-text.model'
 import { ReadFailure } from '@/interfaces/app/feedback/feedback-read-failure.view'
 import * as m from '@/interfaces/app/i18n/generated/messages.js'
-import { useRepositoryList } from './repository-directory.view'
+import { useRepositoryList } from './repository-directory-query.model'
 import type { ReactNode } from 'react'
 
 export function ProfileRepositories({

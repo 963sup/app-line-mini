@@ -30,7 +30,9 @@ flowchart TD
 
 Group by shared shell responsibility → Layout manages parent Routes, selection state, typed links, and content slots; Layout manages parent Routes, selection state, typed links, and content slots → Maintain named shared navigation within the same group; Feature supplies identity, authorization data, queries, and interactions → Layout manages parent Routes, selection state, typed links, and content slots; Group by shared shell responsibility → Keep shells, menus, navigation, developer tools, and local CSS in the owning directory; Styles → Global variables and themes.
 
-Each group exposes functionality through named `*-layout.tsx`, `*-entry.tsx`, or `*-context.ts` files.
+Shared address/navigation entries in Mini App: [SlugAddress](mini-app/mini-app-slug-navigation-entry.view.tsx) resolves the source address and accepts a Page-provided not-found fallback; [PublicAddress](mini-app/mini-app-public-address-navigation-entry.view.tsx) composes committed typed public links and sharing; [Team navigation](mini-app/mini-app-team-navigation-entry.view.tsx) presents resolved or stable-ID team links. [Repository navigation](repository/repository-navigation-entry.view.tsx) supplies typed source links for checkout updates. Keep source queries and decisions in Features.
+
+Each group uses named `*.layout.tsx` shell/Provider modules, `*.route.tsx` native Route modules, `*.view.tsx` rendered entry or composition modules, and `*-context.model.ts` scope models as needed.
 
 [Route Responsibilities](../../routes/README.md) · [UI Primitives](../../shadcn/README.md)
 

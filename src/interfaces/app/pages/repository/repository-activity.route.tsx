@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { CheckoutUpdates } from '../resource/financial/resource-checkout-updates-content.view'
+import { CheckoutUpdates } from '../../widgets/checkout-updates/checkout-updates-public.entry'
+import { renderCheckoutSource } from '../../layouts/repository/repository-navigation-entry.view'
 import { isOrganizationId } from '../../../../contexts/governance/contracts/organization-client.api'
 
 import { RepositoryActivity } from '../../features/workforce/attendance/workforce-attendance.entry'
@@ -16,6 +17,7 @@ function RepositoryActivityPage() {
         isOrganizationId(ownerId)
           ? (ids) => (
               <CheckoutUpdates
+                renderSource={renderCheckoutSource}
                 subject={subject}
                 ids={ids}
                 organizationId={ownerId}

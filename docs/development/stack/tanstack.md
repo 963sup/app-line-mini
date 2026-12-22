@@ -72,7 +72,7 @@ Direct imports, framework usage, and permission to load Intent skills are indepe
 | `@tanstack/devtools-event-client` | Devtools includes the event client. Router and Query each use their native panels here.               | Use when the application needs to send events to a custom panel. To observe the order of mutation success and query invalidation, for example, send operation names, stages, and correlation IDs. Exclude form bodies and credentials. |
 | `@tanstack/hotkeys`               | React Hotkeys includes the core.                                                                      | React components use the React adapter for shortcuts. Consider the core entry point when modules outside the framework need to manage shortcut registration directly.                                                                  |
 
-[Vite build entry point](../../../vite.config.ts) · [Router Devtools](../../../src/interfaces/app/layouts/document/document-tanstack-devtools.view.tsx) · [Query Devtools](../../../src/interfaces/app/layouts/mini-app/mini-app-shell.view.tsx)
+[Vite build entry point](../../../vite.config.ts) · [Router Devtools](../../../src/interfaces/app/layouts/document/document-tanstack-devtools.view.tsx) · [Query Devtools](../../../src/interfaces/app/layouts/mini-app/mini-app-shell.layout.tsx)
 
 ## Intent
 

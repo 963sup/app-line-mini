@@ -13,8 +13,8 @@ Present according to the actual selected locale; do not manually edit generated 
 ```mermaid
 flowchart TD
     Root["i18n"]
-    Root --> N1["locale.ts · Device / Account / LINE Locale"]
-    Root --> N2["formatting.ts · Dates, times, numbers, and currencies"]
+    Root --> N1["i18n-locale.model.ts · Device / Account / LINE Locale"]
+    Root --> N2["i18n-formatting.model.ts · Dates, times, numbers, and currencies"]
     Root --> N3["generated/ · Compiled translation artifacts"]
 ```
 
@@ -29,7 +29,7 @@ Packages and plugins are pinned by the pnpm lockfile; compilation does not execu
 - Manual selection uses the account menu, retains the URL and Query, and reloads; first persist through the signed-in user's Account operation to the existing Firestore users document, then update the Cookie. Session rereads on login or focus synchronize across devices. Do not backfill unset preferences or use Redis.
 - Server Entry uses Paraglide Middleware to isolate request languages; the static SPA shell synchronizes HTML lang after hydration. Firebase Auth sets languageCode in the existing login flow.
 - Presentation covers static copy, field labels, and some dynamic states in major capabilities including Mini App, Repository, Issue, Project, Finance, Points, Content, and notifications. New copy uses typed message keys, retaining existing status codes, operation IDs, resource names, and user content.
-- `formatting.ts` uses native Intl, resolving the locale at presentation time and preserving existing date boundaries, time zones, currencies, and monetary units. `failureText` translates only known public operation statuses and retains original codes; other errors preserve original diagnostics.
+- `i18n-formatting.model.ts` uses native Intl, resolving the locale at presentation time and preserving existing date boundaries, time zones, currencies, and monetary units. `failureText` translates only known public operation statuses and retains original codes; other errors preserve original diagnostics.
 - Inline Chinese JSX copy, common form validation, and navigation labels are integrated. Pure tests check inline Chinese JSX copy, display attributes, and Valibot messages; they do not check every indirect string, English product term, user content, external service copy, or internal diagnostic.
 - LINE private-message and daily summaries use the same JSON resources and explicit recipient locales; daily deliveries store the locale upon enqueueing, and manual summary retries reuse the original locale after the first fingerprint is fixed. Legacy jobs without the field retain zh-TW. Group Issue closure pushes use bilingual titles; other group commands, Bot responses, and inherently Chinese Rich Menu assets are not claimed to be internationalized. Real-device acceptance still requires the LINE development environment.
 - Acceptance: `pnpm check:dependencies`, `pnpm typecheck`, `pnpm build`, and manual artifact inspection; browser cases verify language switching, reload, and URL preservation.

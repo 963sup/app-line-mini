@@ -10,8 +10,8 @@ import type {
   NotificationRepository,
 } from '../../../../contexts/communication/contracts/notification-client.api'
 import { NotificationInbox } from './notification-inbox.view'
-import { inboxOptions, useNotificationView } from './notification-inbox-query.model'
-import type { NotificationFilters } from './notification-inbox-query.model'
+import { inboxOptions, useNotificationView } from './notification-operations.model'
+import type { NotificationFilters } from './notification-operations.model'
 import {
   GroupControl,
   ManageNotifications,

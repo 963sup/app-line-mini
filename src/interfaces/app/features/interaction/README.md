@@ -4,7 +4,7 @@
 
 The public entry point loads LINE group integration on demand. The Page supplies the selected resource and current subject. Use the same HTTP configuration endpoint to query, bind, disable or unbind. Show only capabilities the server permits.
 
-[index.ts](interaction-public.entry.ts) · [Group binding](group-binding/interaction-line-group-notifications.view.tsx)
+[interaction-public.entry.ts](interaction-public.entry.ts) · [Group binding](group-binding/interaction-line-group-notifications.view.tsx)
 
 See [group capability integration](../../../../../docs/development/integrations/line/group.md) for page placement, form operations, configuration contracts, failure cases, and verification. Reuse the public Feature and same resource contract for a new resource page entry point.
 

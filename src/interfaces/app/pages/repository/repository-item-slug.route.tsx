@@ -12,7 +12,8 @@ import {
   repositoryDetail,
   repositoryLocation,
 } from '../../layouts/repository/repository-navigation-entry.view'
-import { SlugAddress } from '../iam/account/iam-slug-navigation.view'
+import { SlugAddress } from '../../layouts/mini-app/mini-app-slug-navigation-entry.view'
+import { NotFoundPage } from '../pages-not-found.page'
 
 // Keep the published route ID. Its last segment can also identify a non-numbered repository detail.
 export const Route = createFileRoute('/_mini-app/$username/$slug/$section/$number')({
@@ -39,6 +40,7 @@ function ItemRoute() {
   const hash = useLocation({ select: (location) => location.maskedLocation?.hash ?? location.hash })
   return (
     <SlugAddress
+      notFound={<NotFoundPage announce />}
       username={username}
       slug={slug}
       collection="Repository"

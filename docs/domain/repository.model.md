@@ -297,7 +297,7 @@ Repository Watch 由 收件匣以 UID 與 Repository ID 的唯一組合保存政
 
 來源庫或帳戶刪除時，同交易清理關聯。事件重送只產生一次通知，發送與開啟時都重驗來源可見性。
 
-Issue 關閉的群組通知只派給明確綁定、公開且未封存的來源庫；離群、解綁、移轉、封存或改為私有後重查尚未派送的工作。群組成員資格、Star、指派與活動均無法授予資源權或推定 Watch。部署驗收以實際簽章、Channel、Cron 與真實群組送達為證。[派送與測試](../development/integrations/line/group.md)
+Issue 關閉的群組通知只派給明確綁定、公開且未封存的組織來源庫；離群、解綁、移轉、封存或改為私有後重查尚未派送的工作。群組成員資格、Star、指派與活動均無法授予資源權或推定 Watch。部署驗收以實際簽章、Channel、Cron 與真實群組送達為證。[派送與測試](../development/integrations/line/group.md)
 
 新增通知原因須有具名來源事件、可解析收件者、去重依據與撤權後讀取規則。已接入的指派與關閉依[操作表](repository.invariants.md#ports)驗收。
 

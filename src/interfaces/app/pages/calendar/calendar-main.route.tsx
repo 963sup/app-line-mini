@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { ConfirmedWorkPage } from '../repository/conversation/repository-confirmed-work.page'
+import { ConfirmedWorkTool } from '../../widgets/confirmed-work/confirmed-work-public.entry'
+import { useMiniAppContext } from '../../layouts/mini-app/mini-app-context.model'
 
 export const Route = createFileRoute('/_mini-app/calendar')({
   validateSearch: (search): { repository?: string } => ({
@@ -13,9 +14,17 @@ export const Route = createFileRoute('/_mini-app/calendar')({
 })
 
 function CalendarRoute() {
+  const session = useMiniAppContext()
   const { workspace, repository } = Route.useSearch()
   return (
-    <ConfirmedWorkPage
+    <ConfirmedWorkTool
+      scope={
+        session && {
+          subject: session.account.id,
+          owners: session.resourceOwners,
+          selectedOwnerId: session.selected?.id,
+        }
+      }
       view="calendar"
       repositoryScope={
         workspace && repository ? { ownerId: workspace, repositoryId: repository } : undefined

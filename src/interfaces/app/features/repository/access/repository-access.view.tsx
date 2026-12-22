@@ -12,7 +12,7 @@ import { failureText } from '@/interfaces/app/feedback/feedback-failure-text.mod
 import { ReadFailure } from '@/interfaces/app/feedback/feedback-read-failure.view'
 import { useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
-import { submitAccess } from './repository-named-access-query.model'
+import { submitAccess } from './repository-access-operations.model'
 
 type Change = Extract<
   Parameters<typeof submitAccess>[0],

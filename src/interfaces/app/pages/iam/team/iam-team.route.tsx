@@ -1,7 +1,7 @@
 import { RepositoryLink } from '../../../layouts/mini-app/mini-app-resource-navigation.view'
-import { PublicAddress } from '../account/iam-public-address-navigation.view'
+import { PublicAddress } from '../../../layouts/mini-app/mini-app-public-address-navigation-entry.view'
 import * as m from '@/interfaces/app/i18n/generated/messages.js'
-import { renderTeamLink } from './iam-team-navigation.view'
+import { renderTeamLink } from '../../../layouts/mini-app/mini-app-team-navigation-entry.view'
 import { Link, createFileRoute, notFound } from '@tanstack/react-router'
 import { isTeamId } from '../../../../../contexts/governance/contracts/organization-client.api'
 

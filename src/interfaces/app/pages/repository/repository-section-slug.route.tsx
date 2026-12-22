@@ -6,7 +6,8 @@ import {
   repositoryLocation,
   repositoryTabs,
 } from '../../layouts/repository/repository-navigation-entry.view'
-import { SlugAddress } from '../iam/account/iam-slug-navigation.view'
+import { SlugAddress } from '../../layouts/mini-app/mini-app-slug-navigation-entry.view'
+import { NotFoundPage } from '../pages-not-found.page'
 
 export const Route = createFileRoute('/_mini-app/$username/$slug/$section')({
   loader: ({ params }) => {
@@ -28,6 +29,7 @@ function SectionRoute() {
   const search = Route.useSearch()
   return (
     <SlugAddress
+      notFound={<NotFoundPage announce />}
       collection="Repository"
       username={username}
       slug={slug}

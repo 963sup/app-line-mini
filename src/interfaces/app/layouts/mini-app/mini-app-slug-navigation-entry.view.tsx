@@ -1,14 +1,14 @@
-import { PublicAccountSummary } from '../../../features/account/public-summary/account-public-summary.entry'
-import { NotFoundPage } from '../../pages-not-found.page'
+import { PublicAccountSummary } from '../../features/account/public-summary/account-public-summary.entry'
 import * as m from '@/interfaces/app/i18n/generated/messages.js'
 import type { ReactNode } from 'react'
-import { useMiniAppContext } from '../../../layouts/mini-app/mini-app-context.model'
-import { useSlugAddress } from '../../../features/account/slug/account-slug.entry'
-import { failureText } from '../../../feedback/feedback-failure-text.model'
+import { useMiniAppContext } from './mini-app-context.model'
+import { useSlugAddress } from '../../features/account/slug/account-slug.entry'
+import { failureText } from '../../feedback/feedback-failure-text.model'
 
 type Params = { username: string; slug: string }
 type Props = Params & {
   publicTitle?: string | null
+  notFound: ReactNode
   collection: 'Team' | 'Repository' | 'Enterprise' | 'EnterpriseTeam'
   render: (address: Params & { ownerId: string; id: string }) => ReactNode
 }
@@ -27,11 +27,12 @@ function Address({
   slug,
   render,
   publicTitle,
+  notFound,
 }: Props & { subject: string }) {
   const query = useSlugAddress(subject, collection, username, slug)
   if (query.isPending) return <p role="status">{m.loading()}</p>
   if (query.isError) return <p role="alert">{failureText(query.error)}</p>
   if (query.data.status !== 'ok' || !query.data.slug)
-    return publicTitle ? <PublicAccountSummary title={publicTitle} /> : <NotFoundPage announce />
+    return publicTitle ? <PublicAccountSummary title={publicTitle} /> : notFound
   return render({ ...query.data, slug: query.data.slug })
 }

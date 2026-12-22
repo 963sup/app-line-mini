@@ -1,4 +1,5 @@
 import { useMiniAppContext } from '../mini-app/mini-app-context.model'
+import * as m from '@/interfaces/app/i18n/generated/messages.js'
 import { createContext, useContext } from 'react'
 import type { ReactNode } from 'react'
 import { Link, useRouter } from '@tanstack/react-router'
@@ -66,6 +67,20 @@ export function RepositoryTargetLink<const TTo extends string>(
     <RepositoryAddress ownerId={ownerId} repositoryId={repositoryId}>
       <RepositoryNavLink<TTo> {...props} />
     </RepositoryAddress>
+  )
+}
+
+/** Shared link from checkout history to its source Repository activity session. */
+export function renderCheckoutSource(ownerId: string, repositoryId: string, session: string) {
+  return (
+    <RepositoryTargetLink
+      className="underline"
+      to="/repositories/$ownerId/$repositoryId/actions/activity"
+      params={{ ownerId, repositoryId }}
+      search={{ session }}
+    >
+      {m.checkout_source()}
+    </RepositoryTargetLink>
   )
 }
 

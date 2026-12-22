@@ -36,7 +36,21 @@ const list = v.union([
   failure,
   v.object({
     status: v.literal('ok'),
-    rows: v.array(row),
+    rows: v.array(
+      v.object({
+        ...row.entries,
+        availableReviewActions: v.array(
+          v.picklist([
+            'approveLeave',
+            'rejectLeave',
+            'cancelLeave',
+            'approveCorrection',
+            'rejectCorrection',
+            'cancelCorrection',
+          ]),
+        ),
+      }),
+    ),
     canManage: v.boolean(),
     archived: v.boolean(),
     organization: v.boolean(),

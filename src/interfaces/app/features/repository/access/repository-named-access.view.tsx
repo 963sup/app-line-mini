@@ -16,7 +16,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { permitsDirectRole } from '../../../../../contexts/collaboration/contracts/repository-client.api.ts'
 import type { NamedAccessCommand } from '../../../../../contexts/collaboration/contracts/repository-client.api.ts'
 import { failureText } from '@/interfaces/app/feedback/feedback-failure-text.model'
-import { repositoryAccessOptions, submitAccess } from './repository-named-access-query.model'
+import { repositoryAccessOptions, submitAccess } from './repository-access-operations.model'
 
 export function NamedAccess({
   PersonPicker,

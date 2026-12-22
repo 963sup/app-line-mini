@@ -13,8 +13,8 @@ Only map and present feedback; do not determine business success conditions or a
 ```mermaid
 flowchart TD
     Root["Feedback"]
-    Root --> N1["failure-text.ts · Error codes and public error text"]
-    Root --> N2["read-failure.tsx · ReadFailure presentation"]
+    Root --> N1["feedback-failure-text.model.ts · Error codes and public error text"]
+    Root --> N2["feedback-read-failure.view.tsx · ReadFailure presentation"]
     Root --> N3["i18n · Localized messages"]
 ```
 
@@ -40,7 +40,7 @@ Presentation feedback rules → Operation feedback; Presentation feedback rules 
 ## Existing Named Entry Points
 
 - [ReadFailure](feedback-read-failure.view.tsx) presents read failures and a retry button. Callers format public messages with failureText and supply the text and reread function, retaining query identity, page selection, cancellation, and retry policies. Screens that only observe results or require page switching compose their own controls.
-- [failure-text.ts](feedback-failure-text.model.ts): `failureText(failure: unknown): string` formats error text. Response uses HTTP status and statusText; Error uses its string representation. Known public statuses display translated text and the original code; unknown statuses retain the original code. Other values use their string representation. This function is neither a business error classifier nor a sensitive information sanitizer; callers must ensure inputs and presented content are public.
+- [feedback-failure-text.model.ts](feedback-failure-text.model.ts): `failureText(failure: unknown): string` formats error text. Response uses HTTP status and statusText; Error uses its string representation. Known public statuses display translated text and the original code; unknown statuses retain the original code. Other values use their string representation. This function is neither a business error classifier nor a sensitive information sanitizer; callers must ensure inputs and presented content are public.
 - When an error may contain internal diagnostics, use `publicFailureText(failure, fallback)`. Only known public statuses display translated text and codes; all other cases display the localized message supplied by the caller.
 - There is currently no separate notification prompt service or global feedback state container; shared prompts are composed according to actual consumers and existing UI primitives, without building a framework in advance.
 

@@ -1,4 +1,5 @@
-import { SlugAddress } from './iam-slug-navigation.view'
+import { SlugAddress } from '../../../layouts/mini-app/mini-app-slug-navigation-entry.view'
+import { NotFoundPage } from '../../pages-not-found.page'
 import { useMiniAppContext } from '../../../layouts/mini-app/mini-app-context.model'
 import { Link, Navigate, createFileRoute, redirect } from '@tanstack/react-router'
 import {
@@ -62,6 +63,7 @@ function RoutePage() {
     if (!session || !parseSlug(enterpriseId)) return <PublicAccountSummary title={title} />
     return (
       <SlugAddress
+        notFound={<NotFoundPage announce />}
         username="enterprises"
         slug={enterpriseId}
         collection="Enterprise"

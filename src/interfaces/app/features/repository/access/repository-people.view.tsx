@@ -7,8 +7,8 @@ import { failureText } from '@/interfaces/app/feedback/feedback-failure-text.mod
 import { Avatar, AvatarFallback, AvatarImage } from '@/interfaces/shadcn/components/ui/avatar'
 import { Button } from '@/interfaces/shadcn/components/ui/button'
 import { Input } from '@/interfaces/shadcn/components/ui/input'
-import type { AccessResult } from './repository-named-access-query.model'
-import { repositoryAccessOptions } from './repository-named-access-query.model'
+import type { AccessResult } from './repository-access-operations.model'
+import { repositoryAccessOptions } from './repository-access-operations.model'
 
 export function RepositoryPeople({
   subject,

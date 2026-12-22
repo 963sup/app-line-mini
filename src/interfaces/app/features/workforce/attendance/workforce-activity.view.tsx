@@ -1,5 +1,5 @@
 import { HumanPanel } from '../human/workforce-human.entry'
-import { useView, workforceKeys } from '../workforce-query-keys.model'
+import { useView, workforceKeys } from '../workforce-operations.model'
 import { formText } from '@/interfaces/shadcn/lib/form-text'
 import { activityListOptions } from './workforce-activity-list-query.model'
 import * as m from '@/interfaces/app/i18n/generated/messages.js'

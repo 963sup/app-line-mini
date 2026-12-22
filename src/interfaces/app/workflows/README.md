@@ -35,6 +35,6 @@ Named operations and public states of source Features → Workflow step-by-step 
 
 The formal approval page opens the pending review list immediately after selecting an organization. Clear the previous draft when switching cases, operations, or scope; approval and points issuance must still be committed together by the server. Two-Person Acceptance · Operation Switching Acceptance
 
-Each journey exposes its public entry point through `index.ts`; named functions, Hooks, or components may provide steps and result callbacks. First determine whether partial success is acceptable; if effects must be committed together, use the source server-side use case and transaction. For work that can be split into steps, reread committed results after an interruption, then resume unfinished steps.
+Each journey exposes its public entry point through a named `*.entry.ts`; named functions, Hooks, or components may provide steps and result callbacks. First determine whether partial success is acceptable; if effects must be committed together, use the source server-side use case and transaction. For work that can be split into steps, reread committed results after an interruption, then resume unfinished steps.
 
 [Feature](../features/README.md)

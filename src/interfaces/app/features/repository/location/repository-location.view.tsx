@@ -4,7 +4,7 @@ import * as m from '@/interfaces/app/i18n/generated/messages.js'
 import { NativeSelect, NativeSelectOption } from '@/interfaces/shadcn/components/ui/native-select'
 import { Button } from '@/interfaces/shadcn/components/ui/button'
 import { readRepositoryLocation } from '../../../../../contexts/collaboration/adapters/inbound/functions/repository/location/read-location.functions'
-import { useRepositoryList } from '../repository/repository-directory.view'
+import { useRepositoryList } from '../repository/repository-directory-query.model'
 
 type Scope = { subject: string; ownerId: string; repositoryId: string }
 

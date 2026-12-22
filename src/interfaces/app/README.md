@@ -36,8 +36,8 @@ Choose responsibility directories according to the [Code Placement Decision Tree
 
 | Path                                                             | Components and Purpose                                                                                                                                                                                                                                                                       |
 | ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `features/<context>/<capability>/`                               | `components/` domain UI, `hooks/` interaction and subscription lifecycle, `queries/` queries and cache contracts, `mutations/` submission and cache coordination, `forms/` forms and input state, `models/` UI models and conversions. Provide public entry points via `index.ts` as needed. |
-| `workflows/<journey>/`                                           | `components/`、`hooks/`、`steps/`、`state/`、`index.ts`                                                                                                                                                                                                                                      |
+| `features/<module>/<capability>/`                               | `components/` domain UI, `hooks/` interaction and subscription lifecycle, `queries/` queries and cache contracts, `mutations/` submission and cache coordination, `forms/` forms and input state, `models/` UI models and conversions. Provide named `*.entry.ts` capability boundaries as needed. |
+| `workflows/<journey>/`                                           | `components/`、`hooks/`、`steps/`、`state/`、named `*.entry.ts`                                                                                                                                                                                                                                      |
 | `layouts/<scope>/`, `pages/<resource>/`, `widgets/<capability>/` | Shared screen framework, complete pages, and composition components; see [Responsibility Matrix](#職責矩陣) for division of work.                                                                                                                                                            |
 | `i18n/`                                                          | Cross-page Locale, compiled translations, and formatting; does not own business facts.                                                                                                                                                                                                       |
 | `feedback/`, `styles/`                                           | Shared operation feedback and error presentation; global styles and Design Tokens.                                                                                                                                                                                                           |
@@ -81,7 +81,7 @@ Verify against the [Cross-boundary Dependency Matrix](../../../docs/development/
 | models        | UI-specific View Models and conversions; do not redefine Domain Models                     |
 | steps / state | Workflow-specific cross-domain steps, partial success, and recovery state                  |
 
-Prefer existing named files, such as `query-keys.ts` and `use-*.ts`, over generic classification directories for single files. Generic interaction primitives without business semantics belong to shadcn; do not add components, hooks, services, utils, lib, store, or types at the app root as ownership-free storage directories.
+Prefer existing flat, named `<module>-<concept>.<role>` files (for example, operation, query-key and hook models) over classification directories for single files. Generic interaction primitives without business semantics belong to shadcn; do not add components, hooks, services, utils, lib, store, or types at the app root as ownership-free storage directories.
 
 <a id="程式安置決策樹"></a>
 
@@ -102,8 +102,8 @@ Determine placement by primary component responsibility rather than file form. C
 
 | Directory           | Public Method                                                                                         |
 | ------------------- | ----------------------------------------------------------------------------------------------------- |
-| features            | Named index.ts or existing named sub-entry points; pure query keys follow existing explicit contracts |
-| widgets / workflows | Named exports from each capability or journey's index.ts                                              |
+| features            | Named `*.entry.ts` capability boundaries; pure query keys follow existing explicit contracts |
+| widgets / workflows | Named exports from each capability or journey's `*.entry.ts`                                              |
 | pages               | Named page components and auxiliary functions required by Routes                                      |
 | layouts             | Named Layouts, Entries, Contexts, and slots                                                           |
 | feedback / styles   | Existing named utilities or global CSS entry points                                                   |
@@ -114,7 +114,18 @@ MUST confirm actual consumers before adding exports; root barrels that expose al
 
 ## Naming Conventions
 
-Retain source Context product terminology and existing file conventions: kebab-case directories and files, PascalCase components and types, camelCase functions, and use-prefixed Hooks; named page files use `*-page.tsx`. Query keys, operations, Workflows, and Widgets are named by recognizable resources or journeys, not vague responsibility names such as generic, common, or helper.
+Retain source product terminology: kebab-case directories and files, PascalCase components and types, camelCase functions, and use-prefixed Hooks. Owned App files follow `<module>-<concept>.<role>`. The module prefix identifies the local presentation capability (not necessarily the Bounded Context); business ownership remains in the Domain Map. Name the concept by actual responsibility, not a generic helper or a directory alone.
+
+| Role | Meaning |
+| --- | --- |
+| `.route.tsx` | Native Route registration, including a colocated screen when needed; preserve Route IDs and URLs. |
+| `.page.tsx` | Complete composed screen rendered by a Route without its own native Route declaration. |
+| `.layout.tsx` | Shared shell, slots, Provider or layout lifecycle. |
+| `.view.tsx` | Rendered or deliberately mounted React component, including lifecycle-only components. |
+| `.model.ts` | Non-rendering presentation data, state, formatting, hooks, query options, or client operation coordination. A module with both queries and mutations is an operations model, not query-only. |
+| `.entry.ts` | Named public capability or journey entry, including direct or lazy exports. |
+
+Do not rename framework-convention files, generated Router/Paraglide artifacts, shadcn registry primitives, or external URL/Operation IDs to force this taxonomy. Verify actual exports and consumers before changing a role; no new generic directories or forwarders are required.
 
 <a id="狀態與快取管理"></a>
 

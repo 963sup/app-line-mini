@@ -29,7 +29,12 @@ async function manageHuman(
   if (input.action === 'list') {
     return {
       status: 'ok',
-      rows: await store.list(canManage ? undefined : subject),
+      rows: projectHumanActivity(await store.list(canManage ? undefined : subject), {
+        subject,
+        canReview: canManage,
+        active: organization && !access.archived,
+        now,
+      }),
       canManage,
       organization,
       archived: access.archived,
@@ -154,7 +159,7 @@ export async function operateHuman(
 ) {
   const access = await ports.access()
   if (!access) return forbidden
-  const result = await manageHuman(
+  return manageHuman(
     ports.records(),
     subject,
     input,
@@ -162,8 +167,6 @@ export async function operateHuman(
     ports.isOrganization(input.ownerId),
     ports.now(),
   )
-  if (!('rows' in result) || !result.rows) return result
-  return { ...result, rows: projectHumanActivity(result.rows) }
 }
 
 /** The group event receipt and interval update share the same transaction. */
