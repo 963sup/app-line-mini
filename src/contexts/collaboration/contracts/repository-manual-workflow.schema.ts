@@ -52,6 +52,7 @@ export const workflowActions = {
       action: v.literal('rerun'),
       ...attempt,
       enable_debug_logging: v.optional(v.boolean()),
+      failed_only: v.optional(v.boolean()),
     }),
   },
 }

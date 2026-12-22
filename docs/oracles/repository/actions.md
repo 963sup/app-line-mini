@@ -14,6 +14,10 @@ Repository execution decisions on immutable run histories.
 
 A stale worker or an invalid history cannot complete an attempt.
 
+### REPO-ACTIONS-02
+
+A failed job blocks normal dependants. A retry repeats its descendants and retains independent successes.
+
 ## Authority
 
 Repository Actions cancellation, retry and monotonic execution requirements.

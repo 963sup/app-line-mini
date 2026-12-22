@@ -1082,6 +1082,22 @@ finish inside the source transaction. Snapshot inventory has no human waiting st
 
 [Application Flow](../../src/contexts/collaboration/application/repository-manual-workflow.command.ts) handles authorization, queuing, completion, cancellation, and reruns. Run/Attempt is the sole result source; Job/Step/Log/Artifact present actual results rather than maintaining separate work states. Queued and automatic execution share the pinned inventory outcome and ownership-generation comparison, without merging their distinct execution and acknowledgment transactions. Each Run has at most 10 Attempts; reruns use the original Commit rather than the latest HEAD. The public catalog includes only snapshot-inventory; internal source subscriptions remain unavailable for external execution. See [API Inventory](../../src/interfaces/routes/api/README.md) and [Operation Inventory](../development/operations.md) for entry points and operation IDs.
 
+### Jobs and partial retries
+
+Each attempt records ordered jobs, their prerequisites and numbered steps.
+The [job evaluator](../../src/contexts/collaboration/domain/repository-actions-jobs.service.ts)
+rejects cycles, unknown dependencies and duplicate identifiers before executing any step.
+Ready jobs run in declaration order. Normal work requires successful prerequisites.
+Failure handlers can observe upstream failures. Always steps may run after a failure
+without clearing it. These steps are pure and bounded by the source transaction.
+
+Snapshot inventory checks revision history and document eligibility independently.
+Both must succeed before document and character counts become an artifact.
+The existing rerun command accepts `failed_only: true` for a failed attempt with job evidence.
+It retries failed jobs and their transitive dependants, including conditional work.
+Independent successes retain their originating attempt number. The default reruns all jobs.
+The same authorization, request receipt, pinned revision and ten-attempt limit apply.
+
 ### Automatic Triggers
 
 `repository.workflow.configureTriggers` configures daily and issueClosed using current Owner management permission, configuration revision, and request receipt; both are disabled by default. The daily window retains existing Vercel Hobby Cron (starting at UTC 03:00, with no minute-level guarantee), and overdue recovery coalesces missed windows. An independent named consumer processes source closure events in the delivery transaction; only events occurring after configuration qualify. Execution depends on the configuring actor's current Owner/Write eligibility, source ownership generation, enabled Workflow, and unarchived Repository, using the fixed Commit of the default branch at that time. Run ID is uniquely determined by repository, workflow, and source event ID or due window; results and delivery acknowledgment or the next window are committed atomically. The original actor field stores the configuring actor, while the source event Actor is stored separately. Revocation stops automatic execution; re-enabling or disabling invalidates old authorization revisions. Only existing bounded Snapshot inventory is executed; arbitrary code is not supported.

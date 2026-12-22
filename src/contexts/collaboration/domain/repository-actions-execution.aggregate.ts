@@ -1,3 +1,5 @@
+import { validJobHistory } from './repository-actions-jobs.service.ts'
+import type { Job, JobResult } from './repository-actions-jobs.service.ts'
 import { validRunHistory } from './repository-actions-run.vo.ts'
 import type {
   WorkflowConclusion,
@@ -17,6 +19,8 @@ type WorkflowAttempt<TOutput> = Readonly<{
   conclusion?: WorkflowConclusion
   startedAt?: number
   completedAt?: number
+  jobs?: ReadonlyArray<JobResult>
+  failedOnly?: boolean
   debugLogging?: boolean
   log?: string
   artifact?: TOutput
@@ -35,6 +39,7 @@ type WorkflowDefinition = Readonly<{
   version: WorkflowVersion
   summary: string
   triggers: ReadonlyArray<string>
+  jobs?: ReadonlyArray<Job>
 }>
 /** Pin the version and create the first attempt only for a supported trigger. */
 export function queueExecution<const TDefinition extends WorkflowDefinition>(
@@ -74,7 +79,8 @@ export function executionPolicy<TOutput, TRun extends Execution<TOutput>>(
     return (
       run.workflow === definition.id &&
       run.workflowVersion === definition.version &&
-      validRunHistory(run)
+      validRunHistory(run) &&
+      (!definition.jobs || validJobHistory(definition.jobs, run.attempts))
     )
   }
   /** Waiting retains the original start and cannot finish before resumption except by cancellation. */
@@ -113,12 +119,16 @@ export function executionPolicy<TOutput, TRun extends Execution<TOutput>>(
     actorId: string,
     at: number,
     debugLogging = false,
+    failedOnly = false,
   ): TRun | undefined {
     if (!accepts(run)) return
     const previous = run.attempts.at(-1)
     if (
       !previous ||
       previous.status !== 'completed' ||
+      (failedOnly &&
+        (previous.conclusion !== 'failure' ||
+          !previous.jobs?.some((job) => job.conclusion === 'failure'))) ||
       run.attempts.length >= 10 ||
       !Number.isSafeInteger(at) ||
       !isAttemptTime(at) ||
@@ -133,6 +143,7 @@ export function executionPolicy<TOutput, TRun extends Execution<TOutput>>(
         {
           number: previous.number + 1,
           ...(debugLogging ? { debugLogging } : {}),
+          ...(failedOnly ? { failedOnly } : {}),
           actorId,
           queuedAt: at,
           status: 'queued',
@@ -145,15 +156,22 @@ export function executionPolicy<TOutput, TRun extends Execution<TOutput>>(
     run: TRun,
     expectedAttempt: number,
     at: number,
-    outcome:
+    outcome: { jobs?: ReadonlyArray<JobResult> } & (
       | { conclusion: 'success'; startedAt: number; artifact: TOutput }
-      | { conclusion: 'failure' | 'cancelled'; startedAt?: number; log: string },
+      | { conclusion: 'failure' | 'cancelled'; startedAt?: number; log: string }
+    ),
   ): TRun | undefined {
     if (!accepts(run)) return
     const previous = run.attempts.at(-1)
     if (
       !previous ||
       previous.status === 'completed' ||
+      (outcome.jobs !== undefined &&
+        (previous.status !== 'in_progress' ||
+          outcome.jobs.length === 0 ||
+          outcome.conclusion === 'cancelled' ||
+          outcome.jobs.some((j) => j.conclusion === 'failure') !==
+            (outcome.conclusion === 'failure'))) ||
       (previous.status === 'waiting' && outcome.conclusion !== 'cancelled') ||
       (previous.status === 'queued' && outcome.conclusion === 'success') ||
       (previous.startedAt !== undefined &&
@@ -189,15 +207,18 @@ export function executionPolicy<TOutput, TRun extends Execution<TOutput>>(
     const attempt: WorkflowAttempt<TOutput> = {
       ...previous,
       status: 'completed',
+      ...(outcome.jobs ? { jobs: outcome.jobs } : {}),
       conclusion: outcome.conclusion,
       completedAt: at,
       ...(outcome.startedAt === undefined ? {} : { startedAt: outcome.startedAt }),
       log,
       ...(outcome.conclusion === 'success' ? { artifact: outcome.artifact } : {}),
     }
+    const attempts = [...run.attempts.slice(0, -1), attempt]
+    if (definition.jobs && !validJobHistory(definition.jobs, attempts)) return
     return {
       ...run,
-      attempts: [...run.attempts.slice(0, -1), attempt],
+      attempts,
       conclusion: outcome.conclusion,
     }
   }

@@ -69,6 +69,7 @@ function WorkflowActions({
   const query = useWorkflowRuns(subject, ownerId, repositoryId, runId, workflow)
   const settingsKey = [...prefix, 'workflow']
   const stateLabels = {
+    skipped: m.workflow_skipped(),
     queued: m.workflow_queued(),
     in_progress: m.workflow_in_progress(),
     waiting: m.workflow_waiting(),
@@ -257,6 +258,27 @@ function WorkflowActions({
                             </time>
                           )}
                           {elapsed !== undefined && <p>{elapsed} ms</p>}
+                          {attempt.jobs?.map((job) => (
+                            <details key={job.id} open={job.conclusion === 'failure'}>
+                              <summary className="cursor-pointer">
+                                {job.number}. {job.id} · {stateLabels[job.conclusion]}{' '}
+                                {job.reusedFrom !== undefined &&
+                                  m.workflow_reused({ n: job.reusedFrom })}
+                              </summary>
+                              {job.needs.length > 0 && (
+                                <p>
+                                  {m.workflow_needs()} · {job.needs.join(', ')}
+                                </p>
+                              )}
+                              <ol className="pl-4">
+                                {job.steps.map((step) => (
+                                  <li key={step.id}>
+                                    {step.number}. {step.id} · {stateLabels[step.conclusion]}
+                                  </li>
+                                ))}
+                              </ol>
+                            </details>
+                          ))}
                           {attempt.log && (
                             <p>
                               {m.workflow_log()} · {attempt.log}
@@ -290,6 +312,24 @@ function WorkflowActions({
                   </ol>
                   {settings.data?.canRun && run.attempts.length > 0 && (
                     <div className="flex flex-wrap gap-2">
+                      {run.conclusion === 'failure' &&
+                        run.attempts.at(-1)?.jobs?.some((job) => job.conclusion === 'failure') && (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            disabled={busy || !settings.data.enabled || run.attempts.length >= 10}
+                            onClick={() =>
+                              send({
+                                action: 'rerun',
+                                failed_only: true,
+                                runId: run.trigger.id,
+                                expectedAttempt: run.attempts.length,
+                              })
+                            }
+                          >
+                            {m.workflow_retry_failed()}
+                          </Button>
+                        )}
                       {run.conclusion === null ? (
                         <Button
                           size="sm"

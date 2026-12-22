@@ -227,3 +227,142 @@ it('stops at ten attempts and retains the run identity', () => {
     }
   }
 })
+
+it('rejects duplicate jobs, missing dependencies, duplicate steps and cycles before any work', async () => {
+  const { executeJobs } =
+    await import('../../src/contexts/collaboration/domain/repository-actions-jobs.service.ts')
+  const job = { id: 'a', needs: [], steps: [{ id: 'x' }] }
+  const b = { ...job, id: 'b', needs: ['c'] }
+  for (const graph of [
+    [job, job],
+    [job, b],
+    [{ ...job, steps: [...job.steps, ...job.steps] }],
+    [job, b, { ...job, id: 'c', needs: ['b'] }],
+  ]) {
+    expect(
+      executeJobs(graph, 1, () => {
+        throw Error('unexpected evaluation')
+      }),
+    ).toBeUndefined()
+  }
+})
+it('retains failure while running failure and always steps in declaration order', async () => {
+  const { executeJobs } =
+    await import('../../src/contexts/collaboration/domain/repository-actions-jobs.service.ts')
+  const calls: Array<string> = []
+  const jobs = executeJobs(
+    [
+      {
+        id: 'a',
+        needs: [],
+        steps: [
+          { id: 'first' },
+          { id: 'normal' },
+          { id: 'recover', when: 'failure' },
+          { id: 'cleanup', when: 'always' },
+        ],
+      },
+    ],
+    1,
+    (_, step) => {
+      calls.push(step)
+      return step === 'first' ? undefined : 0
+    },
+  )
+  expect(calls).toEqual(['first', 'recover', 'cleanup'])
+  expect(jobs?.[0].conclusion).toBe('failure')
+  expect(jobs?.[0].steps.map((s) => s.conclusion)).toEqual([
+    'failure',
+    'skipped',
+    'success',
+    'success',
+  ])
+})
+it('retries only failed jobs with trusted prior results and projects the audit trail', async () => {
+  const { safeParse } = await import('valibot')
+  const { readActionRuns } =
+    await import('../../src/contexts/collaboration/application/repository-read-action-runs.query.ts')
+  const { checkedRun, runProjection } =
+    await import('../../src/contexts/collaboration/contracts/repository-action-run.schema.ts')
+  const { readActionRunContract } =
+    await import('../../src/contexts/collaboration/contracts/repository-actions-read-action-run.contract.ts')
+  const { rerunWorkflowContract } =
+    await import('../../src/contexts/collaboration/contracts/repository-actions-rerun-workflow.contract.ts')
+  const request = {
+    action: 'rerun',
+    subject: 'other',
+    ownerId: 'owner',
+    repositoryId: '616331d4-2df7-41d7-934e-5c64dc59bdb9',
+    expectedAttempt: 2,
+    requestId: '616331d4-2df7-41d7-934e-5c64dc59bdb8',
+    runId: 'a'.repeat(64),
+    failed_only: true,
+  }
+  expect(safeParse(rerunWorkflowContract.input, request).success).toBe(true)
+  expect(safeParse(rerunWorkflowContract.input, { ...request, failed_only: 'true' }).success).toBe(
+    false,
+  )
+  const w = worker()
+  const base = initialVersionState('repo', 'worker', 1)
+  const head =
+    base &&
+    commitToBranch(
+      base,
+      'main',
+      null,
+      { resourceId: 'document', content: 'abc' },
+      { id: 'head', at: 2, authorId: 'worker', message: 'initial' },
+    )
+  if (head?.status !== 'ok') throw Error('missing head')
+  w.tx.state = () =>
+    Promise.resolve({ ...head.state, commits: [...head.state.commits, ...head.state.commits] })
+  expect(await w.deliver(2)).toBe(0)
+  const first = w.writes.at(-1)?.run
+  if (!first) throw Error('missing failure')
+  expect(first.attempts[1].jobs?.map((j) => j.conclusion)).toEqual([
+    'failure',
+    'success',
+    'skipped',
+  ])
+  const at = first.attempts[1].completedAt!
+  const retry = (failed_only: boolean, expectedAttempt: number) =>
+    manageManualWorkflow(
+      'other',
+      {
+        action: 'rerun',
+        ownerId: 'owner',
+        subject: 'other',
+        repositoryId: 'repo',
+        requestId: 'retry',
+        runId: 'run',
+        expectedAttempt,
+        failed_only,
+      },
+      w.store,
+      { id: 'retry', at: at + expectedAttempt, fingerprint: 'retry' },
+    )
+  expect(await retry(true, 2)).toEqual({ status: 'ok', runId: 'run' })
+  expect(await retry(true, 2)).toEqual({ status: 'conflict' })
+  w.tx.state = () => Promise.resolve(head.state)
+  expect(await w.deliver(3)).toBe(0)
+  const run = w.writes.at(-1)?.run
+  if (!run) throw Error('missing retry')
+  expect(run.attempts[1]).toEqual(first.attempts[1])
+  expect(run.attempts[2].jobs?.map((j) => j.reusedFrom)).toEqual([undefined, 2, undefined])
+  expect(run.attempts[2].artifact).toEqual({ commitId: 'head', characters: 3, documents: 1 })
+  expect(retryRun(run, 'actor', run.attempts[2].completedAt!, false, true)).toBeUndefined()
+  const loaded = await readActionRuns(
+    'other',
+    { ownerId: 'owner', repositoryId: 'repo', runId: 'run' },
+    () => Promise.resolve({ runs: [run], total: 1 }),
+  )
+  if (loaded.status !== 'ok') throw Error('missing result')
+  const payload = { ...loaded.runs[0], ...runProjection({ owner: 'owner', repo: 'repo' }, run) }
+  expect(safeParse(checkedRun, { ...payload, status: 'completed' }).success).toBe(true)
+  expect(safeParse(readActionRunContract.output, { ...payload, status: 'ok' }).success).toBe(true)
+  const copied = structuredClone(payload)
+  const reused = copied.attempts[2].jobs?.[1]
+  if (!reused) throw Error('missing retained job')
+  reused.reusedFrom = 1
+  expect(safeParse(checkedRun, { ...copied, status: 'completed' }).success).toBe(false)
+})

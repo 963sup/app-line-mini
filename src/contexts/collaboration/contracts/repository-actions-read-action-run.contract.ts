@@ -1,6 +1,11 @@
-import { validRunHistory } from '../domain/repository-actions-run.vo.ts'
 import * as v from 'valibot'
-import { manualRun, runFailure, runFields, runInput } from './repository-action-run.schema.ts'
+import {
+  manualRun,
+  runFailure,
+  runFields,
+  runInput,
+  validSnapshotRun,
+} from './repository-action-run.schema.ts'
 
 export const readActionRunContract = {
   operationId: 'repository.actionRun.read',
@@ -10,7 +15,7 @@ export const readActionRunContract = {
   output: v.union([
     v.pipe(
       v.object({ status: v.literal('ok'), ...manualRun.entries, ...runFields }),
-      v.check((run) => validRunHistory(run)),
+      v.check((run) => validSnapshotRun(run)),
     ),
     runFailure,
   ]),

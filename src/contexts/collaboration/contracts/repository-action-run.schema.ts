@@ -1,3 +1,4 @@
+import { jobResults, validJobHistory } from '../domain/repository-actions-jobs.service.ts'
 import { conclusions, runStatuses, validRunHistory } from '../domain/repository-actions-run.vo.ts'
 import { repositoryPaths } from './repository-projection.schema.ts'
 import { calendarDayTimestamp, utcDayMs } from '../../../core/time/time-calendar-day.core.ts'
@@ -96,6 +97,16 @@ const inventory = v.object({
   documents: v.number(),
   characters: v.number(),
 })
+const positive = v.pipe(v.number(), v.safeInteger(), v.minValue(1))
+const unit = { id: resourceFieldSchema, number: positive, conclusion: v.picklist(jobResults) }
+const job = v.object({
+  ...unit,
+  needs: v.array(resourceFieldSchema),
+  reusedFrom: v.optional(positive),
+  steps: v.array(
+    v.object({ ...unit, output: v.optional(v.pipe(v.number(), v.safeInteger(), v.minValue(0))) }),
+  ),
+})
 export const manualRun = v.object({
   workflow: v.literal(snapshotWorkflow),
   runNumber: v.pipe(v.number(), v.safeInteger(), v.minValue(1)),
@@ -125,6 +136,8 @@ export const manualRun = v.object({
       completedAt: v.optional(v.number()),
       log: v.optional(v.string()),
       artifact: v.optional(inventory),
+      jobs: v.optional(v.array(job)),
+      failedOnly: v.optional(v.boolean()),
     }),
   ),
   conclusion: v.nullable(v.picklist(conclusions)),
@@ -179,9 +192,12 @@ export function runProjection(
     updated_at: new Date(last.completedAt ?? last.startedAt ?? last.queuedAt).toISOString(),
   }
 }
+export function validSnapshotRun(run: v.InferOutput<typeof manualRun>) {
+  return validRunHistory(run) && validJobHistory(snapshotDefinition.jobs, run.attempts)
+}
 export const checkedRun = v.pipe(
   v.object({ ...manualRun.entries, ...runFields, status: v.picklist(runStatuses) }),
-  v.check((run) => validRunHistory(run)),
+  v.check((run) => validSnapshotRun(run)),
 )
 export const runFailure = v.object({
   status: v.picklist(['not-found', 'forbidden', 'unauthenticated']),

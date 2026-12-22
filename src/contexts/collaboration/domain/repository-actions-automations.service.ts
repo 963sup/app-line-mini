@@ -66,6 +66,15 @@ export const snapshotDefinition = {
   version: 1,
   triggers: snapshotTriggers,
   summary: 'Snapshot inventory completed',
+  jobs: [
+    { id: 'history', needs: [], steps: [{ id: 'unique-revisions' }, { id: 'verify-ancestry' }] },
+    { id: 'content', needs: [], steps: [{ id: 'check-documents' }] },
+    {
+      id: 'inventory',
+      needs: ['history', 'content'],
+      steps: [{ id: 'count-documents' }, { id: 'count-characters' }],
+    },
+  ],
 } as const
 /** Publish only selectable definitions without exposing execution internals. */
 export const publicWorkflows = [

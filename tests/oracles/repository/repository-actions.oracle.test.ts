@@ -15,6 +15,10 @@ Repository execution decisions on immutable run histories.
 
 A stale worker or an invalid history cannot complete an attempt.
 
+### REPO-ACTIONS-02
+
+A failed job blocks normal dependants. A retry repeats its descendants and retains independent successes.
+
 ## Authority
 
 Repository Actions cancellation, retry and monotonic execution requirements.
@@ -43,6 +47,7 @@ Firestore contention is outside the pure decision.
 
 None for these transitions.
 */
+import { executeJobs } from '../../../src/contexts/collaboration/domain/repository-actions-jobs.service.ts'
 import { differs, oracleProperty, pass } from '@tanstack/oracles'
 import {
   finishRun,
@@ -98,6 +103,70 @@ oracleProperty<(typeof histories)[number], unknown>({
       law: id,
       history: { enumerated: 0 },
       corrupt: () => [{ checkpoint: 'result', value: 'cancelled' }],
+    },
+  ],
+})
+
+const jobsLaw = 'REPO-ACTIONS-02'
+const cases = [
+  {
+    name: 'normal',
+    fail: false,
+    retry: false,
+    expected: ['check', 'save', 'count', 'publish', 'audit'],
+  },
+  { name: 'failure', fail: true, retry: false, expected: ['check', 'count', 'notify', 'audit'] },
+  { name: 'retry', fail: true, retry: true, expected: ['check', 'save', 'publish', 'audit'] },
+]
+oracleProperty<(typeof cases)[number], unknown>({
+  id: jobsLaw,
+  law: {
+    statement: 'Run eligible steps in dependency order and replay only the affected subgraph.',
+    authority: 'Repository Actions partial retry',
+    limits: 'Trusted synchronous steps on the same version.',
+  },
+  owns: ['src/contexts/collaboration/domain/repository-actions-jobs.service.ts#executeJobs'],
+  histories: cases,
+  label: (h) => h.name,
+  model: (h) => h.expected,
+  driver(h, observe) {
+    const calls: Array<string> = []
+    const graph = [
+      { id: 'publish', needs: ['verify', 'count'], steps: [{ id: 'publish' }] },
+      { id: 'verify', needs: [], steps: [{ id: 'check' }, { id: 'save' }] },
+      { id: 'count', needs: [], steps: [{ id: 'count' }] },
+      { id: 'notify', needs: ['verify'], when: 'failure', steps: [{ id: 'notify' }] },
+      { id: 'audit', needs: ['publish'], when: 'always', steps: [{ id: 'audit' }] },
+    ] as const
+    const first = executeJobs(graph, 1, (_, step) => {
+      calls.push(step)
+      return h.fail && step === 'check' ? undefined : 1
+    })
+    if (h.retry) {
+      calls.length = 0
+      if (!first) throw Error('missing first attempt')
+      executeJobs(
+        graph,
+        2,
+        (_, step) => {
+          calls.push(step)
+          return 1
+        },
+        first,
+      )
+    }
+    observe('calls', calls)
+  },
+  check: (_, trace, expected) =>
+    differs('calls', jobsLaw, trace, [{ checkpoint: 'calls', value: expected }]) ?? pass,
+  calibrations: [
+    {
+      name: 'independent job repeated',
+      law: jobsLaw,
+      history: { enumerated: 2 },
+      corrupt: () => [
+        { checkpoint: 'calls', value: ['check', 'save', 'count', 'publish', 'audit'] },
+      ],
     },
   ],
 })

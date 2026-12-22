@@ -128,7 +128,7 @@ export async function manageManualWorkflow(
       if (input.action === 'cancel')
         run = finishRun(existing, input.expectedAttempt, facts.at, {
           conclusion: 'cancelled',
-          log: 'Cancelled before execution',
+          log: 'Cancelled by request',
         })
       else {
         if (workflowState(access.enabled) !== 'active') return { status: 'forbidden' }
@@ -136,7 +136,13 @@ export async function manageManualWorkflow(
         if (!(await currentAutomaticGrant(tx, existing, original))) return { status: 'forbidden' }
         if (!original?.canWrite || original.ownerGeneration !== access.ownerGeneration)
           return { status: 'forbidden' }
-        run = retryRun(existing, subject, facts.at, input.enable_debug_logging === true)
+        run = retryRun(
+          existing,
+          subject,
+          facts.at,
+          input.enable_debug_logging === true,
+          input.failed_only === true,
+        )
       }
     }
     if (!run) return { status: 'conflict' }
@@ -207,7 +213,8 @@ async function executeManualWorkflow(
       }
       if (attempt.startedAt === undefined) return false
       const state = await tx.state()
-      const outcome = inventoryOutcome(state?.commits, run.trigger.commitId, attempt.startedAt)
+      const outcome = inventoryOutcome(state?.commits, run)
+      if (!outcome) return false
       const next = finishRun(run, expectedAttempt, Math.max(clock(), at), outcome)
       if (!next) return false
       tx.save({ run: next, queue: 'remove' })
@@ -377,12 +384,9 @@ export async function triggerAutomaticWorkflow(
     // commit with the source delivery acknowledgement or due-slot advance.
     const active = transitionRun(run, 1, occurrence.now, 'in_progress')
     if (!active) return false
-    const completed = finishRun(
-      active,
-      1,
-      occurrence.now,
-      inventoryOutcome(state?.commits, branch.headCommitId, occurrence.now),
-    )
+    const outcome = inventoryOutcome(state?.commits, active)
+    if (!outcome) return false
+    const completed = finishRun(active, 1, occurrence.now, outcome)
     if (!completed) return false
     tx.save({ run: completed, newRun: true, ...(advance && { configuration: advance }) })
     return true

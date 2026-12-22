@@ -58,7 +58,17 @@ export async function readActionRuns(
   // Direct lookups may return an internal receipt. Apply the same public boundary to both views.
   const visible = result.runs.flatMap((run) =>
     'attempts' in run && workflows.includes(run.workflow)
-      ? [{ ...run, attempts: [...run.attempts] }]
+      ? [
+          {
+            ...run,
+            attempts: run.attempts.map(({ jobs, ...attempt }) => ({
+              ...attempt,
+              ...(jobs && {
+                jobs: jobs.map((job) => ({ ...job, needs: [...job.needs], steps: [...job.steps] })),
+              }),
+            })),
+          },
+        ]
       : [],
   )
   if (visible.length !== result.runs.length || (runId && !visible.length))

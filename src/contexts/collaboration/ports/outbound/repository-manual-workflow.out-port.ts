@@ -10,7 +10,13 @@ export type WorkflowCommand = VersionScope & { requestId: string } & (
     | { action: 'enable' | 'disable' }
     | { action: 'configureTriggers'; expectedVersion: number; daily: boolean; issueClosed: boolean }
     | { action: 'cancel'; runId: string; expectedAttempt: number }
-    | { action: 'rerun'; enable_debug_logging?: boolean; runId: string; expectedAttempt: number }
+    | {
+        action: 'rerun'
+        enable_debug_logging?: boolean
+        failed_only?: boolean
+        runId: string
+        expectedAttempt: number
+      }
   )
 export type WorkflowResult =
   | { status: 'ok'; runId?: string }

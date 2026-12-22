@@ -1,3 +1,4 @@
+import { executeJobs } from './repository-actions-jobs.service.ts'
 import { executionPolicy, queueExecution } from './repository-actions-execution.aggregate.ts'
 import type { Execution } from './repository-actions-execution.aggregate.ts'
 import type { WorkflowRunNumber } from './repository-actions-run.vo.ts'
@@ -100,32 +101,55 @@ export const {
   finishRun,
   retryRun,
 } = executionPolicy<Inventory, ManualRun>(snapshotDefinition)
-/** Scheduled and queued executions report the same outcome for the same pinned snapshot. */
-export function inventoryOutcome(
-  commits: ReadonlyArray<Commit> | undefined,
-  id: string,
-  startedAt: number,
-) {
-  const artifact = commits && inventorySnapshot(commits, id)
-  return artifact
-    ? { conclusion: 'success' as const, startedAt, artifact }
-    : { conclusion: 'failure' as const, startedAt, log: 'Pinned snapshot is missing or invalid' }
-}
-
-/** The only public workflow reads a pinned immutable snapshot and produces real inventory data. */
-function inventorySnapshot(commits: ReadonlyArray<Commit>, id: string): Inventory | undefined {
-  const map = new Map(commits.map((c) => [c.id, c]))
+/** Compute only pure, pinned inventory steps. No remote effects may run in this transaction. */
+export function inventoryOutcome(commits: ReadonlyArray<Commit> | undefined, run: ManualRun) {
+  const attempt = run.attempts.at(-1)
+  if (!attempt || attempt.status !== 'in_progress' || attempt.startedAt === undefined) return
+  const previous = run.attempts.at(-2)
+  if (attempt.failedOnly && (!previous?.jobs || previous.conclusion !== 'failure')) return
+  const startedAt = attempt.startedAt
+  const id = run.trigger.commitId
+  const map = new Map(commits?.map((c) => [c.id, c]))
   const commit = map.get(id)
-  if (
-    !commit ||
-    map.size !== commits.length ||
-    !reachableCommits(map, commit.rootRepositoryId, id) ||
-    commit.snapshot.some((e) => e.kind !== 'data')
+  const jobs = executeJobs(
+    snapshotDefinition.jobs,
+    attempt.number,
+    (_, step) => {
+      if (!commit || !commits) return
+      switch (step) {
+        case 'unique-revisions':
+          return map.size === commits.length ? 1 : undefined
+        case 'verify-ancestry':
+          return reachableCommits(map, commit.rootRepositoryId, id) ? 1 : undefined
+        case 'check-documents':
+          return commit.snapshot.every((e) => e.kind === 'data') ? 1 : undefined
+        case 'count-documents':
+          return commit.snapshot.length
+        case 'count-characters':
+          return commit.snapshot.reduce(
+            (n, e) => (e.kind === 'data' ? n + e.content.length : Number.NaN),
+            0,
+          )
+      }
+    },
+    attempt.failedOnly ? previous?.jobs : undefined,
   )
-    return
+  if (!jobs) return
+  if (jobs.some((job) => job.conclusion === 'failure'))
+    return {
+      conclusion: 'failure' as const,
+      startedAt,
+      jobs,
+      log: 'Pinned snapshot is missing or invalid',
+    }
+  const totals = jobs.find((job) => job.id === 'inventory')
+  const documents = totals?.steps.find((step) => step.id === 'count-documents')?.output
+  const characters = totals?.steps.find((step) => step.id === 'count-characters')?.output
+  if (documents === undefined || characters === undefined) return
   return {
-    commitId: id,
-    documents: commit.snapshot.length,
-    characters: commit.snapshot.reduce((n, e) => n + (e.kind === 'data' ? e.content.length : 0), 0),
+    conclusion: 'success' as const,
+    startedAt,
+    jobs,
+    artifact: { commitId: id, documents, characters },
   }
 }
