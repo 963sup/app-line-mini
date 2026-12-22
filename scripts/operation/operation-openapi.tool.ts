@@ -39,7 +39,7 @@ type Contract = {
 }
 type Route = ReturnType<typeof readApiRoutes> extends Generator<infer T> ? T : never
 type Finding = { rule: string; endpoint: string; file: string; detail: string }
-function loadGitHub() {
+export function loadGitHub() {
   const bytes = gunzipSync(readFileSync(new URL('./github-rest.openapi.json.gz', import.meta.url)))
   if (createHash('sha256').update(bytes).digest('hex') !== digest)
     throw Error('GitHub OpenAPI snapshot checksum mismatch')
@@ -59,7 +59,7 @@ function json(spec: Spec, value?: Schema) {
   if (schema) return deref(spec, schema)
 }
 
-function expandPath(path: string): Array<string> {
+export function expandPath(path: string): Array<string> {
   const match = /\/\{-(\$\w+)\}/.exec(path)
   return match
     ? [

@@ -1,9 +1,11 @@
-import { execFileSync } from 'node:child_process'
+import { expandPath, loadGitHub } from '../operation/operation-openapi.tool.ts'
+import { execFileSync, spawnSync } from 'node:child_process'
 import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { posix } from 'node:path'
 import { parseMarkdown } from '@tanstack/markdown'
 import type { BlockNode, InlineNode } from '@tanstack/markdown'
 import { activeOwners, layerRoot } from '../operation/operation-context-path.tool.ts'
+import { references } from '../verify/verify-oracle-catalog.tool.ts'
 import { checkDiagramCatalog } from '../verify/verify-diagram-catalog.tool.ts'
 
 function label(n: BlockNode | InlineNode): string {
@@ -11,6 +13,7 @@ function label(n: BlockNode | InlineNode): string {
   return 'children' in n ? n.children.map(label).join('') : ''
 }
 export function inventory(text: string) {
+  const mentions = new Set<string>()
   const ids = new Set<string>(),
     links = new Set<string>(),
     headings = new Set<string>()
@@ -30,7 +33,7 @@ export function inventory(text: string) {
       n.type === 'inlineCode' &&
       /^(?:src|scripts|tests|mocks)\/[\w./-]+\.(?:tsx?|md|json)$/.test(n.value)
     )
-      links.add('/' + n.value)
+      mentions.add('/' + n.value)
     if (n.type === 'link') links.add(n.href)
     if (n.type === 'image') links.add(n.src)
     if (n.type === 'text')
@@ -45,7 +48,7 @@ export function inventory(text: string) {
     if ('children' in n) n.children.forEach(visit)
   }
   parseMarkdown(text).children.forEach(visit)
-  return { anchors: new Set([...ids, ...headings]), links, errors }
+  return { anchors: new Set([...ids, ...headings]), links, mentions, errors }
 }
 export function verifyLinks(
   files: Map<string, string>,
@@ -66,7 +69,7 @@ export function verifyLinks(
     const targets = new Set<string>()
     edges.set(file, targets)
     for (const e of doc.errors) errors.push(file + ' ' + e)
-    for (const href of doc.links) {
+    for (const href of new Set([...doc.links, ...doc.mentions])) {
       if (!href || /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(href)) continue
       let url: string
       try {
@@ -80,7 +83,7 @@ export function verifyLinks(
       const target = path
         ? posix.join(path.startsWith('/') ? '.' : posix.dirname(file), path)
         : file
-      if (docs.has(target)) targets.add(target)
+      if (doc.links.has(href) && docs.has(target)) targets.add(target)
       if (
         !tracked.has(target) &&
         ![...tracked].some((p) => p.startsWith(target.replace(/\/$/, '') + '/'))
@@ -94,7 +97,7 @@ export function verifyLinks(
     [...files.keys()].filter(
       (file) =>
         file === 'README.md' ||
-        ['AGENTS.md', 'SKILL.md', 'CLAUDE.md'].includes(posix.basename(file)),
+        ['AGENTS.md', 'AGENTS.override.md', 'SKILL.md', 'CLAUDE.md'].includes(posix.basename(file)),
     ),
   )
   for (const file of reachable) for (const target of edges.get(file) ?? []) reachable.add(target)
@@ -133,8 +136,9 @@ export function auditDocs(
   files: Map<string, string>,
   tracked: Set<string>,
   oracles = new Map<string, string>(),
+  graph = verifyLinks(files, tracked, oracles),
 ) {
-  const { errors, reachable, edges } = verifyLinks(files, tracked, oracles)
+  const { errors, reachable, edges } = graph
   const lineHub = 'docs/design/line/README.md'
   const lineDocuments = new Set([
     'docs/design/line/USER_GUIDE.md',
@@ -171,13 +175,16 @@ export function auditDocs(
   const seen = new Map<string, string>()
   for (const [file, body] of files) {
     const name = posix.basename(file)
-    if (file.startsWith('src/contexts/') && !allowed.has(file))
+    if (
+      file.startsWith('src/contexts/') &&
+      !allowed.has(file.replace(/AGENTS\.override\.md$/, 'AGENTS.md'))
+    )
       errors.push('retired context path ' + file)
     if (file.startsWith('docs/domain/') && !required.has(file))
       errors.push('unexpected authority ' + file)
     if (
       !lineDocuments.has(file) &&
-      !/^(?:[a-z0-9]+(?:[.-][a-z0-9]+)*|AGENTS|README|ARCHITECTURE|TODO|PLAN|SPEC|DESIGN|PRD|GLOSSARY|INVARIANTS|TRACEABILITY|COMPONENTS|CLAUDE|SKILL)\.md$/.test(
+      !/^(?:[a-z0-9]+(?:[.-][a-z0-9]+)*|AGENTS(?:\.override)?|README|ARCHITECTURE|TODO|PLAN|SPEC|DESIGN|PRD|GLOSSARY|INVARIANTS|TRACEABILITY|COMPONENTS|CLAUDE|SKILL)\.md$/.test(
         name,
       ) &&
       !/^\.agents\/skills\/.+\/(?:API_REFERENCE|CALLOUTS|EMBEDS|PROPERTIES)\.md$/.test(file)
@@ -203,6 +210,229 @@ export function auditDocs(
   return errors
 }
 
+const agent = /(^|\/)AGENTS(?:\.override)?\.md$/
+export function level(file: string) {
+  const dir = posix.dirname(file)
+  if (dir === '.') return 1
+  if (!dir.includes('/')) return 2
+  if (/^src\/(?:contexts|core|bootstrap|interfaces|infrastructure|environments)$/.test(dir))
+    return 3
+  if (
+    activeOwners.some((owner) => layerRoot(owner) === dir) ||
+    /^(?:scripts|docs|tests)\/[^/]+$|^src\/(?:interfaces|infrastructure)\/[^/]+$/.test(dir)
+  )
+    return 4
+  return 5
+}
+
+export function governance(
+  files: Map<string, string>,
+  edges: Map<string, Set<string>>,
+  commands: Set<string>,
+  spec: ReturnType<typeof loadGitHub>,
+  laws: Set<string>,
+) {
+  const errors: Array<string> = [],
+    review: Array<string> = []
+  const paragraphs = new Map<string, Set<string>>()
+  const rules = new Map<string, Map<string, string>>()
+  const owners = new Map<string, string>()
+  const overview = /(^|\/)README\.md$/
+  const ancestor = (parent: string, child: string) =>
+    posix.dirname(parent) !== posix.dirname(child) &&
+    (posix.dirname(parent) === '.' || child.startsWith(posix.dirname(parent) + '/'))
+  const paths = Object.keys(spec.paths)
+  for (const [file, body] of files) {
+    const targets = edges.get(file) ?? new Set<string>()
+    const local = new Map<string, string>()
+    if (agent.test(file)) rules.set(file, local)
+    const override = file.endsWith('AGENTS.override.md')
+    if (override) {
+      const displaced = posix.join(posix.dirname(file), 'AGENTS.md')
+      if (
+        !body.trim() ||
+        !files.has(displaced) ||
+        !targets.has(displaced) ||
+        !/(migration|遷移)/i.test(body) ||
+        !/(remove when|removal condition|expires? when|移除條件|刪除條件)/i.test(body)
+      )
+        errors.push('override ' + file)
+    }
+    for (const target of targets) {
+      if (target === file) continue
+      if (agent.test(file) && agent.test(target) && ancestor(target, file))
+        errors.push('inheritance-link ' + file + ' -> ' + target)
+      if (overview.test(file) && overview.test(target) && ancestor(target, file))
+        review.push('backlink ' + file + ' -> ' + target)
+    }
+    const domain = /^docs\/domain\/([\w-]+)\.(model|invariants)\.md$/.exec(file)
+    if (domain) {
+      const [, owner, kind] = domain
+      if (!activeOwners.includes(owner)) errors.push('owner ' + file)
+      const sibling = 'docs/domain/' + owner + (kind === 'model' ? '.invariants.md' : '.model.md')
+      if (!targets.has(sibling)) review.push('authority-link ' + file + ' -> ' + sibling)
+      if (kind === 'invariants' && !/(\*\*MUST|<a id="ports")/.test(body))
+        review.push('invariant-source ' + file)
+    }
+    for (const match of body.matchAll(/^Authority:\s*([a-zA-Z0-9._/-]+)\s*$/gm)) {
+      const key = match[1],
+        previous = owners.get(key)
+      if (previous && previous !== file)
+        errors.push('authority-conflict ' + file + ' ' + key + ' ' + previous)
+      owners.set(key, file)
+    }
+    for (const [, id] of body.matchAll(/(?:^|\s)Law ID:\s*([\w-]+)/g))
+      if (!laws.has(id)) errors.push('unknown-law ' + file + ' ' + id)
+    for (const [, method, url] of body.matchAll(
+      /\b(GET|POST|PATCH|PUT|DELETE|HEAD) (\/(?:api\/)?repos\/[\w$./{}-]+)/g,
+    )) {
+      for (const path of expandPath(url)) {
+        const key = paths.find(
+          (p) => p.replace(/\{[^}]+\}/g, '{}') === path.replace(/\{[^}]+\}/g, '{}'),
+        )
+        if (!key) review.push('api-path ' + file + ' ' + method + ' ' + path)
+        else if (!spec.paths[key][method.toLowerCase()])
+          errors.push('api-method ' + file + ' ' + method + ' ' + key)
+      }
+    }
+    for (const [, name] of body.matchAll(
+      /(?:^\s*|`|\$ |&& )pnpm (?:run |(?=[\w-]+:))([a-z][\w:-]*[\w-])\b/gm,
+    ))
+      if (!commands.has(name)) errors.push('script ' + file + ' ' + name)
+    for (const [, source, start, end] of body.matchAll(
+      /\]\(([^)\s]+\.tsx?)#L(\d+)(?:-L?(\d+))?\)/g,
+    )) {
+      if (source.includes('://')) continue
+      const path = posix.join(source.startsWith('/') ? '.' : posix.dirname(file), source)
+      if (
+        !path.startsWith('../') &&
+        existsSync(path) &&
+        (+start < 1 ||
+          +(end || start) < +start ||
+          +(end || start) > readFileSync(path, 'utf8').trimEnd().split('\n').length)
+      )
+        errors.push('source-line ' + file + ' ' + source + '#L' + start)
+    }
+    function visit(n: BlockNode, inList = false) {
+      if (n.type === 'list') {
+        for (const item of n.items) for (const child of item.children) visit(child, true)
+        return
+      }
+      if (n.type === 'paragraph') {
+        const text = label(n).replace(/\s+/g, ' ').trim()
+        if (text.length >= 80) {
+          const group = paragraphs.get(text) ?? new Set<string>()
+          group.add(file)
+          paragraphs.set(text, group)
+        }
+        if (!agent.test(file)) return
+        const ruleId = /^([A-Z]+-\d+)\s+/.exec(text)?.[1]
+        const first = n.children.at(ruleId ? 2 : 0)
+        if (ruleId) {
+          const home = owners.get(ruleId)
+          if (home) errors.push('rule-owner ' + file + ' ' + ruleId + ' ' + home)
+          owners.set(ruleId, file)
+        }
+        const keyword = first?.type === 'strong' ? label(first) : ''
+        const marker =
+          /^(MUST(?: NOT)?|SHALL(?: NOT)?|SHOULD(?: NOT)?|MAY|REQUIRED|(?:NOT )?RECOMMENDED|OPTIONAL)$/
+        const count = n.children.filter(
+          (child) => child.type === 'strong' && marker.test(label(child)),
+        ).length
+        const plain = n.children
+          .filter((c) => c.type === 'text')
+          .map(label)
+          .join(' ')
+        if (
+          !inList ||
+          !marker.test(keyword) ||
+          count !== 1 ||
+          /\b(?:MUST|SHALL|MAY|SHOULD|REQUIRED|OPTIONAL|RECOMMENDED)\b/.test(plain)
+        ) {
+          if (count || /^(?:MUST|SHALL|REQUIRED|SHOULD|MAY|OPTIONAL|RECOMMENDED)\b/.test(text))
+            errors.push('bcp14 ' + file + ' ' + text.slice(0, 85))
+          else if (inList || /\b(?:must|should|shall)\b|必須|禁止/.test(text))
+            review.push('unmarked ' + file + ' ' + text.slice(0, 85))
+          return
+        }
+        const key = text
+          .slice(keyword.length + (ruleId ? ruleId.length + 1 : 0))
+          .trim()
+          .replace(/[.。]$/, '')
+        if (!key) errors.push('empty-rule ' + file)
+        if (local.has(key))
+          errors.push(
+            (local.get(key) === keyword ? 'duplicate-rule ' : 'conflict ') + file + ' ' + key,
+          )
+        local.set(key, keyword)
+      } else if (n.type === 'blockquote') for (const child of n.children) visit(child, inList)
+    }
+    for (const node of parseMarkdown(body).children) visit(node)
+  }
+  for (const [file, local] of rules) {
+    const parents = [...rules.keys()].filter((p) => ancestor(p, file))
+    for (const parent of parents) {
+      if (level(parent) > level(file)) errors.push('scope ' + file + ' ' + parent)
+      for (const [key, strength] of local) {
+        const inherited = rules.get(parent)?.get(key)
+        if (inherited)
+          errors.push(
+            (inherited === strength ? 'duplicate-rule ' : 'strength-conflict ') +
+              file +
+              ' L' +
+              level(file) +
+              ' ' +
+              parent +
+              ' ' +
+              inherited +
+              ' -> ' +
+              strength +
+              ' ' +
+              key,
+          )
+      }
+    }
+    if (level(file) > 1 && !parents.length) errors.push('missing-parent ' + file)
+  }
+  for (const [text, group] of paragraphs)
+    if (group.size > 1) review.push('paragraph ' + [...group].join(',') + ' ' + text.slice(0, 90))
+  // One result per strongly connected component. Ignore same-page anchor navigation.
+  function components(graphEdges: Map<string, Set<string>>, navigation: boolean) {
+    const visited = new Set<string>(),
+      order: Array<string> = [],
+      reverse = new Map<string, Set<string>>()
+    function walk(file: string, graph: Map<string, Set<string>>, out: Array<string>) {
+      if (visited.has(file)) return
+      visited.add(file)
+      for (const next of graph.get(file) ?? []) walk(next, graph, out)
+      out.push(file)
+    }
+    for (const [file, targets] of graphEdges) {
+      walk(file, graphEdges, order)
+      for (const target of targets) {
+        const incoming = reverse.get(target) ?? new Set<string>()
+        incoming.add(file)
+        reverse.set(target, incoming)
+      }
+    }
+    visited.clear()
+    for (const file of order.reverse()) {
+      const group: Array<string> = []
+      walk(file, reverse, group)
+      if (group.length > 1)
+        (navigation || group.some((p) => agent.test(p)) ? errors : review).push(
+          (navigation ? 'overview-cycle ' : 'cycle ') + group.sort().join(','),
+        )
+    }
+  }
+  components(edges, false)
+  const nav = new Map<string, Set<string>>()
+  for (const [path, targets] of edges)
+    if (overview.test(path)) nav.set(path, new Set([...targets].filter((t) => overview.test(t))))
+  components(nav, true)
+  return { errors: [...new Set(errors)], review: [...new Set(review)] }
+}
+
 if (import.meta.main && process.argv.includes('--write')) {
   writeFileSync('docs/domain/README.md', domainIndex())
 } else if (import.meta.main) {
@@ -219,7 +449,38 @@ if (import.meta.main && process.argv.includes('--write')) {
       .filter((p) => p.startsWith('tests/oracles/') && p.endsWith('.oracle.test.ts'))
       .map((p) => [p, readFileSync(p, 'utf8')]),
   )
-  const errors = auditDocs(files, new Set(paths), oracles)
+  const tracked = new Set(paths)
+  const graph = verifyLinks(files, tracked, oracles)
+  const errors = auditDocs(files, tracked, oracles, graph)
+  const commands = new Set(Object.keys(JSON.parse(readFileSync('package.json', 'utf8')).scripts))
+  const invariants: Array<[string, string, string, Array<string>]> = JSON.parse(
+    readFileSync('scripts/verify/invariants.json', 'utf8'),
+  )
+  const laws = new Set(invariants.flatMap((row) => row[3]))
+  const findings = governance(files, graph.edges, commands, loadGitHub(), laws)
+  try {
+    const { registry } = references()
+    for (const id of laws) if (!registry.has(id)) errors.push('uncatalogued ' + id)
+  } catch (error) {
+    console.error(error)
+    errors.push('failed check:oracle-docs')
+  }
+  for (const [key, scope] of invariants) {
+    const owner = scope.split('/')[0]
+    if (!files.has('docs/domain/' + owner + '.invariants.md'))
+      findings.review.push('invariant-owner ' + key + ' ' + scope)
+  }
+  for (const item of findings.review) console.log('REVIEW', item)
+  errors.push(...findings.errors)
+  for (const [bin, ...args] of [
+    ['oxfmt', '--check', '--', ...files.keys()],
+    ['markdownlint-cli2', '--no-globs', ...files.keys()],
+    ['pnpm', 'check:api-docs'],
+  ]) {
+    const result = spawnSync(bin, args, { stdio: 'inherit' })
+    if (result.error) console.error(result.error)
+    if (result.status !== 0) errors.push('failed ' + bin + ' ' + args[0] + ' ' + result.status)
+  }
   for (const error of errors) console.log(error)
   console.log(
     files.size,

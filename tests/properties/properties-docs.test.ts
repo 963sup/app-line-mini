@@ -1,6 +1,16 @@
+import { spawnSync } from 'node:child_process'
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { checkContextImports } from '../../scripts/verify/verify-diagram-catalog.tool.ts'
 import { expect, test } from 'vitest'
-import { auditDocs, inventory, verifyLinks } from '../../scripts/check/check-docs.tool.ts'
+import {
+  auditDocs,
+  governance,
+  inventory,
+  level,
+  verifyLinks,
+} from '../../scripts/check/check-docs.tool.ts'
 
 test('resolve headings, explicit anchors and references inside tables, ignoring fenced samples', () => {
   const pages = new Map([
@@ -125,5 +135,127 @@ test('the direct Context diagram preserves direction, uniqueness and type-only e
     'Resource -.-> Workforce\nChannel --> IAM',
   ]) {
     expect(() => check(wrong)).toThrow()
+  }
+})
+
+function inspect(pages: Record<string, string>) {
+  const files = new Map(Object.entries(pages))
+  const graph = verifyLinks(files, new Set(files.keys()))
+  return governance(
+    files,
+    graph.edges,
+    new Set(['check:docs']),
+    { paths: { '/repos/{owner}/{repo}': { get: {} } }, components: {} },
+    new Set(['LAW-01']),
+  )
+}
+test('infer responsibilities independently of nested directory depth', () => {
+  expect(
+    [
+      'AGENTS.md',
+      'src/AGENTS.md',
+      'src/contexts/AGENTS.md',
+      'src/contexts/governance/AGENTS.md',
+      'src/contexts/governance/domain/x/AGENTS.md',
+    ].map(level),
+  ).toEqual([1, 2, 3, 4, 5])
+})
+test('allow labeled requirements and reject repeat, reversal, and compound strength', () => {
+  const root = { 'AGENTS.md': '- **GR-01** **MUST** Apply checks.' }
+  expect(inspect({ ...root, 'src/AGENTS.md': '- **SHOULD** Review results.' }).errors).toEqual([])
+  for (const [child, reason] of [
+    ['- **MUST** Apply checks.', 'duplicate-rule'],
+    ['- **MAY** Apply checks.', 'strength-conflict'],
+    ['- **MUST** Check and MUST NOT skip.', 'bcp14'],
+    ['**MAY** Read.', 'bcp14'],
+    ['- **GR-01** **SHOULD** Test.', 'rule-owner'],
+  ]) {
+    expect(inspect({ ...root, 'src/AGENTS.md': child }).errors.join()).toContain(reason)
+  }
+})
+test('temporary overrides require a displaced source, migration and removal condition', () => {
+  const root = { 'AGENTS.md': '- **MUST** Check.' }
+  const override = (body: string) => inspect({ ...root, 'AGENTS.override.md': body }).errors
+  expect(override('[old](AGENTS.md) migration to v2, remove when verified.')).toEqual([])
+  for (const body of ['', '[old](AGENTS.md) migration', 'migration remove when done'])
+    expect(override(body)).toContain('override AGENTS.override.md')
+})
+test('distinguish ordinary references from instruction and overview cycles', () => {
+  for (const name of ['README.md', 'AGENTS.md']) {
+    const pages = { [name]: '[child](a/' + name + ')' }
+    expect(inspect({ ...pages, ['a/' + name]: '# Child' }).errors).toEqual([])
+    expect(
+      inspect({ ...pages, ['a/' + name]: '[parent](../' + name + ')' }).errors.join(),
+    ).toContain('cycle ')
+  }
+  const repeated = 'A complete sentence. '.repeat(6)
+  expect(inspect({ 'a.md': repeated, 'b.md': repeated }).review.join()).toContain('paragraph')
+  expect(inspect({ 'a.md': repeated, 'b.md': 'Another idea.' }).review).toEqual([])
+})
+test('bind documented commands, operations, sources, owners and law references', () => {
+  const good =
+    'pnpm check:docs\nGET /api/repos/{owner}/{repo}\nLaw ID: LAW-01\n[source](scripts/check/check-docs.tool.ts#L1)'
+  expect(inspect({ 'README.md': good }).errors).toEqual([])
+  const bad = good
+    .replace('docs', 'missing')
+    .replace('GET', 'DELETE')
+    .replace('LAW-01', 'LAW-02')
+    .replace('#L1', '#L999999')
+  const errors = inspect({
+    'README.md': bad,
+    'docs/domain/unknown.model.md': '# Model',
+    'a.md': 'Authority: foo',
+    'b.md': 'Authority: foo',
+  }).errors.join()
+  for (const reason of [
+    'script',
+    'api-method',
+    'unknown-law',
+    'source-line',
+    'owner',
+    'authority-conflict',
+  ])
+    expect(errors).toContain(reason)
+})
+test('code references verify existence but cannot provide navigation', () => {
+  const pages = new Map([
+    ['README.md', '`src/example.md`'],
+    ['src/example.md', '# Example'],
+  ])
+  expect(verifyLinks(pages, new Set(pages.keys())).reachable.has('src/example.md')).toBe(false)
+  pages.set('README.md', '[Example](src/example.md)')
+  expect(verifyLinks(pages, new Set(pages.keys())).reachable.has('src/example.md')).toBe(true)
+})
+test('unregistered law and invariant owners are distinct from review-only claims', () => {
+  expect(
+    inspect({ 'docs/domain/iam.invariants.md': '- **MUST** Verify identity.' }).errors,
+  ).toEqual([])
+  expect(inspect({ 'docs/domain/iam.invariants.md': '# Unknown' }).review.join()).toContain(
+    'invariant-source',
+  )
+  expect(inspect({ 'AGENTS.md': '- Verify changes.' }).review.join()).toContain('unmarked')
+  expect(inspect({ 'a.md': 'GET /repos/{owner}/{repo}/custom' }).review.join()).toContain(
+    'api-path',
+  )
+})
+test('format and structure gates accept a valid page and reject a skipped heading without writes', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'docs-gate-'))
+  try {
+    const file = join(dir, 'sample.md')
+    for (const [text, status] of [
+      ['# Title\n\n## Section\n\nText.\n', 0],
+      ['# Title\n###   Bad   \n', 1],
+    ] as const) {
+      writeFileSync(file, text)
+      const format = spawnSync('oxfmt', ['--check', file])
+      expect(format.status).toBe(status)
+      const lint = spawnSync('markdownlint-cli2', ['--config', '.markdownlint-cli2.jsonc', file], {
+        encoding: 'utf8',
+      })
+      expect(lint.status).toBe(status)
+      if (status === 1) expect(lint.stdout + lint.stderr).toContain('MD001')
+    }
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
   }
 })

@@ -15,7 +15,7 @@ git diff --name-only -z --diff-filter=ACMR "$base" -- > "$paths"
 git ls-files --others --exclude-standard -z >> "$paths"
 files=()
 while IFS= read -r -d '' file; do
-  if [[ $file =~ \.(css|[cm]?[jt]s|[jt]sx)$ && -f $file && ! -L $file ]]; then
+  if [[ $file =~ \.([mM][dD]|[mM][aA][rR][kK][dD][oO][wW][nN]|css|[cm]?[jt]s|[jt]sx)$ && -f $file && ! -L $file ]]; then
     files+=("$file")
   fi
 done < "$paths"
