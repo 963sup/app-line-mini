@@ -6,15 +6,25 @@ import type { RepositoryCreationPort } from '../ports/outbound/repository-create
 /** Establish the complete root repository after current owner authorization; replay belongs to the atomic port. */
 export async function createRepositoryForActor(
   subject: string,
-  input: { ownerId: string; name: string; requestId?: string },
+  input: { ownerId: string; name: string; description?: string; requestId?: string },
   port: RepositoryCreationPort,
   facts: { id: string; at: number },
 ) {
   const name = repositoryName(input.name)
-  if (!name || !isResourceField(input.ownerId)) return { status: 'invalid' } as const
+  if (
+    (input.description !== undefined &&
+      (typeof input.description !== 'string' || input.description.length > 512)) ||
+    !name ||
+    !isResourceField(input.ownerId)
+  )
+    return { status: 'invalid' } as const
   const access = await port.owner(subject, input.ownerId)
   if (!access) return { status: 'forbidden' } as const
-  const creation = createRepository({ id: facts.id, name, owner: access.owner }, subject, facts.at)
+  const creation = createRepository(
+    { id: facts.id, name, description: input.description, owner: access.owner },
+    subject,
+    facts.at,
+  )
   const created = await port.create(creation, subject, access.version, input.requestId)
   return created
     ? ({ status: 'ok', repository: created } as const)

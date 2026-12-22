@@ -75,9 +75,13 @@ export async function writeIssue(
                   expectedVersion: command.expectedVersion,
                 },
               }
-  return issueRequest<{ status: 'ok'; issue: Issue }>(request.path, {
+  const init = {
     method: request.method,
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ ...request.body, expectedSubject: subject }),
-  })
+  }
+  if (command.action === 'comment')
+    return issueRequest<{ status: 'ok'; id: string }>(request.path, init)
+  const issue = await issueRequest<Issue>(request.path, init)
+  return { status: 'ok' as const, issue }
 }

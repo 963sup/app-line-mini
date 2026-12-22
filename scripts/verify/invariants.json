@@ -308,6 +308,9 @@
     [
       "account/ownership/manage-owners/grant",
       "account/ownership/manage-owners/remove",
+      "iam/membership/read-member",
+      "iam/membership/add-member",
+      "iam/membership/remove-member",
       "iam/membership/change-owner-eligibility/add-member",
       "iam/membership/change-owner-eligibility/remove-member",
       "account/ownership/manage-owners/transfer"
@@ -319,7 +322,13 @@
     "organization/membership",
     "domain",
     ["IAM-MEM-01"],
-    ["iam/membership/change-team-membership/grant", "iam/membership/change-team-membership/revoke"],
+    [
+      "iam/membership/read-team-member",
+      "iam/membership/grant-member",
+      "iam/membership/revoke-member",
+      "iam/membership/change-team-membership/grant",
+      "iam/membership/change-team-membership/revoke"
+    ],
     [
       "tests/properties/properties-gov-membership.test.ts#maintainers require concurrent account and team membership at read, grant and revoke"
     ]

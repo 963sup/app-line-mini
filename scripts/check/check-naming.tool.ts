@@ -1,3 +1,4 @@
+import { loadGitHub } from '../operation/operation-openapi.tool.ts'
 import { activeOwners, layerRoot, ownerOf } from '../operation/operation-context-path.tool.ts'
 
 // Tool entry points, generated code and imported skill assets have fixed paths.
@@ -35,6 +36,19 @@ const roles: Record<string, Array<string>> = {
   scripts: ['tool'],
   mocks: ['mock', 'd'],
 }
+// File-based routing exposes literal directory names as wire identifiers.
+// Require the full canonical path, including parameter names, for case-sensitive literals.
+const officialRoutes = new Set(
+  Object.keys(loadGitHub().paths).map((path) => path.replace(/\{(\w+)\}/g, '$$$1')),
+)
+const mixedLiterals = new Set(
+  [...officialRoutes].flatMap((path) =>
+    path
+      .split('/')
+      .filter((part) => !part.startsWith('$') && /[A-Z]/.test(part))
+      .map((part) => part.toLowerCase()),
+  ),
+)
 export function validModulePath(path: string) {
   if (reserved.has(path)) return true
   if (path.startsWith('src/contexts/')) {
@@ -102,12 +116,16 @@ function validTechnicalPath(path: string) {
     parts.splice(1, 1)
   } else if (parts[0] === 'src' && ['app', 'routes', 'shadcn'].includes(parts[1])) return false
   const [root, area, group, scope] = parts
+  const api = path.startsWith('src/interfaces/routes/api/')
+  const canonical = api && officialRoutes.has('/' + parts.slice(3).join('/'))
+  if (api && !canonical && parts.slice(3).some((part) => mixedLiterals.has(part.toLowerCase())))
+    return false
   if (
     !parts.every(
       (dir) =>
         word.test(dir) ||
-        (path.startsWith('src/interfaces/routes/api/') &&
-          /^(?:\$[a-z]\w*|\{-\$[a-z]\w*\})$/.test(dir)),
+        (canonical && mixedLiterals.has(dir.toLowerCase())) ||
+        (api && /^(?:\$[a-z]\w*|\{-\$[a-z]\w*\})$/.test(dir)),
     )
   )
     return false

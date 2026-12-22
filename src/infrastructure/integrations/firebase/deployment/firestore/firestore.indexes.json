@@ -162,6 +162,34 @@
       "queryScope": "COLLECTION",
       "fields": [
         { "fieldPath": "workflow", "order": "ASCENDING" },
+        { "fieldPath": "trigger.type", "order": "ASCENDING" },
+        { "fieldPath": "trigger.occurredAt", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "actionRuns",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "workflow", "order": "ASCENDING" },
+        { "fieldPath": "trigger.ref", "order": "ASCENDING" },
+        { "fieldPath": "trigger.type", "order": "ASCENDING" },
+        { "fieldPath": "trigger.occurredAt", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "actionRuns",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "workflow", "order": "ASCENDING" },
+        { "fieldPath": "trigger.ref", "order": "ASCENDING" },
+        { "fieldPath": "trigger.occurredAt", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "actionRuns",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "workflow", "order": "ASCENDING" },
         { "fieldPath": "trigger.occurredAt", "order": "DESCENDING" }
       ]
     },

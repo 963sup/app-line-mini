@@ -362,7 +362,19 @@ export function firestoreClassifications(
     })
   }
 
+  async function issueFilter(transaction: Transaction, filter: ClassificationFilter) {
+    const [active, assigned, definitions, edges] = await Promise.all([
+      filter.milestone ? readAt<MilestoneRecord>(transaction, milestones) : [],
+      filter.milestone ? readAt<{ milestoneId: string }>(transaction, issueMilestones) : [],
+      filter.labels ? readAt<LabelRecord>(transaction, labels) : [],
+      filter.labels
+        ? readAt<{ labelId: string; kind: string; targetId: string }>(transaction, labelAssignments)
+        : [],
+    ])
+    return classificationMatches(filter, active, assigned, definitions, edges)
+  }
   return {
+    issueFilter,
     copyBlockLabels,
     listLabels,
     saveLabel,
@@ -429,5 +441,44 @@ export async function readWorkPositions(
     )
       continue
     issue.workPosition = { templateKey, labelId, labelName: String(label.get('name')) }
+  }
+}
+
+type ClassificationFilter = { milestone?: string; labels?: Array<string> }
+/** Only assignments and definitions from the same authorized repository snapshot participate. */
+export function classificationMatches(
+  filter: ClassificationFilter,
+  milestones: Array<Pick<MilestoneRecord, 'state' | 'number'> & { id: string }>,
+  assigned: Array<{ id: string; milestoneId: string }>,
+  labels: Array<Pick<LabelRecord, 'deleted' | 'name'> & { id: string }>,
+  edges: Array<{ targetId: string; kind: string; labelId: string }>,
+) {
+  const numbers = new Map(
+    milestones.filter((row) => row.state !== 'deleted').map((row) => [row.id, row.number]),
+  )
+  const milestonesByIssue = new Map(assigned.map((row) => [row.id, numbers.get(row.milestoneId)]))
+  const names = new Map(
+    labels.filter((row) => !row.deleted).map((row) => [row.id, row.name.toLowerCase()]),
+  )
+  const tags = new Map<string, Set<string>>()
+  for (const edge of edges) {
+    const name = names.get(edge.labelId)
+    if (!name || edge.kind !== 'issue') continue
+    const values = tags.get(edge.targetId) ?? new Set<string>()
+    values.add(name)
+    tags.set(edge.targetId, values)
+  }
+  return (id: string) => {
+    const number = milestonesByIssue.get(id)
+    if (filter.milestone === 'none' && number !== undefined) return false
+    if (filter.milestone === '*' && number === undefined) return false
+    if (
+      filter.milestone &&
+      filter.milestone !== 'none' &&
+      filter.milestone !== '*' &&
+      Number(filter.milestone) !== number
+    )
+      return false
+    return filter.labels?.every((name) => tags.get(id)?.has(name.toLowerCase())) ?? true
   }
 }

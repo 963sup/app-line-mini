@@ -29,7 +29,6 @@ const remove = {
 const actions = { add, remove }
 export const manageIssueItemsContract = {
   authentication: 'required',
-  http: { method: 'POST', path: '/api/projects/items', status: 200 },
   actions,
   input: v.variant('action', [add.input, remove.input], '無效的收錄操作'),
   outputFor(input: ManageIssueItemsCommand) {

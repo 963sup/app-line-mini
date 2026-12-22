@@ -119,8 +119,22 @@ export const issueCommentOutput = v.union([
   v.object({ status: v.literal('ok'), issue }),
   v.omit(failure, ['message']),
 ])
-export const issueMutationOutput = v.union([v.object({ status: v.literal('ok'), issue }), failure])
-export const issueListOutput = v.union([
-  v.object({ status: v.literal('ok'), canManage: v.boolean(), issues: v.array(issue) }),
+
+const issueResource = v.object({
+  ...v.omit(issue, ['comments']).entries,
+  state: v.picklist(['open', 'closed']),
+  state_reason: v.nullable(closeReason),
+  url: v.string(),
+  html_url: v.string(),
+  repository_url: v.string(),
+  comments_url: v.string(),
+  created_at: v.nullable(v.string()),
+  updated_at: v.nullable(v.string()),
+  comments: v.optional(v.pipe(v.number(), v.safeInteger())),
+  discussion: issue.entries.comments,
+})
+export const issueMutationOutput = v.union([
+  v.object({ status: v.literal('ok'), ...issueResource.entries }),
   failure,
 ])
+export const issueListOutput = v.union([v.array(issueResource), failure])

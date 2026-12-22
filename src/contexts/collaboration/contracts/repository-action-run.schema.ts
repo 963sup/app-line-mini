@@ -1,3 +1,4 @@
+import { calendarDayTimestamp, utcDayMs } from '../../../core/time/time-calendar-day.core.ts'
 import { pagination } from './repository-version-resource.schema.ts'
 import * as v from 'valibot'
 import { resourceFieldSchema } from './repository-resource-fields.schema.ts'
@@ -14,6 +15,19 @@ const resource = v.object({
   runId: v.optional(v.string()),
 })
 const exclude_pull_requests = v.optional(v.picklist(['true', 'false']))
+const createdWindow = v.pipe(
+  v.string(),
+  v.rawTransform(({ dataset, addIssue, NEVER }) => {
+    const [start, end = start, ...extra] = dataset.value.split('..')
+    const from = calendarDayTimestamp(start)
+    const last = calendarDayTimestamp(end)
+    if (extra.length || from === undefined || last === undefined || last < from) {
+      addIssue({ message: 'Invalid UTC day range' })
+      return NEVER
+    }
+    return { from, until: last + utcDayMs }
+  }),
+)
 export function runInput(detail: boolean) {
   return v.pipe(
     detail
@@ -22,6 +36,14 @@ export function runInput(detail: boolean) {
           resource,
           exclude_pull_requests,
           ...pagination,
+          branch: v.optional(resourceFieldSchema),
+          created: v.optional(createdWindow),
+          event: v.optional(
+            v.pipe(
+              v.picklist(['issues', 'workflow_dispatch', 'schedule']),
+              v.transform((value) => (value === 'issues' ? ('issue.closed' as const) : value)),
+            ),
+          ),
           workflow: v.optional(v.string()),
         }),
     v.rawTransform(({ dataset, addIssue, NEVER }) => {
@@ -46,7 +68,17 @@ export function runInput(detail: boolean) {
         addIssue({ message: '無效的 Workflow 資源或查詢' })
         return NEVER
       }
-      return { ownerId, repositoryId, runId: runId ?? null, workflow, page, per_page }
+      return {
+        ownerId,
+        repositoryId,
+        runId: runId ?? null,
+        workflow,
+        page,
+        per_page,
+        ...('created' in dataset.value && { created: dataset.value.created }),
+        ...('event' in dataset.value && { event: dataset.value.event }),
+        ...('branch' in dataset.value && { branch: dataset.value.branch }),
+      }
     }),
   )
 }

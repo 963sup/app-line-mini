@@ -4,7 +4,10 @@ import {
   httpResult,
 } from '../../../../../../../infrastructure/http/response/http-json-endpoint.server.ts'
 import { createRepositoryContract } from '../../../../../contracts/repository-create-repository.contract.ts'
-import { listRepositoriesContract } from '../../../../../contracts/repository-list-repositories.contract.ts'
+import {
+  directoryPage,
+  listRepositoriesContract,
+} from '../../../../../contracts/repository-list-repositories.contract.ts'
 import {
   createRepository,
   listRepositoriesForActor,
@@ -16,7 +19,7 @@ import { listPersonalRepositoriesContract } from '../../../../../contracts/repos
 import { listOrganizationRepositoriesContract } from '../../../../../contracts/repository-list-organization-repositories.contract.ts'
 import { createOrganizationRepositoryContract } from '../../../../../contracts/repository-create-organization-repository.contract.ts'
 
-function directoryPage(
+function projectPage(
   result:
     | Awaited<ReturnType<typeof listRepositoriesForActor>>
     | { status: 'unauthenticated' | 'forbidden' },
@@ -27,15 +30,23 @@ function directoryPage(
       ...result,
       message: result.status === 'forbidden' ? 'Forbidden' : 'Requires authentication',
     }
-  const rows = data.direction === 'asc' ? result.repositories : [...result.repositories].reverse()
-  const start = (data.page - 1) * data.per_page
-  return rows.slice(start, start + data.per_page)
+  return directoryPage(result.repositories, data)
 }
-function directoryQuery(request: Request, ownerId: string) {
+function directoryQuery(request: Request, ownerId: string, personal = false) {
   const params = new URL(request.url).searchParams
   if (
     new Set(params.keys()).size !== params.size ||
-    [...params.keys()].some((key) => !['sort', 'direction', 'per_page', 'page'].includes(key))
+    [...params.keys()].some(
+      (key) =>
+        ![
+          'sort',
+          'direction',
+          'per_page',
+          'page',
+          'type',
+          ...(personal ? ['visibility', 'affiliation', 'since', 'before'] : []),
+        ].includes(key),
+    )
   )
     return null
   return { ...Object.fromEntries(params), ownerId }
@@ -68,7 +79,7 @@ export async function listUserRepositories({
     (data) => withPrincipal(request, data, listRepositoriesForActor),
     {},
     () => directoryQuery(request, ownerId),
-    directoryPage,
+    projectPage,
   )
 }
 export async function listOrganizationRepositories({ request, params }: OrganizationRequest) {
@@ -80,7 +91,7 @@ export async function listOrganizationRepositories({ request, params }: Organiza
     (data) => withPrincipal(request, data, listRepositoriesForActor),
     {},
     () => directoryQuery(request, ownerId),
-    directoryPage,
+    projectPage,
   )
 }
 export async function listPersonalRepositories({ request }: { request: Request }) {
@@ -95,8 +106,8 @@ export async function listPersonalRepositories({ request }: { request: Request }
     listPersonalRepositoriesContract,
     (data) => withPrincipal(request, data, listRepositoriesForActor),
     {},
-    () => directoryQuery(request, actor.subject),
-    directoryPage,
+    () => directoryQuery(request, actor.subject, true),
+    projectPage,
   )
 }
 export function createPersonalRepository({ request }: { request: Request }) {

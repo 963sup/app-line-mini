@@ -317,7 +317,8 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
                   }),
                 ...(disclosure.directory &&
                   repository.description && { description: repository.description }),
-                ...(disclosure.modifiedAt && {
+                ...((disclosure.modifiedAt ||
+                  (projection === 'directory' && ownerId === subject && permission.canRead)) && {
                   modifiedAt: doc.updateTime.toMillis(),
                 }),
                 ...(permission.summaryOnly && {
@@ -735,6 +736,7 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
       )
         return false
       transaction.create(reference, {
+        ...(repository.description && { description: repository.description }),
         ownerId,
         name,
         nameKey,
@@ -765,7 +767,11 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
       const { repository } = creation
       const receipt =
         requestId === undefined ? undefined : creations.doc(stableTupleKey([actorId, requestId]))
-      const fingerprint = stableTupleKey([repository.owner.id, repository.name])
+      const fingerprint = stableTupleKey([
+        repository.owner.id,
+        repository.name,
+        ...(repository.description ? [repository.description] : []),
+      ])
       return runFirestoreTransaction(db, async (transaction) => {
         if (receipt) {
           const recorded = await transaction.get(receipt)
@@ -789,14 +795,33 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
         return { id: repository.id, name: repository.name }
       })
     },
-    rename(ownerId: string, id: string, name: string, version?: number, expectedVersion?: number) {
+    updateSettings(
+      ownerId: string,
+      id: string,
+      patch: { name?: string; description?: string | null; archived?: boolean },
+      actor: string,
+      version?: number,
+      expectedVersion?: number,
+    ) {
       return change(
         ownerId,
         id,
         version,
         async (transaction, current) => {
-          const governanceVersion = nextGovernanceVersion(current)
-          if (typeof governanceVersion !== 'number') return false
+          if (patch.description !== undefined) {
+            if (patch.description !== null && patch.description.length > 512) return false
+            if (!(await authorization(transaction, id, actor, current))?.access.canMaintain)
+              return false
+          }
+          // An archived root must be reopened independently before any metadata write.
+          const edit = patch.name !== undefined || patch.description !== undefined
+          const governanceVersion = nextGovernanceVersion(
+            current,
+            edit ? undefined : patch.archived,
+          )
+          if (governanceVersion === 'replay') return true
+          if (governanceVersion === undefined) return false
+          const name = patch.name ?? current.name
           const nameKey = name.toLowerCase()
           if (nameKey !== current.nameKey) {
             const reservation = nameRef(ownerId, nameKey)
@@ -807,6 +832,10 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
           }
           transaction.update(repositories.doc(id), {
             name,
+            ...(patch.description !== undefined && {
+              description: patch.description ?? FieldValue.delete(),
+            }),
+            ...(patch.archived !== undefined && { archived: patch.archived }),
             nameKey,
             governanceVersion,
           })
@@ -875,31 +904,6 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
           })
           return true
         },
-        expectedVersion,
-      )
-    },
-    setArchived(
-      ownerId: string,
-      id: string,
-      archived: boolean,
-      version?: number,
-      expectedVersion?: number,
-    ) {
-      return change(
-        ownerId,
-        id,
-        version,
-        (transaction, current) =>
-          Promise.try(() => {
-            const governanceVersion = nextGovernanceVersion(current, archived)
-            if (governanceVersion === 'replay') return true
-            if (governanceVersion === undefined) return false
-            transaction.update(repositories.doc(id), {
-              archived,
-              governanceVersion,
-            })
-            return true
-          }),
         expectedVersion,
       )
     },

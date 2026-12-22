@@ -1,3 +1,6 @@
+import { resolveUsernameForActor } from '../../../../../../../bootstrap/operations/account/account-public.server.ts'
+import { commentProjection, issueResource } from './issue-resource.http.server.ts'
+
 import { listIssueCommentsContract } from '../../../../../contracts/repository-issue-list-issue-comments.contract.ts'
 import { resolveRepositoryRoute } from '../repository/resolve-repository.http.server.ts'
 import type { RepositoryRoute } from '../repository/resolve-repository.http.server.ts'
@@ -10,6 +13,13 @@ import { withPrincipal } from '../../../../../../../bootstrap/bootstrap-public.s
 import { listIssuesContract } from '../../../../../contracts/repository-issue-list-issues.contract.ts'
 import { readIssueContract } from '../../../../../contracts/repository-issue-read-issue.contract.ts'
 
+function queryFields(request: Request) {
+  const params = new URL(request.url).searchParams
+  if (params.size !== new Set(params.keys()).size || params.has('scope') || params.has('issue'))
+    throw Error('Invalid query')
+  const { expectedSubject, ...fields } = Object.fromEntries(params)
+  return { actor: params.has('expectedSubject') ? { expectedSubject } : {}, fields }
+}
 export async function listIssues({
   request,
   params: route,
@@ -23,12 +33,74 @@ export async function listIssues({
     issueNumber: route.issue_number,
   })
   if (params instanceof Response) return params
+  const headers = new Headers()
   return contractJsonEndpoint(
     request,
     listIssuesContract,
-    (data) => httpResult(withPrincipal(request, data, listIssuesForActor)),
+    async (data) => {
+      const result = await httpResult(
+        withPrincipal(request, data.scope, async (actor, scope) => {
+          const selection = await listIssuesForActor(actor, {
+            ...scope,
+            classification:
+              data.labels || data.milestone
+                ? { labels: data.labels, milestone: data.milestone }
+                : undefined,
+          })
+          if (selection.status !== 'ok') return selection
+          const identify = async (name?: string) => {
+            if (!name) return
+            const resolved = await resolveUsernameForActor(actor, {
+              subject: actor.subject,
+              username: name,
+            })
+            return resolved.status === 'current' && resolved.target.kind === 'User'
+              ? resolved.target.id
+              : null
+          }
+          const [creator, mentioned, assignee] = await Promise.all([
+            identify(data.creator),
+            identify(data.mentioned),
+            identify(data.assignee === 'none' || data.assignee === '*' ? undefined : data.assignee),
+          ])
+          const issues = selection.issues.filter(
+            (row) =>
+              (creator === undefined || creator === row.createdBy) &&
+              (mentioned === undefined ||
+                (mentioned !== null && row.mentionedUserIds?.includes(mentioned))) &&
+              (data.assignee === 'none'
+                ? row.assigneeId === null
+                : data.assignee === '*'
+                  ? row.assigneeId !== null
+                  : assignee === undefined || (assignee !== null && row.assigneeId === assignee)),
+          )
+          return { ...selection, issues }
+        }),
+      )
+      if (result.status !== 'ok') return result
+      headers.set('x-can-manage-issues', String(result.canManage))
+      const start = (data.page - 1) * data.per_page
+      const since = data.since ? Date.parse(data.since) : undefined
+      const sign = data.direction === 'asc' ? 1 : -1
+      const timestamp = (row: (typeof result.issues)[number]) =>
+        (data.sort === 'updated' ? row.updatedAt : undefined) ?? row.createdAt ?? 0
+      return result.issues
+        .filter(
+          (row) =>
+            (data.state === 'all' || (row.closeReason === null) === (data.state === 'open')) &&
+            (since === undefined || (row.updatedAt ?? row.createdAt ?? 0) > since),
+        )
+        .sort((a, b) => sign * (timestamp(a) - timestamp(b) || a.number - b.number))
+        .slice(start, start + data.per_page)
+        .map((row) => issueResource(request, route, row))
+    },
     {},
-    (body) => ({ resource: params, body }),
+    () => {
+      const { actor, fields } = queryFields(request)
+      return { ...fields, scope: { resource: params, body: actor } }
+    },
+    undefined,
+    headers,
   )
 }
 
@@ -45,12 +117,25 @@ export async function readIssue({
     issueNumber: route.issue_number,
   })
   if (params instanceof Response) return params
+  const headers = new Headers()
   return contractJsonEndpoint(
     request,
     readIssueContract,
-    (data) => httpResult(withPrincipal(request, data, listIssuesForActor)),
+    async (data) => {
+      const result = await httpResult(withPrincipal(request, data, listIssuesForActor))
+      if (result.status !== 'ok') return result
+      const row = result.issues.find((item) => item.number === data.detailNumber)
+      if (!row) return { status: 'not-found' as const, message: 'Not Found' }
+      headers.set('x-can-manage-issues', String(result.canManage))
+      return { status: 'ok' as const, ...issueResource(request, route, row) }
+    },
     {},
-    (body) => ({ resource: params, body }),
+    (body) => {
+      queryFields(request)
+      return { resource: params, body }
+    },
+    undefined,
+    headers,
   )
 }
 
@@ -76,13 +161,6 @@ export async function listIssueComments({
       const issue = result.issues.find((row) => row.number === input.issue.detailNumber)
       if (!issue) return { status: 'not-found' as const, message: 'Not Found' }
       const start = (input.page - 1) * input.per_page
-      const path =
-        '/' +
-        encodeURIComponent(route.owner) +
-        '/' +
-        encodeURIComponent(route.repo) +
-        '/issues/' +
-        issue.number
       const since = input.since ? Date.parse(input.since) : undefined
       return (issue.comments ?? [])
         .filter(
@@ -92,20 +170,12 @@ export async function listIssueComments({
             (since === undefined || (row.updatedAt ?? row.createdAt ?? 0) > since),
         )
         .slice(start, start + input.per_page)
-        .map((row) => {
-          const updated = row.updatedAt ?? row.createdAt
-          return {
-            id: row.id,
-            body: row.body,
-            issue_url: new URL('/api/repos' + path, request.url).href,
-            html_url: new URL(path + '#issuecomment-' + encodeURIComponent(row.id), request.url)
-              .href,
-            created_at: row.createdAt === undefined ? null : new Date(row.createdAt).toISOString(),
-            updated_at: updated === undefined ? null : new Date(updated).toISOString(),
-          }
-        })
+        .map((row) => commentProjection(request, route, issue.number, row))
     },
     {},
-    (query) => ({ ...Object(query), issue: { resource, body: query } }),
+    () => {
+      const { fields, actor } = queryFields(request)
+      return { ...fields, issue: { resource, body: actor } }
+    },
   )
 }

@@ -27,11 +27,16 @@ import type * as v from 'valibot'
 /** Bind the owner check and allocate one identity and timestamp per intent. */
 export async function createRepository(
   { subject }: Principal,
-  { ownerId, name, requestId }: { ownerId: string; name: string; requestId?: string },
+  {
+    ownerId,
+    name,
+    requestId,
+    description,
+  }: { ownerId: string; name: string; description?: string; requestId?: string },
 ) {
   return createRepositoryForActor(
     subject,
-    { ownerId, name, requestId },
+    { ownerId, name, requestId, description },
     {
       owner: repositoryCreationOwner.bind(undefined, resolveResourceWriteOwner),
       create: (creation, actor, version, intent) =>

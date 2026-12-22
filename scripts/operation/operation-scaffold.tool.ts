@@ -1,3 +1,4 @@
+import { validModulePath } from '../check/check-naming.tool.ts'
 import { layerRoot, operationFile, ownerOf } from './operation-context-path.tool.ts'
 import {
   closeSync,
@@ -60,7 +61,8 @@ if (
   (!method ||
     !['GET', 'POST', 'PATCH', 'PUT', 'DELETE'].includes(method) ||
     !path ||
-    !/^\/api(?:\/(?:[a-z][a-z0-9]*(?:-[a-z0-9]+)*|\$[a-z][a-zA-Z0-9]*))+$/.test(path))
+    !/^\/api(?:\/(?:[a-z][a-zA-Z0-9]*(?:-[a-z0-9]+)*|\$[a-z][a-zA-Z0-9_]*))+$/.test(path) ||
+    !validModulePath('src/interfaces/routes' + path + '/route.ts'))
 )
   throw new Error('Specify --method and a resource --path under /api')
 if (!http && (method || path)) throw new Error('HTTP options require HTTP transport')

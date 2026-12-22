@@ -280,10 +280,10 @@ retainContracts('channel', 'account', {
   },
 })
 retainContracts('iam', 'account', {
-  'profile/user-profile': {
-    'set-interface-locale': 'account.profile.setInterfaceLocale',
-    rename: 'account.profile.update',
-    delete: 'account.profile.delete',
+  'profile/user-profile': { '': 'account.profile.update' },
+  'profile/update-locale': { '': 'account.profile.setInterfaceLocale' },
+  'profile/delete-profile': { '': 'account.profile.delete' },
+  'profile/update-status': {
     'set-status': 'account.profileStatus.set',
     'clear-status': 'account.profileStatus.clear',
   },

@@ -244,6 +244,9 @@
       "risk": "P0",
       "challenge": "可見性不授權，移除後舊資格不再生效",
       "intents": [
+        "iam/membership/read-member",
+        "iam/membership/add-member",
+        "iam/membership/remove-member",
         "iam/membership/change-owner-eligibility/add-member",
         "iam/membership/change-owner-eligibility/membership-visibility",
         "iam/membership/change-owner-eligibility/remove-member",
@@ -257,6 +260,9 @@
       "risk": "P0",
       "challenge": "撤銷成員不得留下維護權",
       "intents": [
+        "iam/membership/read-team-member",
+        "iam/membership/grant-member",
+        "iam/membership/revoke-member",
         "iam/membership/change-team-membership/grant",
         "iam/membership/change-team-membership/revoke"
       ]
@@ -730,6 +736,10 @@
         "project/project-item/manage-draft/edit",
         "project/project-item/manage-draft/delete",
         "project/project-item/manage-issue-items/add",
+        "project/delete-organization-item",
+        "project/add-organization-item",
+        "project/delete-user-item",
+        "project/add-user-item",
         "project/project-item/manage-issue-items/remove",
         "project/set-item-archived"
       ]
@@ -743,6 +753,8 @@
       "intents": [
         "project/create-project",
         "project/list-my-projects",
+        "project/list-organization-projects",
+        "project/list-user-projects",
         "project/project/manage-project/close",
         "project/project/manage-project/delete",
         "project/project/manage-project/rename",
@@ -990,14 +1002,73 @@
   ],
   "cases": [
     {
+      "file": "tests/properties/properties-membership-rest.test.ts",
+      "title": "limits organization reads to inspected direct memberships and rejects role disclosure after revocation",
+      "digest": "5e90883142ee068ac13943c1f4cd1c5e3b47c1bd5cff9247953a4fb6efefe650",
+      "observations": {
+        "iam/membership/read-member": "擁有者可檢視直接成員，權限撤銷後拒絕角色查詢"
+      }
+    },
+    {
+      "file": "tests/properties/properties-membership-rest.test.ts",
+      "title": "never upgrades indirect team membership or a stale maintainer marker to a direct membership",
+      "digest": "f18aacfaf1c050b32dd5c994b7e42db499035297323d369437cb0247660d1dfa",
+      "observations": {
+        "iam/membership/read-team-member": "拒絕將繼承成員或過期維護者標記當作直接成員"
+      }
+    },
+    {
+      "file": "tests/properties/properties-membership-rest.test.ts",
+      "title": "binds organization membership to current names and the authenticated actor, never a body identifier",
+      "digest": "b84e93d181e580676ae5fa90917471035ed70ea7c834d497e241191de8ce738c",
+      "observations": {
+        "iam/membership/add-member": "拒絕注入識別及管理員角色，按現行名稱解析使用者及組織",
+        "iam/membership/remove-member": "移除回傳 204 且不傳回內容"
+      }
+    },
+    {
+      "file": "tests/properties/properties-membership-rest.test.ts",
+      "title": "refuses stale names, cross-organization slugs and stale writes",
+      "digest": "72ee64e73e7bb949cbd87c8df0ff209b94c46740a288cd0091ad18ce20df87e0",
+      "observations": {
+        "iam/membership/remove-member": "拒絕歷史名稱，不呼叫異動服務",
+        "iam/membership/revoke-member": "拒絕跨組織團隊及過期版本"
+      }
+    },
+    {
+      "file": "tests/properties/properties-membership-rest.test.ts",
+      "title": "binds the exact team, role and source version on grant and revoke",
+      "digest": "abd5ed4ab442752b41062906d54cf51d124532d9a264208dd99dd8be1a500c17",
+      "observations": {
+        "iam/membership/grant-member": "綁定現行團隊、角色及來源版本",
+        "iam/membership/revoke-member": "撤回指令僅使用路徑所指的團隊成員"
+      }
+    },
+    {
+      "file": "tests/properties/properties-membership-rest.test.ts",
+      "title": "rechecks owner and team authority at the source and rejects stale named deletions",
+      "digest": "8a7a151ac5dd304001f747f51c0aa29ffbd46ef62219eddf3726c6e9f3b42455",
+      "observations": {
+        "iam/membership/add-member": "直接擁有者資格失效時由來源拒絕",
+        "iam/membership/remove-member": "來源重讀成員已移除，過期重送不生效",
+        "iam/membership/grant-member": "來源拒絕失效管理者加入成員",
+        "iam/membership/revoke-member": "來源拒絕舊名冊版本撤回"
+      }
+    },
+    {
       "file": "tests/e2e/e2e-information.spec.ts",
       "title": "named repository addresses share numbers, isolate readers and follow renames",
-      "digest": "2b7ccd342811ce748cdbb683a0dfc0905f17c72ccc6f53beaaa672875d1b2c75",
+      "digest": "f53ebd69cd00ac128e62a341a752ede3581bb83d41a3181c5a5c3dc6efc22996",
       "observations": {
+        "project/list-user-projects": "依登入者公開名稱讀回新專案及其編號",
+        "project/add-user-item": "透過擁有者、儲存庫及議題編號新增專案項目",
+        "project/delete-user-item": "依收錄識別刪除該專案項目，回傳 204",
         "iam/profile/read-current-user": "登入主體讀回本人的穩定 ID 與目前名稱。",
         "repository/issue/list-issue-comments": "建立前清單為空，留言後依頁數限制讀回同一議題的內容。",
         "repository/repository/read-address": "驗證大小寫、跨庫短引用、名稱移轉與私有庫拒絕。",
         "repository/issue/manage-issue/create": "議題與合併請求並行配號，重送沿用原編號。",
+        "repository/version-control/fork": "指定分支建立個人副本，重送沿用同一儲存庫。",
+        "repository/version-control/update-pull": "以網址編號更新標題，拒絕覆寫編號與過期版本，讀回同一提案。",
         "repository/version-control/create-pull": "共享交易計數器，重送不消耗新編號。",
         "repository/repository/manage-repository/rename": "舊位置轉至新名稱並保留查詢參數。",
         "repository/transfer-repository": "移轉後可重載新網址，重用原名後改指新庫。"
@@ -1050,7 +1121,7 @@
     {
       "file": "tests/e2e/e2e-information.spec.ts",
       "title": "issue list and detail keep the linked edition and omit a mismatched historical file",
-      "digest": "b1b954c63ebebb6505ad58e9bc2cfaef9bcc0d7233c63ee42c98673f17eff901",
+      "digest": "e2ce855e686851c8d47eb585ab1d5c235efd591e3dc72285d59d2fffb09368ee",
       "observations": {
         "repository/issue/manage-issue-evidence/link": "固定首版且拒絕錯配與非法版次定位，拒絕後仍可在相同鍵建立測試資料",
         "repository/issue.detail": "詳情只回原本固定證據，忽略錯配與非法版次定位且不修復歷史列",
@@ -1177,8 +1248,14 @@
     {
       "file": "tests/e2e/e2e-business.spec.ts",
       "title": "only owners can change membership, teams and governance",
-      "digest": "89ddea4ea5705d5763c3a0afe20275bb11f81565c429cea83539612ba99179ba",
+      "digest": "83804a7dc40394055118d2998d763231f905cb66fca0a260c2136b5d4f0c149b",
       "observations": {
+        "iam/membership/add-member": "具版本條件加入，舊版重送回傳衝突",
+        "iam/membership/read-member": "直接擁有者讀回，非擁有者被拒絕",
+        "iam/membership/remove-member": "移除後以公開名稱無法再查得",
+        "iam/membership/grant-member": "依組織名稱與目前團隊網址授予直接資格",
+        "iam/membership/read-team-member": "讀回有效的直接團隊成員",
+        "iam/membership/revoke-member": "撤回後查詢回傳 404",
         "account/ownership/manage-owners/createOrganization": "組織建立版本 1",
         "account/ownership/manage-owners/createEnterprise": "非擁有者拒絕與本人建立",
         "account/ownership/manage-owners/deleteOrganization": "非擁有者拒絕，未證明合法刪除",
@@ -1195,7 +1272,7 @@
     {
       "file": "tests/e2e/e2e-preference.spec.ts",
       "title": "private language survives session resume and rejects a stale account",
-      "digest": "1fb64647ee6127de49a992e9113a6dcd7a9cab3e1af465130faf098afaae5e38",
+      "digest": "c528e8cc22c5485b53b47ba6b458ae5543326a72095020061dc54ba93223804f",
       "observations": {
         "account/profile/user-profile/set-interface-locale": "跨帳戶拒絕、重載及覆寫"
       }
@@ -1203,7 +1280,7 @@
     {
       "file": "tests/e2e/e2e-repository.spec.ts",
       "title": "enterprise team write ends at unlink and cannot revive on relink",
-      "digest": "54c51e8eae817caba837e5bafc616e40405a6ffefbc11dc0e3ca3ef0d35462c0",
+      "digest": "0429d3efb111e37256a1b945558199d6f3fe5760ddc5e072a1edc2b963cd223b",
       "observations": {
         "account/team/manage-teams/link": "連結後可見，重連不復活原授權",
         "account/team/manage-teams/unlink": "解除後更新資格",
@@ -1234,7 +1311,7 @@
     {
       "file": "tests/e2e/e2e-repository.spec.ts",
       "title": "private repository access follows the active grant",
-      "digest": "d340d036989c688e7b3796097748cc94b431dd7944745e835431ac8c3236fc1b",
+      "digest": "7f2e20cec248603b39289756633975819da55f15ba5ee4679cd5e943ada37182",
       "observations": {
         "repository/access/manage-access/inspect-direct": "初始角色與版本",
         "repository/access/manage-access/set-role": "設定、重試衝突、寫入者無管理能力及撤回",

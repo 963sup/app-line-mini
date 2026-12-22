@@ -9,7 +9,13 @@ type IssueReadAccess = Omit<RepositoryAccessTarget, 'repositoryId' | 'subject'> 
 /** A hidden owner or missing detail never falls back to the repository list. */
 export async function readIssueSelection(
   subject: string,
-  input: { ownerId: string; repositoryId: string; expectedSubject?: string; detailNumber?: number },
+  input: {
+    ownerId: string
+    repositoryId: string
+    expectedSubject?: string
+    detailNumber?: number
+    classification?: { milestone?: string; labels?: Array<string> }
+  },
   sources: {
     access: (id: string, subject: string, ownerId: string) => Promise<IssueReadAccess | undefined>
     list: (
@@ -17,6 +23,7 @@ export async function readIssueSelection(
       id: string,
       subject: string,
       number?: number,
+      classification?: typeof input.classification,
     ) => Promise<Array<Issue>>
   },
 ) {
@@ -24,7 +31,13 @@ export async function readIssueSelection(
   if (!matchesExpectedSubject(subject, expectedSubject)) return { status: 'forbidden' } as const
   const access = await sources.access(repositoryId, subject, ownerId)
   if (!access) return { status: 'not-found' } as const
-  const issues = await sources.list(access, repositoryId, subject, detailNumber)
+  const issues = await sources.list(
+    access,
+    repositoryId,
+    subject,
+    detailNumber,
+    input.classification,
+  )
   return detailNumber !== undefined && !issues.length
     ? ({ status: 'not-found' } as const)
     : ({ status: 'ok', canManage: access.canTriage, issues } as const)

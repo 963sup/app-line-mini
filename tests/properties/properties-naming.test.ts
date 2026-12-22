@@ -66,3 +66,22 @@ test('interface sources belong to their interface and channel', () => {
   }
   expect(validModulePath('src/interfaces/webhooks/line/telegram-webhook.server.ts')).toBe(false)
 })
+
+test('requires exact official case and parameter names on mixed-case GitHub API paths', () => {
+  const prefix = 'src/interfaces/routes/api/'
+  expect(validModulePath(prefix + 'orgs/$org/projectsV2/route.ts')).toBe(true)
+  expect(
+    validModulePath(prefix + 'users/$username/projectsV2/$project_number/items/$item_id/route.ts'),
+  ).toBe(true)
+  for (const path of [
+    'orgs/$org/projectsv2',
+    'orgs/$org/ProjectsV2',
+    'orgs/$name/projectsV2',
+    'orgs/$org/projectsV2/unsupported',
+    'custom/projectsV2',
+    'custom/otherV3',
+  ]) {
+    expect(validModulePath(prefix + path + '/route.ts'), path).toBe(false)
+  }
+  expect(validModulePath('src/interfaces/app/features/projectsV2/example.view.tsx')).toBe(false)
+})

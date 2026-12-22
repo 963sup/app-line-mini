@@ -1,6 +1,6 @@
 import { matchesRequiredSubject } from '../../../core/authorization/authorization-expected-subject.core.ts'
 
-export type ProjectOwner = { ownerId: string; ownerVersion: number | null }
+export type ProjectOwner = { ownerId: string; ownerVersion: number | null; projectNumber?: number }
 export type ReadOwner = (
   subject: string,
   ownerId: string,

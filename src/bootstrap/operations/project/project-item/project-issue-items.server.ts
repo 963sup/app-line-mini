@@ -14,7 +14,10 @@ import { firestoreRepositoryScope } from '../../repository/repository-access.ser
 
 export function manageIssueItemsForActor(
   { subject }: Principal,
-  command: ManageIssueItemsCommand & { projectId: string },
+  command: ManageIssueItemsCommand & {
+    projectId: string
+    address?: { ownerId: string; number: number }
+  },
 ) {
   const store = firestoreProjects(adminFirestore())
   return applyItems(subject, command, {

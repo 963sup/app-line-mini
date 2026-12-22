@@ -92,6 +92,77 @@ test('only owners can change membership, teams and governance', async ({ page, b
       code: 200,
       body: { ownership: { version: 7, members: [ownerId], directOwners: [ownerId] } },
     })
+    const org = await repositoryOwnerName(ownerId, accountId)
+    const username = await repositoryOwnerName(userId)
+    const membershipPath = '/api/orgs/' + org + '/memberships/' + username
+    const mutate = (path: string, method: 'PUT' | 'DELETE', version: number) =>
+      page.request.fetch(path, {
+        method,
+        headers: { origin: 'http://127.0.0.1:15873', 'if-match': '"' + version + '"' },
+        data: method === 'PUT' ? { role: 'member' } : {},
+      })
+    const added = await mutate(membershipPath, 'PUT', 7)
+    expect(added.status()).toBe(200)
+    expect(await added.json()).toMatchObject({ state: 'active', role: 'member', version: 8 })
+    expect(await api(page, membershipPath)).toMatchObject({
+      code: 200,
+      body: {
+        state: 'active',
+        role: 'member',
+        version: 8,
+        organization: { login: org },
+        user: { login: username },
+      },
+    })
+    expect((await api(other, membershipPath)).code).toBe(403)
+    expect((await mutate(membershipPath, 'PUT', 7)).status()).toBe(409)
+    const id = randomUUID()
+    expect(
+      await api(page, team, {
+        ...command,
+        teamId: accountId + '/' + id,
+        name: 'Operators',
+        expectedVersion: 8,
+      }),
+    ).toMatchObject({ code: 200, body: { version: 9 } })
+    const { slugsForActor } =
+      await import('../../src/bootstrap/operations/account/slugs/account-slugs.server.ts')
+    const address = { collection: 'Team' as const, ownerId: accountId, id, subject: ownerId }
+    const resource = await slugsForActor({ subject: ownerId }, { action: 'read', ...address })
+    if (resource.status !== 'ok') throw Error('Missing team identity')
+    if (!resource.slug)
+      expect(
+        (
+          await slugsForActor(
+            { subject: ownerId },
+            {
+              action: 'change',
+              ...address,
+              slug: 'operators',
+              generation: resource.generation,
+              expectedVersion: resource.version,
+              requestId: randomUUID(),
+            },
+          )
+        ).status,
+      ).toBe('ok')
+    const teamPath =
+      '/api/orgs/' + org + '/teams/' + (resource.slug ?? 'operators') + '/memberships/' + username
+    const assigned = await mutate(teamPath, 'PUT', 9)
+    expect(assigned.status()).toBe(200)
+    expect(await assigned.json()).toMatchObject({ state: 'active', role: 'member', version: 10 })
+    expect(await api(page, teamPath)).toMatchObject({
+      code: 200,
+      body: { state: 'active', role: 'member', version: 10 },
+    })
+    expect((await mutate(teamPath, 'DELETE', 10)).status()).toBe(204)
+    expect((await api(page, teamPath)).code).toBe(404)
+    expect((await mutate(membershipPath, 'DELETE', 11)).status()).toBe(204)
+    expect((await api(page, membershipPath)).code).toBe(404)
+    expect(await api(page, owner, { action: 'inspect', accountId })).toMatchObject({
+      code: 200,
+      body: { ownership: { version: 12, members: [ownerId] } },
+    })
     const enterprise = 'enterprise:' + randomUUID()
     const establish = {
       action: 'create',

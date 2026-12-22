@@ -1,5 +1,7 @@
 import { issueCommandInput } from './repository-issue-operation-input.schema.ts'
-import { issueMutationOutput } from './repository-issue.schema.ts'
+import * as v from 'valibot'
+import { failure } from './repository-version-resource.schema.ts'
+import { commentResource } from './repository-issue-list-issue-comments.contract.ts'
 
 export const commentIssueContract = {
   operationId: 'repository.issue.comment',
@@ -10,5 +12,5 @@ export const commentIssueContract = {
     status: 201,
   },
   input: issueCommandInput('comment'),
-  output: issueMutationOutput,
+  output: v.union([v.object({ ...commentResource.entries, status: v.literal('ok') }), failure]),
 } as const

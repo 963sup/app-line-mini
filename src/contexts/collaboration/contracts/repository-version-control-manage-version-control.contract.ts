@@ -89,18 +89,6 @@ const actions = {
       resourceId: v.optional(resourceFieldSchema),
     }),
   },
-  'update-pull': {
-    operationId: 'repository.pullRequest.update',
-    input: v.strictObject({
-      ...scope,
-      action: v.literal('update-pull'),
-      number: pullNumber,
-      expectedRevision: revision,
-      title,
-      body: v.pipe(v.string(), v.maxLength(2048)),
-      draft: v.boolean(),
-    }),
-  },
   'reopen-pull': {
     operationId: 'repository.pullRequest.reopen',
     input: v.strictObject({
@@ -228,32 +216,6 @@ const actions = {
       content: v.nullable(v.string()),
     }),
   },
-  fork: {
-    operationId: 'repository.fork.create',
-    input: v.strictObject({
-      ...scope,
-      action: v.literal('fork'),
-      branch,
-      expectedHeadCommitId: resourceFieldSchema,
-      name: v.pipe(v.string(), v.trim(), v.minLength(1), v.maxLength(512)),
-    }),
-  },
-  'create-pull': {
-    operationId: 'repository.pullRequest.create',
-    input: v.strictObject({
-      ...scope,
-      action: v.literal('create-pull'),
-      baseBranch: branch,
-      expectedBaseCommitId: resourceFieldSchema,
-      headRepositoryId: repositoryId,
-      headOwnerId: resourceFieldSchema,
-      headBranch: branch,
-      expectedHeadCommitId: resourceFieldSchema,
-      title,
-      body: v.optional(v.pipe(v.string(), v.maxLength(2048))),
-      draft: v.optional(v.boolean()),
-    }),
-  },
   'close-pull': {
     operationId: 'repository.pullRequest.close',
     input: v.strictObject({
@@ -291,7 +253,6 @@ export const manageVersionControlContract = {
     actions['submit-review'].input,
     actions['dismiss-review'].input,
     actions['comment-pull'].input,
-    actions['update-pull'].input,
     actions['reopen-pull'].input,
     actions['refresh-pull'].input,
     actions['update-pull-branch'].input,
@@ -304,8 +265,6 @@ export const manageVersionControlContract = {
     actions['sync-fork'].input,
     actions['create-branch'].input,
     actions.push.input,
-    actions.fork.input,
-    actions['create-pull'].input,
     actions['close-pull'].input,
     actions['merge-pull'].input,
   ]),

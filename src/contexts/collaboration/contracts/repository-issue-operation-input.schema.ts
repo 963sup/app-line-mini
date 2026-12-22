@@ -9,10 +9,10 @@ const resource = v.object({
   repositoryId: resourceFieldSchema,
   issueNumber: v.optional(v.string()),
 })
-const envelope = v.object({ resource, body: v.unknown() })
 
 const actor = { expectedSubject: v.optional(resourceFieldSchema) }
 const version = v.pipe(v.number(), v.safeInteger(), v.minValue(1))
+const login = v.pipe(v.string(), v.maxLength(39), v.regex(/^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$/))
 const commandBodies = {
   create: v.strictObject({
     ...actor,
@@ -57,7 +57,8 @@ export function issueCommandInput(
     v.strictObject({ resource, body: commandBodies[action] }),
     v.rawTransform(({ dataset, addIssue, NEVER }) => {
       try {
-        const command = parseManageIssueInput(dataset.value.body, {
+        const body = dataset.value.body
+        const command = parseManageIssueInput(body, {
           ...dataset.value.resource,
           comments: action === 'comment',
         })
@@ -71,9 +72,44 @@ export function issueCommandInput(
   )
 }
 
+export const assignmentInput = v.union([
+  issueCommandInput('assign'),
+  v.pipe(
+    v.strictObject({
+      resource,
+      body: v.strictObject({
+        ...actor,
+        expectedVersion: version,
+        assignee: v.optional(v.nullable(login)),
+        assignees: v.optional(v.pipe(v.array(login), v.maxLength(1))),
+      }),
+    }),
+    v.rawTransform(({ dataset, addIssue, NEVER }) => {
+      const { body, resource: address } = dataset.value
+      try {
+        if ('assignee' in body === 'assignees' in body) throw Error('Ambiguous assignee')
+        const { ownerId, repositoryId, issueNumber } = parseIssueResource(address)
+        if (!issueNumber) throw Error('Missing issue number')
+        return {
+          ...expectedActor(body),
+          ownerId,
+          repositoryId,
+          issueNumber,
+          expectedVersion: body.expectedVersion,
+          action: 'assign-login' as const,
+          loginName: body.assignee ?? body.assignees?.[0] ?? null,
+        }
+      } catch {
+        addIssue({ message: 'Invalid issue assignment' })
+        return NEVER
+      }
+    }),
+  ),
+])
+
 export function issueQueryInput(detail: boolean) {
   return v.pipe(
-    envelope,
+    v.strictObject({ resource, body: v.strictObject(actor) }),
     v.rawTransform(({ dataset, addIssue, NEVER }) => {
       try {
         const fields = Object(dataset.value.body)

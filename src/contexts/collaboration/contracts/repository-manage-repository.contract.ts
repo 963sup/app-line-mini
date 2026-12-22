@@ -1,3 +1,4 @@
+import { isInputRecord } from '../../../core/operation/operation-record.core.ts'
 import { resourceFieldSchema, resourceInputSchema } from './repository-resource-fields.schema.ts'
 import * as v from 'valibot'
 import { resourceFields } from '../../../core/resource/resource-input.core.ts'
@@ -14,6 +15,48 @@ export const managementTarget = {
   expectedVersion: v.optional(v.pipe(v.number(), v.safeInteger(), v.minValue(0))),
 }
 
+const descriptionSchema = v.nullable(
+  v.pipe(
+    v.string(),
+    v.maxLength(512),
+    v.transform((x) => x.trim() || null),
+  ),
+)
+const updates = { description: v.optional(descriptionSchema), archived: v.optional(v.boolean()) }
+const settings = v.strictObject({
+  name: v.optional(resourceFieldSchema),
+  ...updates,
+  expectedVersion: managementTarget.expectedVersion,
+})
+export function repositoryPatch(body: unknown) {
+  if (
+    isInputRecord(body) &&
+    'address' in body &&
+    Object.keys(body).every((key) =>
+      [
+        'address',
+        'addressCenter',
+        'addressRadiusMeters',
+        'additionalSites',
+        'expectedVersion',
+      ].includes(key),
+    )
+  )
+    return { ...body, action: 'set-address' as const }
+  const parsed = v.parse(settings, body)
+  if (
+    parsed.archived !== undefined &&
+    parsed.expectedVersion === undefined &&
+    (parsed.name !== undefined || parsed.description !== undefined)
+  )
+    throw Error('Combined archive changes require an observed version')
+  if (parsed.name !== undefined) return { ...parsed, action: 'rename' as const }
+  if (parsed.archived !== undefined)
+    return { ...parsed, action: parsed.archived ? ('archive' as const) : ('unarchive' as const) }
+  if (parsed.description !== undefined) return { ...parsed, action: 'set-description' as const }
+  throw Error('Missing repository fields')
+}
+
 function parseRepositoryManagement(value: unknown) {
   const { action, id: inputId } = resourceFields(value, ['action', 'id'])
   const expectedVersion =
@@ -22,7 +65,13 @@ function parseRepositoryManagement(value: unknown) {
       : undefined
   const currentTarget = { id: inputId, ...organizationScope(value), expectedVersion }
   if (action === 'archive' || action === 'unarchive')
-    return { action, target: currentTarget } as const
+    return {
+      action,
+      target: currentTarget,
+      description: isInputRecord(value)
+        ? v.parse(updates.description, value.description)
+        : undefined,
+    } as const
   if (action === 'set-description') {
     const description =
       value && typeof value === 'object' && 'description' in value ? value.description : undefined
@@ -33,7 +82,12 @@ function parseRepositoryManagement(value: unknown) {
   if (action === 'set-address')
     return { action, target: currentTarget, ...addressSettings(value) } as const
   if (action !== 'rename') throw new Error('無效的資源操作')
-  return { action, target: currentTarget, ...resourceFields(value, ['name']) } as const
+  return {
+    action,
+    target: currentTarget,
+    ...resourceFields(value, ['name']),
+    ...v.parse(v.object(updates), value),
+  } as const
 }
 
 export const managementOutput = v.union([
@@ -50,16 +104,17 @@ const actions = {
     input: inputSchema({
       ...managementTarget,
       action: v.literal('rename'),
+      ...updates,
       name: resourceFieldSchema,
     }),
   },
   archive: {
     operationId: 'repository.repository.archive',
-    input: inputSchema({ ...managementTarget, action: v.literal('archive') }),
+    input: inputSchema({ ...managementTarget, ...updates, action: v.literal('archive') }),
   },
   unarchive: {
     operationId: 'repository.repository.unarchive',
-    input: inputSchema({ ...managementTarget, action: v.literal('unarchive') }),
+    input: inputSchema({ ...managementTarget, ...updates, action: v.literal('unarchive') }),
   },
   'set-description': {
     operationId: 'repository.repository.setDescription',

@@ -59,7 +59,7 @@ export async function jsonEndpoint<TInput, TOutput extends { status: string } | 
   return privateJson(result, status)
 }
 
-export function contractJsonEndpoint<
+export async function contractJsonEndpoint<
   TInput extends v.GenericSchema,
   TOutput extends v.GenericSchema<unknown, { status: string } | Array<unknown>>,
   TResult = v.InferInput<TOutput>,
@@ -74,10 +74,16 @@ export function contractJsonEndpoint<
   errors: Readonly<Record<string, number>> = {},
   prepareInput: (value: unknown) => unknown = (value) => value,
   ...projection: [TResult] extends [v.InferInput<TOutput>]
-    ? [project?: (result: TResult, input: v.InferOutput<TInput>) => v.InferInput<TOutput>]
-    : [project: (result: TResult, input: v.InferOutput<TInput>) => v.InferInput<TOutput>]
+    ? [
+        project?: (result: TResult, input: v.InferOutput<TInput>) => v.InferInput<TOutput>,
+        successHeaders?: Headers,
+      ]
+    : [
+        project: (result: TResult, input: v.InferOutput<TInput>) => v.InferInput<TOutput>,
+        successHeaders?: Headers,
+      ]
 ) {
-  return jsonEndpoint(
+  const response = await jsonEndpoint(
     request,
     (value) => v.parse(contract.input, prepareInput(value)),
     async (input) => {
@@ -91,6 +97,8 @@ export function contractJsonEndpoint<
     contract.successStatusFor ?? contract.http.status,
     true,
   )
+  if (response.ok) projection[1]?.forEach((value, key) => response.headers.set(key, value))
+  return response
 }
 
 const messages: Partial<Record<string, string>> = {

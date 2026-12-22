@@ -1,3 +1,7 @@
+import { resolveUsernameForActor } from '../../../../../../../bootstrap/operations/account/account-public.server.ts'
+import { createForkContract } from '../../../../../contracts/repository-version-control-create-fork.contract.ts'
+import { createPullContract } from '../../../../../contracts/repository-version-control-create-pull.contract.ts'
+import { updatePullContract } from '../../../../../contracts/repository-version-control-update-pull.contract.ts'
 import { setPropertiesContract } from '../../../../../contracts/repository-version-control-set-properties.contract.ts'
 import { setTopicsContract } from '../../../../../contracts/repository-version-control-set-topics.contract.ts'
 import { resolveRepositoryRoute } from '../repository/resolve-repository.http.server.ts'
@@ -186,13 +190,31 @@ export async function listCommits({
     listCommitsContract,
     async (input) => {
       const value = await httpResult(
-        withPrincipal(request, input, (actor) =>
-          readVersionResourceForActor(actor, params, {
+        withPrincipal(request, input, async (actor) => {
+          const resolveUser = async (login?: string) => {
+            if (login === undefined) return
+            const result = await resolveUsernameForActor(actor, {
+              subject: actor.subject,
+              username: login,
+            })
+            return result.status === 'current' && result.target.kind === 'User'
+              ? result.target.id
+              : null
+          }
+          const authorId = await resolveUser(input.author)
+          const committerId =
+            input.committer === input.author ? authorId : await resolveUser(input.committer)
+          return readVersionResourceForActor(actor, params, {
             ...params,
             kind: 'commits',
             ref: input.sha,
-          }),
-        ),
+            path: input.path,
+            since: input.since,
+            until: input.until,
+            authorId,
+            committerId,
+          })
+        }),
       )
       if (value.status !== 'ok') return value
       if (!value.commits) throw Error('Unexpected version resource')
@@ -522,5 +544,97 @@ export async function setProperties({
         throw Error('Resource is supplied by the route')
       return { ...body, ...params }
     },
+  )
+}
+
+function withRouteIdentity(params: {
+  ownerId: string
+  repositoryId: string
+  pull_number?: string
+}) {
+  return (body: unknown) => {
+    if (!isInputRecord(body) || Object.keys(params).some((field) => Object.hasOwn(body, field)))
+      throw Error('Resource is supplied by the route')
+    return { ...body, ...params }
+  }
+}
+
+type RepositoryWriteRequest = { request: Request; params: RepositoryRoute }
+
+export async function createFork({ request, params: route }: RepositoryWriteRequest) {
+  const params = await resolveRepositoryRoute(request, route)
+  if (params instanceof Response) return params
+  return contractJsonEndpoint(
+    request,
+    createForkContract,
+    async (input) => {
+      const result = await httpResult(
+        withPrincipal(request, { ...input, action: 'fork' as const }, manageVersionControlForActor),
+      )
+      return v.parse(createForkContract.output, result)
+    },
+    { limit: 422 },
+    withRouteIdentity(params),
+  )
+}
+
+export async function createPull({ request, params: route }: RepositoryWriteRequest) {
+  const params = await resolveRepositoryRoute(request, route)
+  if (params instanceof Response) return params
+  return contractJsonEndpoint(
+    request,
+    createPullContract,
+    async (input) => {
+      const { base, head, head_repo, ...fields } = input
+      // Resolve the head independently. A moved source must never redirect the write to another base.
+      const source =
+        head.owner === undefined
+          ? params
+          : await resolveRepositoryRoute(request, {
+              owner: head.owner,
+              repo: head_repo ?? route.repo,
+            })
+      if (source instanceof Response) return { status: 'not-found' as const, message: 'Not Found' }
+      const command = {
+        ...fields,
+        action: 'create-pull' as const,
+        baseBranch: base,
+        headBranch: head.branch,
+        headRepositoryId: source.repositoryId,
+        headOwnerId: source.ownerId,
+      }
+      const result = await httpResult(withPrincipal(request, command, manageVersionControlForActor))
+      return v.parse(createPullContract.output, result)
+    },
+    { limit: 422 },
+    withRouteIdentity(params),
+  )
+}
+
+export async function updatePull({
+  request,
+  params: route,
+}: {
+  request: Request
+  params: RepositoryRoute & { pull_number: string }
+}) {
+  const params = await resolveRepositoryRoute(request, route)
+  if (params instanceof Response) return params
+  return contractJsonEndpoint(
+    request,
+    updatePullContract,
+    async (input) => {
+      const { pull_number, ...fields } = input
+      const result = await httpResult(
+        withPrincipal(
+          request,
+          { ...fields, action: 'update-pull' as const, number: pull_number },
+          manageVersionControlForActor,
+        ),
+      )
+      return v.parse(updatePullContract.output, result)
+    },
+    { limit: 422 },
+    withRouteIdentity(params),
   )
 }

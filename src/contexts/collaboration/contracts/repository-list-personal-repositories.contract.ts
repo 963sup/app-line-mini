@@ -1,9 +1,21 @@
+import { utcTimestamp } from './repository-resource-fields.schema.ts'
+import * as v from 'valibot'
 import { listRepositoriesContract } from './repository-list-repositories.contract.ts'
 
 export const listPersonalRepositoriesContract = {
   operationId: 'repository.repository.listPersonalRepositories',
   authentication: 'required',
   http: { method: 'GET', path: '/api/user/repos', status: 200 },
-  input: listRepositoriesContract.input,
+  input: v.pipe(
+    v.strictObject({
+      ...listRepositoriesContract.input.entries,
+      type: v.optional(v.picklist(['all', 'owner', 'public', 'private'])),
+      visibility: v.optional(v.picklist(['all', 'private', 'public'])),
+      since: utcTimestamp,
+      before: utcTimestamp,
+      affiliation: v.optional(v.literal('owner')),
+    }),
+    v.check((x) => !x.type || (!x.visibility && !x.affiliation)),
+  ),
   output: listRepositoriesContract.output,
 } as const

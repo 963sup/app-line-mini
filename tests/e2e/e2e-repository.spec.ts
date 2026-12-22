@@ -47,8 +47,8 @@ test('private repository access follows the active grant', async ({
     expect(await inspect()).toMatchObject({ code: 200, body: { version: 0, directRoles: [] } })
     expect(await api(a, '/api/user/repos', create)).toEqual(created)
     const [first, second] = await Promise.all([api(a, issues, command), api(a, issues, command)])
-    expect(first).toMatchObject({ code: 201, body: { issue: { title, number: 1 } } })
-    expect(second.body.issue.id).toBe(first.body.issue.id)
+    expect(first).toMatchObject({ code: 201, body: { title, number: 1 } })
+    expect(second.body.id).toBe(first.body.id)
     const issue = issues + '/1'
     expect((await api(a, issue, { state: 'closed', expectedVersion: 1 }, 'PATCH')).code).toBe(200)
     expect((await api(a, issue, { state: 'open', expectedVersion: 1 }, 'PATCH')).code).toBe(409)
@@ -66,12 +66,12 @@ test('private repository access follows the active grant', async ({
         },
       }),
     )
-    expect((await api(b, issues)).body.issues).toMatchObject([{ title }])
+    expect((await api(b, issues)).body).toMatchObject([{ title }])
     await c.goto('about:blank')
     const assign = { assigneeId: uid, expectedVersion: 3 }
     expect(await api(a, issue, assign, 'PATCH')).toMatchObject({
       code: 200,
-      body: { issue: { assigneeId: uid } },
+      body: { assigneeId: uid },
     })
     expect((await api(a, issue, assign, 'PATCH')).code).toBe(409)
     await b.goto('/notifications')
@@ -106,7 +106,7 @@ test('private repository access follows the active grant', async ({
     )
     await c.close()
     expect(await inspect()).toEqual(before)
-    expect((await api(a, issues)).body.issues).toMatchObject([{ title }])
+    expect((await api(a, issues)).body).toMatchObject([{ title }])
     expect((await access(a, 'set-role', 1)).code).toBe(200)
     // A live invalidation may already have removed the toolbar.
     if (await heading.isVisible()) await b.reload()
@@ -272,7 +272,7 @@ test('enterprise team write ends at unlink and cannot revive on relink', async (
     expect((await api(peer, issues)).code).toBe(404)
     await ok(teams, { ...link, action: 'link', expectedVersion: settings.version + 1 })
     expect((await inspect()).repositories[0].teamRoles).toEqual([])
-    expect((await api(peer, issues)).body.issues).toMatchObject([{ title }])
+    expect((await api(peer, issues)).body).toMatchObject([{ title }])
     expect((await directory()).effectiveAccess).toContainEqual(
       expect.objectContaining({ uid: userId, role: 'read' }),
     )

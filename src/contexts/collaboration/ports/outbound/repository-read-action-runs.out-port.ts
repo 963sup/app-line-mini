@@ -7,6 +7,9 @@ export type LoadActionRuns = (
     ownerId: string
     repositoryId: string
     runId: string | null
+    branch?: string
+    event?: string
+    created?: { from: number; until: number }
     workflows: Array<string>
     offset: number
     limit: number

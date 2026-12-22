@@ -34,7 +34,10 @@ export function firestoreActionRuns(
   db: Firestore,
 ): LoadActionRuns {
   const repositories = firestoreRepositories(db)
-  return (subject, { ownerId, repositoryId, runId, workflows, offset, limit }) =>
+  return (
+    subject,
+    { ownerId, repositoryId, runId, workflows, branch, event, created, offset, limit },
+  ) =>
     runFirestoreTransaction(
       db,
       async (transaction) => {
@@ -49,7 +52,14 @@ export function firestoreActionRuns(
             total: snapshot.exists ? 1 : 0,
           }
         }
-        const query = ref.where('workflow', 'in', workflows).orderBy('trigger.occurredAt', 'desc')
+        let base = ref.where('workflow', 'in', workflows)
+        if (branch) base = base.where('trigger.ref', '==', branch)
+        if (event) base = base.where('trigger.type', '==', event)
+        if (created)
+          base = base
+            .where('trigger.occurredAt', '>=', created.from)
+            .where('trigger.occurredAt', '<', created.until)
+        const query = base.orderBy('trigger.occurredAt', 'desc')
         const total = (await transaction.get(query.count())).data().count
         if (offset >= total) return { runs: [], total }
         const snapshots = await transaction.get(query.offset(offset).limit(limit))

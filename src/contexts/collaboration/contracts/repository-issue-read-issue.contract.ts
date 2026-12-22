@@ -1,5 +1,5 @@
 import { issueQueryInput } from './repository-issue-operation-input.schema.ts'
-import { issueListOutput } from './repository-issue.schema.ts'
+import { issueMutationOutput } from './repository-issue.schema.ts'
 
 export const readIssueContract = {
   operationId: 'repository.issue.detail',
@@ -10,5 +10,5 @@ export const readIssueContract = {
     status: 200,
   },
   input: issueQueryInput(true),
-  output: issueListOutput,
+  output: issueMutationOutput,
 } as const

@@ -18,3 +18,20 @@ export function resourceInputSchema<TInput extends object>(parse: (value: unknow
       v.guard((value) => value !== undefined, '無效的操作輸入'),
     )
 }
+
+export const utcTimestamp = v.optional(
+  v.pipe(
+    v.string(),
+    v.regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/),
+    v.check((value) => {
+      const time = Date.parse(value)
+      return (
+        Number.isFinite(time) &&
+        time >= 0 &&
+        time < Date.UTC(2100, 0, 1) &&
+        new Date(time).toISOString() === value.slice(0, -1) + '.000Z'
+      )
+    }),
+    v.transform(Date.parse),
+  ),
+)

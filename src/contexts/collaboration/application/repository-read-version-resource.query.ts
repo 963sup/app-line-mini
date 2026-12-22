@@ -11,7 +11,15 @@ import type {
 export type VersionResource =
   | { kind: 'branches' | 'tags' | 'forks' | 'pulls' | 'topics' | 'properties' }
   | { kind: 'branch'; branch: string }
-  | { kind: 'commits'; ref?: string }
+  | {
+      kind: 'commits'
+      ref?: string
+      path?: string
+      authorId?: string | null
+      committerId?: string | null
+      since?: number
+      until?: number
+    }
   | { kind: 'commit'; ref: string; page: number; per_page: number }
   | { kind: 'compare'; basehead: string; page: number; per_page: number; paged: boolean }
   | { kind: 'pull'; pullNumber: string }
@@ -46,7 +54,30 @@ function projectVersionResource(view: VersionView, query: VersionResource) {
           ? ({ status: 'ok', commits: [] } as const)
           : missing
       const history = reachableVersionHistory(view.commits, head.id)
-      return history ? ({ status: 'ok', commits: [...history].reverse() } as const) : missing
+      if (!history) return missing
+      const byId = new Map(history.map((commit) => [commit.id, commit]))
+      const commits = history
+        .filter((commit) => {
+          // Local snapshots always bind authorship and submission to the same trusted actor,
+          // including merges. Forks and fast-forwards retain the original commit.
+          if (query.authorId !== undefined && query.authorId !== commit.authorId) return false
+          if (query.committerId !== undefined && query.committerId !== commit.authorId) return false
+          if (query.since !== undefined && commit.committedAt <= query.since) return false
+          if (query.until !== undefined && commit.committedAt >= query.until) return false
+          if (query.path === undefined) return true
+          const parent =
+            commit.parentId === null ? { ...commit, snapshot: [] } : byId.get(commit.parentId)
+          return (
+            parent &&
+            compareCommits(parent, commit)?.some(
+              (change) =>
+                (change.kind === 'removed' ? change.before : change.after).resourceId ===
+                query.path,
+            )
+          )
+        })
+        .reverse()
+      return { status: 'ok', commits } as const
     }
     case 'commit': {
       const commit = resolve(query.ref)

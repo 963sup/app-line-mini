@@ -46,16 +46,23 @@ Keep reporting each unmatched method until the wire contract is verified.
 
 ### Existing operations behind custom paths
 
-- POST `/iam/memberships` combines organization add/remove
-  (`orgs/set-membership-for-user`, `orgs/remove-membership-for-user`) with public visibility.
-  Only the authenticated member can publish or hide their own membership via the public membership routes.
-- POST `/iam/team-memberships` uses grant/revoke commands. Resolve organization, team slug and username
-  for `teams/add-or-update-membership-for-user-in-org` and `teams/remove-membership-for-user-in-org`.
-  Preserve pending invitation versus active membership.
-- GET `/projects/boards` collapses two owner kinds. Split `projects/list-for-org` and
-  `projects/list-for-user` using the resolved owner.
-- POST `/projects/items` adds an issue or removes its association. Use the appropriate org/user
-  add-item and delete-item operations. Removal addresses the project item ID, not the issue number.
+- Named organization membership uses GET, PUT and DELETE on
+  `/orgs/$org/memberships/$username`. Team membership uses the same methods on
+  `/orgs/$org/teams/$team_slug/memberships/$username`. Resolve current names and require the
+  observed roster version in `If-Match` on writes. Only a direct active member can be read back.
+  Local admission does not implement pending invitations or admin promotion.
+- POST `/iam/memberships` and POST `/iam/team-memberships` retain ID-based operations for
+  existing clients, enterprises and accounts without public names. They remain unmatched.
+  Publishing or hiding membership is distinct from adding or removing a member.
+- GET `/projects/boards` retains the authenticated workspace projection with capabilities,
+  detail and graph selection. Named summaries use GET `/users/$username/projectsV2` or
+  `/orgs/$org/projectsV2`. Personal lists require the signed-in owner. Organization lists recheck
+  membership. The supported filters are `is:open` and `is:closed` with project-number cursors.
+- Project item writes use POST `/$project_number/items` and DELETE `/$project_number/items/$item_id`
+  beneath either named project collection. The former POST `/projects/items` dispatch was removed.
+  Add an Issue by local string ID or by repository owner, name and issue number. Delete by the
+  inclusion ID. The write rechecks project ownership, number and authorization in the transaction.
+  Pull request inclusion, numeric GitHub IDs and the full GitHub response remain unresolved.
 
 ### Mixed commands
 
@@ -70,9 +77,14 @@ Keep reporting each unmatched method until the wire contract is verified.
   `teams/add-or-update-repo-permissions-in-org` and `teams/remove-repo-in-org`.
   Separate effective access from direct grants. Repository base permission cannot be implemented
   by changing an entire organization's default permission.
-- POST `/repos/$owner/$repo/version-control` hides fork creation and sync, template generation,
-  branch rename and protection, default branch and template settings, pull creation, update,
-  close/reopen, merge, branch update, reviewer requests, reviews, dismissals and comments.
+- POST `/repos/$owner/$repo/forks`, POST `/repos/$owner/$repo/pulls` and
+  PATCH `/repos/$owner/$repo/pulls/$pull_number` use dedicated contracts. A fork copies one
+  selected branch into the caller's personal repository. A pull resolves the base from the route
+  and the head independently. Editing preserves omitted title, body and draft fields. Responses
+  are mutation receipts. Full GitHub representations and additional request options remain open.
+- POST `/repos/$owner/$repo/version-control` still combines fork synchronization, template
+  generation, branch rename and protection, default branch and template settings, pull close,
+  reopen, merge, branch update, reviewer requests, reviews, dismissals and comments.
   Use the corresponding repos and pulls operations. Branch and tag creation/deletion require real
   Git refs and object identities. Initialization, snapshot push and local refresh require separate
   analysis. A local revision alone cannot supply a Git object graph.
@@ -94,6 +106,15 @@ Keep reporting each unmatched method until the wire contract is verified.
 - POST `/projects/settings` renames, closes, reopens or deletes a project. The snapshot's item
   update and deletion operations target a different resource. Keep these lifecycle gaps open.
 
+### Profile and settings
+
+- PATCH `/user` updates profile fields. Platform language, presence and account deletion use
+  PATCH `/account/locale`, PATCH `/account/status` and DELETE `/account/deletion`.
+  These platform actions have distinct ownership and do not update GitHub profile attributes.
+- PATCH `/repos/$owner/$repo` applies name and description atomically. Combining either with
+  archival requires an observed governance version. An archived repository must be reopened
+  independently. Site configuration stays a separate operation with its own authorization.
+
 ### Business and transport extensions
 
 - POST `/automation/follow-ups` reads and executes business follow-ups, without a workflow run identity.
@@ -113,3 +134,33 @@ Keep reporting each unmatched method until the wire contract is verified.
 - POST `/line/webhook` receives LINE events under LINE's signature contract.
 - POST `/telegram/webhook` receives Telegram updates under Telegram's delivery contract.
   GitHub webhook configuration operations manage outbound subscriptions.
+
+## REST verification scope
+
+The following numbers identify the 112 findings at commit `6fa9026e`. They are historical
+references. Regenerate the live findings with `pnpm check:contracts`.
+
+- 011, 012, 016, 018, 033, 034, 036 cover owner resolution and project item identity described
+  above. The ID-based project inclusion command is still available through RPC.
+- 038, 039, 042 cover shared PATCH handlers. Keep individual command obligations when permission,
+  concurrency or replay rules differ. Issue edits require a content revision. Assignment and
+  state changes require a resource version. Never split one HTTP patch into sequential writes.
+- 046–048 now have dedicated fork and pull routes. Local optimistic writes still require
+  request identity and source revisions. A receipt does not supply a complete GitHub resource.
+- 049–054 cover repository, workflow, commit and issue selection. Filter authorized results
+  before pagination. Personal repository selection is currently owner-scoped. Workflow creation
+  accepts one UTC day or inclusive day range. The source has no GitHub check suite or Git SHA.
+  Commit filters use snapshot provenance. Issue types and organization issue fields are absent.
+- 055–060 and 071 use repository creation and settings. Creation supports a description and
+  explicit private visibility. Publication and access changes have distinct authorization.
+  Unsupported Git hosting, security and feature settings remain rejected.
+- 061–065 cover Issue mutation bodies inside route envelopes. A single login, a one-element
+  assignees array or an empty assignment can map to the local single-assignee model.
+  Creation does not silently attach labels, milestones or project fields.
+- 066–070 separate account actions from profile updates. Email, blog, Twitter username and
+  hiring availability have no corresponding fields in the editable profile.
+- 083, 094–097, 100 and 104 cover composite schema checks. Require every intersection member,
+  a proven union match and exclusive alternatives for oneOf. Unproved overlap stays visible.
+- 091–093 and 098 cover comments, detail and list responses. Return the committed comment,
+  a single issue or a paginated array. Keep triage authority in the response header. Do not
+  synthesize node IDs, author profiles, timestamps or comment counts from missing data.

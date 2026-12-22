@@ -20,23 +20,17 @@ export type RepositoryManagement = {
       }
     | undefined
   >
-  rename: (
+  updateSettings: (
     ownerId: string,
     id: string,
-    name: string,
+    patch: { name?: string; description?: string | null; archived?: boolean },
+    subject: string,
     ownerVersion?: number,
     expectedVersion?: number,
   ) => Promise<boolean>
   remove: (
     ownerId: string,
     id: string,
-    ownerVersion?: number,
-    expectedVersion?: number,
-  ) => Promise<boolean>
-  setArchived: (
-    ownerId: string,
-    id: string,
-    archived: boolean,
     ownerVersion?: number,
     expectedVersion?: number,
   ) => Promise<boolean>

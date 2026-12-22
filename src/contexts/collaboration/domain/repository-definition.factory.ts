@@ -16,6 +16,7 @@ function isRepositoryOwnerKind(kind: unknown) {
 export type Repository = Readonly<{
   id: string
   name: string
+  description?: string
   address?: string
   owner: RepositoryOwner
 }>
@@ -47,6 +48,8 @@ export type RepositoryCreation = Readonly<{ repository: Repository; version: Ver
 export function isValidRepositoryCreation({ repository, version }: RepositoryCreation): boolean {
   const branch = version.branches.at(0)
   if (
+    (repository.description !== undefined &&
+      (typeof repository.description !== 'string' || repository.description.length > 512)) ||
     !repository.id.trim() ||
     repositoryName(repository.name) !== repository.name ||
     !repository.owner.id.trim() ||
@@ -105,7 +108,15 @@ export function createRepository(
 ): RepositoryCreation {
   const normalized = repositoryReference(repository.id, repository.name, repository.owner)
   const version = initialVersionState(normalized.id, actorId, at)
-  const creation = version && repositoryCreation(normalized, version)
+  const creation =
+    version &&
+    repositoryCreation(
+      {
+        ...normalized,
+        ...(repository.description?.trim() && { description: repository.description.trim() }),
+      },
+      version,
+    )
   if (!creation) throw new Error('Invalid repository creation facts')
   return creation
 }

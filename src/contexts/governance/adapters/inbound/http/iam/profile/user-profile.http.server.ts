@@ -1,3 +1,6 @@
+import { updateStatusContract } from '../../../../../contracts/iam-profile-update-status.contract.ts'
+import { deleteProfileContract } from '../../../../../contracts/iam-profile-delete-profile.contract.ts'
+import { updateLocaleContract } from '../../../../../contracts/iam-profile-update-locale.contract.ts'
 import { readCurrentUserContract } from '../../../../../contracts/iam-profile-read-current-user.contract.ts'
 /** @publicHttpRoute /api/user/ */
 import { userProfileContract } from '../../../../../contracts/iam-profile-user-profile.contract.ts'
@@ -13,16 +16,12 @@ import {
 } from '../../../../../../../bootstrap/operations/account/account-public.server.ts'
 
 export function manageUserProfile({ request }: { request: Request }) {
-  return contractJsonEndpoint(
-    request,
-    userProfileContract,
-    (input) => httpResult(withPrincipal(request, input, changeUserProfile)),
-    {},
-    (body) =>
-      body && typeof body === 'object' && !('action' in body)
-        ? { ...body, action: 'rename' }
-        : body,
-  )
+  return contractJsonEndpoint(request, userProfileContract, async (input) => {
+    const result = await httpResult(withPrincipal(request, input, changeUserProfile))
+    if (result.status !== 'ok') return result
+    if (!('user' in result)) throw Error('Missing updated user')
+    return result
+  })
 }
 
 export function readCurrentUser({ request }: { request: Request }) {
@@ -51,5 +50,23 @@ export function readCurrentUser({ request }: { request: Request }) {
         } as const
       }),
     ),
+  )
+}
+
+export function updateLocale({ request }: { request: Request }) {
+  return contractJsonEndpoint(request, updateLocaleContract, (input) =>
+    httpResult(withPrincipal(request, input, changeUserProfile)),
+  )
+}
+
+export function deleteProfile({ request }: { request: Request }) {
+  return contractJsonEndpoint(request, deleteProfileContract, (input) =>
+    httpResult(withPrincipal(request, input, changeUserProfile)),
+  )
+}
+
+export function updateStatus({ request }: { request: Request }) {
+  return contractJsonEndpoint(request, updateStatusContract, (input) =>
+    httpResult(withPrincipal(request, input, changeUserProfile)),
   )
 }

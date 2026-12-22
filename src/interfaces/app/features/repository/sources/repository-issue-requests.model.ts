@@ -29,13 +29,30 @@ export function issueListOptions(
   return queryOptions({
     queryKey: repositoryKeys.issueView(subject, ownerId, repositoryId, detailNumber),
     queryFn: async ({ signal }) => {
-      const result = await issueRequest<{ issues: Array<Issue>; canManage: boolean }>(
-        `${await issuePath(subject, ownerId, repositoryId, detailNumber)}?${new URLSearchParams({ expectedSubject: subject })}`,
-        { signal },
-      )
+      const path = await issuePath(subject, ownerId, repositoryId, detailNumber)
+      const query = new URLSearchParams({ expectedSubject: subject })
+      const issues: Array<Issue> = []
+      let canManage = true
+      for (let page = 1; ; page++) {
+        if (detailNumber === undefined) {
+          query.set('state', 'all')
+          query.set('per_page', '100')
+          query.set('page', String(page))
+        }
+        const response = await requestOk(path + '?' + query.toString(), { signal })
+        canManage &&= response.headers.get('x-can-manage-issues') === 'true'
+        type Resource = Omit<Issue, 'comments'> & {
+          comments?: number
+          discussion?: Issue['comments']
+        }
+        const body = await response.json()
+        const rows: Array<Resource> = detailNumber === undefined ? body : [body]
+        for (const { discussion, ...row } of rows) issues.push({ ...row, comments: discussion })
+        if (detailNumber !== undefined || rows.length < 100) break
+      }
       return {
-        ...result,
-        issues: result.issues.map((issue) => ({
+        canManage,
+        issues: issues.map((issue) => ({
           ...issue,
           timeline: detailNumber === undefined ? [] : timelineRows(issue),
         })),

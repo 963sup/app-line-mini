@@ -1,6 +1,6 @@
 import { parse } from 'valibot'
 import { manageVersionControlContract } from '../../../../../contexts/collaboration/contracts/repository-version-control-manage-version-control.contract'
-import { repositoryApiRoot } from '../sources/repository-api-root.model'
+import { repositoryAddress, repositoryApiRoot } from '../sources/repository-api-root.model'
 import { Participants } from '../repository-participants.view'
 import { labelOptions } from '../label/repository-labels.view'
 import { issueListOptions } from '../sources/repository-issue-requests.model'
@@ -217,9 +217,56 @@ function VersionWorkspace({
   const [templateId, setTemplateId] = useState<string>()
   const mutation = useCommand('version.change', {
     mutationFn: async (data: VersionCommand) => {
-      if (data.action !== 'set-topics' && data.action !== 'set-properties')
+      if (
+        data.action !== 'set-topics' &&
+        data.action !== 'set-properties' &&
+        data.action !== 'fork' &&
+        data.action !== 'create-pull' &&
+        data.action !== 'update-pull'
+      )
         return manageVersionControl({ data })
       const root = await repositoryApiRoot(data.subject, data.ownerId, data.repositoryId)
+      const post = async (path: string, fields: object, method = 'POST') => {
+        const response = await fetch(root + path, {
+          method,
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ subject: data.subject, requestId: data.requestId, ...fields }),
+        })
+        return parse(manageVersionControlContract.output, await response.json())
+      }
+      if (data.action === 'fork')
+        return post('/forks', {
+          name: data.name,
+          branch: data.branch,
+          expectedHeadCommitId: data.expectedHeadCommitId,
+        })
+      if (data.action === 'update-pull')
+        return post(
+          '/pulls/' + data.number,
+          {
+            title: data.title,
+            body: data.body,
+            draft: data.draft,
+            expectedRevision: data.expectedRevision,
+          },
+          'PATCH',
+        )
+      if (data.action === 'create-pull') {
+        const source =
+          data.headRepositoryId === data.repositoryId
+            ? undefined
+            : await repositoryAddress(data.subject, data.headOwnerId, data.headRepositoryId)
+        return post('/pulls', {
+          title: data.title,
+          body: data.body,
+          draft: data.draft,
+          base: data.baseBranch,
+          head: source ? source.owner + ':' + data.headBranch : data.headBranch,
+          head_repo: source?.repo,
+          expectedHeadCommitId: data.expectedHeadCommitId,
+          expectedBaseCommitId: data.expectedBaseCommitId,
+        })
+      }
       const payload = {
         subject: data.subject,
         requestId: data.requestId,

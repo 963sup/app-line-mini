@@ -72,7 +72,7 @@ type ClassificationProvider = (
   scope: RepositoryScope,
 ) => Pick<
   ReturnType<typeof ImportedFirestoreClassifications>,
-  'copyDiscussionLabels' | 'copyBlockLabels'
+  'copyDiscussionLabels' | 'copyBlockLabels' | 'issueFilter'
 >
 
 type Scope = Omit<RepositoryScope, 'repositoryId'> & { id: string }
@@ -578,14 +578,46 @@ export function firestoreIssues(
                 : undefined,
             )
             if (!plan) return
-            if (plan.kind === 'replay') return { issue: { ...current, id } }
+            if (plan.kind === 'replay') {
+              if (prior.get('moderated')) return
+              return {
+                issue: {
+                  ...current,
+                  id,
+                  comments: [
+                    {
+                      id: comment.id,
+                      authorId: scope.subject,
+                      body: String(prior.get('body')),
+                      createdAt: prior.get('createdAt'),
+                      updatedAt: prior.get('updatedAt'),
+                    },
+                  ],
+                },
+              }
+            }
             const now = Date.now()
             const mentions = await readableMentions(atomic, scope.id, body, scope.subject)
             const { comment: record, activity, event } = plan.prepare(now, mentions)
             transaction.create(comment, record)
             bus.publish(atomic, event)
             transaction.update(issue, activity)
-            return { issue: { ...current, ...activity, id }, event }
+            return {
+              issue: {
+                ...current,
+                ...activity,
+                id,
+                comments: [
+                  {
+                    id: comment.id,
+                    authorId: scope.subject,
+                    body: record.body,
+                    createdAt: record.createdAt,
+                  },
+                ],
+              },
+              event,
+            }
           })
           if (committed?.event) await bus.dispatch(committed.event)
           return committed?.issue
@@ -681,7 +713,11 @@ export function firestoreIssues(
         change: (id, version, command) => change(bus, scope, id, version, command, expectedNumber),
       }
     },
-    list(scope: Scope, detailNumber?: number) {
+    list(
+      scope: Scope,
+      detailNumber?: number,
+      classification?: Parameters<ReturnType<ClassificationProvider>['issueFilter']>[1],
+    ) {
       return runFirestoreTransaction(
         db,
         async (transaction, atomic) => {
@@ -875,6 +911,13 @@ export function firestoreIssues(
                   title: String(remote.get('title')),
                 })
             }
+          }
+          if (classification) {
+            const matches = await firestoreClassifications(db, {
+              ...scope,
+              repositoryId: scope.id,
+            }).issueFilter(transaction, classification)
+            for (const id of results.keys()) if (!matches(id)) results.delete(id)
           }
           return [...results.values()].sort((a, b) => b.number - a.number)
         },

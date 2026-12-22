@@ -8,12 +8,18 @@ import type { ContractMetadata, readApiRoutes } from './operation-contracts.tool
 const revision = '969698b2f8d0d511d3ed208a3868d0772d4f5df6'
 const digest = '4dce9e1717057156657c7206ad42bff60f6ca1e6982a4525d75ad5fcc2f1ceb3'
 interface Schema {
+  enum?: Array<unknown>
+  nullable?: boolean
+  oneOf?: Array<Schema>
+  anyOf?: Array<Schema>
+  allOf?: Array<Schema>
   $ref?: string
   type?: string
   required?: Array<string>
   properties?: Record<string, Schema>
   items?: Schema
   content?: Record<string, { schema: Schema }>
+  schema?: Schema
   name?: string
   in?: string
   parameters?: Array<Schema>
@@ -27,7 +33,7 @@ interface Spec {
 type Shape = {
   type: string
   entries?: Partial<Record<string, Shape>>
-  options?: ReadonlyArray<Shape>
+  options?: ReadonlyArray<unknown>
   pipe?: ReadonlyArray<{ type: string }>
   wrapped?: Shape
   item?: Shape
@@ -77,10 +83,103 @@ export function expandPath(path: string): Array<string> {
 function variants(s: Shape): Array<Shape> {
   if (s.wrapped) return variants(s.wrapped)
   return (s.type === 'union' || s.type === 'variant') && s.options
-    ? s.options.flatMap(variants)
+    ? (s.options as Array<Shape>).flatMap(variants)
     : [s]
 }
+// A selector that accepts only the default cannot represent every documented value.
+export function queryGaps(parameters: ReadonlyArray<Schema>, input: Shape) {
+  const shapes = variants(input)
+  return parameters.flatMap(({ name, schema }) => {
+    if (!name) return []
+    const fields = shapes.flatMap((x) => {
+      const field = x.entries?.[name]
+      return field ? variants(field) : []
+    })
+    if (!fields.length) return [name]
+    if (!schema?.enum || !fields.every((x) => x.type === 'literal' || x.type === 'picklist'))
+      return []
+    const supported = new Set(
+      fields.flatMap((field) =>
+        field.type === 'literal' ? [field.literal] : (field.options ?? []),
+      ),
+    )
+    return schema.enum
+      .filter((value) => !supported.has(value))
+      .map((value) => name + '=' + String(value))
+  })
+}
+
+export function bodyKeys(shape: Shape) {
+  return variants(shape).flatMap(({ entries }) =>
+    Object.keys(
+      entries?.resource && entries.body?.entries ? entries.body.entries : (entries ?? {}),
+    ),
+  )
+}
+
+function disjoint(schema: Schema, shape: Shape) {
+  const type = schema.type
+  if (!type || shape.type === 'unknown' || shape.type === 'any') return false
+  const kind = shape.entries
+    ? 'object'
+    : shape.type === 'literal'
+      ? typeof shape.literal
+      : shape.type
+  return (
+    ['array', 'object', 'string', 'number', 'boolean'].includes(kind) &&
+    kind !== type &&
+    !(kind === 'number' && type === 'integer')
+  )
+}
 export function outputGap(spec: Spec, expected: Schema, actual: Shape): string | undefined {
+  if ((actual.type === 'union' || actual.type === 'variant') && actual.options) {
+    for (const option of actual.options as Array<Shape>) {
+      const gap = outputGap(spec, expected, option)
+      if (gap) return gap
+    }
+    return
+  }
+  if (actual.type === 'nullable' && actual.wrapped) {
+    if (!expected.nullable) return 'unexpected nullable response'
+    return outputGap(spec, expected, actual.wrapped)
+  }
+  if (expected.allOf) {
+    for (const part of expected.allOf) {
+      const gap = outputGap(spec, deref(spec, part), actual)
+      if (gap) return 'allOf ' + gap
+    }
+  }
+  for (const mode of ['oneOf', 'anyOf'] as const) {
+    const options = expected[mode]?.map((x) => deref(spec, x))
+    if (!options) continue
+    const gaps = options.map((x) => outputGap(spec, x, actual))
+    if (!gaps.includes(undefined)) return mode + ' ' + gaps.join(' | ')
+    if (
+      mode === 'oneOf' &&
+      options.some((x, i) => i !== gaps.indexOf(undefined) && !disjoint(x, actual))
+    )
+      return 'unverified oneOf exclusivity'
+  }
+  if (
+    !expected.type &&
+    !expected.properties &&
+    (expected.allOf?.length || expected.oneOf?.length || expected.anyOf?.length)
+  )
+    return
+  if (expected.type === 'string') {
+    const values =
+      actual.type === 'literal'
+        ? [actual.literal]
+        : actual.type === 'picklist'
+          ? actual.options
+          : undefined
+    if (
+      values?.length &&
+      values.every((x) => typeof x === 'string' && (!expected.enum || expected.enum.includes(x)))
+    )
+      return
+    if (expected.enum) return 'unverified string enum'
+  }
   if (
     expected.type === 'integer' &&
     actual.type === 'number' &&
@@ -96,7 +195,9 @@ export function outputGap(spec: Spec, expected: Schema, actual: Shape): string |
   if (expected.type === 'object' || expected.properties) {
     if (!actual.entries) return 'expected object, found ' + actual.type
     const absent = (expected.required ?? []).filter(
-      (k) => !actual.entries?.[k] || actual.entries[k].type === 'optional',
+      (k) =>
+        !actual.entries?.[k] ||
+        ['optional', 'exact_optional', 'nullish'].includes(actual.entries[k].type),
     )
     if (absent.length) return 'missing required ' + absent.join(',')
     for (const name of expected.required ?? []) {
@@ -182,15 +283,15 @@ export async function auditGitHub(routes: Array<Route>, operations: Array<Contra
           const action = op.action ? contract.actions?.[op.action] : undefined
           const input = action?.input ?? contract.input
           const output = action?.output ?? contract.output
-          const keys = variants(input).flatMap((x) => Object.keys(x.entries ?? {}))
-          const missing = query.filter((q) => q.name && !keys.includes(q.name)).map((q) => q.name)
+          const missing = queryGaps(query, input)
           if (missing.length) add('query', 'not declared at boundary: ' + missing.join(','))
           if (body) {
             const fields = Object.keys(body.properties ?? {})
-            const absent = fields.filter((k) => !keys.includes(k))
+            const wire = bodyKeys(input)
+            const absent = fields.filter((k) => !wire.includes(k))
             if (
               !fields.length ||
-              (keys.includes('body') && !body.properties?.body) ||
+              (wire.includes('body') && !body.properties?.body) ||
               input.entries?.body?.type === 'unknown'
             )
               add('request-unverified', 'provide a verifiable wire body schema')

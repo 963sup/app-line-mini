@@ -73,3 +73,22 @@ it('gives parse and authorization failures a public message without leaking inpu
   expect(denied.status).toBe(403)
   expect(await denied.json()).toMatchObject({ message: 'Forbidden', status: 'forbidden' })
 })
+it('requires a version to combine archival with metadata and sends one mutation', async () => {
+  expect((await call('PATCH', { description: 'notes', archived: true })).status).toBe(400)
+  expect(manage).not.toHaveBeenCalled()
+  expect(
+    (await call('PATCH', { name: 'new', description: 'notes', archived: true, expectedVersion: 4 }))
+      .status,
+  ).toBe(200)
+  expect(manage).toHaveBeenCalledTimes(1)
+  expect(manage).toHaveBeenCalledWith(
+    { subject: 'me' },
+    {
+      action: 'rename',
+      name: 'new',
+      description: 'notes',
+      archived: true,
+      target: { id: 'resolved', expectedVersion: 4 },
+    },
+  )
+})

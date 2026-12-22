@@ -1,9 +1,9 @@
 import * as v from 'valibot'
-import { issueCommandInput } from './repository-issue-operation-input.schema.ts'
+import { assignmentInput, issueCommandInput } from './repository-issue-operation-input.schema.ts'
 import { issueMutationOutput } from './repository-issue.schema.ts'
 
 const actions = {
-  assign: { operationId: 'repository.issue.assign', input: issueCommandInput('assign') },
+  assign: { operationId: 'repository.issue.assign', input: assignmentInput },
   close: { operationId: 'repository.issue.close', input: issueCommandInput('close') },
   reopen: { operationId: 'repository.issue.reopen', input: issueCommandInput('reopen') },
   edit: { operationId: 'repository.issue.edit', input: issueCommandInput('edit') },

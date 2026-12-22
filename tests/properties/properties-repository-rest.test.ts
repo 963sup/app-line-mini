@@ -377,3 +377,214 @@ it('checks required fields inside arrays against referenced GitHub integer schem
     ),
   ).toBeUndefined()
 })
+
+it('proves each REST response alternative and rejects ambiguous or incomplete composites', async () => {
+  const { outputGap, loadGitHub } =
+    await import('../../scripts/operation/operation-openapi.tool.ts')
+  const v = await import('valibot')
+  const spec = loadGitHub()
+  const text = { type: 'string' }
+  const id = { type: 'object', required: ['id'], properties: { id: text } }
+  const name = { type: 'object', required: ['name'], properties: { name: text } }
+  const value = { oneOf: [text, { type: 'array', items: text }] }
+  expect(outputGap(spec, value, v.union([v.string(), v.array(v.string())]))).toBeUndefined()
+  expect(outputGap(spec, value, v.array(v.number()))).toBeTruthy()
+  expect(outputGap(spec, { oneOf: [id, id] }, v.object({ id: v.string() }))).toBeTruthy()
+  expect(outputGap(spec, { anyOf: [id, id] }, v.object({ id: v.string() }))).toBeUndefined()
+  expect(outputGap(spec, { allOf: [id, name] }, v.object({ id: v.string() }))).toContain('name')
+  expect(
+    outputGap(spec, { allOf: [id, name] }, v.object({ id: v.string(), name: v.string() })),
+  ).toBeUndefined()
+  expect(
+    outputGap(spec, { type: 'string', nullable: true }, v.nullable(v.string())),
+  ).toBeUndefined()
+  expect(outputGap(spec, text, v.nullable(v.string()))).toBeTruthy()
+  expect(
+    outputGap(
+      spec,
+      { oneOf: [id, name] },
+      v.object({ id: v.string(), name: v.optional(v.string()) }),
+    ),
+  ).toBeTruthy()
+})
+
+it('audits the public request body separately from route and principal fields', async () => {
+  const { bodyKeys } = await import('../../scripts/operation/operation-openapi.tool.ts')
+  const v = await import('valibot')
+  expect(
+    bodyKeys(v.strictObject({ resource: v.string(), body: v.strictObject({ title: v.string() }) })),
+  ).toEqual(['title'])
+  expect(bodyKeys(v.strictObject({ body: v.string(), title: v.string() }))).toEqual([
+    'body',
+    'title',
+  ])
+})
+
+it('filters authorized repository rows before paging and rejects conflicting selectors', async () => {
+  const { listPersonalRepositoriesContract: c } =
+    await import('../../src/contexts/collaboration/contracts/repository-list-personal-repositories.contract.ts')
+  const { directoryPage } =
+    await import('../../src/contexts/collaboration/contracts/repository-list-repositories.contract.ts')
+  const v = await import('valibot')
+  const rows = [
+    { name: 'a' },
+    { name: 'b', visibility: { visible: true } },
+    { name: 'c', visibility: { visible: true } },
+  ]
+  const input = { ownerId: 'u', visibility: 'public', page: '2', per_page: '1' }
+  expect(directoryPage(rows, v.parse(c.input, input))).toEqual([rows[2]])
+  expect(v.safeParse(c.input, { ...input, type: 'owner' }).success).toBe(false)
+  expect(v.safeParse(c.input, { ownerId: 'u', affiliation: 'bogus' }).success).toBe(false)
+})
+it('retains the repository description in the authorized creation transaction', async () => {
+  const { createRepositoryForActor } =
+    await import('../../src/contexts/collaboration/application/repository-create-repository.command.ts')
+  const { createRepositoryContract: c } =
+    await import('../../src/contexts/collaboration/contracts/repository-create-repository.contract.ts')
+  const v = await import('valibot')
+  const data = v.parse(c.input, { name: 'demo', description: '  Notes ', private: true })
+  await createRepositoryForActor(
+    'u',
+    { ...data, ownerId: 'u' },
+    {
+      owner: () => Promise.resolve({ owner: { kind: 'User', id: 'u' } }),
+      create: (creation) => {
+        expect(creation.repository.description).toBe('Notes')
+        return Promise.resolve(false)
+      },
+    },
+    { id: 'repo', at: 1 },
+  )
+  expect(v.safeParse(c.input, { name: 'x', private: false }).success).toBe(false)
+})
+it('passes workflow branch to the count and page source', async () => {
+  const { readActionRunsContract: c } =
+    await import('../../src/contexts/collaboration/contracts/repository-actions-read-action-runs.contract.ts')
+  const { readActionRuns } =
+    await import('../../src/contexts/collaboration/application/repository-read-action-runs.query.ts')
+  const { parse } = await import('valibot')
+  const input = parse(c.input, { resource: { ownerId: 'u', repositoryId: 'r' }, branch: 'main' })
+  await readActionRuns('u', input, (_, q) => {
+    expect(q).toMatchObject({ branch: 'main' })
+    return Promise.resolve({ runs: [], total: 0 })
+  })
+})
+it('keeps status, deletion and locale out of the public profile patch', async () => {
+  const { userProfileContract: c } =
+    await import('../../src/contexts/governance/contracts/iam-profile-user-profile.contract.ts')
+  const { safeParse } = await import('valibot')
+  expect(safeParse(c.input, { name: 'Ada' }).success).toBe(true)
+  for (const bad of [
+    { action: 'delete', confirm: true },
+    { name: 'Ada', action: 'rename' },
+    { name: 'Ada', hireable: true },
+  ])
+    expect(safeParse(c.input, bad).success).toBe(false)
+})
+
+it('accepts one atomic repository patch, rejecting mixed addresses, forged identity and unsupported keys', async () => {
+  const { repositoryPatch } =
+    await import('../../src/contexts/collaboration/contracts/repository-manage-repository.contract.ts')
+  expect(
+    repositoryPatch({ name: 'new', description: 'notes', archived: true, expectedVersion: 2 }),
+  ).toMatchObject({ name: 'new', description: 'notes', archived: true, expectedVersion: 2 })
+  for (const body of [
+    {},
+    { id: 'forged', name: 'x' },
+    { address: 'x', name: 'y' },
+    { name: 'x', private: false },
+    { archived: 1 },
+    { description: 'a'.repeat(513) },
+  ])
+    expect(() => repositoryPatch(body)).toThrow()
+})
+it('checks constrained primitive outputs and rejects enum values outside the official domain', async () => {
+  const { outputGap, loadGitHub } =
+    await import('../../scripts/operation/operation-openapi.tool.ts')
+  const v = await import('valibot')
+  const spec = loadGitHub()
+  const role = { type: 'string', enum: ['member', 'maintainer'] }
+  expect(outputGap(spec, role, v.picklist(['member', 'maintainer']))).toBeUndefined()
+  expect(outputGap(spec, role, v.literal('admin'))).toBeTruthy()
+  expect(outputGap(spec, role, v.string())).toBeTruthy()
+})
+
+it('applies exclusive repository time bounds before pagination, never classifying internal as public', async () => {
+  const { listPersonalRepositoriesContract: c } =
+    await import('../../src/contexts/collaboration/contracts/repository-list-personal-repositories.contract.ts')
+  const { directoryPage } =
+    await import('../../src/contexts/collaboration/contracts/repository-list-repositories.contract.ts')
+  const { parse, safeParse } = await import('valibot')
+  const since = '2026-03-01T00:00:00Z',
+    before = '2026-03-02T00:00:00Z'
+  const query = parse(c.input, { ownerId: 'u', since, before, visibility: 'public' })
+  const visibility = { visible: true }
+  const row = { name: 'current', visibility, modifiedAt: Date.parse(since) + 1 }
+  expect(
+    directoryPage(
+      [
+        { ...row, modifiedAt: Date.parse(since) },
+        row,
+        { ...row, modifiedAt: Date.parse(before) },
+        { ...row, visibility: { visible: true, kind: 'internal' } },
+        { name: 'hidden', visibility },
+      ],
+      query,
+    ),
+  ).toEqual([row])
+  expect(safeParse(c.input, { ownerId: 'u', since: '2026-02-30T12:00:00Z' }).success).toBe(false)
+})
+
+it('bounds workflow event counts to the requested UTC dates before paging', async () => {
+  const { readActionRunsContract: c } =
+    await import('../../src/contexts/collaboration/contracts/repository-actions-read-action-runs.contract.ts')
+  const { readActionRuns } =
+    await import('../../src/contexts/collaboration/application/repository-read-action-runs.query.ts')
+  const v = await import('valibot')
+  const input = {
+    resource: { ownerId: 'u', repositoryId: 'r' },
+    branch: 'main',
+    event: 'issues',
+    created: '2024-02-29..2024-03-01',
+  }
+  const parsed = v.parse(c.input, input)
+  await readActionRuns('u', parsed, (_, q) => {
+    expect(q).toMatchObject({
+      branch: 'main',
+      event: 'issue.closed',
+      created: { from: Date.UTC(2024, 1, 29), until: Date.UTC(2024, 2, 2) },
+    })
+    return Promise.resolve({ runs: [], total: 0 })
+  })
+  for (const created of ['2023-02-29', '2024-02-02..2024-01-01', 'bad'])
+    expect(v.safeParse(c.input, { ...input, created }).success).toBe(false)
+})
+
+it('reports unsupported query alternatives even when a selector name is present', async () => {
+  const { queryGaps } = await import('../../scripts/operation/operation-openapi.tool.ts')
+  const v = await import('valibot')
+  const params = [
+    { name: 'type', schema: { enum: ['all', 'owner', 'member'] } },
+    { name: 'sort', schema: { enum: ['created', 'updated'] } },
+    { name: 'page' },
+  ]
+  expect(
+    queryGaps(
+      params,
+      v.object({
+        type: v.optional(v.picklist(['owner', 'all'])),
+        sort: v.optional(v.literal('created')),
+      }),
+    ),
+  ).toEqual(['type=member', 'sort=updated', 'page'])
+  expect(
+    queryGaps(
+      params,
+      v.object({
+        type: v.picklist(['owner', 'member', 'all']),
+        sort: v.picklist(['created', 'updated']),
+        page: v.number(),
+      }),
+    ),
+  ).toEqual([])
+})

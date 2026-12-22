@@ -6,14 +6,22 @@ import type { ManageIssueItems } from '../ports/outbound/project-manage-issue-it
 /** An inclusion command uses the verified principal and rechecks the owner snapshot at commit. */
 export async function manageIssueItemsForActor(
   subject: string,
-  command: ManageIssueItemsCommand & { projectId: string },
+  command: ManageIssueItemsCommand & {
+    projectId: string
+    address?: { ownerId: string; number: number }
+  },
   sources: ProjectAccess & {
     items: (projectId: string, subject: string, scope: ProjectOwner) => ManageIssueItems
   },
 ) {
   const owner = await projectAccess(subject, command.projectId, sources)
-  if (!owner) return { status: 'not-found' } as const
-  const store = sources.items(command.projectId, subject, owner)
+  if (!owner || (command.address && command.address.ownerId !== owner.ownerId))
+    return { status: 'not-found' } as const
+  const store = sources.items(
+    command.projectId,
+    subject,
+    command.address ? { ...owner, projectNumber: command.address.number } : owner,
+  )
   if (!owner.canManage) return { status: 'forbidden' } as const
   // Removing an inclusion does not require source access.
   if (command.action === 'remove') {

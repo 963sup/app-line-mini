@@ -10,7 +10,11 @@ export async function listIssuesForActor(
 ) {
   return readIssueSelection(subject, input, {
     access: (...args) => firestoreRepositories(adminFirestore()).actorAccess(...args),
-    list: (access, id, actor, number) =>
-      firestoreIssues(adminFirestore()).list({ ...access, id, subject: actor }, number),
+    list: (access, id, actor, number, classification) =>
+      firestoreIssues(adminFirestore()).list(
+        { ...access, id, subject: actor },
+        number,
+        classification,
+      ),
   })
 }

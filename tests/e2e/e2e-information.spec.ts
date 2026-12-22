@@ -228,7 +228,7 @@ test('issue list and detail keep the linked edition and omit a mismatched histor
   const path = '/api/repos/' + (await repositoryOwnerName(ownerId)) + '/' + name + '/issues'
   const created = await api(page, path, { title: 'Review evidence', requestId: randomUUID() })
   expect(created.code).toBe(201)
-  const issueId: string = created.body.issue.id
+  const issueId: string = created.body.id
   const original = await upload('pinned', { action: 'create', title: 'Record' })
   const other = await upload('unrelated', { action: 'create', title: 'Other' })
   if (original.status !== 'ok' || other.status !== 'ok') throw Error('Expected two uploaded files')
@@ -268,10 +268,10 @@ test('issue list and detail keep the linked edition and omit a mismatched histor
   const evidence = [
     { fileId: original.fileId, revisionId: original.revisionId, version: 1, title: 'Record' },
   ]
-  for (const endpoint of [path, path + '/' + created.body.issue.number]) {
+  for (const endpoint of [path, path + '/' + created.body.number]) {
     expect(await api(page, endpoint)).toMatchObject({
       code: 200,
-      body: { issues: [{ id: issueId, evidence }] },
+      body: endpoint === path ? [{ id: issueId, evidence }] : { id: issueId, evidence },
     })
   }
   for (const row of evidenceRows) {
@@ -388,10 +388,17 @@ test('named repository addresses share numbers, isolate readers and follow renam
   )
   expect(claim.status).toBe('ok')
   const name = 'Work.' + randomUUID().slice(0, 8)
-  const created = await api(page, '/api/user/repos', {
-    name,
-    requestId: randomUUID(),
-  })
+  const intent = { name, description: 'Initial notes', private: true, requestId: randomUUID() }
+  const created = await api(page, '/api/user/repos', intent)
+  expect(created.code).toBe(201)
+  expect(await api(page, '/api/user/repos', intent)).toEqual(created)
+  expect((await api(page, '/api/user/repos', { ...intent, description: 'conflict' })).code).toBe(
+    409,
+  )
+  const directory = await api(page, '/api/user/repos?visibility=private&since=2000-01-01T00:00:00Z')
+  expect(directory.body).toContainEqual(
+    expect.objectContaining({ name, description: intent.description }),
+  )
   const id: string = created.body.repository.id
   const path = '/api/repos/' + username.toUpperCase() + '/' + name.toLowerCase()
   expect(await api(page, path)).toMatchObject({
@@ -432,41 +439,83 @@ test('named repository addresses share numbers, isolate readers and follow renam
   const issue = { title: 'Concurrent work', requestId: randomUUID() }
   const pull = {
     subject,
-    action: 'create-pull',
     requestId: randomUUID(),
-    baseBranch: 'main',
+    base: 'main',
     expectedBaseCommitId: expectedHeadCommitId,
-    headOwnerId: subject,
-    headRepositoryId: id,
-    headBranch: 'feature',
+    head: 'feature',
     expectedHeadCommitId: pushed.body.commitId,
     title: 'Review',
   }
   const [i, p] = await Promise.all([
     api(page, path + '/issues', issue),
-    api(page, path + '/version-control', pull),
+    api(page, path + '/pulls', pull),
   ])
   expect(i.code).toBe(201)
   expect(await api(page, '/api/user')).toMatchObject({
     code: 200,
     body: { id: subject, login: username },
   })
-  const commentsPath = path + '/issues/' + i.body.issue.number + '/comments'
+  const projectTitle = 'Review ' + randomUUID().slice(0, 8)
+  expect(
+    (await api(page, '/api/projects/boards', { title: projectTitle, requestId: randomUUID() }))
+      .code,
+  ).toBe(201)
+  const projects = '/api/users/' + username + '/projectsV2'
+  const list = await api(page, projects + '?per_page=100')
+  expect(list.code).toBe(200)
+  const project = list.body.find((row: { title: string }) => row.title === projectTitle)
+  expect(project).toBeDefined()
+  const items = projects + '/' + project.number + '/items'
+  const added = await api(page, items, {
+    type: 'Issue',
+    owner: username,
+    repo: name,
+    number: i.body.number,
+  })
+  expect(added.code).toBe(201)
+  const removed = await page.request.delete(items + '/' + added.body.id, {
+    headers: { origin: 'http://127.0.0.1:15873' },
+    data: {},
+  })
+  expect(removed.status()).toBe(204)
+  const commentsPath = path + '/issues/' + i.body.number + '/comments'
   expect(await api(page, commentsPath)).toEqual({ code: 200, body: [] })
-  expect((await api(page, commentsPath, { body: 'Reviewed', requestId: randomUUID() })).code).toBe(
-    201,
-  )
+  const commentCommand = { body: 'Reviewed', requestId: randomUUID() }
+  const committedComment = await api(page, commentsPath, commentCommand)
+  expect(committedComment).toMatchObject({
+    code: 201,
+    body: { id: expect.any(String), body: 'Reviewed' },
+  })
+  expect(await api(page, commentsPath, commentCommand)).toEqual(committedComment)
   expect(await api(page, commentsPath + '?per_page=1')).toMatchObject({
     code: 200,
-    body: [{ body: 'Reviewed' }],
+    body: [{ id: committedComment.body.id, body: 'Reviewed' }],
   })
-  expect(p.code).toBe(200)
-  expect([i.body.issue.number, p.body.number].sort((a, b) => a - b)).toEqual([1, 2])
-  expect(await api(page, path + '/version-control', pull)).toEqual(p)
-  expect((await api(page, path + '/issues', issue)).body.issue.number).toBe(i.body.issue.number)
+  expect(p.code).toBe(201)
+  expect([i.body.number, p.body.number].sort((a, b) => a - b)).toEqual([1, 2])
+  expect(await api(page, path + '/pulls', pull)).toEqual(p)
+  const pullPath = path + '/pulls/' + p.body.number
+  const edit = { subject, requestId: randomUUID(), title: 'Revised', expectedRevision: 1 }
+  expect((await api(page, pullPath, { ...edit, pull_number: '2' }, 'PATCH')).code).toBe(400)
+  expect((await api(page, pullPath, edit, 'PATCH')).code).toBe(200)
+  expect((await api(page, pullPath, { ...edit, requestId: randomUUID() }, 'PATCH')).code).toBe(409)
+  expect(await api(page, pullPath)).toMatchObject({
+    code: 200,
+    body: { pull: { request: { title: 'Revised' } } },
+  })
+  const fork = {
+    subject,
+    requestId: randomUUID(),
+    branch: 'feature',
+    expectedHeadCommitId: pushed.body.commitId,
+    name: 'fork-' + name,
+  }
+  const copy = await api(page, path + '/forks', fork)
+  expect(copy).toMatchObject({ code: 202, body: { repositoryId: expect.any(String) } })
+  expect(await api(page, path + '/forks', fork)).toEqual(copy)
+  expect((await api(page, path + '/issues', issue)).body.number).toBe(i.body.number)
   expect(
-    (await api(page, path + '/issues', { title: 'Next', requestId: randomUUID() })).body.issue
-      .number,
+    (await api(page, path + '/issues', { title: 'Next', requestId: randomUUID() })).body.number,
   ).toBe(3)
   expect((await api(page, path + '?ref=%23' + p.body.number)).body.kind).toBe('pull')
   const source = await api(page, '/api/user/repos', {
@@ -483,17 +532,32 @@ test('named repository addresses share numbers, isolate readers and follow renam
           '/source-' +
           name +
           '?ref=' +
-          encodeURIComponent(username + '/' + name + '#' + i.body.issue.number),
+          encodeURIComponent(username + '/' + name + '#' + i.body.number),
       )
     ).body.kind,
   ).toBe('issue')
-  expect((await api(page, path, { name: 'new-' + name }, 'PATCH')).code).toBe(200)
+  expect(
+    (
+      await api(
+        page,
+        path,
+        { name: 'new-' + name, description: 'Updated notes', expectedVersion: 999 },
+        'PATCH',
+      )
+    ).code,
+  ).toBe(409)
+  expect(
+    (await api(page, path, { name: 'new-' + name, description: 'Updated notes' }, 'PATCH')).code,
+  ).toBe(200)
+  expect((await api(page, '/api/user/repos?type=private')).body).toContainEqual(
+    expect.objectContaining({ name: 'new-' + name, description: 'Updated notes' }),
+  )
   const redirect = await page.request.get(path + '/issues?state=open', { maxRedirects: 0 })
   expect(redirect.status()).toBe(307)
   expect(redirect.headers().location).toBe(
     '/api/repos/' + username + '/new-' + name + '/issues?state=open',
   )
-  expect((await api(page, path + '/issues/' + i.body.issue.number)).code).toBe(200)
+  expect((await api(page, path + '/issues/' + i.body.number)).code).toBe(200)
 
   const destinationOwnerId = 'organization:' + randomUUID()
   const org = 'group-' + randomUUID().slice(0, 8)
@@ -537,17 +601,17 @@ test('named repository addresses share numbers, isolate readers and follow renam
     ).status,
   ).toBe('ok')
   expect((await api(page, path)).body.full_name).toBe(org + '/new-' + name)
-  const old = '/' + username + '/' + name + '/issues/' + i.body.issue.number
+  const old = '/' + username + '/' + name + '/issues/' + i.body.number
   await page.goto(old)
   await expect(
-    page.getByRole('heading', { name: '#' + i.body.issue.number + ' Concurrent work' }),
+    page.getByRole('heading', { name: '#' + i.body.number + ' Concurrent work' }),
   ).toBeVisible()
   await expect
     .poll(() => new URL(page.url()).pathname)
-    .toBe('/' + org + '/new-' + name + '/issues/' + i.body.issue.number)
+    .toBe('/' + org + '/new-' + name + '/issues/' + i.body.number)
   await page.reload()
   await expect(
-    page.getByRole('heading', { name: '#' + i.body.issue.number + ' Concurrent work' }),
+    page.getByRole('heading', { name: '#' + i.body.number + ' Concurrent work' }),
   ).toBeVisible()
   const replacement = await api(page, '/api/user/repos', {
     name,

@@ -220,7 +220,11 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
   }
 
   function change<T>(
-    { ownerId, ownerVersion }: { ownerId: string; ownerVersion?: number | null },
+    {
+      ownerId,
+      ownerVersion,
+      projectNumber,
+    }: { ownerId: string; ownerVersion?: number | null; projectNumber?: number },
     id: string,
     write: (
       transaction: Transaction,
@@ -235,6 +239,7 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
       if (
         !project ||
         project.ownerId !== ownerId ||
+        (projectNumber !== undefined && project.number !== projectNumber) ||
         !(await matchesResourceOwnerSnapshot(atomic, ownerId, ownerVersion ?? undefined))
       )
         return false as const

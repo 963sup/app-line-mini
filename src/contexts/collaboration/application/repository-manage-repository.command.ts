@@ -11,8 +11,9 @@ import { updateRepositoryMetadata } from './repository-update-repository-metadat
 type Management = {
   target: { id: string; organizationId?: string; expectedVersion?: number }
 } & (
-  | { action: 'delete' | 'archive' | 'unarchive' }
-  | { action: 'rename'; name: string }
+  | { action: 'delete' }
+  | { action: 'archive' | 'unarchive'; description?: string | null }
+  | { action: 'rename'; name: string; description?: string | null; archived?: boolean }
   | { action: 'set-description'; description: string | null }
   | ({ action: 'set-address' } & ReturnType<typeof addressSettings>)
 )
@@ -59,27 +60,21 @@ export async function manageRepository(
   const owner = await ports.resolveOwner(subject, organizationId)
   if (!owner) return { status: 'forbidden' } as const
   const store = ports.store()
-  let changed: boolean
-  switch (command.action) {
-    case 'rename':
-      changed = await store.rename(owner.id, id, rename!, owner.version, expectedVersion)
-      break
-    case 'delete':
-      changed = await store.remove(owner.id, id, owner.version, expectedVersion)
-      break
-    case 'archive':
-    case 'unarchive':
-      changed = await store.setArchived(
-        owner.id,
-        id,
-        command.action === 'archive',
-        owner.version,
-        expectedVersion,
-      )
-      break
-    default:
-      return { status: 'invalid' } as const
-  }
+  const changed =
+    command.action === 'delete'
+      ? await store.remove(owner.id, id, owner.version, expectedVersion)
+      : await store.updateSettings(
+          owner.id,
+          id,
+          {
+            name: rename,
+            description: command.description,
+            archived: command.action === 'rename' ? command.archived : command.action === 'archive',
+          },
+          subject,
+          owner.version,
+          expectedVersion,
+        )
   return changed ? ({ status: 'ok' } as const) : ({ status: 'conflict' } as const)
 }
 

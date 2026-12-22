@@ -39,7 +39,8 @@
   "governance/ports/outbound/iam-register-line.out-port.ts": ["organization"],
   "governance/contracts/iam-client.api.ts": ["organization"],
   "governance/contracts/iam-invitation-input.schema.ts": ["organization"],
-  "governance/contracts/iam-profile-user-profile.contract.ts": ["preference", "social"],
+  "governance/contracts/iam-profile-update-locale.contract.ts": ["preference"],
+  "governance/contracts/iam-profile-update-status.contract.ts": ["social"],
   "governance/contracts/iam-public.api.ts": ["organization"],
   "operations/application/resource-receive-checkout.handler.ts": ["workforce"],
   "operations/contracts/workforce-participation-schemas.schema.ts": ["organization"]

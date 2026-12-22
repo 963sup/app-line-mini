@@ -7,6 +7,9 @@ export const createRepositoryContract = {
   http: { method: 'POST', path: '/api/user/repos', status: 201 },
   input: v.strictObject({
     name: resourceFieldSchema,
+    description: v.optional(v.pipe(v.string(), v.trim(), v.maxLength(512))),
+    private: v.optional(v.literal(true)),
+    visibility: v.optional(v.literal('private')),
     requestId: v.optional(v.pipe(v.string(), v.uuid())),
   }),
   output: v.union([

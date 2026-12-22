@@ -15,6 +15,9 @@ export async function readActionRuns(
     repositoryId,
     runId,
     workflow,
+    branch,
+    event,
+    created,
     page = 1,
     per_page = 30,
   }: {
@@ -22,6 +25,9 @@ export async function readActionRuns(
     repositoryId: string
     runId: string | null
     workflow?: string
+    branch?: string
+    event?: string
+    created?: { from: number; until: number }
     page?: number
     per_page?: number
   },
@@ -33,6 +39,9 @@ export async function readActionRuns(
     repositoryId,
     runId,
     workflows,
+    ...(branch && { branch }),
+    ...(created && { created }),
+    ...(event && { event }),
     offset: (page - 1) * per_page,
     limit: per_page,
   })

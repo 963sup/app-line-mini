@@ -9,7 +9,12 @@ test('private language survives session resume and rejects a stale account', asy
   const { scope, actor } = await register(request)
   const uid = await login(page, actor.name, scope)
   const choose = (expectedSubject: string, locale: string) =>
-    api(page, '/api/user/', { action: 'set-interface-locale', expectedSubject, locale }, 'PATCH')
+    api(
+      page,
+      '/api/account/locale',
+      { action: 'set-interface-locale', expectedSubject, locale },
+      'PATCH',
+    )
   const resume = async () => {
     const response = await page.request.post('/api/firebase-session', {
       headers: { origin: 'http://127.0.0.1:15873' },
@@ -20,6 +25,20 @@ test('private language survives session resume and rejects a stale account', asy
     return response.headers()['x-account-interface-locale']
   }
   expect(await resume()).toBeUndefined()
+  expect(
+    (
+      await api(
+        page,
+        '/api/user/',
+        { action: 'set-interface-locale', expectedSubject: uid, locale: 'en' },
+        'PATCH',
+      )
+    ).code,
+  ).toBe(400)
+  expect(await api(page, '/api/user/', { name: 'Profile', bio: 'Notes' }, 'PATCH')).toMatchObject({
+    code: 200,
+    body: { user: { name: 'Profile' } },
+  })
   expect(await choose(uid, 'en')).toMatchObject({ code: 200, body: { status: 'ok' } })
   await page.reload()
   expect(await resume()).toBe('en')
