@@ -45,6 +45,18 @@ Repository homepage updates share the metadata transaction and accept null to cl
   custom fields require write access even for the original author. A metadata-only change records
   one prior version and one event. A stale edit conflicts. Unchanged values create no revision.
 
+- The classification PATCH uses the work version. Omitted labels or milestone remain unchanged.
+  An empty array clears labels and null removes the milestone. The write checks all references
+  before replacing assignments. Duplicate closure accepts a stable same-repository issue ID.
+  Reopening clears the duplicate reference.
+- Team timestamps follow the team incarnation. Only effective changes advance the update time.
+  Repository counts include direct grants for that incarnation visible to the caller.
+  Organizations support projects and links to repositories under the same owner.
+- Repository module flags describe platform availability, independently of write permissions.
+  Issues, projects, Wiki and discussions are available. Pages hosting is unavailable.
+  Open work includes open issues and open review proposals. Creation starts at zero.
+  Detail reads count both in one authorized snapshot. Directory and summary reads omit counts.
+
 The pinned OpenAPI audit still checks omitted settings, identity fields, timestamps and statistics.
 Keep raw differences visible, including Git-specific fields without an enterprise implementation.
 Do not advertise an unsupported capability or supply a fabricated count to satisfy the schema.

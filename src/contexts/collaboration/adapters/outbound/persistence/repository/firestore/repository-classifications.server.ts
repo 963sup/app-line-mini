@@ -431,7 +431,11 @@ export function firestoreClassifications(
       byIssue.set(targetId, group)
     }
     const byId = new Map(records.map((row) => [row.id, row]))
-    if (initial) links.push({ id: initial.issue, milestoneId: initial.milestoneId })
+    if (initial) {
+      const previous = links.findIndex((link) => link.id === initial.issue)
+      if (previous !== -1) links.splice(previous, 1)
+      links.push({ id: initial.issue, milestoneId: initial.milestoneId })
+    }
     const assigned = new Map(links.map((row) => [row.id, byId.get(row.milestoneId)]))
     const totals = new Map<string, { openIssues: number; closedIssues: number }>()
     const selected = issueId ? assigned.get(issueId)?.id : undefined
@@ -475,11 +479,12 @@ export function firestoreClassifications(
       }
     }
   }
-  async function initialClassification(
+  async function applyIssueClassification(
     transaction: Transaction,
     issueId: string,
     names: Array<string>,
-    number?: number,
+    number?: number | null,
+    prior?: ReturnType<Awaited<ReturnType<typeof issueClassifications>>>,
   ) {
     const choices = names.length
       ? await readAt<LabelRecord>(transaction, labels.where('deleted', '==', false))
@@ -493,8 +498,8 @@ export function firestoreClassifications(
       new Set(selected.map((l) => l.name.toLowerCase())).size !== requested.size
     )
       return
-    let milestone = null
-    if (number !== undefined) {
+    let milestone = number === undefined ? (prior?.milestone ?? null) : null
+    if (number != null) {
       const rows = await readAt<MilestoneRecord>(
         transaction,
         milestones.where('number', '==', number),
@@ -505,9 +510,19 @@ export function firestoreClassifications(
         await issueClassifications(transaction, issueId, { issue: issueId, milestoneId: target.id })
       )(issueId).milestone
       if (!snapshot) return
-      milestone = { ...snapshot, openIssues: snapshot.openIssues + 1 }
+      milestone = prior ? snapshot : { ...snapshot, openIssues: snapshot.openIssues + 1 }
+    }
+    for (const label of prior?.labels ?? []) {
+      if (selected.some((l) => l.id === label.id)) continue
+      transaction.delete(labelAssignments.doc(stableTupleKey(['issue', issueId, label.id])))
+      recordIssueTimeline(transaction, issues.doc(issueId), repositoryId, subject, {
+        type: 'issue.unlabeled',
+        labelId: label.id,
+        labelName: label.name,
+      })
     }
     for (const label of selected) {
+      if (prior?.labels.some((l) => l.id === label.id)) continue
       assignInitialLabel(transaction, issueId, label.id)
       recordIssueTimeline(transaction, issues.doc(issueId), repositoryId, subject, {
         type: 'issue.labeled',
@@ -515,8 +530,19 @@ export function firestoreClassifications(
         labelName: label.name,
       })
     }
-    if (milestone) {
-      transaction.create(issueMilestones.doc(issueId), { repositoryId, milestoneId: milestone.id })
+    if (prior?.milestone && prior.milestone.id !== milestone?.id) {
+      if (!milestone) transaction.delete(issueMilestones.doc(issueId))
+      recordIssueTimeline(transaction, issues.doc(issueId), repositoryId, subject, {
+        type: 'issue.demilestoned',
+        milestoneId: prior.milestone.id,
+        milestoneName: prior.milestone.title,
+      })
+    }
+    if (milestone && milestone.id !== prior?.milestone?.id) {
+      const ref = issueMilestones.doc(issueId)
+      const link = { repositoryId, milestoneId: milestone.id }
+      if (prior?.milestone) transaction.update(ref, link)
+      else transaction.create(ref, link)
       recordIssueTimeline(transaction, issues.doc(issueId), repositoryId, subject, {
         type: 'issue.milestoned',
         milestoneId: milestone.id,
@@ -534,7 +560,7 @@ export function firestoreClassifications(
     }
   }
   return {
-    initialClassification,
+    applyIssueClassification,
     issueClassifications,
     issueFilter,
     copyInitialLabels,

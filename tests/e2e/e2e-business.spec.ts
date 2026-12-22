@@ -191,8 +191,22 @@ test('only owners can change membership, teams and governance', async ({ page, b
       code: 200,
       body: {
         name: 'Operators',
-        organization: { id: accountId, login: org },
+        organization: {
+          id: accountId,
+          login: org,
+          created_at: expect.any(String),
+          updated_at: expect.any(String),
+          archived_at: null,
+          followers: 0,
+          following: 0,
+          public_gists: 0,
+          has_organization_projects: true,
+          has_repository_projects: true,
+        },
         members_count: expect.any(Number),
+        repos_count: 0,
+        created_at: expect.any(String),
+        updated_at: expect.any(String),
       },
     })
     expect((await patchName(namedTeam, 12, 'Operations')).status()).toBe(200)
@@ -579,6 +593,8 @@ test('a member-created child stays independent until a different session approve
         })
       ).status,
     ).toBe('ok')
+    const parent = await api(page, '/api/orgs/' + orgLogin + '/teams/platform')
+    expect(parent).toMatchObject({ code: 200, body: { repos_count: 1 } })
     const move = { accountId, teamId, parentTeamId, action: 'set-parent', expectedVersion: 4 }
     expect((await callOperation(other, endpoint, move)).status).toBe('forbidden')
     expect((await callOperation(other, endpoint, { ...move, review: 'request' })).status).toBe('ok')

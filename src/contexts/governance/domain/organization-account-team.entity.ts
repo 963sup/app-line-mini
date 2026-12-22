@@ -14,5 +14,7 @@ export type Team = Readonly<{
   pendingParent?: Readonly<{ parent: string; by: string; fromChild: boolean; version: number }>
   notifications?: boolean
   defaultRepositoryRole?: 'read' | 'write' | 'admin'
+  createdAt?: number
+  updatedAt?: number
   incarnation: string
 }>

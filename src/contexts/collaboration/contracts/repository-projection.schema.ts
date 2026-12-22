@@ -129,7 +129,27 @@ export function directoryIdentity(
   }
 }
 
+// Availability is platform-wide. Archival restricts writes, not access to those modules.
+// Project links and document reviews are supported. Hosting a separate Pages site is not.
+export const repositoryFeatures = {
+  has_issues: true,
+  has_wiki: true,
+  has_discussions: true,
+  has_projects: true,
+  has_pages: false,
+} as const
+export const repositoryFeatureFields = {
+  has_issues: v.boolean(),
+  has_wiki: v.boolean(),
+  has_discussions: v.boolean(),
+  has_projects: v.boolean(),
+  has_pages: v.boolean(),
+}
+const count = v.pipe(v.number(), v.safeInteger(), v.minValue(0))
 export const repositoryStateFields = {
+  ...repositoryFeatureFields,
+  open_issues: v.optional(count),
+  open_issues_count: v.optional(count),
   description: v.nullable(v.string()),
   homepage: v.nullable(v.string()),
   private: v.boolean(),
@@ -152,6 +172,7 @@ type RepositorySnapshot = {
   modifiedAt?: number
   pushedAt?: number
   defaultBranch?: string
+  openWork?: number
   historyLoaded?: boolean
   fork?: boolean
 }
@@ -163,6 +184,7 @@ export function repositoryState(row: RepositorySnapshot) {
         ? 'public'
         : 'private'
   const basic = {
+    ...repositoryFeatures,
     description: row.description ?? null,
     homepage: row.homepage ?? null,
     private: visibility !== 'public',
@@ -172,6 +194,10 @@ export function repositoryState(row: RepositorySnapshot) {
   if (row.summaryOnly) return basic
   return {
     ...basic,
+    ...(row.openWork !== undefined && {
+      open_issues: row.openWork,
+      open_issues_count: row.openWork,
+    }),
     visibilityVersion: row.visibility?.version ?? 0,
     ...(row.createdAt !== undefined && { created_at: new Date(row.createdAt).toISOString() }),
     ...(row.modifiedAt !== undefined && { updated_at: new Date(row.modifiedAt).toISOString() }),

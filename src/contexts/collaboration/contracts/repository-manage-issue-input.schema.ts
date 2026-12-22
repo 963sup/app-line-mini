@@ -88,6 +88,16 @@ export function parseManageIssueInput(
     }
   const reason = fields.state_reason ?? 'completed'
   if (fields.state === 'closed' && isIssueCloseReason(reason)) {
+    if ('duplicate_issue_id' in fields) {
+      if (
+        reason !== 'duplicate' ||
+        typeof fields.duplicate_issue_id !== 'string' ||
+        !fields.duplicate_issue_id ||
+        fields.duplicate_issue_id.includes('/')
+      )
+        throw Error('Invalid duplicate')
+      return { ...base, action: 'close', reason, duplicateIssueId: fields.duplicate_issue_id }
+    }
     return { ...base, action: 'close', reason }
   }
   throw new Error('無效的 Issue 操作')

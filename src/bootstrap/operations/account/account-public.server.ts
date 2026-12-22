@@ -7,7 +7,8 @@ export { listMyAccountsForActor } from './directory/account-list-my-accounts.ser
 export { readAccountForActor } from './directory/account-read-account.server.ts'
 export {
   ownPublicationCounts,
-  publicRepositoryCount,
+  organizationPublication,
+  teamRepositoryCount,
   setFollowForActor,
   readPublicProfileForActor,
 } from './profile/account-profile-relationships.server.ts'

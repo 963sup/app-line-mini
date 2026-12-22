@@ -1,6 +1,12 @@
-import { firestoreGistLibrary } from '../../../../contexts/collaboration/adapters/outbound/persistence/gist/firestore/gist-gists.server.ts'
+import {
+  firestoreGistLibrary,
+  publicGistCount,
+} from '../../../../contexts/collaboration/adapters/outbound/persistence/gist/firestore/gist-gists.server.ts'
 import { firestoreRepositories } from '../../../dependencies/repository/firestore/repository-main.server.ts'
-import { ownershipInScope } from '../../../../contexts/governance/adapters/outbound/persistence/organization/firestore/organization-ownership.server.ts'
+import {
+  firestoreOwnership,
+  ownershipInScope,
+} from '../../../../contexts/governance/adapters/outbound/persistence/organization/firestore/organization-ownership.server.ts'
 import { matchesRequiredSubject } from '../../../../core/authorization/authorization-expected-subject.core.ts'
 import type { Principal } from '../../../../core/identity/identity-principal.core.ts'
 import { adminFirestore } from '../../../../infrastructure/integrations/firebase-admin/firestore/firebase-admin-firestore.server.ts'
@@ -9,6 +15,7 @@ import {
   setFollow,
 } from '../../../../contexts/engagement/contracts/social-application.api.ts'
 import {
+  publicFollowCounts,
   readFirestoreProfile,
   setFirestoreFollow,
 } from '../../../../contexts/engagement/adapters/outbound/persistence/social/firestore/social-follow.server.ts'
@@ -53,6 +60,36 @@ export async function ownPublicationCounts({ subject }: Principal) {
   const public_gists = library.gists.filter((gist) => gist.public === true).length
   return { ...counts, public_gists, private_gists: library.gists.length - public_gists }
 }
-export function publicRepositoryCount(ownerId: string) {
-  return firestoreRepositories(adminFirestore()).publicRepositoryCount(ownerId)
+export async function organizationPublication(ownerId: string) {
+  const db = adminFirestore()
+  const [dates, public_repos, public_gists, social] = await Promise.all([
+    firestoreOwnership(db).organizationDates(ownerId),
+    firestoreRepositories(db).publicRepositoryCount(ownerId),
+    publicGistCount(db, ownerId),
+    publicFollowCounts(db, ownerId),
+  ])
+  if (!dates) return
+  // Active organizations support organization projects and same-owner repository links.
+  return {
+    ...dates,
+    ...social,
+    public_repos,
+    public_gists,
+    has_organization_projects: true,
+    has_repository_projects: true,
+  }
+}
+
+export function teamRepositoryCount(
+  actor: Principal,
+  ownerId: string,
+  teamId: string,
+  incarnation: string,
+) {
+  return firestoreRepositories(adminFirestore()).teamRepositoryCount(
+    actor.subject,
+    ownerId,
+    teamId,
+    incarnation,
+  )
 }

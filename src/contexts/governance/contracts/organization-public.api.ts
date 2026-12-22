@@ -28,6 +28,9 @@ export type TeamSummary = Pick<
   | 'description'
   | 'defaultRepositoryRole'
 > & {
+  createdAt?: number
+  updatedAt?: number
+  incarnation?: string
   membersCount?: number
   notifications?: boolean
   reviews?: Array<{

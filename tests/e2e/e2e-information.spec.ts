@@ -392,6 +392,13 @@ test('named repository addresses share numbers, isolate readers and follow renam
   const created = await api(page, '/api/user/repos', intent)
   expect(created.code).toBe(201)
   expect(created.body).toMatchObject({
+    has_issues: true,
+    has_wiki: true,
+    has_projects: true,
+    has_discussions: true,
+    has_pages: false,
+    open_issues: 0,
+    open_issues_count: 0,
     default_branch: 'main',
     visibility: 'private',
     created_at: expect.any(String),
@@ -612,6 +619,37 @@ test('named repository addresses share numbers, isolate readers and follow renam
     contentRevision: 2,
   })
   expect((await api(page, path + '/issues', child)).body.id).toBe(next.body.id)
+  const patchIssue = (expectedVersion: number, fields: object) =>
+    api(page, path + '/issues/3', { expectedVersion, ...fields }, 'PATCH')
+  expect((await patchIssue(1, { labels: [], milestone: 99 })).code).toBe(409)
+  expect((await api(page, path + '/issues/3')).body).toMatchObject({
+    version: 1,
+    labels: [{ name: 'Ops' }],
+    milestone: { number: 1 },
+  })
+  expect(await patchIssue(1, { labels: [], milestone: null })).toMatchObject({
+    code: 200,
+    body: { version: 2, labels: [], milestone: null },
+  })
+  expect((await patchIssue(1, { labels: ['Ops'] })).code).toBe(409)
+  expect(await patchIssue(2, { labels: ['ops'], milestone: 1 })).toMatchObject({
+    code: 200,
+    body: { version: 3, labels: [{ name: 'Ops' }], milestone: { number: 1, open_issues: 1 } },
+  })
+  expect((await api(page, path)).body).toMatchObject({ open_issues: 3, open_issues_count: 3 })
+  const duplicate = { state: 'closed', state_reason: 'duplicate' }
+  for (const targetId of [next.body.id, randomUUID()])
+    expect((await patchIssue(3, { ...duplicate, duplicate_issue_id: targetId })).code).toBe(409)
+  expect(await patchIssue(3, { ...duplicate, duplicate_issue_id: i.body.id })).toMatchObject({
+    code: 200,
+    body: { version: 4, duplicate_issue_id: i.body.id },
+  })
+  expect((await api(page, path + '/issues/3')).body.duplicate_issue_id).toBe(i.body.id)
+  expect((await api(page, path)).body).toMatchObject({ open_issues: 2, open_issues_count: 2 })
+  expect(await patchIssue(4, { state: 'open' })).toMatchObject({
+    code: 200,
+    body: { version: 5, duplicate_issue_id: null },
+  })
   expect((await api(page, path + '?ref=%23' + p.body.number)).body.kind).toBe('pull')
   const source = await api(page, '/api/user/repos', {
     name: 'source-' + name,

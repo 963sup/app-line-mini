@@ -73,7 +73,7 @@ type ClassificationProvider = (
   scope: RepositoryScope,
 ) => Pick<
   ReturnType<typeof ImportedFirestoreClassifications>,
-  | 'initialClassification'
+  | 'applyIssueClassification'
   | 'copyDiscussionLabels'
   | 'copyInitialLabels'
   | 'issueFilter'
@@ -299,7 +299,7 @@ export function firestoreIssues(
       const selected = await firestoreClassifications(db, {
         ...scope,
         repositoryId: scope.id,
-      }).initialClassification(
+      }).applyIssueClassification(
         transaction,
         id,
         content.initialLabels ?? [],
@@ -350,7 +350,11 @@ export function firestoreIssues(
     expectedNumber?: number,
   ) {
     const committed = await runFirestoreTransaction(db, async (transaction, atomic) => {
-      const repository = await readableScope(transaction, scope, 'triage')
+      const repository = await readableScope(
+        transaction,
+        scope,
+        command.action === 'classify' ? 'write' : 'triage',
+      )
       if (!repository || !canChangeIssue(repository)) return
       const reference = issues.doc(id)
       const current = (await transaction.get(reference)).data() as IssueDocument | undefined
@@ -367,6 +371,22 @@ export function firestoreIssues(
         command,
       )
       if (!plan) return
+      if (command.action === 'close' && command.duplicateIssueId !== undefined) {
+        const duplicate = command.duplicateIssueId
+        if (
+          command.reason !== 'duplicate' ||
+          !duplicate ||
+          duplicate === id ||
+          duplicate.includes('/')
+        )
+          return
+        const original = await transaction.get(issues.doc(duplicate))
+        if (
+          original.get('repositoryId') !== scope.id ||
+          original.get('closeReason') === 'duplicate'
+        )
+          return
+      }
       const observedAt = Date.now()
       const { recipient } = plan
       let candidate
@@ -386,9 +406,9 @@ export function firestoreIssues(
         ...current,
         ...patch,
         ...(command.action === 'close'
-          ? { closedAt: occurredAt }
+          ? { closedAt: occurredAt, duplicateIssueId: command.duplicateIssueId ?? null }
           : command.action === 'reopen'
-            ? { closedAt: null }
+            ? { closedAt: null, duplicateIssueId: null }
             : {}),
       }
       const facts = await issueFacts(
@@ -397,6 +417,20 @@ export function firestoreIssues(
         { ...scope, repositoryId: scope.id },
         repository.archived,
       )
+      if (command.action === 'classify') {
+        const selected = await firestoreClassifications(db, {
+          ...scope,
+          repositoryId: scope.id,
+        }).applyIssueClassification(
+          transaction,
+          id,
+          command.labels ?? facts.classification.labels.map((l) => l.name),
+          command.milestone,
+          facts.classification,
+        )
+        if (!selected) return
+        facts.classification = selected
+      }
       // The snapshot precedes the write. Include this transition in its returned milestone totals.
       const milestone = facts.classification.milestone
       if (milestone && (current.closeReason === null) !== (next.closeReason === null)) {

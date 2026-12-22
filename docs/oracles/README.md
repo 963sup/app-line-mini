@@ -81,6 +81,7 @@
 - [enterprise-team](repository/enterprise-team.md) · [Oracle](../../tests/oracles/repository/repository-enterprise-team.oracle.test.ts) · REPO-ET-01, REPO-ET-02
 - [group-delivery](repository/group-delivery.md) · [Oracle](../../tests/oracles/repository/repository-group-delivery.oracle.test.ts) · REPO-GROUP-01
 - [internal-visibility](repository/internal-visibility.md) · [Oracle](../../tests/oracles/repository/repository-internal-visibility.oracle.test.ts) · REPO-VIS-01, REPO-VIS-02, REPO-VIS-03, REPO-VIS-04, REPO-VIS-05
+- [issue-classification](repository/issue-classification.md) · [Oracle](../../tests/oracles/repository/repository-issue-classification.oracle.test.ts) · REPO-ISSUE-CLASSIFY-01
 - [issue-participation](repository/issue-participation.md) · [Oracle](../../tests/oracles/repository/repository-issue-participation.oracle.test.ts) · REPO-ISSUE-ACTORS-01
 - [issue-relations](repository/issue-relations.md) · [Oracle](../../tests/oracles/repository/repository-issue-relations.oracle.test.ts) · REPO-GRAPH-01
 - [organization-map](repository/organization-map.md) · [Oracle](../../tests/oracles/repository/repository-organization-map.oracle.test.ts) · ORG-MAP-01

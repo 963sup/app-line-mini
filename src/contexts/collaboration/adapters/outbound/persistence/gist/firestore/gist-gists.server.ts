@@ -6,6 +6,11 @@ import { firestoreTransaction } from '../../../../../../../infrastructure/integr
 import type { Gist, GistLibrary } from '../../../../../contracts/gist-persistence.api.ts'
 
 /** 既有帳戶與 Gist 文件共用快照；交易重試時重新判定用例的決策。 */
+export async function publicGistCount(db: Firestore, owner: string) {
+  const library = await gistLibraryRef(db, owner).get()
+  const entries = (library.get('gists') ?? []) as Array<Gist>
+  return entries.filter((item) => item.public === true).length
+}
 export function firestoreGistLibrary(db: Firestore): GistLibrary {
   const users = db.collection('users')
 

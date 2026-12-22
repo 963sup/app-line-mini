@@ -1,6 +1,7 @@
 import {
   directoryIdentity,
   organizationRepositoryIdentity,
+  repositoryFeatures,
   repositoryIdentity,
 } from '../../../../../contracts/repository-projection.schema.ts'
 import { withPrincipal } from '../../../../../../../bootstrap/bootstrap-public.server.ts'
@@ -149,6 +150,9 @@ function initialState(repository: { id: string; createdAt?: number; defaultBranc
     throw Error('Incomplete creation receipt')
   const at = new Date(repository.createdAt).toISOString()
   return {
+    ...repositoryFeatures,
+    open_issues: 0,
+    open_issues_count: 0,
     visibility: 'private' as const,
     private: true,
     archived: false,

@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from 'node:util'
 import { firestoreSlugs, prepareInitialSlug } from './organization-slug.server.ts'
 import {
   firestoreTransaction,
@@ -101,6 +102,25 @@ function mapGovernedAccount(id: string, data: AccountDocument): GovernedAccount 
   }
 }
 
+function timestampTeams(current: GovernedAccount, teams: ReadonlyArray<Team>) {
+  const now = Date.now()
+  const previous = new Map(current.teams?.map((team) => [team.id, team]))
+  return teams.map((team) => {
+    const prior = previous.get(team.id)
+    if (!prior || prior.incarnation !== team.incarnation)
+      return { ...team, createdAt: now, updatedAt: now }
+    const { createdAt, updatedAt, ...facts } = prior
+    const next = { ...team }
+    delete next.createdAt
+    delete next.updatedAt
+    if (isDeepStrictEqual(next, facts)) return prior
+    return {
+      ...next,
+      ...(createdAt !== undefined && { createdAt }),
+      updatedAt: Math.max(now, updatedAt ?? 0),
+    }
+  })
+}
 function ownershipDocuments(db: Firestore) {
   const accounts = db.collection('accounts')
   const receipts = db.collection('accountCreationReceipts')
@@ -294,6 +314,7 @@ function ownershipDocuments(db: Firestore) {
     initialize?.()
     transaction.update(accounts.doc(id), {
       ...patch,
+      ...(patch.teams && { teams: timestampTeams(current, patch.teams) }),
       ...(patch.enterpriseId !== undefined && { invitations: [], invitedEnterprises: [] }),
       ...(patch.invitations && {
         invitedEnterprises: patch.invitations.map((i) => i.enterpriseId),
@@ -386,7 +407,10 @@ function ownershipDocuments(db: Firestore) {
           !(await invalidateTeamAccess(transaction, current, teams))
         )
           return false
-        transaction.update(accounts.doc(id), { teams, version: version + 1 })
+        transaction.update(accounts.doc(id), {
+          teams: timestampTeams(current, teams),
+          version: version + 1,
+        })
         markAccountAccessChange(db, transaction, id)
         return true
       })
@@ -409,7 +433,7 @@ function ownershipDocuments(db: Firestore) {
           ...retainedPublicMembers(current, facts.members),
           members: facts.members,
           directOwners: facts.directOwners,
-          ...(teams && { teams }),
+          ...(teams && { teams: timestampTeams(current, teams) }),
           version: version + 1,
         })
         markAccountAccessChange(db, transaction, id)
@@ -427,6 +451,18 @@ function ownershipDocuments(db: Firestore) {
 export function firestoreOwnership(db: Firestore) {
   const store = ownershipDocuments(db)
   return {
+    async organizationDates(id: string) {
+      const doc = await db.collection('accounts').doc(id).get()
+      if (!doc.exists || !doc.createTime || !doc.updateTime) return
+      const account = mapGovernedAccount(id, doc.data() as AccountDocument)
+      if (account?.kind !== 'Organization') return
+      // An organization is removed on deletion. There is no archived organization state.
+      return {
+        created_at: doc.createTime.toDate().toISOString(),
+        updated_at: doc.updateTime.toDate().toISOString(),
+        archived_at: null,
+      }
+    },
     read: (id: string) => store.read(id),
     readEffective: (id: string) => store.readEffective(id),
     memberships: (subject: string) => store.memberships(subject),

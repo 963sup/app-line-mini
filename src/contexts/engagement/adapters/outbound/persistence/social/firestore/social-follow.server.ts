@@ -49,6 +49,14 @@ function followId(follower: string, followed: string) {
   return stableTupleKey([follower, followed])
 }
 
+export async function publicFollowCounts(db: Firestore, id: string) {
+  const edges = db.collection('accountFollows')
+  const [followers, following] = await Promise.all([
+    edges.where('followed', '==', id).count().get(),
+    edges.where('follower', '==', id).count().get(),
+  ])
+  return { followers: followers.data().count, following: following.data().count }
+}
 export function setFirestoreFollow(db: Firestore, subject: string): SetFollow {
   return async (id, following) => {
     if (!isValidProfileUid(subject) || !isValidProfileUid(id) || !canFollowProfile(subject, id))

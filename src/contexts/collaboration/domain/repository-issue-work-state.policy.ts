@@ -50,7 +50,8 @@ export function planIssueChange(
   if (!state) return
   const recipient = command.action === 'assign' ? command.assigneeId : null
   const publishes =
-    command.action !== 'assign' || (recipient !== null && recipient !== current.assigneeId)
+    command.action !== 'classify' &&
+    (command.action !== 'assign' || (recipient !== null && recipient !== current.assigneeId))
   const previous = current.collaborationRevision ?? 0
   if (publishes && !canAdvanceVersion(previous)) return
   const revision = publishes ? previous + 1 : undefined

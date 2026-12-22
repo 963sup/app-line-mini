@@ -350,21 +350,42 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
       .map((row) => db.collection('repositoryVersionControls').doc(row.id))
     const history = new Map<
       string,
-      { fork: boolean; pushedAt?: number; defaultBranch?: string; historyLoaded: boolean }
+      {
+        openWork?: number
+        fork: boolean
+        pushedAt?: number
+        defaultBranch?: string
+        historyLoaded: boolean
+      }
     >()
     for (let i = 0; i < refs.length; i += 40) {
       const [first, ...rest] = refs.slice(i, i + 40)
       for (const doc of await readSnapshots(transaction, [first, ...rest], {
         fieldMask:
           directoryFacts.sort === 'pushed'
-            ? ['fork', 'defaultBranch', 'commits']
+            ? ['fork', 'defaultBranch', 'commits', ...(repositoryId ? ['pulls'] : [])]
             : ['fork', 'defaultBranch'],
       })) {
         if (!doc.exists) continue
         const commits = doc.get('commits') as Array<{ committedAt: number }> | undefined
         const latest = commits?.reduce((t, x) => Math.max(t, x.committedAt), 0)
         const branch: unknown = doc.get('defaultBranch')
+        // Only the authorized detail path loads proposal history. Directory pages avoid per-row queries.
+        let openWork
+        if (repositoryId === doc.id && directoryFacts.sort === 'pushed') {
+          const pulls = doc.get('pulls') as VersionState['pulls'] | undefined
+          const issues = await transaction.get(
+            db
+              .collection('issues')
+              .where('repositoryId', '==', doc.id)
+              .where('closeReason', '==', null)
+              .count(),
+          )
+          openWork =
+            issues.data().count + (pulls?.filter((p) => p.request.state === 'open').length ?? 0)
+        }
         history.set(doc.id, {
+          ...(openWork !== undefined && { openWork }),
           fork: Boolean(doc.get('fork')),
           historyLoaded: directoryFacts.sort === 'pushed',
           ...(typeof branch === 'string' && { defaultBranch: branch }),
@@ -686,6 +707,39 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
       )
     },
     /** The public catalog exposes the same fields as a public repository summary. */
+    async teamRepositoryCount(
+      subject: string,
+      ownerId: string,
+      teamId: string,
+      incarnation: string,
+    ) {
+      return runFirestoreTransaction(
+        db,
+        async (tx) => {
+          const account = await withFirestoreTransactionScope(db, tx, (scope) =>
+            readAccountOwnership(ownerId, scope),
+          )
+          if (
+            !account ||
+            !isAccountMember(subject, account) ||
+            !account.teams?.some(
+              (t) =>
+                t.id === teamId && t.ownerAccountId === ownerId && t.incarnation === incarnation,
+            )
+          )
+            return
+          const rows = await queryDocuments(tx, repositories.where('ownerId', '==', ownerId))
+          return rows.filter((doc) => {
+            const r = storedRepository(doc.data())
+            return (
+              r.teamReads?.some((g) => g.id === teamId && g.incarnation === incarnation) &&
+              effectiveRepositoryPermission(r, subject, account).canRead
+            )
+          }).length
+        },
+        { readOnly: true },
+      )
+    },
     async personalRepositoryCounts(subject: string) {
       const owned = repositories.where('ownerId', '==', subject)
       return runFirestoreTransaction(db, async (transaction) => {

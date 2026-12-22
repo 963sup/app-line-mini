@@ -491,6 +491,7 @@
         "repository/issue.detail",
         "repository/issue.list",
         "repository/issue/manage-issue/assign",
+        "repository/issue/manage-issue/classify",
         "repository/issue/manage-issue/close",
         "repository/issue/manage-issue/create",
         "repository/issue/manage-issue/reopen",
@@ -1013,8 +1014,8 @@
     }
   ],
   "cases": [
-    {"file":"tests/properties/properties-governance-rest.test.ts","title":"reads authorized organization and team names and requires versioned patches with no injected selector","digest":"d850c6150db8ab13146454b639c86dfbd357d0b7987ac12aeb08cc0636d32e42","observations":{"account/ownership/read-organization":"現行組織及團隊名稱只從授權範圍讀取","account/ownership/update-organization":"拒絕注入目標與版本衝突","account/team/read-team":"現行組織及團隊名稱只從授權範圍讀取","account/team/update-team":"拒絕注入目標與版本衝突"}},
-    {"file":"tests/properties/properties-governance-rest.test.ts","title":"removes direct read and role together at one observed version and preserves independent sources","digest":"25ef089553241a6a4d9991ff4c30ba3d604a7c8a734107ebb8fad8ca31c664ba","observations":{"repository/access/remove-collaborator":"同一版本撤除兩種直接授權並保留獨立來源"}},
+    {"file":"tests/properties/properties-governance-rest.test.ts","title":"reads authorized organization and team names and requires versioned patches with no injected selector","digest":"d905568db0f0539dff4a06483ffeba3e4bfc5b1160f72ab8f5f8e1274e79aa6d","observations":{"account/ownership/read-organization":"現行組織及團隊名稱只從授權範圍讀取","account/ownership/update-organization":"拒絕注入目標與版本衝突","account/team/read-team":"現行組織及團隊名稱只從授權範圍讀取","account/team/update-team":"拒絕注入目標與版本衝突"}},
+    {"file":"tests/properties/properties-governance-rest.test.ts","title":"removes direct read and role together at one observed version and preserves independent sources","digest":"7543cabfe438cc24626c6ffd64fbb740a4e77c7cddcc28c0407f14523a768300","observations":{"repository/access/remove-collaborator":"同一版本撤除兩種直接授權並保留獨立來源"}},
     {"file":"tests/properties/properties-governance-rest.test.ts","title":"rejects injected identities, stale names and unversioned removal before dispatch","digest":"85d1e3d0ce3511c0f0119c0b7dcc6c508c3c21e10e072045cb1afede2da0862d","observations":{"account/ownership/delete-organization":"拒絕舊名稱、注入與無版本請求，衝突回傳 409","account/team/delete-team":"拒絕舊名稱、注入與無版本請求，衝突回傳 409","repository/access/remove-collaborator":"拒絕舊名稱、注入與無版本請求，衝突回傳 409"}},
     {"file":"tests/properties/properties-governance-rest.test.ts","title":"checks actual collaborators and binds a single versioned role grant to the named user","digest":"0293b62c33042eb5914dedc49ab6afe52b5e94d37766dfb4f53ef7232f1fb895","observations":{"repository/access/check-collaborator":"按現行名稱查詢並拒絕指定其他使用者，版本 0 寫入指定角色","repository/access/add-collaborator":"按現行名稱查詢並拒絕指定其他使用者，版本 0 寫入指定角色"}},
     {
@@ -1074,8 +1075,9 @@
     {
       "file": "tests/e2e/e2e-information.spec.ts",
       "title": "named repository addresses share numbers, isolate readers and follow renames",
-      "digest": "65dc9087e50933f1dc337111deb9af0ced99bc189ae1d967e76493efa3416db9",
+      "digest": "d6a19db33181d181731750346bf50623234fe07057a575034ea8e953fe269954",
       "observations": {
+        "repository/issue/manage-issue/classify": "無效里程碑回滾標籤變更，清空後拒絕舊版並重新指派分類。",
         "repository/repository/manage-repository/publish": "公開後拒絕舊版本隱藏，現行版本可收回並讀回私有狀態",
         "project/list-user-projects": "依登入者公開名稱讀回新專案及其編號",
         "project/add-user-item": "透過擁有者、儲存庫及議題編號新增專案項目",
@@ -1265,7 +1267,7 @@
     {
       "file": "tests/e2e/e2e-business.spec.ts",
       "title": "only owners can change membership, teams and governance",
-      "digest": "ac281d68f67066251e01bf05fa6ef0f519046a601fbfe2dfcaab5df19f699cbf",
+      "digest": "43f2797e56c5e80826269d2ff85881f3f045fb31a6cda882be186fc4d086b054",
       "observations": {
         "iam/membership/add-member": "具版本條件加入，舊版重送回傳衝突",
         "iam/membership/read-member": "直接擁有者讀回，非擁有者被拒絕",

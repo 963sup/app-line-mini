@@ -37,19 +37,23 @@ const metadata = {
     ),
   ),
 }
+const classification = {
+  labels: v.optional(
+    v.pipe(
+      v.array(v.pipe(v.string(), v.trim(), v.nonEmpty(), v.maxLength(100))),
+      v.maxLength(50),
+      v.check((names) => new Set(names.map((name) => name.toLowerCase())).size === names.length),
+    ),
+  ),
+  milestone: v.optional(v.nullable(v.pipe(v.number(), v.safeInteger(), v.minValue(1)))),
+}
 const commandBodies = {
+  classify: v.strictObject({ ...actor, ...classification, expectedVersion: version }),
   create: v.strictObject({
     ...actor,
     title: resourceFieldSchema,
     ...metadata,
-    labels: v.optional(
-      v.pipe(
-        v.array(v.pipe(v.string(), v.trim(), v.nonEmpty(), v.maxLength(100))),
-        v.maxLength(50),
-        v.check((names) => new Set(names.map((name) => name.toLowerCase())).size === names.length),
-      ),
-    ),
-    milestone: v.optional(v.nullable(v.pipe(v.number(), v.safeInteger(), v.minValue(1)))),
+    ...classification,
     parent_issue_id: v.optional(
       v.pipe(v.string(), v.nonEmpty(), v.maxLength(1500), v.regex(/^[^/]+$/)),
     ),
@@ -77,6 +81,9 @@ const commandBodies = {
   close: v.strictObject({
     ...actor,
     state: v.literal('closed'),
+    duplicate_issue_id: v.optional(
+      v.pipe(v.string(), v.nonEmpty(), v.maxLength(1500), v.regex(/^[^/]+$/)),
+    ),
     state_reason: v.optional(v.string()),
     expectedVersion: version,
   }),
@@ -90,13 +97,29 @@ const commandBodies = {
 
 /** Route-supplied addresses remain separate from untrusted request fields. */
 export function issueCommandInput(
-  action: 'create' | 'comment' | 'assign' | 'close' | 'reopen' | 'edit',
+  action: 'classify' | 'create' | 'comment' | 'assign' | 'close' | 'reopen' | 'edit',
 ) {
   return v.pipe(
     v.strictObject({ resource, body: commandBodies[action] }),
     v.rawTransform(({ dataset, addIssue, NEVER }) => {
       try {
         const body = dataset.value.body
+        if (action === 'classify') {
+          if (!('expectedVersion' in body) || !('labels' in body || 'milestone' in body))
+            throw Error('Missing classification')
+          const { ownerId, repositoryId, issueNumber } = parseIssueResource(dataset.value.resource)
+          if (!issueNumber) throw Error('Missing issue')
+          return {
+            ...expectedActor(body),
+            action,
+            ownerId,
+            repositoryId,
+            issueNumber,
+            expectedVersion: body.expectedVersion,
+            labels: body.labels,
+            milestone: body.milestone,
+          }
+        }
         const command = parseManageIssueInput(body, {
           ...dataset.value.resource,
           comments: action === 'comment',

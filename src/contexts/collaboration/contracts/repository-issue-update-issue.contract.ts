@@ -3,6 +3,7 @@ import { assignmentInput, issueCommandInput } from './repository-issue-operation
 import { issueMutationOutput } from './repository-issue.schema.ts'
 
 const actions = {
+  classify: { operationId: 'repository.issue.classify', input: issueCommandInput('classify') },
   assign: { operationId: 'repository.issue.assign', input: assignmentInput },
   close: { operationId: 'repository.issue.close', input: issueCommandInput('close') },
   reopen: { operationId: 'repository.issue.reopen', input: issueCommandInput('reopen') },
@@ -18,6 +19,7 @@ export const updateIssueContract = {
   },
   actions,
   input: v.union([
+    actions.classify.input,
     actions.assign.input,
     actions.close.input,
     actions.reopen.input,

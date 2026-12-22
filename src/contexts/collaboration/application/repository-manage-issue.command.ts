@@ -26,6 +26,7 @@ export async function manageIssue(
     !access.canModerate
   )
     return { status: 'forbidden' } as const
+  if (command.action === 'classify' && !access.canModerate) return { status: 'forbidden' } as const
   if (command.action === 'create' && command.parentIssueId && !access.canManage)
     return { status: 'forbidden' } as const
   if (command.action === 'create' && command.initialAssigneeId) {

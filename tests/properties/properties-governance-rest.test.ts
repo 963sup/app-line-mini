@@ -44,7 +44,19 @@ vi.mock('../../src/bootstrap/bootstrap-public.server.ts', () => ({
 }))
 vi.mock('../../src/bootstrap/operations/account/account-public.server.ts', () => ({
   manageOwnersForActor: write,
-  publicRepositoryCount: () => Promise.resolve(3),
+  organizationPublication: () =>
+    Promise.resolve({
+      public_repos: 3,
+      public_gists: 4,
+      followers: 5,
+      following: 6,
+      created_at: '2025-01-01T00:00:00.000Z',
+      updated_at: '2025-01-02T00:00:00.000Z',
+      archived_at: null,
+      has_organization_projects: true,
+      has_repository_projects: true,
+    }),
+  teamRepositoryCount: () => Promise.resolve(2),
   listMyAccountsForActor: write,
   manageTeamsForActor: write,
   resolveUsernameForActor: resolve,
@@ -163,7 +175,17 @@ it('reads authorized organization and team names and requires versioned patches 
         ? { status: 'conflict' }
         : {
             status: 'ok',
-            teams: [{ id: teamId, membersCount: 2, ownerAccountId: accountId, name: 'Ops' }],
+            teams: [
+              {
+                id: teamId,
+                membersCount: 2,
+                createdAt: 1000,
+                updatedAt: 2000,
+                incarnation: 'generation',
+                ownerAccountId: accountId,
+                name: 'Ops',
+              },
+            ],
           },
   )
   const request = new Request('https://example.org/api/orgs/acme')
@@ -172,6 +194,14 @@ it('reads authorized organization and team names and requires versioned patches 
       id: accountId,
       name: 'Acme',
       public_repos: 3,
+      public_gists: 4,
+      followers: 5,
+      following: 6,
+      created_at: '2025-01-01T00:00:00.000Z',
+      updated_at: '2025-01-02T00:00:00.000Z',
+      archived_at: null,
+      has_organization_projects: true,
+      has_repository_projects: true,
       login: 'acme',
       hooks_url: 'https://example.org/api/orgs/acme/hooks',
     },
@@ -180,6 +210,10 @@ it('reads authorized organization and team names and requires versioned patches 
     id: teamId,
     name: 'Ops',
     slug: 'ops',
+    created_at: '1970-01-01T00:00:01.000Z',
+    updated_at: '1970-01-01T00:00:02.000Z',
+    repos_count: 2,
+    organization: { id: accountId, public_repos: 3, public_gists: 4, followers: 5, following: 6 },
     type: 'organization',
     notification_setting: 'notifications_enabled',
     repositories_url: 'https://example.org/api/orgs/acme/teams/ops/repos',

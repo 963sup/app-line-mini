@@ -34,6 +34,7 @@ export function issueResource(
     comments,
     commentCount,
     issueType,
+    duplicateIssueId,
     workflowStatus,
     issueFields,
     classification,
@@ -46,6 +47,7 @@ export function issueResource(
   const path = root(route) + '/issues/' + issue.number
   return {
     ...rest,
+    duplicate_issue_id: duplicateIssueId ?? null,
     node_id: 'Issue:' + issue.id,
     user: user(issue.createdBy),
     assignee: user(issue.assigneeId),

@@ -76,6 +76,12 @@ export async function visibleTeams(
         result.push({
           id: team.id,
           ...(owner === selectedAccount && {
+            ...(team.createdAt !== undefined &&
+              team.updatedAt !== undefined && {
+                createdAt: team.createdAt,
+                updatedAt: team.updatedAt,
+                incarnation: team.incarnation,
+              }),
             membersCount: new Set(team.members.filter((id) => owner.members.includes(id))).size,
           }),
           name: team.name,

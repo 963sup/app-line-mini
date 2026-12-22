@@ -1,4 +1,7 @@
-import { repositoryIdentityFields } from './repository-projection.schema.ts'
+import {
+  repositoryFeatureFields,
+  repositoryIdentityFields,
+} from './repository-projection.schema.ts'
 import { validHomepage } from '../domain/repository-definition.factory.ts'
 import * as v from 'valibot'
 import { resourceFieldSchema } from './repository-resource-fields.schema.ts'
@@ -22,6 +25,9 @@ export const createRepositoryContract = {
       name: v.string(),
       homepage: v.nullable(v.string()),
       description: v.nullable(v.string()),
+      ...repositoryFeatureFields,
+      open_issues: v.pipe(v.number(), v.safeInteger(), v.minValue(0)),
+      open_issues_count: v.pipe(v.number(), v.safeInteger(), v.minValue(0)),
       visibility: v.literal('private'),
       default_branch: v.string(),
       created_at: v.string(),

@@ -32,7 +32,8 @@ export type IssueClosed = EventFact<'issue.closed'> &
 
 export type IssueChange =
   | { action: 'assign'; assigneeId: string | null }
-  | { action: 'close'; reason: CloseReason }
+  | { action: 'classify'; labels?: Array<string>; milestone?: number | null }
+  | { action: 'close'; reason: CloseReason; duplicateIssueId?: string }
   | { action: 'reopen' }
 
 type IssueState = { assigneeId: string | null; closeReason: CloseReason | null; version: number }
@@ -45,6 +46,8 @@ export function changeIssue(state: IssueState, version: number, command: IssueCh
   if (state.version !== version || !canAdvanceVersion(version)) return undefined
   const next = { ...state, version: version + 1 }
   switch (command.action) {
+    case 'classify':
+      return command.labels !== undefined || command.milestone !== undefined ? next : undefined
     case 'assign':
       return { ...next, assigneeId: command.assigneeId }
     case 'close':

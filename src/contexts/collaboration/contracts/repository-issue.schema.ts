@@ -115,6 +115,7 @@ const issue = v.object({
     ),
   ),
   assigneeId: v.nullable(v.string()),
+  duplicateIssueId: v.optional(v.nullable(v.string())),
   closeReason: v.nullable(closeReason),
   version: v.number(),
 }) satisfies v.GenericSchema<unknown, Omit<Issue, 'collaborationRevision'>>
@@ -128,7 +129,8 @@ export const issueCommentOutput = v.union([
 ])
 
 const issueResource = v.object({
-  ...v.omit(issue, ['comments', 'workflowStatus']).entries,
+  ...v.omit(issue, ['comments', 'workflowStatus', 'duplicateIssueId']).entries,
+  duplicate_issue_id: v.optional(v.nullable(v.string())),
   workflow_status: v.optional(v.string()),
   node_id: v.string(),
   type: v.nullable(v.string()),

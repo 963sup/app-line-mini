@@ -235,6 +235,11 @@ it('keeps creation authority on the directory RPC and exposes repository arrays 
   const rows = directory.repositories.map((row) => ({
     ...row,
     node_id: 'Repository:' + row.id,
+    has_issues: true,
+    has_wiki: true,
+    has_projects: true,
+    has_discussions: true,
+    has_pages: false,
     visibility: 'private',
     private: true,
     description: null,
@@ -634,15 +639,24 @@ it('audits a complete PATCH once and rejects partial, duplicate or foreign actio
       expect.arrayContaining(
         contract === repo
           ? ['name', 'description', 'archived', 'private', 'visibility']
-          : ['title', 'body', 'state', 'state_reason', 'assignee', 'assignees'],
+          : [
+              'title',
+              'body',
+              'state',
+              'state_reason',
+              'assignee',
+              'assignees',
+              'labels',
+              'milestone',
+              'duplicate_issue_id',
+            ],
       ),
     )
     for (const key of [
       'action',
       'resource',
       'ownerId',
-      ...(contract === issue ? ['private'] : []),
-      'labels',
+      ...(contract === issue ? ['private'] : ['labels']),
     ])
       expect(fields).not.toContain(key)
     for (const bad of [
@@ -677,9 +691,7 @@ it('reports shared PATCH coverage once, retaining response and incomplete dispat
     (await auditGitHub(routes, actions)).issues.filter((i) => i.endpoint === 'PATCH ' + path)
   const full = await audit(ops)
   expect(full.some((i) => i.rule === 'dispatch')).toBe(false)
-  expect(full.filter((i) => i.rule === 'request')).toHaveLength(1)
-  expect(full.find((i) => i.rule === 'request')?.detail).toContain('labels')
-  expect(full.find((i) => i.rule === 'request')?.detail).not.toContain('title')
+  expect(full.filter((i) => i.rule === 'request')).toEqual([])
   expect(full.filter((i) => i.rule === 'response')).toEqual([])
   const auditResult = await auditGitHub(routes, ops)
   const representations = auditResult.representations.filter((i) => i.endpoint === 'PATCH ' + path)
@@ -951,6 +963,13 @@ it('keeps public identities on successful writes and enforces integer references
       description: null,
       visibility: 'private',
       pushed_at: null,
+      has_issues: true,
+      has_wiki: true,
+      has_projects: true,
+      has_discussions: true,
+      has_pages: false,
+      open_issues: 0,
+      open_issues_count: 0,
       default_branch: 'main',
       created_at: '2026-01-01T00:00:00.000Z',
       updated_at: '2026-01-01T00:00:00.000Z',
@@ -1332,6 +1351,7 @@ it('uses the authorized document branch in directory and detail without exposing
     id: 'r',
     name: 'site',
     defaultBranch: 'review',
+    openWork: 3,
     fork: true,
     createdAt: 1000,
     pushedAt: 0,
@@ -1341,6 +1361,13 @@ it('uses the authorized document branch in directory and detail without exposing
     const full = project(row)
     expect(full).toMatchObject({
       default_branch: 'review',
+      has_issues: true,
+      has_wiki: true,
+      has_projects: true,
+      has_discussions: true,
+      has_pages: false,
+      open_issues: 3,
+      open_issues_count: 3,
       private: true,
       visibility: 'internal',
       fork: true,
@@ -1350,6 +1377,8 @@ it('uses the authorized document branch in directory and detail without exposing
     const limited = { ...row, summaryOnly: true }
     for (const key of [
       'default_branch',
+      'open_issues',
+      'open_issues_count',
       'created_at',
       'updated_at',
       'pushed_at',
@@ -1407,6 +1436,13 @@ it('requires an organization address on creation and on every organization direc
     id: 'r',
     name: 'site',
     node_id: 'Repository:r',
+    has_issues: true,
+    has_wiki: true,
+    has_projects: true,
+    has_discussions: true,
+    has_pages: false,
+    open_issues: 0,
+    open_issues_count: 0,
     visibility: 'private',
     private: true,
     archived: false,
@@ -1435,4 +1471,31 @@ it('requires an organization address on creation and on every organization direc
         .success,
     ).toBe(named)
   }
+})
+
+it('rejects ambiguous classification and duplicate closure while preserving immutable issue IDs', async () => {
+  const { updateIssueContract: c } =
+    await import('../../src/contexts/collaboration/contracts/repository-issue-update-issue.contract.ts')
+  const { safeParse } = await import('valibot')
+  const parse = (fields: object) =>
+    safeParse(c.input, {
+      resource: { ownerId: 'org', repositoryId: 'repo', issueNumber: '3' },
+      body: { expectedVersion: 1, ...fields },
+    })
+  expect(parse({ labels: [], milestone: null }).output).toMatchObject({
+    action: 'classify',
+    labels: [],
+    milestone: null,
+  })
+  const duplicate = { state: 'closed', state_reason: 'duplicate', duplicate_issue_id: 'stable' }
+  expect(parse(duplicate).output).toMatchObject({ action: 'close', duplicateIssueId: 'stable' })
+  for (const body of [
+    { ...duplicate, duplicate_issue_id: 1 },
+    { ...duplicate, state_reason: 'completed' },
+    { labels: ['A', 'a'] },
+    { milestone: 0 },
+    { labels: [], state: 'open' },
+    { labels: [], assignee: 'a' },
+  ])
+    expect(parse(body).success).toBe(false)
 })

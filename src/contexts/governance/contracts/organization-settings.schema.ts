@@ -26,19 +26,32 @@ const failure = v.object({
 })
 const identity = {
   status: v.literal('ok'),
-  id: v.pipe(v.string(), v.nonEmpty()),
+  id: v.pipe(v.string(), v.nonEmpty(), v.maxLength(128)),
   node_id: v.string(),
   url: v.string(),
   html_url: v.string(),
   name: v.nullable(v.string()),
   repos_url: v.string(),
 }
+const count = v.pipe(v.number(), v.safeInteger(), v.minValue(0))
+const timestamp = v.pipe(v.string(), v.isoTimestamp())
+const publication = {
+  public_repos: count,
+  public_gists: count,
+  followers: count,
+  following: count,
+  created_at: timestamp,
+  updated_at: timestamp,
+  archived_at: v.nullable(timestamp),
+  has_organization_projects: v.boolean(),
+  has_repository_projects: v.boolean(),
+}
 export const organizationSettings = v.union([
   v.object({
     ...identity,
     ...organizationSummary.entries,
     version: v.number(),
-    public_repos: v.pipe(v.number(), v.safeInteger(), v.minValue(0)),
+    ...publication,
     members_url: v.string(),
     type: v.literal('Organization'),
   }),
@@ -52,8 +65,11 @@ export const teamSettings = v.union([
       ...organizationSummary.entries,
       html_url: v.string(),
       type: v.literal('Organization'),
-      public_repos: v.pipe(v.number(), v.safeInteger(), v.minValue(0)),
+      ...publication,
     }),
+    created_at: v.pipe(v.string(), v.isoTimestamp()),
+    updated_at: v.pipe(v.string(), v.isoTimestamp()),
+    repos_count: v.pipe(v.number(), v.safeInteger(), v.minValue(0)),
     members_count: v.pipe(v.number(), v.safeInteger(), v.minValue(0)),
     type: v.literal('organization'),
     permission: v.picklist(['pull', 'push', 'admin']),
