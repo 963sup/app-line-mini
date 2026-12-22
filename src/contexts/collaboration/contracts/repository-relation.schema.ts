@@ -1,5 +1,6 @@
 import * as v from 'valibot'
 
+export { publicationIdentity } from '../domain/repository-publication-identity.vo.ts'
 export { retainedCommit } from '../domain/repository-relation.vo.ts'
 export const text = v.pipe(v.string(), v.trim(), v.nonEmpty(), v.maxLength(4096))
 export const identifier = v.pipe(v.string(), v.nonEmpty(), v.maxLength(1500))
@@ -29,9 +30,10 @@ export const subscription = v.object({
   url: text,
   repository_url: text,
 })
-export const comment = v.object({ ...base, body: text, commit_id: text })
+const publication = { ...base, node_id: text, updated_at: text }
+export const comment = v.object({ ...publication, body: text, commit_id: text })
 export const check = v.object({
-  ...base,
+  ...publication,
   sha: text,
   state: v.picklist(['error', 'failure', 'pending', 'success']),
   context: text,
@@ -39,7 +41,8 @@ export const check = v.object({
   target_url: v.nullable(web),
 })
 export const deployment = v.object({
-  ...base,
+  ...publication,
+  repository_url: text,
   ref: text,
   sha: text,
   task: text,
@@ -48,6 +51,7 @@ export const deployment = v.object({
 })
 export const hook = v.object({
   ...base,
+  updated_at: text,
   name: v.literal('web'),
   active: v.literal(false),
   config: v.object({ url: web, content_type: v.literal('json') }),
@@ -55,6 +59,7 @@ export const hook = v.object({
 })
 export const release = v.object({
   ...base,
+  node_id: text,
   tag_name: text,
   target_commitish: text,
   name: text,

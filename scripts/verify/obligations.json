@@ -1115,7 +1115,7 @@
     {
       "file": "tests/e2e/e2e-information.spec.ts",
       "title": "named repository addresses share numbers, isolate readers and follow renames",
-      "digest": "0e6a0edb2a8e093c3f8e2252595c872b2ea0e7d92975647baa02c7260cb85ad6",
+      "digest": "d0289bf2c18b3ec87f986512f55924ba83f2091fbd2d3ee92d3bc0a9b975bd5d",
       "observations": {
         "repository/list-contributors": "驗證私有名單隔離與分頁參數，拒絕身分覆寫。",
         "repository/list-stargazers": "驗證私有名單隔離與分頁參數，拒絕身分覆寫。",

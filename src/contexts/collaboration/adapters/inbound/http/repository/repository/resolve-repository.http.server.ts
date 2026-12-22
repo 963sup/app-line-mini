@@ -9,7 +9,7 @@ import {
 export type RepositoryRoute = { owner: string; repo: string }
 
 /** Resolve only public addresses. Each source operation still verifies access. */
-export async function resolveRepositoryRoute<T extends RepositoryRoute>(
+export async function resolveRepositoryAddress<T extends RepositoryRoute>(
   request: Request,
   route: T,
 ) {
@@ -44,5 +44,16 @@ export async function resolveRepositoryRoute<T extends RepositoryRoute>(
       headers: { location: url.pathname + url.search, 'cache-control': 'private, no-store' },
     })
   }
-  return { ...rest, ownerId: result.ownerId, repositoryId: result.id }
+  return {
+    scope: { ...rest, ownerId: result.ownerId, repositoryId: result.id },
+    address: { owner: result.username, repo: result.slug },
+  }
+}
+
+export async function resolveRepositoryRoute<T extends RepositoryRoute>(
+  request: Request,
+  route: T,
+) {
+  const result = await resolveRepositoryAddress(request, route)
+  return result instanceof Response ? result : result.scope
 }

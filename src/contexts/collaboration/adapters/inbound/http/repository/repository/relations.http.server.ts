@@ -27,7 +27,7 @@ import {
   contractJsonEndpoint,
   httpResult,
 } from '../../../../../../../infrastructure/http/response/http-json-endpoint.server.ts'
-import { resolveRepositoryRoute } from './resolve-repository.http.server.ts'
+import { resolveRepositoryAddress } from './resolve-repository.http.server.ts'
 import type { RepositoryRoute } from './resolve-repository.http.server.ts'
 import {
   createCommitCommentResult,
@@ -63,9 +63,9 @@ export async function listAssignees({
   request: Request
   params: RepositoryRoute
 }) {
-  const result = await resolveRepositoryRoute(request, route)
+  const result = await resolveRepositoryAddress(request, route)
   if (result instanceof Response) return result
-  const scope = { ownerId: result.ownerId, repositoryId: result.repositoryId }
+  const scope = { ownerId: result.scope.ownerId, repositoryId: result.scope.repositoryId }
   return contractJsonEndpoint(
     request,
     listAssigneesContract,
@@ -74,7 +74,7 @@ export async function listAssignees({
         withPrincipal(request, input, async (actor) => {
           const gate = await publicationsForActor(actor, scope, 'scope')
           if (gate.status !== 'ok') return gate
-          return listAssigneesResult(actor, scope, input, request, route)
+          return listAssigneesResult(actor, scope, input, request, result.address)
         }),
       )
       if (value.status !== 'ok') return value
@@ -92,9 +92,9 @@ export async function listTeams({
   request: Request
   params: RepositoryRoute
 }) {
-  const result = await resolveRepositoryRoute(request, route)
+  const result = await resolveRepositoryAddress(request, route)
   if (result instanceof Response) return result
-  const scope = { ownerId: result.ownerId, repositoryId: result.repositoryId }
+  const scope = { ownerId: result.scope.ownerId, repositoryId: result.scope.repositoryId }
   return contractJsonEndpoint(
     request,
     listTeamsContract,
@@ -103,7 +103,7 @@ export async function listTeams({
         withPrincipal(request, input, async (actor) => {
           const gate = await publicationsForActor(actor, scope, 'scope')
           if (gate.status !== 'ok') return gate
-          return listTeamsResult(actor, scope, input, request, route)
+          return listTeamsResult(actor, scope, input, request, result.address)
         }),
       )
       if (value.status !== 'ok') return value
@@ -121,9 +121,9 @@ export async function listEvents({
   request: Request
   params: RepositoryRoute
 }) {
-  const result = await resolveRepositoryRoute(request, route)
+  const result = await resolveRepositoryAddress(request, route)
   if (result instanceof Response) return result
-  const scope = { ownerId: result.ownerId, repositoryId: result.repositoryId }
+  const scope = { ownerId: result.scope.ownerId, repositoryId: result.scope.repositoryId }
   return contractJsonEndpoint(
     request,
     listEventsContract,
@@ -132,7 +132,7 @@ export async function listEvents({
         withPrincipal(request, input, async (actor) => {
           const gate = await publicationsForActor(actor, scope, 'scope')
           if (gate.status !== 'ok') return gate
-          return listEventsResult(actor, scope, input, request, route)
+          return listEventsResult(actor, scope, input, request, result.address)
         }),
       )
       if (value.status !== 'ok') return value
@@ -150,9 +150,9 @@ export async function listIssueEvents({
   request: Request
   params: RepositoryRoute
 }) {
-  const result = await resolveRepositoryRoute(request, route)
+  const result = await resolveRepositoryAddress(request, route)
   if (result instanceof Response) return result
-  const scope = { ownerId: result.ownerId, repositoryId: result.repositoryId }
+  const scope = { ownerId: result.scope.ownerId, repositoryId: result.scope.repositoryId }
   return contractJsonEndpoint(
     request,
     listIssueEventsContract,
@@ -161,7 +161,7 @@ export async function listIssueEvents({
         withPrincipal(request, input, async (actor) => {
           const gate = await publicationsForActor(actor, scope, 'scope')
           if (gate.status !== 'ok') return gate
-          return listIssueEventsResult(actor, scope, input, request, route)
+          return listIssueEventsResult(actor, scope, input, request, result.address)
         }),
       )
       if (value.status !== 'ok') return value
@@ -179,9 +179,9 @@ export async function readLanguages({
   request: Request
   params: RepositoryRoute
 }) {
-  const result = await resolveRepositoryRoute(request, route)
+  const result = await resolveRepositoryAddress(request, route)
   if (result instanceof Response) return result
-  const scope = { ownerId: result.ownerId, repositoryId: result.repositoryId }
+  const scope = { ownerId: result.scope.ownerId, repositoryId: result.scope.repositoryId }
   return contractJsonEndpoint(
     request,
     readLanguagesContract,
@@ -190,7 +190,7 @@ export async function readLanguages({
         withPrincipal(request, input, async (actor) => {
           const gate = await publicationsForActor(actor, scope, 'scope')
           if (gate.status !== 'ok') return gate
-          return readLanguagesResult(actor, scope, input, request, route)
+          return readLanguagesResult(actor, scope, input, request, result.address)
         }),
       )
       if (value.status !== 'ok') return value
@@ -211,9 +211,9 @@ export async function readArchive({
   request: Request
   params: RepositoryRoute & { ref: string }
 }) {
-  const result = await resolveRepositoryRoute(request, route)
+  const result = await resolveRepositoryAddress(request, route)
   if (result instanceof Response) return result
-  const scope = { ownerId: result.ownerId, repositoryId: result.repositoryId }
+  const scope = { ownerId: result.scope.ownerId, repositoryId: result.scope.repositoryId }
   return contractJsonEndpoint(
     request,
     readArchiveContract,
@@ -222,7 +222,7 @@ export async function readArchive({
         withPrincipal(request, input, async (actor) => {
           const gate = await publicationsForActor(actor, scope, 'scope')
           if (gate.status !== 'ok') return gate
-          return readArchiveResult(actor, scope, input, request, route)
+          return readArchiveResult(actor, scope, input, request, result.address)
         }),
       )
       if (value.status !== 'ok') return value
@@ -243,9 +243,9 @@ export async function mergeBranches({
   request: Request
   params: RepositoryRoute
 }) {
-  const result = await resolveRepositoryRoute(request, route)
+  const result = await resolveRepositoryAddress(request, route)
   if (result instanceof Response) return result
-  const scope = { ownerId: result.ownerId, repositoryId: result.repositoryId }
+  const scope = { ownerId: result.scope.ownerId, repositoryId: result.scope.repositoryId }
   return contractJsonEndpoint(
     request,
     mergeBranchesContract,
@@ -254,7 +254,7 @@ export async function mergeBranches({
         withPrincipal(request, input, async (actor) => {
           const gate = await publicationsForActor(actor, scope, 'scope')
           if (gate.status !== 'ok') return gate
-          return mergeBranchesResult(actor, scope, input, request, route)
+          return mergeBranchesResult(actor, scope, input, request, result.address)
         }),
       )
       if (value.status !== 'ok') return value
@@ -272,9 +272,9 @@ export async function listNotifications({
   request: Request
   params: RepositoryRoute
 }) {
-  const result = await resolveRepositoryRoute(request, route)
+  const result = await resolveRepositoryAddress(request, route)
   if (result instanceof Response) return result
-  const scope = { ownerId: result.ownerId, repositoryId: result.repositoryId }
+  const scope = { ownerId: result.scope.ownerId, repositoryId: result.scope.repositoryId }
   return contractJsonEndpoint(
     request,
     listNotificationsContract,
@@ -283,7 +283,7 @@ export async function listNotifications({
         withPrincipal(request, input, async (actor) => {
           const gate = await publicationsForActor(actor, scope, 'scope')
           if (gate.status !== 'ok') return gate
-          return listNotificationsResult(actor, scope, input, request, route)
+          return listNotificationsResult(actor, scope, input, request, result.address)
         }),
       )
       if (value.status !== 'ok') return value
@@ -301,9 +301,9 @@ export async function readSubscription({
   request: Request
   params: RepositoryRoute
 }) {
-  const result = await resolveRepositoryRoute(request, route)
+  const result = await resolveRepositoryAddress(request, route)
   if (result instanceof Response) return result
-  const scope = { ownerId: result.ownerId, repositoryId: result.repositoryId }
+  const scope = { ownerId: result.scope.ownerId, repositoryId: result.scope.repositoryId }
   return contractJsonEndpoint(
     request,
     readSubscriptionContract,
@@ -312,7 +312,7 @@ export async function readSubscription({
         withPrincipal(request, input, async (actor) => {
           const gate = await publicationsForActor(actor, scope, 'scope')
           if (gate.status !== 'ok') return gate
-          return readSubscriptionResult(actor, scope, input, request, route)
+          return readSubscriptionResult(actor, scope, input, request, result.address)
         }),
       )
       if (value.status !== 'ok') return value
@@ -330,9 +330,9 @@ export async function updateSubscription({
   request: Request
   params: RepositoryRoute
 }) {
-  const result = await resolveRepositoryRoute(request, route)
+  const result = await resolveRepositoryAddress(request, route)
   if (result instanceof Response) return result
-  const scope = { ownerId: result.ownerId, repositoryId: result.repositoryId }
+  const scope = { ownerId: result.scope.ownerId, repositoryId: result.scope.repositoryId }
   return contractJsonEndpoint(
     request,
     updateSubscriptionContract,
@@ -341,7 +341,7 @@ export async function updateSubscription({
         withPrincipal(request, input, async (actor) => {
           const gate = await publicationsForActor(actor, scope, 'scope')
           if (gate.status !== 'ok') return gate
-          return updateSubscriptionResult(actor, scope, input, request, route)
+          return updateSubscriptionResult(actor, scope, input, request, result.address)
         }),
       )
       if (value.status !== 'ok') return value
@@ -359,9 +359,9 @@ export async function deleteSubscription({
   request: Request
   params: RepositoryRoute
 }) {
-  const result = await resolveRepositoryRoute(request, route)
+  const result = await resolveRepositoryAddress(request, route)
   if (result instanceof Response) return result
-  const scope = { ownerId: result.ownerId, repositoryId: result.repositoryId }
+  const scope = { ownerId: result.scope.ownerId, repositoryId: result.scope.repositoryId }
   return contractJsonEndpoint(
     request,
     deleteSubscriptionContract,
@@ -370,7 +370,7 @@ export async function deleteSubscription({
         withPrincipal(request, input, async (actor) => {
           const gate = await publicationsForActor(actor, scope, 'scope')
           if (gate.status !== 'ok') return gate
-          return deleteSubscriptionResult(actor, scope, input, request, route)
+          return deleteSubscriptionResult(actor, scope, input, request, result.address)
         }),
       )
       if (value.status !== 'ok') return value
@@ -388,9 +388,9 @@ export async function listDownloads({
   request: Request
   params: RepositoryRoute
 }) {
-  const result = await resolveRepositoryRoute(request, route)
+  const result = await resolveRepositoryAddress(request, route)
   if (result instanceof Response) return result
-  const scope = { ownerId: result.ownerId, repositoryId: result.repositoryId }
+  const scope = { ownerId: result.scope.ownerId, repositoryId: result.scope.repositoryId }
   return contractJsonEndpoint(
     request,
     listDownloadsContract,
@@ -399,7 +399,7 @@ export async function listDownloads({
         withPrincipal(request, input, async (actor) => {
           const gate = await publicationsForActor(actor, scope, 'scope')
           if (gate.status !== 'ok') return gate
-          return listDownloadsResult(actor, scope, input, request, route)
+          return listDownloadsResult(actor, scope, input, request, result.address)
         }),
       )
       if (value.status !== 'ok') return value
@@ -417,9 +417,9 @@ export async function listCommitComments({
   request: Request
   params: RepositoryRoute
 }) {
-  const result = await resolveRepositoryRoute(request, route)
+  const result = await resolveRepositoryAddress(request, route)
   if (result instanceof Response) return result
-  const scope = { ownerId: result.ownerId, repositoryId: result.repositoryId }
+  const scope = { ownerId: result.scope.ownerId, repositoryId: result.scope.repositoryId }
   return contractJsonEndpoint(
     request,
     listCommitCommentsContract,
@@ -428,7 +428,7 @@ export async function listCommitComments({
         withPrincipal(request, input, async (actor) => {
           const gate = await publicationsForActor(actor, scope, 'scope')
           if (gate.status !== 'ok') return gate
-          return listCommitCommentsResult(actor, scope, input, request, route)
+          return listCommitCommentsResult(actor, scope, input, request, result.address)
         }),
       )
       if (value.status !== 'ok') return value
@@ -446,9 +446,9 @@ export async function createCommitComment({
   request: Request
   params: RepositoryRoute & { commit_sha: string }
 }) {
-  const result = await resolveRepositoryRoute(request, route)
+  const result = await resolveRepositoryAddress(request, route)
   if (result instanceof Response) return result
-  const scope = { ownerId: result.ownerId, repositoryId: result.repositoryId }
+  const scope = { ownerId: result.scope.ownerId, repositoryId: result.scope.repositoryId }
   return contractJsonEndpoint(
     request,
     createCommitCommentContract,
@@ -457,7 +457,7 @@ export async function createCommitComment({
         withPrincipal(request, input, async (actor) => {
           const gate = await publicationsForActor(actor, scope, 'scope')
           if (gate.status !== 'ok') return gate
-          return createCommitCommentResult(actor, scope, input, request, route)
+          return createCommitCommentResult(actor, scope, input, request, result.address)
         }),
       )
       if (value.status !== 'ok') return value
@@ -475,9 +475,9 @@ export async function listStatuses({
   request: Request
   params: RepositoryRoute & { ref: string }
 }) {
-  const result = await resolveRepositoryRoute(request, route)
+  const result = await resolveRepositoryAddress(request, route)
   if (result instanceof Response) return result
-  const scope = { ownerId: result.ownerId, repositoryId: result.repositoryId }
+  const scope = { ownerId: result.scope.ownerId, repositoryId: result.scope.repositoryId }
   return contractJsonEndpoint(
     request,
     listStatusesContract,
@@ -486,7 +486,7 @@ export async function listStatuses({
         withPrincipal(request, input, async (actor) => {
           const gate = await publicationsForActor(actor, scope, 'scope')
           if (gate.status !== 'ok') return gate
-          return listStatusesResult(actor, scope, input, request, route)
+          return listStatusesResult(actor, scope, input, request, result.address)
         }),
       )
       if (value.status !== 'ok') return value
@@ -504,9 +504,9 @@ export async function createStatus({
   request: Request
   params: RepositoryRoute & { sha: string }
 }) {
-  const result = await resolveRepositoryRoute(request, route)
+  const result = await resolveRepositoryAddress(request, route)
   if (result instanceof Response) return result
-  const scope = { ownerId: result.ownerId, repositoryId: result.repositoryId }
+  const scope = { ownerId: result.scope.ownerId, repositoryId: result.scope.repositoryId }
   return contractJsonEndpoint(
     request,
     createStatusContract,
@@ -515,7 +515,7 @@ export async function createStatus({
         withPrincipal(request, input, async (actor) => {
           const gate = await publicationsForActor(actor, scope, 'scope')
           if (gate.status !== 'ok') return gate
-          return createStatusResult(actor, scope, input, request, route)
+          return createStatusResult(actor, scope, input, request, result.address)
         }),
       )
       if (value.status !== 'ok') return value
@@ -533,9 +533,9 @@ export async function listHooks({
   request: Request
   params: RepositoryRoute
 }) {
-  const result = await resolveRepositoryRoute(request, route)
+  const result = await resolveRepositoryAddress(request, route)
   if (result instanceof Response) return result
-  const scope = { ownerId: result.ownerId, repositoryId: result.repositoryId }
+  const scope = { ownerId: result.scope.ownerId, repositoryId: result.scope.repositoryId }
   return contractJsonEndpoint(
     request,
     listHooksContract,
@@ -544,7 +544,7 @@ export async function listHooks({
         withPrincipal(request, input, async (actor) => {
           const gate = await publicationsForActor(actor, scope, 'scope')
           if (gate.status !== 'ok') return gate
-          return listHooksResult(actor, scope, input, request, route)
+          return listHooksResult(actor, scope, input, request, result.address)
         }),
       )
       if (value.status !== 'ok') return value
@@ -562,9 +562,9 @@ export async function createHook({
   request: Request
   params: RepositoryRoute
 }) {
-  const result = await resolveRepositoryRoute(request, route)
+  const result = await resolveRepositoryAddress(request, route)
   if (result instanceof Response) return result
-  const scope = { ownerId: result.ownerId, repositoryId: result.repositoryId }
+  const scope = { ownerId: result.scope.ownerId, repositoryId: result.scope.repositoryId }
   return contractJsonEndpoint(
     request,
     createHookContract,
@@ -573,7 +573,7 @@ export async function createHook({
         withPrincipal(request, input, async (actor) => {
           const gate = await publicationsForActor(actor, scope, 'scope')
           if (gate.status !== 'ok') return gate
-          return createHookResult(actor, scope, input, request, route)
+          return createHookResult(actor, scope, input, request, result.address)
         }),
       )
       if (value.status !== 'ok') return value
@@ -591,9 +591,9 @@ export async function listDeployments({
   request: Request
   params: RepositoryRoute
 }) {
-  const result = await resolveRepositoryRoute(request, route)
+  const result = await resolveRepositoryAddress(request, route)
   if (result instanceof Response) return result
-  const scope = { ownerId: result.ownerId, repositoryId: result.repositoryId }
+  const scope = { ownerId: result.scope.ownerId, repositoryId: result.scope.repositoryId }
   return contractJsonEndpoint(
     request,
     listDeploymentsContract,
@@ -602,7 +602,7 @@ export async function listDeployments({
         withPrincipal(request, input, async (actor) => {
           const gate = await publicationsForActor(actor, scope, 'scope')
           if (gate.status !== 'ok') return gate
-          return listDeploymentsResult(actor, scope, input, request, route)
+          return listDeploymentsResult(actor, scope, input, request, result.address)
         }),
       )
       if (value.status !== 'ok') return value
@@ -620,9 +620,9 @@ export async function createDeployment({
   request: Request
   params: RepositoryRoute
 }) {
-  const result = await resolveRepositoryRoute(request, route)
+  const result = await resolveRepositoryAddress(request, route)
   if (result instanceof Response) return result
-  const scope = { ownerId: result.ownerId, repositoryId: result.repositoryId }
+  const scope = { ownerId: result.scope.ownerId, repositoryId: result.scope.repositoryId }
   return contractJsonEndpoint(
     request,
     createDeploymentContract,
@@ -631,7 +631,7 @@ export async function createDeployment({
         withPrincipal(request, input, async (actor) => {
           const gate = await publicationsForActor(actor, scope, 'scope')
           if (gate.status !== 'ok') return gate
-          return createDeploymentResult(actor, scope, input, request, route)
+          return createDeploymentResult(actor, scope, input, request, result.address)
         }),
       )
       if (value.status !== 'ok') return value
@@ -649,9 +649,9 @@ export async function listReleases({
   request: Request
   params: RepositoryRoute
 }) {
-  const result = await resolveRepositoryRoute(request, route)
+  const result = await resolveRepositoryAddress(request, route)
   if (result instanceof Response) return result
-  const scope = { ownerId: result.ownerId, repositoryId: result.repositoryId }
+  const scope = { ownerId: result.scope.ownerId, repositoryId: result.scope.repositoryId }
   return contractJsonEndpoint(
     request,
     listReleasesContract,
@@ -660,7 +660,7 @@ export async function listReleases({
         withPrincipal(request, input, async (actor) => {
           const gate = await publicationsForActor(actor, scope, 'scope')
           if (gate.status !== 'ok') return gate
-          return listReleasesResult(actor, scope, input, request, route)
+          return listReleasesResult(actor, scope, input, request, result.address)
         }),
       )
       if (value.status !== 'ok') return value
@@ -678,9 +678,9 @@ export async function createRelease({
   request: Request
   params: RepositoryRoute
 }) {
-  const result = await resolveRepositoryRoute(request, route)
+  const result = await resolveRepositoryAddress(request, route)
   if (result instanceof Response) return result
-  const scope = { ownerId: result.ownerId, repositoryId: result.repositoryId }
+  const scope = { ownerId: result.scope.ownerId, repositoryId: result.scope.repositoryId }
   return contractJsonEndpoint(
     request,
     createReleaseContract,
@@ -689,7 +689,7 @@ export async function createRelease({
         withPrincipal(request, input, async (actor) => {
           const gate = await publicationsForActor(actor, scope, 'scope')
           if (gate.status !== 'ok') return gate
-          return createReleaseResult(actor, scope, input, request, route)
+          return createReleaseResult(actor, scope, input, request, result.address)
         }),
       )
       if (value.status !== 'ok') return value

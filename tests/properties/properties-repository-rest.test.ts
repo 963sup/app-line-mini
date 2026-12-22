@@ -1872,3 +1872,64 @@ it('preserves workflow revision, status and actor filters and derives public run
     updated_at: '1970-01-01T00:00:00.012Z',
   })
 })
+
+it('excludes only software transport fields from known repository projections while requiring business facts', async () => {
+  const { directOutputGap, outputGap, loadGitHub } =
+    await import('../../scripts/operation/operation-openapi.tool.ts')
+  const v = await import('valibot')
+  const spec = loadGitHub()
+  const schema = {
+    type: 'object',
+    required: ['name', 'full_name', 'owner', 'clone_url', 'git_refs_url', 'visibility'],
+    properties: {
+      name: { type: 'string' },
+      full_name: { type: 'string' },
+      owner: { type: 'object', properties: {} },
+      clone_url: { type: 'string' },
+      git_refs_url: { type: 'string' },
+      visibility: { type: 'string' },
+    },
+  }
+  const shape = v.object({
+    name: v.string(),
+    full_name: v.string(),
+    owner: v.object({}),
+    visibility: v.string(),
+  })
+  expect(outputGap(spec, schema, shape)).toContain('clone_url')
+  expect(directOutputGap(spec, schema, shape)).toBeUndefined()
+  expect(directOutputGap(spec, schema, v.omit(shape, ['visibility']))).toContain('visibility')
+  expect(
+    directOutputGap(spec, schema, v.object({ ...shape.entries, clone_url: v.number() })),
+  ).toContain('clone_url')
+  expect(
+    directOutputGap(
+      spec,
+      { type: 'object', required: ['clone_url'], properties: { clone_url: { type: 'string' } } },
+      v.object({}),
+    ),
+  ).toContain('clone_url')
+})
+
+it('separates explicitly mapped non-GitHub endpoints without hiding missing dispatch or new routes', async () => {
+  const { classifyReferenceFindings } =
+    await import('../../scripts/operation/operation-openapi.tool.ts')
+  const mapped = {
+    rule: 'unmapped',
+    endpoint: 'POST /api/firebase-session',
+    file: 'route.ts',
+    detail: 'provider protocol',
+    scope: 'integration',
+  }
+  const unknown = { ...mapped, endpoint: 'POST /api/firebase-session/new' }
+  const dispatch = { ...mapped, rule: 'dispatch' }
+  const other = { ...mapped, rule: 'response' }
+  expect(classifyReferenceFindings([mapped, unknown, dispatch, other], false)).toEqual({
+    blocking: [mapped, unknown, dispatch, other],
+    referenceOnly: [],
+  })
+  expect(classifyReferenceFindings([mapped, unknown, dispatch, other], true)).toEqual({
+    blocking: [unknown, dispatch, other],
+    referenceOnly: [mapped],
+  })
+})

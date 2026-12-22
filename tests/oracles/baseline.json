@@ -1,5 +1,6 @@
 {
   "tests": {
+    "tests/oracles/repository/repository-publication-identity.oracle.test.ts": 6,
     "tests/oracles/resource/resource-extraction.oracle.test.ts": 18,
     "tests/oracles/resource/resource-file-read.oracle.test.ts": 14,
     "tests/oracles/resource/resource-reference.oracle.test.ts": 25,
@@ -56,6 +57,11 @@
     "tests/oracles/social/social-profile-edit.oracle.test.ts": 10
   },
   "sources": {
+    "src/contexts/collaboration/domain/repository-publication-identity.vo.ts": {
+      "minKilled": 7,
+      "maxGaps": 0,
+      "maxUnowned": 0
+    },
     "src/contexts/operations/domain/workforce-participation-interval.aggregate.ts": {
       "minKilled": 80,
       "maxGaps": 0,

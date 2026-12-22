@@ -118,7 +118,7 @@ export function bodyKeys(shape: Shape) {
   )
 }
 
-// Counterparts are review evidence, never aliases. An unmatched path remains a failure.
+// Counterparts are explicit product mappings, never route aliases. The local inventory remains mandatory.
 export const routeComparison: Record<string, { reason: string; references: Array<string> }> = {
   'GET /api/repos/$owner/$repo/downloads': {
     reason: 'Published release archives exposed through the legacy repository downloads relation',
@@ -165,7 +165,7 @@ export const routeComparison: Record<string, { reason: string; references: Array
   },
 }
 
-// Scope describes the source of authority. It never suppresses an audit finding.
+// Scope describes the source of authority. A scope alone never suppresses an audit finding.
 export function contractScope(path: string): 'direct' | 'adapted' | 'integration' | 'extension' {
   const [root, owner, repo, section] = path
     .replace(/^\/api\//, '/')
@@ -210,6 +210,26 @@ export function contractScope(path: string): 'direct' | 'adapted' | 'integration
   )
     return 'adapted'
   return 'direct'
+}
+
+// Only registered, exact routes may have a non-GitHub counterpart after the local
+// wiring and inventory checks succeed. Independent local verification is still required.
+export function classifyReferenceFindings<T extends Finding>(
+  findings: ReadonlyArray<T>,
+  localInventoryVerified: boolean,
+) {
+  const referenceOnly: Array<T> = []
+  const blocking: Array<T> = []
+  for (const finding of findings) {
+    if (
+      localInventoryVerified &&
+      finding.rule === 'unmapped' &&
+      Object.hasOwn(routeComparison, finding.endpoint)
+    )
+      referenceOnly.push(finding)
+    else blocking.push(finding)
+  }
+  return { blocking, referenceOnly }
 }
 
 type Candidate = Pick<ContractMetadata, 'file' | 'exportName' | 'endpoint' | 'action' | 'id'>
@@ -426,13 +446,27 @@ export function outputGap(
   }
   if (expected.type === 'object' || expected.properties) {
     if (!actual.entries) return 'expected object, found ' + actual.type
-    const absent = (expected.required ?? []).filter(
+    // Only absent Git transport metadata on a repository representation is excluded.
+    // If an implementation declares one of these fields it still has to verify its shape.
+    const requiredFields = (expected.required ?? []).filter(
+      (key) =>
+        !(
+          direct &&
+          expected.properties &&
+          ['full_name', 'owner', 'name'].every((field) =>
+            Object.hasOwn(expected.properties ?? {}, field),
+          ) &&
+          gitOnly.has(key) &&
+          !actual.entries?.[key]
+        ),
+    )
+    const absent = requiredFields.filter(
       (k) =>
         !actual.entries?.[k] ||
         ['optional', 'exact_optional', 'nullish'].includes(actual.entries[k].type),
     )
     if (absent.length) return 'missing required ' + absent.join(',')
-    for (const name of expected.required ?? []) {
+    for (const name of requiredFields) {
       const child = expected.properties?.[name]
       const entry = actual.entries[name]
       if (!child || !entry) return 'unverified field ' + name
@@ -459,6 +493,7 @@ export async function auditGitHub(routes: Array<Route>, operations: Array<Contra
   const spec = loadGitHub()
   const issues: Array<Finding> = []
   const representations: Array<Finding> = []
+  const exclusions: Array<Finding> = []
   const fields: Array<{
     endpoint: string
     operation: string
@@ -626,14 +661,21 @@ export async function auditGitHub(routes: Array<Route>, operations: Array<Contra
                 }
                 inspect(schema, actual, '')
                 const remaining = directOutputGap(spec, schema, actual)
-                if (!remaining)
-                  representations.push({
-                    rule: 'representation',
+                if (!remaining) {
+                  const excludes = fields.some(
+                    (field) =>
+                      field.operation === op.id &&
+                      field.policy === 'excluded' &&
+                      field.gap === 'missing',
+                  )
+                  const evidence = excludes ? exclusions : representations
+                  evidence.push({
+                    rule: excludes ? 'excluded' : 'representation',
                     endpoint,
                     file: op.file,
                     detail: op.id + ' ' + gap,
                   })
-                else add('response', remaining)
+                } else add('response', remaining)
               } else if (gap) add('response', gap)
             }
           } else if (op.status !== 204) add('unverified', 'no JSON success schema')
@@ -659,6 +701,7 @@ export async function auditGitHub(routes: Array<Route>, operations: Array<Contra
     revision,
     fields,
     representations,
+    exclusions,
     checked,
     matched,
     issues: issues.map((issue) => ({

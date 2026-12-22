@@ -610,15 +610,27 @@ test('named repository addresses share numbers, isolate readers and follow renam
     const saved = await api(page, path + '/' + resource, body)
     expect(saved.code, resource).toBe(201)
     expect(await api(page, path + '/' + resource, body)).toEqual(saved)
+    if (collection !== 'hooks') expect(saved.body.node_id).toEqual(expect.any(String))
+    if (collection !== 'releases') expect(saved.body.updated_at).toBe(saved.body.created_at)
+    if (collection === 'deployments') expect(saved.body.repository_url).toBe(canonical)
+    if (collection === 'releases')
+      expect(saved.body.zipball_url).toBe(canonical + '/zipball/' + pushed.body.commitId)
+    const { status: _status, ...projection } = saved.body
     expect((await api(page, path + '/' + collection)).body).toContainEqual(
-      expect.objectContaining({ id: saved.body.id }),
+      expect.objectContaining(projection),
     )
   }
-  expect((await api(page, path + '/downloads')).body).toHaveLength(1)
+  expect((await api(page, path + '/downloads')).body).toEqual([
+    expect.objectContaining({ download_url: canonical + '/zipball/' + pushed.body.commitId }),
+  ])
   expect(
     (await api(page, path + '/subscription', { subscribed: true }, 'PUT')).body.subscribed,
   ).toBe(true)
-  expect((await api(page, path + '/subscription')).body.subscribed).toBe(true)
+  expect((await api(page, path + '/subscription')).body).toMatchObject({
+    subscribed: true,
+    url: canonical + '/subscription',
+    repository_url: canonical,
+  })
   expect(
     (await api(page, path + '/subscription', { subscribed: false }, 'PUT')).body.subscribed,
   ).toBe(false)

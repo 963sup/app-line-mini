@@ -36,7 +36,10 @@ import {
   publicUserIdentity,
   repositoryPaths,
 } from '../../../../../contracts/repository-projection.schema.ts'
-import { retainedCommit } from '../../../../../contracts/repository-relation.schema.ts'
+import {
+  publicationIdentity,
+  retainedCommit,
+} from '../../../../../contracts/repository-relation.schema.ts'
 import { isInputRecord } from '../../../../../../../core/operation/operation-record.core.ts'
 import type { RepositoryRoute } from './resolve-repository.http.server.ts'
 import { pageOf } from './collection-query.http.server.ts'
@@ -345,15 +348,24 @@ export const mergeBranchesResult: Result<MergeBranches> = async (actor, scope, i
   })
   return result.status === 'ok' ? ok({ status: 'ok', sha: result.commitId }) : result
 }
-function project(row: Row, route: RepositoryRoute) {
-  const { id, created_at } = row
-  const base = { id, created_at }
+function project(row: Row, route: RepositoryRoute, repositoryId: string) {
+  const { node_id, updated_at, ...base } = publicationIdentity(repositoryId, row)
   switch (row.kind) {
     case 'hooks':
-      return { ...base, active: row.active, name: row.name, events: row.events, config: row.config }
+      return {
+        ...base,
+        updated_at,
+        active: row.active,
+        name: row.name,
+        events: row.events,
+        config: row.config,
+      }
     case 'deployments':
       return {
         ...base,
+        node_id,
+        updated_at,
+        repository_url: root(route),
         ref: row.ref,
         environment: row.environment,
         task: row.task,
@@ -363,18 +375,21 @@ function project(row: Row, route: RepositoryRoute) {
     case 'releases':
       return {
         ...base,
+        node_id,
         tag_name: row.tag_name,
         target_commitish: row.target_commitish || row.commit,
         name: row.name,
         body: row.body,
         draft: false,
         prerelease: row.prerelease,
-        published_at: created_at,
+        published_at: base.created_at,
         zipball_url: root(route) + '/zipball/' + encodeURIComponent(row.commit ?? ''),
       }
     case 'statuses':
       return {
         ...base,
+        node_id,
+        updated_at,
         state: row.state,
         context: row.context,
         description: row.description,
@@ -382,7 +397,7 @@ function project(row: Row, route: RepositoryRoute) {
         sha: row.commit,
       }
     case 'comments':
-      return { ...base, body: row.body, commit_id: row.commit }
+      return { ...base, node_id, updated_at, body: row.body, commit_id: row.commit }
   }
 }
 async function save(
@@ -393,7 +408,9 @@ async function save(
   fields: Publication,
 ) {
   const value = await publicationsForActor(actor, scope, fields.kind, { requestId, fields })
-  return value.status === 'ok' ? ok({ status: 'ok', ...project(value.records[0], route) }) : value
+  return value.status === 'ok'
+    ? ok({ status: 'ok', ...project(value.records[0], route, scope.repositoryId) })
+    : value
 }
 export const createCommitCommentResult: Result<CreateCommitComment> = (
   actor,
@@ -460,7 +477,7 @@ async function list(
   if (result.status !== 'ok') return result
   const rows = result.records.filter(filter)
   if (ascending) rows.reverse()
-  return ok(pageOf(rows, page).map((row) => project(row, route)))
+  return ok(pageOf(rows, page).map((row) => project(row, route, scope.repositoryId)))
 }
 export const listHooksResult: Result<ListHooks> = (actor, scope, x, _request, route) =>
   list(actor, scope, route, 'hooks', x)

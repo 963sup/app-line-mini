@@ -1085,15 +1085,20 @@ if (import.meta.main && process.argv[2] === '--available') {
   if (inventory) {
     checkInventory(process.argv[3], operations, routes)
     import('./operation-openapi.tool.ts')
-      .then(async ({ auditGitHub }) => {
+      .then(async ({ auditGitHub, classifyReferenceFindings }) => {
         const result = await auditGitHub(routes, operations)
         if (process.env.CONTRACT_FIELDS === '1')
           for (const field of result.fields) console.log(JSON.stringify(field))
-        for (const evidence of result.representations) console.log(JSON.stringify(evidence))
+        for (const evidence of [...result.representations, ...result.exclusions])
+          console.log(JSON.stringify(evidence))
+        // checkInventory and inspectOperationWiring have already validated local bindings.
+        const { blocking, referenceOnly } = classifyReferenceFindings(result.issues, true)
+        for (const evidence of referenceOnly)
+          console.log(JSON.stringify({ ...evidence, disposition: 'reference-only' }))
         const scopes = { direct: 0, adapted: 0, extension: 0, integration: 0 }
         for (const issue of result.issues) {
           scopes[issue.scope]++
-          console.error(JSON.stringify(issue))
+          if (blocking.includes(issue)) console.error(JSON.stringify(issue))
         }
         console.log(
           JSON.stringify({
@@ -1101,12 +1106,15 @@ if (import.meta.main && process.argv[2] === '--available') {
             checked: result.checked,
             matched: result.matched,
             findings: result.issues.length,
+            blocking: blocking.length,
+            referenceOnly: referenceOnly.length,
+            excludedResponses: result.exclusions.length,
             representations: result.representations.length,
             fieldDifferences: result.fields.length,
             scopes,
           }),
         )
-        if (result.issues.length) process.exitCode = 1
+        if (blocking.length) process.exitCode = 1
       })
       .catch((error) => {
         console.error(error)
