@@ -1,3 +1,4 @@
+import { validHomepage } from '../domain/repository-definition.factory.ts'
 import { repositoryIdentityFields } from './repository-projection.schema.ts'
 import { isInputRecord } from '../../../core/operation/operation-record.core.ts'
 import { resourceFieldSchema, resourceInputSchema } from './repository-resource-fields.schema.ts'
@@ -23,7 +24,11 @@ const descriptionSchema = v.nullable(
     v.transform((x) => x.trim() || null),
   ),
 )
-const updates = { description: v.optional(descriptionSchema), archived: v.optional(v.boolean()) }
+const metadata = {
+  description: v.optional(descriptionSchema),
+  homepage: v.optional(v.nullable(v.pipe(v.string(), v.trim(), v.check(validHomepage)))),
+}
+const updates = { ...metadata, archived: v.optional(v.boolean()) }
 const settings = v.strictObject({
   name: v.optional(resourceFieldSchema),
   ...updates,
@@ -47,13 +52,14 @@ export function repositoryPatch(body: unknown) {
   if (
     parsed.archived !== undefined &&
     parsed.expectedVersion === undefined &&
-    (parsed.name !== undefined || parsed.description !== undefined)
+    (parsed.name !== undefined || parsed.description !== undefined || parsed.homepage !== undefined)
   )
     throw Error('Combined archive changes require an observed version')
   if (parsed.name !== undefined) return { ...parsed, action: 'rename' as const }
   if (parsed.archived !== undefined)
     return { ...parsed, action: parsed.archived ? ('archive' as const) : ('unarchive' as const) }
-  if (parsed.description !== undefined) return { ...parsed, action: 'set-description' as const }
+  if (parsed.description !== undefined || parsed.homepage !== undefined)
+    return { ...parsed, action: 'set-description' as const }
   throw Error('Missing repository fields')
 }
 
@@ -68,16 +74,13 @@ function parseRepositoryManagement(value: unknown) {
     return {
       action,
       target: currentTarget,
-      description: isInputRecord(value)
-        ? v.parse(updates.description, value.description)
-        : undefined,
+      ...v.parse(v.object(metadata), value),
     } as const
   if (action === 'set-description') {
-    const description =
-      value && typeof value === 'object' && 'description' in value ? value.description : undefined
-    if (description !== null && (typeof description !== 'string' || description.length > 512))
-      throw new Error('描述最多 512 字元')
-    return { action, target: currentTarget, description: description?.trim() || null } as const
+    const patch = v.parse(v.object(metadata), value)
+    if (patch.description === undefined && patch.homepage === undefined)
+      throw Error('Missing metadata')
+    return { action, target: currentTarget, ...patch } as const
   }
   if (action === 'set-address')
     return { action, target: currentTarget, ...addressSettings(value) } as const
@@ -121,7 +124,7 @@ const actions = {
     input: inputSchema({
       ...managementTarget,
       action: v.literal('set-description'),
-      description: v.nullable(v.string()),
+      ...metadata,
     }),
   },
   'set-address': {

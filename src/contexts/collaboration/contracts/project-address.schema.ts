@@ -31,7 +31,7 @@ export const projectDirectoryOutput = v.union([
         login: v.string(),
         type: v.picklist(['Organization', 'User']),
       }),
-      creator: v.nullable(publicUser),
+      creator: publicUser,
       description: v.nullable(v.string()),
       short_description: v.nullable(v.string()),
       deleted_at: v.nullable(v.string()),

@@ -60,7 +60,7 @@ Issue 和 Pull Request 共用來源庫的正整數編號。建立交易以既有
 
 #### Repository Access 與頁面入口
 
-Repository Access 的現有 HTTP 契約在同一入口處理 `inspect`、預設權限及團隊授權。`inspect` 提供同一管理範圍的版本及可用團隊，異動先套用相同的存取檢查，再以提交時的版本決定是否接受寫入。[入口](../../src/contexts/collaboration/adapters/inbound/http/repository/access/manage-access.http.server.ts) · [用例](../../src/contexts/collaboration/application/repository-access-policy.command.ts)
+Repository Access 的具名協作者路徑負責查詢、設定及撤除直接角色。內部 RPC 處理 `inspect`、預設權限及團隊授權。`inspect` 提供同一管理範圍的版本及可用團隊，異動先套用相同的存取檢查，再以提交時的版本決定是否接受寫入。[入口](../../src/contexts/collaboration/adapters/inbound/functions/repository/access/manage-access.functions.ts) · [用例](../../src/contexts/collaboration/application/repository-access-policy.command.ts)
 
 交付與新增能力依[儲存庫驗收條件](repository.invariants.md)判定。
 

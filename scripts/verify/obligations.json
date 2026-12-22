@@ -16,7 +16,7 @@
       "risk": "P0",
       "challenge": "公開欄位與治理視圖採不同可見範圍",
       "intents": [
-        "account/list-my-accounts",
+        "account/team/read-team", "account/list-my-accounts",
         "account/read-account",
         "account/read-public-summary",
         "account/read-governance"
@@ -34,11 +34,12 @@
         "account/ownership/manage-owners/transferOrganization",
         "account/ownership/manage-owners/createOrganization",
         "account/ownership/manage-owners/createEnterprise",
+        "account/ownership/delete-organization",
         "account/ownership/manage-owners/deleteOrganization",
         "account/ownership/manage-owners/deleteEnterprise",
-        "account/ownership/manage-owners/inspectOrganization",
+        "account/ownership/read-organization", "account/ownership/manage-owners/inspectOrganization",
         "account/ownership/manage-owners/inspectEnterprise",
-        "account/ownership/manage-owners/renameOrganization",
+        "account/ownership/update-organization", "account/ownership/manage-owners/renameOrganization",
         "account/ownership/manage-owners/visibilityOrganization",
         "account/ownership/manage-owners/renameEnterprise",
         "account/ownership/manage-owners/visibilityEnterprise"
@@ -165,8 +166,9 @@
       "challenge": "同一範圍內的階層不得成環",
       "intents": [
         "account/team/manage-teams/create",
+        "account/team/delete-team",
         "account/team/manage-teams/delete",
-        "account/team/manage-teams/rename",
+        "account/team/update-team", "account/team/manage-teams/rename",
         "account/team/manage-teams/creation-policy",
         "account/team/manage-teams/visibility",
         "account/team/manage-teams/set-parent"
@@ -321,10 +323,13 @@
         "repository/access/manage-access/grant",
         "repository/access/manage-access/grant-direct",
         "repository/access/manage-access/inspect",
+        "repository/access/check-collaborator",
         "repository/access/manage-access/inspect-direct",
+        "repository/access/add-collaborator",
         "repository/access/manage-access/set-role",
         "repository/access/manage-access/inspect-people",
         "repository/access/manage-access/revoke",
+        "repository/access/remove-collaborator",
         "repository/access/manage-access/revoke-direct",
         "repository/access/manage-access/set-base"
       ]
@@ -1007,6 +1012,10 @@
     }
   ],
   "cases": [
+    {"file":"tests/properties/properties-governance-rest.test.ts","title":"reads authorized organization and team names and requires versioned patches with no injected selector","digest":"e818e6b6d682d8e2107611c23eba2463532c234500eae2b9a2d06d81dd2d95f7","observations":{"account/ownership/read-organization":"現行組織及團隊名稱只從授權範圍讀取","account/ownership/update-organization":"拒絕注入目標與版本衝突","account/team/read-team":"現行組織及團隊名稱只從授權範圍讀取","account/team/update-team":"拒絕注入目標與版本衝突"}},
+    {"file":"tests/properties/properties-governance-rest.test.ts","title":"removes direct read and role together at one observed version and preserves independent sources","digest":"44dc90619d25d84161128f60578273454b80aaf8fe2a299f9cf35eb43165c5d8","observations":{"repository/access/remove-collaborator":"同一版本撤除兩種直接授權並保留獨立來源"}},
+    {"file":"tests/properties/properties-governance-rest.test.ts","title":"rejects injected identities, stale names and unversioned removal before dispatch","digest":"85d1e3d0ce3511c0f0119c0b7dcc6c508c3c21e10e072045cb1afede2da0862d","observations":{"account/ownership/delete-organization":"拒絕舊名稱、注入與無版本請求，衝突回傳 409","account/team/delete-team":"拒絕舊名稱、注入與無版本請求，衝突回傳 409","repository/access/remove-collaborator":"拒絕舊名稱、注入與無版本請求，衝突回傳 409"}},
+    {"file":"tests/properties/properties-governance-rest.test.ts","title":"checks actual collaborators and binds a single versioned role grant to the named user","digest":"0293b62c33042eb5914dedc49ab6afe52b5e94d37766dfb4f53ef7232f1fb895","observations":{"repository/access/check-collaborator":"按現行名稱查詢並拒絕指定其他使用者，版本 0 寫入指定角色","repository/access/add-collaborator":"按現行名稱查詢並拒絕指定其他使用者，版本 0 寫入指定角色"}},
     {
       "file": "tests/properties/properties-membership-rest.test.ts",
       "title": "limits organization reads to inspected direct memberships and rejects role disclosure after revocation",
@@ -1064,7 +1073,7 @@
     {
       "file": "tests/e2e/e2e-information.spec.ts",
       "title": "named repository addresses share numbers, isolate readers and follow renames",
-      "digest": "d643e099f563d0b44b76c5580a879dad5a709127b8ee8a3f24f22470d439c1ea",
+      "digest": "1a3cb0ee8b9c78e8edf24e549b20ee2c9d866b067b9bb001ef907084d505de75",
       "observations": {
         "project/list-user-projects": "依登入者公開名稱讀回新專案及其編號",
         "project/add-user-item": "透過擁有者、儲存庫及議題編號新增專案項目",
@@ -1113,7 +1122,7 @@
     {
       "file": "tests/e2e/e2e-information.spec.ts",
       "title": "pinned knowledge follows current access and a revoked in-flight writer leaves no revision",
-      "digest": "4c2837fbc8f402214b8b16c4c9952060cde6182fee0dd42d1e637de819f56b20",
+      "digest": "4de97a758318ae6e8f02ef550415a523a80c6e53fd175bbd673204090f39ed45",
       "observations": {
         "content/file/write-file/revise": "暫存後撤銷寫權，交易拒絕，物件與版本不增加",
         "content/knowledge-entry/draft": "錯誤檔案配對無法建稿，原證據建稿成功",
@@ -1210,7 +1219,7 @@
     {
       "file": "tests/e2e/e2e-finance-replay.spec.ts",
       "title": "retrying a reward after the HTTP response is lost spends the budget once",
-      "digest": "95df3c6e7a107c76f337615c5e195101f6b7a5c90719e2c4239b4d0c706eb6fd",
+      "digest": "c2ca264bf4e80aa6f2e5b2cc043e3ee74075b1d29336ee7b5115d35bed00da8a",
       "observations": {
         "finance/disbursement/grant": "瀏覽器丟失回應後使用原意圖重送，預算與餘額只增加一次"
       }
@@ -1218,7 +1227,7 @@
     {
       "file": "tests/e2e/e2e-enterprise-admission.spec.ts",
       "title": "enterprise admission across separate owners and atomic transfer",
-      "digest": "44a46a92670f77f23ca8ba903d4695b019664349957612ccda2542110f2ad707",
+      "digest": "ff10f0055816257969f87f2701b3b4038c787bc1a317a297a2e7a11bfdcb41bf",
       "observations": {
         "account/ownership/manage-owners/createInEnterprise": "拒絕非 Owner，重試同收據並重讀歸屬",
         "account/ownership/manage-owners/admission": "跨身分核准、重送、確認及介面取消後拒絕舊同意",
@@ -1246,7 +1255,7 @@
     {
       "file": "tests/e2e/e2e-business.spec.ts",
       "title": "my directory recomputes enterprise qualification across organizations without expanding account access",
-      "digest": "93102db41aa64f3cb4b0c8c1fac8bc7caa978e7b7d63702f12126b06720e1d91",
+      "digest": "b454e4db91e569cdb2b86afff13e0689fb7f380336232f4419df700fe35e446a",
       "observations": {
         "account/list-my-accounts": "企業資格重算及跨帳戶拒絕"
       }
@@ -1254,7 +1263,7 @@
     {
       "file": "tests/e2e/e2e-business.spec.ts",
       "title": "only owners can change membership, teams and governance",
-      "digest": "38dafa1901941a16ce7cc84abf8253fe654bbf6901ab66e903b203fef7bb472e",
+      "digest": "d505212eab729a8564ed7a796026d4cc0635125bdddf9b60a830f473e25449d5",
       "observations": {
         "iam/membership/add-member": "具版本條件加入，舊版重送回傳衝突",
         "iam/membership/read-member": "直接擁有者讀回，非擁有者被拒絕",
@@ -1278,7 +1287,7 @@
     {
       "file": "tests/e2e/e2e-preference.spec.ts",
       "title": "private language survives session resume and rejects a stale account",
-      "digest": "40115d703139656ad678aa389e5bc57015ed309d8b91b938aca8715df83625a1",
+      "digest": "3d858edc3e4d5f77c061bd3edd2af2bfd38c7b82128d3dc443416e6f899769ae",
       "observations": {
         "account/profile/user-profile/set-interface-locale": "跨帳戶拒絕、重載及覆寫"
       }
@@ -1286,7 +1295,7 @@
     {
       "file": "tests/e2e/e2e-repository.spec.ts",
       "title": "enterprise team write ends at unlink and cannot revive on relink",
-      "digest": "06788e7a32b0f3b7566da137d760e81e3a465d83928c4df05f40153d29621a86",
+      "digest": "57762eef52803a06c5da15604882415ce185a98b583912e0ae015b93e016bbf2",
       "observations": {
         "account/team/manage-teams/link": "連結後可見，重連不復活原授權",
         "account/team/manage-teams/unlink": "解除後更新資格",
@@ -1317,7 +1326,7 @@
     {
       "file": "tests/e2e/e2e-repository.spec.ts",
       "title": "private repository access follows the active grant",
-      "digest": "d0f0e7f0f0d5ecbb23d039686af26a3b3976194818f3e1fe4db00560b4fb3d7e",
+      "digest": "65d91aecb2bf2feeeefd42a18c72e4cdada8d4ee72a3c642c613a24a2543622a",
       "observations": {
         "repository/access/manage-access/inspect-direct": "初始角色與版本",
         "repository/access/manage-access/set-role": "設定、重試衝突、寫入者無管理能力及撤回",
@@ -1375,7 +1384,7 @@
     {
       "file": "tests/e2e/e2e-business.spec.ts",
       "title": "a member submits evidence and only an independent manager can approve",
-      "digest": "1ddb5b2a07d151f0a779c825b0b0c2fc25852db593cc5e8dab71f3e62cd4a488",
+      "digest": "50a35e527e6132e91c3a4b4f5cbf799842a3d8df1f0a5e4656623faa094b7d25",
       "observations": {
         "finance/expense-claim/attachReceipt": "附證後版本更新",
         "finance/expense-claim/submitPersonal": "缺證拒絕及重送相同結果",

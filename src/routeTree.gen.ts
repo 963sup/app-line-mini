@@ -44,9 +44,6 @@ import { Route as appPagesIamProfileIamAccountProfileDotrouteRouteImport } from 
 import { Route as appPagesQuickQuickAppointmentDotrouteRouteImport } from './interfaces/app/pages/quick/quick-appointment.route'
 import { Route as appPagesQuickQuickParticipationDotrouteRouteImport } from './interfaces/app/pages/quick/quick-participation.route'
 import { Route as appPagesQuickQuickReportDotrouteRouteImport } from './interfaces/app/pages/quick/quick-report.route'
-import { Route as ApiAccountDeletionRouteRouteImport } from './interfaces/routes/api/account/deletion/route'
-import { Route as ApiAccountOwnershipsRouteRouteImport } from './interfaces/routes/api/account/ownerships/route'
-import { Route as ApiAccountTeamsRouteRouteImport } from './interfaces/routes/api/account/teams/route'
 import { Route as ApiAutomationFollowUpsRouteRouteImport } from './interfaces/routes/api/automation/follow-ups/route'
 import { Route as ApiContentAnnouncementsRouteRouteImport } from './interfaces/routes/api/content/announcements/route'
 import { Route as ApiFinanceClaimsRouteRouteImport } from './interfaces/routes/api/finance/claims/route'
@@ -54,7 +51,7 @@ import { Route as ApiInternalRepositoryEventRetriesRouteRouteImport } from './in
 import { Route as ApiKnowledgeEntriesRouteRouteImport } from './interfaces/routes/api/knowledge/entries/route'
 import { Route as ApiLineGroupNotificationsRouteRouteImport } from './interfaces/routes/api/line/group-notifications/route'
 import { Route as webhooksLineRouteRouteImport } from './interfaces/webhooks/line/route'
-import { Route as ApiRepositoryAccessRouteRouteImport } from './interfaces/routes/api/repository/access/route'
+import { Route as ApiOrgsOrgRouteRouteImport } from './interfaces/routes/api/orgs/$org/route'
 import { Route as ApiTelegramIdentityRouteRouteImport } from './interfaces/routes/api/telegram/identity/route'
 import { Route as webhooksTelegramRouteRouteImport } from './interfaces/webhooks/telegram/route'
 import { Route as ApiUserIndexRouteImport } from './interfaces/routes/api/user/index'
@@ -95,6 +92,7 @@ import { Route as appPagesRepositoryRepositorySecurityDotrouteRouteImport } from
 import { Route as appPagesRepositoryRepositorySettingsDotrouteRouteImport } from './interfaces/app/pages/repository/repository-settings.route'
 import { Route as appPagesRepositoryRepositoryViewsDotrouteRouteImport } from './interfaces/app/pages/repository/repository-views.route'
 import { Route as ApiOrgsOrgMembershipsUsernameRouteRouteImport } from './interfaces/routes/api/orgs/$org/memberships/$username/route'
+import { Route as ApiOrgsOrgTeamsTeam_slugRouteRouteImport } from './interfaces/routes/api/orgs/$org/teams/$team_slug/route'
 import { Route as ApiReposOwnerRepoIndexRouteImport } from './interfaces/routes/api/repos/$owner/$repo/index'
 import { Route as ApiReposOwnerRepoBranchesRouteRouteImport } from './interfaces/routes/api/repos/$owner/$repo/branches/route'
 import { Route as ApiReposOwnerRepoCommitsRouteRouteImport } from './interfaces/routes/api/repos/$owner/$repo/commits/route'
@@ -125,6 +123,7 @@ import { Route as appPagesRepositoryWikiRepositoryWikiDotrouteRouteImport } from
 import { Route as appPagesRepositoryWikiRepositoryWikiArticleDotrouteRouteImport } from './interfaces/app/pages/repository/wiki/repository-wiki-article.route'
 import { Route as ApiOrgsOrgProjectsV2Project_numberItemsRouteRouteImport } from './interfaces/routes/api/orgs/$org/projectsV2/$project_number/items/route'
 import { Route as ApiReposOwnerRepoBranchesBranchRouteRouteImport } from './interfaces/routes/api/repos/$owner/$repo/branches/$branch/route'
+import { Route as ApiReposOwnerRepoCollaboratorsUsernameRouteRouteImport } from './interfaces/routes/api/repos/$owner/$repo/collaborators/$username/route'
 import { Route as ApiReposOwnerRepoCommitsRefRouteRouteImport } from './interfaces/routes/api/repos/$owner/$repo/commits/$ref/route'
 import { Route as ApiReposOwnerRepoCompareBaseheadRouteRouteImport } from './interfaces/routes/api/repos/$owner/$repo/compare/$basehead/route'
 import { Route as ApiReposOwnerRepoContentsPathRouteRouteImport } from './interfaces/routes/api/repos/$owner/$repo/contents/$path/route'
@@ -362,22 +361,6 @@ const appPagesQuickQuickReportDotrouteRoute =
     path: '/quick/report',
     getParentRoute: () => appLayoutsMiniAppMiniAppMainDotrouteRoute,
   } as any)
-const ApiAccountDeletionRouteRoute = ApiAccountDeletionRouteRouteImport.update({
-  id: '/api/account/deletion',
-  path: '/api/account/deletion',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiAccountOwnershipsRouteRoute =
-  ApiAccountOwnershipsRouteRouteImport.update({
-    id: '/api/account/ownerships',
-    path: '/api/account/ownerships',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiAccountTeamsRouteRoute = ApiAccountTeamsRouteRouteImport.update({
-  id: '/api/account/teams',
-  path: '/api/account/teams',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ApiAutomationFollowUpsRouteRoute =
   ApiAutomationFollowUpsRouteRouteImport.update({
     id: '/api/automation/follow-ups',
@@ -418,12 +401,11 @@ const webhooksLineRouteRoute = webhooksLineRouteRouteImport.update({
   path: '/api/line/webhook',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiRepositoryAccessRouteRoute =
-  ApiRepositoryAccessRouteRouteImport.update({
-    id: '/api/repository/access',
-    path: '/api/repository/access',
-    getParentRoute: () => rootRouteImport,
-  } as any)
+const ApiOrgsOrgRouteRoute = ApiOrgsOrgRouteRouteImport.update({
+  id: '/api/orgs/$org',
+  path: '/api/orgs/$org',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiTelegramIdentityRouteRoute =
   ApiTelegramIdentityRouteRouteImport.update({
     id: '/api/telegram/identity',
@@ -489,14 +471,14 @@ const appLayoutsRepositoryRepositoryMainDotrouteRoute =
   } as any)
 const ApiOrgsOrgProjectsV2RouteRoute =
   ApiOrgsOrgProjectsV2RouteRouteImport.update({
-    id: '/api/orgs/$org/projectsV2',
-    path: '/api/orgs/$org/projectsV2',
-    getParentRoute: () => rootRouteImport,
+    id: '/projectsV2',
+    path: '/projectsV2',
+    getParentRoute: () => ApiOrgsOrgRouteRoute,
   } as any)
 const ApiOrgsOrgReposRouteRoute = ApiOrgsOrgReposRouteRouteImport.update({
-  id: '/api/orgs/$org/repos',
-  path: '/api/orgs/$org/repos',
-  getParentRoute: () => rootRouteImport,
+  id: '/repos',
+  path: '/repos',
+  getParentRoute: () => ApiOrgsOrgRouteRoute,
 } as any)
 const ApiRepositoryFilesDownloadRouteRoute =
   ApiRepositoryFilesDownloadRouteRouteImport.update({
@@ -656,9 +638,15 @@ const appPagesRepositoryRepositoryViewsDotrouteRoute =
   } as any)
 const ApiOrgsOrgMembershipsUsernameRouteRoute =
   ApiOrgsOrgMembershipsUsernameRouteRouteImport.update({
-    id: '/api/orgs/$org/memberships/$username',
-    path: '/api/orgs/$org/memberships/$username',
-    getParentRoute: () => rootRouteImport,
+    id: '/memberships/$username',
+    path: '/memberships/$username',
+    getParentRoute: () => ApiOrgsOrgRouteRoute,
+  } as any)
+const ApiOrgsOrgTeamsTeam_slugRouteRoute =
+  ApiOrgsOrgTeamsTeam_slugRouteRouteImport.update({
+    id: '/teams/$team_slug',
+    path: '/teams/$team_slug',
+    getParentRoute: () => ApiOrgsOrgRouteRoute,
   } as any)
 const ApiReposOwnerRepoIndexRoute = ApiReposOwnerRepoIndexRouteImport.update({
   id: '/api/repos/$owner/$repo/',
@@ -843,6 +831,12 @@ const ApiReposOwnerRepoBranchesBranchRouteRoute =
     path: '/$branch',
     getParentRoute: () => ApiReposOwnerRepoBranchesRouteRoute,
   } as any)
+const ApiReposOwnerRepoCollaboratorsUsernameRouteRoute =
+  ApiReposOwnerRepoCollaboratorsUsernameRouteRouteImport.update({
+    id: '/api/repos/$owner/$repo/collaborators/$username',
+    path: '/api/repos/$owner/$repo/collaborators/$username',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiReposOwnerRepoCommitsRefRouteRoute =
   ApiReposOwnerRepoCommitsRefRouteRouteImport.update({
     id: '/$ref',
@@ -917,9 +911,9 @@ const ApiOrgsOrgProjectsV2Project_numberItemsItem_idRouteRoute =
   } as any)
 const ApiOrgsOrgTeamsTeam_slugMembershipsUsernameRouteRoute =
   ApiOrgsOrgTeamsTeam_slugMembershipsUsernameRouteRouteImport.update({
-    id: '/api/orgs/$org/teams/$team_slug/memberships/$username',
-    path: '/api/orgs/$org/teams/$team_slug/memberships/$username',
-    getParentRoute: () => rootRouteImport,
+    id: '/memberships/$username',
+    path: '/memberships/$username',
+    getParentRoute: () => ApiOrgsOrgTeamsTeam_slugRouteRoute,
   } as any)
 const ApiReposOwnerRepoActionsRunsIndexRoute =
   ApiReposOwnerRepoActionsRunsIndexRouteImport.update({
@@ -1023,9 +1017,6 @@ export interface FileRoutesByFullPath {
   '/quick/appointment': typeof appPagesQuickQuickAppointmentDotrouteRoute
   '/quick/participation': typeof appPagesQuickQuickParticipationDotrouteRoute
   '/quick/report': typeof appPagesQuickQuickReportDotrouteRoute
-  '/api/account/deletion': typeof ApiAccountDeletionRouteRoute
-  '/api/account/ownerships': typeof ApiAccountOwnershipsRouteRoute
-  '/api/account/teams': typeof ApiAccountTeamsRouteRoute
   '/api/automation/follow-ups': typeof ApiAutomationFollowUpsRouteRoute
   '/api/content/announcements': typeof ApiContentAnnouncementsRouteRoute
   '/api/finance/claims': typeof ApiFinanceClaimsRouteRoute
@@ -1033,7 +1024,7 @@ export interface FileRoutesByFullPath {
   '/api/knowledge/entries': typeof ApiKnowledgeEntriesRouteRoute
   '/api/line/group-notifications': typeof ApiLineGroupNotificationsRouteRoute
   '/api/line/webhook': typeof webhooksLineRouteRoute
-  '/api/repository/access': typeof ApiRepositoryAccessRouteRoute
+  '/api/orgs/$org': typeof ApiOrgsOrgRouteRouteWithChildren
   '/api/telegram/identity': typeof ApiTelegramIdentityRouteRoute
   '/api/telegram/webhook': typeof webhooksTelegramRouteRoute
   '/api/user/repos': typeof ApiUserReposRouteRoute
@@ -1074,6 +1065,7 @@ export interface FileRoutesByFullPath {
   '/repositories/$ownerId/$repositoryId/settings': typeof appPagesRepositoryRepositorySettingsDotrouteRoute
   '/repositories/$ownerId/$repositoryId/views': typeof appPagesRepositoryRepositoryViewsDotrouteRoute
   '/api/orgs/$org/memberships/$username': typeof ApiOrgsOrgMembershipsUsernameRouteRoute
+  '/api/orgs/$org/teams/$team_slug': typeof ApiOrgsOrgTeamsTeam_slugRouteRouteWithChildren
   '/api/repos/$owner/$repo/branches': typeof ApiReposOwnerRepoBranchesRouteRouteWithChildren
   '/api/repos/$owner/$repo/commits': typeof ApiReposOwnerRepoCommitsRouteRouteWithChildren
   '/api/repos/$owner/$repo/forks': typeof ApiReposOwnerRepoForksRouteRoute
@@ -1104,6 +1096,7 @@ export interface FileRoutesByFullPath {
   '/repositories/$ownerId/$repositoryId/wiki/$slug': typeof appPagesRepositoryWikiRepositoryWikiArticleDotrouteRoute
   '/api/orgs/$org/projectsV2/$project_number/items': typeof ApiOrgsOrgProjectsV2Project_numberItemsRouteRouteWithChildren
   '/api/repos/$owner/$repo/branches/$branch': typeof ApiReposOwnerRepoBranchesBranchRouteRoute
+  '/api/repos/$owner/$repo/collaborators/$username': typeof ApiReposOwnerRepoCollaboratorsUsernameRouteRoute
   '/api/repos/$owner/$repo/commits/$ref': typeof ApiReposOwnerRepoCommitsRefRouteRoute
   '/api/repos/$owner/$repo/compare/$basehead': typeof ApiReposOwnerRepoCompareBaseheadRouteRoute
   '/api/repos/$owner/$repo/contents/$path': typeof ApiReposOwnerRepoContentsPathRouteRoute
@@ -1162,9 +1155,6 @@ export interface FileRoutesByTo {
   '/quick/appointment': typeof appPagesQuickQuickAppointmentDotrouteRoute
   '/quick/participation': typeof appPagesQuickQuickParticipationDotrouteRoute
   '/quick/report': typeof appPagesQuickQuickReportDotrouteRoute
-  '/api/account/deletion': typeof ApiAccountDeletionRouteRoute
-  '/api/account/ownerships': typeof ApiAccountOwnershipsRouteRoute
-  '/api/account/teams': typeof ApiAccountTeamsRouteRoute
   '/api/automation/follow-ups': typeof ApiAutomationFollowUpsRouteRoute
   '/api/content/announcements': typeof ApiContentAnnouncementsRouteRoute
   '/api/finance/claims': typeof ApiFinanceClaimsRouteRoute
@@ -1172,7 +1162,7 @@ export interface FileRoutesByTo {
   '/api/knowledge/entries': typeof ApiKnowledgeEntriesRouteRoute
   '/api/line/group-notifications': typeof ApiLineGroupNotificationsRouteRoute
   '/api/line/webhook': typeof webhooksLineRouteRoute
-  '/api/repository/access': typeof ApiRepositoryAccessRouteRoute
+  '/api/orgs/$org': typeof ApiOrgsOrgRouteRouteWithChildren
   '/api/telegram/identity': typeof ApiTelegramIdentityRouteRoute
   '/api/telegram/webhook': typeof webhooksTelegramRouteRoute
   '/api/user/repos': typeof ApiUserReposRouteRoute
@@ -1207,6 +1197,7 @@ export interface FileRoutesByTo {
   '/repositories/$ownerId/$repositoryId/settings': typeof appPagesRepositoryRepositorySettingsDotrouteRoute
   '/repositories/$ownerId/$repositoryId/views': typeof appPagesRepositoryRepositoryViewsDotrouteRoute
   '/api/orgs/$org/memberships/$username': typeof ApiOrgsOrgMembershipsUsernameRouteRoute
+  '/api/orgs/$org/teams/$team_slug': typeof ApiOrgsOrgTeamsTeam_slugRouteRouteWithChildren
   '/api/repos/$owner/$repo/branches': typeof ApiReposOwnerRepoBranchesRouteRouteWithChildren
   '/api/repos/$owner/$repo/commits': typeof ApiReposOwnerRepoCommitsRouteRouteWithChildren
   '/api/repos/$owner/$repo/forks': typeof ApiReposOwnerRepoForksRouteRoute
@@ -1237,6 +1228,7 @@ export interface FileRoutesByTo {
   '/repositories/$ownerId/$repositoryId/wiki/$slug': typeof appPagesRepositoryWikiRepositoryWikiArticleDotrouteRoute
   '/api/orgs/$org/projectsV2/$project_number/items': typeof ApiOrgsOrgProjectsV2Project_numberItemsRouteRouteWithChildren
   '/api/repos/$owner/$repo/branches/$branch': typeof ApiReposOwnerRepoBranchesBranchRouteRoute
+  '/api/repos/$owner/$repo/collaborators/$username': typeof ApiReposOwnerRepoCollaboratorsUsernameRouteRoute
   '/api/repos/$owner/$repo/commits/$ref': typeof ApiReposOwnerRepoCommitsRefRouteRoute
   '/api/repos/$owner/$repo/compare/$basehead': typeof ApiReposOwnerRepoCompareBaseheadRouteRoute
   '/api/repos/$owner/$repo/contents/$path': typeof ApiReposOwnerRepoContentsPathRouteRoute
@@ -1298,9 +1290,6 @@ export interface FileRoutesById {
   '/_mini-app/quick/appointment': typeof appPagesQuickQuickAppointmentDotrouteRoute
   '/_mini-app/quick/participation': typeof appPagesQuickQuickParticipationDotrouteRoute
   '/_mini-app/quick/report': typeof appPagesQuickQuickReportDotrouteRoute
-  '/api/account/deletion': typeof ApiAccountDeletionRouteRoute
-  '/api/account/ownerships': typeof ApiAccountOwnershipsRouteRoute
-  '/api/account/teams': typeof ApiAccountTeamsRouteRoute
   '/api/automation/follow-ups': typeof ApiAutomationFollowUpsRouteRoute
   '/api/content/announcements': typeof ApiContentAnnouncementsRouteRoute
   '/api/finance/claims': typeof ApiFinanceClaimsRouteRoute
@@ -1308,7 +1297,7 @@ export interface FileRoutesById {
   '/api/knowledge/entries': typeof ApiKnowledgeEntriesRouteRoute
   '/api/line/group-notifications': typeof ApiLineGroupNotificationsRouteRoute
   '/api/line/webhook': typeof webhooksLineRouteRoute
-  '/api/repository/access': typeof ApiRepositoryAccessRouteRoute
+  '/api/orgs/$org': typeof ApiOrgsOrgRouteRouteWithChildren
   '/api/telegram/identity': typeof ApiTelegramIdentityRouteRoute
   '/api/telegram/webhook': typeof webhooksTelegramRouteRoute
   '/api/user/repos': typeof ApiUserReposRouteRoute
@@ -1349,6 +1338,7 @@ export interface FileRoutesById {
   '/_mini-app/repositories/$ownerId/$repositoryId/settings': typeof appPagesRepositoryRepositorySettingsDotrouteRoute
   '/_mini-app/repositories/$ownerId/$repositoryId/views': typeof appPagesRepositoryRepositoryViewsDotrouteRoute
   '/api/orgs/$org/memberships/$username': typeof ApiOrgsOrgMembershipsUsernameRouteRoute
+  '/api/orgs/$org/teams/$team_slug': typeof ApiOrgsOrgTeamsTeam_slugRouteRouteWithChildren
   '/api/repos/$owner/$repo/branches': typeof ApiReposOwnerRepoBranchesRouteRouteWithChildren
   '/api/repos/$owner/$repo/commits': typeof ApiReposOwnerRepoCommitsRouteRouteWithChildren
   '/api/repos/$owner/$repo/forks': typeof ApiReposOwnerRepoForksRouteRoute
@@ -1379,6 +1369,7 @@ export interface FileRoutesById {
   '/_mini-app/repositories/$ownerId/$repositoryId/wiki/$slug': typeof appPagesRepositoryWikiRepositoryWikiArticleDotrouteRoute
   '/api/orgs/$org/projectsV2/$project_number/items': typeof ApiOrgsOrgProjectsV2Project_numberItemsRouteRouteWithChildren
   '/api/repos/$owner/$repo/branches/$branch': typeof ApiReposOwnerRepoBranchesBranchRouteRoute
+  '/api/repos/$owner/$repo/collaborators/$username': typeof ApiReposOwnerRepoCollaboratorsUsernameRouteRoute
   '/api/repos/$owner/$repo/commits/$ref': typeof ApiReposOwnerRepoCommitsRefRouteRoute
   '/api/repos/$owner/$repo/compare/$basehead': typeof ApiReposOwnerRepoCompareBaseheadRouteRoute
   '/api/repos/$owner/$repo/contents/$path': typeof ApiReposOwnerRepoContentsPathRouteRoute
@@ -1440,9 +1431,6 @@ export interface FileRouteTypes {
     | '/quick/appointment'
     | '/quick/participation'
     | '/quick/report'
-    | '/api/account/deletion'
-    | '/api/account/ownerships'
-    | '/api/account/teams'
     | '/api/automation/follow-ups'
     | '/api/content/announcements'
     | '/api/finance/claims'
@@ -1450,7 +1438,7 @@ export interface FileRouteTypes {
     | '/api/knowledge/entries'
     | '/api/line/group-notifications'
     | '/api/line/webhook'
-    | '/api/repository/access'
+    | '/api/orgs/$org'
     | '/api/telegram/identity'
     | '/api/telegram/webhook'
     | '/api/user/repos'
@@ -1491,6 +1479,7 @@ export interface FileRouteTypes {
     | '/repositories/$ownerId/$repositoryId/settings'
     | '/repositories/$ownerId/$repositoryId/views'
     | '/api/orgs/$org/memberships/$username'
+    | '/api/orgs/$org/teams/$team_slug'
     | '/api/repos/$owner/$repo/branches'
     | '/api/repos/$owner/$repo/commits'
     | '/api/repos/$owner/$repo/forks'
@@ -1521,6 +1510,7 @@ export interface FileRouteTypes {
     | '/repositories/$ownerId/$repositoryId/wiki/$slug'
     | '/api/orgs/$org/projectsV2/$project_number/items'
     | '/api/repos/$owner/$repo/branches/$branch'
+    | '/api/repos/$owner/$repo/collaborators/$username'
     | '/api/repos/$owner/$repo/commits/$ref'
     | '/api/repos/$owner/$repo/compare/$basehead'
     | '/api/repos/$owner/$repo/contents/$path'
@@ -1579,9 +1569,6 @@ export interface FileRouteTypes {
     | '/quick/appointment'
     | '/quick/participation'
     | '/quick/report'
-    | '/api/account/deletion'
-    | '/api/account/ownerships'
-    | '/api/account/teams'
     | '/api/automation/follow-ups'
     | '/api/content/announcements'
     | '/api/finance/claims'
@@ -1589,7 +1576,7 @@ export interface FileRouteTypes {
     | '/api/knowledge/entries'
     | '/api/line/group-notifications'
     | '/api/line/webhook'
-    | '/api/repository/access'
+    | '/api/orgs/$org'
     | '/api/telegram/identity'
     | '/api/telegram/webhook'
     | '/api/user/repos'
@@ -1624,6 +1611,7 @@ export interface FileRouteTypes {
     | '/repositories/$ownerId/$repositoryId/settings'
     | '/repositories/$ownerId/$repositoryId/views'
     | '/api/orgs/$org/memberships/$username'
+    | '/api/orgs/$org/teams/$team_slug'
     | '/api/repos/$owner/$repo/branches'
     | '/api/repos/$owner/$repo/commits'
     | '/api/repos/$owner/$repo/forks'
@@ -1654,6 +1642,7 @@ export interface FileRouteTypes {
     | '/repositories/$ownerId/$repositoryId/wiki/$slug'
     | '/api/orgs/$org/projectsV2/$project_number/items'
     | '/api/repos/$owner/$repo/branches/$branch'
+    | '/api/repos/$owner/$repo/collaborators/$username'
     | '/api/repos/$owner/$repo/commits/$ref'
     | '/api/repos/$owner/$repo/compare/$basehead'
     | '/api/repos/$owner/$repo/contents/$path'
@@ -1714,9 +1703,6 @@ export interface FileRouteTypes {
     | '/_mini-app/quick/appointment'
     | '/_mini-app/quick/participation'
     | '/_mini-app/quick/report'
-    | '/api/account/deletion'
-    | '/api/account/ownerships'
-    | '/api/account/teams'
     | '/api/automation/follow-ups'
     | '/api/content/announcements'
     | '/api/finance/claims'
@@ -1724,7 +1710,7 @@ export interface FileRouteTypes {
     | '/api/knowledge/entries'
     | '/api/line/group-notifications'
     | '/api/line/webhook'
-    | '/api/repository/access'
+    | '/api/orgs/$org'
     | '/api/telegram/identity'
     | '/api/telegram/webhook'
     | '/api/user/repos'
@@ -1765,6 +1751,7 @@ export interface FileRouteTypes {
     | '/_mini-app/repositories/$ownerId/$repositoryId/settings'
     | '/_mini-app/repositories/$ownerId/$repositoryId/views'
     | '/api/orgs/$org/memberships/$username'
+    | '/api/orgs/$org/teams/$team_slug'
     | '/api/repos/$owner/$repo/branches'
     | '/api/repos/$owner/$repo/commits'
     | '/api/repos/$owner/$repo/forks'
@@ -1795,6 +1782,7 @@ export interface FileRouteTypes {
     | '/_mini-app/repositories/$ownerId/$repositoryId/wiki/$slug'
     | '/api/orgs/$org/projectsV2/$project_number/items'
     | '/api/repos/$owner/$repo/branches/$branch'
+    | '/api/repos/$owner/$repo/collaborators/$username'
     | '/api/repos/$owner/$repo/commits/$ref'
     | '/api/repos/$owner/$repo/compare/$basehead'
     | '/api/repos/$owner/$repo/contents/$path'
@@ -1824,9 +1812,6 @@ export interface RootRouteChildren {
   appLayoutsMiniAppMiniAppMainDotrouteRoute: typeof appLayoutsMiniAppMiniAppMainDotrouteRouteWithChildren
   ApiFirebaseSessionRouteRoute: typeof ApiFirebaseSessionRouteRoute
   ApiFirebaseTokenRouteRoute: typeof ApiFirebaseTokenRouteRoute
-  ApiAccountDeletionRouteRoute: typeof ApiAccountDeletionRouteRoute
-  ApiAccountOwnershipsRouteRoute: typeof ApiAccountOwnershipsRouteRoute
-  ApiAccountTeamsRouteRoute: typeof ApiAccountTeamsRouteRoute
   ApiAutomationFollowUpsRouteRoute: typeof ApiAutomationFollowUpsRouteRoute
   ApiContentAnnouncementsRouteRoute: typeof ApiContentAnnouncementsRouteRoute
   ApiFinanceClaimsRouteRoute: typeof ApiFinanceClaimsRouteRoute
@@ -1834,17 +1819,14 @@ export interface RootRouteChildren {
   ApiKnowledgeEntriesRouteRoute: typeof ApiKnowledgeEntriesRouteRoute
   ApiLineGroupNotificationsRouteRoute: typeof ApiLineGroupNotificationsRouteRoute
   webhooksLineRouteRoute: typeof webhooksLineRouteRoute
-  ApiRepositoryAccessRouteRoute: typeof ApiRepositoryAccessRouteRoute
+  ApiOrgsOrgRouteRoute: typeof ApiOrgsOrgRouteRouteWithChildren
   ApiTelegramIdentityRouteRoute: typeof ApiTelegramIdentityRouteRoute
   webhooksTelegramRouteRoute: typeof webhooksTelegramRouteRoute
   ApiUserReposRouteRoute: typeof ApiUserReposRouteRoute
   ApiUserIndexRoute: typeof ApiUserIndexRoute
-  ApiOrgsOrgProjectsV2RouteRoute: typeof ApiOrgsOrgProjectsV2RouteRouteWithChildren
-  ApiOrgsOrgReposRouteRoute: typeof ApiOrgsOrgReposRouteRoute
   ApiRepositoryFilesDownloadRouteRoute: typeof ApiRepositoryFilesDownloadRouteRoute
   ApiUsersUsernameProjectsV2RouteRoute: typeof ApiUsersUsernameProjectsV2RouteRouteWithChildren
   ApiUsersUsernameReposRouteRoute: typeof ApiUsersUsernameReposRouteRoute
-  ApiOrgsOrgMembershipsUsernameRouteRoute: typeof ApiOrgsOrgMembershipsUsernameRouteRoute
   ApiReposOwnerRepoBranchesRouteRoute: typeof ApiReposOwnerRepoBranchesRouteRouteWithChildren
   ApiReposOwnerRepoCommitsRouteRoute: typeof ApiReposOwnerRepoCommitsRouteRouteWithChildren
   ApiReposOwnerRepoForksRouteRoute: typeof ApiReposOwnerRepoForksRouteRoute
@@ -1853,12 +1835,12 @@ export interface RootRouteChildren {
   ApiReposOwnerRepoTopicsRouteRoute: typeof ApiReposOwnerRepoTopicsRouteRoute
   ApiReposOwnerRepoVersionControlRouteRoute: typeof ApiReposOwnerRepoVersionControlRouteRoute
   ApiReposOwnerRepoIndexRoute: typeof ApiReposOwnerRepoIndexRoute
+  ApiReposOwnerRepoCollaboratorsUsernameRouteRoute: typeof ApiReposOwnerRepoCollaboratorsUsernameRouteRoute
   ApiReposOwnerRepoCompareBaseheadRouteRoute: typeof ApiReposOwnerRepoCompareBaseheadRouteRoute
   ApiReposOwnerRepoContentsPathRouteRoute: typeof ApiReposOwnerRepoContentsPathRouteRoute
   ApiReposOwnerRepoIssuesIssue_numberRouteRoute: typeof ApiReposOwnerRepoIssuesIssue_numberRouteRouteWithChildren
   ApiReposOwnerRepoPropertiesValuesRouteRoute: typeof ApiReposOwnerRepoPropertiesValuesRouteRoute
   ApiReposOwnerRepoIssuesIndexRoute: typeof ApiReposOwnerRepoIssuesIndexRoute
-  ApiOrgsOrgTeamsTeam_slugMembershipsUsernameRouteRoute: typeof ApiOrgsOrgTeamsTeam_slugMembershipsUsernameRouteRoute
   ApiReposOwnerRepoActionsRunsRun_idRouteRoute: typeof ApiReposOwnerRepoActionsRunsRun_idRouteRouteWithChildren
   ApiReposOwnerRepoActionsWorkflowsWorkflow_idRouteRoute: typeof ApiReposOwnerRepoActionsWorkflowsWorkflow_idRouteRouteWithChildren
   ApiReposOwnerRepoActionsRunsIndexRoute: typeof ApiReposOwnerRepoActionsRunsIndexRoute
@@ -2111,27 +2093,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof appPagesQuickQuickReportDotrouteRouteImport
       parentRoute: typeof appLayoutsMiniAppMiniAppMainDotrouteRoute
     }
-    '/api/account/deletion': {
-      id: '/api/account/deletion'
-      path: '/api/account/deletion'
-      fullPath: '/api/account/deletion'
-      preLoaderRoute: typeof ApiAccountDeletionRouteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/account/ownerships': {
-      id: '/api/account/ownerships'
-      path: '/api/account/ownerships'
-      fullPath: '/api/account/ownerships'
-      preLoaderRoute: typeof ApiAccountOwnershipsRouteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/account/teams': {
-      id: '/api/account/teams'
-      path: '/api/account/teams'
-      fullPath: '/api/account/teams'
-      preLoaderRoute: typeof ApiAccountTeamsRouteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/api/automation/follow-ups': {
       id: '/api/automation/follow-ups'
       path: '/api/automation/follow-ups'
@@ -2181,11 +2142,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof webhooksLineRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/repository/access': {
-      id: '/api/repository/access'
-      path: '/api/repository/access'
-      fullPath: '/api/repository/access'
-      preLoaderRoute: typeof ApiRepositoryAccessRouteRouteImport
+    '/api/orgs/$org': {
+      id: '/api/orgs/$org'
+      path: '/api/orgs/$org'
+      fullPath: '/api/orgs/$org'
+      preLoaderRoute: typeof ApiOrgsOrgRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/telegram/identity': {
@@ -2267,17 +2228,17 @@ declare module '@tanstack/react-router' {
     }
     '/api/orgs/$org/projectsV2': {
       id: '/api/orgs/$org/projectsV2'
-      path: '/api/orgs/$org/projectsV2'
+      path: '/projectsV2'
       fullPath: '/api/orgs/$org/projectsV2'
       preLoaderRoute: typeof ApiOrgsOrgProjectsV2RouteRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof ApiOrgsOrgRouteRoute
     }
     '/api/orgs/$org/repos': {
       id: '/api/orgs/$org/repos'
-      path: '/api/orgs/$org/repos'
+      path: '/repos'
       fullPath: '/api/orgs/$org/repos'
       preLoaderRoute: typeof ApiOrgsOrgReposRouteRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof ApiOrgsOrgRouteRoute
     }
     '/api/repository/files/download': {
       id: '/api/repository/files/download'
@@ -2463,10 +2424,17 @@ declare module '@tanstack/react-router' {
     }
     '/api/orgs/$org/memberships/$username': {
       id: '/api/orgs/$org/memberships/$username'
-      path: '/api/orgs/$org/memberships/$username'
+      path: '/memberships/$username'
       fullPath: '/api/orgs/$org/memberships/$username'
       preLoaderRoute: typeof ApiOrgsOrgMembershipsUsernameRouteRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof ApiOrgsOrgRouteRoute
+    }
+    '/api/orgs/$org/teams/$team_slug': {
+      id: '/api/orgs/$org/teams/$team_slug'
+      path: '/teams/$team_slug'
+      fullPath: '/api/orgs/$org/teams/$team_slug'
+      preLoaderRoute: typeof ApiOrgsOrgTeamsTeam_slugRouteRouteImport
+      parentRoute: typeof ApiOrgsOrgRouteRoute
     }
     '/api/repos/$owner/$repo/': {
       id: '/api/repos/$owner/$repo/'
@@ -2678,6 +2646,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiReposOwnerRepoBranchesBranchRouteRouteImport
       parentRoute: typeof ApiReposOwnerRepoBranchesRouteRoute
     }
+    '/api/repos/$owner/$repo/collaborators/$username': {
+      id: '/api/repos/$owner/$repo/collaborators/$username'
+      path: '/api/repos/$owner/$repo/collaborators/$username'
+      fullPath: '/api/repos/$owner/$repo/collaborators/$username'
+      preLoaderRoute: typeof ApiReposOwnerRepoCollaboratorsUsernameRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/repos/$owner/$repo/commits/$ref': {
       id: '/api/repos/$owner/$repo/commits/$ref'
       path: '/$ref'
@@ -2764,10 +2739,10 @@ declare module '@tanstack/react-router' {
     }
     '/api/orgs/$org/teams/$team_slug/memberships/$username': {
       id: '/api/orgs/$org/teams/$team_slug/memberships/$username'
-      path: '/api/orgs/$org/teams/$team_slug/memberships/$username'
+      path: '/memberships/$username'
       fullPath: '/api/orgs/$org/teams/$team_slug/memberships/$username'
       preLoaderRoute: typeof ApiOrgsOrgTeamsTeam_slugMembershipsUsernameRouteRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof ApiOrgsOrgTeamsTeam_slugRouteRoute
     }
     '/api/repos/$owner/$repo/actions/runs/': {
       id: '/api/repos/$owner/$repo/actions/runs/'
@@ -3222,6 +3197,41 @@ const ApiOrgsOrgProjectsV2RouteRouteWithChildren =
     ApiOrgsOrgProjectsV2RouteRouteChildren,
   )
 
+interface ApiOrgsOrgTeamsTeam_slugRouteRouteChildren {
+  ApiOrgsOrgTeamsTeam_slugMembershipsUsernameRouteRoute: typeof ApiOrgsOrgTeamsTeam_slugMembershipsUsernameRouteRoute
+}
+
+const ApiOrgsOrgTeamsTeam_slugRouteRouteChildren: ApiOrgsOrgTeamsTeam_slugRouteRouteChildren =
+  {
+    ApiOrgsOrgTeamsTeam_slugMembershipsUsernameRouteRoute:
+      ApiOrgsOrgTeamsTeam_slugMembershipsUsernameRouteRoute,
+  }
+
+const ApiOrgsOrgTeamsTeam_slugRouteRouteWithChildren =
+  ApiOrgsOrgTeamsTeam_slugRouteRoute._addFileChildren(
+    ApiOrgsOrgTeamsTeam_slugRouteRouteChildren,
+  )
+
+interface ApiOrgsOrgRouteRouteChildren {
+  ApiOrgsOrgProjectsV2RouteRoute: typeof ApiOrgsOrgProjectsV2RouteRouteWithChildren
+  ApiOrgsOrgReposRouteRoute: typeof ApiOrgsOrgReposRouteRoute
+  ApiOrgsOrgMembershipsUsernameRouteRoute: typeof ApiOrgsOrgMembershipsUsernameRouteRoute
+  ApiOrgsOrgTeamsTeam_slugRouteRoute: typeof ApiOrgsOrgTeamsTeam_slugRouteRouteWithChildren
+}
+
+const ApiOrgsOrgRouteRouteChildren: ApiOrgsOrgRouteRouteChildren = {
+  ApiOrgsOrgProjectsV2RouteRoute: ApiOrgsOrgProjectsV2RouteRouteWithChildren,
+  ApiOrgsOrgReposRouteRoute: ApiOrgsOrgReposRouteRoute,
+  ApiOrgsOrgMembershipsUsernameRouteRoute:
+    ApiOrgsOrgMembershipsUsernameRouteRoute,
+  ApiOrgsOrgTeamsTeam_slugRouteRoute:
+    ApiOrgsOrgTeamsTeam_slugRouteRouteWithChildren,
+}
+
+const ApiOrgsOrgRouteRouteWithChildren = ApiOrgsOrgRouteRoute._addFileChildren(
+  ApiOrgsOrgRouteRouteChildren,
+)
+
 interface ApiUsersUsernameProjectsV2Project_numberItemsRouteRouteChildren {
   ApiUsersUsernameProjectsV2Project_numberItemsItem_idRouteRoute: typeof ApiUsersUsernameProjectsV2Project_numberItemsItem_idRouteRoute
 }
@@ -3356,9 +3366,6 @@ const rootRouteChildren: RootRouteChildren = {
     appLayoutsMiniAppMiniAppMainDotrouteRouteWithChildren,
   ApiFirebaseSessionRouteRoute: ApiFirebaseSessionRouteRoute,
   ApiFirebaseTokenRouteRoute: ApiFirebaseTokenRouteRoute,
-  ApiAccountDeletionRouteRoute: ApiAccountDeletionRouteRoute,
-  ApiAccountOwnershipsRouteRoute: ApiAccountOwnershipsRouteRoute,
-  ApiAccountTeamsRouteRoute: ApiAccountTeamsRouteRoute,
   ApiAutomationFollowUpsRouteRoute: ApiAutomationFollowUpsRouteRoute,
   ApiContentAnnouncementsRouteRoute: ApiContentAnnouncementsRouteRoute,
   ApiFinanceClaimsRouteRoute: ApiFinanceClaimsRouteRoute,
@@ -3367,19 +3374,15 @@ const rootRouteChildren: RootRouteChildren = {
   ApiKnowledgeEntriesRouteRoute: ApiKnowledgeEntriesRouteRoute,
   ApiLineGroupNotificationsRouteRoute: ApiLineGroupNotificationsRouteRoute,
   webhooksLineRouteRoute: webhooksLineRouteRoute,
-  ApiRepositoryAccessRouteRoute: ApiRepositoryAccessRouteRoute,
+  ApiOrgsOrgRouteRoute: ApiOrgsOrgRouteRouteWithChildren,
   ApiTelegramIdentityRouteRoute: ApiTelegramIdentityRouteRoute,
   webhooksTelegramRouteRoute: webhooksTelegramRouteRoute,
   ApiUserReposRouteRoute: ApiUserReposRouteRoute,
   ApiUserIndexRoute: ApiUserIndexRoute,
-  ApiOrgsOrgProjectsV2RouteRoute: ApiOrgsOrgProjectsV2RouteRouteWithChildren,
-  ApiOrgsOrgReposRouteRoute: ApiOrgsOrgReposRouteRoute,
   ApiRepositoryFilesDownloadRouteRoute: ApiRepositoryFilesDownloadRouteRoute,
   ApiUsersUsernameProjectsV2RouteRoute:
     ApiUsersUsernameProjectsV2RouteRouteWithChildren,
   ApiUsersUsernameReposRouteRoute: ApiUsersUsernameReposRouteRoute,
-  ApiOrgsOrgMembershipsUsernameRouteRoute:
-    ApiOrgsOrgMembershipsUsernameRouteRoute,
   ApiReposOwnerRepoBranchesRouteRoute:
     ApiReposOwnerRepoBranchesRouteRouteWithChildren,
   ApiReposOwnerRepoCommitsRouteRoute:
@@ -3392,6 +3395,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiReposOwnerRepoVersionControlRouteRoute:
     ApiReposOwnerRepoVersionControlRouteRoute,
   ApiReposOwnerRepoIndexRoute: ApiReposOwnerRepoIndexRoute,
+  ApiReposOwnerRepoCollaboratorsUsernameRouteRoute:
+    ApiReposOwnerRepoCollaboratorsUsernameRouteRoute,
   ApiReposOwnerRepoCompareBaseheadRouteRoute:
     ApiReposOwnerRepoCompareBaseheadRouteRoute,
   ApiReposOwnerRepoContentsPathRouteRoute:
@@ -3401,8 +3406,6 @@ const rootRouteChildren: RootRouteChildren = {
   ApiReposOwnerRepoPropertiesValuesRouteRoute:
     ApiReposOwnerRepoPropertiesValuesRouteRoute,
   ApiReposOwnerRepoIssuesIndexRoute: ApiReposOwnerRepoIssuesIndexRoute,
-  ApiOrgsOrgTeamsTeam_slugMembershipsUsernameRouteRoute:
-    ApiOrgsOrgTeamsTeam_slugMembershipsUsernameRouteRoute,
   ApiReposOwnerRepoActionsRunsRun_idRouteRoute:
     ApiReposOwnerRepoActionsRunsRun_idRouteRouteWithChildren,
   ApiReposOwnerRepoActionsWorkflowsWorkflow_idRouteRoute:

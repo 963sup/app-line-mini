@@ -109,7 +109,6 @@ const actions = {
 
 export const manageTeamsContract = {
   authentication: 'required',
-  http: { method: 'POST', path: '/api/account/teams', status: 200 },
   actions,
   input: v.union([
     actions['creation-policy'].input,

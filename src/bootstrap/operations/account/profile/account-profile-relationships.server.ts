@@ -1,3 +1,5 @@
+import { firestoreGistLibrary } from '../../../../contexts/collaboration/adapters/outbound/persistence/gist/firestore/gist-gists.server.ts'
+import { firestoreRepositories } from '../../../dependencies/repository/firestore/repository-main.server.ts'
 import { ownershipInScope } from '../../../../contexts/governance/adapters/outbound/persistence/organization/firestore/organization-ownership.server.ts'
 import { matchesRequiredSubject } from '../../../../core/authorization/authorization-expected-subject.core.ts'
 import type { Principal } from '../../../../core/identity/identity-principal.core.ts'
@@ -38,4 +40,15 @@ export async function setFollowForActor(
     undefined,
     setFirestoreFollow(adminFirestore(), actor.subject),
   )
+}
+
+/** Only count publications belonging to the authenticated personal account. */
+export async function ownPublicationCounts({ subject }: Principal) {
+  const db = adminFirestore()
+  const [library, public_repos] = await Promise.all([
+    firestoreGistLibrary(db).read(subject),
+    firestoreRepositories(db).publicRepositoryCount(subject),
+  ])
+  if (!library) return
+  return { public_repos, public_gists: library.gists.filter((gist) => gist.public === true).length }
 }

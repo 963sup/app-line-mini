@@ -8,6 +8,7 @@ export type ProfileRead = (
   | {
       profile: PublicProfileSummary
       following: boolean
+      updatedAt?: string
       followingCount?: number
       followersCount?: number
       people: Array<PublicProfileSummary & { viewerFollows: boolean }>

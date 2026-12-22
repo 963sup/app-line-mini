@@ -309,6 +309,8 @@
   "version": "Version",
   "edit": "Edit",
   "next_page": "Next page",
+  "delete_my_account": "Delete my account",
+  "delete_my_account_detail": "This permanently removes your account and sign-in identity. Type DELETE to confirm.",
   "delete": "Delete",
   "confirm_delete": "Confirm deletion",
   "back": "Back",

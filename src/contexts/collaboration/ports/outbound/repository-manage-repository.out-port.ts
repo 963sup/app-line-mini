@@ -23,7 +23,12 @@ export type RepositoryManagement = {
   updateSettings: (
     ownerId: string,
     id: string,
-    patch: { name?: string; description?: string | null; archived?: boolean },
+    patch: {
+      name?: string
+      homepage?: string | null
+      description?: string | null
+      archived?: boolean
+    },
     subject: string,
     ownerVersion?: number,
     expectedVersion?: number,
@@ -44,14 +49,6 @@ export type RepositoryManagement = {
     center: string | null,
     expectedVersion?: number,
     additionalSites?: Array<AdditionalSite>,
-  ) => Promise<boolean>
-  setDescription: (
-    ownerId: string,
-    id: string,
-    description: string | null,
-    ownerVersion: number | undefined,
-    actor: string,
-    expectedVersion?: number,
   ) => Promise<boolean>
 }
 

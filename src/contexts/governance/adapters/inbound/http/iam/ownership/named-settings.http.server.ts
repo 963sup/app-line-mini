@@ -1,0 +1,176 @@
+import { organizationIdentity } from '../../../../../contracts/organization-membership-rest.schema.ts'
+import { updateTeamContract } from '../../../../../contracts/organization-team-update-team.contract.ts'
+import { readTeamContract } from '../../../../../contracts/organization-team-read-team.contract.ts'
+import { updateOrganizationContract } from '../../../../../contracts/organization-ownership-update-organization.contract.ts'
+import { readOrganizationContract } from '../../../../../contracts/organization-ownership-read-organization.contract.ts'
+import { isInputRecord } from '../../../../../../../core/operation/operation-record.core.ts'
+import type { Principal } from '../../../../../../../core/identity/identity-principal.core.ts'
+import { withPrincipal } from '../../../../../../../bootstrap/bootstrap-public.server.ts'
+import {
+  listMyAccountsForActor,
+  manageOwnersForActor,
+  manageTeamsForActor,
+  resolveUsernameForActor,
+  slugsForActor,
+} from '../../../../../../../bootstrap/operations/account/account-public.server.ts'
+import {
+  contractJsonEndpoint,
+  httpResult,
+} from '../../../../../../../infrastructure/http/response/http-json-endpoint.server.ts'
+import { removalPrecondition } from '../../../../../../../infrastructure/http/request/http-removal-precondition.server.ts'
+
+const missing = { status: 'not-found' } as const
+type Org = { org: string }
+type Team = Org & { team_slug: string }
+type Rename = { name: string; expectedVersion: number }
+function rename(request: Request, body: unknown) {
+  if (!isInputRecord(body) || Object.keys(body).some((key) => key !== 'name'))
+    throw Error('Expected a display name')
+  return { name: body.name, expectedVersion: removalPrecondition(request, {}) }
+}
+async function organization(actor: Principal, org: string) {
+  const result = await resolveUsernameForActor(actor, { subject: actor.subject, username: org })
+  if (result.status === 'current' && result.target.kind === 'Organization') return result.target.id
+}
+async function orgSettings(actor: Principal, request: Request, { org }: Org, change?: Rename) {
+  const accountId = await organization(actor, org)
+  if (!accountId) return missing
+  if (change) {
+    const updated = await manageOwnersForActor(actor, {
+      accountId,
+      action: 'rename',
+      name: change.name,
+      expectedVersion: change.expectedVersion,
+    })
+    if (updated.status !== 'ok') return updated
+  }
+  const current = await manageOwnersForActor(actor, { action: 'inspect', accountId })
+  if (!('ownership' in current)) return { status: 'forbidden' } as const
+  return {
+    status: 'ok',
+    ...organizationIdentity(request, org, accountId),
+    type: 'Organization',
+    name: current.ownership.name ?? null,
+    version: current.ownership.version,
+    html_url: new URL('/' + encodeURIComponent(org), request.url).href,
+  } as const
+}
+async function teamSettings(
+  actor: Principal,
+  request: Request,
+  { org, team_slug }: Team,
+  change?: Rename & { description?: string; notification_setting?: string },
+) {
+  const accountId = await organization(actor, org)
+  if (!accountId) return missing
+  const team = await slugsForActor(actor, {
+    subject: actor.subject,
+    collection: 'Team',
+    action: 'resolve',
+    username: org,
+    slug: team_slug,
+  })
+  if (
+    team.status !== 'ok' ||
+    team.ownerId !== accountId ||
+    team.slug !== team_slug ||
+    team.username !== org
+  )
+    return missing
+  const teamId = accountId + '/' + team.id
+  if (change) {
+    const updated = await manageTeamsForActor(actor, {
+      accountId,
+      teamId,
+      ...(change.description !== undefined && { description: change.description }),
+      ...(change.notification_setting !== undefined && {
+        notifications: change.notification_setting === 'notifications_enabled',
+      }),
+      action: 'rename',
+      name: change.name,
+      expectedVersion: change.expectedVersion,
+    })
+    if (updated.status !== 'ok') return updated
+  }
+  const current = await listMyAccountsForActor(actor, { accountId, teamId })
+  if (current.status !== 'ok') return current
+  const row = current.teams.find((t) => t.id === teamId && t.ownerAccountId === accountId)
+  if (!row) return missing
+  const path = '/orgs/' + encodeURIComponent(org) + '/teams/' + encodeURIComponent(team_slug)
+  const url = new URL('/api' + path, request.url).href
+  return {
+    status: 'ok',
+    id: teamId,
+    node_id: 'Team:' + teamId,
+    slug: team_slug,
+    type: 'organization',
+    repositories_url: url + '/repos',
+    notification_setting:
+      row.notifications === false ? 'notifications_disabled' : 'notifications_enabled',
+    name: row.name,
+    description: row.description ?? null,
+    url,
+    html_url: new URL(path, request.url).href,
+    repos_url: url + '/repos',
+    members_url: url + '/members{/member}',
+  } as const
+}
+/** @publicHttpRoute /api/orgs/$org */
+export function readOrganization({ request, params }: { request: Request; params: Org }) {
+  return contractJsonEndpoint(
+    request,
+    readOrganizationContract,
+    (data) =>
+      httpResult(
+        withPrincipal(request, data, (actor, input) => orgSettings(actor, request, input)),
+      ),
+    { 'last-owner': 409 },
+    () => params,
+  )
+}
+/** @publicHttpRoute /api/orgs/$org */
+export function updateOrganization({ request, params }: { request: Request; params: Org }) {
+  return contractJsonEndpoint(
+    request,
+    updateOrganizationContract,
+    (data) =>
+      httpResult(
+        withPrincipal(request, data, (actor, input) => orgSettings(actor, request, input, input)),
+      ),
+    { 'last-owner': 409 },
+    (body) => ({ ...params, ...rename(request, body) }),
+  )
+}
+/** @publicHttpRoute /api/orgs/$org/teams/$team_slug */
+export function readTeam({ request, params }: { request: Request; params: Team }) {
+  return contractJsonEndpoint(
+    request,
+    readTeamContract,
+    (data) =>
+      httpResult(
+        withPrincipal(request, data, (actor, input) => teamSettings(actor, request, input)),
+      ),
+    { 'last-owner': 409 },
+    () => params,
+  )
+}
+/** @publicHttpRoute /api/orgs/$org/teams/$team_slug */
+export function updateTeam({ request, params }: { request: Request; params: Team }) {
+  return contractJsonEndpoint(
+    request,
+    updateTeamContract,
+    (data) =>
+      httpResult(
+        withPrincipal(request, data, (actor, input) => teamSettings(actor, request, input, input)),
+      ),
+    { 'last-owner': 409 },
+    (body) => {
+      if (
+        !isInputRecord(body) ||
+        Object.keys(body).some((k) => !['name', 'description', 'notification_setting'].includes(k))
+      )
+        throw Error('Unknown team setting')
+      return { ...params, ...body, expectedVersion: removalPrecondition(request, {}) }
+    },
+  )
+}

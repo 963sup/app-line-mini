@@ -119,38 +119,7 @@ export function bodyKeys(shape: Shape) {
 }
 
 // Counterparts are review evidence, never aliases. An unmatched path remains a failure.
-export const routeComparison: Record<string, { reason: string; references: Array<string> }> = {
-  'DELETE /api/account/deletion': {
-    reason:
-      'Account erasure requires explicit confirmation and provider cleanup. No current-user DELETE operation.',
-    references: [],
-  },
-  'POST /api/account/ownerships': {
-    reason: 'Separate account administration, affiliation and ownership transitions.',
-    references: [
-      'PATCH /orgs/{org}',
-      'DELETE /orgs/{org}',
-      'PUT /orgs/{org}/memberships/{username}',
-    ],
-  },
-  'POST /api/account/teams': {
-    reason:
-      'Resolve org and team slug before team changes. Enterprise links have separate eligibility.',
-    references: [
-      'POST /orgs/{org}/teams',
-      'PATCH /orgs/{org}/teams/{team_slug}',
-      'DELETE /orgs/{org}/teams/{team_slug}',
-    ],
-  },
-  'POST /api/repository/access': {
-    reason: 'Individual grants, team grants and base policy have different decision owners.',
-    references: [
-      'GET /repos/{owner}/{repo}/collaborators',
-      'PUT /repos/{owner}/{repo}/collaborators/{username}',
-      'PUT /orgs/{org}/teams/{team_slug}/repos/{owner}/{repo}',
-    ],
-  },
-}
+export const routeComparison: Record<string, { reason: string; references: Array<string> }> = {}
 
 // Scope describes the source of authority. It never suppresses an audit finding.
 export function contractScope(path: string): 'direct' | 'adapted' | 'integration' | 'extension' {

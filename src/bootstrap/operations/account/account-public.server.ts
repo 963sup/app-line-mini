@@ -6,6 +6,7 @@ export {
 export { listMyAccountsForActor } from './directory/account-list-my-accounts.server.ts'
 export { readAccountForActor } from './directory/account-read-account.server.ts'
 export {
+  ownPublicationCounts,
   setFollowForActor,
   readPublicProfileForActor,
 } from './profile/account-profile-relationships.server.ts'

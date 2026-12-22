@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { expect, test } from '@playwright/test'
-import { api, login } from './e2e-actors.fixture'
+import { callOperation, login } from './e2e-actors.fixture'
 
 test('enterprise admission across separate owners and atomic transfer', async ({
   page,
@@ -15,11 +15,11 @@ test('enterprise admission across separate owners and atomic transfer', async ({
       b = 'enterprise:' + randomUUID(),
       id = org(),
       child = org()
-    const call = (input: object, actor = page) => api(actor, '/api/account/ownerships', input)
+    const call = (input: object, actor = page) => callOperation(actor, 'owners', input)
     const ok = async (input: object, actor = page) => {
       const result = await call(input, actor)
-      expect(result).toMatchObject({ code: 200 })
-      return result.body
+      expect(result).toMatchObject({ status: 'ok' })
+      return result
     }
     for (const accountId of [a, b]) {
       const organizationId = org()
@@ -32,11 +32,11 @@ test('enterprise admission across separate owners and atomic transfer', async ({
       enterpriseId: a,
       name: 'Child',
     }
-    expect((await call(create, peer)).code).toBe(403)
+    expect((await call(create, peer)).status).toBe('forbidden')
     await ok(create)
     await ok(create)
-    expect((await call({ ...create, enterpriseId: b })).code).toBe(409)
-    expect((await call({ ...create, enterpriseId: child })).code).toBe(400)
+    expect((await call({ ...create, enterpriseId: b })).status).toBe('conflict')
+    await expect(call({ ...create, enterpriseId: child })).rejects.toThrow()
     await ok({ action: 'create', accountId: id, name: 'Existing' }, peer)
     const action = (operation: string, expectedVersion: number) => ({
       action: 'admission',
@@ -46,22 +46,24 @@ test('enterprise admission across separate owners and atomic transfer', async ({
       expectedVersion,
     })
     await ok(action('invite', 1))
-    expect((await call(action('confirm', 2))).code).toBe(409)
+    expect((await call(action('confirm', 2))).status).toBe('conflict')
     await ok(action('resend', 2))
     const inspect = (accountId: string, actor = page) => ok({ action: 'inspect', accountId }, actor)
     expect((await inspect(id, peer)).ownership.affiliations).toMatchObject([
       { id: a, delivery: 2, operations: ['approve'] },
     ])
-    expect((await call(action('approve', 3))).code).toBe(403)
+    expect((await call(action('approve', 3))).status).toBe('forbidden')
     await ok(action('approve', 3), peer)
-    expect((await call(action('cancel', 4))).code).toBe(409)
+    expect((await call(action('cancel', 4))).status).toBe('conflict')
     await ok(action('confirm', 4))
-    expect((await call({ ...action('transfer', 5), sourceId: a, enterpriseId: a })).code).toBe(400)
+    expect((await call({ ...action('transfer', 5), sourceId: a, enterpriseId: a })).status).toBe(
+      'invalid',
+    )
     const move = { ...action('transfer', 5), sourceId: a, enterpriseId: b }
-    expect((await call(move, peer)).code).toBe(403)
+    expect((await call(move, peer)).status).toBe('forbidden')
     const race = await Promise.all([call(move), call(move)])
-    expect(race.filter((r) => r.code === 200)).toHaveLength(1)
-    expect([403, 409]).toContain(race.find((r) => r.code !== 200)?.code)
+    expect(race.filter((r) => r.status === 'ok')).toHaveLength(1)
+    expect(['forbidden', 'conflict']).toContain(race.find((r) => r.status !== 'ok')?.status)
     expect((await inspect(b)).ownership.affiliations).toContainEqual({
       id,
       version: 6,
@@ -83,7 +85,9 @@ test('enterprise admission across separate owners and atomic transfer', async ({
     await expect(cancel).toBeVisible()
     await cancel.click()
     await expect(cancel).toHaveCount(0)
-    expect((await call({ ...action('approve', 2), accountId: cancelled }, peer)).code).toBe(409)
+    expect((await call({ ...action('approve', 2), accountId: cancelled }, peer)).status).toBe(
+      'conflict',
+    )
   } finally {
     await peer.close()
   }

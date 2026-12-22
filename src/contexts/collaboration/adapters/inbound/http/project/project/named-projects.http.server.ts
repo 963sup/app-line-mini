@@ -103,17 +103,18 @@ async function directory(
     owner.repos_url = url + '/repos'
     owner.events_url = url + '/events'
   }
-  return page.map((project) => {
+  const entries = []
+  for (const project of page) {
     if (project.createdAt === undefined || project.updatedAt === undefined)
       throw Error('Missing project snapshot times')
     const login = project.createdBy && names.get(project.createdBy)
+    if (!project.createdBy || !login) return { status: 'conflict' } as const
     const closed = project.lifecycle?.closed ?? false
-    return {
+    entries.push({
       id: project.id,
       node_id: 'Project:' + project.id,
       owner,
-      creator:
-        project.createdBy && login ? publicUserIdentity(request, login, project.createdBy) : null,
+      creator: publicUserIdentity(request, login, project.createdBy),
       description: null,
       short_description: null,
       deleted_at: null,
@@ -128,8 +129,9 @@ async function directory(
       title: project.title,
       public: project.visibility?.visible ?? false,
       closed,
-    }
-  })
+    })
+  }
+  return entries
 }
 async function binding(
   actor: Principal,

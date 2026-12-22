@@ -8,7 +8,7 @@ export type { OrganizationAccessRequest }
 
 export function parseManageAccessInput(
   input: unknown,
-): NamedAccessCommand | OrganizationAccessRequest {
+): Exclude<NamedAccessCommand, { action: 'remove-collaborator' }> | OrganizationAccessRequest {
   const operation = resourceFields(input, ['action']).action
   if (
     operation === 'inspect-people' ||

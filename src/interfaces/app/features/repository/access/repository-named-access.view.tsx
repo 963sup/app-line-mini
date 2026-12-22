@@ -49,7 +49,8 @@ export function NamedAccess({
   const { useView, useCommand } = useRepository()
   const access = useView('access', options)
   const change = useCommand('access.grant', {
-    mutationFn: (command: NamedAccessCommand) => submitAccess(command),
+    mutationFn: (command: Exclude<NamedAccessCommand, { action: 'remove-collaborator' }>) =>
+      submitAccess(command),
     onSuccess: () => setUid(''),
     onSettled: () => refreshFamilies(client, [queryKey]),
   })

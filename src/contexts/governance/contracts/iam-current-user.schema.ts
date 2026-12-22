@@ -1,9 +1,16 @@
 import * as v from 'valibot'
 import { publicUser } from './iam-public.api.ts'
 
+const count = v.pipe(v.number(), v.safeInteger(), v.minValue(0))
+
 export const currentUser = v.object({
   status: v.literal('ok'),
   ...publicUser.entries,
+  followers: count,
+  following: count,
+  public_repos: count,
+  public_gists: count,
+  updated_at: v.pipe(v.string(), v.isoTimestamp()),
   created_at: v.pipe(v.string(), v.isoTimestamp()),
   events_url: v.nullable(v.string()),
   followers_url: v.nullable(v.string()),

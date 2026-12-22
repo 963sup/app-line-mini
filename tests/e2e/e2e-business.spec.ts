@@ -63,21 +63,22 @@ test('only owners can change membership, teams and governance', async ({ page, b
     await page.goto('about:blank')
     const userId = await login(other, 'Local developer')
     const accountId = 'organization:' + randomUUID()
-    const owner = '/api/account/ownerships'
-    const team = '/api/account/teams'
+    const owner = 'owners'
+    const team = 'teams'
     const name = 'Org' + randomUUID().slice(0, 8)
-    const create = await api(page, owner, { action: 'create', accountId, name })
-    expect(create).toMatchObject({ code: 200, body: { version: 1 } })
+    const create = await callOperation(page, owner, { action: 'create', accountId, name })
+    expect(create).toMatchObject({ status: 'ok', version: 1 })
     const add = { action: 'add-member', accountId, userId, expectedVersion: 1 }
     expect((await callOperation(other, 'membership', add)).status).toBe('forbidden')
     expect(await callOperation(page, 'membership', add)).toMatchObject({ status: 'ok', version: 2 })
     expect((await callOperation(page, 'membership', add)).status).toBe('conflict')
     const teamId = accountId + '/' + randomUUID()
     const command = { accountId, teamId, action: 'create', name: 'Crew', expectedVersion: 2 }
-    expect(await api(page, team, command)).toMatchObject({ code: 200, body: { version: 3 } })
+    expect(await callOperation(page, team, command)).toMatchObject({ status: 'ok', version: 3 })
     expect(
-      (await api(other, owner, { action: 'delete', accountId, expectedVersion: 3 })).code,
-    ).toBe(403)
+      (await callOperation(other, owner, { action: 'delete', accountId, expectedVersion: 3 }))
+        .status,
+    ).toBe('forbidden')
     const assignment = { accountId, teamId, userId }
     expect(
       await callOperation(page, 'teamRoster', {
@@ -94,8 +95,8 @@ test('only owners can change membership, teams and governance', async ({ page, b
       }),
     ).toMatchObject({ status: 'ok', version: 5 })
     expect(
-      await api(page, team, { accountId, teamId, action: 'delete', expectedVersion: 5 }),
-    ).toMatchObject({ code: 200, body: { version: 6 } })
+      await callOperation(page, team, { accountId, teamId, action: 'delete', expectedVersion: 5 }),
+    ).toMatchObject({ status: 'ok', version: 6 })
     expect(
       await callOperation(page, 'membership', {
         ...add,
@@ -103,9 +104,9 @@ test('only owners can change membership, teams and governance', async ({ page, b
         expectedVersion: 6,
       }),
     ).toMatchObject({ status: 'ok', version: 7 })
-    expect(await api(page, owner, { action: 'inspect', accountId })).toMatchObject({
-      code: 200,
-      body: { ownership: { version: 7, members: [ownerId], directOwners: [ownerId] } },
+    expect(await callOperation(page, owner, { action: 'inspect', accountId })).toMatchObject({
+      status: 'ok',
+      ownership: { version: 7, members: [ownerId], directOwners: [ownerId] },
     })
     const org = await repositoryOwnerName(ownerId, accountId)
     const username = await repositoryOwnerName(userId)
@@ -133,13 +134,13 @@ test('only owners can change membership, teams and governance', async ({ page, b
     expect((await mutate(membershipPath, 'PUT', 7)).status()).toBe(409)
     const id = randomUUID()
     expect(
-      await api(page, team, {
+      await callOperation(page, team, {
         ...command,
         teamId: accountId + '/' + id,
         name: 'Operators',
         expectedVersion: 8,
       }),
-    ).toMatchObject({ code: 200, body: { version: 9 } })
+    ).toMatchObject({ status: 'ok', version: 9 })
     const { slugsForActor } =
       await import('../../src/bootstrap/operations/account/slugs/account-slugs.server.ts')
     const address = { collection: 'Team' as const, ownerId: accountId, id, subject: ownerId }
@@ -174,10 +175,38 @@ test('only owners can change membership, teams and governance', async ({ page, b
     expect((await api(page, teamPath)).code).toBe(404)
     expect((await mutate(membershipPath, 'DELETE', 11)).status()).toBe(204)
     expect((await api(page, membershipPath)).code).toBe(404)
-    expect(await api(page, owner, { action: 'inspect', accountId })).toMatchObject({
-      code: 200,
-      body: { ownership: { version: 12, members: [ownerId] } },
+    expect(await callOperation(page, owner, { action: 'inspect', accountId })).toMatchObject({
+      status: 'ok',
+      ownership: { version: 12, members: [ownerId] },
     })
+    const namedTeam = teamPath.slice(0, teamPath.indexOf('/memberships/'))
+    expect((await mutate(namedTeam, 'DELETE', 11)).status()).toBe(409)
+    const patchName = (path: string, version: number, newName: string) =>
+      page.request.fetch(path, {
+        method: 'PATCH',
+        headers: { origin: 'http://127.0.0.1:15873', 'if-match': '"' + version + '"' },
+        data: { name: newName },
+      })
+    expect(await api(page, namedTeam)).toMatchObject({ code: 200, body: { name: 'Operators' } })
+    expect((await patchName(namedTeam, 12, 'Operations')).status()).toBe(200)
+    expect(await api(page, namedTeam)).toMatchObject({ code: 200, body: { name: 'Operations' } })
+    expect((await mutate(namedTeam, 'DELETE', 13)).status()).toBe(204)
+    const empty = 'organization:' + randomUUID()
+    expect(
+      await callOperation(page, owner, { action: 'create', accountId: empty, name: 'Empty' }),
+    ).toMatchObject({ status: 'ok' })
+    const label = await repositoryOwnerName(ownerId, empty)
+    const orgPath = '/api/orgs/' + label
+    expect(await api(page, orgPath)).toMatchObject({
+      code: 200,
+      body: { name: 'Empty', version: 1 },
+    })
+    expect((await patchName(orgPath, 1, 'Retiring')).status()).toBe(200)
+    expect(await api(page, orgPath)).toMatchObject({
+      code: 200,
+      body: { name: 'Retiring', version: 2 },
+    })
+    expect((await mutate(orgPath, 'DELETE', 2)).status()).toBe(202)
     const enterprise = 'enterprise:' + randomUUID()
     const establish = {
       action: 'create',
@@ -185,11 +214,13 @@ test('only owners can change membership, teams and governance', async ({ page, b
       name: 'Enterprise',
       organizationId: accountId,
     }
-    expect((await api(other, owner, establish)).code).toBe(403)
-    expect((await api(page, owner, establish)).code).toBe(200)
-    expect(await api(page, owner, { action: 'inspect', accountId: enterprise })).toMatchObject({
-      code: 200,
-      body: { ownership: { directOwners: [ownerId] } },
+    expect((await callOperation(other, owner, establish)).status).toBe('forbidden')
+    expect((await callOperation(page, owner, establish)).status).toBe('ok')
+    expect(
+      await callOperation(page, owner, { action: 'inspect', accountId: enterprise }),
+    ).toMatchObject({
+      status: 'ok',
+      ownership: { directOwners: [ownerId] },
     })
   } finally {
     await other.close()
@@ -293,13 +324,13 @@ test('a member submits evidence and only an independent manager can approve', as
     const payerId = 'organization:' + randomUUID()
     expect(
       (
-        await api(page, '/api/account/ownerships', {
+        await callOperation(page, 'owners', {
           action: 'create',
           accountId: payerId,
           name: 'Payer',
         })
-      ).code,
-    ).toBe(200)
+      ).status,
+    ).toBe('ok')
     expect(
       (
         await callOperation(page, 'membership', {
@@ -372,21 +403,19 @@ test('my directory recomputes enterprise qualification across organizations with
   const peer = await browser.newPage()
   try {
     await login(page, 'Local owner')
-    await page.goto('about:blank')
     const userId = await login(peer, 'Local developer')
-    await peer.goto('about:blank')
     const a = 'organization:' + randomUUID(),
       b = 'organization:' + randomUUID(),
       enterpriseId = 'enterprise:' + randomUUID()
     const create = async (accountId: string, organizationId?: string) => {
       expect(
-        await api(page, '/api/account/ownerships', {
+        await callOperation(page, 'owners', {
           action: 'create',
           accountId,
           organizationId,
           name: 'Membership' + randomUUID().slice(0, 8),
         }),
-      ).toMatchObject({ code: 200 })
+      ).toMatchObject({ status: 'ok' })
     }
     const change = async (
       accountId: string,
@@ -420,13 +449,13 @@ test('my directory recomputes enterprise qualification across organizations with
     await create(b)
     await create(enterpriseId, a)
     expect(
-      await api(page, '/api/account/teams', {
+      await callOperation(page, 'teams', {
         action: 'affiliate',
         accountId: b,
         enterpriseId,
         expectedVersion: 1,
       }),
-    ).toMatchObject({ code: 200 })
+    ).toMatchObject({ status: 'ok' })
     await change(a, 2, 'add-member')
     expect(JSON.stringify(await directory())).not.toContain(enterpriseId)
     expect((await directory(enterpriseId)).status).toBe('forbidden')
@@ -453,18 +482,18 @@ test('a member-created child stays independent until a different session approve
     await page.goto('about:blank')
     const userId = await login(other, 'Local developer')
     const accountId = 'organization:' + randomUUID()
-    const endpoint = '/api/account/teams'
+    const endpoint = 'teams'
     const parentTeamId = accountId + '/' + randomUUID()
     const teamId = accountId + '/' + randomUUID()
     expect(
       (
-        await api(page, '/api/account/ownerships', {
+        await callOperation(page, 'owners', {
           accountId,
           action: 'create',
           name: 'Review' + randomUUID().slice(0, 8),
         })
-      ).code,
-    ).toBe(200)
+      ).status,
+    ).toBe('ok')
     expect(
       (
         await callOperation(page, 'membership', {
@@ -478,18 +507,24 @@ test('a member-created child stays independent until a different session approve
     const create = { accountId, action: 'create', visible: true }
     expect(
       (
-        await api(page, endpoint, {
+        await callOperation(page, endpoint, {
           ...create,
           teamId: parentTeamId,
           name: 'Platform',
           expectedVersion: 2,
         })
-      ).code,
-    ).toBe(200)
+      ).status,
+    ).toBe('ok')
     expect(
-      (await api(other, endpoint, { ...create, teamId, name: 'Frontend', expectedVersion: 3 }))
-        .code,
-    ).toBe(200)
+      (
+        await callOperation(other, endpoint, {
+          ...create,
+          teamId,
+          name: 'Frontend',
+          expectedVersion: 3,
+        })
+      ).status,
+    ).toBe('ok')
     const repository = await api(
       page,
       '/api/orgs/' + (await repositoryOwnerName(ownerSubject, accountId)) + '/repos',
@@ -499,13 +534,18 @@ test('a member-created child stays independent until a different session approve
       },
     )
     const repositoryId = repository.body.repository.id
-    const access = '/api/repository/access'
+    const access = 'access'
     const directory = async () =>
-      (await api(page, access, { ownerId: accountId, repositoryId, action: 'inspect-direct' })).body
-        .effectiveAccess
+      (
+        await callOperation(page, access, {
+          ownerId: accountId,
+          repositoryId,
+          action: 'inspect-direct',
+        })
+      ).effectiveAccess
     expect(
       (
-        await api(page, access, {
+        await callOperation(page, access, {
           action: 'grant',
           organizationId: accountId,
           repositoryId,
@@ -514,11 +554,11 @@ test('a member-created child stays independent until a different session approve
           expectedVersion: 4,
           accessVersion: 0,
         })
-      ).code,
-    ).toBe(200)
+      ).status,
+    ).toBe('ok')
     const move = { accountId, teamId, parentTeamId, action: 'set-parent', expectedVersion: 4 }
-    expect((await api(other, endpoint, move)).code).toBe(403)
-    expect((await api(other, endpoint, { ...move, review: 'request' })).code).toBe(200)
+    expect((await callOperation(other, endpoint, move)).status).toBe('forbidden')
+    expect((await callOperation(other, endpoint, { ...move, review: 'request' })).status).toBe('ok')
     const list = () => callOperation(page, 'directory', { accountId })
     const snapshot = await list()
     expect(snapshot.teams).toEqual(
@@ -531,8 +571,8 @@ test('a member-created child stays independent until a different session approve
     )
     expect(await directory()).toContainEqual(expect.objectContaining({ uid: userId, role: 'read' }))
     const approve = { ...move, review: 'approve', expectedVersion: 5 }
-    expect((await api(other, endpoint, approve)).code).toBe(403)
-    expect((await api(page, endpoint, approve)).code).toBe(200)
+    expect((await callOperation(other, endpoint, approve)).status).toBe('forbidden')
+    expect((await callOperation(page, endpoint, approve)).status).toBe('ok')
     expect((await list()).teams).toContainEqual(
       expect.objectContaining({ id: teamId, parentTeamId }),
     )
@@ -549,18 +589,18 @@ test('a member-created child stays independent until a different session approve
       membersCanCreateTeams: false,
       expectedVersion: 6,
     }
-    expect((await api(other, endpoint, policy)).code).toBe(403)
-    expect((await api(page, endpoint, policy)).code).toBe(200)
+    expect((await callOperation(other, endpoint, policy)).status).toBe('forbidden')
+    expect((await callOperation(page, endpoint, policy)).status).toBe('ok')
     expect(
       (
-        await api(other, endpoint, {
+        await callOperation(other, endpoint, {
           ...create,
           teamId: accountId + '/' + randomUUID(),
           name: 'Denied',
           expectedVersion: 7,
         })
-      ).code,
-    ).toBe(403)
+      ).status,
+    ).toBe('forbidden')
   } finally {
     await other.close()
   }

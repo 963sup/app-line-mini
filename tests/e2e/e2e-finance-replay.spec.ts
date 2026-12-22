@@ -4,7 +4,7 @@ import '../../mocks/firebase/firebase-require-emulators.mock.ts'
 import { firestoreUnitOfWork } from '../../src/infrastructure/integrations/firebase-admin/firestore/firebase-admin-unit-of-work.server.ts'
 import { firestoreBudget } from '../../src/contexts/operations/adapters/outbound/persistence/resource/firestore/resource-budget.server.ts'
 import { firestorePoints } from '../../src/contexts/operations/adapters/outbound/persistence/resource/firestore/resource-points.server.ts'
-import { api, login } from './e2e-actors.fixture'
+import { callOperation, login } from './e2e-actors.fixture'
 
 test('retrying a reward after the HTTP response is lost spends the budget once', async ({
   page,
@@ -13,13 +13,13 @@ test('retrying a reward after the HTTP response is lost spends the budget once',
   const organizationId = 'organization:' + randomUUID()
   const enterpriseId = 'enterprise:' + randomUUID()
   const create = async (accountId: string, parent?: string) => {
-    const result = await api(page, '/api/account/ownerships', {
+    const result = await callOperation(page, 'owners', {
       action: 'create',
       accountId,
       name: 'Finance' + randomUUID().slice(0, 8),
       ...(parent && { organizationId: parent }),
     })
-    expect(result.code).toBe(200)
+    expect(result.status).toBe('ok')
   }
   await create(organizationId)
   await create(enterpriseId, organizationId)

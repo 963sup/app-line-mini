@@ -173,9 +173,9 @@
     [],
     []
   ],
-  ["grant.current-version", "repository/repository", "domain", ["reader"], [], []],
+  ["grant.current-version", "repository/repository", "domain", ["reader"], ["repository/access/remove-collaborator"], ["tests/properties/properties-governance-rest.test.ts#removes direct read and role together at one observed version and preserves independent sources"]],
   ["delivery.retry-identity", "infrastructure/integrations", "technical", ["delivery"], [], []],
-  ["grant.personal-role", "repository/repository", "domain", ["personal-role"], [], []],
+  ["grant.personal-role", "repository/repository", "domain", ["personal-role"], ["repository/access/check-collaborator","repository/access/add-collaborator"], ["tests/properties/properties-governance-rest.test.ts#checks actual collaborators and binds a single versioned role grant to the named user"]],
   ["grant.owner-boundary", "repository/repository", "domain", ["grant-boundary"], [], []],
   ["postback.active-only", "infrastructure/integrations", "technical", ["admission"], [], []],
   ["assistant.fixed-answer", "contexts/communication/adapters/outbound", "contract", ["CONV-CHECK-01"], [], []],
@@ -269,7 +269,7 @@
       "tests/e2e/e2e-repository.spec.ts#enterprise team write ends at unlink and cannot revive on relink"
     ]
   ],
-  ["directory.viewer-scope","organization/membership","authorization",["IAM-DIR-01"],["account/list-my-accounts","account/read-account"],["tests/e2e/e2e-business.spec.ts#my directory recomputes enterprise qualification across organizations without expanding account access","tests/properties/properties-directory-proof.test.ts#the private reader checks the requested and returned accounts and projects no extra fields"]],
+  ["directory.viewer-scope","organization/membership","authorization",["IAM-DIR-01"],["account/team/read-team", "account/list-my-accounts","account/read-account"],["tests/e2e/e2e-business.spec.ts#my directory recomputes enterprise qualification across organizations without expanding account access","tests/properties/properties-directory-proof.test.ts#the private reader checks the requested and returned accounts and projects no extra fields"]],
   [
     "enterprise.distinct-sources",
     "organization/account",
@@ -674,12 +674,13 @@
       "ORG-ACCOUNT-01"
     ],
     [
-      "account/ownership/manage-owners/inspectOrganization",
+      "account/ownership/read-organization", "account/ownership/manage-owners/inspectOrganization",
       "account/ownership/manage-owners/inspectEnterprise",
-      "account/ownership/manage-owners/renameOrganization",
+      "account/ownership/update-organization", "account/ownership/manage-owners/renameOrganization",
       "account/ownership/manage-owners/renameEnterprise",
       "account/ownership/manage-owners/visibilityOrganization",
       "account/ownership/manage-owners/visibilityEnterprise",
+      "account/ownership/delete-organization",
       "account/ownership/manage-owners/deleteOrganization",
       "account/ownership/manage-owners/deleteEnterprise",
       "account/read-governance"
@@ -717,8 +718,9 @@
     ],
     [
       "account/team/manage-teams/create",
+      "account/team/delete-team",
       "account/team/manage-teams/delete",
-      "account/team/manage-teams/rename",
+      "account/team/update-team", "account/team/manage-teams/rename",
       "account/team/manage-teams/creation-policy",
       "account/team/manage-teams/visibility",
       "account/team/manage-teams/set-parent"

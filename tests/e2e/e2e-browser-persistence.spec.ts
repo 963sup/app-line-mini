@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { expect, test } from '@playwright/test'
 import '../../mocks/firebase/firebase-require-emulators.mock.ts'
 import { adminFirestore } from '../../src/infrastructure/integrations/firebase-admin/firestore/firebase-admin-firestore.server.ts'
-import { api, callOperation, login } from './e2e-actors.fixture'
+import { callOperation, login } from './e2e-actors.fixture'
 
 test('personal templates persist and reread only in their own library', async ({
   page,
@@ -72,8 +72,8 @@ test('membership change signal rereads the directory without reloading the peer 
     const accountId = 'organization:' + randomUUID()
     const name = 'Live scope ' + randomUUID().slice(0, 8)
     await expect(
-      api(page, '/api/account/ownerships', { action: 'create', accountId, name }),
-    ).resolves.toMatchObject({ code: 200, body: { version: 1 } })
+      callOperation(page, 'owners', { action: 'create', accountId, name }),
+    ).resolves.toMatchObject({ status: 'ok', version: 1 })
     await peer.goto('/profile')
     await expect(peer.getByRole('heading', { name: /^(Profile|個人檔案)$/ })).toBeVisible()
     const link = peer.getByRole('link', { name, exact: true })

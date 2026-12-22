@@ -37,7 +37,7 @@ test('private repository access follows the active grant', async ({
     const repositoryId = created.body.repository.id
     const target = { ownerId, repositoryId }
     const access = (p: Page, action: string, version?: number) =>
-      api(p, '/api/repository/access', {
+      callOperation(p, 'access', {
         ...target,
         action,
         version,
@@ -51,7 +51,7 @@ test('private repository access follows the active grant', async ({
     const title = 'issue-' + randomUUID()
     const command = { title, requestId: randomUUID() }
     const inspect = () => access(a, 'inspect-direct')
-    expect(await inspect()).toMatchObject({ code: 200, body: { version: 0, directRoles: [] } })
+    expect(await inspect()).toMatchObject({ status: 'ok', version: 0, directRoles: [] })
     expect(await api(a, '/api/user/repos', create)).toEqual(created)
     const [first, second] = await Promise.all([api(a, issues, command), api(a, issues, command)])
     expect(first).toMatchObject({
@@ -63,8 +63,17 @@ test('private repository access follows the active grant', async ({
     expect((await api(a, issue, { state: 'closed', expectedVersion: 1 }, 'PATCH')).code).toBe(200)
     expect((await api(a, issue, { state: 'open', expectedVersion: 1 }, 'PATCH')).code).toBe(409)
     expect((await api(a, issue, { state: 'open', expectedVersion: 2 }, 'PATCH')).code).toBe(200)
-    expect((await access(a, 'set-role', 0)).code).toBe(200)
-    expect((await access(a, 'set-role', 0)).code).toBe(409)
+    const collaborator =
+      '/api/repos/' + loginName + '/' + name + '/collaborators/' + (await repositoryOwnerName(uid))
+    const changeGrant = (method: 'PUT' | 'DELETE', version: number) =>
+      a.request.fetch(collaborator, {
+        method,
+        headers: { origin: 'http://127.0.0.1:15873', 'if-match': '"' + version + '"' },
+        data: method === 'PUT' ? { permission: 'push' } : {},
+      })
+    expect((await changeGrant('PUT', 0)).status()).toBe(204)
+    expect((await a.request.get(collaborator)).status()).toBe(204)
+    expect((await access(a, 'set-role', 0)).status).toBe('conflict')
     expect((await api(b, list)).body).toContainEqual(
       expect.objectContaining({
         name,
@@ -110,14 +119,15 @@ test('private repository access follows the active grant', async ({
     await expect(c.getByText('No accessible matches', { exact: true })).toBeVisible()
     await expect(c.getByRole('link', { name })).toHaveCount(0)
     const before = await inspect()
-    expect([403, 404]).toContain((await access(c, 'set-role', 1)).code)
+    expect(['forbidden', 'not-found']).toContain((await access(c, 'set-role', 1)).status)
     expect([403, 404]).toContain(
       (await api(c, issues, { title: 'denied', requestId: randomUUID() })).code,
     )
     await c.close()
     expect(await inspect()).toEqual(before)
     expect((await api(a, issues)).body).toMatchObject([{ title }])
-    expect((await access(a, 'set-role', 1)).code).toBe(200)
+    expect((await changeGrant('DELETE', 1)).status()).toBe(204)
+    expect((await a.request.get(collaborator)).status()).toBe(404)
     // A live invalidation may already have removed the toolbar.
     if (await heading.isVisible()) await b.reload()
     await expect(b.getByRole('alert').filter({ hasText: 'forbidden' })).toBeVisible()
@@ -221,14 +231,14 @@ test('enterprise team write ends at unlink and cannot revive on relink', async (
     const organizationId = 'organization:' + randomUUID()
     const accountId = 'enterprise:' + randomUUID()
     const teamId = accountId + '/' + randomUUID()
-    const owner = '/api/account/ownerships'
-    const teams = '/api/account/teams'
-    const access = '/api/repository/access'
+    const owner = 'owners'
+    const teams = 'teams'
+    const access = 'access'
     const name = 'Linked' + randomUUID().slice(0, 8)
-    const ok = async (path: string, data: object) => {
-      const response = await api(page, path, data)
-      expect(response).toMatchObject({ code: 200 })
-      return response.body
+    const ok = async (path: 'owners' | 'access' | 'teams', data: object) => {
+      const response = await callOperation(page, path, data)
+      expect(response).toMatchObject({ status: 'ok' })
+      return response
     }
     await ok(owner, { action: 'create', accountId: organizationId, name })
     await ok(owner, { action: 'create', accountId, organizationId, name: 'Ent' + name })
@@ -294,7 +304,9 @@ test('enterprise team write ends at unlink and cannot revive on relink', async (
     await peer.goto(path)
     await expect(peer.getByRole('heading', { name, exact: true })).toBeVisible()
     await ok(teams, { ...link, action: 'unlink', expectedVersion: settings.version })
-    expect((await api(page, access, { ...grant, accessVersion: 1 })).code).toBe(409)
+    expect((await callOperation(page, access, { ...grant, accessVersion: 1 })).status).toBe(
+      'conflict',
+    )
     expect((await api(peer, issues)).code).toBe(404)
     await ok(teams, { ...link, action: 'link', expectedVersion: settings.version + 1 })
     expect((await inspect()).repositories[0].teamRoles).toEqual([])

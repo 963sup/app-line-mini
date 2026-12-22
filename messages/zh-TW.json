@@ -309,6 +309,8 @@
   "version": "版本",
   "edit": "編輯",
   "next_page": "下一頁",
+  "delete_my_account": "刪除我的帳戶",
+  "delete_my_account_detail": "這會永久刪除你的帳戶與登入身分。請輸入 DELETE 確認。",
   "delete": "刪除",
   "confirm_delete": "確認刪除",
   "back": "返回",

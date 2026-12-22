@@ -8,17 +8,20 @@ test('private language survives session resume and rejects a stale account', asy
 }) => {
   const { scope, actor } = await register(request)
   const uid = await login(page, actor.name, scope)
-  expect((await api(page, '/api/account/deletion', { confirm: true }, 'DELETE')).code).toBe(400)
+  await expect(callOperation(page, 'erase', { confirm: true })).rejects.toThrow()
   expect(
-    (
-      await api(
-        page,
-        '/api/account/deletion',
-        { confirm: true, expectedSubject: 'other-account' },
-        'DELETE',
-      )
-    ).code,
-  ).toBe(403)
+    await callOperation(page, 'erase', { confirm: true, expectedSubject: 'other-account' }),
+  ).toMatchObject({ status: 'forbidden' })
+  await page.goto('/profile?tab=settings')
+  const eraseButton = /^(Delete my account|刪除我的帳戶)$/
+  await page.getByRole('button', { name: eraseButton }).click()
+  const dialog = page.getByRole('alertdialog')
+  const confirm = dialog.getByRole('button', { name: eraseButton })
+  await expect(confirm).toBeDisabled()
+  await dialog.getByRole('textbox').fill('DELETE')
+  await expect(confirm).toBeEnabled()
+  await dialog.getByRole('button', { name: /^(Cancel|取消)$/ }).click()
+  await expect(dialog).toBeHidden()
   const own = await callOperation(page, 'self', {})
   expect(own.status).toBe('ok')
   await page.goto('/profile')
@@ -56,6 +59,11 @@ test('private language survives session resume and rejects a stale account', asy
     name: 'Profile',
     bio: 'Notes',
     created_at: own.account.createdAt,
+    updated_at: expect.any(String),
+    followers: expect.any(Number),
+    following: expect.any(Number),
+    public_gists: expect.any(Number),
+    public_repos: expect.any(Number),
   })
   expect(await choose(uid, 'en')).toMatchObject({ status: 'ok' })
   await page.reload()

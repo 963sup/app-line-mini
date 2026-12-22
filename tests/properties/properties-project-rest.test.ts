@@ -64,6 +64,8 @@ vi.mock('../../src/bootstrap/operations/project/project-public.server.ts', () =>
                 id: 'one',
                 number: 1,
                 title: 'One',
+                createdAt: 1000,
+                updatedAt: 2000,
                 items: [
                   {
                     kind: 'issue',
@@ -95,6 +97,11 @@ it('never defaults another username to the caller and binds item paths by owner,
     await import('../../src/contexts/collaboration/adapters/inbound/http/project/project/named-projects.http.server.ts')
   const url = 'https://example.org/'
   const request = new Request(url + '?q=is:closed&after=1&per_page=1')
+  for (const response of [
+    await listUserProjects({ request: new Request(url), params: { username: 'self' } }),
+    await listOrganizationProjects({ request: new Request(url), params: { org: 'org' } }),
+  ])
+    expect(response.status).toBe(409)
   expect((await listUserProjects({ request, params: { username: 'other' } })).status).toBe(404)
   expect((await listOrganizationProjects({ request, params: { org: 'self' } })).status).toBe(404)
   expect(

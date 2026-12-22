@@ -501,10 +501,20 @@ it('accepts one atomic repository patch, rejecting mixed addresses, forged ident
   const { repositoryPatch } =
     await import('../../src/contexts/collaboration/contracts/repository-manage-repository.contract.ts')
   expect(
-    repositoryPatch({ name: 'new', description: 'notes', archived: true, expectedVersion: 2 }),
+    repositoryPatch({
+      name: 'new',
+      description: 'notes',
+      archived: true,
+      expectedVersion: 2,
+      homepage: 'https://example.org',
+    }),
   ).toMatchObject({ name: 'new', description: 'notes', archived: true, expectedVersion: 2 })
+  expect(repositoryPatch({ homepage: null })).toMatchObject({ homepage: null })
   for (const body of [
     {},
+    { homepage: 'ftp://example.org' },
+    { homepage: 'https://alice@example.org' },
+    { homepage: 'https://example.org', archived: true },
     { id: 'forged', name: 'x' },
     { address: 'x', name: 'y' },
     { name: 'x', private: false },
@@ -724,8 +734,15 @@ it('checks distinct action selectors without allowing an unmapped route to pass'
   const { readApiRoutes, readOperationContracts } =
     await import('../../scripts/operation/operation-contracts.tool.ts')
   const routes = [...readApiRoutes()]
-    .filter((r) => r.path === '/api/account/teams')
-    .map((r) => ({ ...r, path: '/api/iam/team-memberships' }))
+    .filter((r) => r.path === '/api/user/repos')
+    .map((r) => ({
+      ...r,
+      handlers: {
+        ...r.handlers,
+        properties: r.handlers.properties.filter((h) => h.key?.name === 'POST'),
+      },
+      path: '/api/iam/team-memberships',
+    }))
   const ops = readOperationContracts()
     .filter(
       (o) => o.id.startsWith('iam.teamMembership.') && ['grant', 'revoke'].includes(o.action ?? ''),
@@ -841,8 +858,19 @@ it('requires a disjoint selector for every pair of ownership commands', async ()
   const { auditGitHub } = await import('../../scripts/operation/operation-openapi.tool.ts')
   const { readApiRoutes, readOperationContracts } =
     await import('../../scripts/operation/operation-contracts.tool.ts')
-  const routes = [...readApiRoutes()].filter((r) => r.path === '/api/account/ownerships')
-  const ops = readOperationContracts().filter((o) => o.endpoint === 'POST /api/account/ownerships')
+  const routes = [...readApiRoutes()]
+    .filter((r) => r.path === '/api/user/repos')
+    .map((r) => ({
+      ...r,
+      handlers: {
+        ...r.handlers,
+        properties: r.handlers.properties.filter((h) => h.key?.name === 'POST'),
+      },
+      path: '/api/account/ownerships',
+    }))
+  const ops = readOperationContracts()
+    .filter((o) => o.file.endsWith('organization-ownership-manage-owners.contract.ts'))
+    .map((o) => ({ ...o, endpoint: 'POST /api/account/ownerships' }))
   expect((await auditGitHub(routes, ops)).issues.map((x) => x.rule)).toEqual(['unmapped'])
   expect((await auditGitHub(routes, ops.slice(1))).issues.map((x) => x.rule)).toContain('dispatch')
 })
@@ -858,6 +886,7 @@ it('projects one stable repository identity across names without manufacturing G
     html_url: '/acme/site',
     url: '/api/repos/acme/site',
     issues_url: '/api/repos/acme/site/issues{/number}',
+    collaborators_url: '/api/repos/acme/site/collaborators{/collaborator}',
   })
   expect(repositoryIdentity('stable', 'new', 'renamed').node_id).toBe(first.node_id)
   expect(first).not.toHaveProperty('clone_url')
@@ -1142,6 +1171,11 @@ it('uses the same authenticated user resource on PATCH and GET and rejects wrapp
     ...publicUserIdentity(new Request('https://example.org'), 'alice', 'u'),
     status: 'ok',
     name: 'Alice',
+    followers: 3,
+    following: 2,
+    public_repos: 4,
+    public_gists: 1,
+    updated_at: '2026-02-01T00:00:00.000Z',
     created_at: '2026-01-01T00:00:00.000Z',
     email: null,
     blog: null,
@@ -1153,8 +1187,22 @@ it('uses the same authenticated user resource on PATCH and GET and rejects wrapp
   }
   for (const schema of [read.output, write.output]) {
     expect(safeParse(schema, user).output).toEqual(user)
+    for (const value of [-1, 1.5, '1', undefined])
+      expect(safeParse(schema, { ...user, public_repos: value }).success).toBe(false)
     expect(safeParse(schema, { status: 'ok', user: { name: 'Alice', id: 'u' } }).success).toBe(
       false,
     )
   }
+})
+
+it('keeps internal account, team and access commands off the public REST surface', async () => {
+  const { readApiRoutes } = await import('../../scripts/operation/operation-contracts.tool.ts')
+  const publicPaths = new Set([...readApiRoutes()].map((r) => r.path))
+  for (const path of [
+    'account/deletion',
+    'account/teams',
+    'account/ownerships',
+    'repository/access',
+  ])
+    expect(publicPaths.has('/api/' + path)).toBe(false)
 })

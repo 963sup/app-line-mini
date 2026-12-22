@@ -2,7 +2,6 @@ import type { AffiliationRow } from '../domain/organization-structure-admission.
 import type { OwnershipRequest } from '../ports/inbound/organization-manage-owners.in-port.ts'
 import { isEnterpriseId } from './organization-account-selection.schema.ts'
 
-export type { AffiliationRow } from '../domain/organization-structure-admission.policy.ts'
 export type { AccountDirectoryEntry, TeamSummary } from './organization-public.api.ts'
 
 export {

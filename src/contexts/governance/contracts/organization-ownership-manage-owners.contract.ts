@@ -211,7 +211,6 @@ const actions = {
 
 export const manageOwnersContract = {
   authentication: 'required',
-  http: { method: 'POST', path: '/api/account/ownerships', status: 200 },
   actions,
   input: v.union([
     actions.createInEnterprise.input,

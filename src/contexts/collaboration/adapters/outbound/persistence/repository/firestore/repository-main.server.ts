@@ -677,6 +677,14 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
       )
     },
     /** The public catalog exposes the same fields as a public repository summary. */
+    async publicRepositoryCount(ownerId: string) {
+      const result = await repositories
+        .where('ownerId', '==', ownerId)
+        .where('visibility.visible', '==', true)
+        .count()
+        .get()
+      return result.data().count
+    },
     async publicSummaryPage(after: string | undefined, limit: number) {
       const source = repositories
         .where('visibility.visible', '==', true)
@@ -874,7 +882,12 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
     updateSettings(
       ownerId: string,
       id: string,
-      patch: { name?: string; description?: string | null; archived?: boolean },
+      patch: {
+        name?: string
+        homepage?: string | null
+        description?: string | null
+        archived?: boolean
+      },
       actor: string,
       version?: number,
       expectedVersion?: number,
@@ -884,13 +897,16 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
         id,
         version,
         async (transaction, current) => {
-          if (patch.description !== undefined) {
-            if (patch.description !== null && patch.description.length > 512) return false
+          if (patch.description !== undefined || patch.homepage !== undefined) {
+            if (patch.description != null && patch.description.length > 512) return false
             if (!(await authorization(transaction, id, actor, current))?.access.canMaintain)
               return false
           }
           // An archived root must be reopened independently before any metadata write.
-          const edit = patch.name !== undefined || patch.description !== undefined
+          const edit =
+            patch.name !== undefined ||
+            patch.description !== undefined ||
+            patch.homepage !== undefined
           const governanceVersion = nextGovernanceVersion(
             current,
             edit ? undefined : patch.archived,
@@ -908,6 +924,9 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
           }
           transaction.update(repositories.doc(id), {
             name,
+            ...(patch.homepage !== undefined && {
+              homepage: patch.homepage ?? FieldValue.delete(),
+            }),
             ...(patch.description !== undefined && {
               description: patch.description ?? FieldValue.delete(),
             }),
@@ -950,32 +969,6 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
             address: address ?? FieldValue.delete(),
             addressRadiusMeters: addressRadiusMeters ?? FieldValue.delete(),
             addressCenter: addressCenter ?? FieldValue.delete(),
-            governanceVersion,
-          })
-          return true
-        },
-        expectedVersion,
-      )
-    },
-    setDescription(
-      ownerId: string,
-      id: string,
-      description: string | null,
-      version?: number,
-      actor?: string,
-      expectedVersion?: number,
-    ) {
-      return change(
-        ownerId,
-        id,
-        version,
-        async (transaction, current) => {
-          if (actor && !(await authorization(transaction, id, actor, current))?.access.canMaintain)
-            return false
-          const governanceVersion = nextGovernanceVersion(current)
-          if (typeof governanceVersion !== 'number') return false
-          transaction.update(repositories.doc(id), {
-            description: description ?? FieldValue.delete(),
             governanceVersion,
           })
           return true

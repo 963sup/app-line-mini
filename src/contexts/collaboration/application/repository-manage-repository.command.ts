@@ -1,6 +1,6 @@
 import type { TransactionScope } from '../../../core/transaction/transaction-scope.core.ts'
 import { isResourceField } from '../../../core/resource/resource-input.core.ts'
-import { repositoryName } from '../domain/repository-definition.factory.ts'
+import { repositoryName, validHomepage } from '../domain/repository-definition.factory.ts'
 import type { addressSettings } from '../domain/repository-location-address.vo.ts'
 import type {
   RepositoryManagement,
@@ -12,9 +12,15 @@ type Management = {
   target: { id: string; organizationId?: string; expectedVersion?: number }
 } & (
   | { action: 'delete' }
-  | { action: 'archive' | 'unarchive'; description?: string | null }
-  | { action: 'rename'; name: string; description?: string | null; archived?: boolean }
-  | { action: 'set-description'; description: string | null }
+  | { action: 'archive' | 'unarchive'; homepage?: string | null; description?: string | null }
+  | {
+      action: 'rename'
+      name: string
+      homepage?: string | null
+      description?: string | null
+      archived?: boolean
+    }
+  | { action: 'set-description'; homepage?: string | null; description?: string | null }
   | ({ action: 'set-address' } & ReturnType<typeof addressSettings>)
 )
 
@@ -29,6 +35,14 @@ export async function manageRepository(
   },
 ) {
   const { id, organizationId, expectedVersion } = command.target
+  if ('homepage' in command && command.homepage != null && !validHomepage(command.homepage))
+    return { status: 'invalid' } as const
+  if (
+    command.action === 'set-description' &&
+    command.homepage === undefined &&
+    command.description === undefined
+  )
+    return { status: 'invalid' } as const
   if (command.action === 'set-address' || command.action === 'set-description') {
     const store = ports.store()
     return updateRepositoryMetadata(
@@ -47,7 +61,14 @@ export async function manageRepository(
               expectedVersion,
               command.additionalSites,
             )
-          : store.setDescription(owner, id, command.description, version, subject, expectedVersion),
+          : store.updateSettings(
+              owner,
+              id,
+              { description: command.description, homepage: command.homepage },
+              subject,
+              version,
+              expectedVersion,
+            ),
     )
   }
   if (
@@ -69,6 +90,7 @@ export async function manageRepository(
           {
             name: rename,
             description: command.description,
+            homepage: command.homepage,
             archived: command.action === 'rename' ? command.archived : command.action === 'archive',
           },
           subject,

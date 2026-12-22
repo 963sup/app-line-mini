@@ -12,6 +12,7 @@ import {
 import { withPrincipal } from '../../../../../../../bootstrap/bootstrap-public.server.ts'
 import {
   changeUserProfile,
+  ownPublicationCounts,
   readAccountForActor,
   readManagedUsername,
   readPublicProfileForActor,
@@ -46,6 +47,14 @@ async function currentProfile(request: Request, actor: Principal) {
   if (user.status !== 'ok') return user
   if (login.status !== 'current' && login.status !== 'unassigned')
     return { status: 'not-found' } as const
+  const counts = await ownPublicationCounts(actor)
+  if (
+    !counts ||
+    !user.updatedAt ||
+    user.followersCount === undefined ||
+    user.followingCount === undefined
+  )
+    return { status: 'not-found' } as const
   const profile = user.profile
   return {
     status: 'ok',
@@ -69,6 +78,10 @@ async function currentProfile(request: Request, actor: Principal) {
           organizations_url: null,
           received_events_url: null,
         }),
+    ...counts,
+    updated_at: user.updatedAt,
+    followers: user.followersCount,
+    following: user.followingCount,
     created_at: account.account.createdAt,
     name: profile.displayName,
     type: 'User',

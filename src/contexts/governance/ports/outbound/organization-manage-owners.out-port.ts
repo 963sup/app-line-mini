@@ -27,7 +27,11 @@ export type OwnershipServices = {
   ) => Promise<
     | {
         status: 'ok'
-        ownership: OwnershipRecord & { visible: boolean; affiliations?: Array<AffiliationRow> }
+        ownership: OwnershipRecord & {
+          name?: string
+          visible: boolean
+          affiliations?: Array<AffiliationRow>
+        }
       }
     | { status: 'forbidden' }
   >

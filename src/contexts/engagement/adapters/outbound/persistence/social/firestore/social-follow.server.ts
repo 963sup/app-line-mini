@@ -246,6 +246,8 @@ export function readFirestoreProfile(
             ...(status && { status }),
           },
           following: relationship.exists,
+          ...(subject === id &&
+            profile.updateTime && { updatedAt: profile.updateTime.toDate().toISOString() }),
           followingCount: followingTotal.data().count,
           followersCount: followersTotal.data().count,
           people,

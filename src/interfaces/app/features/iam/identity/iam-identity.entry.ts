@@ -5,3 +5,6 @@ const EndSessions = lazy(async () => ({
 }))
 export { EndSessions }
 export { SignOutButton } from './iam-sign-out-button.view'
+export const DeleteAccount = lazy(async () => ({
+  default: (await import('./iam-delete-account.view')).DeleteAccount,
+}))

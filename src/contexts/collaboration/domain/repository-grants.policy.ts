@@ -6,6 +6,7 @@ type AccessState = { archived: boolean; accessVersion?: number }
 export type DirectGrantIntent<TRole> = { uid: string; version: number } & (
   | { action: 'set-role'; role: TRole | null }
   | { action: 'grant-direct' | 'revoke-direct' }
+  | { action: 'remove-collaborator' }
 )
 
 export function permitsDirectRole(organization: boolean, role: string | null) {
@@ -28,7 +29,10 @@ export function changeDirectGrant<TRole extends string>(
     command.action === 'set-role' ? command.role !== null : command.action === 'grant-direct'
   if (version !== command.version || (current.archived && grant))
     return { status: 'conflict' } as const
-  if (command.uid === current.ownerId && (grant || command.action === 'set-role'))
+  if (
+    command.uid === current.ownerId &&
+    (grant || command.action === 'set-role' || command.action === 'remove-collaborator')
+  )
     return { status: 'invalid' } as const
   if (command.action === 'set-role' && grant && !permitsDirectRole(organization, command.role))
     return { status: 'invalid' } as const
@@ -42,6 +46,20 @@ export function changeDirectGrant<TRole extends string>(
     const directRoles = prior.filter((entry) => entry.uid !== command.uid)
     if (command.role) directRoles.push({ uid: command.uid, role: command.role })
     return { status: 'ok', update: { directRoles, accessVersion: version + 1 } } as const
+  }
+  if (command.action === 'remove-collaborator') {
+    const directReaders = (current.directReaders ?? []).filter((uid) => uid !== command.uid)
+    const directRoles = (current.directRoles ?? []).filter((row) => row.uid !== command.uid)
+    if (
+      directReaders.length === (current.directReaders?.length ?? 0) &&
+      directRoles.length === (current.directRoles?.length ?? 0)
+    )
+      return { status: 'ok' } as const
+    if (!canAdvanceVersion(version)) return { status: 'conflict' } as const
+    return {
+      status: 'ok',
+      update: { directReaders, directRoles, accessVersion: version + 1 },
+    } as const
   }
   const prior = current.directReaders ?? []
   if (prior.includes(command.uid) === grant) return { status: 'ok' } as const

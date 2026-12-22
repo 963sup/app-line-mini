@@ -85,21 +85,21 @@ test('team navigation uses the committed public address and rejects an unresolve
   const slug = 'crew-' + suffix
   const name = 'Navigation Crew ' + suffix
   expect(
-    await api(page, '/api/account/ownerships', {
+    await callOperation(page, 'owners', {
       action: 'create',
       accountId,
       name: 'Navigation ' + suffix,
     }),
-  ).toMatchObject({ code: 200, body: { version: 1 } })
+  ).toMatchObject({ status: 'ok', version: 1 })
   expect(
-    await api(page, '/api/account/teams', {
+    await callOperation(page, 'teams', {
       action: 'create',
       accountId,
       teamId: accountId + '/' + teamId,
       name,
       expectedVersion: 1,
     }),
-  ).toMatchObject({ code: 200, body: { version: 2 } })
+  ).toMatchObject({ status: 'ok', version: 2 })
 
   const ownerPath = '/organizations/' + accountId
   const teamPath = ownerPath + '/teams/' + teamId

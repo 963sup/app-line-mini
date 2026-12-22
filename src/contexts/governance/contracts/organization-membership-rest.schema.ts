@@ -54,19 +54,20 @@ export const publicUser = v.object({
   html_url: v.string(),
   type: v.literal('User'),
 })
+export const organizationSummary = v.object({
+  ...identity,
+  hooks_url: v.string(),
+  issues_url: v.string(),
+  members_url: v.string(),
+  public_members_url: v.string(),
+  description: v.nullable(v.string()),
+})
 export const activeOrganizationMembership = v.union([
   v.object({
     ...active,
     role: v.picklist(['member', 'admin']),
     organization_url: v.string(),
-    organization: v.object({
-      ...identity,
-      hooks_url: v.string(),
-      issues_url: v.string(),
-      members_url: v.string(),
-      public_members_url: v.string(),
-      description: v.nullable(v.string()),
-    }),
+    organization: organizationSummary,
     user: publicUser,
   }),
   failure,
@@ -95,5 +96,24 @@ export function publicUserIdentity(request: Request, username: string, id: strin
     html_url,
     repos_url: url + '/repos',
     type: 'User' as const,
+  }
+}
+
+export function organizationIdentity(request: Request, org: string, accountId: string) {
+  const avatar_url = new URL('/account-avatar.svg', request.url).href
+  const organization_url = new URL('/api/orgs/' + encodeURIComponent(org), request.url).href
+  return {
+    login: org,
+    avatar_url,
+    description: null,
+    events_url: organization_url + '/events',
+    hooks_url: organization_url + '/hooks',
+    issues_url: organization_url + '/issues',
+    members_url: organization_url + '/members{/member}',
+    public_members_url: organization_url + '/public_members{/member}',
+    url: organization_url,
+    id: accountId,
+    node_id: 'Organization:' + accountId,
+    repos_url: organization_url + '/repos',
   }
 }

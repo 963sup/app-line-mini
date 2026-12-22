@@ -8,7 +8,11 @@ import {
   renderProfileRepositoryLink,
 } from './iam-profile-repository-overview.view'
 import { LineGroupNotifications } from '../../../features/interaction/interaction-public.entry'
-import { EndSessions, SignOutButton } from '../../../features/iam/identity/iam-identity.entry'
+import {
+  DeleteAccount,
+  EndSessions,
+  SignOutButton,
+} from '../../../features/iam/identity/iam-identity.entry'
 import {
   ProfileStars,
   RepositoryRows,
@@ -205,6 +209,7 @@ export function CurrentProfilePage({
                         <SignOutButton />
                         <Suspense fallback={null}>
                           <EndSessions />
+                          <DeleteAccount key={account.id} subject={account.id} />
                         </Suspense>
                       </>
                     )}

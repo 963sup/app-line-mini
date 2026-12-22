@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test'
 import '../../mocks/firebase/firebase-require-emulators.mock.ts'
 import { adminFirestore } from '../../src/infrastructure/integrations/firebase-admin/firestore/firebase-admin-firestore.server.ts'
 import { stableTupleKey } from '../../src/infrastructure/persistence/firestore/firestore-stable-tuple-key.server.ts'
-import { api, login, repositoryOwnerName } from './e2e-actors.fixture'
+import { api, callOperation, login, repositoryOwnerName } from './e2e-actors.fixture'
 
 test('organization owner publishes a schedule shared by two repositories and personal checkout stays separate', async ({
   page,
@@ -16,13 +16,13 @@ test('organization owner publishes a schedule shared by two repositories and per
   const ownerId = 'organization:' + randomUUID()
   expect(
     (
-      await api(page, '/api/account/ownerships', {
+      await callOperation(page, 'owners', {
         action: 'create',
         accountId: ownerId,
         name: 'Org' + randomUUID().slice(0, 8),
       })
-    ).code,
-  ).toBe(200)
+    ).status,
+  ).toBe('ok')
   const org = await repositoryOwnerName(member, ownerId)
   const created = await api(page, '/api/orgs/' + org + '/repos', {
     name: 'work-' + randomUUID().slice(0, 10),

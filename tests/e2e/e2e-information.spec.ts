@@ -149,7 +149,7 @@ test('pinned knowledge follows current access and a revoked in-flight writer lea
   try {
     const uid = await login(peer, 'Local developer')
     const changeRole = (version: number, role: 'write' | null) =>
-      api(page, '/api/repository/access', {
+      callOperation(page, 'access', {
         action: 'set-role',
         ownerId,
         repositoryId,
@@ -157,7 +157,7 @@ test('pinned knowledge follows current access and a revoked in-flight writer lea
         role,
         version,
       })
-    expect((await changeRole(0, 'write')).code).toBe(200)
+    expect((await changeRole(0, 'write')).status).toBe('ok')
     const first = await upload('original', { action: 'create', title: 'Source' })
     if (first.status !== 'ok') throw Error(first.status)
     const { fileId, revisionId } = first
@@ -195,7 +195,7 @@ test('pinned knowledge follows current access and a revoked in-flight writer lea
             repositoryId,
             new File(['rejected'], 'evidence.txt'),
           )
-          expect((await changeRole(1, null)).code).toBe(200)
+          expect((await changeRole(1, null)).status).toBe('ok')
           return object
         },
         writer: (target) =>
@@ -544,16 +544,36 @@ test('named repository addresses share numbers, isolate readers and follow renam
       await api(
         page,
         path,
-        { name: 'new-' + name, description: 'Updated notes', expectedVersion: 999 },
+        {
+          name: 'new-' + name,
+          description: 'Updated notes',
+          homepage: 'https://example.org/source',
+          expectedVersion: 999,
+        },
         'PATCH',
       )
     ).code,
   ).toBe(409)
   expect(
-    (await api(page, path, { name: 'new-' + name, description: 'Updated notes' }, 'PATCH')).code,
+    (
+      await api(
+        page,
+        path,
+        {
+          name: 'new-' + name,
+          description: 'Updated notes',
+          homepage: 'https://example.org/source',
+        },
+        'PATCH',
+      )
+    ).code,
   ).toBe(200)
   expect((await api(page, '/api/user/repos?type=private')).body).toContainEqual(
-    expect.objectContaining({ name: 'new-' + name, description: 'Updated notes' }),
+    expect.objectContaining({
+      name: 'new-' + name,
+      description: 'Updated notes',
+      homepage: 'https://example.org/source',
+    }),
   )
   const redirect = await page.request.get(path + '/issues?state=open', { maxRedirects: 0 })
   expect(redirect.status()).toBe(307)
@@ -566,13 +586,13 @@ test('named repository addresses share numbers, isolate readers and follow renam
   const org = 'group-' + randomUUID().slice(0, 8)
   expect(
     (
-      await api(page, '/api/account/ownerships', {
+      await callOperation(page, 'owners', {
         action: 'create',
         accountId: destinationOwnerId,
         name: org,
       })
-    ).code,
-  ).toBe(200)
+    ).status,
+  ).toBe('ok')
   expect(
     (
       await changeUsernameForActor(

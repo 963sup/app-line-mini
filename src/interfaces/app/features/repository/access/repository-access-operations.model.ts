@@ -1,12 +1,12 @@
 import { manageAccessContract } from '../../../../../contexts/collaboration/contracts/repository-access-manage-access.contract'
-import { postJson } from '../../../../../infrastructure/http/request/http-json-client.browser'
+import { manageAccess } from '../../../../../contexts/collaboration/adapters/inbound/functions/repository/access/manage-access.functions'
 import { queryOptions } from '@tanstack/react-query'
-import type * as v from 'valibot'
+import * as v from 'valibot'
 import { repositoryKeys } from '../repository-query-keys.model'
 
 type AccessRequest = v.InferOutput<typeof manageAccessContract.input>
 
-/** The HTTP endpoint validates the selected output and maps each rejection to a non-2xx response. */
+/** Revalidate the selected response before exposing it to the caller. */
 export type AccessResult<TAction extends keyof typeof manageAccessContract.actions> = v.InferOutput<
   (typeof manageAccessContract.actions)[TAction]['output']
 > & { status: 'ok' }
@@ -16,8 +16,10 @@ export async function submitAccess<T extends AccessRequest>(
   command: T,
   signal?: AbortSignal,
 ): Promise<AccessResult<T['action']>> {
-  const response = await postJson(manageAccessContract.http.path, command, signal)
-  return response.json()
+  const response = await manageAccess({ data: command, signal })
+  const result = v.parse(manageAccessContract.outputFor(command), response)
+  if (result.status !== 'ok') throw result
+  return result as AccessResult<T['action']>
 }
 
 export function repositoryAccessOptions(subject: string, ownerId: string, repositoryId: string) {
