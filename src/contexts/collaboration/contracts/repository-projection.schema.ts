@@ -5,8 +5,8 @@ import type { RepositoryFeatures } from '../domain/repository-definition.factory
 import * as v from 'valibot'
 import {
   isOrganizationId,
-  organizationIdentity,
-  organizationSummary,
+  organizationOwner,
+  organizationOwnerIdentity,
   publicUser,
   publicUserIdentity,
 } from '../../governance/contracts/organization-public.api.ts'
@@ -66,11 +66,6 @@ export const repositoryProjectionFields = {
   archived: v.optional(v.literal(true)),
 }
 
-const organizationOwner = v.object({
-  ...organizationSummary.entries,
-  type: v.literal('Organization'),
-  html_url: v.string(),
-})
 export const repositoryIdentityFields = {
   id: v.pipe(v.string(), v.nonEmpty(), v.maxLength(1500)),
   node_id: v.string(),
@@ -113,13 +108,6 @@ export const repositoryIdentityFields = {
 export const organizationRepositoryFields = {
   ...repositoryIdentityFields,
   owner: organizationOwner,
-}
-function organizationOwnerIdentity(request: Request, ownerId: string, login: string) {
-  return {
-    ...organizationIdentity(request, login, ownerId),
-    type: 'Organization' as const,
-    html_url: new URL('/' + encodeURIComponent(login), request.url).href,
-  }
 }
 export function repositoryOwner(request: Request, ownerId: string, login: string) {
   return isOrganizationId(ownerId)

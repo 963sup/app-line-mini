@@ -1591,18 +1591,14 @@ it('requires an organization address on creation and on every organization direc
     pushed_at: null,
     default_branch: 'main',
   }
-  const { organizationIdentity } =
-    await import('../../src/contexts/governance/contracts/organization-membership-rest.schema.ts')
+  const { organizationOwnerIdentity } =
+    await import('../../src/contexts/governance/contracts/organization-public.api.ts')
   const identity = repositoryIdentity(
     'r',
     repositoryOwner(new Request('https://example.org'), 'person-id', 'org'),
     'site',
   )
-  const owner = {
-    ...organizationIdentity(new Request('https://example.org'), 'org', 'org-id'),
-    html_url: 'https://example.org/org',
-    type: 'Organization',
-  }
+  const owner = organizationOwnerIdentity(new Request('https://example.org'), 'org-id', 'org')
   expect(safeParse(list.output, [{ ...row, ...identity }]).success).toBe(false)
   for (const named of [false, true]) {
     const item = { ...row, ...(named && { ...identity, owner }) }

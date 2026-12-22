@@ -576,9 +576,24 @@ test('a member-created child stays independent until a different session approve
       },
     )
     const orgLogin = await repositoryOwnerName(ownerSubject, accountId)
+    const accountUrl = 'http://127.0.0.1:15873/api/users/' + orgLogin
     const named = {
       full_name: orgLogin + '/governance',
-      owner: { login: orgLogin, id: accountId, type: 'Organization' },
+      owner: {
+        login: orgLogin,
+        id: accountId,
+        type: 'Organization',
+        followers_url: accountUrl + '/followers',
+        following_url: accountUrl + '/following{/other_user}',
+        gists_url: accountUrl + '/gists{/gist_id}',
+        starred_url: accountUrl + '/starred{/owner}{/repo}',
+        subscriptions_url: accountUrl + '/subscriptions',
+        organizations_url: accountUrl + '/orgs',
+        received_events_url: accountUrl + '/received_events',
+        repos_url: 'http://127.0.0.1:15873/api/orgs/' + orgLogin + '/repos',
+        gravatar_id: null,
+        site_admin: false,
+      },
     }
     expect(repository.body).toMatchObject(named)
     expect((await api(page, '/api/orgs/' + orgLogin + '/repos?type=member')).body).toContainEqual(

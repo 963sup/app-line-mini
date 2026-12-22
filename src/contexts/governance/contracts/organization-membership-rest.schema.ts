@@ -1,3 +1,4 @@
+import { accountProfilePaths } from '../domain/organization-username-address.vo.ts'
 import * as v from 'valibot'
 import { governanceScope } from './organization-ownership-input.schema.ts'
 
@@ -40,8 +41,7 @@ const identity = {
   avatar_url: v.string(),
   events_url: v.string(),
 }
-export const publicUser = v.object({
-  ...identity,
+const accountProfileFields = {
   gravatar_id: v.nullable(v.string()),
   site_admin: v.boolean(),
   followers_url: v.string(),
@@ -52,6 +52,10 @@ export const publicUser = v.object({
   organizations_url: v.string(),
   received_events_url: v.string(),
   html_url: v.string(),
+}
+export const publicUser = v.object({
+  ...identity,
+  ...accountProfileFields,
   type: v.literal('User'),
 })
 export const organizationSummary = v.object({
@@ -61,6 +65,11 @@ export const organizationSummary = v.object({
   members_url: v.string(),
   public_members_url: v.string(),
   description: v.nullable(v.string()),
+})
+export const organizationOwner = v.object({
+  ...organizationSummary.entries,
+  ...accountProfileFields,
+  type: v.literal('Organization'),
 })
 export const activeOrganizationMembership = v.union([
   v.object({
@@ -73,28 +82,24 @@ export const activeOrganizationMembership = v.union([
   failure,
 ])
 
-export function publicUserIdentity(request: Request, username: string, id: string) {
-  const avatar_url = new URL('/account-avatar.svg', request.url).href
-  const html_url = new URL('/' + encodeURIComponent(username), request.url).href
-  const url = new URL('/api/users/' + encodeURIComponent(username), request.url).href
+function accountProfileIdentity(request: Request, login: string) {
   return {
-    login: username,
-    avatar_url,
+    ...accountProfilePaths(login, new URL(request.url).origin),
     gravatar_id: null,
     site_admin: false,
-    events_url: url + '/events{/privacy}',
-    followers_url: url + '/followers',
-    following_url: url + '/following{/other_user}',
-    gists_url: url + '/gists{/gist_id}',
-    starred_url: url + '/starred{/owner}{/repo}',
-    subscriptions_url: url + '/subscriptions',
-    organizations_url: url + '/orgs',
-    received_events_url: url + '/received_events',
-    id: id,
+  }
+}
+
+export function publicUserIdentity(request: Request, username: string, id: string) {
+  const profile = accountProfileIdentity(request, username)
+  return {
+    ...profile,
+    login: username,
+    avatar_url: new URL('/account-avatar.svg', request.url).href,
+    events_url: profile.url + '/events{/privacy}',
+    id,
     node_id: 'User:' + id,
-    url,
-    html_url,
-    repos_url: url + '/repos',
+    repos_url: profile.url + '/repos',
     type: 'User' as const,
   }
 }
@@ -115,5 +120,14 @@ export function organizationIdentity(request: Request, org: string, accountId: s
     id: accountId,
     node_id: 'Organization:' + accountId,
     repos_url: organization_url + '/repos',
+  }
+}
+
+/** Preserve organization management paths in the shared repository owner projection. */
+export function organizationOwnerIdentity(request: Request, ownerId: string, login: string) {
+  return {
+    ...accountProfileIdentity(request, login),
+    ...organizationIdentity(request, login, ownerId),
+    type: 'Organization' as const,
   }
 }

@@ -27,3 +27,20 @@ export function initialAddress(
   const name = namespaceEntry(scope, displayName.trim().replace(/ +/g, '-'))
   if (name) return { ...name, target: slugTarget(scope, binding) }
 }
+
+/** Public account relationship templates follow the shared login namespace. */
+export function accountProfilePaths(login: string, origin: string) {
+  const html_url = origin + '/' + encodeURIComponent(login)
+  const url = origin + '/api/users/' + encodeURIComponent(login)
+  return {
+    url,
+    html_url,
+    followers_url: url + '/followers',
+    following_url: url + '/following{/other_user}',
+    gists_url: url + '/gists{/gist_id}',
+    starred_url: url + '/starred{/owner}{/repo}',
+    subscriptions_url: url + '/subscriptions',
+    organizations_url: url + '/orgs',
+    received_events_url: url + '/received_events',
+  }
+}
