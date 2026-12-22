@@ -12,6 +12,10 @@ Render the public frame with the IAM gate. Start Firebase restoration and the co
 
 Compare browser paint entries with the User Timing marks `mini-app:frame`, `mini-app:session-start` and `mini-app:session-settled`. For LINE callbacks, compare `mini-app:liff-start` and `mini-app:liff-ready` with the session request. Settlement includes failures. Verify successful access separately with the account menu. Compare cold and returning devices separately by entry, using server timing to isolate backend cost.
 
+A cookie-free resume returns an empty private response before loading Firebase Admin. The client still restores Auth and presents a verified ID token when needed. Only a LINE launch warms LINE connections. An optional chat link may take up to 1.2 seconds to request bot metadata before falling back to manual registration instructions. Destination verification remains mandatory.
+
+Use the fixed `iam.timing` stages to separate LINE requests, binding reads, registration transactions, Firebase user setup, profile reads and cookie issuance. A registration transaction includes retries. The account and mint stage includes concurrent eligibility checks. Never sum overlapping measurements or infer a cold start from total request duration alone.
+
 ## HTTP contract
 
 Extend the existing POST /api/firebase-session with a distinct JSON body containing only `{"resume":true}`. Require the existing Origin and bounded-body checks. Responses are private and no-store. Return 204 with no Set-Cookie on a hit, carrying encoded UID and display name and the optional locale. A miss returns 204 without identity. Report stale cookie presence without disclosing its contents. Never interpret malformed credentials as resume. Existing ID token POST still verifies revocation and profile and creates the cookie. DELETE still clears it. A provider outage must surface as a failure, never as a successful login.

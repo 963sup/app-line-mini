@@ -1,3 +1,4 @@
+import { measure } from './line-identity-timing.server.ts'
 import { chatLinks } from '../../../contexts/communication/adapters/outbound/persistence/channel/firestore/channel-chat-link.server.ts'
 import { updatePrivateDelivery } from '../../../contexts/communication/contracts/notification-application.api.ts'
 import type { RegistrationReply } from '../../../contexts/governance/adapters/inbound/line/line-registration.server.ts'
@@ -35,27 +36,36 @@ export function handleRegistration(
   verify = verifyRuntimeBotDestination,
   now = Date.now,
 ) {
-  return receiveRegistration(batch, reserved, reply, verify, {
-    profileName: registrationProfileName,
-    principal: principalForLineAccount,
-    link: configuredChatLink(),
-    preference: setLineNotification,
-    register: (subject, input) => {
-      const channel = loginChannelId()
-      return registerLineChat(input, {
-        newId: randomUUID,
-        now,
-        work: firestoreUnitOfWork(),
-        store: (scope) =>
-          lineRegistrationStore(
-            scope,
-            channel,
-            batch.destination,
-            subject,
-            firestoreUsernames(scope),
-          ),
-        ensureUser: ensureFirebaseUser,
-      })
+  return receiveRegistration(
+    batch,
+    reserved,
+    (...args) => measure('line_reply', () => reply(...args)),
+    (destination) => measure('line_destination', () => verify(destination)),
+    {
+      profileName: (subject) => measure('line_profile', () => registrationProfileName(subject)),
+      principal: principalForLineAccount,
+      link: configuredChatLink(),
+      preference: setLineNotification,
+      register: (subject, input) => {
+        const channel = loginChannelId()
+        return registerLineChat(input, {
+          newId: randomUUID,
+          now,
+          work: {
+            run: (execute) =>
+              measure('firestore_registration', () => firestoreUnitOfWork().run(execute)),
+          },
+          store: (scope) =>
+            lineRegistrationStore(
+              scope,
+              channel,
+              batch.destination,
+              subject,
+              firestoreUsernames(scope),
+            ),
+          ensureUser: (uid) => measure('firebase_user', () => ensureFirebaseUser(uid)),
+        })
+      },
     },
-  })
+  )
 }

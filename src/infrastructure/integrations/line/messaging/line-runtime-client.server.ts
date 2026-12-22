@@ -22,7 +22,7 @@ export interface RuntimeMessagingClient {
     request: messagingApi.MarkMessagesAsReadByTokenRequest,
   ) => Promise<unknown>
   getProfile: (userId: string) => Promise<{ userId: string; displayName: string }>
-  getBotInfo: () => Promise<{ userId: string; basicId?: string }>
+  getBotInfo: (timeout?: number) => Promise<{ userId: string; basicId?: string }>
 }
 
 type Send = 'push' | 'multicast' | 'narrowcast' | 'broadcast'
@@ -114,8 +114,8 @@ export function runtimeMessagingClient(): RuntimeMessagingClient {
         throw Error('LINE 個人資料回應格式錯誤')
       return { userId, displayName: value.displayName }
     },
-    async getBotInfo() {
-      const response = await request('/v2/bot/info', {}, 5000)
+    async getBotInfo(timeout = 5000) {
+      const response = await request('/v2/bot/info', {}, timeout)
       const bytes = await readBoundedBody(response, 64 * 1024)
       if (!bytes) throw Error('LINE 官方帳號回應超出限制')
       const value: unknown = JSON.parse(bytes.toString('utf8'))
@@ -161,7 +161,8 @@ export async function acknowledgeRead(
 /** Never let unavailable bot metadata turn a valid registration prompt into a login failure. */
 export async function registrationChatId() {
   try {
-    const { basicId } = await runtimeMessagingClient().getBotInfo()
+    // Only the optional deep link has a short budget. Destination verification keeps its full timeout.
+    const { basicId } = await runtimeMessagingClient().getBotInfo(1200)
     if (basicId && /^@[A-Za-z0-9._-]{1,32}$/.test(basicId)) return basicId
   } catch {
     return

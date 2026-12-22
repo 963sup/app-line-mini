@@ -1,3 +1,4 @@
+import { measure } from './line-identity-timing.server.ts'
 import {
   lineIdentity,
   registeredBindingState,
@@ -13,11 +14,13 @@ export { registrationChatId } from '../../../infrastructure/integrations/line/me
 /** Bind credential exchange to the configured LINE channel and current enrollment. */
 export function exchangeLineToken(token: string, referral?: string) {
   const channelId = loginChannelId()
+  const verify = verifyLineEntry(lineEntries.miniApp.channelId, channelId)
   return exchangeLineLogin(token, referral, {
-    verify: verifyLineEntry(lineEntries.miniApp.channelId, channelId),
-    binding: (subject) => registeredBindingState(channelId, subject),
+    verify: (value) => measure('line_verify', () => verify(value)),
+    binding: (subject) =>
+      measure('firestore_binding', () => registeredBindingState(channelId, subject)),
     enroll: (subject, ref) =>
       lineIdentity.registerVerifiedLineIdentity(channelId, subject, undefined, ref),
-    token: tokenForBoundUid,
+    token: (uid) => measure('account_and_mint', () => tokenForBoundUid(uid)),
   })
 }

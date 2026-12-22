@@ -91,3 +91,21 @@ it('revoke all requires matching live identities before applying the latest auth
   expect((await manageFirebaseSession(request())).status).toBe(204)
   expect(auth.revokeFirebaseSessions).toHaveBeenLastCalledWith('a', 9)
 })
+
+it('guest resume skips provider work and live resume measures verification separately from the profile', async () => {
+  const guest = request({ resume: true })
+  guest.headers.delete('cookie')
+  const empty = await manageFirebaseSession(guest)
+  expect(empty.status).toBe(204)
+  expect(empty.headers.has('x-session-uid')).toBe(false)
+  expect(empty.headers.has('set-cookie')).toBe(false)
+  expect(auth.verifyFirebaseSessionCookie).not.toHaveBeenCalled()
+  expect(profile).not.toHaveBeenCalled()
+  const resumed = await manageFirebaseSession(request({ resume: true }))
+  expect(resumed.headers.get('x-session-uid')).toBe('a')
+  expect(resumed.headers.get('server-timing')).toMatch(
+    /firebase_verify;dur=.+firestore_profile;dur=/,
+  )
+  expect(resumed.headers.has('set-cookie')).toBe(false)
+  expect(profile).toHaveBeenCalledTimes(1)
+})

@@ -45,13 +45,19 @@ export async function receiveLineLogin(
   }
   const started = performance.now()
   const result = await exchange(idToken, referral)
-  Object.assign(headers, {
-    'server-timing': 'line_exchange;dur=' + (performance.now() - started).toFixed(1),
-  })
+  const exchangeTime = 'line_exchange;dur=' + (performance.now() - started).toFixed(1)
+  Object.assign(headers, { 'server-timing': exchangeTime })
   if (result.status === 'unauthenticated')
     return Response.json({ error: 'LINE ID token verification failed' }, { status: 401, headers })
   if (result.status === 'forbidden') {
-    const basicId = result.canRegister && !referral ? await registrationChat?.() : undefined
+    let basicId
+    if (result.canRegister && !referral && registrationChat) {
+      const chatStart = performance.now()
+      basicId = await registrationChat()
+      const metrics = exchangeTime + ', line_chat;dur=' + (performance.now() - chatStart).toFixed(1)
+      Object.assign(headers, { 'server-timing': metrics })
+      console.info('iam.timing', metrics)
+    }
     return Response.json(
       {
         error: 'No active registered account',

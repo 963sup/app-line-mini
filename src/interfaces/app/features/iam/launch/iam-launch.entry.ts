@@ -36,6 +36,17 @@ export async function takeLineLaunch() {
   if (isTelegramLaunch() || sessionStorage.getItem(signedOut)) return
   if (hasLiffLaunchParameters(new URLSearchParams(window.location.search))) {
     performance.mark('mini-app:liff-start')
+    // Warm only LINE connections, never the SDK on other providers.
+    if (!__FIREBASE_LOCAL__ && typeof document !== 'undefined') {
+      for (const origin of ['https://api.line.me', 'https://liffsdk.line-scdn.net']) {
+        if (document.head.querySelector('link[rel="preconnect"][href="' + origin + '"]')) continue
+        const link = document.createElement('link')
+        link.rel = 'preconnect'
+        link.href = origin
+        link.crossOrigin = 'anonymous'
+        document.head.append(link)
+      }
+    }
     const sdk = await miniAppSdk()
     performance.mark('mini-app:liff-ready')
     return sdk

@@ -139,3 +139,21 @@ it('Telegram identity discloses only a fresh verified link status', async () => 
     clock.mockRestore()
   }
 })
+
+it('counts optional registration chat lookup separately and only for an unbound subject', async () => {
+  const chat = vi.fn(() => Promise.resolve('@example'))
+  const prompt = await receiveLineLogin(
+    login(),
+    () => Promise.resolve({ status: 'forbidden', canRegister: true }),
+    chat,
+  )
+  expect(prompt.status).toBe(403)
+  expect(await prompt.json()).toMatchObject({ canRegister: true, basicId: '@example' })
+  expect(prompt.headers.get('server-timing')).toContain('line_chat;dur=')
+  await receiveLineLogin(
+    login(),
+    () => Promise.resolve({ status: 'forbidden', canRegister: false }),
+    chat,
+  )
+  expect(chat).toHaveBeenCalledTimes(1)
+})

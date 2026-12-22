@@ -118,8 +118,10 @@ async function authenticate(registerWithReferral?: string) {
   const [launch, current] = await Promise.all([takeLineLaunch(), readPlatformSession()])
   if (current.state !== 'login' || isTelegramLaunch()) return current
   if (!launch && (await needsLineGesture())) return current
-  const sdk = launch ?? (await miniAppSdk())
-  const { exchangeLineLogin } = await import('./iam-exchange-line-login.model')
+  const [sdk, { exchangeLineLogin }] = await Promise.all([
+    launch ?? miniAppSdk(),
+    import('./iam-exchange-line-login.model'),
+  ])
   const exchange = await exchangeLineLogin(sdk, registerWithReferral)
   if (exchange.state !== 'established') return exchange
   const session = await readPlatformSession(true)
