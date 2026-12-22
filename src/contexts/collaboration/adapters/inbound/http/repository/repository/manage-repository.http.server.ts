@@ -9,7 +9,10 @@ import {
   contractJsonEndpoint,
   httpResult,
 } from '../../../../../../../infrastructure/http/response/http-json-endpoint.server.ts'
-import { manageRepositoryForActor } from '../../../../../../../bootstrap/operations/repository/repository-public.server.ts'
+import {
+  manageRepositoryForActor,
+  readAddressForActor,
+} from '../../../../../../../bootstrap/operations/repository/repository-public.server.ts'
 
 import { resolveRepositoryRoute } from './resolve-repository.http.server.ts'
 import type { RepositoryRoute } from './resolve-repository.http.server.ts'
@@ -24,16 +27,22 @@ export async function PATCH({ request, params }: RouteRequest) {
     request,
     manageRepositoryContract,
     async (data) => {
-      const result = await httpResult(withPrincipal(request, data, manageRepositoryForActor))
-      if (result.status !== 'ok') return result
-      return {
-        ...result,
-        ...repositoryIdentity(
-          resource.repositoryId,
-          params.owner,
-          data.action === 'rename' ? data.name : params.repo,
-        ),
-      }
+      return httpResult(
+        withPrincipal(request, data, async (actor, command) => {
+          const result = await manageRepositoryForActor(actor, command)
+          if (result.status !== 'ok') return result
+          const snapshot = await readAddressForActor(actor, {
+            owner: params.owner,
+            repo: command.action === 'rename' ? command.name : params.repo,
+          })
+          if (snapshot.status !== 'ok' || snapshot.id !== resource.repositoryId)
+            return { status: 'conflict' } as const
+          return {
+            ...repositoryIdentity(snapshot.id, snapshot.owner.login, snapshot.name),
+            ...snapshot,
+          }
+        }),
+      )
     },
     {},
     (body) => ({ ...repositoryPatch(body), ...repositoryTarget(resource) }),

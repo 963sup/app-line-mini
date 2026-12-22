@@ -17,6 +17,18 @@ const commandBodies = {
   create: v.strictObject({
     ...actor,
     title: resourceFieldSchema,
+    status: v.optional(v.picklist(['Draft', 'Backlog', 'Todo', 'In progress', 'In review'])),
+    labels: v.optional(
+      v.pipe(
+        v.array(v.pipe(v.string(), v.trim(), v.nonEmpty(), v.maxLength(100))),
+        v.maxLength(50),
+        v.check((names) => new Set(names.map((name) => name.toLowerCase())).size === names.length),
+      ),
+    ),
+    milestone: v.optional(v.nullable(v.pipe(v.number(), v.safeInteger(), v.minValue(1)))),
+    parent_issue_id: v.optional(
+      v.pipe(v.string(), v.nonEmpty(), v.maxLength(1500), v.regex(/^[^/]+$/)),
+    ),
     assignee: v.optional(v.nullable(login)),
     assignees: v.optional(v.pipe(v.array(login), v.maxLength(1))),
     type: v.optional(
@@ -88,10 +100,21 @@ export function issueCommandInput(
         if (command.action !== action) throw new Error('Issue action mismatch')
         if (command.action === 'create' && 'assignee' in body && 'assignees' in body)
           throw Error('Ambiguous assignment')
+        if (
+          command.action === 'create' &&
+          'sourceBlock' in body &&
+          body.sourceBlock &&
+          body.labels !== undefined
+        )
+          throw Error('Choose inherited or explicit labels')
         if (command.action === 'create' && 'title' in body && 'requestId' in body)
           return {
             ...command,
             initialLogin: body.assignee ?? body.assignees?.[0],
+            ...(body.status && { workflowStatus: body.status }),
+            ...(body.parent_issue_id && { parentIssueId: body.parent_issue_id }),
+            ...(body.labels?.length && { initialLabels: body.labels }),
+            ...(body.milestone && { initialMilestone: body.milestone }),
             ...(body.type && { issueType: body.type }),
             ...(body.issue_field_values && { issueFields: body.issue_field_values }),
           }

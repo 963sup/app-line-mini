@@ -57,6 +57,7 @@ export type IssueTimelineEvent = Readonly<{
 
 /** Authorized source projection. Omitted legacy fields do not imply empty history or current access. */
 export type Issue = Readonly<{
+  workflowStatus?: 'Draft' | 'Backlog' | 'Todo' | 'In progress' | 'In review'
   issueType?: string
   issueFields?: Array<{ field_id: string; value: string | number }>
   closedAt?: number | null

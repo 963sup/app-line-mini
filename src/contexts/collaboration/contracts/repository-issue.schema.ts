@@ -17,6 +17,7 @@ const issue = v.object({
   id: v.pipe(v.string(), v.nonEmpty(), v.maxLength(1500)),
   repositoryId: v.string(),
   number: v.pipe(v.number(), v.safeInteger(), v.minValue(1)),
+  workflowStatus: v.optional(v.picklist(['Draft', 'Backlog', 'Todo', 'In progress', 'In review'])),
   issueType: v.optional(v.string()),
   issueFields: v.optional(
     v.array(v.object({ field_id: v.string(), value: v.union([v.number(), v.string()]) })),
@@ -126,7 +127,8 @@ export const issueCommentOutput = v.union([
 ])
 
 const issueResource = v.object({
-  ...v.omit(issue, ['comments']).entries,
+  ...v.omit(issue, ['comments', 'workflowStatus']).entries,
+  workflow_status: v.optional(v.string()),
   node_id: v.string(),
   type: v.nullable(v.string()),
   issue_field_values: v.array(

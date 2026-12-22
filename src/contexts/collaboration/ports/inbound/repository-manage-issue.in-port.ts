@@ -15,6 +15,10 @@ export type ManageIssueCommand<TTarget = { id: string }> =
       body?: string
       sourceBlock?: BlockSource
       initialAssigneeId?: string
+      workflowStatus?: 'Draft' | 'Backlog' | 'Todo' | 'In progress' | 'In review'
+      initialLabels?: Array<string>
+      initialMilestone?: number
+      parentIssueId?: string
       issueType?: string
       issueFields?: Array<{ field_id: string; value: string | number }>
     }

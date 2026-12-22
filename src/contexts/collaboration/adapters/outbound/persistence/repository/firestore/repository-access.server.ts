@@ -108,11 +108,26 @@ export function firestoreRepositoryAccess(
         (uid) => repositoryTeamIncarnations(organizationId, uid, facts),
       )
       if (!team) return false
+      // Read the local default at the same organization version rechecked by the grant transaction.
+      const local = facts.teams?.find(
+        (t) =>
+          t.ownerAccountId === organizationId &&
+          t.id === team.id &&
+          t.incarnation === team.incarnation,
+      )
+      const defaultRole = local?.defaultRepositoryRole ?? 'read'
+      if (
+        action === 'grant' &&
+        role === undefined &&
+        defaultRole !== 'read' &&
+        (!mayManageOwners(subject, facts) || accessVersion === undefined)
+      )
+        return false
       return repositories.changeTeamRead(
         organizationId,
         repositoryId,
         version,
-        { id: team.id, incarnation: team.incarnation, role: role ?? 'read' },
+        { id: team.id, incarnation: team.incarnation, role: role ?? defaultRole },
         action,
         accessVersion,
         team.affected,

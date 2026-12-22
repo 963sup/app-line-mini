@@ -84,6 +84,7 @@
 - [issue-participation](repository/issue-participation.md) · [Oracle](../../tests/oracles/repository/repository-issue-participation.oracle.test.ts) · REPO-ISSUE-ACTORS-01
 - [issue-relations](repository/issue-relations.md) · [Oracle](../../tests/oracles/repository/repository-issue-relations.oracle.test.ts) · REPO-GRAPH-01
 - [organization-map](repository/organization-map.md) · [Oracle](../../tests/oracles/repository/repository-organization-map.oracle.test.ts) · ORG-MAP-01
+- [publication](repository/publication.md) · [Oracle](../../tests/oracles/repository/repository-publication.oracle.test.ts) · REPO-PUBLICATION-01
 - [team-grants](repository/team-grants.md) · [Oracle](../../tests/oracles/repository/repository-team-grants.oracle.test.ts) · REPO-TEAM-01
 
 ## resource

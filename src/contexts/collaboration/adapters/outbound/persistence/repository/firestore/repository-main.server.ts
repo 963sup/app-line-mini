@@ -366,7 +366,10 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
         history.set(doc.id, { fork: Boolean(doc.get('fork')), ...(latest && { pushedAt: latest }) })
       }
     }
-    return visible.map((row) => ({ ...row, ...history.get(row.id) }))
+    return visible.map((row) => ({
+      ...row,
+      ...('createdAt' in row && { fork: false, ...history.get(row.id) }),
+    }))
   }
 
   function change(

@@ -430,6 +430,7 @@
         "repository/repository/manage-repository/rename",
         "repository/repository.rows",
         "repository/repository/manage-repository/set-address",
+        "repository/repository/manage-repository/publish",
         "repository/repository/manage-repository/set-description",
         "repository/repository/manage-repository/unarchive",
         "repository/set-visibility",
@@ -1073,8 +1074,9 @@
     {
       "file": "tests/e2e/e2e-information.spec.ts",
       "title": "named repository addresses share numbers, isolate readers and follow renames",
-      "digest": "1a3cb0ee8b9c78e8edf24e549b20ee2c9d866b067b9bb001ef907084d505de75",
+      "digest": "edd5b52997549c64e30643382dbe50119845edd775a6c6daedeb45c49db89e75",
       "observations": {
+        "repository/repository/manage-repository/publish": "公開後拒絕舊版本隱藏，現行版本可收回並讀回私有狀態",
         "project/list-user-projects": "依登入者公開名稱讀回新專案及其編號",
         "project/add-user-item": "透過擁有者、儲存庫及議題編號新增專案項目",
         "project/delete-user-item": "依收錄識別刪除該專案項目，回傳 204",
@@ -1263,7 +1265,7 @@
     {
       "file": "tests/e2e/e2e-business.spec.ts",
       "title": "only owners can change membership, teams and governance",
-      "digest": "d505212eab729a8564ed7a796026d4cc0635125bdddf9b60a830f473e25449d5",
+      "digest": "35b35d387fe594ff385e58caee8c4fadb3c9dd48c6a06c532cee020373113714",
       "observations": {
         "iam/membership/add-member": "具版本條件加入，舊版重送回傳衝突",
         "iam/membership/read-member": "直接擁有者讀回，非擁有者被拒絕",

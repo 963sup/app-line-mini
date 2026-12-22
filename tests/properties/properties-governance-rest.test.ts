@@ -219,3 +219,54 @@ it('reads authorized organization and team names and requires versioned patches 
     }
   }
 })
+
+it('resolves a local parent by slug or stable ID and keeps team privacy separate from hierarchy', async () => {
+  const { updateTeam } =
+    await import('../../src/contexts/governance/adapters/inbound/http/iam/ownership/named-settings.http.server.ts')
+  const accountId = 'organization:11111111-1111-4111-8111-111111111111'
+  const id = '11111111-1111-4111-8111-111111111112'
+  const parent = '11111111-1111-4111-8111-111111111113'
+  const teamId = accountId + '/' + id
+  const parentTeamId = accountId + '/' + parent
+  resolve.mockResolvedValue({ status: 'current', target: { kind: 'Organization', id: accountId } })
+  slug.mockImplementation((_, arg) => ({
+    status: 'ok',
+    username: 'acme',
+    slug: arg.slug,
+    id: arg.slug === 'ops' ? id : parent,
+    ownerId: arg.slug === 'foreign' ? 'other' : accountId,
+  }))
+  write.mockReset().mockResolvedValue({ status: 'conflict' })
+  const patch = (body: object) =>
+    updateTeam({
+      params: { org: 'acme', team_slug: 'ops' },
+      request: new Request('https://example.org', {
+        method: 'PATCH',
+        headers: { 'if-match': '"7"' },
+        body: JSON.stringify(body),
+      }),
+    })
+  for (const body of [
+    { parent_team_id: parentTeamId, parent_team_slug: 'parent' },
+    { privacy: 'secret', name: 'other' },
+    { parent_team_id: 1 },
+    { privacy: 'visible' },
+    { org: 'other', privacy: 'closed' },
+  ])
+    expect((await patch(body)).status).toBe(400)
+  expect((await patch({ parent_team_slug: 'foreign' })).status).toBe(404)
+  expect(write).not.toHaveBeenCalled()
+  for (const [body, command] of [
+    [{ privacy: 'secret' }, { action: 'visibility', visible: false }],
+    [{ privacy: 'closed' }, { action: 'visibility', visible: true }],
+    [{ parent_team_slug: 'parent' }, { action: 'set-parent', parentTeamId }],
+    [{ parent_team_id: parentTeamId }, { action: 'set-parent', parentTeamId }],
+    [{ parent_team_id: null }, { action: 'set-parent', parentTeamId: null }],
+  ] as const) {
+    expect((await patch(body)).status).toBe(409)
+    expect(write).toHaveBeenLastCalledWith(
+      { subject: 'actor' },
+      { accountId, teamId, expectedVersion: 7, ...command },
+    )
+  }
+})

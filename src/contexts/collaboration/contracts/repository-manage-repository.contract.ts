@@ -1,5 +1,5 @@
 import { validHomepage } from '../domain/repository-definition.factory.ts'
-import { repositoryIdentityFields } from './repository-projection.schema.ts'
+import { repositoryIdentityFields, repositoryStateFields } from './repository-projection.schema.ts'
 import { isInputRecord } from '../../../core/operation/operation-record.core.ts'
 import { resourceFieldSchema, resourceInputSchema } from './repository-resource-fields.schema.ts'
 import * as v from 'valibot'
@@ -41,7 +41,25 @@ const addressKeys = [
   'additionalSites',
   'expectedVersion',
 ]
+const publication = {
+  private: v.optional(v.boolean()),
+  visibility: v.optional(v.picklist(['private', 'public'])),
+  visibilityVersion: v.pipe(v.number(), v.safeInteger(), v.minValue(0), v.maxValue(2147483646)),
+}
+function validPublication(input: { private?: boolean; visibility?: string }) {
+  return (
+    (input.private !== undefined || input.visibility !== undefined) &&
+    (input.private === undefined ||
+      input.visibility === undefined ||
+      input.private === (input.visibility === 'private'))
+  )
+}
 export function repositoryPatch(body: unknown) {
+  if (isInputRecord(body) && ('private' in body || 'visibility' in body)) {
+    const parsed = v.parse(v.strictObject(publication), body)
+    if (!validPublication(parsed)) throw Error('Ambiguous visibility')
+    return { action: 'publish' as const, ...parsed }
+  }
   if (
     isInputRecord(body) &&
     'address' in body &&
@@ -97,11 +115,27 @@ export const managementOutput = v.union([
   v.object({ status: v.literal('ok') }),
   v.object({
     message: v.string(),
-    status: v.picklist(['invalid', 'forbidden', 'conflict', 'unauthenticated']),
+    status: v.picklist(['invalid', 'forbidden', 'conflict', 'unauthenticated', 'not-found']),
   }),
 ])
 const inputSchema = resourceInputSchema(parseRepositoryManagement)
 const actions = {
+  publish: {
+    operationId: 'repository.repository.publish',
+    input: v.pipe(
+      v.strictObject({
+        id: managementTarget.id,
+        organizationId: managementTarget.organizationId,
+        action: v.literal('publish'),
+        ...publication,
+      }),
+      v.check((input) => validPublication(input)),
+      v.transform((input) => ({
+        ...input,
+        visible: input.visibility === 'public' || input.private === false,
+      })),
+    ),
+  },
   rename: {
     operationId: 'repository.repository.rename',
     input: inputSchema({
@@ -143,9 +177,10 @@ const actions = {
 export const manageRepositoryContract = {
   authentication: 'required',
   http: { method: 'PATCH', path: '/api/repos/$owner/$repo/', status: 200 },
-  patchFields: [...Object.keys(settings.entries), ...addressKeys],
+  patchFields: [...Object.keys(settings.entries), ...addressKeys, ...Object.keys(publication)],
   actions,
   input: v.union([
+    actions.publish.input,
     actions.rename.input,
     actions.archive.input,
     actions.unarchive.input,
@@ -153,7 +188,7 @@ export const manageRepositoryContract = {
     actions['set-address'].input,
   ]),
   output: v.union([
-    v.object({ status: v.literal('ok'), ...repositoryIdentityFields }),
+    v.object({ status: v.literal('ok'), ...repositoryIdentityFields, ...repositoryStateFields }),
     managementOutput.options[1],
   ]),
 } as const

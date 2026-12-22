@@ -403,7 +403,15 @@ test('named repository addresses share numbers, isolate readers and follow renam
   const path = '/api/repos/' + username.toUpperCase() + '/' + name.toLowerCase()
   expect(await api(page, path)).toMatchObject({
     code: 200,
-    body: { id, full_name: username + '/' + name },
+    body: {
+      id,
+      full_name: username + '/' + name,
+      private: true,
+      archived: false,
+      description: intent.description,
+      visibilityVersion: 0,
+      created_at: expect.any(String),
+    },
   })
   const other = await browser.newPage()
   try {
@@ -413,6 +421,17 @@ test('named repository addresses share numbers, isolate readers and follow renam
   } finally {
     await other.close()
   }
+  const publication = (visible: boolean, visibilityVersion: number) =>
+    api(page, path, { private: !visible, visibilityVersion }, 'PATCH')
+  expect(await publication(true, 0)).toMatchObject({
+    code: 200,
+    body: { private: false, visibility: 'public', visibilityVersion: 1 },
+  })
+  expect((await publication(false, 0)).code).toBe(409)
+  expect(await publication(false, 1)).toMatchObject({
+    code: 200,
+    body: { private: true, visibilityVersion: 2 },
+  })
   const control = (action: string, fields: object = {}) =>
     api(page, path + '/version-control', { subject, action, requestId: randomUUID(), ...fields })
   const base = await control('initialize')
@@ -517,9 +536,53 @@ test('named repository addresses share numbers, isolate readers and follow renam
   expect(copy).toMatchObject({ code: 202, body: { repositoryId: expect.any(String) } })
   expect(await api(page, path + '/forks', fork)).toEqual(copy)
   expect((await api(page, path + '/issues', issue)).body.number).toBe(i.body.number)
+  const classification = { subject, repositoryId: id, action: 'create', version: 0 }
   expect(
-    (await api(page, path + '/issues', { title: 'Next', requestId: randomUUID() })).body.number,
-  ).toBe(3)
+    await callOperation(page, 'label', {
+      ...classification,
+      id: randomUUID(),
+      name: 'Ops',
+      color: 'abcdef',
+    }),
+  ).toMatchObject({ status: 'ok' })
+  expect(
+    await callOperation(page, 'milestone', {
+      ...classification,
+      id: randomUUID(),
+      title: 'Release',
+    }),
+  ).toMatchObject({ status: 'ok' })
+  const child = {
+    title: 'Next',
+    requestId: randomUUID(),
+    labels: ['ops'],
+    milestone: 1,
+    status: 'In progress',
+    parent_issue_id: i.body.id,
+  }
+  for (const invalid of [
+    { labels: ['missing'] },
+    { milestone: 99 },
+    { parent_issue_id: randomUUID() },
+  ])
+    expect((await api(page, path + '/issues', { ...child, ...invalid })).code).toBe(409)
+  const next = await api(page, path + '/issues', child)
+  expect(next).toMatchObject({
+    code: 201,
+    body: {
+      number: 3,
+      labels: [{ name: 'Ops' }],
+      milestone: { number: 1, open_issues: 1 },
+      workflow_status: 'In progress',
+    },
+  })
+  expect((await api(page, path + '/issues', child)).body.id).toBe(next.body.id)
+  expect((await api(page, path + '/issues', { ...child, status: 'Todo' })).code).toBe(409)
+  expect((await api(page, path + '/issues/3')).body).toMatchObject({
+    labels: [{ name: 'Ops' }],
+    milestone: { number: 1 },
+    workflow_status: 'In progress',
+  })
   expect((await api(page, path + '?ref=%23' + p.body.number)).body.kind).toBe('pull')
   const source = await api(page, '/api/user/repos', {
     name: 'source-' + name,

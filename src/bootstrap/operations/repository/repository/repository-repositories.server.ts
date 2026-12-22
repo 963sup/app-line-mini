@@ -96,6 +96,17 @@ type Management =
 
 /** Supply owner resolution and the source store. */
 export function manageRepositoryForActor({ subject }: Principal, command: Management) {
+  if (command.action === 'publish')
+    return setRepositoryVisibilityForActor(
+      { subject },
+      {
+        subject,
+        id: command.id,
+        ownerId: command.organizationId ?? subject,
+        visible: command.visible,
+        version: command.visibilityVersion,
+      },
+    )
   return manageRepository(subject, command, {
     isOrganizationId,
     resolveOwner: resolveResourceWriteOwner,

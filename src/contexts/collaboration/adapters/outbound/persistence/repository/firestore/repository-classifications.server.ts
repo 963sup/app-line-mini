@@ -398,7 +398,11 @@ export function firestoreClassifications(
     return classificationMatches(filter, active, assigned, definitions, edges)
   }
   // Resolve only active facts from this repository in the authorized Issue snapshot.
-  async function issueClassifications(transaction: Transaction, issueId?: string) {
+  async function issueClassifications(
+    transaction: Transaction,
+    issueId?: string,
+    initial?: { issue: string; milestoneId: string },
+  ) {
     const [definitions, edges, records, links] = await Promise.all([
       readAt<LabelRecord>(transaction, labels.where('deleted', '==', false)),
       readAt<{ labelId: string; targetId: string }>(
@@ -427,6 +431,7 @@ export function firestoreClassifications(
       byIssue.set(targetId, group)
     }
     const byId = new Map(records.map((row) => [row.id, row]))
+    if (initial) links.push({ id: initial.issue, milestoneId: initial.milestoneId })
     const assigned = new Map(links.map((row) => [row.id, byId.get(row.milestoneId)]))
     const totals = new Map<string, { openIssues: number; closedIssues: number }>()
     const selected = issueId ? assigned.get(issueId)?.id : undefined
@@ -470,7 +475,66 @@ export function firestoreClassifications(
       }
     }
   }
+  async function initialClassification(
+    transaction: Transaction,
+    issueId: string,
+    names: Array<string>,
+    number?: number,
+  ) {
+    const choices = names.length
+      ? await readAt<LabelRecord>(transaction, labels.where('deleted', '==', false))
+      : []
+    const requested = new Set(names.map((n) => n.toLowerCase()))
+    const selected = choices
+      .filter((l) => requested.has(l.name.toLowerCase()))
+      .sort((a, b) => a.name.localeCompare(b.name))
+    if (
+      selected.length !== names.length ||
+      new Set(selected.map((l) => l.name.toLowerCase())).size !== requested.size
+    )
+      return
+    let milestone = null
+    if (number !== undefined) {
+      const rows = await readAt<MilestoneRecord>(
+        transaction,
+        milestones.where('number', '==', number),
+      )
+      const target = rows.at(0)
+      if (!target || rows.length !== 1 || target.state !== 'open') return
+      const snapshot = (
+        await issueClassifications(transaction, issueId, { issue: issueId, milestoneId: target.id })
+      )(issueId).milestone
+      if (!snapshot) return
+      milestone = { ...snapshot, openIssues: snapshot.openIssues + 1 }
+    }
+    for (const label of selected) {
+      assignInitialLabel(transaction, issueId, label.id)
+      recordIssueTimeline(transaction, issues.doc(issueId), repositoryId, subject, {
+        type: 'issue.labeled',
+        labelId: label.id,
+        labelName: label.name,
+      })
+    }
+    if (milestone) {
+      transaction.create(issueMilestones.doc(issueId), { repositoryId, milestoneId: milestone.id })
+      recordIssueTimeline(transaction, issues.doc(issueId), repositoryId, subject, {
+        type: 'issue.milestoned',
+        milestoneId: milestone.id,
+        milestoneName: milestone.title,
+      })
+    }
+    return {
+      labels: selected.map(({ id, name, color, description }) => ({
+        id,
+        name,
+        color,
+        description,
+      })),
+      milestone,
+    }
+  }
   return {
+    initialClassification,
     issueClassifications,
     issueFilter,
     copyInitialLabels,

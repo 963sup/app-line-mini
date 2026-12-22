@@ -190,7 +190,14 @@ test('only owners can change membership, teams and governance', async ({ page, b
     expect(await api(page, namedTeam)).toMatchObject({ code: 200, body: { name: 'Operators' } })
     expect((await patchName(namedTeam, 12, 'Operations')).status()).toBe(200)
     expect(await api(page, namedTeam)).toMatchObject({ code: 200, body: { name: 'Operations' } })
-    expect((await mutate(namedTeam, 'DELETE', 13)).status()).toBe(204)
+    const changeDefault = await page.request.fetch(namedTeam, {
+      method: 'PATCH',
+      headers: { origin: 'http://127.0.0.1:15873', 'if-match': '"13"' },
+      data: { permission: 'push' },
+    })
+    expect(changeDefault.status()).toBe(200)
+    expect(await api(page, namedTeam)).toMatchObject({ code: 200, body: { permission: 'push' } })
+    expect((await mutate(namedTeam, 'DELETE', 14)).status()).toBe(204)
     const empty = 'organization:' + randomUUID()
     expect(
       await callOperation(page, owner, { action: 'create', accountId: empty, name: 'Empty' }),

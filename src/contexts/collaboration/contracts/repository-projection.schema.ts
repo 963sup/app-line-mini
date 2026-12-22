@@ -98,3 +98,53 @@ export function directoryIdentity(
     homepage: row.homepage ?? null,
   }
 }
+
+export const repositoryStateFields = {
+  description: v.nullable(v.string()),
+  homepage: v.nullable(v.string()),
+  private: v.boolean(),
+  archived: v.boolean(),
+  visibility: v.picklist(['public', 'private', 'internal']),
+  visibilityVersion: v.optional(v.pipe(v.number(), v.safeInteger(), v.minValue(0))),
+  created_at: v.optional(v.string()),
+  updated_at: v.optional(v.string()),
+  pushed_at: v.optional(v.nullable(v.string())),
+  fork: v.optional(v.boolean()),
+}
+type RepositorySnapshot = {
+  description?: string
+  homepage?: string
+  archived?: boolean
+  summaryOnly?: boolean
+  visibility?: { visible: boolean; version: number; kind?: string }
+  createdAt?: number
+  modifiedAt?: number
+  pushedAt?: number
+  fork?: boolean
+}
+export function repositoryState(row: RepositorySnapshot) {
+  const visibility =
+    row.visibility?.kind === 'internal'
+      ? 'internal'
+      : row.visibility?.visible
+        ? 'public'
+        : 'private'
+  const basic = {
+    description: row.description ?? null,
+    homepage: row.homepage ?? null,
+    private: visibility !== 'public',
+    visibility,
+    archived: row.archived === true,
+  } as const
+  if (row.summaryOnly) return basic
+  return {
+    ...basic,
+    visibilityVersion: row.visibility?.version ?? 0,
+    ...(row.createdAt !== undefined && { created_at: new Date(row.createdAt).toISOString() }),
+    ...(row.modifiedAt !== undefined && { updated_at: new Date(row.modifiedAt).toISOString() }),
+    ...(row.fork !== undefined && {
+      fork: row.fork,
+      pushed_at: row.pushedAt === undefined ? null : new Date(row.pushedAt).toISOString(),
+    }),
+  }
+}

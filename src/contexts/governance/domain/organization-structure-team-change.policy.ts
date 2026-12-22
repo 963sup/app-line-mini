@@ -21,6 +21,11 @@ export type TeamStructure = Pick<EnterpriseAffiliation, 'enterpriseId' | 'linked
 }
 /** Team and affiliation changes share the owning account version. */
 export type TeamCommand = { accountId: string; expectedVersion: number } & (
+  | {
+      action: 'repository-default'
+      teamId: string
+      defaultRepositoryRole: 'read' | 'write' | 'admin'
+    }
   | { action: 'creation-policy'; membersCanCreateTeams: boolean }
   | {
       action: 'set-parent'
@@ -98,7 +103,17 @@ export function decideTeamChange(
   const stale = state.version !== expectedVersion || !canAdvanceVersion(expectedVersion)
   if (!assignment && stale) return { status: 'conflict' }
   let patch: TeamStructure
-  if (input.action === 'creation-policy') {
+  if (input.action === 'repository-default') {
+    if (!owner || state.kind !== 'Organization') return { status: 'forbidden' }
+    const local = state.teams?.find((t) => t.id === input.teamId && t.ownerAccountId === accountId)
+    if (!local || !['read', 'write', 'admin'].includes(input.defaultRepositoryRole))
+      return { status: 'invalid' }
+    patch = {
+      teams: state.teams?.map((t) =>
+        t === local ? { ...t, defaultRepositoryRole: input.defaultRepositoryRole } : t,
+      ),
+    }
+  } else if (input.action === 'creation-policy') {
     if (state.kind !== 'Organization' || typeof input.membersCanCreateTeams !== 'boolean')
       return { status: 'invalid' }
     patch = { membersCanCreateTeams: input.membersCanCreateTeams }

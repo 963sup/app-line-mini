@@ -1,5 +1,6 @@
 import type { AccountExists, ReadableMentions } from './repository-readable-mentions.server.ts'
 import { issueGraphLimits } from '../../../../../contracts/repository-public.api.ts'
+import { prepareInitialParent } from './repository-relations.server.ts'
 import { readWorkPositions } from './repository-classifications.server.ts'
 import { versionReader } from './repository-version-control.server.ts'
 import { readCommentParticipantPage } from './repository-comment-participants.server.ts'
@@ -72,7 +73,11 @@ type ClassificationProvider = (
   scope: RepositoryScope,
 ) => Pick<
   ReturnType<typeof ImportedFirestoreClassifications>,
-  'copyDiscussionLabels' | 'copyInitialLabels' | 'issueFilter' | 'issueClassifications'
+  | 'initialClassification'
+  | 'copyDiscussionLabels'
+  | 'copyInitialLabels'
+  | 'issueFilter'
+  | 'issueClassifications'
 >
 
 type Scope = Omit<RepositoryScope, 'repositoryId'> & { id: string }
@@ -284,6 +289,25 @@ export function firestoreIssues(
       assignmentEvent = accepted.published
       Object.assign(issue, accepted.patch)
     }
+    const attach = content.parentIssueId
+      ? await prepareInitialParent(db, transaction, scope.id, content.parentIssueId, id)
+      : undefined
+    if (content.parentIssueId && !attach) return
+    let classification: NonNullable<Issue['classification']> = { labels: [], milestone: null }
+    if (content.initialLabels || content.initialMilestone) {
+      if (content.sourceBlock || content.sourceDiscussionId) return
+      const selected = await firestoreClassifications(db, {
+        ...scope,
+        repositoryId: scope.id,
+      }).initialClassification(
+        transaction,
+        id,
+        content.initialLabels ?? [],
+        content.initialMilestone,
+      )
+      if (!selected) return
+      classification = selected
+    }
     let copied: NonNullable<Issue['classification']>['labels'] = []
     if (content.sourceBlock) {
       const state = await versionReader(db, repositories, transaction).state(scope.id)
@@ -300,6 +324,7 @@ export function firestoreIssues(
         ...scope,
         repositoryId: scope.id,
       }).copyDiscussionLabels(atomic, content.sourceDiscussionId, id)
+    attach?.()
     transaction.create(reference, issue)
     transaction.set(counter, { last: number, shared: true })
     bus.publish(atomic, event)
@@ -310,7 +335,7 @@ export function firestoreIssues(
     return {
       id,
       ...issue,
-      classification: { labels: copied, milestone: null },
+      classification: copied.length ? { labels: copied, milestone: null } : classification,
       commentCount: 0,
       repositoryArchived: repository.archived,
     }

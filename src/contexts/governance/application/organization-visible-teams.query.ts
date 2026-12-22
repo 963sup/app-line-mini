@@ -83,6 +83,7 @@ export async function visibleTeams(
                 reviews: requests.filter((r) => r.target === team.id).map((r) => r.review),
               }
             : {}),
+          ...(team.defaultRepositoryRole && { defaultRepositoryRole: team.defaultRepositoryRole }),
           ...(team.description && { description: team.description }),
           ...(maintainsTeam(subject, owner, team.id) && { maintainerVersion: owner.version }),
           ...(team.visible === true && { visible: true }),

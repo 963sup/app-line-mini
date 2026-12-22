@@ -20,7 +20,13 @@ export type AccountDirectoryEntry = {
 /** Public team projection, without the private member roster. */
 export type TeamSummary = Pick<
   Team,
-  'id' | 'name' | 'ownerAccountId' | 'parentTeamId' | 'visible' | 'description'
+  | 'id'
+  | 'name'
+  | 'ownerAccountId'
+  | 'parentTeamId'
+  | 'visible'
+  | 'description'
+  | 'defaultRepositoryRole'
 > & {
   notifications?: boolean
   reviews?: Array<{
@@ -47,7 +53,14 @@ export type AccountOwnershipFacts = { id: string } & Pick<
     teams?: Array<
       Pick<
         Team,
-        'id' | 'name' | 'ownerAccountId' | 'members' | 'incarnation' | 'parentTeamId' | 'visible'
+        | 'id'
+        | 'name'
+        | 'ownerAccountId'
+        | 'members'
+        | 'incarnation'
+        | 'parentTeamId'
+        | 'visible'
+        | 'defaultRepositoryRole'
       >
     >
   }

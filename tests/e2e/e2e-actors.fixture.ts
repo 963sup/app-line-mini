@@ -58,6 +58,8 @@ export async function repositoryOwnerName(subject: string, organizationId?: stri
 // Invoke Vite's compiled TanStack client with this browser context's cookies.
 // Restore a blank page when the scenario intentionally left the app.
 const clients = {
+  label: ['collaboration', 'repository/label/manage-labels', 'run'],
+  milestone: ['collaboration', 'repository/milestone/manage-milestones', 'run'],
   access: ['collaboration', 'repository/access/manage-access', 'manageAccess'],
   teams: ['governance', 'iam/team/manage-teams', 'manageTeams'],
   owners: ['governance', 'iam/ownership/manage-owners', 'manageOwners'],

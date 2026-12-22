@@ -136,6 +136,7 @@
     ["deliver-repository", "儲存庫是否符合群組派送條件？", "policy", ["repository"], ["delivery.repository-eligibility"]],
     ["disclose-internal", "內部可見性對摘要及移轉有何影響？", "review", ["repository", "structure"], ["visibility.private-disclosure"]],
     ["allocate-work-number", "同一筆交易可配置哪個未使用的庫內編號？", "commit", ["repository", "work-counter", "pull-history", "issue"], ["repository.shared-number"]],
+    ["publish-repository", "擁有者可否依觀察到的公開版本異動此儲存庫？", "commit", ["principal", "repository", "owner"], ["repository.publication-version"]],
     ["resolve-work-reference", "目前使用者能否透過名稱與編號唯一定位工作？", "read", ["principal", "username", "repository-name", "repository", "issue", "pull-history"], ["repository.work-reference"]],
     ["filter-participants", "目前的受派者及參與者有哪些？", "read", ["issue"], ["issue.participants"]],
     ["change-edges", "新增議題關係是否違反圖的限制？", "commit", ["graph", "issue"], ["issue.acyclic-edges"]],

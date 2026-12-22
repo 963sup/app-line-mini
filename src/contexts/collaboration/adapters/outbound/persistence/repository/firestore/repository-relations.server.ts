@@ -1,7 +1,8 @@
+import type { Firestore, Transaction } from 'firebase-admin/firestore'
+import { canAdvanceVersion } from '../../../../../../../core/resource/resource-version.core.ts'
 import { stableTupleKey } from '../../../../../../../infrastructure/persistence/firestore/firestore-stable-tuple-key.server.ts'
 import { runFirestoreTransaction } from '../../../../../../../infrastructure/integrations/firebase-admin/firestore/firebase-admin-native-transaction.server.ts'
 import { permitsIssueRelation } from '../../../../../contracts/repository-persistence.api.ts'
-import type { Firestore } from 'firebase-admin/firestore'
 import type { RepositoryProvider } from './repository-main.server.ts'
 import type {
   RelationIntent,
@@ -109,4 +110,41 @@ export function firestoreRelations(firestoreRepositories: RepositoryProvider, db
         transaction.set(graph, { version: Number(epoch) + 1 })
         return true
       })
+}
+
+/** Prepare the edge in the issue allocation transaction. No writes before all sources agree. */
+export async function prepareInitialParent(
+  db: Firestore,
+  transaction: Transaction,
+  repositoryId: string,
+  parent: string,
+  child: string,
+) {
+  const kind = 'sub-issue'
+  const graph = db.collection('issueGraphVersions').doc(kind)
+  const edges = db.collection('issueRelations')
+  const source = await transaction.get(db.collection('issues').doc(parent))
+  if (source.get('repositoryId') !== repositoryId) return
+  const epoch = Number((await transaction.get(graph)).get('version') ?? 0)
+  if (!canAdvanceVersion(epoch)) return
+  const existing = await transaction.get(edges.where('kind', '==', kind))
+  if (
+    !permitsIssueRelation(
+      existing.docs.map((doc) => doc.data() as Edge),
+      parent,
+      child,
+      true,
+    )
+  )
+    return
+  return () => {
+    transaction.create(edges.doc(stableTupleKey([kind, parent, child])), {
+      kind,
+      sourceId: parent,
+      targetId: child,
+      sourceRepositoryId: repositoryId,
+      targetRepositoryId: repositoryId,
+    } satisfies Edge)
+    transaction.set(graph, { version: epoch + 1 })
+  }
 }

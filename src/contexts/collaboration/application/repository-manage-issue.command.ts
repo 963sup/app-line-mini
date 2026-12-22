@@ -17,9 +17,16 @@ export async function manageIssue(
 ) {
   if (
     command.action === 'create' &&
-    (command.sourceBlock || command.issueType || command.issueFields) &&
+    (command.sourceBlock ||
+      command.issueType ||
+      command.issueFields ||
+      command.initialLabels ||
+      command.initialMilestone ||
+      command.workflowStatus) &&
     !access.canModerate
   )
+    return { status: 'forbidden' } as const
+  if (command.action === 'create' && command.parentIssueId && !access.canManage)
     return { status: 'forbidden' } as const
   if (command.action === 'create' && command.initialAssigneeId) {
     if (!access.canManage) return { status: 'forbidden' } as const
@@ -51,6 +58,10 @@ export async function manageIssue(
   const issue =
     command.action === 'create'
       ? await store.create(command.requestId, command.title, command.body, command.sourceBlock, {
+          ...(command.initialLabels && { initialLabels: command.initialLabels }),
+          ...(command.initialMilestone && { initialMilestone: command.initialMilestone }),
+          ...(command.workflowStatus && { workflowStatus: command.workflowStatus }),
+          ...(command.parentIssueId && { parentIssueId: command.parentIssueId }),
           ...(command.initialAssigneeId && { initialAssigneeId: command.initialAssigneeId }),
           ...(command.issueType && { issueType: command.issueType }),
           ...(command.issueFields && { issueFields: command.issueFields }),

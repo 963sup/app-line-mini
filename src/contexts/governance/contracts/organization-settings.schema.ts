@@ -48,6 +48,8 @@ export const teamSettings = v.union([
     ...identity,
     name: v.string(),
     type: v.literal('organization'),
+    permission: v.picklist(['pull', 'push', 'admin']),
+    privacy: v.picklist(['secret', 'closed']),
     repositories_url: v.string(),
     notification_setting: notificationSetting,
     slug: v.string(),

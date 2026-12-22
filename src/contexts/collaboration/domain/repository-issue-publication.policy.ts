@@ -8,8 +8,13 @@ import type { Issue } from './repository-issue-detail.entity.ts'
 
 type Content = Pick<
   Issue,
-  'issueType' | 'issueFields' | 'body' | 'sourceDiscussionId' | 'sourceBlock'
-> & { initialAssigneeId?: string }
+  'workflowStatus' | 'issueType' | 'issueFields' | 'body' | 'sourceDiscussionId' | 'sourceBlock'
+> & {
+  initialAssigneeId?: string
+  initialMilestone?: number
+  initialLabels?: Array<string>
+  parentIssueId?: string
+}
 type Source = Pick<
   Issue,
   | 'repositoryId'
@@ -26,9 +31,14 @@ type Created = Source &
   Pick<Issue, 'title' | 'contentRevision'> & { createIntentHash?: string }
 
 export function issueCreationAccess(content: Content) {
-  return content.sourceBlock || content.issueFields || content.issueType
+  return content.sourceBlock ||
+    content.issueFields ||
+    content.issueType ||
+    content.initialLabels ||
+    content.initialMilestone ||
+    content.workflowStatus
     ? 'write'
-    : content.initialAssigneeId
+    : content.initialAssigneeId || content.parentIssueId
       ? 'triage'
       : 'read'
 }
@@ -45,6 +55,20 @@ export function issueCreationIdentity(title: string, content: Content) {
           JSON.stringify([
             content.issueType ?? null,
             content.issueFields?.map((x) => [x.field_id, x.value]) ?? [],
+          ]),
+        ]
+      : []),
+    ...(content.initialLabels ||
+    content.initialMilestone ||
+    content.workflowStatus ||
+    content.parentIssueId
+      ? [
+          'issue-settings',
+          JSON.stringify([
+            content.initialLabels?.map((x) => x.toLowerCase()).sort(),
+            content.initialMilestone,
+            content.workflowStatus,
+            content.parentIssueId,
           ]),
         ]
       : []),
@@ -98,13 +122,17 @@ export function planIssueCreation(
   content: Content,
   createIntentHash: string,
 ) {
-  const { initialAssigneeId, ...fields } = content
+  const { initialAssigneeId, initialLabels, initialMilestone, parentIssueId, ...fields } = content
   const { repositoryId, id, actorId } = target
   if (current) {
     const matches =
       current.createIntentHash !== undefined
         ? current.createIntentHash === createIntentHash
-        : !content.initialAssigneeId &&
+        : !initialLabels &&
+          !initialMilestone &&
+          !parentIssueId &&
+          !content.workflowStatus &&
+          !content.initialAssigneeId &&
           !content.issueFields &&
           !content.issueType &&
           !content.sourceBlock &&

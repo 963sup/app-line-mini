@@ -167,3 +167,24 @@ test('moving a team validates the entire lineage before writing and permits safe
   expect(await cyclic.run('owner', attach)).toEqual({ status: 'invalid' })
   expect(cyclic.save).not.toHaveBeenCalled()
 })
+
+test('only an organization owner can change the default for future grants at the current team version', async () => {
+  const { account, save, removeTeam } = fixture([root, leaf])
+  const set = (subject: string, expectedVersion: number) =>
+    manageTeams(
+      subject,
+      {
+        accountId,
+        expectedVersion,
+        action: 'repository-default',
+        teamId: leaf.id,
+        defaultRepositoryRole: 'write',
+      },
+      { read: () => Promise.resolve(structuredClone(account)), save, removeTeam },
+    )
+  expect(await set('m', 4)).toEqual({ status: 'forbidden' })
+  expect(await set('owner', 3)).toEqual({ status: 'conflict' })
+  expect(save).not.toHaveBeenCalled()
+  expect(await set('owner', 4)).toEqual({ status: 'ok', version: 5 })
+  expect(account.teams).toEqual([root, { ...leaf, defaultRepositoryRole: 'write' }])
+})

@@ -23,6 +23,17 @@ vi.mock('../../src/bootstrap/operations/account/account-public.server.ts', () =>
 }))
 vi.mock('../../src/bootstrap/operations/repository/repository-public.server.ts', () => ({
   manageRepositoryForActor: manage,
+  readAddressForActor: (_actor: unknown, { repo }: { repo: string }) => ({
+    status: 'ok',
+    id: 'resolved',
+    owner: { login: 'alice' },
+    name: repo,
+    description: null,
+    homepage: null,
+    private: true,
+    visibility: 'private',
+    archived: false,
+  }),
 }))
 beforeEach(() => manage.mockClear())
 function call(method: 'PATCH' | 'DELETE', body?: object) {

@@ -632,11 +632,17 @@ it('audits a complete PATCH once and rejects partial, duplicate or foreign actio
     expect(fields).toEqual(
       expect.arrayContaining(
         contract === repo
-          ? ['name', 'description', 'archived']
+          ? ['name', 'description', 'archived', 'private', 'visibility']
           : ['title', 'body', 'state', 'state_reason', 'assignee', 'assignees'],
       ),
     )
-    for (const key of ['action', 'resource', 'ownerId', 'private', 'labels'])
+    for (const key of [
+      'action',
+      'resource',
+      'ownerId',
+      ...(contract === issue ? ['private'] : []),
+      'labels',
+    ])
       expect(fields).not.toContain(key)
     for (const bad of [
       ops.slice(1),
@@ -1205,4 +1211,108 @@ it('keeps internal account, team and access commands off the public REST surface
     'repository/access',
   ])
     expect(publicPaths.has('/api/' + path)).toBe(false)
+})
+
+it('binds publication to its independent version and never accepts mixed selectors', async () => {
+  const { repositoryPatch } =
+    await import('../../src/contexts/collaboration/contracts/repository-manage-repository.contract.ts')
+  const { manageRepositoryContract } =
+    await import('../../src/contexts/collaboration/contracts/repository-manage-repository.contract.ts')
+  const { parse } = await import('valibot')
+  const command = (body: object) =>
+    parse(manageRepositoryContract.input, { id: 'repo', ...repositoryPatch(body) })
+  for (const body of [
+    { private: false },
+    { visibility: 'public' },
+    { private: false, visibility: 'public' },
+  ])
+    expect(command({ ...body, visibilityVersion: 0 })).toMatchObject({
+      action: 'publish',
+      visible: true,
+      visibilityVersion: 0,
+    })
+  expect(command({ private: true, visibilityVersion: 1 })).toMatchObject({
+    action: 'publish',
+    visible: false,
+  })
+  for (const body of [
+    { private: true, visibility: 'public' },
+    { visibility: 'internal' },
+    { private: true, name: 'x' },
+    { private: true, subject: 'other' },
+    { private: true, visibilityVersion: -1 },
+    { private: false, visibilityVersion: 0.5 },
+  ])
+    expect(() => repositoryPatch({ visibilityVersion: 1, ...body })).toThrow()
+  expect(() => repositoryPatch({ private: false })).toThrow()
+})
+it('projects only authorized activity and never represents summary access as a full history', async () => {
+  const { repositoryState } =
+    await import('../../src/contexts/collaboration/contracts/repository-projection.schema.ts')
+  const row = {
+    archived: true,
+    visibility: { visible: false, version: 3 },
+    description: 'notes',
+    createdAt: 1000,
+    modifiedAt: 2000,
+    pushedAt: 3000,
+    fork: true,
+  }
+  expect(repositoryState(row)).toMatchObject({
+    archived: true,
+    private: true,
+    visibility: 'private',
+    visibilityVersion: 3,
+    description: 'notes',
+    homepage: null,
+    created_at: '1970-01-01T00:00:01.000Z',
+    updated_at: '1970-01-01T00:00:02.000Z',
+    pushed_at: '1970-01-01T00:00:03.000Z',
+    fork: true,
+  })
+  const summary = repositoryState({ ...row, summaryOnly: true })
+  for (const key of ['created_at', 'updated_at', 'pushed_at', 'fork', 'visibilityVersion'])
+    expect(summary).not.toHaveProperty(key)
+})
+it('binds initial workflow, parent, milestone and label choices to Issue authority and replay identity', async () => {
+  const { parse, safeParse } = await import('valibot')
+  const { issueCommandInput } =
+    await import('../../src/contexts/collaboration/contracts/repository-issue-operation-input.schema.ts')
+  const { issueCreationAccess, issueCreationIdentity } =
+    await import('../../src/contexts/collaboration/domain/repository-issue-publication.policy.ts')
+  const resource = { ownerId: 'alice', repositoryId: 'repo' }
+  const schema = issueCommandInput('create')
+  const body = {
+    requestId: 'r',
+    title: 'Launch',
+    status: 'In progress',
+    parent_issue_id: 'parent',
+    milestone: 2,
+    labels: ['Ops'],
+  }
+  const cmd = parse(schema, { resource, body })
+  expect(cmd).toMatchObject({
+    workflowStatus: 'In progress',
+    parentIssueId: 'parent',
+    initialMilestone: 2,
+    initialLabels: ['Ops'],
+  })
+  expect(issueCreationAccess({ parentIssueId: 'p' })).toBe('triage')
+  for (const change of [
+    { initialMilestone: 1 },
+    { initialLabels: ['ops'] },
+    { workflowStatus: 'Todo' as const },
+    { parentIssueId: 'p' },
+  ])
+    expect(issueCreationIdentity('Launch', change)).not.toEqual(issueCreationIdentity('Launch', {}))
+  for (const patch of [
+    { status: 'Done' },
+    { parent_issue_id: 42 },
+    { parent_issue_id: 'x/y' },
+    { milestone: 0 },
+    { milestone: 1.1 },
+    { labels: ['one', 'ONE'] },
+    { labels: [''] },
+  ])
+    expect(safeParse(schema, { resource, body: { ...body, ...patch } }).success).toBe(false)
 })

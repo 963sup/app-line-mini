@@ -12,7 +12,12 @@ export type ManageIssue = {
     title: string,
     body?: string,
     sourceBlock?: Issue['sourceBlock'],
-    metadata?: Pick<Issue, 'issueFields' | 'issueType'> & { initialAssigneeId?: string },
+    metadata?: Pick<Issue, 'issueFields' | 'issueType' | 'workflowStatus'> & {
+      initialAssigneeId?: string
+      initialLabels?: Array<string>
+      initialMilestone?: number
+      parentIssueId?: string
+    },
   ) => Promise<Issue | undefined>
   change: (id: string, version: number, change: IssueChange) => Promise<Issue | undefined>
 }

@@ -1,3 +1,4 @@
+import type { InferOutput } from 'valibot'
 import { organizationIdentity } from '../../../../../contracts/organization-membership-rest.schema.ts'
 import { updateTeamContract } from '../../../../../contracts/organization-team-update-team.contract.ts'
 import { readTeamContract } from '../../../../../contracts/organization-team-read-team.contract.ts'
@@ -55,11 +56,55 @@ async function orgSettings(actor: Principal, request: Request, { org }: Org, cha
     html_url: new URL('/' + encodeURIComponent(org), request.url).href,
   } as const
 }
+async function teamChange(
+  actor: Principal,
+  org: string,
+  accountId: string,
+  change: InferOutput<typeof updateTeamContract.input>,
+) {
+  if ('permission' in change)
+    return {
+      action: 'repository-default',
+      defaultRepositoryRole:
+        change.permission === 'push' ? 'write' : change.permission === 'pull' ? 'read' : 'admin',
+    } as const
+  if ('privacy' in change)
+    return { action: 'visibility', visible: change.privacy === 'closed' } as const
+  if ('name' in change)
+    return {
+      action: 'rename',
+      name: change.name,
+      ...(change.description !== undefined && { description: change.description }),
+      ...(change.notification_setting !== undefined && {
+        notifications: change.notification_setting === 'notifications_enabled',
+      }),
+    } as const
+  let parentTeamId = 'parent_team_id' in change ? change.parent_team_id : null
+  if ('parent_team_slug' in change && change.parent_team_slug !== null) {
+    const parent = await slugsForActor(actor, {
+      subject: actor.subject,
+      collection: 'Team',
+      action: 'resolve',
+      username: org,
+      slug: change.parent_team_slug,
+    })
+    if (
+      parent.status !== 'ok' ||
+      parent.ownerId !== accountId ||
+      parent.username !== org ||
+      parent.slug !== change.parent_team_slug
+    )
+      return
+    parentTeamId = accountId + '/' + parent.id
+  }
+  if (parentTeamId !== null && !parentTeamId.startsWith(accountId + '/')) return
+  return { action: 'set-parent', parentTeamId } as const
+}
 async function teamSettings(
   actor: Principal,
   request: Request,
   { org, team_slug }: Team,
-  change?: Rename & { description?: string; notification_setting?: string },
+  change?: InferOutput<typeof updateTeamContract.input>,
 ) {
   const accountId = await organization(actor, org)
   if (!accountId) return missing
@@ -79,17 +124,10 @@ async function teamSettings(
     return missing
   const teamId = accountId + '/' + team.id
   if (change) {
-    const updated = await manageTeamsForActor(actor, {
-      accountId,
-      teamId,
-      ...(change.description !== undefined && { description: change.description }),
-      ...(change.notification_setting !== undefined && {
-        notifications: change.notification_setting === 'notifications_enabled',
-      }),
-      action: 'rename',
-      name: change.name,
-      expectedVersion: change.expectedVersion,
-    })
+    const scope = { accountId, teamId, expectedVersion: change.expectedVersion }
+    const command = await teamChange(actor, org, accountId, change)
+    if (!command) return missing
+    const updated = await manageTeamsForActor(actor, { ...scope, ...command })
     if (updated.status !== 'ok') return updated
   }
   const current = await listMyAccountsForActor(actor, { accountId, teamId })
@@ -104,6 +142,13 @@ async function teamSettings(
     node_id: 'Team:' + teamId,
     slug: team_slug,
     type: 'organization',
+    permission:
+      row.defaultRepositoryRole === 'write'
+        ? 'push'
+        : row.defaultRepositoryRole === 'admin'
+          ? 'admin'
+          : 'pull',
+    privacy: row.visible === true ? 'closed' : 'secret',
     repositories_url: url + '/repos',
     notification_setting:
       row.notifications === false ? 'notifications_disabled' : 'notifications_enabled',
@@ -167,7 +212,7 @@ export function updateTeam({ request, params }: { request: Request; params: Team
     (body) => {
       if (
         !isInputRecord(body) ||
-        Object.keys(body).some((k) => !['name', 'description', 'notification_setting'].includes(k))
+        Object.keys(body).some((k) => ['org', 'team_slug', 'expectedVersion'].includes(k))
       )
         throw Error('Unknown team setting')
       return { ...params, ...body, expectedVersion: removalPrecondition(request, {}) }
