@@ -29,6 +29,7 @@ jobs:
           distribution: temurin
           java-version: '21'
       - name: Install pinned tools and frozen dependencies
+        id: setup
         run: |
           bash scripts/dev/setup.sh --firebase
           echo "$PWD/.data/dev/toolchain/node_modules/.bin" >> "$GITHUB_PATH"
@@ -41,14 +42,18 @@ jobs:
       - run: pnpm check:disk
       - run: pnpm typecheck
       - run: pnpm lint
+        if: ${{ !cancelled() && steps.setup.conclusion == 'success' }}
       - run: pnpm check:contracts
       - run: pnpm check:api-docs
       - run: pnpm check:dependencies
+        if: ${{ !cancelled() && steps.setup.conclusion == 'success' }}
       - run: pnpm exec tsc -p tests/properties
       - run: pnpm exec vitest run --config tests/properties/vitest.config.ts
       - run: pnpm exec playwright install --with-deps chromium --only-shell
       - run: pnpm firebase:exec "node scripts/check/check-enterprise-teams-emulator.tool.ts"
       - run: pnpm test:e2e
+      - run: pnpm analyze:knip
+        if: ${{ !cancelled() && steps.setup.conclusion == 'success' }}
       # The dedicated Oracle workflow runs the isolated mutation campaign.
       - uses: actions/upload-artifact@v4
         if: failure() && github.event_name != 'pull_request'
