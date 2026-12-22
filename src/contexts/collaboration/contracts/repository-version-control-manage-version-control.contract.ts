@@ -1,6 +1,7 @@
 import * as v from 'valibot'
 import { dataFormats } from '../domain/repository-version-control-data-document.entity.ts'
-import { resourceFieldSchema } from '../../../core/resource/resource-input.core.ts'
+import { resourceFieldSchema } from './repository-resource-fields.schema.ts'
+
 import { isValidBranchName } from '../domain/repository-version-control-branch.entity.ts'
 
 const repositoryId = v.pipe(v.string(), v.uuid())
@@ -17,32 +18,6 @@ const title = v.pipe(v.string(), v.trim(), v.minLength(1), v.maxLength(200))
 const revision = v.pipe(v.number(), v.safeInteger(), v.minValue(1))
 const pullNumber = v.pipe(v.number(), v.safeInteger(), v.minValue(1))
 const actions = {
-  'set-topics': {
-    operationId: 'repository.repository.setTopics',
-    input: v.strictObject({
-      ...scope,
-      action: v.literal('set-topics'),
-      topics: v.pipe(v.array(v.pipe(v.string(), v.maxLength(50))), v.maxLength(20)),
-      expectedVersion: v.pipe(v.number(), v.safeInteger(), v.minValue(0)),
-    }),
-  },
-  'set-properties': {
-    operationId: 'repository.repository.setProperties',
-    input: v.strictObject({
-      ...scope,
-      action: v.literal('set-properties'),
-      properties: v.pipe(
-        v.array(
-          v.object({
-            name: v.pipe(v.string(), v.maxLength(64)),
-            value: v.pipe(v.string(), v.maxLength(512)),
-          }),
-        ),
-        v.maxLength(20),
-      ),
-      expectedVersion: v.pipe(v.number(), v.safeInteger(), v.minValue(0)),
-    }),
-  },
   'set-template': {
     operationId: 'repository.repository.setTemplate',
     input: v.strictObject({
@@ -309,8 +284,6 @@ export const manageVersionControlContract = {
   actions,
   input: v.variant('action', [
     actions.initialize.input,
-    actions['set-topics'].input,
-    actions['set-properties'].input,
     actions['set-template'].input,
     actions['generate-template'].input,
     actions['request-review'].input,

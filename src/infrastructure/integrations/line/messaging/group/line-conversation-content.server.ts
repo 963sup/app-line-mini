@@ -1,4 +1,3 @@
-import { conversationMediaByteLimit } from '../../../../../contexts/communication/contracts/channel-public.api.ts'
 import { serverEnv } from '../../../../../environments/environment-server.server.ts'
 import { readBoundedBody } from '../../../../http/request/http-bounded-body.server.ts'
 import {
@@ -11,10 +10,7 @@ import { lineSimulatorOrigin } from '../../config/line-api-origin.server.ts'
  * data endpoint through the bounded HTTP transport for this read-only operation.
  * Only the signed message ID is used; external media URLs are not accepted.
  */
-export async function downloadConversationContent(
-  id: string,
-  byteLimit = conversationMediaByteLimit,
-) {
+export async function downloadConversationContent(id: string, byteLimit: number) {
   const token = serverEnv('LINE_CHANNEL_ACCESS_TOKEN')?.trim()
   if (!token) return { blocked: 'missing-credential' as const }
   const origin = lineSimulatorOrigin() ?? 'https://api-data.line.me'

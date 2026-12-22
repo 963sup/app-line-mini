@@ -4,8 +4,10 @@ import '../../mocks/firebase/firebase-require-emulators.mock.ts'
 import { startPlatform } from '../../mocks/line/simulator/line-api-simulator.mock.ts'
 import { botToken, userId } from '../../mocks/fixtures/fixtures-line-api-fixtures.mock.ts'
 import { adminFirestore } from '../../src/infrastructure/integrations/firebase-admin/firestore/firebase-admin-firestore.server.ts'
-import { openInbox } from '../../src/infrastructure/persistence/messaging/messaging-line-inbox.server.ts'
-import { deliveryOutbox } from '../../src/infrastructure/persistence/messaging/messaging-line-outbox.server.ts'
+import {
+  deliveryOutbox,
+  openInbox,
+} from '../../src/bootstrap/dependencies/line-messaging/firestore/line-messaging-queues.server.ts'
 import { selectEvents } from '../../src/infrastructure/integrations/line/messaging/events/line-events.protocol.ts'
 import type { ChatEntry } from '../../src/infrastructure/integrations/line/messaging/events/line-events.protocol.ts'
 import { processCommand } from '../../src/infrastructure/integrations/line/messaging/chat/line-command.server.ts'

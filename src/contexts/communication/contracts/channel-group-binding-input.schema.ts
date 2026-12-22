@@ -1,7 +1,13 @@
 import * as v from 'valibot'
-import { resourceFieldSchema } from '../../../core/resource/resource-input.core.ts'
+import {
+  isResourceField,
+  missingResourceField,
+} from '../../../core/resource/resource-input.core.ts'
 import { resourceKinds } from '../../../core/resource/resource-scope.core.ts'
 import { lineCapabilities } from '../domain/channel-group-binding-capabilities.vo.ts'
+
+/** Shared structural check for binding targets and actors. */
+export const resourceFieldSchema = v.custom<string>(isResourceField, missingResourceField)
 
 export const groupId = v.pipe(v.string(), v.regex(/^C[0-9a-f]{32}$/i))
 export const resource = v.object({ kind: v.picklist(resourceKinds), id: resourceFieldSchema })

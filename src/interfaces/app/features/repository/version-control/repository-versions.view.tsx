@@ -1,3 +1,6 @@
+import { parse } from 'valibot'
+import { manageVersionControlContract } from '../../../../../contexts/collaboration/contracts/repository-version-control-manage-version-control.contract'
+import { repositoryApiRoot } from '../sources/repository-api-root.model'
 import { Participants } from '../repository-participants.view'
 import { labelOptions } from '../label/repository-labels.view'
 import { issueListOptions } from '../sources/repository-issue-requests.model'
@@ -213,7 +216,31 @@ function VersionWorkspace({
   const [forkId, setForkId] = useState<string>()
   const [templateId, setTemplateId] = useState<string>()
   const mutation = useCommand('version.change', {
-    mutationFn: (data: VersionCommand) => manageVersionControl({ data }),
+    mutationFn: async (data: VersionCommand) => {
+      if (data.action !== 'set-topics' && data.action !== 'set-properties')
+        return manageVersionControl({ data })
+      const root = await repositoryApiRoot(data.subject, data.ownerId, data.repositoryId)
+      const payload = {
+        subject: data.subject,
+        requestId: data.requestId,
+        expectedVersion: data.expectedVersion,
+      }
+      const topics = data.action === 'set-topics'
+      const response = await fetch(root + (topics ? '/topics' : '/properties/values'), {
+        method: topics ? 'PUT' : 'PATCH',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(
+          topics
+            ? { ...payload, names: data.topics }
+            : {
+                ...payload,
+                properties: data.properties.map((p) => ({ property_name: p.name, value: p.value })),
+              },
+        ),
+      })
+      if (!topics && response.status === 204) return { status: 'ok' as const }
+      return parse(manageVersionControlContract.output, await response.json())
+    },
     onSuccess: async (result, input) => {
       if (result.status === 'ok') {
         if (input.action === 'push' && input.format === 'blocks') setDraft(undefined)
@@ -1907,7 +1934,12 @@ function MetadataPanel({
               e.preventDefault()
               send({
                 action: 'set-properties',
-                properties: rows,
+                properties: [
+                  ...rows,
+                  ...metadata.properties
+                    .filter((p) => !rows.some((row) => row.name.trim() === p.name))
+                    .map((p) => ({ name: p.name, value: null })),
+                ],
                 expectedVersion: metadata.version,
               })
             }}

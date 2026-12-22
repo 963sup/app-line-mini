@@ -1,3 +1,4 @@
+import { findMergeBase } from '../domain/repository-version-control-merge.service.ts'
 import { compareCommits } from '../domain/repository-version-control-commit.entity.ts'
 import { reachableVersionHistory } from '../domain/repository-version-control-version-insights.service.ts'
 import { readVersionControl } from './repository-read-version-control.query.ts'
@@ -11,12 +12,12 @@ export type VersionResource =
   | { kind: 'branches' | 'tags' | 'forks' | 'pulls' | 'topics' | 'properties' }
   | { kind: 'branch'; branch: string }
   | { kind: 'commits'; ref?: string }
-  | { kind: 'commit'; ref: string }
-  | { kind: 'compare'; basehead: string }
+  | { kind: 'commit'; ref: string; page: number; per_page: number }
+  | { kind: 'compare'; basehead: string; page: number; per_page: number; paged: boolean }
   | { kind: 'pull'; pullNumber: string }
   | { kind: 'content'; resourceId: string; ref?: string }
 /** Resolve authorized retained resources only; no global lookup or alternate permission policy. */
-export function projectVersionResource(view: VersionView, query: VersionResource) {
+function projectVersionResource(view: VersionView, query: VersionResource) {
   const missing = { status: 'not-found' } as const
   const resolve = (ref: string) => {
     const branch = view.branches.find((b) => b.name === ref)
@@ -49,15 +50,40 @@ export function projectVersionResource(view: VersionView, query: VersionResource
     }
     case 'commit': {
       const commit = resolve(query.ref)
-      return commit ? ({ status: 'ok', commit } as const) : missing
+      if (!commit) return missing
+      const parent =
+        commit.parentId === null
+          ? { ...commit, snapshot: [] }
+          : view.commits.find((c) => c.id === commit.parentId)
+      const files = parent && compareCommits(parent, commit)
+      if (!files) return missing
+      const start = (query.page - 1) * query.per_page
+      return { status: 'ok', commit, files: files.slice(start, start + query.per_page) } as const
     }
     case 'compare': {
       const refs = query.basehead.split('...')
       if (refs.length !== 2) return { status: 'invalid' } as const
       const base = resolve(refs[0]),
         head = resolve(refs[1])
-      const changes = base && head && compareCommits(base, head)
-      return changes ? ({ status: 'ok', changes } as const) : missing
+      if (!base || !head) return missing
+      const left = reachableVersionHistory(view.commits, base.id)
+      const right = reachableVersionHistory(view.commits, head.id)
+      if (!left || !right) return missing
+      const common = findMergeBase(new Map(view.commits.map((c) => [c.id, c])), base, head)
+      if (!common) return missing
+      const baseIds = new Set(left.map((c) => c.id))
+      const all = right
+        .filter((c) => !baseIds.has(c.id))
+        .sort((a, b) => a.committedAt - b.committedAt)
+      const start = (query.page - 1) * query.per_page
+      const commits = query.paged ? all.slice(start, start + query.per_page) : all.slice(-250)
+      const files = query.page === 1 ? compareCommits(common, head)?.slice(0, 300) : undefined
+      return {
+        status: 'ok',
+        commits,
+        total_commits: all.length,
+        ...(files ? { files } : {}),
+      } as const
     }
     case 'forks':
       return { status: 'ok', forks: view.forks } as const

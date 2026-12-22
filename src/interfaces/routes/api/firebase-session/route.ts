@@ -1,8 +1,8 @@
 import { createFileRoute } from '@tanstack/react-router'
 
-async function handleFirebaseSession({ request }: { request: Request }) {
-  const { manageFirebaseSession } =
-    await import('../../../../bootstrap/operations/account/identity/account-firebase-session.server')
+import { manageFirebaseSession } from '../../../../contexts/governance/adapters/inbound/http/iam/identity/firebase-session.http.server.ts'
+
+function handleFirebaseSession({ request }: { request: Request }) {
   return manageFirebaseSession(request)
 }
 

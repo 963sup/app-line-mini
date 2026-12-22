@@ -191,3 +191,29 @@ it('authorizes every private menu tap again, including stale cards and typed sho
   }
   expect(prompts).toHaveBeenCalledTimes(8)
 })
+
+it('verifies the exact LINE group webhook bytes before parsing the event', async () => {
+  const { groupBindingWebhook, groupMessageWebhook } =
+    await import('../../mocks/fixtures/fixtures-line-webhook.mock.ts')
+  const { mockChannelSecret } = await import('../../mocks/config/config-mock-values.mock.ts')
+  const { signedBody } =
+    await import('../../src/infrastructure/integrations/line/messaging/webhook/line-signed-body.server.ts')
+  for (const fixture of [
+    groupBindingWebhook(groupId),
+    groupMessageWebhook(groupId, '查詢群組 ID', member),
+  ]) {
+    const verify = (body: string) =>
+      signedBody(
+        new Request('https://example.test', {
+          method: 'POST',
+          body,
+          headers: { 'x-line-signature': fixture.signature },
+        }),
+        mockChannelSecret,
+      )
+    expect(await verify(fixture.body)).toMatchObject({
+      value: { events: [{ webhookEventId: fixture.eventId, source: { groupId } }] },
+    })
+    expect(await verify(fixture.body + ' ')).toEqual({ error: 403 })
+  }
+})

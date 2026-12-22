@@ -1,5 +1,6 @@
+import { manageFirebaseSession } from '../../src/contexts/governance/adapters/inbound/http/iam/identity/firebase-session.http.server.ts'
 import { expect, it, vi } from 'vitest'
-import { receiveLineLogin } from '../../src/contexts/governance/adapters/inbound/line/line-login.server.ts'
+import { receiveLineLogin } from '../../src/contexts/governance/adapters/inbound/http/iam/identity/line-login.http.server.ts'
 import { receiveMiniAppIdentity } from '../../src/contexts/governance/adapters/inbound/telegram/telegram-mini-app.server.ts'
 import { readBoundedBody } from '../../src/infrastructure/http/request/http-bounded-body.server.ts'
 import { configuredMiniAppVerifier } from '../../src/infrastructure/integrations/telegram/telegram-mini-app.server.ts'
@@ -9,7 +10,6 @@ import {
   removeProfileWithIdentity,
   retryIdentityDeletionJobs,
 } from '../../src/contexts/governance/application/iam-delete-firebase-identity.command.ts'
-import { manageFirebaseSession } from '../../src/bootstrap/operations/account/identity/account-firebase-session.server.ts'
 
 const auth = vi.hoisted(() => ({
   verifyFirebaseSessionCookie: vi.fn(),

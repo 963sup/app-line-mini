@@ -4,6 +4,7 @@ import './mocks/firebase/firebase-require-emulators.mock.ts'
 if (process.env.LINE_MOCK_PLATFORM_URL || process.env.VERCEL)
   throw new Error('E2E requires its own local simulator')
 const port = 15873
+/** @public Playwright test loader entry. */
 export default defineConfig({
   testDir: './tests/e2e',
   workers: 1,

@@ -1,5 +1,5 @@
 import * as v from 'valibot'
-import { failure, resource, pagination, tagSchema } from './repository-version-resource.schema.ts'
+import { failure, pagination, resource, tagSchema } from './repository-version-resource.schema.ts'
 
 export const listTagsContract = {
   operationId: 'repository.tag.list',

@@ -1,3 +1,4 @@
+import { isResourceField } from '../../../core/resource/resource-input.core.ts'
 import {
   initialVersionState,
   isUnbornVersionHistory,
@@ -20,8 +21,7 @@ export type Repository = Readonly<{
 }>
 
 export function repositoryName(value: unknown): string | undefined {
-  if (typeof value !== 'string' || value.length > 512) return undefined
-  return value.trim() || undefined
+  return isResourceField(value) ? value.trim() : undefined
 }
 
 /** A reference to repository identity, not a repository creation command. */

@@ -1,8 +1,5 @@
+import { resourceFieldSchema, resourceInputSchema } from './repository-resource-fields.schema.ts'
 import * as v from 'valibot'
-import {
-  parsedResourceInput,
-  resourceFieldSchema,
-} from '../../../core/resource/resource-input.core.ts'
 import { parseManageAccessInput } from './repository-manage-access-input.schema.ts'
 import { isOrganizationId } from '../../governance/contracts/organization-public.api.ts'
 import { repositoryRoles } from './repository-role.schema.ts'
@@ -85,81 +82,60 @@ const peopleOutput = v.union([
   failure,
 ])
 
+const inputSchema = resourceInputSchema(parseManageAccessInput)
 const actions = {
   inspect: {
     operationId: 'repository.accessPolicy.read',
-    input: parsedResourceInput(
-      {
-        action: v.literal('inspect'),
-        organizationId,
-        repositoryId: v.optional(resourceFieldSchema),
-      },
-      parseManageAccessInput,
-    ),
+    input: inputSchema({
+      action: v.literal('inspect'),
+      organizationId,
+      repositoryId: v.optional(resourceFieldSchema),
+    }),
     output: policyOutput,
   },
   'set-base': {
     operationId: 'repository.basePermission.set',
-    input: parsedResourceInput(
-      { ...organization, action: v.literal('set-base'), permission },
-      parseManageAccessInput,
-    ),
+    input: inputSchema({ ...organization, action: v.literal('set-base'), permission }),
     output: changeOutput,
   },
   grant: {
     operationId: 'repository.teamGrant.grant',
-    input: parsedResourceInput(
-      { ...organization, ...teamGrant, action: v.literal('grant') },
-      parseManageAccessInput,
-    ),
+    input: inputSchema({ ...organization, ...teamGrant, action: v.literal('grant') }),
     output: changeOutput,
   },
   revoke: {
     operationId: 'repository.teamGrant.revoke',
-    input: parsedResourceInput(
-      { ...organization, ...teamGrant, action: v.literal('revoke') },
-      parseManageAccessInput,
-    ),
+    input: inputSchema({ ...organization, ...teamGrant, action: v.literal('revoke') }),
     output: changeOutput,
   },
   'inspect-direct': {
     operationId: 'repository.directAccess.read',
-    input: parsedResourceInput(
-      { ...direct, action: v.literal('inspect-direct') },
-      parseManageAccessInput,
-    ),
+    input: inputSchema({ ...direct, action: v.literal('inspect-direct') }),
     output: directOutput,
   },
   'inspect-people': {
     operationId: 'repository.people.read',
-    input: parsedResourceInput(
-      { ...direct, action: v.literal('inspect-people') },
-      parseManageAccessInput,
-    ),
+    input: inputSchema({ ...direct, action: v.literal('inspect-people') }),
     output: peopleOutput,
   },
   'grant-direct': {
     operationId: 'repository.directAccess.grant',
-    input: parsedResourceInput(
-      { ...direct, ...person, action: v.literal('grant-direct') },
-      parseManageAccessInput,
-    ),
+    input: inputSchema({ ...direct, ...person, action: v.literal('grant-direct') }),
     output: changeOutput,
   },
   'revoke-direct': {
     operationId: 'repository.directAccess.revoke',
-    input: parsedResourceInput(
-      { ...direct, ...person, action: v.literal('revoke-direct') },
-      parseManageAccessInput,
-    ),
+    input: inputSchema({ ...direct, ...person, action: v.literal('revoke-direct') }),
     output: changeOutput,
   },
   'set-role': {
     operationId: 'repository.directRole.set',
-    input: parsedResourceInput(
-      { ...direct, ...person, action: v.literal('set-role'), role: v.nullable(role) },
-      parseManageAccessInput,
-    ),
+    input: inputSchema({
+      ...direct,
+      ...person,
+      action: v.literal('set-role'),
+      role: v.nullable(role),
+    }),
     output: changeOutput,
   },
 }

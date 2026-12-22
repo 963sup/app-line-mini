@@ -15,19 +15,37 @@ export async function readActionRuns(
     repositoryId,
     runId,
     workflow,
-  }: { ownerId: string; repositoryId: string; runId: string | null; workflow?: string },
+    page = 1,
+    per_page = 30,
+  }: {
+    ownerId: string
+    repositoryId: string
+    runId: string | null
+    workflow?: string
+    page?: number
+    per_page?: number
+  },
   load: LoadActionRuns,
 ) {
   const workflows = visibleWorkflowIds(repositoryWorkflows, workflow)
-  const runs = await load(subject, { ownerId, repositoryId, runId, workflows })
+  const result = await load(subject, {
+    ownerId,
+    repositoryId,
+    runId,
+    workflows,
+    offset: (page - 1) * per_page,
+    limit: per_page,
+  })
+  if (!result) return { status: 'not-found' } as const
   // Direct lookups may return an internal receipt. Apply the same public boundary to both views.
-  const visible = runs?.flatMap((run) =>
+  const visible = result.runs.flatMap((run) =>
     'attempts' in run && workflows.includes(run.workflow)
       ? [{ ...run, attempts: [...run.attempts] }]
       : [],
   )
-  if (!visible || (runId && !visible.length)) return { status: 'not-found' } as const
-  return { status: 'ok', runs: visible } as const
+  if (visible.length !== result.runs.length || (runId && !visible.length))
+    return { status: 'not-found' } as const
+  return { status: 'ok', runs: visible, total: result.total } as const
 }
 
 /** Usage includes the visible workflow catalogue only. Internal receipts have separate metrics. */

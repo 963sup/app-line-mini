@@ -101,7 +101,7 @@ test('private creation commits four resource kinds only after current confirmati
   expect(projects.body.projects.filter((p: { title: string }) => p.title === title)).toHaveLength(1)
   await create('建立儲存庫', repo)
   const list = await api(page, '/api/user/repos')
-  expect(list.body.repositories.filter((p: { name: string }) => p.name === repo)).toHaveLength(1)
+  expect(list.body.filter((p: { name: string }) => p.name === repo)).toHaveLength(1)
   const directory = '/api/directory/accounts'
   const id = await text('建立組織 ' + org)
   await click('create:' + id + ':1:edit')

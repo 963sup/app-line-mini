@@ -1,5 +1,5 @@
 import * as v from 'valibot'
-import { failure, resource, pagination } from './repository-version-resource.schema.ts'
+import { failure, pagination, resource } from './repository-version-resource.schema.ts'
 
 export const readTopicsContract = {
   operationId: 'repository.repository.topics',

@@ -10,7 +10,7 @@ import {
   readPrivateLineDestination,
 } from '../../../contexts/governance/adapters/outbound/persistence/iam/firestore/iam-line-identity.server.ts'
 import { readActivityEvent } from '../../../contexts/operations/adapters/outbound/persistence/workforce/firestore/workforce-attendance.server.ts'
-import { stageScopedPush } from '../../../infrastructure/persistence/messaging/messaging-line-outbox.server.ts'
+import { stageScopedPush } from '../../dependencies/line-messaging/firestore/line-messaging-queues.server.ts'
 import { deliveryRetryKey } from '../../../infrastructure/integrations/line/messaging/delivery/line-retry-protocol.server.ts'
 import { miniAppUrl } from '../../../infrastructure/integrations/line/mini-app/line-url.protocol.ts'
 import { runtimeMessagingClient } from '../../../infrastructure/integrations/line/messaging/line-runtime-client.server.ts'

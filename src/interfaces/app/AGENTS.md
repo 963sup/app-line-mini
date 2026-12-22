@@ -1,6 +1,6 @@
 # app
 
-- **MUST** Let owning Pages and Layouts declare native TanStack routes and compose interactions from local Base Nova primitives; reread committed outcomes after interruption.
+- **MUST** Let owning Pages and Layouts declare native TanStack routes and compose interactions from local Base Nova primitives. Before writing a control, check the [registry and usage examples](../../../docs/development/stack/shadcn.md#使用端組裝要求) for the same interaction. Reuse a matching control or identify the unmet behavior. Reread committed outcomes after interruption.
 - **MUST** Verify desktop/mobile navigation, focus and Outlet for shared-shell changes and for any shell or Provider change in Layouts.
 - **MUST** Follow the [Fork layout baseline](../../../docs/development/stack/shadcn.md#全庫版型基準fork) for feature screens; share neutral blocks, lists and Base Nova controls while retaining semantically specialized layouts.
 

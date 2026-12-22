@@ -3,6 +3,7 @@
   "version": "4.1.0",
   "description": "General-purpose browser automation with Playwright for Claude Code with auto-detection and smart test management",
   "author": "lackeyjb",
+  "type": "module",
   "main": "run.js",
   "scripts": {
     "setup": "npm install && npx playwright install chromium",

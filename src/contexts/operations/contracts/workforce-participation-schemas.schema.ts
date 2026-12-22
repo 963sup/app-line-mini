@@ -1,9 +1,14 @@
 import { workingTimeSchema } from './workforce-working-time.schema.ts'
 import * as v from 'valibot'
-import { resourceFieldSchema } from '../../../core/resource/resource-input.core.ts'
+import {
+  isResourceField,
+  missingResourceField,
+} from '../../../core/resource/resource-input.core.ts'
 import { isOrganizationId } from '../../governance/contracts/organization-public.api.ts'
 import { parseActivity } from './workforce-activity.schema.ts'
 import type { ActivityInput } from './workforce-activity.schema.ts'
+
+const resourceFieldSchema = v.custom<string>(isResourceField, missingResourceField)
 
 const scope = {
   ownerId: resourceFieldSchema,

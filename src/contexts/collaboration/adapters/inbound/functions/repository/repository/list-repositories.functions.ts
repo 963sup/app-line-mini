@@ -3,7 +3,8 @@ import { createServerFn } from '@tanstack/react-start'
 import { getRequest } from '@tanstack/react-start/server'
 import { withPrincipal } from '../../../../../../../bootstrap/bootstrap-public.server.ts'
 import { operationResponse } from '../../../../../../../infrastructure/http/middleware/http-server-function-middleware.adapter.ts'
-import { resourceFieldSchema } from '../../../../../../../core/resource/resource-input.core.ts'
+import { resourceFieldSchema } from '../../../../../contracts/repository-resource-fields.schema.ts'
+
 import { listRepositoriesContract } from '../../../../../contracts/repository-list-repositories.contract.ts'
 import { listRepositoriesForActor } from '../../../../../../../bootstrap/operations/repository/repository-public.server.ts'
 
@@ -24,7 +25,7 @@ export const readRepositoryList = createServerFn({ method: 'GET' })
   .validator(v.parser(input))
   .handler(async ({ data }) =>
     v.parse(
-      listRepositoriesContract.output,
+      listRepositoriesContract.rpcOutput,
       await withPrincipal(getRequest(), data, listRepositoriesForActor),
     ),
   )

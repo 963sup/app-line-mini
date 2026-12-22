@@ -1,9 +1,6 @@
+import { resourceFieldSchema, resourceInputSchema } from './repository-resource-fields.schema.ts'
 import * as v from 'valibot'
 import { parseManageMilestonesInput } from './repository-manage-milestones-input.schema.ts'
-import {
-  parsedResourceInput,
-  resourceFieldSchema,
-} from '../../../core/resource/resource-input.core.ts'
 
 const scope = {
   subject: resourceFieldSchema,
@@ -22,86 +19,66 @@ const output = v.object({
   status: v.picklist(['ok', 'forbidden', 'not-found', 'conflict', 'unauthenticated']),
 })
 
+const inputSchema = resourceInputSchema(parseManageMilestonesInput)
 const actions = {
   create: {
     operationId: 'repository.milestone.create',
-    input: parsedResourceInput(
-      {
-        ...scope,
-        ...fields,
-        version,
-        action: v.literal('create'),
-      },
-      parseManageMilestonesInput,
-    ),
+    input: inputSchema({
+      ...scope,
+      ...fields,
+      version,
+      action: v.literal('create'),
+    }),
   },
   edit: {
     operationId: 'repository.milestone.update',
-    input: parsedResourceInput(
-      {
-        ...scope,
-        ...fields,
-        version,
-        action: v.literal('edit'),
-      },
-      parseManageMilestonesInput,
-    ),
+    input: inputSchema({
+      ...scope,
+      ...fields,
+      version,
+      action: v.literal('edit'),
+    }),
   },
   delete: {
     operationId: 'repository.milestone.delete',
-    input: parsedResourceInput(
-      {
-        ...scope,
-        version,
-        action: v.literal('delete'),
-      },
-      parseManageMilestonesInput,
-    ),
+    input: inputSchema({
+      ...scope,
+      version,
+      action: v.literal('delete'),
+    }),
   },
   close: {
     operationId: 'repository.milestone.close',
-    input: parsedResourceInput(
-      {
-        ...scope,
-        version,
-        action: v.literal('close'),
-      },
-      parseManageMilestonesInput,
-    ),
+    input: inputSchema({
+      ...scope,
+      version,
+      action: v.literal('close'),
+    }),
   },
   reopen: {
     operationId: 'repository.milestone.reopen',
-    input: parsedResourceInput(
-      {
-        ...scope,
-        version,
-        action: v.literal('reopen'),
-      },
-      parseManageMilestonesInput,
-    ),
+    input: inputSchema({
+      ...scope,
+      version,
+      action: v.literal('reopen'),
+    }),
   },
   assign: {
     operationId: 'repository.milestoneAssignment.create',
-    input: parsedResourceInput(
-      {
-        ...scope,
-        issueId,
-        previousId: v.nullable(v.string()),
-        action: v.literal('assign'),
-      },
-      parseManageMilestonesInput,
-    ),
+    input: inputSchema({
+      ...scope,
+      issueId,
+      previousId: v.nullable(v.string()),
+      action: v.literal('assign'),
+    }),
   },
   unassign: {
     operationId: 'repository.milestoneAssignment.delete',
-    input: parsedResourceInput(
-      {
-        ...scope,
-        issueId,
-        action: v.literal('unassign'),
-      },
-      parseManageMilestonesInput,
-    ),
+    input: inputSchema({
+      ...scope,
+      issueId,
+      action: v.literal('unassign'),
+    }),
   },
 }
 

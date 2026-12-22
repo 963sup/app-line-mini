@@ -10,7 +10,7 @@ import {
   trialEvent,
   trialPush,
   trialStatus,
-} from '../../src/infrastructure/integrations/line/messaging/messages/line-review-trial.server.ts'
+} from '../../src/bootstrap/operations/line-messaging/line-messaging-review-trial.server.ts'
 import { receive } from '../../src/bootstrap/operations/line-messaging/line-messaging-receive.server.ts'
 
 const destination = 'U' + '0'.repeat(32)

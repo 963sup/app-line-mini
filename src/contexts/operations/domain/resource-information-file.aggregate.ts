@@ -40,7 +40,7 @@ export function fileRevisionVersion(command: FileWrite) {
 }
 
 /** Match the immutable receipt in the authorized repository, even if the request names another file. */
-export function replayedFilePath(
+function replayedFilePath(
   previous: Pick<FileRevision, 'fileId' | 'version' | 'file' | 'title'>,
   command: FileWrite,
   version: number,

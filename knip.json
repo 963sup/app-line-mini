@@ -11,8 +11,10 @@
     "scripts/verify/verify-oracle-run.tool.ts",
     "src/bootstrap/operations/line-messaging/line-messaging-line-worker-entry.server.ts!",
     "src/interfaces/routes/__root.tsx!",
+    "src/interfaces/shadcn/{components/ui,hooks,lib}/*.{ts,tsx}",
     "src/{router.tsx,start.ts,server.ts}!",
     "playwright.config.ts",
+    "mocks/line/line-start-simulator.mock.ts",
     "scripts/check/check-enterprise-teams-emulator.tool.ts"
   ],
   "project": [
@@ -20,12 +22,23 @@
     "scripts/**/*.{ts,mjs}",
     "mocks/**/*.{ts,tsx,mjs}",
     "tests/**/*.{ts,tsx,mts,cts,mjs}",
-    "*.config.{ts,mjs}",
-    ".dependency-cruiser.mjs"
+    "*.config.{ts,mjs}"
   ],
   "playwright": {
     "config": [],
     "entry": ["tests/e2e/**/*.spec.ts"]
+  },
+  "ignoreBinaries": ["cloudflared"],
+  "ignoreDependencies": [
+    "@ast-grep/cli",
+    "@inlang/plugin-message-format",
+    "@tanstack/cli",
+    "@tanstack/intent",
+    "@tanstack/router-cli",
+    "skills"
+  ],
+  "ignoreIssues": {
+    "src/interfaces/shadcn/**": ["exports", "types"]
   },
   "includeEntryExports": true
 }

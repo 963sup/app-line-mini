@@ -1,5 +1,6 @@
 import * as v from 'valibot'
-import { resourceFieldSchema } from '../../../core/resource/resource-input.core.ts'
+import { resourceFieldSchema } from './repository-resource-fields.schema.ts'
+
 import { isValidBranchName } from '../domain/repository-version-control-branch.entity.ts'
 
 const scope = {
@@ -46,7 +47,12 @@ export const workflowActions = {
   },
   rerun: {
     operationId: 'repository.actionRun.rerun',
-    input: v.strictObject({ ...scope, action: v.literal('rerun'), ...attempt }),
+    input: v.strictObject({
+      ...scope,
+      action: v.literal('rerun'),
+      ...attempt,
+      enable_debug_logging: v.optional(v.boolean()),
+    }),
   },
 }
 export const workflowCommandSchema = {

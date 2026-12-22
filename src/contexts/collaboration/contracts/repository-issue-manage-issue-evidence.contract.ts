@@ -1,9 +1,6 @@
+import { resourceFieldSchema, resourceInputSchema } from './repository-resource-fields.schema.ts'
 import * as v from 'valibot'
 import { parseManageIssueEvidenceInput } from './repository-manage-issue-evidence-input.schema.ts'
-import {
-  parsedResourceInput,
-  resourceFieldSchema,
-} from '../../../core/resource/resource-input.core.ts'
 
 const scope = {
   subject: resourceFieldSchema,
@@ -17,26 +14,21 @@ const output = v.object({
   status: v.picklist(['ok', 'forbidden', 'not-found', 'conflict', 'unauthenticated']),
 })
 
+const inputSchema = resourceInputSchema(parseManageIssueEvidenceInput)
 const actions = {
   link: {
     operationId: 'repository.issueEvidence.link',
-    input: parsedResourceInput(
-      {
-        ...scope,
-        action: v.literal('link'),
-      },
-      parseManageIssueEvidenceInput,
-    ),
+    input: inputSchema({
+      ...scope,
+      action: v.literal('link'),
+    }),
   },
   unlink: {
     operationId: 'repository.issueEvidence.unlink',
-    input: parsedResourceInput(
-      {
-        ...scope,
-        action: v.literal('unlink'),
-      },
-      parseManageIssueEvidenceInput,
-    ),
+    input: inputSchema({
+      ...scope,
+      action: v.literal('unlink'),
+    }),
   },
 }
 

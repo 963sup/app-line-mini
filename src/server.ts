@@ -10,6 +10,7 @@ const handleRequest = createStartHandler((ctx) => {
   return defaultStreamHandler(ctx)
 })
 
+/** @public TanStack Start server loader entry. */
 export default createServerEntry({
   fetch(request, ...args) {
     // Locale selection never changes API paths, server-function URLs or the original request.

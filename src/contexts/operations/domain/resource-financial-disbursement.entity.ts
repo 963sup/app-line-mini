@@ -32,7 +32,7 @@ export type Disbursement = BudgetIdentity &
   }>
 
 /** A claim already fixes its amount. Only an independent checkout approval can set one. */
-export function approvalAmount(record: Disbursement, proposed?: number) {
+function approvalAmount(record: Disbursement, proposed?: number) {
   const amount =
     record.kind === 'checkout' ? proposed : proposed === undefined ? record.amount : undefined
   return isPositivePoints(amount) ? amount : undefined

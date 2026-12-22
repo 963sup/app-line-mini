@@ -1,5 +1,5 @@
 import * as v from 'valibot'
-import { asciiResourceIdSchema } from '../../../core/resource/resource-input.core.ts'
+import { asciiResourceIdSchema } from './repository-resource-fields.schema.ts'
 
 const subject = v.pipe(v.string(), v.nonEmpty(), v.maxLength(128))
 const time = v.pipe(v.number(), v.safeInteger(), v.minValue(0), v.maxValue(8.64e15))

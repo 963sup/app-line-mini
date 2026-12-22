@@ -20,7 +20,7 @@ import {
 import { receiveRegistration } from '../../../contexts/governance/adapters/inbound/line/line-registration.server.ts'
 import type { WebhookBatch } from '../../../contexts/communication/adapters/inbound/line/line-payload.adapter.ts'
 
-export function setLineNotification(input: Parameters<typeof updatePrivateDelivery>[0]) {
+function setLineNotification(input: Parameters<typeof updatePrivateDelivery>[0]) {
   return updatePrivateDelivery(input, {
     principal: principalForLineAccount,
     work: firestoreUnitOfWork,

@@ -23,6 +23,7 @@ async function manageHuman(
   access: Access,
   organization: boolean,
   now: number,
+  breakSnapshot?: { active: Awaited<ReturnType<HumanRecords['open']>> },
 ) {
   if (input.expectedSubject !== subject) return forbidden
   if (input.expectedOwnerGeneration !== access.ownerGeneration) return conflict
@@ -92,7 +93,7 @@ async function manageHuman(
     store.clearMovement(subject)
   } else if (action === 'startBreak' || action === 'endBreak') {
     const kind = 'break'
-    const current = await store.open(subject, kind)
+    const current = breakSnapshot ? breakSnapshot.active : await store.open(subject, kind)
     const result = changeParticipationInterval(
       current,
       { id, subject, kind, endId: 'targetId' in input ? input.targetId : undefined },
@@ -179,7 +180,7 @@ export async function operateHuman(
 }
 
 /** The group event receipt and interval update share the same transaction. */
-export async function toggleHumanInterval(
+export async function toggleBreak(
   store: HumanRecords,
   subject: string,
   access: Access & { ownerId: string },
@@ -187,12 +188,11 @@ export async function toggleHumanInterval(
     repositoryId: string
     ownerId: string
     requestId: string
-    kind: 'break'
     requestedAt: number
   },
   now: number,
 ) {
-  const { kind, requestedAt, repositoryId, ownerId, requestId } = input
+  const { requestedAt, repositoryId, ownerId, requestId } = input
   if (
     access.archived ||
     access.ownerId !== ownerId ||
@@ -201,7 +201,7 @@ export async function toggleHumanInterval(
     requestedAt > now
   )
     return conflict
-  const active = await store.open(subject, kind)
+  const active = await store.open(subject, 'break')
   if (active && active.from > requestedAt) return conflict
   const base = {
     repositoryId,
@@ -213,6 +213,6 @@ export async function toggleHumanInterval(
   const command: HumanInput = active
     ? { ...base, action: 'endBreak', targetId: active.id }
     : { ...base, action: 'startBreak' }
-  const result = await manageHuman(store, subject, command, access, true, requestedAt)
+  const result = await manageHuman(store, subject, command, access, true, requestedAt, { active })
   return result.status === 'ok' ? { status: active ? 'ended' : 'started' } : result
 }

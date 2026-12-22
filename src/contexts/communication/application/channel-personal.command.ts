@@ -1,3 +1,4 @@
+import { authorizedConversation } from './channel-permits-conversation-policy.query.ts'
 import type {
   Choice,
   PersonalCommand,
@@ -8,6 +9,30 @@ import { privateAccess } from '../domain/channel-conversation-private-access.pol
 import type { Conversation } from '../domain/channel-conversation.aggregate.ts'
 import { privateSearch } from './channel-private-search.query.ts'
 import type { ConversationEvidenceStore } from '../ports/outbound/channel-evidence-store.out-port.ts'
+
+type UsedChoice = Choice & { revision?: number; noteRevision?: number }
+
+/** Recheck all sources in one snapshot before returning a private reply. */
+export async function canReplyPrivately(
+  subject: string,
+  used: ReadonlyArray<UsedChoice>,
+  read: (groupId: string) => Promise<Conversation | undefined>,
+  permitted: (groupId: string, record: Conversation) => Promise<boolean>,
+) {
+  for (const item of used) {
+    const { groupId, policyId, revision, noteRevision } = item
+    const current = await authorizedConversation(
+      await read(groupId),
+      { subject, policyId, ...(revision !== undefined && { revision }) },
+      (record) =>
+        revision !== undefined && (record.noteRevision ?? 0) !== noteRevision
+          ? Promise.resolve(false)
+          : permitted(groupId, record),
+    )
+    if (!current) return false
+  }
+  return true
+}
 
 type Opened = {
   record: Conversation
@@ -29,7 +54,7 @@ export async function personal(
   const { subject, at, id, destination } = event
   const session = advanceSession(ports.session, subject, at, id, ports.now)
   if (!session) return
-  const used: Array<Choice & { revision?: number; noteRevision?: number }> = []
+  const used: Array<UsedChoice> = []
   const finish = (text: string) => {
     ports.save(session)
     return { text, used }

@@ -1,3 +1,4 @@
+import { NativeSelect } from '@/interfaces/shadcn/components/ui/native-select'
 import * as m from '@/interfaces/app/i18n/generated/messages.js'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
@@ -35,8 +36,8 @@ export function Lineage({ scope, view, renderRepository, trail }: Props) {
     <div className="grid min-w-0 gap-2 border-s ps-3">
       <label className="grid gap-1 text-sm">
         {m.compare_lineage()}
-        <select
-          className="min-w-0 max-w-full rounded border bg-background p-2"
+        <NativeSelect
+          className="min-w-0 max-w-full"
           value={next?.repositoryId ?? ''}
           onChange={(e) => select(e.target.value)}
         >
@@ -46,7 +47,7 @@ export function Lineage({ scope, view, renderRepository, trail }: Props) {
               {r.ownerId} / {r.name}
             </option>
           ))}
-        </select>
+        </NativeSelect>
       </label>
       {next && (
         <Compared

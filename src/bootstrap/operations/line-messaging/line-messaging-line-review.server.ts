@@ -13,8 +13,8 @@ import {
   trialEvent,
   trialPush,
   verifyTrialDelivery,
-} from '../../../infrastructure/integrations/line/messaging/messages/line-review-trial.server.ts'
-import { stageScopedPush } from '../../../infrastructure/persistence/messaging/messaging-line-outbox.server.ts'
+} from './line-messaging-review-trial.server.ts'
+import { stageScopedPush } from '../../dependencies/line-messaging/firestore/line-messaging-queues.server.ts'
 import { verifyRuntimeBotDestination } from '../../../infrastructure/integrations/line/messaging/line-runtime-client.server.ts'
 import type { WebhookBatch } from '../../../contexts/communication/adapters/inbound/line/line-payload.adapter.ts'
 

@@ -4,12 +4,15 @@ const text = v.pipe(v.string(), v.trim(), v.nonEmpty())
 const ms = v.pipe(v.number(), v.safeInteger(), v.minValue(0), v.maxValue(8.64e15))
 const date = v.pipe(v.string(), v.regex(/^\d{4}-\d{2}-\d{2}$/))
 const span = v.object({ from: ms, until: ms })
+export const scheduleDayKind = v.picklist(['working-day', 'rest-day', 'regular-day-off'])
+export const breakRuleSchema = v.picklist(['deduct-closed', 'paid'])
+
 /** Trusted provisioning only. A period enumerates every local day including days off. */
 export const workPeriodSchema = v.object({
   policyVersion: text,
   dailyLimitMs: ms,
   periodLimitMs: ms,
-  breakRule: v.picklist(['deduct-closed', 'paid']),
+  breakRule: breakRuleSchema,
   attendanceRule: v.literal('closed-sessions'),
   plan: v.object({
     subject: text,
@@ -20,7 +23,7 @@ export const workPeriodSchema = v.object({
       v.array(
         v.object({
           date,
-          kind: v.picklist(['working-day', 'rest-day', 'regular-day-off']),
+          kind: scheduleDayKind,
           shifts: v.array(span),
         }),
       ),
@@ -54,7 +57,7 @@ export const workingTimeSchema = v.variant('status', [
       v.array(
         v.object({
           date,
-          kind: v.picklist(['working-day', 'rest-day', 'regular-day-off', 'public-holiday']),
+          kind: v.picklist([...scheduleDayKind.options, 'public-holiday']),
           policyVersion: text,
           scheduleVersion: text,
           calendarVersion: text,

@@ -29,6 +29,7 @@
     "playwright.config.ts",
     "tests/e2e",
     "tests/rich-menu-native.test.ts",
+    "tests/properties/properties-line-sdk.test.ts",
     "tests/oracles",
     "vitest.oracles.config.ts",
     "src",

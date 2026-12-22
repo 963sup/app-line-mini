@@ -27,7 +27,8 @@ interface Spec {
 type Shape = {
   type: string
   entries?: Partial<Record<string, Shape>>
-  options?: Array<Shape>
+  options?: ReadonlyArray<Shape>
+  pipe?: ReadonlyArray<{ type: string }>
   wrapped?: Shape
   item?: Shape
   literal?: unknown
@@ -79,10 +80,18 @@ function variants(s: Shape): Array<Shape> {
     ? s.options.flatMap(variants)
     : [s]
 }
-function outputGap(spec: Spec, expected: Schema, actual: Shape): string | undefined {
+export function outputGap(spec: Spec, expected: Schema, actual: Shape): string | undefined {
+  if (
+    expected.type === 'integer' &&
+    actual.type === 'number' &&
+    actual.pipe?.some((step) => step.type === 'integer' || step.type === 'safe_integer')
+  )
+    return
   if (expected.type === 'array') {
     if (actual.type !== 'array' || !actual.item) return 'expected array, found ' + actual.type
-    return expected.items ? outputGap(spec, deref(spec, expected.items), actual.item) : undefined
+    if (!expected.items) return
+    const gap = outputGap(spec, deref(spec, expected.items), actual.item)
+    return gap && '[]' + (gap.startsWith('[') ? '' : '.') + gap
   }
   if (expected.type === 'object' || expected.properties) {
     if (!actual.entries) return 'expected object, found ' + actual.type
@@ -90,6 +99,13 @@ function outputGap(spec: Spec, expected: Schema, actual: Shape): string | undefi
       (k) => !actual.entries?.[k] || actual.entries[k].type === 'optional',
     )
     if (absent.length) return 'missing required ' + absent.join(',')
+    for (const name of expected.required ?? []) {
+      const child = expected.properties?.[name]
+      const entry = actual.entries[name]
+      if (!child || !entry) return 'unverified field ' + name
+      const gap = outputGap(spec, deref(spec, child), entry)
+      if (gap) return name + (gap.startsWith('[') ? '' : '.') + gap
+    }
     return
   }
   if (!expected.type) return 'unverified composite response'

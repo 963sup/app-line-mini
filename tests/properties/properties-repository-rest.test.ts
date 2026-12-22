@@ -125,10 +125,255 @@ it('mounts authenticated user and comment collection reads alongside writes', as
     expect(readFileSync('src/interfaces/routes/api/' + route, 'utf8')).toMatch(/\bGET:/)
   }
 })
-it('has a distinct collection contract for workflow runs',async()=>{
- const {readActionRunsContract:contract}=await import('../../src/contexts/collaboration/contracts/repository-actions-read-action-runs.contract.ts')
- const {parse}=await import('valibot')
- expect(contract.http.path).toBe('/api/repos/$owner/$repo/actions/runs/')
- const empty={status:'ok',total_count:0,workflow_runs:[]}
- expect(parse(contract.output,empty)).toEqual(empty)
+it('has a distinct collection contract for workflow runs', async () => {
+  const { readActionRunsContract: contract } =
+    await import('../../src/contexts/collaboration/contracts/repository-actions-read-action-runs.contract.ts')
+  const { parse } = await import('valibot')
+  expect(contract.http.path).toBe('/api/repos/$owner/$repo/actions/runs/')
+  const empty = { status: 'ok', total_count: 0, workflow_runs: [] }
+  expect(parse(contract.output, empty)).toEqual(empty)
+  for (const total_count of [-1, 0.5, Number.MAX_SAFE_INTEGER + 1])
+    expect(() => parse(contract.output, { ...empty, total_count })).toThrow()
+})
+it('keeps the authorized workflow total across pages and rejects ambiguous addresses', async () => {
+  const { readActionRunsContract: list } =
+    await import('../../src/contexts/collaboration/contracts/repository-actions-read-action-runs.contract.ts')
+  const { readActionRunContract: detail } =
+    await import('../../src/contexts/collaboration/contracts/repository-actions-read-action-run.contract.ts')
+  const { safeParse, parse } = await import('valibot')
+  const resource = { ownerId: 'user', repositoryId: 'repo' }
+  const address = { ...resource, runId: 'a'.repeat(64) }
+  expect(safeParse(detail.input, { resource }).success).toBe(false)
+  expect(safeParse(list.input, { resource: address }).success).toBe(false)
+  expect(safeParse(list.input, { resource, page: '0' }).success).toBe(false)
+  const query = parse(list.input, { resource, page: '3', per_page: '30' })
+  const { readActionRuns } =
+    await import('../../src/contexts/collaboration/application/repository-read-action-runs.query.ts')
+  expect(
+    await readActionRuns('subject', query, (_, scope) => {
+      expect(scope).toMatchObject({ offset: 60, limit: 30 })
+      return Promise.resolve({ runs: [], total: 57 })
+    }),
+  ).toEqual({ status: 'ok', runs: [], total: 57 })
+  expect(await readActionRuns('subject', query, () => Promise.resolve(undefined))).toEqual({
+    status: 'not-found',
+  })
+})
+
+it('compares only commits reachable exclusively from head and pages changes on a single commit', async () => {
+  const { readVersionResource } =
+    await import('../../src/contexts/collaboration/application/repository-read-version-resource.query.ts')
+  const ownerId = 'owner',
+    repositoryId = '616331d4-2df7-41d7-934e-5c64dc59bdb9'
+  const scope = { subject: 'member', ownerId, repositoryId }
+  const commits = ['root', 'first', 'last', 'side'].map((id, i) => ({
+    id,
+    parentId: [null, 'root', 'first', 'root'][i],
+    repositoryId,
+    rootRepositoryId: repositoryId,
+    committedAt: i,
+    authorId: 'member',
+    message: id,
+    snapshot: Array.from({ length: i }, (_, j) => ({
+      kind: 'file' as const,
+      resourceId: String(j),
+      revisionId: 'r',
+      sourceRepositoryId: repositoryId,
+    })),
+  }))
+  const read = (query: Parameters<typeof readVersionResource>[1], canRead = true) =>
+    readVersionResource(scope, query, {
+      read: (fn) =>
+        fn({
+          access: () =>
+            Promise.resolve({
+              ownerId,
+              ownerGeneration: 1,
+              archived: false,
+              canRead,
+              canWrite: false,
+              owner: false,
+            }),
+          state: () =>
+            Promise.resolve({
+              repositoryId,
+              defaultBranch: 'main',
+              commits,
+              branches: [],
+              pulls: [],
+            }),
+          forks: () => Promise.resolve([]),
+        }),
+    })
+  const compare = {
+    kind: 'compare' as const,
+    basehead: 'side...last',
+    paged: true,
+    page: 2,
+    per_page: 1,
+  }
+  expect(await read(compare, false)).toEqual({ status: 'not-found' })
+  expect(await read(compare)).toMatchObject({ commits: [{ id: 'last' }], total_commits: 2 })
+  expect(await read(compare)).not.toHaveProperty('files')
+  expect(await read({ kind: 'commit', ref: 'side', page: 2, per_page: 1 })).toMatchObject({
+    files: [{ after: { resourceId: '1' } }],
+  })
+})
+
+it('keeps creation authority on the directory RPC and exposes repository arrays on HTTP', async () => {
+  const { listRepositoriesContract: c } =
+    await import('../../src/contexts/collaboration/contracts/repository-list-repositories.contract.ts')
+  const { parse, safeParse } = await import('valibot')
+  const directory = { status: 'ok', canCreate: true, repositories: [{ id: 'r', name: 'site' }] }
+  expect(safeParse(c.output, directory).success).toBe(false)
+  expect(parse(c.output, directory.repositories)).toEqual(directory.repositories)
+  expect(parse(c.rpcOutput, directory)).toEqual(directory)
+  expect(safeParse(c.input, { ownerId: 'owner', page: '0' }).success).toBe(false)
+})
+
+it('enables diagnostic timing only for the requested workflow attempt', async () => {
+  const { queueRun, finishRun, retryRun } =
+    await import('../../src/contexts/collaboration/domain/repository-actions-manual-workflow.policy.ts')
+  const { safeParse } = await import('valibot')
+  const command = {
+    action: 'rerun',
+    ownerId: 'owner',
+    subject: 'actor',
+    repositoryId: '616331d4-2df7-41d7-934e-5c64dc59bdb9',
+    runId: 'a'.repeat(64),
+    requestId: '616331d4-2df7-41d7-934e-5c64dc59bdb8',
+    expectedAttempt: 1,
+  }
+  expect(
+    safeParse(rerunWorkflowContract.input, { ...command, enable_debug_logging: true }).success,
+  ).toBe(true)
+  expect(
+    safeParse(rerunWorkflowContract.input, { ...command, enable_debug_logging: 'true' }).success,
+  ).toBe(false)
+  const initial = queueRun({
+    ...command,
+    id: command.runId,
+    actorId: 'actor',
+    ref: 'main',
+    commitId: 'private-ref',
+    at: 1,
+    ownerGeneration: 1,
+  })
+  if (!initial) throw Error('missing initial run')
+  const first = finishRun(initial, 1, 2, { conclusion: 'failure', log: 'failed' })
+  if (!first) throw Error('missing first attempt')
+  for (const debug of [true, false]) {
+    const queued = retryRun(first, 'actor', 3, debug)
+    if (!queued) throw Error('missing retry')
+    const run = finishRun(queued, 2, 11, { conclusion: 'failure', startedAt: 5, log: 'failed' })
+    expect(run?.attempts[0].log).toBe('failed')
+    expect(run?.attempts[1].log).toBe(
+      debug ? 'failed\nAttempt 2, queued 2 ms, processing 6 ms' : 'failed',
+    )
+  }
+})
+
+it('binds dispatch ref and the pinned head once, varying only the success representation', async () => {
+  const { dispatchWorkflowContract: c } =
+    await import('../../src/contexts/collaboration/contracts/repository-actions-dispatch-workflow.contract.ts')
+  const { safeParse, parse } = await import('valibot')
+  const data = {
+    action: 'dispatch',
+    ownerId: 'owner',
+    subject: 'member',
+    repositoryId: '616331d4-2df7-41d7-934e-5c64dc59bdb9',
+    requestId: '616331d4-2df7-41d7-934e-5c64dc59bdb8',
+    ref: 'main',
+    inputs: { expectedHeadCommitId: 'head' },
+  }
+  expect(parse(c.input, data)).toMatchObject({ ref: 'main', return_run_details: false })
+  expect(safeParse(c.input, { ...data, branch: 'other' }).success).toBe(false)
+  expect(safeParse(c.input, { ...data, inputs: {} }).success).toBe(false)
+  expect(safeParse(c.output, { status: 'ok', runId: 'id' }).success).toBe(false)
+  const { contractJsonEndpoint } =
+    await import('../../src/infrastructure/http/response/http-json-endpoint.server.ts')
+  for (const details of [true, false])
+    for (const allowed of [true, false]) {
+      const request = new Request('https://example.org', {
+        method: 'POST',
+        body: JSON.stringify({ ...data, return_run_details: details }),
+      })
+      const response = await contractJsonEndpoint(request, c, () =>
+        Promise.resolve(
+          allowed
+            ? {
+                status: 'ok' as const,
+                workflow_run_id: 'a'.repeat(64),
+                run_url: 'https://example.org/api/run',
+                html_url: 'https://example.org/run',
+              }
+            : { status: 'forbidden' as const, message: 'Forbidden' },
+        ),
+      )
+      expect(response.status).toBe(!allowed ? 403 : details ? 200 : 204)
+      if (response.status === 204) expect(response.body).toBeNull()
+    }
+})
+
+it('patches only named properties and rejects duplicate names and stale versions atomically', async () => {
+  const { changeMetadata, emptyMetadata } =
+    await import('../../src/contexts/collaboration/domain/repository-metadata.vo.ts')
+  const current = {
+    ...emptyMetadata,
+    properties: [
+      { name: 'cost', value: 'A' },
+      { name: 'site', value: 'B' },
+    ],
+  }
+  const update = { action: 'set-properties' as const, properties: [{ name: 'cost', value: 'C' }] }
+  expect(changeMetadata(current, 0, update)?.properties).toEqual([
+    { name: 'cost', value: 'C' },
+    { name: 'site', value: 'B' },
+  ])
+  expect(
+    changeMetadata(current, 0, { ...update, properties: [{ name: 'cost', value: null }] })
+      ?.properties,
+  ).toEqual([{ name: 'site', value: 'B' }])
+  expect(
+    changeMetadata(current, 0, {
+      ...update,
+      properties: [...update.properties, ...update.properties],
+    }),
+  ).toBeUndefined()
+  expect(changeMetadata(current, 1, update)).toBeUndefined()
+  expect(current.properties[0].value).toBe('A')
+})
+
+it('checks required fields inside arrays against referenced GitHub integer schemas', async () => {
+  const { outputGap, loadGitHub } =
+    await import('../../scripts/operation/operation-openapi.tool.ts')
+  const v = await import('valibot')
+  const spec = loadGitHub()
+  const schema = {
+    type: 'object',
+    required: ['runs'],
+    properties: {
+      runs: {
+        type: 'array',
+        items: {
+          type: 'object',
+          required: ['id'],
+          properties: { id: { $ref: '#/components/schemas/workflow-run-id' } },
+        },
+      },
+    },
+  }
+  expect(
+    outputGap(spec, schema, v.object({ runs: v.array(v.object({ id: v.string() })) })),
+  ).toContain('runs[].id')
+  expect(
+    outputGap(spec, schema, v.object({ runs: v.array(v.object({ id: v.number() })) })),
+  ).toContain('integer')
+  expect(
+    outputGap(
+      spec,
+      schema,
+      v.object({ runs: v.array(v.object({ id: v.pipe(v.number(), v.safeInteger()) })) }),
+    ),
+  ).toBeUndefined()
 })

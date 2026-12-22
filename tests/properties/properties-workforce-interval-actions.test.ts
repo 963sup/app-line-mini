@@ -1,6 +1,9 @@
 import { expect, it, vi } from 'vitest'
 import * as v from 'valibot'
-import { operateHuman } from '../../src/contexts/operations/application/workforce-manage-human.command.ts'
+import {
+  operateHuman,
+  toggleBreak,
+} from '../../src/contexts/operations/application/workforce-manage-human.command.ts'
 import { humanContract } from '../../src/contexts/operations/contracts/workforce-human-human.contract.ts'
 import type { Access } from '../../src/contexts/operations/contracts/workforce-public.api.ts'
 import type { HumanRecords } from '../../src/contexts/operations/contracts/workforce-persistence.api.ts'
@@ -185,3 +188,20 @@ it('rejects standalone movement commands before receipt lookup', () => {
   ])
     expect(v.safeParse(humanContract.input, { ...scope, ...intent, requestId }).success).toBe(false)
 })
+
+it.each([undefined, breakRow])(
+  'reads the active break once per group transaction',
+  async (currentBreak) => {
+    const { ports, open, commit } = setup({ name: 'group', currentBreak, expected: [] })
+    const result = await toggleBreak(
+      ports.records(),
+      actor,
+      { ...(await ports.access()), ownerId: scope.ownerId },
+      { ...scope, requestId, requestedAt: 11 },
+      12,
+    )
+    expect(result.status).toBe(currentBreak ? 'ended' : 'started')
+    expect(commit).toHaveBeenCalledTimes(1)
+    expect(open).toHaveBeenCalledTimes(1)
+  },
+)

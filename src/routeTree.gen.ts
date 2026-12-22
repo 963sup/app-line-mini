@@ -139,7 +139,8 @@ import { Route as ApiReposOwnerRepoPullsPull_numberRouteRouteImport } from './in
 import { Route as appPagesRepositoryActionsRepositoryActionRunDotrouteRouteImport } from './interfaces/app/pages/repository/actions/repository-action-run.route'
 import { Route as appPagesRepositoryFilesRepositoryFilesDotrouteRouteImport } from './interfaces/app/pages/repository/files/repository-files.route'
 import { Route as appPagesRepositoryFilesRepositoryFileDetailsDotrouteRouteImport } from './interfaces/app/pages/repository/files/repository-file-details.route'
-import { Route as ApiReposOwnerRepoActionsRunsChar123Run_idChar125RouteRouteImport } from './interfaces/routes/api/repos/$owner/$repo/actions/runs/{-$run_id}/route'
+import { Route as ApiReposOwnerRepoActionsRunsIndexRouteImport } from './interfaces/routes/api/repos/$owner/$repo/actions/runs/index'
+import { Route as ApiReposOwnerRepoActionsRunsRun_idRouteRouteImport } from './interfaces/routes/api/repos/$owner/$repo/actions/runs/$run_id/route'
 import { Route as ApiReposOwnerRepoActionsWorkflowsWorkflow_idRouteRouteImport } from './interfaces/routes/api/repos/$owner/$repo/actions/workflows/$workflow_id/route'
 import { Route as ApiReposOwnerRepoIssuesIssue_numberCommentsRouteRouteImport } from './interfaces/routes/api/repos/$owner/$repo/issues/$issue_number/comments/route'
 import { Route as ApiReposOwnerRepoActionsRunsRun_idCancelRouteRouteImport } from './interfaces/routes/api/repos/$owner/$repo/actions/runs/$run_id/cancel/route'
@@ -923,10 +924,16 @@ const appPagesRepositoryFilesRepositoryFileDetailsDotrouteRoute =
     path: '/files/$fileId',
     getParentRoute: () => appLayoutsRepositoryRepositoryContentDotrouteRoute,
   } as any)
-const ApiReposOwnerRepoActionsRunsChar123Run_idChar125RouteRoute =
-  ApiReposOwnerRepoActionsRunsChar123Run_idChar125RouteRouteImport.update({
-    id: '/api/repos/$owner/$repo/actions/runs/{-$run_id}',
-    path: '/api/repos/$owner/$repo/actions/runs/{-$run_id}',
+const ApiReposOwnerRepoActionsRunsIndexRoute =
+  ApiReposOwnerRepoActionsRunsIndexRouteImport.update({
+    id: '/api/repos/$owner/$repo/actions/runs/',
+    path: '/api/repos/$owner/$repo/actions/runs/',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiReposOwnerRepoActionsRunsRun_idRouteRoute =
+  ApiReposOwnerRepoActionsRunsRun_idRouteRouteImport.update({
+    id: '/api/repos/$owner/$repo/actions/runs/$run_id',
+    path: '/api/repos/$owner/$repo/actions/runs/$run_id',
     getParentRoute: () => rootRouteImport,
   } as any)
 const ApiReposOwnerRepoActionsWorkflowsWorkflow_idRouteRoute =
@@ -943,15 +950,15 @@ const ApiReposOwnerRepoIssuesIssue_numberCommentsRouteRoute =
   } as any)
 const ApiReposOwnerRepoActionsRunsRun_idCancelRouteRoute =
   ApiReposOwnerRepoActionsRunsRun_idCancelRouteRouteImport.update({
-    id: '/api/repos/$owner/$repo/actions/runs/$run_id/cancel',
-    path: '/api/repos/$owner/$repo/actions/runs/$run_id/cancel',
-    getParentRoute: () => rootRouteImport,
+    id: '/cancel',
+    path: '/cancel',
+    getParentRoute: () => ApiReposOwnerRepoActionsRunsRun_idRouteRoute,
   } as any)
 const ApiReposOwnerRepoActionsRunsRun_idRerunRouteRoute =
   ApiReposOwnerRepoActionsRunsRun_idRerunRouteRouteImport.update({
-    id: '/api/repos/$owner/$repo/actions/runs/$run_id/rerun',
-    path: '/api/repos/$owner/$repo/actions/runs/$run_id/rerun',
-    getParentRoute: () => rootRouteImport,
+    id: '/rerun',
+    path: '/rerun',
+    getParentRoute: () => ApiReposOwnerRepoActionsRunsRun_idRouteRoute,
   } as any)
 const ApiReposOwnerRepoActionsWorkflowsWorkflow_idDisableRouteRoute =
   ApiReposOwnerRepoActionsWorkflowsWorkflow_idDisableRouteRouteImport.update({
@@ -1107,9 +1114,10 @@ export interface FileRoutesByFullPath {
   '/repositories/$ownerId/$repositoryId/content/files/': typeof appPagesRepositoryFilesRepositoryFilesDotrouteRoute
   '/repositories/$ownerId/$repositoryId/actions/runs/$runId': typeof appPagesRepositoryActionsRepositoryActionRunDotrouteRoute
   '/repositories/$ownerId/$repositoryId/content/files/$fileId': typeof appPagesRepositoryFilesRepositoryFileDetailsDotrouteRoute
-  '/api/repos/$owner/$repo/actions/runs/{-$run_id}': typeof ApiReposOwnerRepoActionsRunsChar123Run_idChar125RouteRoute
+  '/api/repos/$owner/$repo/actions/runs/$run_id': typeof ApiReposOwnerRepoActionsRunsRun_idRouteRouteWithChildren
   '/api/repos/$owner/$repo/actions/workflows/$workflow_id': typeof ApiReposOwnerRepoActionsWorkflowsWorkflow_idRouteRouteWithChildren
   '/api/repos/$owner/$repo/issues/$issue_number/comments': typeof ApiReposOwnerRepoIssuesIssue_numberCommentsRouteRoute
+  '/api/repos/$owner/$repo/actions/runs/': typeof ApiReposOwnerRepoActionsRunsIndexRoute
   '/api/repos/$owner/$repo/actions/runs/$run_id/cancel': typeof ApiReposOwnerRepoActionsRunsRun_idCancelRouteRoute
   '/api/repos/$owner/$repo/actions/runs/$run_id/rerun': typeof ApiReposOwnerRepoActionsRunsRun_idRerunRouteRoute
   '/api/repos/$owner/$repo/actions/workflows/$workflow_id/disable': typeof ApiReposOwnerRepoActionsWorkflowsWorkflow_idDisableRouteRoute
@@ -1239,9 +1247,10 @@ export interface FileRoutesByTo {
   '/repositories/$ownerId/$repositoryId/content/files': typeof appPagesRepositoryFilesRepositoryFilesDotrouteRoute
   '/repositories/$ownerId/$repositoryId/actions/runs/$runId': typeof appPagesRepositoryActionsRepositoryActionRunDotrouteRoute
   '/repositories/$ownerId/$repositoryId/content/files/$fileId': typeof appPagesRepositoryFilesRepositoryFileDetailsDotrouteRoute
-  '/api/repos/$owner/$repo/actions/runs/{-$run_id}': typeof ApiReposOwnerRepoActionsRunsChar123Run_idChar125RouteRoute
+  '/api/repos/$owner/$repo/actions/runs/$run_id': typeof ApiReposOwnerRepoActionsRunsRun_idRouteRouteWithChildren
   '/api/repos/$owner/$repo/actions/workflows/$workflow_id': typeof ApiReposOwnerRepoActionsWorkflowsWorkflow_idRouteRouteWithChildren
   '/api/repos/$owner/$repo/issues/$issue_number/comments': typeof ApiReposOwnerRepoIssuesIssue_numberCommentsRouteRoute
+  '/api/repos/$owner/$repo/actions/runs': typeof ApiReposOwnerRepoActionsRunsIndexRoute
   '/api/repos/$owner/$repo/actions/runs/$run_id/cancel': typeof ApiReposOwnerRepoActionsRunsRun_idCancelRouteRoute
   '/api/repos/$owner/$repo/actions/runs/$run_id/rerun': typeof ApiReposOwnerRepoActionsRunsRun_idRerunRouteRoute
   '/api/repos/$owner/$repo/actions/workflows/$workflow_id/disable': typeof ApiReposOwnerRepoActionsWorkflowsWorkflow_idDisableRouteRoute
@@ -1380,9 +1389,10 @@ export interface FileRoutesById {
   '/_mini-app/repositories/$ownerId/$repositoryId/content/files/': typeof appPagesRepositoryFilesRepositoryFilesDotrouteRoute
   '/_mini-app/repositories/$ownerId/$repositoryId/actions/runs/$runId': typeof appPagesRepositoryActionsRepositoryActionRunDotrouteRoute
   '/_mini-app/repositories/$ownerId/$repositoryId/content/files/$fileId': typeof appPagesRepositoryFilesRepositoryFileDetailsDotrouteRoute
-  '/api/repos/$owner/$repo/actions/runs/{-$run_id}': typeof ApiReposOwnerRepoActionsRunsChar123Run_idChar125RouteRoute
+  '/api/repos/$owner/$repo/actions/runs/$run_id': typeof ApiReposOwnerRepoActionsRunsRun_idRouteRouteWithChildren
   '/api/repos/$owner/$repo/actions/workflows/$workflow_id': typeof ApiReposOwnerRepoActionsWorkflowsWorkflow_idRouteRouteWithChildren
   '/api/repos/$owner/$repo/issues/$issue_number/comments': typeof ApiReposOwnerRepoIssuesIssue_numberCommentsRouteRoute
+  '/api/repos/$owner/$repo/actions/runs/': typeof ApiReposOwnerRepoActionsRunsIndexRoute
   '/api/repos/$owner/$repo/actions/runs/$run_id/cancel': typeof ApiReposOwnerRepoActionsRunsRun_idCancelRouteRoute
   '/api/repos/$owner/$repo/actions/runs/$run_id/rerun': typeof ApiReposOwnerRepoActionsRunsRun_idRerunRouteRoute
   '/api/repos/$owner/$repo/actions/workflows/$workflow_id/disable': typeof ApiReposOwnerRepoActionsWorkflowsWorkflow_idDisableRouteRoute
@@ -1521,9 +1531,10 @@ export interface FileRouteTypes {
     | '/repositories/$ownerId/$repositoryId/content/files/'
     | '/repositories/$ownerId/$repositoryId/actions/runs/$runId'
     | '/repositories/$ownerId/$repositoryId/content/files/$fileId'
-    | '/api/repos/$owner/$repo/actions/runs/{-$run_id}'
+    | '/api/repos/$owner/$repo/actions/runs/$run_id'
     | '/api/repos/$owner/$repo/actions/workflows/$workflow_id'
     | '/api/repos/$owner/$repo/issues/$issue_number/comments'
+    | '/api/repos/$owner/$repo/actions/runs/'
     | '/api/repos/$owner/$repo/actions/runs/$run_id/cancel'
     | '/api/repos/$owner/$repo/actions/runs/$run_id/rerun'
     | '/api/repos/$owner/$repo/actions/workflows/$workflow_id/disable'
@@ -1653,9 +1664,10 @@ export interface FileRouteTypes {
     | '/repositories/$ownerId/$repositoryId/content/files'
     | '/repositories/$ownerId/$repositoryId/actions/runs/$runId'
     | '/repositories/$ownerId/$repositoryId/content/files/$fileId'
-    | '/api/repos/$owner/$repo/actions/runs/{-$run_id}'
+    | '/api/repos/$owner/$repo/actions/runs/$run_id'
     | '/api/repos/$owner/$repo/actions/workflows/$workflow_id'
     | '/api/repos/$owner/$repo/issues/$issue_number/comments'
+    | '/api/repos/$owner/$repo/actions/runs'
     | '/api/repos/$owner/$repo/actions/runs/$run_id/cancel'
     | '/api/repos/$owner/$repo/actions/runs/$run_id/rerun'
     | '/api/repos/$owner/$repo/actions/workflows/$workflow_id/disable'
@@ -1793,9 +1805,10 @@ export interface FileRouteTypes {
     | '/_mini-app/repositories/$ownerId/$repositoryId/content/files/'
     | '/_mini-app/repositories/$ownerId/$repositoryId/actions/runs/$runId'
     | '/_mini-app/repositories/$ownerId/$repositoryId/content/files/$fileId'
-    | '/api/repos/$owner/$repo/actions/runs/{-$run_id}'
+    | '/api/repos/$owner/$repo/actions/runs/$run_id'
     | '/api/repos/$owner/$repo/actions/workflows/$workflow_id'
     | '/api/repos/$owner/$repo/issues/$issue_number/comments'
+    | '/api/repos/$owner/$repo/actions/runs/'
     | '/api/repos/$owner/$repo/actions/runs/$run_id/cancel'
     | '/api/repos/$owner/$repo/actions/runs/$run_id/rerun'
     | '/api/repos/$owner/$repo/actions/workflows/$workflow_id/disable'
@@ -1846,10 +1859,9 @@ export interface RootRouteChildren {
   ApiReposOwnerRepoIssuesIssue_numberRouteRoute: typeof ApiReposOwnerRepoIssuesIssue_numberRouteRouteWithChildren
   ApiReposOwnerRepoPropertiesValuesRouteRoute: typeof ApiReposOwnerRepoPropertiesValuesRouteRoute
   ApiReposOwnerRepoIssuesIndexRoute: typeof ApiReposOwnerRepoIssuesIndexRoute
-  ApiReposOwnerRepoActionsRunsChar123Run_idChar125RouteRoute: typeof ApiReposOwnerRepoActionsRunsChar123Run_idChar125RouteRoute
+  ApiReposOwnerRepoActionsRunsRun_idRouteRoute: typeof ApiReposOwnerRepoActionsRunsRun_idRouteRouteWithChildren
   ApiReposOwnerRepoActionsWorkflowsWorkflow_idRouteRoute: typeof ApiReposOwnerRepoActionsWorkflowsWorkflow_idRouteRouteWithChildren
-  ApiReposOwnerRepoActionsRunsRun_idCancelRouteRoute: typeof ApiReposOwnerRepoActionsRunsRun_idCancelRouteRoute
-  ApiReposOwnerRepoActionsRunsRun_idRerunRouteRoute: typeof ApiReposOwnerRepoActionsRunsRun_idRerunRouteRoute
+  ApiReposOwnerRepoActionsRunsIndexRoute: typeof ApiReposOwnerRepoActionsRunsIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -2764,11 +2776,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof appPagesRepositoryFilesRepositoryFileDetailsDotrouteRouteImport
       parentRoute: typeof appLayoutsRepositoryRepositoryContentDotrouteRoute
     }
-    '/api/repos/$owner/$repo/actions/runs/{-$run_id}': {
-      id: '/api/repos/$owner/$repo/actions/runs/{-$run_id}'
-      path: '/api/repos/$owner/$repo/actions/runs/{-$run_id}'
-      fullPath: '/api/repos/$owner/$repo/actions/runs/{-$run_id}'
-      preLoaderRoute: typeof ApiReposOwnerRepoActionsRunsChar123Run_idChar125RouteRouteImport
+    '/api/repos/$owner/$repo/actions/runs/': {
+      id: '/api/repos/$owner/$repo/actions/runs/'
+      path: '/api/repos/$owner/$repo/actions/runs'
+      fullPath: '/api/repos/$owner/$repo/actions/runs/'
+      preLoaderRoute: typeof ApiReposOwnerRepoActionsRunsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/repos/$owner/$repo/actions/runs/$run_id': {
+      id: '/api/repos/$owner/$repo/actions/runs/$run_id'
+      path: '/api/repos/$owner/$repo/actions/runs/$run_id'
+      fullPath: '/api/repos/$owner/$repo/actions/runs/$run_id'
+      preLoaderRoute: typeof ApiReposOwnerRepoActionsRunsRun_idRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/repos/$owner/$repo/actions/workflows/$workflow_id': {
@@ -2787,17 +2806,17 @@ declare module '@tanstack/react-router' {
     }
     '/api/repos/$owner/$repo/actions/runs/$run_id/cancel': {
       id: '/api/repos/$owner/$repo/actions/runs/$run_id/cancel'
-      path: '/api/repos/$owner/$repo/actions/runs/$run_id/cancel'
+      path: '/cancel'
       fullPath: '/api/repos/$owner/$repo/actions/runs/$run_id/cancel'
       preLoaderRoute: typeof ApiReposOwnerRepoActionsRunsRun_idCancelRouteRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof ApiReposOwnerRepoActionsRunsRun_idRouteRoute
     }
     '/api/repos/$owner/$repo/actions/runs/$run_id/rerun': {
       id: '/api/repos/$owner/$repo/actions/runs/$run_id/rerun'
-      path: '/api/repos/$owner/$repo/actions/runs/$run_id/rerun'
+      path: '/rerun'
       fullPath: '/api/repos/$owner/$repo/actions/runs/$run_id/rerun'
       preLoaderRoute: typeof ApiReposOwnerRepoActionsRunsRun_idRerunRouteRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof ApiReposOwnerRepoActionsRunsRun_idRouteRoute
     }
     '/api/repos/$owner/$repo/actions/workflows/$workflow_id/disable': {
       id: '/api/repos/$owner/$repo/actions/workflows/$workflow_id/disable'
@@ -3233,6 +3252,24 @@ const ApiReposOwnerRepoIssuesIssue_numberRouteRouteWithChildren =
     ApiReposOwnerRepoIssuesIssue_numberRouteRouteChildren,
   )
 
+interface ApiReposOwnerRepoActionsRunsRun_idRouteRouteChildren {
+  ApiReposOwnerRepoActionsRunsRun_idCancelRouteRoute: typeof ApiReposOwnerRepoActionsRunsRun_idCancelRouteRoute
+  ApiReposOwnerRepoActionsRunsRun_idRerunRouteRoute: typeof ApiReposOwnerRepoActionsRunsRun_idRerunRouteRoute
+}
+
+const ApiReposOwnerRepoActionsRunsRun_idRouteRouteChildren: ApiReposOwnerRepoActionsRunsRun_idRouteRouteChildren =
+  {
+    ApiReposOwnerRepoActionsRunsRun_idCancelRouteRoute:
+      ApiReposOwnerRepoActionsRunsRun_idCancelRouteRoute,
+    ApiReposOwnerRepoActionsRunsRun_idRerunRouteRoute:
+      ApiReposOwnerRepoActionsRunsRun_idRerunRouteRoute,
+  }
+
+const ApiReposOwnerRepoActionsRunsRun_idRouteRouteWithChildren =
+  ApiReposOwnerRepoActionsRunsRun_idRouteRoute._addFileChildren(
+    ApiReposOwnerRepoActionsRunsRun_idRouteRouteChildren,
+  )
+
 interface ApiReposOwnerRepoActionsWorkflowsWorkflow_idRouteRouteChildren {
   ApiReposOwnerRepoActionsWorkflowsWorkflow_idDisableRouteRoute: typeof ApiReposOwnerRepoActionsWorkflowsWorkflow_idDisableRouteRoute
   ApiReposOwnerRepoActionsWorkflowsWorkflow_idDispatchesRouteRoute: typeof ApiReposOwnerRepoActionsWorkflowsWorkflow_idDispatchesRouteRoute
@@ -3307,14 +3344,12 @@ const rootRouteChildren: RootRouteChildren = {
   ApiReposOwnerRepoPropertiesValuesRouteRoute:
     ApiReposOwnerRepoPropertiesValuesRouteRoute,
   ApiReposOwnerRepoIssuesIndexRoute: ApiReposOwnerRepoIssuesIndexRoute,
-  ApiReposOwnerRepoActionsRunsChar123Run_idChar125RouteRoute:
-    ApiReposOwnerRepoActionsRunsChar123Run_idChar125RouteRoute,
+  ApiReposOwnerRepoActionsRunsRun_idRouteRoute:
+    ApiReposOwnerRepoActionsRunsRun_idRouteRouteWithChildren,
   ApiReposOwnerRepoActionsWorkflowsWorkflow_idRouteRoute:
     ApiReposOwnerRepoActionsWorkflowsWorkflow_idRouteRouteWithChildren,
-  ApiReposOwnerRepoActionsRunsRun_idCancelRouteRoute:
-    ApiReposOwnerRepoActionsRunsRun_idCancelRouteRoute,
-  ApiReposOwnerRepoActionsRunsRun_idRerunRouteRoute:
-    ApiReposOwnerRepoActionsRunsRun_idRerunRouteRoute,
+  ApiReposOwnerRepoActionsRunsIndexRoute:
+    ApiReposOwnerRepoActionsRunsIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

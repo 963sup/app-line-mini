@@ -1,5 +1,10 @@
 import * as v from 'valibot'
-import { resourceFieldSchema } from '../../../core/resource/resource-input.core.ts'
+import {
+  isResourceField,
+  missingResourceField,
+} from '../../../core/resource/resource-input.core.ts'
+
+const resourceFieldSchema = v.custom<string>(isResourceField, missingResourceField)
 
 const target = {
   subject: resourceFieldSchema,

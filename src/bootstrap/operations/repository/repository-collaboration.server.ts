@@ -36,7 +36,6 @@ export const {
   readVisibleIssueSource,
   findRepositoryIssueId,
   findIssueAssignment,
-  readIssueParticipantPage,
 } = issueSources
 export const readVisibleIssueSources: ReadVisibleIssueSources<TransactionScope> =
   issueSources.readVisibleIssueSources
@@ -133,7 +132,7 @@ export function readCollaborationParticipantPage(
 ) {
   return participantPage(
     kind,
-    readIssueParticipantPage,
+    issueSources.readIssueParticipantPage,
     readDiscussionParticipantPage,
     scope,
     repositoryId,

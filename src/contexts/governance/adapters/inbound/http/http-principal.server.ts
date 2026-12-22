@@ -58,3 +58,16 @@ export async function authenticateRequest<TInput, TResult>(
   const subject = await resolveSubject(identity, request, authorization, cookie)
   return subject ? await perform({ subject }, input) : { status: 'unauthenticated' }
 }
+
+/** Shared session cookie name for issuance, resumption and principal lookup. */
+export const cookieName = 'firebase_session'
+
+/** Read only the credential associated with this request. */
+export function sessionValue(request: Request) {
+  return request.headers
+    .get('cookie')
+    ?.split(';')
+    .map((item) => item.trim())
+    .find((item) => item.startsWith(cookieName + '='))
+    ?.slice(cookieName.length + 1)
+}

@@ -16,21 +16,11 @@ See [Changes and Acceptance](../../../../docs/development/architecture.md#變更
 
 <a id="預先建立的官方協定型別"></a>
 
-## Predefined Official Protocol Types
+## SDK contracts and product wiring
 
-Pure types retain official specifications and aliases or Picks from pinned SDKs without creating separate models or HTTP Clients. Type Coverage Verification can precede product wiring.
+Use the pinned SDK types at the adapter that consumes them. Keep client subsets local to the operation, as in [Rich Menu publishing](messaging/rich-menu/line-publish-native.server.ts). The capability matrix below records unwired operations. A protocol name alone grants no account eligibility or delivery guarantee.
 
-General capability types belong in `protocol.ts` under corresponding directories. In [Messaging](messaging/), for example, message appearance and actions reside in `messages/` and `actions/`; events and Webhook management are in `events/` and `webhook/`. Sending, content, Bot, users, groups, rooms, audiences, insights, and coupons each have their own capability directory. Partner types are reserved only; enabling them still requires authorization and wiring.
-
-The entry points below are separated by deployment and runtime.
-
-- [Flex](messaging/messages/flex/) defines Message, Bubble, Carousel, and shared components separately.
-- [Rich Menu Types](messaging/line-rich-menu-protocol.protocol.ts) reside outside production publishing input directories.
-- [MINI App](mini-app/) `admin-protocol.ts` is server-side. Browser definitions are separated by environment, Session, messaging, profiles, friendship, navigation, shortcuts, and IAP.
-
-Type coverage verification compiles via `pnpm typecheck`, checking each public operation of the ten pinned Bot SDK API Clients (the WithHttpInfo variant of the same operation adds no entry point) and complete unions for Message, Action, Flex Container/Component, Template, Imagemap Action, and Webhook Event. SDK specification additions or removals cause corresponding coverage checks to fail and require verification before updates. LIFF browser classifications follow public capabilities adopted or reserved by this repository; types do not guarantee actual runtime availability. For Login OAuth/OIDC, MINI App Server HTTP (including IAP), Quick-fill, and others without SDK types, consult official specifications below and existing Adapters; complete implementation is not claimed. Internal or disabled SDK functionality is not considered public capability.
-
-protocol.ts only compiles, does not load → Use case and platform eligibility?; Use case and platform eligibility? (No) → Keep reserved; Use case and platform eligibility? (Yes) → Runtime Adapter and Context wiring; Runtime Adapter and Context wiring → Verify input, authorization, deadlines, retries, and token rotation; Verify input, authorization, deadlines, retries, and token rotation → Update capability matrix after platform acceptance.
+The [SDK contract test](../../../../tests/properties/properties-line-sdk.test.ts) compares the ten Bot client prototypes with reviewed operation names, excluding response-metadata overloads. Run it through the Properties suite. TypeScript checks the message, action, template, imagemap, Flex and webhook discriminants and the reviewed LIFF keys. Neither check verifies device availability, credentials or delivery. Review SDK changes against the matrix before changing expectations.
 
 <a id="能力限制與實作矩陣"></a>
 
@@ -172,7 +162,7 @@ Platform conversion follows source public contracts, and Bootstrap wires busines
 
 ### Sharing and Chat Messaging
 
-[Sharing](mini-app/line-sharing.protocol.ts) and [Chat Messaging](mini-app/line-messaging.protocol.ts) handle their respective SDK execution conditions. The former should be triggered during user gestures, reporting `unconfirmed` when closed without confirmation. The latter checks LIFF login, available chats, and `chat_message.write`. These are LIFF user actions, distinct from the server API sending messages as Official Account. [Public URL Sharing](../../../interfaces/app/features/account/public-address/account-public-address.entry.ts) calls the sharing API only when the user clicks and LIFF is initialized, logged in, and supports the picker. Otherwise open the sharing interface using [LINE Text Sharing URL](https://developers.line.biz/en/docs/messaging-api/using-line-url-scheme/). Do not automatically resend unconfirmed outcomes. Browser verifies links, local contract tests cover picker responses, and real-device delivery is pending. [LIFF URL Opening Flow](https://developers.line.biz/en/docs/liff/opening-liff-app/) · [LINE Login ID Token Verification](https://developers.line.biz/en/reference/line-login/#verify-id-token)
+[Sharing](mini-app/line-sharing.protocol.ts) runs on a user gesture and reports `unconfirmed` when closed without confirmation. The app uses the picker and does not invoke `liff.sendMessages` as the user. [Public URL Sharing](../../../interfaces/app/features/account/public-address/account-public-address.entry.ts) calls the sharing API only when the user clicks and LIFF is initialized, logged in, and supports the picker. Otherwise open the sharing interface using [LINE Text Sharing URL](https://developers.line.biz/en/docs/messaging-api/using-line-url-scheme/). Do not automatically resend unconfirmed outcomes. Browser verifies links, local contract tests cover picker responses, and real-device delivery is pending. [LIFF URL Opening Flow](https://developers.line.biz/en/docs/liff/opening-liff-app/) · [LINE Login ID Token Verification](https://developers.line.biz/en/reference/line-login/#verify-id-token)
 
 ### Service Message
 
@@ -247,7 +237,7 @@ Conversation acquires platform message IDs from signature-verified group events.
 
 LINE Login ID Token verification, UserInfo, and MINI App notifier non-SDK HTTP wiring share [upstream](../../http/request/http-upstream.server.ts) single-request handling, no redirects, and existing 5-second deadlines. Retain each protocol's rejection, failure, and unconfirmed outcomes; ID Token 400/401 still represent explicit credential rejection, while other non-success statuses are provider failure. Bot SDK, Webhook raw-byte signature verification, Retry Key, Reply Token, and Service Message token rotation retain their respective native contracts; LINE accepting a request must not be treated as recipient receipt.
 
-[Retry Protocol](messaging/delivery/line-retry-protocol.server.ts) derives stable identities from ordered inputs, allowing [Review Events](messaging/messages/line-review-trial.server.ts) and group summaries to determine retry keys before writing Outbox. This module also unifies the 24-hour provider window, 60-second safety margin, and nonempty accepted-request ID for inline and durable push. HTTP 409 alone does not constitute acceptance evidence; Reply Token and notifier token rotation retain separate semantics.
+[Retry Protocol](messaging/delivery/line-retry-protocol.server.ts) derives stable identities from ordered inputs, allowing [Review Events](../../../contexts/governance/adapters/inbound/line/line-review-trial.server.ts) and group summaries to determine retry keys before writing Outbox. This module also unifies the 24-hour provider window, 60-second safety margin, and nonempty accepted-request ID for inline and durable push. HTTP 409 alone does not constitute acceptance evidence; Reply Token and notifier token rotation retain separate semantics.
 
 <a id="sdk-傳輸限制與管理工作流"></a>
 

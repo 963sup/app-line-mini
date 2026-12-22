@@ -6,7 +6,7 @@ import type { UsernameReader } from '../ports/outbound/organization-username-sto
 import type { SlugStore } from '../ports/outbound/organization-slug-store.out-port.ts'
 import type { GovernedAccount } from '../domain/organization-account-governed-account.entity.ts'
 
-export async function readPublicAccountSummary(
+async function readPublicAccountSummary(
   id: string,
   read: (id: string) => Promise<GovernedAccount | undefined>,
 ) {

@@ -23,13 +23,13 @@
 
 Domain、Application 與 Contracts 使用 `src/contexts/{subdomain}/{layer}/{module}-{concept}.{role}.ts`。模組前綴對應 [strategy.json](strategy.json) 的有效決策者。[業務索引](../../docs/domain/README.md)連到模型與驗收案例，[集合清冊](collections.json)登記持有者。檔案共用目錄不改變跨模組授權。
 
-| 層          | 範例                                                                                                                                                      | 責任                                       |
-| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
-| Domain      | `organization-structure-parent-review.policy.ts`                                                                                                          | 以業務事實判斷父團隊資格                   |
-| Application | `iam-register-line-chat.command.ts`                                                                                                                       | 協調註冊交易                               |
-| Ports       | [註冊輸入](governance/ports/inbound/iam-register-line-chat.in-port.ts)                                                                                    | 由消費端定義輸入與外部能力                 |
-| Adapters    | [登入](governance/adapters/inbound/line/line-login.server.ts) 與 [帳號資料](governance/adapters/outbound/persistence/iam/firestore/iam-profile.server.ts) | 入站處理協定，出站在既有交易內執行資料操作 |
-| Contracts   | `iam-client.api.ts`                                                                                                                                       | 公開瀏覽器可用的契約                       |
+| 層          | 範例                                                                                                                                                                        | 責任                                       |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| Domain      | `organization-structure-parent-review.policy.ts`                                                                                                                            | 以業務事實判斷父團隊資格                   |
+| Application | `iam-register-line-chat.command.ts`                                                                                                                                         | 協調註冊交易                               |
+| Ports       | [註冊輸入](governance/ports/inbound/iam-register-line-chat.in-port.ts)                                                                                                      | 由消費端定義輸入與外部能力                 |
+| Adapters    | [登入](governance/adapters/inbound/http/iam/identity/line-login.http.server.ts) 與 [帳號資料](governance/adapters/outbound/persistence/iam/firestore/iam-profile.server.ts) | 入站處理協定，出站在既有交易內執行資料操作 |
+| Contracts   | `iam-client.api.ts`                                                                                                                                                         | 公開瀏覽器可用的契約                       |
 
 只建立有消費者的目錄。下方按一致性需求列出責任。查實作清冊可執行 `git ls-files "src/contexts/*/domain/*.ts"`。共用同一識別、版本與轉移條件的規則放在一起。只有新增獨立生命週期或需要集中維護的規則時才拆分。
 

@@ -232,7 +232,7 @@ Terminal states have no subsequent transitions. When reviewed data changes, old 
 
 ## 5. LINE and in-app notifications
 
-V1 uses one-to-one prompts with URI Action. [LINE action documentation](https://developers.line.biz/en/docs/messaging-api/actions/) explains different URI and Postback entry points. [Current Webhook](../../../src/bootstrap/operations/line-messaging/line-messaging-line-webhook.server.ts) and [delivery mechanism](../../../src/infrastructure/persistence/messaging/messaging-line-outbox.server.ts) are integration references only. Individual review push recipient eligibility, message type and device reachability require separate verification.
+V1 uses one-to-one prompts with URI Action. [LINE action documentation](https://developers.line.biz/en/docs/messaging-api/actions/) explains different URI and Postback entry points. [Current Webhook](../../../src/bootstrap/operations/line-messaging/line-messaging-line-webhook.server.ts) and [delivery mechanism](../../../src/bootstrap/dependencies/line-messaging/firestore/line-messaging-queues.server.ts) are integration references only. Individual review push recipient eligibility, message type and device reachability require separate verification.
 
 | Candidate source event | Recipient                                            | Minimum LINE copy and action                                  | Expiry handling                                              |
 | ---------------------- | ---------------------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------ |

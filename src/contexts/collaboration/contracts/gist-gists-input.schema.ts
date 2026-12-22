@@ -1,5 +1,7 @@
-import { resourceSegmentSchema } from '../../../core/resource/resource-input.core.ts'
+import { isResourceSegment } from '../../../core/resource/resource-input.core.ts'
 import * as v from 'valibot'
+
+const resourceSegmentSchema = v.custom<string>(isResourceSegment)
 
 const id = v.pipe(v.string(), v.uuid())
 const title = v.pipe(v.string(), v.trim(), v.nonEmpty(), v.maxLength(120))

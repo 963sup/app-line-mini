@@ -1,6 +1,6 @@
 import * as v from 'valibot'
 import { workKinds } from '../domain/repository-version-control-work-steps.service.ts'
-import { resourceFieldSchema } from '../../../core/resource/resource-input.core.ts'
+import { resourceFieldSchema } from './repository-resource-fields.schema.ts'
 
 export const candidates = v.strictObject({
   kind: v.picklist(workKinds),

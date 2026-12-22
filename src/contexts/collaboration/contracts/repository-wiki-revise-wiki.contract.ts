@@ -1,10 +1,7 @@
+import { resourceFieldSchema, resourceInputSchema } from './repository-resource-fields.schema.ts'
 import * as v from 'valibot'
 import type { OperationContract } from '../../../core/operation/operation-contract.core.ts'
-import {
-  parsedResourceInput,
-  resourceFieldSchema,
-  resourceFields,
-} from '../../../core/resource/resource-input.core.ts'
+import { resourceFields } from '../../../core/resource/resource-input.core.ts'
 import { wikiSlug, wikiVersion } from '../domain/repository-wiki.aggregate.ts'
 
 function parseReviseWikiInput(input: unknown) {
@@ -28,13 +25,15 @@ function parseReviseWikiInput(input: unknown) {
   }
 }
 
+const inputSchema = resourceInputSchema(parseReviseWikiInput)
 export const reviseWikiContract = {
   operationId: 'repository.wiki.revise',
   authentication: 'required',
-  input: parsedResourceInput(
-    { subject: resourceFieldSchema, repositoryId: resourceFieldSchema, slug: resourceFieldSchema },
-    parseReviseWikiInput,
-  ),
+  input: inputSchema({
+    subject: resourceFieldSchema,
+    repositoryId: resourceFieldSchema,
+    slug: resourceFieldSchema,
+  }),
   output: v.object({
     status: v.picklist(['ok', 'conflict', 'not-found', 'forbidden', 'unauthenticated']),
   }),

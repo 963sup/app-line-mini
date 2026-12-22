@@ -1,9 +1,9 @@
+import { tryResourceInput } from '../../../core/resource/resource-input.core.ts'
 import {
   teamChangeOutput as output,
   governanceScope as scope,
 } from './organization-ownership-input.schema.ts'
 import * as v from 'valibot'
-import { parsedResourceInput } from '../../../core/resource/resource-input.core.ts'
 import { parseManageTeamsInput } from './organization-manage-teams-input.schema.ts'
 import { isOwnerAccountId, isTeamId } from './organization-account-selection.schema.ts'
 
@@ -11,117 +11,99 @@ const teamId = v.custom<string>(isTeamId)
 const enterpriseId = v.custom<string>(isOwnerAccountId)
 const name = v.string()
 
+const readTeamCommand = tryResourceInput(parseManageTeamsInput)
+function inputSchema<const TEntries extends v.ObjectEntries>(entries: TEntries) {
+  return v.pipe(
+    v.looseObject(entries),
+    v.transform((value) => readTeamCommand(value)),
+    v.guard((value) => value !== undefined, '無效的操作輸入'),
+  )
+}
 const actions = {
   'creation-policy': {
     operationId: 'account.team.setCreationPolicy',
-    input: parsedResourceInput(
-      { ...scope, action: v.literal('creation-policy'), membersCanCreateTeams: v.boolean() },
-      parseManageTeamsInput,
-    ),
+    input: inputSchema({
+      ...scope,
+      action: v.literal('creation-policy'),
+      membersCanCreateTeams: v.boolean(),
+    }),
   },
   create: {
     operationId: 'account.team.create',
-    input: parsedResourceInput(
-      {
-        ...scope,
-        teamId,
-        name,
-        description: v.optional(v.string()),
-        visible: v.optional(v.boolean()),
-        parentTeamId: v.optional(teamId),
-        action: v.literal('create'),
-      },
-      parseManageTeamsInput,
-    ),
+    input: inputSchema({
+      ...scope,
+      teamId,
+      name,
+      description: v.optional(v.string()),
+      visible: v.optional(v.boolean()),
+      parentTeamId: v.optional(teamId),
+      action: v.literal('create'),
+    }),
   },
   visibility: {
     operationId: 'account.team.setVisibility',
-    input: parsedResourceInput(
-      { ...scope, teamId, action: v.literal('visibility'), visible: v.boolean() },
-      parseManageTeamsInput,
-    ),
+    input: inputSchema({ ...scope, teamId, action: v.literal('visibility'), visible: v.boolean() }),
   },
   rename: {
     operationId: 'account.team.rename',
-    input: parsedResourceInput(
-      {
-        ...scope,
-        teamId,
-        name,
-        description: v.optional(v.string()),
-        action: v.literal('rename'),
-        notifications: v.optional(v.boolean()),
-      },
-      parseManageTeamsInput,
-    ),
+    input: inputSchema({
+      ...scope,
+      teamId,
+      name,
+      description: v.optional(v.string()),
+      action: v.literal('rename'),
+      notifications: v.optional(v.boolean()),
+    }),
   },
   delete: {
     operationId: 'account.team.delete',
-    input: parsedResourceInput(
-      {
-        ...scope,
-        teamId,
-        action: v.literal('delete'),
-      },
-      parseManageTeamsInput,
-    ),
+    input: inputSchema({
+      ...scope,
+      teamId,
+      action: v.literal('delete'),
+    }),
   },
   'set-parent': {
     operationId: 'account.team.setParent',
-    input: parsedResourceInput(
-      {
-        ...scope,
-        teamId,
-        parentTeamId: v.nullable(teamId),
-        action: v.literal('set-parent'),
-        review: v.optional(v.picklist(['request', 'approve', 'reject', 'cancel'])),
-      },
-      parseManageTeamsInput,
-    ),
+    input: inputSchema({
+      ...scope,
+      teamId,
+      parentTeamId: v.nullable(teamId),
+      action: v.literal('set-parent'),
+      review: v.optional(v.picklist(['request', 'approve', 'reject', 'cancel'])),
+    }),
   },
   affiliate: {
     operationId: 'account.enterpriseAffiliation.attach',
-    input: parsedResourceInput(
-      {
-        ...scope,
-        enterpriseId,
-        action: v.literal('affiliate'),
-      },
-      parseManageTeamsInput,
-    ),
+    input: inputSchema({
+      ...scope,
+      enterpriseId,
+      action: v.literal('affiliate'),
+    }),
   },
   detach: {
     operationId: 'account.enterpriseAffiliation.detach',
-    input: parsedResourceInput(
-      {
-        ...scope,
-        enterpriseId,
-        action: v.literal('detach'),
-      },
-      parseManageTeamsInput,
-    ),
+    input: inputSchema({
+      ...scope,
+      enterpriseId,
+      action: v.literal('detach'),
+    }),
   },
   link: {
     operationId: 'account.enterpriseTeamLink.create',
-    input: parsedResourceInput(
-      {
-        ...scope,
-        teamId,
-        action: v.literal('link'),
-      },
-      parseManageTeamsInput,
-    ),
+    input: inputSchema({
+      ...scope,
+      teamId,
+      action: v.literal('link'),
+    }),
   },
   unlink: {
     operationId: 'account.enterpriseTeamLink.delete',
-    input: parsedResourceInput(
-      {
-        ...scope,
-        teamId,
-        action: v.literal('unlink'),
-      },
-      parseManageTeamsInput,
-    ),
+    input: inputSchema({
+      ...scope,
+      teamId,
+      action: v.literal('unlink'),
+    }),
   },
 }
 

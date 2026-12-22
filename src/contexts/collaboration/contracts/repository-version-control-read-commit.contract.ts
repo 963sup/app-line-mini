@@ -1,5 +1,12 @@
 import * as v from 'valibot'
-import { commitSchema, failure, ref, resource } from './repository-version-resource.schema.ts'
+import {
+  changeSchema,
+  commitSchema,
+  failure,
+  pagination,
+  ref,
+  resource,
+} from './repository-version-resource.schema.ts'
 
 export const readCommitContract = {
   operationId: 'repository.commit.read',
@@ -9,6 +16,9 @@ export const readCommitContract = {
     path: '/api/repos/$owner/$repo/commits/$ref',
     status: 200,
   },
-  input: v.strictObject({ ...resource, ref }),
-  output: v.union([v.object({ status: v.literal('ok'), commit: commitSchema }), failure]),
+  input: v.strictObject({ ...resource, ...pagination, ref }),
+  output: v.union([
+    v.object({ status: v.literal('ok'), commit: commitSchema, files: v.array(changeSchema) }),
+    failure,
+  ]),
 } as const

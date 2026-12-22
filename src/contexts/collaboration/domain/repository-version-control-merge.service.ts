@@ -10,7 +10,7 @@ import type { CommittedBranch } from './repository-version-control-branch.entity
 import { push } from './repository-version-control-push.service.ts'
 
 /** Refuse ambiguous criss-cross merge bases in the minimal resource-level strategy. */
-function findMergeBase(
+export function findMergeBase(
   commits: ReadonlyMap<string, Commit>,
   base: Commit,
   head: Commit,

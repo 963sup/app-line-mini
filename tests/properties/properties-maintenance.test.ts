@@ -1,5 +1,5 @@
 import { expect, test, vi } from 'vitest'
-import { receiveMaintenanceRequest } from '../../src/contexts/platform/adapters/inbound/http/http-maintenance.server.ts'
+import { receiveMaintenanceRequest } from '../../src/contexts/platform/adapters/inbound/http/maintenance.http.server.ts'
 
 function request(authorization: string) {
   return new Request('https://example.test/api/internal/repository-event-retries', {

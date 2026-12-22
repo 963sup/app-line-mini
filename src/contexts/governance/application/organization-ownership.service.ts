@@ -214,7 +214,7 @@ export async function joinInvitedMembership(
 }
 
 /** Expose only effective roster facts and the affiliation generation, never the writable account. */
-export function accountOwnershipFacts(
+function accountOwnershipFacts(
   facts: GovernedAccount & Pick<AccountOwnershipFacts, 'repositoryLinks'>,
 ): AccountOwnershipFacts {
   const {

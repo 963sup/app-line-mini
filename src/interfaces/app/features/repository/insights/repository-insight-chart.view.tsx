@@ -1,3 +1,4 @@
+import { NativeSelect } from '@/interfaces/shadcn/components/ui/native-select'
 import { download } from '@/interfaces/shadcn/lib/download'
 import * as m from '@/interfaces/app/i18n/generated/messages.js'
 import { formatDate, formatNumber } from '@/interfaces/app/i18n/i18n-formatting.model'
@@ -415,8 +416,7 @@ export function InsightChart({
             {[lo, hi].map((value, index) => (
               <label key={index} className="grid gap-1">
                 {index ? m.zoom_until() : m.zoom_from()}
-                <select
-                  className="rounded border bg-background p-1"
+                <NativeSelect
                   value={value}
                   onChange={(e) => {
                     const n = Number(e.target.value)
@@ -429,7 +429,7 @@ export function InsightChart({
                       {row.day}
                     </option>
                   ))}
-                </select>
+                </NativeSelect>
               </label>
             ))}
             <Button

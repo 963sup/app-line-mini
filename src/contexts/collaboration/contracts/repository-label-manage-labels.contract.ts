@@ -1,9 +1,6 @@
+import { resourceFieldSchema, resourceInputSchema } from './repository-resource-fields.schema.ts'
 import * as v from 'valibot'
 import { parseManageLabelsInput } from './repository-manage-labels-input.schema.ts'
-import {
-  parsedResourceInput,
-  resourceFieldSchema,
-} from '../../../core/resource/resource-input.core.ts'
 
 const scope = {
   subject: resourceFieldSchema,
@@ -25,63 +22,49 @@ const output = v.object({
   status: v.picklist(['ok', 'forbidden', 'not-found', 'conflict', 'unauthenticated']),
 })
 
+const inputSchema = resourceInputSchema(parseManageLabelsInput)
 const actions = {
   create: {
     operationId: 'repository.label.create',
-    input: parsedResourceInput(
-      {
-        ...scope,
-        ...fields,
-        version,
-        action: v.literal('create'),
-      },
-      parseManageLabelsInput,
-    ),
+    input: inputSchema({
+      ...scope,
+      ...fields,
+      version,
+      action: v.literal('create'),
+    }),
   },
   edit: {
     operationId: 'repository.label.update',
-    input: parsedResourceInput(
-      {
-        ...scope,
-        ...fields,
-        version,
-        action: v.literal('edit'),
-      },
-      parseManageLabelsInput,
-    ),
+    input: inputSchema({
+      ...scope,
+      ...fields,
+      version,
+      action: v.literal('edit'),
+    }),
   },
   delete: {
     operationId: 'repository.label.delete',
-    input: parsedResourceInput(
-      {
-        ...scope,
-        version,
-        action: v.literal('delete'),
-      },
-      parseManageLabelsInput,
-    ),
+    input: inputSchema({
+      ...scope,
+      version,
+      action: v.literal('delete'),
+    }),
   },
   assign: {
     operationId: 'repository.labelAssignment.create',
-    input: parsedResourceInput(
-      {
-        ...scope,
-        target,
-        action: v.literal('assign'),
-      },
-      parseManageLabelsInput,
-    ),
+    input: inputSchema({
+      ...scope,
+      target,
+      action: v.literal('assign'),
+    }),
   },
   unassign: {
     operationId: 'repository.labelAssignment.delete',
-    input: parsedResourceInput(
-      {
-        ...scope,
-        target,
-        action: v.literal('unassign'),
-      },
-      parseManageLabelsInput,
-    ),
+    input: inputSchema({
+      ...scope,
+      target,
+      action: v.literal('unassign'),
+    }),
   },
 }
 

@@ -49,7 +49,7 @@ function navigation(text: string, url: string, hint = '開啟 MINI App ' + text)
   return { text, reply: hint + '\n' + url }
 }
 
-export function managementEntries(base: string) {
+function managementEntries(base: string) {
   const open = (text: string, action: string, hint?: string) =>
     navigation(text, base + '/home?line=' + action, hint)
   return {

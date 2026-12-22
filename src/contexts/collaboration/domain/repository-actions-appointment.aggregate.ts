@@ -16,7 +16,7 @@ export type Appointment = Readonly<{
   result?: 'ok' | 'invalid' | 'forbidden' | 'not-found' | 'conflict'
 }>
 
-export function isValidAppointmentTime(at: number, now: number) {
+function isValidAppointmentTime(at: number, now: number) {
   return (
     Number.isSafeInteger(at) &&
     at >= 0 &&
@@ -37,7 +37,7 @@ export function appointmentDecision(record: Appointment, now: number, allowed: b
   return allowed ? 'execute' : 'reject'
 }
 
-export function sameAppointmentIntent(left: Appointment, right: Appointment) {
+function sameAppointmentIntent(left: Appointment, right: Appointment) {
   return (
     left.subject === right.subject &&
     left.ownerId === right.ownerId &&

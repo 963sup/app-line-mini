@@ -55,7 +55,7 @@ test('private repository access follows the active grant', async ({
     expect((await api(a, issue, { state: 'open', expectedVersion: 2 }, 'PATCH')).code).toBe(200)
     expect((await access(a, 'set-role', 0)).code).toBe(200)
     expect((await access(a, 'set-role', 0)).code).toBe(409)
-    expect((await api(b, list)).body.repositories).toContainEqual(
+    expect((await api(b, list)).body).toContainEqual(
       expect.objectContaining({
         name,
         capabilities: {
@@ -83,7 +83,10 @@ test('private repository access follows the active grant', async ({
     await b.goto(path)
     await expect(heading).toBeVisible()
     async function denied(page: Page) {
-      expect(await api(page, list)).toEqual({ code: 403, body: { status: 'forbidden' } })
+      expect(await api(page, list)).toEqual({
+        code: 403,
+        body: { status: 'forbidden', message: 'Forbidden' },
+      })
       expect(await api(page, issues)).toEqual({
         code: 404,
         body: { status: 'not-found', message: 'Not Found' },

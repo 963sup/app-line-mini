@@ -20,7 +20,7 @@ integrations / firebase / client / auth / firestore / app.browser.ts / emulator.
 | `deployment/`                                | Firebase CLI reads root `firebase.json`, referencing Firestore Rules, composite indexes, and Storage Rules. Source Contexts maintain business collection and index requirements.                                                                                                                                                    |
 | `emulators/`                                 | Pure address validation can be shared by Vite, SDKs, and tests. Shell commands launch isolated demo projects; Web SDK-specific emulator initialization belongs in `client/emulator.browser.ts`.                                                                                                                                     |
 
-[Session HTTP Adapter](../firebase-admin/auth/firebase-admin-session-http.server.ts) verifies Firebase ID Tokens, creates or clears Cookies, and confirms continued account existence through an injected query when reading sessions.
+[Session HTTP Adapter](../../../contexts/governance/adapters/inbound/http/iam/identity/firebase-session.http.server.ts) verifies Firebase ID Tokens, creates or clears Cookies, and confirms continued account existence through an injected query when reading sessions.
 
 <a id="專案與憑證選擇"></a>
 

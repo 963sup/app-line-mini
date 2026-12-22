@@ -4,7 +4,8 @@ import { getRequest } from '@tanstack/react-start/server'
 import { withPrincipal } from '../../../../../../../bootstrap/bootstrap-public.server.ts'
 import { operationResponse } from '../../../../../../../infrastructure/http/middleware/http-server-function-middleware.adapter.ts'
 import { operationOutputFor } from '../../../../../../../core/operation/operation-contract.core.ts'
-import { resourceFieldSchema } from '../../../../../../../core/resource/resource-input.core.ts'
+import { resourceFieldSchema } from '../../../../../contracts/project-resource-fields.schema.ts'
+
 import { performProjectChange } from '../../../../../../../bootstrap/operations/project/project-public.server.ts'
 import { manageProjectContract } from '../../../../../contracts/project-manage-project.contract.ts'
 

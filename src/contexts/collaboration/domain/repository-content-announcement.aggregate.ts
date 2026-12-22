@@ -19,7 +19,7 @@ export type AnnouncementCommand = AnnouncementReference &
   )
 
 /** Uses a versioned state transition for withdrawal. An ID is scoped by the original owner and repository. */
-export function changeAnnouncement(
+function changeAnnouncement(
   current: Announcement | undefined,
   command: Exclude<AnnouncementCommand, { action: 'read' }>,
 ): Announcement | undefined {

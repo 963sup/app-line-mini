@@ -1,9 +1,6 @@
+import { resourceFieldSchema, resourceInputSchema } from './repository-resource-fields.schema.ts'
 import * as v from 'valibot'
 import { parseManageIssueRelationsInput } from './repository-manage-issue-relations-input.schema.ts'
-import {
-  parsedResourceInput,
-  resourceFieldSchema,
-} from '../../../core/resource/resource-input.core.ts'
 
 const scope = {
   subject: resourceFieldSchema,
@@ -23,62 +20,48 @@ const output = v.object({
   status: v.picklist(['ok', 'forbidden', 'not-found', 'conflict', 'unauthenticated']),
 })
 
+const inputSchema = resourceInputSchema(parseManageIssueRelationsInput)
 const actions = {
   linkSubIssue: {
     operationId: 'repository.subIssue.link',
-    input: parsedResourceInput(
-      {
-        ...scope,
-        kind: v.literal('sub-issue'),
-        action: v.literal('link'),
-      },
-      parseManageIssueRelationsInput,
-    ),
+    input: inputSchema({
+      ...scope,
+      kind: v.literal('sub-issue'),
+      action: v.literal('link'),
+    }),
   },
   unlinkSubIssue: {
     operationId: 'repository.subIssue.unlink',
-    input: parsedResourceInput(
-      {
-        ...scope,
-        kind: v.literal('sub-issue'),
-        action: v.literal('unlink'),
-      },
-      parseManageIssueRelationsInput,
-    ),
+    input: inputSchema({
+      ...scope,
+      kind: v.literal('sub-issue'),
+      action: v.literal('unlink'),
+    }),
   },
   reparent: {
     operationId: 'repository.subIssue.reparent',
-    input: parsedResourceInput(
-      {
-        ...scope,
-        kind: v.literal('sub-issue'),
-        newParent: parent,
-        action: v.literal('reparent'),
-      },
-      parseManageIssueRelationsInput,
-    ),
+    input: inputSchema({
+      ...scope,
+      kind: v.literal('sub-issue'),
+      newParent: parent,
+      action: v.literal('reparent'),
+    }),
   },
   linkDependency: {
     operationId: 'repository.issueDependency.link',
-    input: parsedResourceInput(
-      {
-        ...scope,
-        kind: v.literal('blocks'),
-        action: v.literal('link'),
-      },
-      parseManageIssueRelationsInput,
-    ),
+    input: inputSchema({
+      ...scope,
+      kind: v.literal('blocks'),
+      action: v.literal('link'),
+    }),
   },
   unlinkDependency: {
     operationId: 'repository.issueDependency.unlink',
-    input: parsedResourceInput(
-      {
-        ...scope,
-        kind: v.literal('blocks'),
-        action: v.literal('unlink'),
-      },
-      parseManageIssueRelationsInput,
-    ),
+    input: inputSchema({
+      ...scope,
+      kind: v.literal('blocks'),
+      action: v.literal('unlink'),
+    }),
   },
 }
 

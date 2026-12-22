@@ -1,5 +1,7 @@
 import { lazy } from 'react'
 
+export { run as readPublicProject } from '../../../../contexts/collaboration/adapters/inbound/functions/project/project/read-public-container.functions'
+
 export { AddIssueToProject } from './project-item/project-add-issue-to-project.view'
 export { useProjectList } from './project/project-queries.model'
 export type { ProjectListEntry as Project } from '../../../../contexts/collaboration/contracts/project-client.api.ts'

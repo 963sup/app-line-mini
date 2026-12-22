@@ -4,7 +4,7 @@ import {
   scheduleDueConversations,
 } from '../../../contexts/communication/contracts/channel-application.api.ts'
 import { readConversationToolRows } from './line-messaging-conversation-tools.server.ts'
-import { conversationDigestPush } from '../../../infrastructure/integrations/line/messaging/group/line-conversation-delivery.server.ts'
+import { conversationDigestPush } from '../../../contexts/communication/adapters/outbound/messaging/line/messaging-conversation-summary.server.ts'
 import type {
   conversationTransactions,
   digestSchedule,
@@ -13,7 +13,7 @@ import type { SummaryProvider } from '../../../contexts/communication/contracts/
 import type {
   Delivery,
   DigestLocation,
-} from '../../../infrastructure/persistence/messaging/messaging-line-outbox.server.ts'
+} from '../../dependencies/line-messaging/firestore/line-messaging-queues.server.ts'
 import { scopedConversation } from '../../../contexts/communication/adapters/outbound/persistence/channel/firestore/channel-conversation.server.ts'
 import { readFirestoreInterfaceLocale } from '../../dependencies/account/firestore/account-profile.server.ts'
 import { principalForLineAccount } from '../account/account-principal.server.ts'

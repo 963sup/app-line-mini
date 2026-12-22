@@ -8,5 +8,5 @@ ADR-0007 records entry and exit conditions. Only Preference currently qualifies.
 
 ## Maintenance HTTP ingress
 
-- **MUST** Authenticate [cron](adapters/inbound/http/http-maintenance.server.ts) before provisioning resources. Return the existing no-store status and failure count.
+- **MUST** Authenticate [cron](adapters/inbound/http/maintenance.http.server.ts) before provisioning resources. Return the existing no-store status and failure count.
 - **MUST NOT** Assign job selection, retry policy or resource access to this protocol adapter. Bootstrap supplies the authenticated callback.

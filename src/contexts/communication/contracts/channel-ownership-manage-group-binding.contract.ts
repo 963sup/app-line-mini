@@ -1,6 +1,10 @@
 import * as v from 'valibot'
-import { resourceFieldSchema } from '../../../core/resource/resource-input.core.ts'
-import { capability, groupId, resource } from './channel-group-binding-input.schema.ts'
+import {
+  capability,
+  groupId,
+  resource,
+  resourceFieldSchema,
+} from './channel-group-binding-input.schema.ts'
 
 const scope = { resource, expectedSubject: resourceFieldSchema }
 const failure = v.object({

@@ -1,3 +1,4 @@
+import { NativeSelect } from '@/interfaces/shadcn/components/ui/native-select'
 import { useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import * as m from '@/interfaces/app/i18n/generated/messages.js'
@@ -147,9 +148,9 @@ function Questions({ items, renderItem }: { items: Array<IssueProjectItem>; rend
         </p>
       )}
       {groups.size > 0 && (
-        <select
+        <NativeSelect
           aria-label={m.explore_evidence()}
-          className="w-full min-w-0 rounded border bg-background p-2"
+          className="w-full min-w-0"
           value={resource}
           onChange={(event) => {
             submit('')
@@ -162,10 +163,10 @@ function Questions({ items, renderItem }: { items: Array<IssueProjectItem>; rend
               {entry.label} ({entry.items.length})
             </option>
           ))}
-        </select>
+        </NativeSelect>
       )}
-      <select
-        className="w-full min-w-0 rounded border bg-background p-2"
+      <NativeSelect
+        className="w-full min-w-0"
         aria-label={m.explore_choose()}
         value={root}
         onChange={(event) => {
@@ -181,10 +182,10 @@ function Questions({ items, renderItem }: { items: Array<IssueProjectItem>; rend
             {caption(item)}
           </option>
         ))}
-      </select>
+      </NativeSelect>
       {root && (
-        <select
-          className="w-full rounded border bg-background p-2"
+        <NativeSelect
+          className="w-full"
           aria-label={m.explore_direction()}
           value={direction}
           onChange={(event) => {
@@ -197,7 +198,7 @@ function Questions({ items, renderItem }: { items: Array<IssueProjectItem>; rend
               {title()}
             </option>
           ))}
-        </select>
+        </NativeSelect>
       )}
       {result?.status === 'ok' && (
         <>

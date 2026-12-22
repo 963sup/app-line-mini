@@ -11,6 +11,7 @@ export interface ContractMetadata {
   status?: number
   action?: string
   selectsOutput?: boolean
+  rpcOutput?: boolean
   authentication: string
   placeholder: boolean
   exportName: string
@@ -587,6 +588,7 @@ export function readOperationContracts(): Array<ContractMetadata> {
         exportName,
         action,
         selectsOutput,
+        rpcOutput: Boolean(property(object, 'rpcOutput')),
         status,
       })
     }
@@ -640,11 +642,24 @@ function operationRpc(contract: string) {
 }
 
 export function inspectOperationWiring(
-  { file, endpoint, authentication, placeholder, exportName, selectsOutput }: ContractMetadata,
+  {
+    file,
+    endpoint,
+    authentication,
+    placeholder,
+    exportName,
+    selectsOutput,
+    rpcOutput,
+  }: ContractMetadata,
   requireComposition = false,
   routesByPath?: ReadonlyMap<string, Array<ApiRoute>>,
 ): { module: string; symbol: string } | undefined {
   const rpc = operationRpc(file)
+  if (rpcOutput)
+    assert.ok(
+      endpoint && existsSync(rpc) && !selectsOutput,
+      file + ' requires both transports for rpcOutput',
+    )
   let http
   let handlerName
   if (endpoint) {
@@ -822,7 +837,7 @@ export function inspectOperationWiring(
             (selectsOutput
               ? schema(outputSchema?.callee, 'outputFor') &&
                 outputSchema?.arguments?.[0]?.name === 'data'
-              : schema(outputSchema, 'output'))),
+              : schema(outputSchema, rpcOutput ? 'rpcOutput' : 'output'))),
         rpc + ' handler must return validated output',
       )
     }

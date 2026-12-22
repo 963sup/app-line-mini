@@ -39,7 +39,7 @@ function propose(
 /** A signed private conversation can offer a draft; only its current card can
  * commit name reservation, identity, profile and receipt in the same transaction.
  */
-export async function registerLine(
+async function registerLine(
   store: RegistrationStore,
   input: RegistrationInput,
   id: string,

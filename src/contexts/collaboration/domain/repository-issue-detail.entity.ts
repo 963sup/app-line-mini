@@ -21,7 +21,7 @@ export type IssueRelation = RepositoryItemLocation &
   }>
 
 /** 線性留言的來源讀取資料；不以目前 Issue 更新時間代替留言時間。 */
-export type IssueComment = Readonly<{
+type IssueComment = Readonly<{
   id: string
   body: string
   authorId: string

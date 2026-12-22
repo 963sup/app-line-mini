@@ -1,3 +1,9 @@
+import { is } from 'valibot'
+import {
+  breakRuleSchema,
+  scheduleDayKind,
+} from '../../../../../contexts/operations/contracts/workforce-working-time.schema'
+import { NativeSelect } from '@/interfaces/shadcn/components/ui/native-select'
 import { formatDuration } from '@/interfaces/app/i18n/i18n-formatting.model'
 import { workforceKeys } from '../workforce-operations.model'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -162,6 +168,11 @@ function WorkDay({ target, data }: { target: Target; data: Result }) {
           e.preventDefault()
           const fields = new FormData(e.currentTarget)
           const field = (key: string) => formText(fields.get(key)).trim()
+          const breakRule = fields.get('breakRule')
+          if (!is(scheduleDayKind, kind) || !is(breakRuleSchema, breakRule)) {
+            setInvalid(true)
+            return
+          }
           const start = Date.parse(date + 'T00:00:00+08:00')
           const spans =
             kind === 'working-day'
@@ -186,12 +197,7 @@ function WorkDay({ target, data }: { target: Target; data: Result }) {
             const offset = prior ? 0 : i * 86400000
             return {
               date: local(start + offset).slice(0, 10),
-              kind:
-                kind === 'working-day'
-                  ? ('working-day' as const)
-                  : kind === 'rest-day'
-                    ? ('rest-day' as const)
-                    : ('regular-day-off' as const),
+              kind,
               shifts: spans.map(([from, until]) => ({
                 from: from + offset,
                 until: until + offset,
@@ -206,7 +212,7 @@ function WorkDay({ target, data }: { target: Target; data: Result }) {
             expectedVersion: period?.plan.version ?? null,
             period: {
               attendanceRule: 'closed-sessions',
-              breakRule: field('breakRule') === 'paid' ? 'paid' : 'deduct-closed',
+              breakRule,
               policyVersion: version,
               dailyLimitMs: Number(field('daily')) * minute,
               periodLimitMs: Number(field('period')) * minute,
@@ -237,15 +243,11 @@ function WorkDay({ target, data }: { target: Target; data: Result }) {
         )}
         <label>
           {m.org_time_kind()}
-          <select
-            className="block rounded-md border p-2"
-            value={kind}
-            onChange={(e) => setKind(e.target.value)}
-          >
+          <NativeSelect value={kind} onChange={(e) => setKind(e.target.value)}>
             <option value="working-day">{m.work_time_workday()}</option>
             <option value="rest-day">{m.work_time_rest()}</option>
             <option value="regular-day-off">{m.work_time_off()}</option>
-          </select>
+          </NativeSelect>
         </label>
         {kind === 'working-day' && (
           <label>
@@ -281,18 +283,13 @@ function WorkDay({ target, data }: { target: Target; data: Result }) {
         </label>
         <label>
           {m.org_time_break()}
-          <select
-            required
-            className="block rounded-md border p-2"
-            name="breakRule"
-            defaultValue={period?.breakRule ?? ''}
-          >
+          <NativeSelect required name="breakRule" defaultValue={period?.breakRule ?? ''}>
             <option disabled value="">
               —
             </option>
             <option value="paid">{m.org_time_paid()}</option>
             <option value="deduct-closed">{m.org_time_deduct()}</option>
-          </select>
+          </NativeSelect>
         </label>
         <label>
           {m.org_time_calendar()}

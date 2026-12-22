@@ -2,10 +2,7 @@ import type { CurrentConversationRevision } from '../ports/outbound/channel-curr
 import type { Conversation, ConversationPolicy } from '../domain/channel-conversation.aggregate.ts'
 
 /** Conversation collection is available to managed, active organization repositories. */
-export function permitsConversationScope(scope: {
-  organizationOwned?: boolean
-  archived?: boolean
-}) {
+function permitsConversationScope(scope: { organizationOwned?: boolean; archived?: boolean }) {
   return scope.organizationOwned === true && scope.archived === false
 }
 

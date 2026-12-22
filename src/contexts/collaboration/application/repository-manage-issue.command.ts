@@ -52,7 +52,7 @@ export async function manageIssue(
  * A committed close may trigger a best-effort delivery drain; the durable source event
  * remains authoritative even when that independent drain fails.
  */
-export async function manageIssueAndNotify(
+async function manageIssueAndNotify(
   command: Exclude<ManageIssueCommand, { action: 'edit' }>,
   access: Parameters<typeof manageIssue>[1],
   store: ManageIssue,

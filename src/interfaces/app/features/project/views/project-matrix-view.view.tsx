@@ -1,3 +1,4 @@
+import { NativeSelect } from '@/interfaces/shadcn/components/ui/native-select'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
 import * as m from '@/interfaces/app/i18n/generated/messages.js'
@@ -71,9 +72,9 @@ function MatrixSection({
       )}
       <details className="px-3 pb-3 text-sm">
         <summary className="cursor-pointer">{m.matrix_question()}</summary>
-        <select
+        <NativeSelect
           aria-label={m.matrix_choose()}
-          className="my-2 w-full rounded border bg-background p-2"
+          className="my-2 w-full"
           value={section.columns.has(column) ? column : ''}
           onChange={(event) => selectColumn(event.target.value)}
         >
@@ -83,7 +84,7 @@ function MatrixSection({
               {index + 1} · {title}
             </option>
           ))}
-        </select>
+        </NativeSelect>
         {section.columns.has(column) &&
           (incomplete.length ? (
             <ul className="grid gap-2">

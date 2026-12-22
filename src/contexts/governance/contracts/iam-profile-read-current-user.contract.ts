@@ -1,4 +1,5 @@
 import * as v from 'valibot'
+
 export const readCurrentUserContract = {
   operationId: 'iam.profile.readCurrent',
   authentication: 'required',

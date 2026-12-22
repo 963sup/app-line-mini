@@ -37,14 +37,14 @@ export function inboxOptions(subject: string, filter: InboxFilter) {
   })
 }
 
-export const notificationScope = (subject: string) => ['notification.inbox', subject] as const
+const notificationScope = (subject: string) => ['notification.inbox', subject] as const
 type WatchScope = { subject: string; repositoryId: string }
 export const repositoryWatchKey = (scope: WatchScope) =>
   ['notification.repository-subscription', scope] as const
 
 /** Watch changes affect future delivery policy, not existing resource threads.
  * An uncertain settlement still rechecks the viewer's notification eligibility. */
-export const watchViews = (scope: WatchScope, uncertain = false) =>
+const watchViews = (scope: WatchScope, uncertain = false) =>
   [
     uncertain
       ? notificationScope(scope.subject)
@@ -54,7 +54,7 @@ export const watchViews = (scope: WatchScope, uncertain = false) =>
 
 /** All detail views expose Thread flags. Only membership-changing flags alter
  * the corresponding exact count. With no confirmed field, recheck all views. */
-export function noticeViews(subject: string, field?: NoticeState['field']): QueryFilters {
+function noticeViews(subject: string, field?: NoticeState['field']): QueryFilters {
   return {
     queryKey: notificationScope(subject),
     predicate: ({ queryKey }) => {

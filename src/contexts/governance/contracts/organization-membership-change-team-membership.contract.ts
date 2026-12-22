@@ -1,38 +1,34 @@
+import { resourceFieldSchema } from './organization-resource-fields.schema.ts'
 import {
   governanceScope,
   teamChangeOutput as output,
 } from './organization-ownership-input.schema.ts'
 import * as v from 'valibot'
-import { parsedResourceInput } from '../../../core/resource/resource-input.core.ts'
-import { parseChangeTeamMembershipInput } from './organization-change-team-membership-input.schema.ts'
 import { isTeamId } from './organization-account-selection.schema.ts'
 
 const scope = {
   ...governanceScope,
   teamId: v.custom<string>(isTeamId),
-  userId: v.string(),
+  userId: resourceFieldSchema,
 }
 
 const actions = {
   grant: {
     operationId: 'iam.teamMembership.grant',
-    input: parsedResourceInput(
-      {
+    input: v.pipe(
+      v.object({
         ...scope,
         action: v.literal('grant'),
         role: v.optional(v.picklist(['member', 'maintainer'])),
-      },
-      parseChangeTeamMembershipInput,
+      }),
+      v.transform(({ role, ...member }) => (role === undefined ? member : { ...member, role })),
     ),
   },
   revoke: {
     operationId: 'iam.teamMembership.revoke',
-    input: parsedResourceInput(
-      {
-        ...scope,
-        action: v.literal('revoke'),
-      },
-      parseChangeTeamMembershipInput,
+    input: v.pipe(
+      v.object({ ...scope, action: v.literal('revoke'), role: v.optional(v.undefined()) }),
+      v.transform(({ role: _role, ...member }) => member),
     ),
   },
 }

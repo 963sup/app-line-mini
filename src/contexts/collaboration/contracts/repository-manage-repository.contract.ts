@@ -1,16 +1,14 @@
+import { resourceFieldSchema, resourceInputSchema } from './repository-resource-fields.schema.ts'
 import * as v from 'valibot'
-import {
-  parsedResourceInput,
-  resourceFieldSchema,
-  resourceFields,
-} from '../../../core/resource/resource-input.core.ts'
+import { resourceFields } from '../../../core/resource/resource-input.core.ts'
 import {
   isOrganizationId,
   organizationScope,
 } from '../../governance/contracts/organization-public.api.ts'
 import { addressSettings } from '../domain/repository-location-address.vo.ts'
 
-const target = {
+/** Structural target fields shared by strict deletion and management inputs. */
+export const managementTarget = {
   id: resourceFieldSchema,
   organizationId: v.optional(v.custom<string>(isOrganizationId)),
   expectedVersion: v.optional(v.pipe(v.number(), v.safeInteger(), v.minValue(0))),
@@ -45,48 +43,42 @@ export const managementOutput = v.union([
     status: v.picklist(['invalid', 'forbidden', 'conflict', 'unauthenticated']),
   }),
 ])
+const inputSchema = resourceInputSchema(parseRepositoryManagement)
 const actions = {
   rename: {
     operationId: 'repository.repository.rename',
-    input: parsedResourceInput(
-      { ...target, action: v.literal('rename'), name: resourceFieldSchema },
-      parseRepositoryManagement,
-    ),
+    input: inputSchema({
+      ...managementTarget,
+      action: v.literal('rename'),
+      name: resourceFieldSchema,
+    }),
   },
   archive: {
     operationId: 'repository.repository.archive',
-    input: parsedResourceInput(
-      { ...target, action: v.literal('archive') },
-      parseRepositoryManagement,
-    ),
+    input: inputSchema({ ...managementTarget, action: v.literal('archive') }),
   },
   unarchive: {
     operationId: 'repository.repository.unarchive',
-    input: parsedResourceInput(
-      { ...target, action: v.literal('unarchive') },
-      parseRepositoryManagement,
-    ),
+    input: inputSchema({ ...managementTarget, action: v.literal('unarchive') }),
   },
   'set-description': {
     operationId: 'repository.repository.setDescription',
-    input: parsedResourceInput(
-      { ...target, action: v.literal('set-description'), description: v.nullable(v.string()) },
-      parseRepositoryManagement,
-    ),
+    input: inputSchema({
+      ...managementTarget,
+      action: v.literal('set-description'),
+      description: v.nullable(v.string()),
+    }),
   },
   'set-address': {
     operationId: 'repository.repository.setAddress',
-    input: parsedResourceInput(
-      {
-        ...target,
-        action: v.literal('set-address'),
-        address: v.nullable(v.string()),
-        addressRadiusMeters: v.optional(v.nullable(v.number())),
-        addressCenter: v.optional(v.unknown()),
-        additionalSites: v.optional(v.unknown()),
-      },
-      parseRepositoryManagement,
-    ),
+    input: inputSchema({
+      ...managementTarget,
+      action: v.literal('set-address'),
+      address: v.nullable(v.string()),
+      addressRadiusMeters: v.optional(v.nullable(v.number())),
+      addressCenter: v.optional(v.unknown()),
+      additionalSites: v.optional(v.unknown()),
+    }),
   },
 }
 

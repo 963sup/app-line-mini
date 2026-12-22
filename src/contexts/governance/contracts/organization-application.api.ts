@@ -2,7 +2,7 @@ export {
   mentionedTeamMembers,
   teamMentionKeys,
 } from '../domain/organization-membership-team-mentions.service.ts'
-export type { EligibilityCommand } from './organization-change-owner-eligibility-input.schema.ts'
+export type { EligibilityCommand } from './organization-membership-change-owner-eligibility.contract.ts'
 export { setMembershipVisibility } from '../application/organization-change-owner-eligibility.command.ts'
 export type { MembershipCommand } from '../ports/inbound/organization-change-team-membership.in-port.ts'
 export { changeTeamMembership } from '../application/organization-change-team-membership.command.ts'

@@ -124,11 +124,7 @@ export async function operateTaskForActor(
 }
 
 /** Direct tasks use either the authenticated user's scope or a currently authorized repository. */
-export async function operateDirectTask(
-  subject: string,
-  input: DirectTaskIntent,
-  ports: DirectTaskPorts,
-) {
+async function operateDirectTask(subject: string, input: DirectTaskIntent, ports: DirectTaskPorts) {
   const { action, ownerId, repositoryId } = input
   async function executeDirectTaskCommand(access: RepositoryAccess, store: ProjectTaskStore) {
     if (input.action === 'list' || input.action === 'move-to-project')

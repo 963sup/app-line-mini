@@ -1,3 +1,4 @@
+import { NativeSelect } from '@/interfaces/shadcn/components/ui/native-select'
 import { ReadFailure } from '@/interfaces/app/feedback/feedback-read-failure.view'
 import { useRepository } from '../repository-use-repository.model'
 import * as m from '@/interfaces/app/i18n/generated/messages.js'
@@ -57,9 +58,8 @@ export function ActionsUsage({
         {m.record_count({ count: query.data })}
       </p>
       <div className="flex flex-wrap gap-2">
-        <select
+        <NativeSelect
           aria-label={m.public_days()}
-          className="rounded border bg-background p-2"
           value={days}
           onChange={(e) => setDays(Number(e.target.value))}
         >
@@ -68,10 +68,10 @@ export function ActionsUsage({
               {n} {m.public_days()}
             </option>
           ))}
-        </select>
-        <select
+        </NativeSelect>
+        <NativeSelect
           aria-label="Workflow"
-          className="max-w-full rounded border bg-background p-2"
+          className="max-w-full"
           value={workflow}
           onChange={(e) => setWorkflow(e.target.value)}
         >
@@ -79,10 +79,9 @@ export function ActionsUsage({
           {options.map((w) => (
             <option key={w}>{w}</option>
           ))}
-        </select>
-        <select
+        </NativeSelect>
+        <NativeSelect
           aria-label={m.public_result()}
-          className="rounded border bg-background p-2"
           value={result}
           onChange={(e) => setResult(e.target.value)}
         >
@@ -92,7 +91,7 @@ export function ActionsUsage({
           {['success', 'failure', 'cancelled', 'queued'].map((r) => (
             <option key={r}>{r}</option>
           ))}
-        </select>
+        </NativeSelect>
       </div>
       <p className="text-xs text-muted-foreground">{m.public_scope()}</p>
       <dl className="grid grid-cols-2 gap-2 lg:grid-cols-4">

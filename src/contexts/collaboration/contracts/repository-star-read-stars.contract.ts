@@ -1,8 +1,5 @@
+import { resourceFieldSchema, resourceInputSchema } from './repository-resource-fields.schema.ts'
 import * as v from 'valibot'
-import {
-  parsedResourceInput,
-  resourceFieldSchema,
-} from '../../../core/resource/resource-input.core.ts'
 import { parseReadStarsInput } from './repository-read-stars-input.schema.ts'
 
 const failure = v.object({ status: v.picklist(['forbidden', 'not-found', 'unauthenticated']) })
@@ -37,25 +34,20 @@ const summaryOutput = v.union([
   failure,
 ])
 
+const inputSchema = resourceInputSchema(parseReadStarsInput)
 const actions = {
   list: {
     operationId: 'repository.star.list',
-    input: parsedResourceInput(
-      {
-        subject: resourceFieldSchema,
-        repositoryId: v.optional(v.undefined()),
-        profileId: v.optional(resourceFieldSchema),
-      },
-      parseReadStarsInput,
-    ),
+    input: inputSchema({
+      subject: resourceFieldSchema,
+      repositoryId: v.optional(v.undefined()),
+      profileId: v.optional(resourceFieldSchema),
+    }),
     output: listOutput,
   },
   summary: {
     operationId: 'repository.star.summary',
-    input: parsedResourceInput(
-      { subject: resourceFieldSchema, repositoryId: resourceFieldSchema },
-      parseReadStarsInput,
-    ),
+    input: inputSchema({ subject: resourceFieldSchema, repositoryId: resourceFieldSchema }),
     output: summaryOutput,
   },
 }

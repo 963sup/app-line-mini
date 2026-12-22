@@ -17,7 +17,7 @@ import {
 import { humanRecords } from '../../../contexts/operations/adapters/outbound/persistence/workforce/firestore/workforce-human.server.ts'
 import { readActivitySession } from '../../../contexts/operations/adapters/outbound/persistence/workforce/firestore/workforce-attendance.server.ts'
 import { scopedGroupReceipt } from '../../../contexts/communication/adapters/outbound/persistence/channel/firestore/channel-group-interaction.server.ts'
-import { toggleHumanInterval } from '../../../contexts/operations/contracts/workforce-application.api.ts'
+import { toggleBreak } from '../../../contexts/operations/contracts/workforce-application.api.ts'
 import { participationUrl } from '../../../infrastructure/integrations/line/mini-app/line-url.protocol.ts'
 import {
   lineGroupReply,
@@ -27,7 +27,7 @@ import {
 import type { UnitOfWork } from '../../../core/transaction/transaction-unit-of-work.core.ts'
 import { firestoreUnitOfWork } from '../../../infrastructure/integrations/firebase-admin/firestore/firebase-admin-unit-of-work.server.ts'
 import type { LineGroupMessage } from '../../../contexts/communication/adapters/inbound/line/line-group-events.adapter.ts'
-import { stageGroupReply } from '../../../infrastructure/persistence/messaging/messaging-line-inbox.server.ts'
+import { stageGroupReply } from '../../dependencies/line-messaging/firestore/line-messaging-queues.server.ts'
 import { lineGroupBindingAccess } from '../account/account-line-group-bindings.server.ts'
 import { principalForLineAccount } from '../account/account-principal.server.ts'
 import { repositoryActivityAccess } from '../workforce/workforce-access.server.ts'
@@ -67,14 +67,13 @@ export async function handleLineGroupInteraction(
                   ownerId,
                   expectedOwnerGeneration: access.ownerGeneration,
                 }
-                return toggleHumanInterval(
+                return toggleBreak(
                   humanRecords(scope, target, (id) => readActivitySession(scope, target, id)),
                   actor,
                   access,
                   {
                     ...target,
                     requestId: receipt.requestId,
-                    kind: 'break',
                     requestedAt,
                   },
                   receivedAt,

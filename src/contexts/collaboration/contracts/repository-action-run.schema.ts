@@ -1,0 +1,93 @@
+import { pagination } from './repository-version-resource.schema.ts'
+import * as v from 'valibot'
+import { resourceFieldSchema } from './repository-resource-fields.schema.ts'
+
+import {
+  snapshotTriggers,
+  snapshotWorkflow,
+} from '../domain/repository-actions-automations.service.ts'
+import { findWorkflow } from '../domain/repository-actions-workflows.aggregate.ts'
+
+const resource = v.object({
+  ownerId: resourceFieldSchema,
+  repositoryId: resourceFieldSchema,
+  runId: v.optional(v.string()),
+})
+const exclude_pull_requests = v.optional(v.picklist(['true', 'false']))
+export function runInput(detail: boolean) {
+  return v.pipe(
+    detail
+      ? v.strictObject({ resource, exclude_pull_requests })
+      : v.strictObject({
+          resource,
+          exclude_pull_requests,
+          ...pagination,
+          workflow: v.optional(v.string()),
+        }),
+    v.rawTransform(({ dataset, addIssue, NEVER }) => {
+      const {
+        resource: { ownerId, repositoryId, runId },
+      } = dataset.value
+      const {
+        workflow: filter,
+        page,
+        per_page,
+      } = 'page' in dataset.value
+        ? dataset.value
+        : { workflow: undefined, page: undefined, per_page: undefined }
+      const workflow = findWorkflow(filter)?.id
+      if (
+        repositoryId.includes('/') ||
+        detail !== (runId !== undefined) ||
+        (runId !== undefined && !/^[a-f0-9]{64}$/.test(runId)) ||
+        (filter !== undefined && !workflow) ||
+        !Number.isSafeInteger(((page ?? 1) - 1) * (per_page ?? 1))
+      ) {
+        addIssue({ message: '無效的 Workflow 資源或查詢' })
+        return NEVER
+      }
+      return { ownerId, repositoryId, runId: runId ?? null, workflow, page, per_page }
+    }),
+  )
+}
+const inventory = v.object({
+  commitId: resourceFieldSchema,
+  documents: v.number(),
+  characters: v.number(),
+})
+export const manualRun = v.object({
+  workflow: v.literal(snapshotWorkflow),
+  workflowVersion: v.literal(1),
+  trigger: v.object({
+    type: v.picklist(snapshotTriggers),
+    configurationVersion: v.optional(v.number()),
+    sourceEventId: v.optional(resourceFieldSchema),
+    sourceActorId: v.optional(resourceFieldSchema),
+    id: resourceFieldSchema,
+    repositoryId: resourceFieldSchema,
+    actorId: resourceFieldSchema,
+    occurredAt: v.number(),
+    ref: resourceFieldSchema,
+    commitId: resourceFieldSchema,
+  }),
+  ownerId: resourceFieldSchema,
+  ownerGeneration: v.number(),
+  attempts: v.array(
+    v.object({
+      number: v.number(),
+      actorId: resourceFieldSchema,
+      queuedAt: v.number(),
+      status: v.picklist(['queued', 'completed']),
+      conclusion: v.optional(v.picklist(['success', 'failure', 'cancelled'])),
+      startedAt: v.optional(v.number()),
+      completedAt: v.optional(v.number()),
+      log: v.optional(v.string()),
+      artifact: v.optional(inventory),
+    }),
+  ),
+  conclusion: v.nullable(v.picklist(['success', 'failure', 'cancelled'])),
+})
+export const runFailure = v.object({
+  status: v.picklist(['not-found', 'forbidden', 'unauthenticated']),
+  message: v.string(),
+})

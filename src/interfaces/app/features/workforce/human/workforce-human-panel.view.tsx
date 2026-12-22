@@ -1,3 +1,4 @@
+import { NativeSelect } from '@/interfaces/shadcn/components/ui/native-select'
 import { Link } from '@tanstack/react-router'
 import { formText } from '@/interfaces/shadcn/lib/form-text'
 import { useState } from 'react'
@@ -313,14 +314,14 @@ function Records({
                   {!leave && (
                     <label>
                       {m.human_session()}
-                      <select className="block w-full rounded border p-2" name="sessionId">
+                      <NativeSelect className="w-full" name="sessionId">
                         <option value="">{m.human_manual()}</option>
                         {sessions.map((s) => (
                           <option key={s.id} value={s.id}>
                             {time(s.checkedInAt)}
                           </option>
                         ))}
-                      </select>
+                      </NativeSelect>
                     </label>
                   )}
                   <Button

@@ -146,7 +146,15 @@ const features: Record<string, Array<string>> = {
   iam: ['authorization', 'invitation', 'identity'],
   organization: ['membership', 'ownership', 'structure', 'username', 'account'],
   resource: ['information', 'financial', 'physical'],
-  workforce: ['working-time', 'attendance', 'scheduling', 'movement', 'review', 'leave'],
+  workforce: [
+    'participation-interval',
+    'working-time',
+    'attendance',
+    'scheduling',
+    'movement',
+    'review',
+    'leave',
+  ],
   preference: ['localization'],
 }
 const applicationFeatures: Record<string, string> = {

@@ -1,4 +1,5 @@
-import { resourceSegmentSchema } from '../../../core/resource/resource-input.core.ts'
+import { resourceSegmentSchema } from './resource-input-fields.schema.ts'
+
 import * as v from 'valibot'
 
 const org = v.pipe(resourceSegmentSchema, v.regex(/^organization:.+/))

@@ -33,7 +33,7 @@ export type {
   InboxSort,
 } from './notification-inbox-cursor.schema.ts'
 
-export type InboxPage = CursorContinuation<InboxCursor> & {
+type InboxPage = CursorContinuation<InboxCursor> & {
   notices: Array<AssignmentNotice>
   repositories?: Array<NotificationRepository & { count: number }>
   watching?: Array<NotificationRepository & { since: number }>

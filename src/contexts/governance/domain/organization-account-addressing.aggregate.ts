@@ -155,7 +155,7 @@ function accepts(scope: Namespace, target: Target) {
  * The caller must read both keys, retain the previous binding and atomically commit the new
  * binding and canonical name. A plan grants neither ownership nor permission.
  */
-export function planNameChange(
+function planNameChange(
   scope: Namespace,
   target: Target,
   currentName: string | null,

@@ -13,7 +13,7 @@ export async function jsonEndpoint<TInput, TOutput extends { status: string } | 
   parse: (value: unknown) => TInput,
   invoke: (input: TInput) => TOutput | Promise<TOutput>,
   errors: Readonly<Record<string, number>> = {},
-  successStatus = 200,
+  successStatus: number | ((input: TInput) => number) = 200,
   describeFailure = false,
 ) {
   let input: TInput
@@ -40,7 +40,8 @@ export async function jsonEndpoint<TInput, TOutput extends { status: string } | 
     )
   }
   const result = await invoke(input)
-  if (Array.isArray(result)) return privateJson(result, successStatus)
+  const success = typeof successStatus === 'function' ? successStatus(input) : successStatus
+  if (Array.isArray(result)) return privateJson(result, success)
   const status =
     result.status === 'unauthenticated'
       ? 401
@@ -54,29 +55,40 @@ export async function jsonEndpoint<TInput, TOutput extends { status: string } | 
               ? 404
               : Object.hasOwn(errors, result.status)
                 ? errors[result.status]
-                : successStatus
+                : success
   return privateJson(result, status)
 }
 
 export function contractJsonEndpoint<
   TInput extends v.GenericSchema,
   TOutput extends v.GenericSchema<unknown, { status: string } | Array<unknown>>,
+  TResult = v.InferInput<TOutput>,
 >(
   request: Request,
   contract: (Pick<OperationContract, 'authentication' | 'operationId'> | OperationDispatch) & {
     input: TInput
     http: NonNullable<OperationContract['http']>
+    successStatusFor?: (input: v.InferOutput<TInput>) => number
   } & OperationOutput<v.InferOutput<TInput>, TOutput>,
-  invoke: (input: v.InferOutput<TInput>) => Promise<v.InferInput<TOutput>>,
+  invoke: (input: v.InferOutput<TInput>) => Promise<TResult>,
   errors: Readonly<Record<string, number>> = {},
   prepareInput: (value: unknown) => unknown = (value) => value,
+  ...projection: [TResult] extends [v.InferInput<TOutput>]
+    ? [project?: (result: TResult, input: v.InferOutput<TInput>) => v.InferInput<TOutput>]
+    : [project: (result: TResult, input: v.InferOutput<TInput>) => v.InferInput<TOutput>]
 ) {
   return jsonEndpoint(
     request,
     (value) => v.parse(contract.input, prepareInput(value)),
-    async (input) => v.parse(operationOutputFor(contract, input), await invoke(input)),
+    async (input) => {
+      const result = await invoke(input)
+      return v.parse(
+        operationOutputFor(contract, input),
+        projection[0] ? projection[0](result, input) : result,
+      )
+    },
     errors,
-    contract.http.status,
+    contract.successStatusFor ?? contract.http.status,
     true,
   )
 }

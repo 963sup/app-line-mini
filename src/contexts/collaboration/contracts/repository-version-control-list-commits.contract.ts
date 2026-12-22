@@ -2,9 +2,9 @@ import * as v from 'valibot'
 import {
   commitSchema,
   failure,
+  pagination,
   ref,
   resource,
-  pagination,
 } from './repository-version-resource.schema.ts'
 
 export const listCommitsContract = {

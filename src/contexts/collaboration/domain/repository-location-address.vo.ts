@@ -1,7 +1,7 @@
 import { coordinates } from './repository-location.vo.ts'
 
 /** A cleared address is null. Reject blank strings rather than storing two empty states. */
-export function repositoryAddress(value: unknown): string | null {
+function repositoryAddress(value: unknown): string | null {
   if (value === null) return null
   if (typeof value !== 'string') throw new Error('地址須為文字或 null')
   const address = value.trim()

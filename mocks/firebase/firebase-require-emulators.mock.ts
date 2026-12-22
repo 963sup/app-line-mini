@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { isLoopbackEmulator } from '../../src/infrastructure/integrations/firebase/emulators/firebase-address.protocol.ts'
+import { isLoopbackEmulator } from '../../src/environments/environment-emulator.config.ts'
 
 for (const name of [
   'FIREBASE_AUTH_EMULATOR_HOST',

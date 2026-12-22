@@ -26,7 +26,7 @@ type Intent = Scope &
   )
 type Access = { ownerGeneration: number; canRead: boolean; canWrite: boolean }
 /** The caller binds all reads and writes to one native transaction attempt. */
-export async function manageAppointment(
+async function manageAppointment(
   subject: string,
   input: Intent,
   access: Access | undefined,
@@ -80,7 +80,7 @@ export async function manageAppointment(
 
 /** Source outcome and terminal appointment are written in the same transaction. A thrown
  * source/transport error aborts both and leaves the appointment due; a confirmed rejection is terminal. */
-export async function executeAppointment(
+async function executeAppointment(
   record: Appointment,
   now: number,
   allowed: boolean,

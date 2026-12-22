@@ -1,5 +1,7 @@
 import { lazy } from 'react'
 
+export { run as readPublicRepository } from '../../../../contexts/collaboration/adapters/inbound/functions/repository/repository/read-public-container.functions'
+
 export { useRepository } from './repository-use-repository.model'
 export { RepositoryProvider, RepositoryRefresh } from './repository-provider.view'
 

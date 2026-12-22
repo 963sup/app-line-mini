@@ -69,7 +69,6 @@ export type {
 } from '../ports/inbound/organization-review-trial.in-port.ts'
 
 /** Platform identities, resolved by the server. */
-export type CanReadAccount = (principalId: string, accountId: string) => boolean
 
 /** Pure relationship semantics; consumers retain source authorization and transactions. */
 

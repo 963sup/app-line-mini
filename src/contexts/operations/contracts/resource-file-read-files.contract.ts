@@ -1,8 +1,7 @@
 import * as v from 'valibot'
-import { resourceFieldSchema } from '../../../core/resource/resource-input.core.ts'
+import { fileDigestSchema as fileId, resourceFieldSchema } from './resource-input-fields.schema.ts'
 
 const scope = { subject: resourceFieldSchema, repositoryId: resourceFieldSchema }
-const fileId = v.pipe(v.string(), v.regex(/^[a-f0-9]{64}$/))
 const failure = v.object({ status: v.picklist(['forbidden', 'not-found', 'unauthenticated']) })
 const summary = { id: v.string(), fileId: v.string(), version: v.number(), title: v.string() }
 const listOutput = v.union([

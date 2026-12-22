@@ -1,5 +1,5 @@
 import * as v from 'valibot'
-import { failure, forkSchema, resource, pagination } from './repository-version-resource.schema.ts'
+import { failure, forkSchema, pagination, resource } from './repository-version-resource.schema.ts'
 
 export const listForksContract = {
   operationId: 'repository.fork.list',

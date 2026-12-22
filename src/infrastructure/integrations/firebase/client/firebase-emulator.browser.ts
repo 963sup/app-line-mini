@@ -1,5 +1,5 @@
 import { getApps, initializeApp } from 'firebase/app'
-import { emulatorProject } from '../emulators/firebase-address.protocol'
+import { emulatorProject } from '../../../../environments/environment-emulator.config'
 
 declare const __FIREBASE_EMULATOR_PORTS__: [number, number]
 

@@ -1,3 +1,4 @@
+import { canReplyPrivately } from '../../src/contexts/communication/application/channel-personal.command.ts'
 import { expect, it, vi } from 'vitest'
 import { operateConversation } from '../../src/contexts/communication/application/channel-operate-conversation.command.ts'
 import type { Conversation } from '../../src/contexts/communication/domain/channel-conversation.aggregate.ts'
@@ -169,3 +170,23 @@ it.each(['revision', 'policy', 'actor', 'revocation'])(
     expect(f.read()).toMatchObject({ questionCalls: 1, questionCharacters: question.length })
   },
 )
+
+it('rechecks every private reply source against current ownership, binding and note versions', async () => {
+  const live = fixture(false).read()
+  const choice = { groupId: 'a', name: 'A', resourceId: resource.id, policyId: 'policy' }
+  const pinned = { ...choice, groupId: 'b', revision: 2, noteRevision: 0 }
+  const allowed = (second: Conversation | undefined, active = true) =>
+    canReplyPrivately(
+      'manager',
+      [choice, pinned],
+      (id) => Promise.resolve(id === 'a' ? live : second),
+      (id) => Promise.resolve(id === 'a' || active),
+    )
+  expect(await allowed(live)).toBe(true)
+  expect(await allowed(undefined)).toBe(false)
+  expect(await allowed(live, false)).toBe(false)
+  expect(await allowed({ ...live, policy: { ...live.policy, subject: 'other' } })).toBe(false)
+  expect(await allowed({ ...live, policy: { ...live.policy, id: 'replacement' } })).toBe(false)
+  expect(await allowed({ ...live, revision: 3 })).toBe(false)
+  expect(await allowed({ ...live, noteRevision: 1 })).toBe(false)
+})

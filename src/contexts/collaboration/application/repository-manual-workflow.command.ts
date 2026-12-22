@@ -130,7 +130,7 @@ export async function manageManualWorkflow(
         if (!(await currentAutomaticGrant(tx, existing, original))) return { status: 'forbidden' }
         if (!original?.canWrite || original.ownerGeneration !== access.ownerGeneration)
           return { status: 'forbidden' }
-        run = retryRun(existing, subject, facts.at)
+        run = retryRun(existing, subject, facts.at, input.enable_debug_logging === true)
       }
     }
     if (!run) return { status: 'conflict' }
@@ -145,7 +145,7 @@ export async function manageManualWorkflow(
 }
 
 /** One bounded job; the actual artifact, terminal attempt and queue acknowledgement commit together. */
-export async function executeManualWorkflow(
+async function executeManualWorkflow(
   scope: Pick<VersionScope, 'repositoryId'>,
   runId: string,
   store: WorkflowStore,

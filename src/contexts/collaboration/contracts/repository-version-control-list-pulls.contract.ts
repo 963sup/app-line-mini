@@ -1,5 +1,5 @@
 import * as v from 'valibot'
-import { failure, pullSchema, resource, pagination } from './repository-version-resource.schema.ts'
+import { failure, pagination, pullSchema, resource } from './repository-version-resource.schema.ts'
 
 export const listPullsContract = {
   operationId: 'repository.pullRequest.list',

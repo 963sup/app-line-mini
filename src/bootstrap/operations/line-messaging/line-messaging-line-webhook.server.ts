@@ -5,7 +5,12 @@ import { handlePersonal } from './line-messaging-personal.server.ts'
 import { adminFirestore } from '../../../infrastructure/integrations/firebase-admin/firestore/firebase-admin-firestore.server.ts'
 import { readFirestoreSnapshot } from '../../../infrastructure/integrations/firebase-admin/firestore/firebase-admin-unit-of-work.server.ts'
 import { scopedConversation } from '../../../contexts/communication/adapters/outbound/persistence/channel/firestore/channel-conversation.server.ts'
-import { linePushFailure } from '../../../infrastructure/integrations/line/messaging/delivery/line-retry-protocol.server.ts'
+import {
+  acceptedLineRetry,
+  deliveryRetryKey,
+  linePushFailure,
+  lineRetryWindowMs,
+} from '../../../infrastructure/integrations/line/messaging/delivery/line-retry-protocol.server.ts'
 import { lineConversationDelivery } from '../../../contexts/communication/adapters/outbound/messaging/line/messaging-conversation-response.server.ts'
 import {
   registrationPrompt,
@@ -25,11 +30,11 @@ import {
   maySendConversationAnswer,
   memberAnswer,
 } from '../../../contexts/communication/contracts/channel-application.api.ts'
-import { deliveryOutbox } from '../../../infrastructure/persistence/messaging/messaging-line-outbox.server.ts'
 import {
-  conversationAlreadyAccepted,
-  deliverConversationSummary,
-} from '../../../infrastructure/integrations/line/messaging/group/line-conversation-delivery.server.ts'
+  deliveryOutbox,
+  openInbox,
+} from '../../dependencies/line-messaging/firestore/line-messaging-queues.server.ts'
+import { summaryDelivery } from '../../../contexts/communication/adapters/outbound/messaging/line/messaging-conversation-summary.server.ts'
 import { conversationEvents } from '../../../contexts/communication/adapters/inbound/line/line-conversation-event.adapter.ts'
 import {
   canReadMemberAnswer,
@@ -56,12 +61,17 @@ import {
 import { handleRegistration } from '../line-identity/line-identity-line-account-registration.server.ts'
 import { receive } from './line-messaging-receive.server.ts'
 import { messagingChannelSecret } from '../../../infrastructure/integrations/line/messaging/line-config.server.ts'
-import { openInbox } from '../../../infrastructure/persistence/messaging/messaging-line-inbox.server.ts'
 import {
   groupAccess,
   handleLineGroupInteraction,
   mayReplyToGroup,
 } from './line-messaging-line-group-interaction.server.ts'
+
+const { conversationAlreadyAccepted, deliverConversationSummary } = summaryDelivery(
+  deliveryRetryKey,
+  lineRetryWindowMs,
+  acceptedLineRetry,
+)
 
 export async function handleLineWebhook(request: Request) {
   const { entries, unavailable } = lineEntries()

@@ -24,7 +24,9 @@ export function useWorkflowRuns(
           ? runs + '?' + new URLSearchParams({ workflow })
           : runs
       const response = await requestOk(path, { signal })
-      return ((await response.json()) as { runs: Array<ManualRun> }).runs
+      return runId
+        ? [(await response.json()) as ManualRun]
+        : ((await response.json()) as { workflow_runs: Array<ManualRun> }).workflow_runs
     },
   })
 }

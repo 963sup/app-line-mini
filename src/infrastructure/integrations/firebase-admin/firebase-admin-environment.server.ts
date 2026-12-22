@@ -2,7 +2,7 @@ import { serverEnv } from '../../../environments/environment-server.server.ts'
 import {
   emulatorProject,
   isLoopbackEmulator,
-} from '../firebase/emulators/firebase-address.protocol.ts'
+} from '../../../environments/environment-emulator.config.ts'
 
 /** Resolve the complete provider target before obtaining a privileged SDK client.
  * Optional integrations remain independent; partial emulator wiring is never a cloud fallback.

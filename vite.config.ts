@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 import firebaseConfig from './firebase.json' with { type: 'json' }
-import { isLoopbackEmulator } from './src/infrastructure/integrations/firebase/emulators/firebase-address.protocol.ts'
+import { isLoopbackEmulator } from './src/environments/environment-emulator.config.ts'
 import { defineConfig, resolveConfig } from 'vite'
 import type { UserConfig } from 'vite'
 import { tanstackStart } from '@tanstack/react-start/plugin/vite'

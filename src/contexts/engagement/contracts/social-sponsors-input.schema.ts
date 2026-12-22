@@ -1,6 +1,8 @@
-import { resourceSegmentSchema } from '../../../core/resource/resource-input.core.ts'
+import { isResourceSegment } from '../../../core/resource/resource-input.core.ts'
 import * as v from 'valibot'
 import { isOrganizationId } from '../../governance/contracts/organization-public.api.ts'
+
+const resourceSegmentSchema = v.custom<string>(isResourceSegment)
 
 const url = v.pipe(
   v.string(),

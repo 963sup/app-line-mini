@@ -1,8 +1,7 @@
 import { maxExtractionSources, validExtractionSources } from './resource-public.api.ts'
 import * as v from 'valibot'
-import { resourceFieldSchema } from '../../../core/resource/resource-input.core.ts'
+import { fileDigestSchema as digest, resourceFieldSchema } from './resource-input-fields.schema.ts'
 
-const digest = v.pipe(v.string(), v.regex(/^[a-f0-9]{64}$/))
 const source = v.strictObject({ fileId: digest, revisionId: digest })
 const field = v.pipe(v.string(), v.trim(), v.maxLength(512), v.regex(/^[^\r\n]*$/))
 /** Only these literal fields may become preview rows. */

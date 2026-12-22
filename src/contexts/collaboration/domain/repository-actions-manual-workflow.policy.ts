@@ -15,6 +15,7 @@ type WorkflowAttempt = Readonly<{
   conclusion?: 'success' | 'failure' | 'cancelled'
   startedAt?: number
   completedAt?: number
+  debugLogging?: boolean
   log?: string
   artifact?: Inventory
 }>
@@ -101,7 +102,12 @@ export function queueRun(input: {
     conclusion: null,
   }
 }
-export function retryRun(run: ManualRun, actorId: string, at: number): ManualRun | undefined {
+export function retryRun(
+  run: ManualRun,
+  actorId: string,
+  at: number,
+  debugLogging = false,
+): ManualRun | undefined {
   const previous = run.attempts.at(-1)
   if (
     !previous ||
@@ -116,7 +122,13 @@ export function retryRun(run: ManualRun, actorId: string, at: number): ManualRun
     ...run,
     attempts: [
       ...run.attempts,
-      { number: previous.number + 1, actorId, queuedAt: at, status: 'queued' },
+      {
+        number: previous.number + 1,
+        ...(debugLogging ? { debugLogging } : {}),
+        actorId,
+        queuedAt: at,
+        status: 'queued',
+      },
     ],
     conclusion: null,
   }
@@ -139,20 +151,28 @@ export function finishRun(
     at < previous.queuedAt
   )
     return
-  if (
-    outcome.startedAt !== undefined &&
-    attemptTiming(previous.queuedAt, outcome.startedAt, at)?.processingMs === undefined
-  )
-    return
+  const timing = attemptTiming(previous.queuedAt, outcome.startedAt, at)
+  if (outcome.startedAt !== undefined && timing?.processingMs === undefined) return
+  const summary = outcome.conclusion === 'success' ? 'Snapshot inventory completed' : outcome.log
+  const log =
+    previous.debugLogging && timing
+      ? summary +
+        '\nAttempt ' +
+        previous.number +
+        ', queued ' +
+        timing.queueMs +
+        ' ms, processing ' +
+        timing.processingMs +
+        ' ms'
+      : summary
   const attempt: WorkflowAttempt = {
     ...previous,
     status: 'completed',
     conclusion: outcome.conclusion,
     completedAt: at,
     ...(outcome.startedAt === undefined ? {} : { startedAt: outcome.startedAt }),
-    ...(outcome.conclusion === 'success'
-      ? { artifact: outcome.artifact, log: 'Snapshot inventory completed' }
-      : { log: outcome.log }),
+    log,
+    ...(outcome.conclusion === 'success' ? { artifact: outcome.artifact } : {}),
   }
   return {
     ...run,
@@ -173,10 +193,7 @@ export function inventoryOutcome(
 }
 
 /** The only public workflow reads a pinned immutable snapshot and produces real inventory data. */
-export function inventorySnapshot(
-  commits: ReadonlyArray<Commit>,
-  id: string,
-): Inventory | undefined {
+function inventorySnapshot(commits: ReadonlyArray<Commit>, id: string): Inventory | undefined {
   const map = new Map(commits.map((c) => [c.id, c]))
   const commit = map.get(id)
   if (

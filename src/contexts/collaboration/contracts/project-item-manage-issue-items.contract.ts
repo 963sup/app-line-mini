@@ -1,6 +1,7 @@
 import * as v from 'valibot'
 import type { OperationContract } from '../../../core/operation/operation-contract.core.ts'
-import { resourceFieldSchema } from '../../../core/resource/resource-input.core.ts'
+import { resourceFieldSchema } from './project-resource-fields.schema.ts'
+
 import type { ManageIssueItemsCommand } from '../ports/inbound/project-manage-issue-items.in-port.ts'
 
 const add = {

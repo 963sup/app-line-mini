@@ -550,6 +550,8 @@
     ["repository/activity/repository-activity/checkOut", "repository/activity/repository-activity/checkIn", "resource/human/human/cancelMovement"],
     []
   ],
+  ["participation.interval-pair", "workforce/participation-interval", "domain", ["HUMAN-INTERVAL-01"], ["resource/human/human/startBreak", "resource/human/human/endBreak", "resource/human/human/cancelMovement"], []],
+  ["participation.available-actions", "workforce/participation-interval", "domain", ["HUMAN-INTERVAL-02"], ["resource/human/human/list"], []],
   ["schedule.day-segments", "workforce/scheduling", "domain", ["HUMAN-SCHEDULE-01"], [], []],
   ["time.organization-scope", "workforce/working-time", "authorization", ["HUMAN-ORG-01"], ["workforce/time/organization-time/read", "workforce/time/organization-time/publish", "workforce/time/organization-time/review"], []],
   ["time.interval-union", "workforce/working-time", "domain", ["HUMAN-TIME-01"], [], []],
@@ -618,6 +620,7 @@
       "IAM-SESSION-01"
     ],
     [
+      "iam/profile/read-current-user",
       "account/session.create",
       "account/session.end"
     ],

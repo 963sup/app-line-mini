@@ -1,8 +1,5 @@
+import { resourceFieldSchema, resourceInputSchema } from './repository-resource-fields.schema.ts'
 import * as v from 'valibot'
-import {
-  parsedResourceInput,
-  resourceFieldSchema,
-} from '../../../core/resource/resource-input.core.ts'
 import { parseReadWikiInput } from './repository-read-wiki-input.schema.ts'
 
 const scope = { subject: resourceFieldSchema, repositoryId: resourceFieldSchema }
@@ -30,23 +27,21 @@ const revisionOutput = v.union([
   failure,
 ])
 
+const inputSchema = resourceInputSchema(parseReadWikiInput)
 const actions = {
   list: {
     operationId: 'repository.wiki.list',
-    input: parsedResourceInput({ ...scope, slug: absent, version: absent }, parseReadWikiInput),
+    input: inputSchema({ ...scope, slug: absent, version: absent }),
     output: listOutput,
   },
   read: {
     operationId: 'repository.wiki.read',
-    input: parsedResourceInput({ ...scope, slug: v.string(), version: absent }, parseReadWikiInput),
+    input: inputSchema({ ...scope, slug: v.string(), version: absent }),
     output: revisionOutput,
   },
   revision: {
     operationId: 'repository.wiki.revision',
-    input: parsedResourceInput(
-      { ...scope, slug: v.string(), version: v.number() },
-      parseReadWikiInput,
-    ),
+    input: inputSchema({ ...scope, slug: v.string(), version: v.number() }),
     output: revisionOutput,
   },
 }

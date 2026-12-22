@@ -1,7 +1,9 @@
-import { asciiResourceIdSchema } from '../../../core/resource/resource-input.core.ts'
+import { isAsciiResourceId } from '../../../core/resource/resource-input.core.ts'
 import { candidateFields } from './channel-conversation-candidate.schema.ts'
 import type { FixedFileReference } from '../../operations/contracts/resource-public.api.ts'
 import * as v from 'valibot'
+
+const asciiResourceIdSchema = v.custom<string>(isAsciiResourceId)
 
 const groupId = v.pipe(v.string(), v.regex(/^C[0-9a-f]{32}$/i))
 const destination = v.pipe(v.string(), v.regex(/^U[0-9a-f]{32}$/i))

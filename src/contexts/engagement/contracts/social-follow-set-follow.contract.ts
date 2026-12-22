@@ -1,6 +1,11 @@
 import * as v from 'valibot'
 import type { OperationContract } from '../../../core/operation/operation-contract.core.ts'
-import { resourceFieldSchema } from '../../../core/resource/resource-input.core.ts'
+import {
+  isResourceField,
+  missingResourceField,
+} from '../../../core/resource/resource-input.core.ts'
+
+const resourceFieldSchema = v.custom<string>(isResourceField, missingResourceField)
 
 export const setFollowContract = {
   operationId: 'account.profile.setFollow',

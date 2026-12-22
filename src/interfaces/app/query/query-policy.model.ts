@@ -39,7 +39,7 @@ type Demand = {
 
 /** The joining observer is already attached. Passive observers cannot keep
  * a previous read current when the first active reader returns. */
-export const demandPolicy = {
+const demandPolicy = {
   staleTime: 0,
   gcTime: 0,
   retry: false,

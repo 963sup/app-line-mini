@@ -19,12 +19,27 @@ export async function manageWorkflow({ data }: { data: WorkflowCommand }): Promi
   const response = await fetch(root + path, {
     method: data.action === 'enable' || data.action === 'disable' ? 'PUT' : 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify(data),
+    body: JSON.stringify(
+      data.action === 'dispatch'
+        ? {
+            subject: data.subject,
+            requestId: data.requestId,
+            ref: data.branch,
+            inputs: { expectedHeadCommitId: data.expectedHeadCommitId },
+            return_run_details: true,
+          }
+        : data,
+    ),
   })
   if (response.status === 204 && (data.action === 'enable' || data.action === 'disable'))
     return { status: 'ok' }
   const result = (await response.json()) as Result | null
   if (!result || typeof result.status !== 'string' || (result.status === 'ok' && !response.ok))
     throw Error('Workflow response not confirmed')
+  if (data.action === 'dispatch' && result.status === 'ok') {
+    if (!('workflow_run_id' in result) || typeof result.workflow_run_id !== 'string')
+      throw Error('Missing workflow run')
+    return { status: 'ok', runId: result.workflow_run_id }
+  }
   return result
 }

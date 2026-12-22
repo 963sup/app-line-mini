@@ -1,10 +1,6 @@
+import { resourceFieldSchema } from './organization-resource-fields.schema.ts'
 import { governanceScope } from './organization-ownership-input.schema.ts'
 import * as v from 'valibot'
-import {
-  parsedResourceInput,
-  resourceFieldSchema,
-} from '../../../core/resource/resource-input.core.ts'
-import { parseChangeOwnerEligibilityInput } from './organization-change-owner-eligibility-input.schema.ts'
 
 const scope = {
   ...governanceScope,
@@ -24,17 +20,11 @@ const actions = {
   },
   'add-member': {
     operationId: 'iam.member.add',
-    input: parsedResourceInput(
-      { ...scope, action: v.literal('add-member') },
-      parseChangeOwnerEligibilityInput,
-    ),
+    input: v.object({ ...scope, action: v.literal('add-member') }),
   },
   'remove-member': {
     operationId: 'iam.member.remove',
-    input: parsedResourceInput(
-      { ...scope, action: v.literal('remove-member') },
-      parseChangeOwnerEligibilityInput,
-    ),
+    input: v.object({ ...scope, action: v.literal('remove-member') }),
   },
 }
 
@@ -49,3 +39,8 @@ export const changeOwnerEligibilityContract = {
   ]),
   output: output,
 } as const
+
+/** Versioned membership changes exclude the separate visibility action. */
+export type EligibilityCommand = v.InferOutput<
+  (typeof actions)['add-member' | 'remove-member']['input']
+>

@@ -11,7 +11,7 @@ type DigestCache = NonNullable<NonNullable<Conversation['digest']>['cached']>
 type Permitted = (record: Conversation) => Promise<boolean>
 
 /** Commit the job and cursor advance atomically, including expired slots, so retries account for every period. */
-export async function scheduleConversationDigest(
+async function scheduleConversationDigest(
   record: Conversation | undefined,
   cutoff: number,
   now: number,
@@ -31,7 +31,7 @@ export async function scheduleConversationDigest(
 }
 
 /** Recheck the live binding, policy and subscription version on reads and commits within the delivery window. */
-export async function authorizedDigest(
+async function authorizedDigest(
   record: Conversation | undefined,
   period: DigestPeriod,
   now: number,
@@ -107,7 +107,7 @@ export function finishDigestContent(
  * Commit one due period. The cursor and its outbox entry share the supplied
  * transaction; expired periods are still accounted for.
  */
-export async function commitDigestPeriod(
+async function commitDigestPeriod(
   record: Conversation | undefined,
   cutoff: number,
   now: number,
@@ -135,7 +135,7 @@ export async function commitDigestPeriod(
 }
 
 /** Provider calls occur between two authorized snapshots, never inside a retriable transaction. */
-export async function resolveDigestContent<TResult>(
+async function resolveDigestContent<TResult>(
   slot: number,
   ports: {
     prepare: () => Promise<AuthorizedDigest | undefined>

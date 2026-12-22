@@ -1,5 +1,5 @@
 import * as v from 'valibot'
-import { resourceFieldSchema } from '../../../core/resource/resource-input.core.ts'
+import { resourceFieldSchema } from './repository-resource-fields.schema.ts'
 
 const name = v.pipe(resourceFieldSchema, v.trim(), v.maxLength(80))
 const output = v.object({ status: v.picklist(['ok', 'not-found', 'forbidden', 'unauthenticated']) })

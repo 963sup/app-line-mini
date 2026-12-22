@@ -8,7 +8,7 @@ import {
   processReply,
 } from '../../../infrastructure/integrations/line/messaging/delivery/line-reply.server.ts'
 import { lineEntries } from './line-messaging-line-entries.server.ts'
-import { openInbox } from '../../../infrastructure/persistence/messaging/messaging-line-inbox.server.ts'
+import { openInbox } from '../../dependencies/line-messaging/firestore/line-messaging-queues.server.ts'
 import { sendLineDelivery } from './line-messaging-line-delivery.server.ts'
 
 export type { LineJob }

@@ -469,7 +469,7 @@ const archiveCalls = [
   ['empty', 12],
   ['blocked', 12],
 ]
-const downloads = [['blob'], ['empty'], ['blocked']]
+const downloads = ['blob', 'empty', 'blocked'].map((id) => [id, 8 * 1024 * 1024])
 const archived = ['LINE-image-image', 'LINE-audio-audio', 'label', 'label'].map((name) => ({
   name,
   bytes: [1, 2],

@@ -1,7 +1,7 @@
 import type { resolveLineBinding } from '../domain/iam-identity-line-binding.entity.ts'
 
 /** 只為平台已驗證、已登記且仍有效的帳戶簽發既有 Session 使用的登入憑證。 */
-export async function exchangeLineCredential(
+async function exchangeLineCredential(
   credential: string,
   ports: {
     verify: (credential: string) => Promise<{ subject: string } | null>

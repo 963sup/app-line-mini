@@ -16,7 +16,7 @@ import type {
 } from '../domain/repository-content-announcement.aggregate.ts'
 
 /** Collect currently published announcements in the order requested by the viewer. */
-export async function readAnnouncementFeed(
+async function readAnnouncementFeed(
   references: ReadonlyArray<AnnouncementReference>,
   read: (reference: AnnouncementReference) => Promise<Announcement | undefined>,
 ) {

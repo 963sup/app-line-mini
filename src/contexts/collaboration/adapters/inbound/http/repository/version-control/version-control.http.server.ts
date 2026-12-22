@@ -1,3 +1,5 @@
+import { setPropertiesContract } from '../../../../../contracts/repository-version-control-set-properties.contract.ts'
+import { setTopicsContract } from '../../../../../contracts/repository-version-control-set-topics.contract.ts'
 import { resolveRepositoryRoute } from '../repository/resolve-repository.http.server.ts'
 import type { RepositoryRoute } from '../repository/resolve-repository.http.server.ts'
 import { isInputRecord } from '../../../../../../../core/operation/operation-record.core.ts'
@@ -61,7 +63,10 @@ function pageOf<T>(
 function collectionQuery(request: Request, params: { ownerId: string; repositoryId: string }) {
   const q = new URL(request.url).searchParams
   const entries = Object.fromEntries(q)
-  if (q.size !== Object.keys(entries).length || 'ownerId' in entries || 'repositoryId' in entries)
+  if (
+    q.size !== Object.keys(entries).length ||
+    Object.keys(entries).some((key) => Object.hasOwn(params, key))
+  )
     throw Error('Ambiguous query')
   return { ...entries, ...params }
 }
@@ -220,7 +225,7 @@ export async function readCommit({
         ),
       ),
     {},
-    () => ({ ...params }),
+    () => collectionQuery(request, params),
   )
 }
 
@@ -241,12 +246,16 @@ export async function compareCommits({
         compareCommitsContract.output,
         await httpResult(
           withPrincipal(request, input, (actor, fields) =>
-            readVersionResourceForActor(actor, fields, { ...fields, kind: 'compare' }),
+            readVersionResourceForActor(actor, fields, {
+              ...fields,
+              kind: 'compare',
+              paged: ['page', 'per_page'].some((key) => new URL(request.url).searchParams.has(key)),
+            }),
           ),
         ),
       ),
     {},
-    () => ({ ...params }),
+    () => collectionQuery(request, params),
   )
 }
 
@@ -455,5 +464,63 @@ export async function readProperties({
     },
     {},
     () => params,
+  )
+}
+
+export async function setTopics({
+  request,
+  params: route,
+}: {
+  request: Request
+  params: RepositoryRoute
+}) {
+  const params = await resolveRepositoryRoute(request, route)
+  if (params instanceof Response) return params
+  return contractJsonEndpoint(
+    request,
+    setTopicsContract,
+    async (input) => {
+      const { names, ...scope } = input
+      const command = { ...scope, action: 'set-topics' as const, topics: names }
+      const result = await httpResult(withPrincipal(request, command, manageVersionControlForActor))
+      return result.status === 'ok' ? { status: 'ok' as const, names } : result
+    },
+    { limit: 422 },
+    (body) => {
+      if (!isInputRecord(body) || 'ownerId' in body || 'repositoryId' in body)
+        throw Error('Resource is supplied by the route')
+      return { ...body, ...params }
+    },
+  )
+}
+
+export async function setProperties({
+  request,
+  params: route,
+}: {
+  request: Request
+  params: RepositoryRoute
+}) {
+  const params = await resolveRepositoryRoute(request, route)
+  if (params instanceof Response) return params
+  return contractJsonEndpoint(
+    request,
+    setPropertiesContract,
+    async (input) => {
+      const { properties, ...scope } = input
+      const command = {
+        ...scope,
+        action: 'set-properties' as const,
+        properties: properties.map((p) => ({ name: p.property_name, value: p.value })),
+      }
+      const result = await httpResult(withPrincipal(request, command, manageVersionControlForActor))
+      return result
+    },
+    { limit: 422 },
+    (body) => {
+      if (!isInputRecord(body) || 'ownerId' in body || 'repositoryId' in body)
+        throw Error('Resource is supplied by the route')
+      return { ...body, ...params }
+    },
   )
 }

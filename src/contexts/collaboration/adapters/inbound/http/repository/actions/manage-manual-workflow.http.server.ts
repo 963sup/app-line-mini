@@ -41,7 +41,31 @@ export async function dispatchWorkflow({
   return contractJsonEndpoint(
     request,
     dispatchWorkflowContract,
-    (input) => httpResult(withPrincipal(request, input, manageManualWorkflowForActor)),
+    async (input) => {
+      const { ref, inputs, return_run_details: _, ...scope } = input
+      const result = await httpResult(
+        withPrincipal(
+          request,
+          { ...scope, branch: ref, expectedHeadCommitId: inputs.expectedHeadCommitId },
+          manageManualWorkflowForActor,
+        ),
+      )
+      if (result.status !== 'ok') return result
+      if (!result.runId) throw Error('Missing committed run identifier')
+      const path =
+        '/' +
+        encodeURIComponent(route.owner) +
+        '/' +
+        encodeURIComponent(route.repo) +
+        '/actions/runs/' +
+        encodeURIComponent(result.runId)
+      return {
+        status: 'ok' as const,
+        workflow_run_id: result.runId,
+        run_url: new URL('/api/repos' + path, request.url).href,
+        html_url: new URL(path, request.url).href,
+      }
+    },
     { limit: 422 },
     (body) => bind(body, params, 'dispatch'),
   )

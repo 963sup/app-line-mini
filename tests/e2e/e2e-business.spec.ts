@@ -128,6 +128,32 @@ test('versioned content rejects stale writes and isolates private revisions', as
       '/api/repos/' + (await repositoryOwnerName(ownerId)) + '/' + repo.body.repository.name
     const control = path + '/version-control'
     const subject = ownerId
+    const topics = {
+      subject,
+      requestId: randomUUID(),
+      names: ['Site', 'site', 'Build'],
+      expectedVersion: 0,
+    }
+    expect(await api(page, path + '/topics', topics, 'PUT')).toMatchObject({
+      code: 200,
+      body: { names: ['build', 'site'] },
+    })
+    expect((await api(page, path + '/topics', topics, 'PUT')).code).toBe(200)
+    expect(
+      (await api(page, path + '/topics', { ...topics, requestId: randomUUID() }, 'PUT')).code,
+    ).toBe(409)
+    const properties = path + '/properties/values'
+    const patch = await page.request.patch(properties, {
+      headers: { origin: 'http://127.0.0.1:15873' },
+      data: {
+        subject,
+        requestId: randomUUID(),
+        expectedVersion: 1,
+        properties: [{ property_name: 'site', value: 'west' }],
+      },
+    })
+    expect(patch.status()).toBe(204)
+    expect((await api(page, properties)).body).toEqual([{ property_name: 'site', value: 'west' }])
     const initialize = { action: 'initialize', subject, requestId: randomUUID() }
     expect(await api(page, control, initialize)).toMatchObject({
       code: 200,

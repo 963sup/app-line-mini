@@ -1,4 +1,7 @@
-import { personal } from '../../../contexts/communication/contracts/channel-application.api.ts'
+import {
+  canReplyPrivately,
+  personal,
+} from '../../../contexts/communication/contracts/channel-application.api.ts'
 import { personalEvent } from '../../../contexts/communication/adapters/inbound/line/line-personal.adapter.ts'
 import type { WebhookBatch } from '../../../contexts/communication/adapters/inbound/line/line-payload.adapter.ts'
 import { adminFirestore } from '../../../infrastructure/integrations/firebase-admin/firestore/firebase-admin-firestore.server.ts'
@@ -69,22 +72,14 @@ export async function handlePersonal(
       )
     })
     if (!response) continue
-    const valid = await readFirestoreSnapshot(db, async (scope) => {
-      for (const item of response.used) {
-        const record = await scopedConversation(scope, destination, item.groupId).read()
-        if (
-          !record ||
-          record.policy.id !== item.policyId ||
-          (item.revision !== undefined &&
-            (record.revision !== item.revision ||
-              (record.noteRevision ?? 0) !== item.noteRevision)) ||
-          record.policy.subject !== subject ||
-          !(await conversationPermitted(scope, item.groupId, record))
-        )
-          return false
-      }
-      return true
-    })
+    const valid = await readFirestoreSnapshot(db, (scope) =>
+      canReplyPrivately(
+        subject,
+        response.used,
+        (groupId) => scopedConversation(scope, destination, groupId).read(),
+        (groupId, record) => conversationPermitted(scope, groupId, record),
+      ),
+    )
     if ((await principalForLineAccount(user))?.subject === subject)
       await reply(token, valid ? response.text : '授權已失效', 'personal')
   }

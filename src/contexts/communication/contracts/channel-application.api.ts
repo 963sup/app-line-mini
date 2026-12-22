@@ -47,7 +47,7 @@ export {
 } from '../application/channel-operate-conversation.command.ts'
 
 export { memberAnswer } from '../application/channel-member-answer.query.ts'
-export { personal } from '../application/channel-personal.command.ts'
+export { canReplyPrivately, personal } from '../application/channel-personal.command.ts'
 export { dailyBudget } from '../application/channel-daily-budget.command.ts'
 export { checkAssistant } from '../application/channel-check-assistant.command.ts'
 export {

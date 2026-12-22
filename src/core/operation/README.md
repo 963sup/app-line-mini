@@ -85,9 +85,9 @@ Published dispatch endpoints may maintain multiple Operation IDs in the same con
 
 ### Legacy Parser Migration
 
-Legacy parsers with remaining consumers may form named Schemas through `parsedResourceInput` (`core/resource/input.ts`). Each resource/intent first declares its own input fields; the source parser then applies existing normalization and rejection rules, and the Adapter must validate the result of the same named contract. This purely technical bridge owns no business dispatch, resource ownership, or authorization policy; new operations should preferentially use source Schemas directly. Published aliases must not create duplicate authoritative IDs for the same business intent.
+Legacy parsers with remaining consumers may form named Schemas with source-owned Valibot schemas and the pure `tryResourceInput` helper in [Core](../resource/resource-input.core.ts). Each resource/intent first declares its own input fields; the source parser then applies existing normalization and rejection rules, and the Adapter must validate the result of the same named contract. This purely technical bridge owns no business dispatch, resource ownership, or authorization policy; new operations should preferentially use source Schemas directly. Published aliases must not create duplicate authoritative IDs for the same business intent.
 
-Valibot wiring for resource fields is limited to the existing admission scope of `core/resource/input.ts`; source operation normalization is provided by the Context. `core/operation` remains framework-neutral and does not expand the Core package allowlist.
+Contexts assemble Valibot schemas and normalize operation inputs. Core supplies pure field checks without importing Valibot. `core/operation` remains framework-neutral and does not expand the Core package allowlist.
 
 <a id="操作清冊防退化"></a>
 

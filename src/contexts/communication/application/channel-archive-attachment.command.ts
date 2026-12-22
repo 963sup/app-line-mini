@@ -29,10 +29,7 @@ export async function archiveConversationAttachment(
 }
 
 /** Uploading under one owner must never publish into a changed ownership generation. */
-export function sameAttachmentTarget(
-  expected: AttachmentTarget,
-  current: AttachmentTarget | undefined,
-) {
+function sameAttachmentTarget(expected: AttachmentTarget, current: AttachmentTarget | undefined) {
   return (
     !!current &&
     expected.repositoryId === current.repositoryId &&

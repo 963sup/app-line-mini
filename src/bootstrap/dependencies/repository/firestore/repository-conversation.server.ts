@@ -5,7 +5,7 @@ import {
   readFirestoreSnapshot,
 } from '../../../../infrastructure/integrations/firebase-admin/firestore/firebase-admin-unit-of-work.server.ts'
 import { dueDigestLocations } from '../../../../contexts/communication/adapters/outbound/persistence/channel/firestore/channel-conversation.server.ts'
-import { deliveryOutbox } from '../../../../infrastructure/persistence/messaging/messaging-line-outbox.server.ts'
+import { deliveryOutbox } from '../../line-messaging/firestore/line-messaging-queues.server.ts'
 
 export function conversationTransactions(db: AdminFirestore) {
   return {

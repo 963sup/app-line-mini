@@ -10,17 +10,19 @@
  * Ensures proper module resolution by running from skill directory.
  */
 
-const fs = require('fs');
-const path = require('path');
-const { randomUUID } = require('crypto');
-const invocationDir = process.cwd();
-process.chdir(__dirname);
+import fs from 'node:fs'
+import path from 'node:path'
+import { randomUUID } from 'node:crypto'
+import { pathToFileURL } from 'node:url'
+
+const invocationDir = process.cwd()
+process.chdir(import.meta.dirname)
 
 function inputFile(pathValue) {
-  const target = path.resolve(invocationDir, pathValue);
-  const stat = fs.lstatSync(target);
-  if (stat.isSymbolicLink() || !stat.isFile()) throw new Error('Script must be a regular file');
-  return target;
+  const target = path.resolve(invocationDir, pathValue)
+  const stat = fs.lstatSync(target)
+  if (stat.isSymbolicLink() || !stat.isFile()) throw new Error('Script must be a regular file')
+  return target
 }
 
 /**
@@ -28,10 +30,10 @@ function inputFile(pathValue) {
  */
 function checkPlaywrightInstalled() {
   try {
-    require.resolve('playwright');
-    return true;
-  } catch (e) {
-    return false;
+    import.meta.resolve('playwright')
+    return true
+  } catch {
+    return false
   }
 }
 
@@ -39,34 +41,34 @@ function checkPlaywrightInstalled() {
  * Get code to execute from various sources
  */
 function getCodeToExecute() {
-  const args = process.argv.slice(2);
+  const args = process.argv.slice(2)
 
   // Case 1: File path provided
   if (args.length > 0 && fs.existsSync(path.resolve(invocationDir, args[0]))) {
-    const filePath = inputFile(args[0]);
-    console.log(`📄 Executing file: ${filePath}`);
-    return fs.readFileSync(filePath, 'utf8');
+    const filePath = inputFile(args[0])
+    console.log(`📄 Executing file: ${filePath}`)
+    return fs.readFileSync(filePath, 'utf8')
   }
 
   // Case 2: Inline code provided as argument
   if (args.length > 0) {
-    console.log('⚡ Executing inline code');
-    return args.join(' ');
+    console.log('⚡ Executing inline code')
+    return args.join(' ')
   }
 
   // Case 3: Code from stdin
   if (!process.stdin.isTTY) {
-    console.log('📥 Reading from stdin');
-    return fs.readFileSync(0, 'utf8');
+    console.log('📥 Reading from stdin')
+    return fs.readFileSync(0, 'utf8')
   }
 
   // No input
-  console.error('❌ No code to execute');
-  console.error('Usage:');
-  console.error('  node run.js script.js          # Execute file');
-  console.error('  node run.js "code here"        # Execute inline');
-  console.error('  cat script.js | node run.js    # Execute from stdin');
-  process.exit(1);
+  console.error('❌ No code to execute')
+  console.error('Usage:')
+  console.error('  node run.js script.js          # Execute file')
+  console.error('  node run.js "code here"        # Execute inline')
+  console.error('  cat script.js | node run.js    # Execute from stdin')
+  process.exit(1)
 }
 
 /**
@@ -74,12 +76,12 @@ function getCodeToExecute() {
  */
 function wrapCodeIfNeeded(code) {
   // Check if code already has require() and async structure
-  const hasRequire = code.includes('require(');
-  const hasAsyncIIFE = code.includes('(async () => {') || code.includes('(async()=>{');
+  const hasRequire = code.includes('require(')
+  const hasAsyncIIFE = code.includes('(async () => {') || code.includes('(async()=>{')
 
   // If it's already a complete script, return as-is
   if (hasRequire && hasAsyncIIFE) {
-    return code;
+    return code
   }
 
   // If it's just Playwright commands, wrap in full template
@@ -119,7 +121,7 @@ function getContextOptionsWithHeaders(options = {}) {
     process.exit(1);
   }
 })();
-`;
+`
   }
 
   // If has require but no async wrapper
@@ -136,54 +138,57 @@ function getContextOptionsWithHeaders(options = {}) {
     process.exit(1);
   }
 })();
-`;
+`
   }
 
-  return code;
+  return code
 }
 
 /**
  * Main execution
  */
 async function main() {
-  console.log('🎭 Playwright Skill - Universal Executor\n');
+  console.log('🎭 Playwright Skill - Universal Executor\n')
 
   // Check Playwright installation
   if (!checkPlaywrightInstalled()) {
-    throw new Error('Playwright missing: review and run npm run setup explicitly first.');
+    throw new Error('Playwright missing: review and run npm run setup explicitly first.')
   }
 
   // Get code to execute
-  const rawCode = getCodeToExecute();
-  const code = wrapCodeIfNeeded(rawCode);
+  const rawCode = getCodeToExecute()
+  const code = wrapCodeIfNeeded(rawCode)
 
   // Create temporary file for execution
-  const tempFile = path.join(__dirname, `.temp-execution-${randomUUID()}.js`);
+  const tempFile = path.join(import.meta.dirname, `.temp-execution-${randomUUID()}.cjs`)
 
   try {
     // Write code to temp file
-    fs.writeFileSync(tempFile, code, { encoding: 'utf8', mode: 0o600, flag: 'wx' });
-    process.once('exit', () => { try { fs.unlinkSync(tempFile); } catch (_) {} });
+    fs.writeFileSync(tempFile, code, { encoding: 'utf8', mode: 0o600, flag: 'wx' })
+    process.once('exit', () => {
+      try {
+        fs.unlinkSync(tempFile)
+      } catch {}
+    })
 
     // Execute the code
-    console.log('🚀 Starting automation...\n');
-    require(tempFile);
+    console.log('🚀 Starting automation...\n')
+    await import(pathToFileURL(tempFile).href)
 
     // Remove only this invocation’s file on normal process exit
     // This allows long-running async operations to complete safely
-
   } catch (error) {
-    console.error('❌ Execution failed:', error.message);
+    console.error('❌ Execution failed:', error.message)
     if (error.stack) {
-      console.error('\n📋 Stack trace:');
-      console.error(error.stack);
+      console.error('\n📋 Stack trace:')
+      console.error(error.stack)
     }
-    process.exit(1);
+    process.exit(1)
   }
 }
 
 // Run main function
-main().catch(error => {
-  console.error('❌ Fatal error:', error.message);
-  process.exit(1);
-});
+main().catch((error) => {
+  console.error('❌ Fatal error:', error.message)
+  process.exit(1)
+})

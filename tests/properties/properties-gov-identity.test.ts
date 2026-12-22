@@ -1,8 +1,6 @@
+import { manageFirebaseSession } from '../../src/contexts/governance/adapters/inbound/http/iam/identity/firebase-session.http.server.ts'
 import { beforeEach, expect, it, vi } from 'vitest'
-import {
-  firebaseSessionPrincipal,
-  manageFirebaseSession,
-} from '../../src/bootstrap/operations/account/identity/account-firebase-session.server.ts'
+import { firebaseSessionPrincipal } from '../../src/bootstrap/operations/account/identity/account-firebase-session.server.ts'
 import { registeredLineIdentity } from '../../src/contexts/governance/application/iam-registered-line-identity.service.ts'
 
 const auth = vi.hoisted(() => ({

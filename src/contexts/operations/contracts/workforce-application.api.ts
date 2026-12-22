@@ -6,7 +6,7 @@ export { readOwnActiveParticipation } from '../application/workforce-active-part
 
 export { canEnableGroupCheckIn } from '../domain/workforce-attendance-check-in-access.policy.ts'
 
-export { toggleHumanInterval, operateHuman } from '../application/workforce-manage-human.command.ts'
+export { toggleBreak, operateHuman } from '../application/workforce-manage-human.command.ts'
 
 export { operateParticipation } from '../application/workforce-operate-participation.command.ts'
 

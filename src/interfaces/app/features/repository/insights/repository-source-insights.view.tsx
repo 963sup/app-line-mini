@@ -1,3 +1,4 @@
+import { NativeSelect } from '@/interfaces/shadcn/components/ui/native-select'
 import { failureText } from '@/interfaces/app/feedback/feedback-failure-text.model'
 import { ReadFailure } from '@/interfaces/app/feedback/feedback-read-failure.view'
 import { run as read } from '../../../../../contexts/collaboration/adapters/inbound/functions/repository/insights/read-source-insights.functions'
@@ -190,8 +191,7 @@ export function SourceInsights({
         <div className="grid items-start gap-3 lg:grid-cols-2">
           <label className="flex flex-wrap items-center gap-2 lg:col-span-2">
             {m.traffic_table_date()}
-            <select
-              className="rounded border bg-background p-2"
+            <NativeSelect
               value={chosen?.day ?? ''}
               onChange={(e) => setTrafficDate(e.target.value)}
             >
@@ -199,7 +199,7 @@ export function SourceInsights({
               {result.breakdown.map((r) => (
                 <option key={r.day}>{r.day}</option>
               ))}
-            </select>
+            </NativeSelect>
           </label>
           <TrafficTable
             title={m.traffic_sources()}

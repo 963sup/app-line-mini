@@ -16,6 +16,30 @@ import { listPersonalRepositoriesContract } from '../../../../../contracts/repos
 import { listOrganizationRepositoriesContract } from '../../../../../contracts/repository-list-organization-repositories.contract.ts'
 import { createOrganizationRepositoryContract } from '../../../../../contracts/repository-create-organization-repository.contract.ts'
 
+function directoryPage(
+  result:
+    | Awaited<ReturnType<typeof listRepositoriesForActor>>
+    | { status: 'unauthenticated' | 'forbidden' },
+  data: { ownerId: string; page: number; per_page: number; direction: 'asc' | 'desc' },
+) {
+  if (result.status !== 'ok')
+    return {
+      ...result,
+      message: result.status === 'forbidden' ? 'Forbidden' : 'Requires authentication',
+    }
+  const rows = data.direction === 'asc' ? result.repositories : [...result.repositories].reverse()
+  const start = (data.page - 1) * data.per_page
+  return rows.slice(start, start + data.per_page)
+}
+function directoryQuery(request: Request, ownerId: string) {
+  const params = new URL(request.url).searchParams
+  if (
+    new Set(params.keys()).size !== params.size ||
+    [...params.keys()].some((key) => !['sort', 'direction', 'per_page', 'page'].includes(key))
+  )
+    return null
+  return { ...Object.fromEntries(params), ownerId }
+}
 async function owner(request: Request, username: string, kind: 'User' | 'Organization') {
   const result = await withPrincipal(request, {}, (actor) =>
     resolveUsernameForActor(actor, { subject: actor.subject, username }),
@@ -43,7 +67,8 @@ export async function listUserRepositories({
     listRepositoriesContract,
     (data) => withPrincipal(request, data, listRepositoriesForActor),
     {},
-    () => ({ ownerId }),
+    () => directoryQuery(request, ownerId),
+    directoryPage,
   )
 }
 export async function listOrganizationRepositories({ request, params }: OrganizationRequest) {
@@ -54,7 +79,8 @@ export async function listOrganizationRepositories({ request, params }: Organiza
     listOrganizationRepositoriesContract,
     (data) => withPrincipal(request, data, listRepositoriesForActor),
     {},
-    () => ({ ownerId }),
+    () => directoryQuery(request, ownerId),
+    directoryPage,
   )
 }
 export async function listPersonalRepositories({ request }: { request: Request }) {
@@ -67,9 +93,10 @@ export async function listPersonalRepositories({ request }: { request: Request }
   return contractJsonEndpoint(
     request,
     listPersonalRepositoriesContract,
-    (data) => httpResult(withPrincipal(request, data, listRepositoriesForActor)),
+    (data) => withPrincipal(request, data, listRepositoriesForActor),
     {},
-    () => ({ ownerId: actor.subject }),
+    () => directoryQuery(request, actor.subject),
+    directoryPage,
   )
 }
 export function createPersonalRepository({ request }: { request: Request }) {

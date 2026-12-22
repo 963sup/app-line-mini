@@ -1,5 +1,7 @@
-import { asciiResourceIdSchema } from '../../../core/resource/resource-input.core.ts'
+import { isAsciiResourceId } from '../../../core/resource/resource-input.core.ts'
 import * as v from 'valibot'
+
+const asciiResourceIdSchema = v.custom<string>(isAsciiResourceId)
 
 const date = v.nullable(v.pipe(v.string(), v.regex(/^\d{4}-\d{2}-\d{2}$/u)))
 const title = v.pipe(v.string(), v.trim(), v.nonEmpty(), v.maxLength(512))

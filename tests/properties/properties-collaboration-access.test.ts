@@ -35,7 +35,7 @@ it('directory settings survive archival only for admins and owners, never granti
       const capabilities = repositoryDisclosure(access, 'directory', true)?.capabilities
       const row = { id: 'repo', name: 'repo', capabilities }
       expect(
-        parse(listRepositoriesContract.output, {
+        parse(listRepositoriesContract.rpcOutput, {
           status: 'ok',
           canCreate: owner,
           repositories: [row],

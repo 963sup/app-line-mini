@@ -8,10 +8,10 @@ Initial → Active: SDK enters callback, create new Scope; Active → Active: Ne
 
 Verify project, credentials, and endpoints; fix Admin App target environment; Auth and Session; Firestore; Storage REST.
 
-[App](firebase-admin-app.server.ts) · [Target](firebase-admin-environment.server.ts) · [Federated identity](firebase-admin-workload-identity.server.ts) · [Auth](auth/firebase-admin-identity.server.ts) · [Session](auth/firebase-admin-session-http.server.ts) · [Firestore](firestore/firebase-admin-firestore.server.ts) · [Native transactions](firestore/firebase-admin-native-transaction.server.ts) · [Scope](firestore/firebase-admin-transaction-scope.server.ts) · [Storage](storage/firebase-admin-objects.server.ts)
+[App](firebase-admin-app.server.ts) · [Target](firebase-admin-environment.server.ts) · [Federated identity](firebase-admin-workload-identity.server.ts) · [Auth](auth/firebase-admin-identity.server.ts) · [Session](../../../contexts/governance/adapters/inbound/http/iam/identity/firebase-session.http.server.ts) · [Firestore](firestore/firebase-admin-firestore.server.ts) · [Native transactions](firestore/firebase-admin-native-transaction.server.ts) · [Scope](firestore/firebase-admin-transaction-scope.server.ts) · [Storage](storage/firebase-admin-objects.server.ts)
 
 [Batch document reads and pagination](firestore/firebase-admin-query-documents.server.ts) retain original transaction and field masks. Fixed lists return snapshots in request order; callers determine exists when document is absent.
 
-Share only the pure [Emulator address contract](../firebase/emulators/firebase-address.protocol.ts) from Firebase. Bootstrap imports [the Firestore handle](firestore/firebase-admin-firestore.server.ts) and [work units and snapshots](firestore/firebase-admin-unit-of-work.server.ts) directly; source Contexts continue to own authorization and data.
+Share only the pure [Emulator address contract](../../../environments/environment-emulator.config.ts) from the environment layer. Bootstrap imports [the Firestore handle](firestore/firebase-admin-firestore.server.ts) and [work units and snapshots](firestore/firebase-admin-unit-of-work.server.ts) directly; source Contexts continue to own authorization and data.
 
 [Shared project wiring and verification](../firebase/README.md)

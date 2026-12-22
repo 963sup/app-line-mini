@@ -1,8 +1,6 @@
 import * as v from 'valibot'
-import {
-  isResourceField as isAccountId,
-  resourceFieldSchema,
-} from '../../../core/resource/resource-input.core.ts'
+import { resourceFieldSchema } from './organization-resource-fields.schema.ts'
+import { isResourceField as isAccountId } from '../../../core/resource/resource-input.core.ts'
 import { usernameTarget } from '../domain/organization-account-addressing.aggregate.ts'
 
 import {

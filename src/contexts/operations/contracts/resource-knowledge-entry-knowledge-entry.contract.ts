@@ -1,5 +1,7 @@
-import { asciiResourceIdSchema } from '../../../core/resource/resource-input.core.ts'
+import { isAsciiResourceId } from '../../../core/resource/resource-input.core.ts'
 import * as v from 'valibot'
+
+const asciiResourceIdSchema = v.custom<string>(isAsciiResourceId)
 
 const version = v.pipe(v.number(), v.safeInteger(), v.minValue(1))
 const scope = {

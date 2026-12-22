@@ -7,7 +7,7 @@
       "purpose": "登入工作階段",
       "risk": "P0",
       "challenge": "外部憑證經來源驗證才綁定主體，登出後舊會話失效",
-      "intents": ["account/firebase.exchangeToken", "account/session.create", "account/session.end"]
+      "intents": ["iam/profile/read-current-user", "account/firebase.exchangeToken", "account/session.create", "account/session.end"]
     },
     {
       "id": "directory-account",
@@ -406,12 +406,15 @@
       "risk": "P0",
       "challenge": "轉移須更新治理世代，封存及私有化影響後續讀寫",
       "intents": [
+        "repository/create-organization-repository",
+        "repository/list-personal-repositories",
+        "repository/list-organization-repositories",
         "repository/create-repository",
         "repository/list-repositories",
         "repository/read-public-container",
         "repository/repository/read-address",
         "repository/repository/manage-repository/archive",
-        "repository/repository/manage-repository/delete",
+        "repository/repository/delete-repository",
         "repository/repository.popular",
         "repository/repository/manage-repository/rename",
         "repository/repository.rows",
@@ -514,6 +517,7 @@
       "risk": "P1",
       "challenge": "留言歸屬來源，使用者對同目標同反應只算一次",
       "intents": [
+        "repository/issue/list-issue-comments",
         "repository/issue/manage-issue/comment",
         "repository/issue/manage-issue-comments/edit-comment",
         "repository/issue/manage-issue-comments/delete-comment",
@@ -988,8 +992,10 @@
     {
       "file": "tests/e2e/e2e-information.spec.ts",
       "title": "named repository addresses share numbers, isolate readers and follow renames",
-      "digest": "d47ce2fe05d096094d758869334d9f3a096b4882fc7301bd756d9c5b4710d328",
+      "digest": "2b7ccd342811ce748cdbb683a0dfc0905f17c72ccc6f53beaaa672875d1b2c75",
       "observations": {
+        "iam/profile/read-current-user": "登入主體讀回本人的穩定 ID 與目前名稱。",
+        "repository/issue/list-issue-comments": "建立前清單為空，留言後依頁數限制讀回同一議題的內容。",
         "repository/repository/read-address": "驗證大小寫、跨庫短引用、名稱移轉與私有庫拒絕。",
         "repository/issue/manage-issue/create": "議題與合併請求並行配號，重送沿用原編號。",
         "repository/version-control/create-pull": "共享交易計數器，重送不消耗新編號。",
@@ -1010,7 +1016,7 @@
     {
       "file": "tests/e2e/e2e-information.spec.ts",
       "title": "the same actor and request in two repositories cannot cross-resolve identical filenames",
-      "digest": "b3e64208b7d09577070100eb9f832eb1e1c678603b86adeae77d22117adb2132",
+      "digest": "d66f9b89a45128308cd42e966516412521c7d833ee2ad604b6dca206c337d0ae",
       "observations": {
         "content/file/write-file/create": "同一帳號在兩個庫使用相同鍵與相同檔名，得到獨立版次",
         "content/file.download": "兩個庫各自下載正確內容，互換來源庫拒絕",
@@ -1030,7 +1036,7 @@
     {
       "file": "tests/e2e/e2e-information.spec.ts",
       "title": "pinned knowledge follows current access and a revoked in-flight writer leaves no revision",
-      "digest": "914668adfee549db97d4165a38ca74bf14e01a081ec8bba9c2da228350b28f32",
+      "digest": "4c2837fbc8f402214b8b16c4c9952060cde6182fee0dd42d1e637de819f56b20",
       "observations": {
         "content/file/write-file/revise": "暫存後撤銷寫權，交易拒絕，物件與版本不增加",
         "content/knowledge-entry/draft": "錯誤檔案配對無法建稿，原證據建稿成功",
@@ -1044,7 +1050,7 @@
     {
       "file": "tests/e2e/e2e-information.spec.ts",
       "title": "issue list and detail keep the linked edition and omit a mismatched historical file",
-      "digest": "e0615a5c291fd75b14df3e3617506ed241d94220db0044eda7d2a44e50e95cc9",
+      "digest": "b1b954c63ebebb6505ad58e9bc2cfaef9bcc0d7233c63ee42c98673f17eff901",
       "observations": {
         "repository/issue/manage-issue-evidence/link": "固定首版且拒絕錯配與非法版次定位，拒絕後仍可在相同鍵建立測試資料",
         "repository/issue.detail": "詳情只回原本固定證據，忽略錯配與非法版次定位且不修復歷史列",
@@ -1070,7 +1076,7 @@
     {
       "file": "tests/e2e/e2e-line-management.spec.ts",
       "title": "project binding needs a fresh group mention and cannot reuse consumed proof",
-      "digest": "3d3dd34a60781230e162f17fc8e0cd260e8fa4135b0d5d64a78f6e5f750b5f1a",
+      "digest": "ef277f311dbd92cb50d86da3faaa48d6b851efee17921f1e97e64ce8591537a8",
       "observations": {
         "interaction/groupBinding/http": "專案綁定後由畫面填報並經 HTTP 重讀，跳階與重送交付衝突，完成質檢及驗收，解綁後工作不可見"
       }
@@ -1127,7 +1133,7 @@
     {
       "file": "tests/e2e/e2e-finance-replay.spec.ts",
       "title": "retrying a reward after the HTTP response is lost spends the budget once",
-      "digest": "6d744303276e3589f8eca9fd53b260f1d386b5ca9f297b7349a1a4363e03c2f3",
+      "digest": "95df3c6e7a107c76f337615c5e195101f6b7a5c90719e2c4239b4d0c706eb6fd",
       "observations": {
         "finance/disbursement/grant": "瀏覽器丟失回應後使用原意圖重送，預算與餘額只增加一次"
       }
@@ -1135,7 +1141,7 @@
     {
       "file": "tests/e2e/e2e-enterprise-admission.spec.ts",
       "title": "enterprise admission across separate owners and atomic transfer",
-      "digest": "37f7c5de77074f748f4f17eef022133bf91e6b7901f18793ed731af91d139022",
+      "digest": "44a46a92670f77f23ca8ba903d4695b019664349957612ccda2542110f2ad707",
       "observations": {
         "account/ownership/manage-owners/createInEnterprise": "拒絕非 Owner，重試同收據並重讀歸屬",
         "account/ownership/manage-owners/admission": "跨身分核准、重送、確認及介面取消後拒絕舊同意",
@@ -1163,7 +1169,7 @@
     {
       "file": "tests/e2e/e2e-business.spec.ts",
       "title": "my directory recomputes enterprise qualification across organizations without expanding account access",
-      "digest": "573e57e15b041a2f48d64a37f2e8ab53c193ec8d76c7d499dd326a86a717a256",
+      "digest": "231486e5d78c3d2a321e10c3c5c4d3d5dfe51c50cf67da61d7dc5aaa297fc7e0",
       "observations": {
         "account/list-my-accounts": "企業資格重算及跨帳戶拒絕"
       }
@@ -1171,7 +1177,7 @@
     {
       "file": "tests/e2e/e2e-business.spec.ts",
       "title": "only owners can change membership, teams and governance",
-      "digest": "267cfe000c63731a68c2b4ce76b8e060c24f391ec9a4e75e6b174ecfbf1c6bec",
+      "digest": "89ddea4ea5705d5763c3a0afe20275bb11f81565c429cea83539612ba99179ba",
       "observations": {
         "account/ownership/manage-owners/createOrganization": "組織建立版本 1",
         "account/ownership/manage-owners/createEnterprise": "非擁有者拒絕與本人建立",
@@ -1189,7 +1195,7 @@
     {
       "file": "tests/e2e/e2e-preference.spec.ts",
       "title": "private language survives session resume and rejects a stale account",
-      "digest": "585e34a35aa5b805de84adb6811fdecf567080db83ce63062a955839dacecffa",
+      "digest": "1fb64647ee6127de49a992e9113a6dcd7a9cab3e1af465130faf098afaae5e38",
       "observations": {
         "account/profile/user-profile/set-interface-locale": "跨帳戶拒絕、重載及覆寫"
       }
@@ -1197,7 +1203,7 @@
     {
       "file": "tests/e2e/e2e-repository.spec.ts",
       "title": "enterprise team write ends at unlink and cannot revive on relink",
-      "digest": "b67911424e3c3bd56c2ea51cd52fad810c851c95bb936b4cfc93458888934c5d",
+      "digest": "54c51e8eae817caba837e5bafc616e40405a6ffefbc11dc0e3ca3ef0d35462c0",
       "observations": {
         "account/team/manage-teams/link": "連結後可見，重連不復活原授權",
         "account/team/manage-teams/unlink": "解除後更新資格",
@@ -1228,7 +1234,7 @@
     {
       "file": "tests/e2e/e2e-repository.spec.ts",
       "title": "private repository access follows the active grant",
-      "digest": "90f2e60779b39c7c6b1bccf480486c55169d39f5267b399cbdab4381fae69151",
+      "digest": "d340d036989c688e7b3796097748cc94b431dd7944745e835431ac8c3236fc1b",
       "observations": {
         "repository/access/manage-access/inspect-direct": "初始角色與版本",
         "repository/access/manage-access/set-role": "設定、重試衝突、寫入者無管理能力及撤回",
@@ -1253,7 +1259,7 @@
     {
       "file": "tests/e2e/e2e-business.spec.ts",
       "title": "versioned content rejects stale writes and isolates private revisions",
-      "digest": "b4ee3957b0f838ba367d7ab1676bc1316c7251d67276eb0ffd3d9d52c502fd34",
+      "digest": "7e89b41fa33d0bc1de97a24298c9452d1fcf346de6048bdf084663dec44940e3",
       "observations": {
         "repository/version-control/initialize": "初始化預設分支",
         "repository/version-control/push": "提交重試與版本衝突",
@@ -1264,7 +1270,7 @@
     {
       "file": "tests/e2e/e2e-business.spec.ts",
       "title": "personal projects and expenses are private and versioned",
-      "digest": "a695709f60f73efc8325add633f9e5779cc12ac98b967daece9f28426e43b81a",
+      "digest": "f56bb4621166487e506fb0791fc972d367d0e77d4e7cb5bd76976f87052f61b0",
       "observations": {
         "project/create-project": "同 requestId 重送回傳相同結果",
         "project/list-my-projects": "本人可讀且具建立、管理與連結能力，另一帳戶不可見",
@@ -1286,7 +1292,7 @@
     {
       "file": "tests/e2e/e2e-business.spec.ts",
       "title": "a member submits evidence and only an independent manager can approve",
-      "digest": "1d7e75b80eb00964b239328ef2c9d7474a01f5634cf7dea9b7faaeb8051f6418",
+      "digest": "caceda363665efd2ef750900181311d9d3b3635d909b776e4571123b0d9067ab",
       "observations": {
         "finance/expense-claim/attachReceipt": "附證後版本更新",
         "finance/expense-claim/submitPersonal": "缺證拒絕及重送相同結果",

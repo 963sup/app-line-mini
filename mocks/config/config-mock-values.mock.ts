@@ -4,7 +4,7 @@ import { lineEntries } from '../../src/environments/environment-line.config.ts'
 export const mockChannelId = lineEntries.full.channelId
 export const mockSubject = 'U' + '1'.repeat(32)
 export const mockChannelSecret = 'local-webhook-test-secret'
-export const userAccessToken = 'local-liff-access-token'
+const userAccessToken = 'local-liff-access-token'
 
 // Keep browser and simulator fixtures deterministic across processes. No real signature.
 function mockIdentity(subject: string, name: string, accessToken: string) {
@@ -27,8 +27,6 @@ export const mockIdentities = [
   mockIdentity(mockSubject, 'Local developer', userAccessToken),
   mockIdentity('U' + '2'.repeat(32), 'Local owner', 'local-owner-access-token'),
 ] as const
-export const mockToken = mockIdentities[0].token
-export const mockOwnerToken = mockIdentities[1].token
 
 /** Independent synthetic LINE subjects with the familiar local login labels. */
 export const mockScopeKey = 'line-mock.test-scope'

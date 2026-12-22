@@ -1,6 +1,6 @@
 import * as v from 'valibot'
 import { dataFormats } from '../domain/repository-version-control-data-document.entity.ts'
-import { resourceFieldSchema } from '../../../core/resource/resource-input.core.ts'
+import { resourceFieldSchema } from './repository-resource-fields.schema.ts'
 
 export const branch = v.object({
   repositoryId: resourceFieldSchema,

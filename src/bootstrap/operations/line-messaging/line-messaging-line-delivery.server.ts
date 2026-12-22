@@ -6,11 +6,11 @@ import { mayDeliverLineGroup } from './line-messaging-line-group-delivery.server
 import type { adminFirestore } from '../../../infrastructure/integrations/firebase-admin/firestore/firebase-admin-firestore.server.ts'
 import { readFirestoreSnapshot } from '../../../infrastructure/integrations/firebase-admin/firestore/firebase-admin-unit-of-work.server.ts'
 import { runtimeMessagingClient } from '../../../infrastructure/integrations/line/messaging/line-runtime-client.server.ts'
-import { deliveryOutbox } from '../../../infrastructure/persistence/messaging/messaging-line-outbox.server.ts'
+import { deliveryOutbox } from '../../dependencies/line-messaging/firestore/line-messaging-queues.server.ts'
 import type {
   Delivery,
   DigestLocation,
-} from '../../../infrastructure/persistence/messaging/messaging-line-outbox.server.ts'
+} from '../../dependencies/line-messaging/firestore/line-messaging-queues.server.ts'
 import {
   checkLineDeliveryGuard,
   sendLinePush,

@@ -1,3 +1,4 @@
+import { conversationMediaByteLimit } from '../../../contracts/channel-public.api.ts'
 import type {
   AttachmentArchive,
   ConversationAttachment,
@@ -5,7 +6,7 @@ import type {
 } from '../../../contracts/channel-public.api.ts'
 
 type Rejection = { blocked: number | 'missing-credential' }
-type Download = (id: string, limit?: number) => Promise<Uint8Array | null | Rejection>
+type Download = (id: string, limit: number) => Promise<Uint8Array | null | Rejection>
 type ReadMedia = (
   kind: Exclude<ConversationAttachment, 'file'>,
   bytes: Buffer,
@@ -59,7 +60,7 @@ function blocked({ blocked: status }: Rejection) {
 export function conversationMedia(download: Download, read: ReadMedia): ConversationMediaProvider {
   return {
     async download(id) {
-      const result = await download(id)
+      const result = await download(id, conversationMediaByteLimit)
       return result && 'blocked' in result ? blocked(result) : result
     },
     async parse(kind, label, bytes) {

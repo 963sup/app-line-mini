@@ -14,9 +14,9 @@ import {
 } from '../../../contexts/communication/contracts/notification-application.api.ts'
 import { readRepositoryScopeState } from '../repository/repository-collaboration.server.ts'
 
-import { lineMessage } from '../../../infrastructure/integrations/line/messaging/messages/line-locale.protocol.ts'
+import { lineMessage } from '../../../contexts/communication/adapters/outbound/messaging/line/messaging-locale.server.ts'
 import { miniAppUrl } from '../../../infrastructure/integrations/line/mini-app/line-url.protocol.ts'
-import { stageScopedPush } from '../../../infrastructure/persistence/messaging/messaging-line-outbox.server.ts'
+import { stageScopedPush } from '../../dependencies/line-messaging/firestore/line-messaging-queues.server.ts'
 import { deliveryRetryKey } from '../../../infrastructure/integrations/line/messaging/delivery/line-retry-protocol.server.ts'
 
 /** Saves the eligible closure notification in the event handler's transaction. */

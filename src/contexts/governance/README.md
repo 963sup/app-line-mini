@@ -18,4 +18,4 @@
 
 ## Adapter entry points
 
-- [HTTP Principal](adapters/inbound/http/http-principal.server.ts) and [LINE Principal](adapters/inbound/line/line-principal.server.ts) verify request source and identity evidence. [LINE login](adapters/inbound/line/line-login.server.ts) and [Conversation registration](adapters/inbound/line/line-registration.server.ts) handle protocols; IAM decides recommended registration, binding, and consent versions.
+- [HTTP Principal](adapters/inbound/http/http-principal.server.ts) and [LINE Principal](adapters/inbound/line/line-principal.server.ts) verify request source and identity evidence. [LINE login](adapters/inbound/http/iam/identity/line-login.http.server.ts) and [Conversation registration](adapters/inbound/line/line-registration.server.ts) handle protocols; IAM decides recommended registration, binding, and consent versions.

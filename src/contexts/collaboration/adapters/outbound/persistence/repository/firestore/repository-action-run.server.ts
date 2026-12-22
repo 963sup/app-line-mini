@@ -34,22 +34,26 @@ export function firestoreActionRuns(
   db: Firestore,
 ): LoadActionRuns {
   const repositories = firestoreRepositories(db)
-  return (subject, { ownerId, repositoryId, runId, workflows }) =>
+  return (subject, { ownerId, repositoryId, runId, workflows, offset, limit }) =>
     runFirestoreTransaction(
       db,
       async (transaction) => {
         const repository = await repositories.readable(repositoryId, subject, transaction)
         if (repository?.ownerId !== ownerId) return undefined
-        if (!workflows.length) return []
+        if (!workflows.length) return { runs: [], total: 0 }
         const ref = actionRuns(db, repositoryId)
         if (runId) {
           const snapshot = await transaction.get(ref.doc(runId))
-          return snapshot.exists ? [snapshot.data() as WorkflowRun] : []
+          return {
+            runs: snapshot.exists ? [snapshot.data() as WorkflowRun] : [],
+            total: snapshot.exists ? 1 : 0,
+          }
         }
-        const snapshots = await transaction.get(
-          ref.where('workflow', 'in', workflows).orderBy('trigger.occurredAt', 'desc').limit(50),
-        )
-        return snapshots.docs.map((doc) => doc.data() as WorkflowRun)
+        const query = ref.where('workflow', 'in', workflows).orderBy('trigger.occurredAt', 'desc')
+        const total = (await transaction.get(query.count())).data().count
+        if (offset >= total) return { runs: [], total }
+        const snapshots = await transaction.get(query.offset(offset).limit(limit))
+        return { runs: snapshots.docs.map((doc) => doc.data() as WorkflowRun), total }
       },
       { readOnly: true },
     )

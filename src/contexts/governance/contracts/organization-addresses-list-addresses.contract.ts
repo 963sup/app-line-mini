@@ -1,5 +1,6 @@
 import * as v from 'valibot'
-import { resourceFieldSchema } from '../../../core/resource/resource-input.core.ts'
+import { resourceFieldSchema } from './organization-resource-fields.schema.ts'
+
 import { addressBatchLimit } from '../domain/organization-username-address.vo.ts'
 
 const target = v.union([

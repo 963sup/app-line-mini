@@ -1,9 +1,6 @@
 import * as v from 'valibot'
-import {
-  parsedResourceInput,
-  resourceFieldSchema,
-  resourceFields,
-} from '../../../core/resource/resource-input.core.ts'
+import { resourceFieldSchema } from './iam-resource-fields.schema.ts'
+import { resourceFields, tryResourceInput } from '../../../core/resource/resource-input.core.ts'
 import { parseProfileStatus } from '../../engagement/contracts/social-public.api.ts'
 import { interfaceLocales } from '../../platform/contracts/preference-public.api.ts'
 
@@ -47,6 +44,14 @@ const renameOutput = v.union([
   failure,
 ])
 
+const parseInput = tryResourceInput(parseUserProfile)
+function inputSchema<const TEntries extends v.ObjectEntries>(entries: TEntries) {
+  return v.pipe(
+    v.looseObject(entries),
+    v.transform((value) => parseInput(value)),
+    v.guard((value) => value !== undefined, '無效的操作輸入'),
+  )
+}
 const actions = {
   'set-interface-locale': {
     operationId: 'account.profile.setInterfaceLocale',
@@ -59,49 +64,37 @@ const actions = {
   },
   rename: {
     operationId: 'account.profile.update',
-    input: parsedResourceInput(
-      {
-        action: v.literal('rename'),
-        name: resourceFieldSchema,
-        bio: v.optional(v.string()),
-        company: v.optional(v.string()),
-        location: v.optional(v.string()),
-        avatarUrl: v.optional(v.string()),
-      },
-      parseUserProfile,
-    ),
+    input: inputSchema({
+      action: v.literal('rename'),
+      name: resourceFieldSchema,
+      bio: v.optional(v.string()),
+      company: v.optional(v.string()),
+      location: v.optional(v.string()),
+      avatarUrl: v.optional(v.string()),
+    }),
     output: renameOutput,
   },
   delete: {
     operationId: 'account.profile.delete',
-    input: parsedResourceInput(
-      { action: v.literal('delete'), confirm: v.literal(true) },
-      parseUserProfile,
-    ),
+    input: inputSchema({ action: v.literal('delete'), confirm: v.literal(true) }),
     output: changeOutput,
   },
   'set-status': {
     operationId: 'account.profileStatus.set',
-    input: parsedResourceInput(
-      {
-        action: v.literal('set-status'),
-        expectedSubject: resourceFieldSchema,
-        message: v.string(),
-        emoji: v.string(),
-        busy: v.boolean(),
-        organizationId: v.nullable(v.string()),
-        expiration: v.string(),
-      },
-      parseUserProfile,
-    ),
+    input: inputSchema({
+      action: v.literal('set-status'),
+      expectedSubject: resourceFieldSchema,
+      message: v.string(),
+      emoji: v.string(),
+      busy: v.boolean(),
+      organizationId: v.nullable(v.string()),
+      expiration: v.string(),
+    }),
     output: changeOutput,
   },
   'clear-status': {
     operationId: 'account.profileStatus.clear',
-    input: parsedResourceInput(
-      { action: v.literal('clear-status'), expectedSubject: resourceFieldSchema },
-      parseUserProfile,
-    ),
+    input: inputSchema({ action: v.literal('clear-status'), expectedSubject: resourceFieldSchema }),
     output: changeOutput,
   },
 }

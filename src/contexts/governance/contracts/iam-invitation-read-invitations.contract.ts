@@ -1,5 +1,6 @@
 import * as v from 'valibot'
-import { resourceFieldSchema } from '../../../core/resource/resource-input.core.ts'
+import { resourceFieldSchema } from './iam-resource-fields.schema.ts'
+
 import { invitationTarget } from './iam-invitation-input.schema.ts'
 import { repositoryRoles } from './iam-public.api.ts'
 
