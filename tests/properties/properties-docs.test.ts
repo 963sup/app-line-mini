@@ -263,3 +263,15 @@ test('check formatting independently from heading structure and permitted markup
     rmSync(dir, { recursive: true, force: true })
   }
 })
+
+test('recognize the Operations architecture guide without reopening nested context paths', () => {
+  const guide = 'src/contexts/operations/ARCHITECTURE.md'
+  const nested = 'src/contexts/operations/resource/ARCHITECTURE.md'
+  const pages = new Map([
+    [guide, '# Operations'],
+    [nested, '# Retired resource guide'],
+  ])
+  const errors = auditDocs(pages, new Set(pages.keys()))
+  expect(errors).not.toContain('retired context path ' + guide)
+  expect(errors).toContain('retired context path ' + nested)
+})

@@ -167,6 +167,7 @@ export function auditDocs(
       'README.md',
       'domain-map.md',
       'responsibility-transfer.md',
+      'operations/ARCHITECTURE.md',
     ].map((name) => 'src/contexts/' + name),
   )
   for (const owner of activeOwners) {
