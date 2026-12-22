@@ -36,14 +36,27 @@ export function firestoreActionRuns(
   const repositories = firestoreRepositories(db)
   return (
     subject,
-    { ownerId, repositoryId, runId, workflows, branch, event, created, offset, limit },
+    {
+      ownerId,
+      repositoryId,
+      runId,
+      workflows,
+      actorId,
+      headSha,
+      status,
+      branch,
+      event,
+      created,
+      offset,
+      limit,
+    },
   ) =>
     runFirestoreTransaction(
       db,
       async (transaction) => {
         const repository = await repositories.readable(repositoryId, subject, transaction)
         if (repository?.ownerId !== ownerId) return undefined
-        if (!workflows.length) return { runs: [], total: 0 }
+        if (actorId === null || !workflows.length) return { runs: [], total: 0 }
         const ref = actionRuns(db, repositoryId)
         if (runId) {
           const snapshot = await transaction.get(ref.doc(runId))
@@ -60,6 +73,29 @@ export function firestoreActionRuns(
             .where('trigger.occurredAt', '>=', created.from)
             .where('trigger.occurredAt', '<', created.until)
         const query = base.orderBy('trigger.occurredAt', 'desc')
+        // Match before counting and paging, using the same authorized snapshot and existing indexes.
+        if (actorId || headSha || status) {
+          let total = 0
+          const runs: Array<WorkflowRun> = []
+          let batch = await transaction.get(query.limit(100))
+          while (batch.size) {
+            for (const doc of batch.docs) {
+              const run = doc.data() as WorkflowRun
+              if (
+                !('attempts' in run) ||
+                (actorId && run.trigger.actorId !== actorId) ||
+                (headSha && run.trigger.commitId !== headSha) ||
+                (status && run.conclusion !== status && run.attempts.at(-1)?.status !== status)
+              )
+                continue
+              if (total >= offset && runs.length < limit) runs.push(run)
+              total++
+            }
+            if (batch.size < 100) break
+            batch = await transaction.get(query.startAfter(batch.docs[batch.size - 1]).limit(100))
+          }
+          return { runs, total }
+        }
         const total = (await transaction.get(query.count())).data().count
         if (offset >= total) return { runs: [], total }
         const snapshots = await transaction.get(query.offset(offset).limit(limit))

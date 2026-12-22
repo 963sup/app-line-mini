@@ -1038,6 +1038,8 @@ it('keeps public identities on successful writes and enforces integer references
       allow_forking: true,
       open_issues: 0,
       open_issues_count: 0,
+      forks: 0,
+      forks_count: 0,
       watchers: 0,
       watchers_count: 0,
       stargazers_count: 0,
@@ -1552,6 +1554,8 @@ it('requires an organization address on creation and on every organization direc
     allow_forking: true,
     open_issues: 0,
     open_issues_count: 0,
+    forks: 0,
+    forks_count: 0,
     watchers: 0,
     watchers_count: 0,
     stargazers_count: 0,
@@ -1664,6 +1668,7 @@ it('requires authorized history for detail and mutation rereads while preserving
     defaultBranch: 'main',
     fork: false,
     openWork: 0,
+    forkCount: 3,
     stars: 0,
     subscribers: 0,
   }
@@ -1704,12 +1709,15 @@ it('distinguishes stars from eligible subscriptions and withholds both on summar
     defaultBranch: 'main',
     fork: false,
     openWork: 0,
+    forkCount: 3,
     stars: 7,
     subscribers: 2,
   }
   expect(repositoryDetail(row)).toMatchObject({
     watchers: 7,
     watchers_count: 7,
+    forks: 3,
+    forks_count: 3,
     stargazers_count: 7,
     subscribers_count: 2,
   })
@@ -1717,4 +1725,124 @@ it('distinguishes stars from eligible subscriptions and withholds both on summar
   expect(repositoryDetail({ ...row, historyLoaded: false })).toBeUndefined()
   for (const field of ['watchers', 'watchers_count', 'stargazers_count', 'subscribers_count'])
     expect(repositoryState({ ...row, summaryOnly: true })).not.toHaveProperty(field)
+})
+
+it('binds document PUT and DELETE to the path and requires an observed head for deletion', async () => {
+  const { putContentContract: put } =
+    await import('../../src/contexts/collaboration/contracts/repository-version-control-put-content.contract.ts')
+  const { deleteContentContract: del } =
+    await import('../../src/contexts/collaboration/contracts/repository-version-control-delete-content.contract.ts')
+  const { safeParse } = await import('valibot')
+  const common = {
+    ownerId: 'owner',
+    repositoryId: '616331d4-2df7-41d7-934e-5c64dc59bdb9',
+    resourceId: 'guide',
+    subject: 'member',
+    requestId: '616331d4-2df7-41d7-934e-5c64dc59bdb8',
+    branch: 'main',
+    message: 'record',
+    expectedHeadCommitId: 'before',
+  }
+  expect(safeParse(put.input, { ...common, content: 'hello' }).success).toBe(true)
+  expect(safeParse(del.input, common).success).toBe(true)
+  expect(safeParse(put.input, { ...common, content: null }).success).toBe(false)
+  for (const patch of [
+    { expectedHeadCommitId: null },
+    { content: 'x' },
+    { action: 'push' },
+    { resourceId: '../other' },
+  ])
+    expect(safeParse(del.input, { ...common, ...patch }).success).toBe(false)
+})
+it('binds maintainer changes to author consent and preserves omitted consent', async () => {
+  const { createPullContract } =
+    await import('../../src/contexts/collaboration/contracts/repository-version-control-create-pull.contract.ts')
+  const { parse } = await import('valibot')
+  const value = parse(createPullContract.input, {
+    ownerId: 'owner',
+    repositoryId: '616331d4-2df7-41d7-934e-5c64dc59bdb9',
+    subject: 'author',
+    requestId: '616331d4-2df7-41d7-934e-5c64dc59bdb8',
+    base: 'main',
+    head: 'other',
+    expectedBaseCommitId: 'a',
+    expectedHeadCommitId: 'b',
+    title: 'Request',
+    maintainer_can_modify: false,
+  })
+  expect(value).toMatchObject({ maintainer_can_modify: false })
+})
+it('requires complete disjoint action coverage even for non-direct routes and keeps mapping failures', async () => {
+  const { auditGitHub, routeComparison } =
+    await import('../../scripts/operation/operation-openapi.tool.ts')
+  const { readApiRoutes, readOperationContracts } =
+    await import('../../scripts/operation/operation-contracts.tool.ts')
+  const operations = readOperationContracts()
+  const routes = [...readApiRoutes()]
+  const result = await auditGitHub(routes, operations)
+  for (const row of result.issues.filter((x) => x.rule === 'unmapped'))
+    expect(routeComparison[row.endpoint]?.reason).toBeTruthy()
+  for (const path of [
+    '/api/repos/$owner/$repo/version-control',
+    '/api/finance/claims',
+    '/api/knowledge/entries',
+    '/api/automation/follow-ups',
+    '/api/content/announcements',
+  ]) {
+    const endpoint = 'POST ' + path
+    const candidates = operations.filter((o) => o.endpoint === endpoint)
+    const selected = routes.filter((r) => r.path === path)
+    expect(candidates.length).toBeGreaterThan(1)
+    expect(result.issues.filter((i) => i.endpoint === endpoint).map((i) => i.rule)).toEqual([
+      'unmapped',
+    ])
+    for (const bad of [candidates.slice(1), [...candidates.slice(1), candidates[1]]]) {
+      const audit = await auditGitHub(selected, bad)
+      expect(audit.issues.some((i) => i.rule === 'dispatch')).toBe(true)
+    }
+  }
+})
+it('projects retained document identities and commit links independently of replay', async () => {
+  const { contentReceipt } =
+    await import('../../src/contexts/collaboration/contracts/repository-version-resource.schema.ts')
+  const receipt = contentReceipt({ owner: 'alice', repo: 'Q 1', path: 'guide' }, 'revision', '文件')
+  expect(receipt).toMatchObject({
+    commitId: 'revision',
+    content: {
+      name: 'guide',
+      path: 'guide',
+      sha: 'revision',
+      size: 6,
+      url: '/api/repos/alice/Q%201/contents/guide?ref=revision',
+    },
+    commit: { sha: 'revision', url: '/api/repos/alice/Q%201/commits/revision' },
+  })
+  expect(
+    contentReceipt({ owner: 'alice', repo: 'Q 1', path: 'guide' }, 'removed', null).content,
+  ).toBeNull()
+})
+it('preserves workflow revision, status and actor filters and derives public run links', async () => {
+  const { runInput, runProjection } =
+    await import('../../src/contexts/collaboration/contracts/repository-action-run.schema.ts')
+  const { parse, safeParse } = await import('valibot')
+  const filters = { actor: 'alice', head_sha: 'rev', status: 'success' }
+  const resource = { ownerId: 'a', repositoryId: 'b' }
+  expect(parse(runInput(false), { resource, ...filters })).toMatchObject(filters)
+  expect(safeParse(runInput(false), { resource, status: 'fake' }).success).toBe(false)
+  const run = {
+    workflow: 'snapshot-inventory' as const,
+    runNumber: 12,
+    trigger: { id: 'x', ref: 'main', commitId: 'rev', type: 'issue.closed', occurredAt: 0 },
+    attempts: [{ number: 1, queuedAt: 0, completedAt: 12, status: 'completed' }],
+  }
+  expect(runProjection({ owner: 'alice', repo: 'A B' }, run)).toMatchObject({
+    id: 'x',
+    run_number: 12,
+    head_sha: 'rev',
+    head_branch: 'main',
+    event: 'issues',
+    url: '/api/repos/alice/A%20B/actions/runs/x',
+    workflow_url: '/api/repos/alice/A%20B/actions/workflows/snapshot-inventory',
+    updated_at: '1970-01-01T00:00:00.012Z',
+  })
 })

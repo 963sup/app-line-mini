@@ -227,6 +227,55 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
     const result = await authorization(transaction, id, subject)
     return result?.access.canRead ? result.repository : undefined
   }
+  async function readableMany(
+    ids: ReadonlyArray<string>,
+    subject: string,
+    transaction: Transaction,
+  ) {
+    const result = new Map<string, RepositoryDocument>()
+    if (!ids.length) return result
+    const snapshots = await transaction.getAll(...ids.map((id) => repositories.doc(id)))
+    const rows = snapshots.flatMap((doc) =>
+      doc.exists ? [{ id: doc.id, repo: storedRepository(doc.data()) }] : [],
+    )
+    const owners = [
+      ...new Set(rows.map((r) => r.repo.ownerId).filter((id) => id.startsWith('organization:'))),
+    ]
+    const accounts = await withFirestoreTransactionScope(db, transaction, (scope) =>
+      readAccountsOwnership(scope, owners),
+    )
+    for (const { id, repo } of rows)
+      if (canReadRepository(repo, subject, accounts.get(repo.ownerId))) result.set(id, repo)
+    return result
+  }
+  async function visibleForks(tx: Transaction, id: string, subject: string, preview = false) {
+    const query = db
+      .collection('repositoryVersionControls')
+      .where('fork.parentRepositoryId', '==', id)
+      .select('fork.createdAt')
+    const result = await tx.get(preview ? query.limit(32) : query)
+    const rows = []
+    for (let offset = 0; offset < result.docs.length; offset += 32) {
+      const batch = result.docs.slice(offset, offset + 32)
+      const authorized = await readableMany(
+        batch.map((doc) => doc.id),
+        subject,
+        tx,
+      )
+      for (const doc of batch) {
+        const repo = authorized.get(doc.id)
+        if (repo)
+          rows.push({
+            repositoryId: doc.id,
+            ownerId: repo.ownerId,
+            name: repo.name,
+            createdAt: doc.get('fork.createdAt') as number,
+            updatedAt: doc.updateTime.toMillis(),
+          })
+      }
+    }
+    return rows
+  }
   async function directAccessDocuments(transaction: Transaction, subject: string) {
     const groups = await Promise.all([
       queryDocuments(transaction, repositories.where('directReaders', 'array-contains', subject)),
@@ -389,6 +438,7 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
     const history = new Map<
       string,
       {
+        forkCount?: number
         stars?: number
         subscribers?: number
         openWork?: number
@@ -418,7 +468,8 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
           const current = documents.find((candidate) => candidate.id === doc.id)
           if (!current) continue
           const repository = storedRepository(current.data())
-          const [issues, stars, watchers] = await Promise.all([
+          const [forks, issues, stars, watchers] = await Promise.all([
+            visibleForks(transaction, doc.id, subject),
             transaction.get(
               db
                 .collection('issues')
@@ -434,6 +485,7 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
             ),
           ])
           social = {
+            forkCount: forks.length,
             stars: stars.data().count,
             subscribers: eligibleWatchers(repository, account, watchers).length,
           }
@@ -656,23 +708,8 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
     async permission(tx: Transaction, id: string, subject: string) {
       return (await authorization(tx, id, subject))?.access
     },
-    async readableMany(ids: ReadonlyArray<string>, subject: string, transaction: Transaction) {
-      const result = new Map<string, RepositoryDocument>()
-      if (!ids.length) return result
-      const snapshots = await transaction.getAll(...ids.map((id) => repositories.doc(id)))
-      const rows = snapshots.flatMap((doc) =>
-        doc.exists ? [{ id: doc.id, repo: storedRepository(doc.data()) }] : [],
-      )
-      const owners = [
-        ...new Set(rows.map((r) => r.repo.ownerId).filter((id) => id.startsWith('organization:'))),
-      ]
-      const accounts = await withFirestoreTransactionScope(db, transaction, (scope) =>
-        readAccountsOwnership(scope, owners),
-      )
-      for (const { id, repo } of rows)
-        if (canReadRepository(repo, subject, accounts.get(repo.ownerId))) result.set(id, repo)
-      return result
-    },
+    visibleForks,
+    readableMany,
     async scope(
       transaction: Transaction,
       input: RepositoryScope,

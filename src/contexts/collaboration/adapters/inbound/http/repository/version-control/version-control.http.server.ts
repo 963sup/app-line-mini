@@ -24,8 +24,14 @@ import { listTagsContract } from '../../../../../contracts/repository-version-co
 import { listCommitsContract } from '../../../../../contracts/repository-version-control-list-commits.contract.ts'
 import { readCommitContract } from '../../../../../contracts/repository-version-control-read-commit.contract.ts'
 import { compareCommitsContract } from '../../../../../contracts/repository-version-control-compare-commits.contract.ts'
-import { listForksContract } from '../../../../../contracts/repository-version-control-list-forks.contract.ts'
-import { listPullsContract } from '../../../../../contracts/repository-version-control-list-pulls.contract.ts'
+import {
+  listForksContract,
+  orderedForks,
+} from '../../../../../contracts/repository-version-control-list-forks.contract.ts'
+import {
+  listPullsContract,
+  orderedPulls,
+} from '../../../../../contracts/repository-version-control-list-pulls.contract.ts'
 import { readPullContract } from '../../../../../contracts/repository-version-control-read-pull.contract.ts'
 import { readContentContract } from '../../../../../contracts/repository-version-control-read-content.contract.ts'
 import { readTopicsContract } from '../../../../../contracts/repository-version-control-read-topics.contract.ts'
@@ -296,22 +302,16 @@ export async function listForks({
     async (input) => {
       const value = await httpResult(
         withPrincipal(request, input, (actor) =>
-          readVersionResourceForActor(actor, params, { ...params, kind: 'forks' }),
+          readVersionResourceForActor(actor, params, {
+            ...params,
+            kind: 'forks',
+            ranked: input.sort === 'watchers' || input.sort === 'stargazers',
+          }),
         ),
       )
       if (value.status !== 'ok') return value
       if (!value.forks) throw Error('Unexpected version resource')
-      return v.parse(
-        listForksContract.output,
-        pageOf(
-          value.forks
-            .slice()
-            .sort((a, b) =>
-              input.sort === 'newest' ? b.createdAt - a.createdAt : a.createdAt - b.createdAt,
-            ),
-          input,
-        ),
-      )
+      return v.parse(listForksContract.output, pageOf(orderedForks(value.forks, input.sort), input))
     },
     {},
     () => collectionQuery(request, params),
@@ -341,19 +341,17 @@ export async function listPulls({
       return v.parse(
         listPullsContract.output,
         pageOf(
-          value.pulls
-            .filter(
+          orderedPulls(
+            value.pulls.filter(
               ({ request: r }) =>
                 (input.state === 'all' ||
                   (input.state === 'closed' ? r.state !== 'open' : r.state === 'open')) &&
                 (!input.base || input.base === r.base.name) &&
                 (!input.head || input.head === r.head.name),
-            )
-            .sort((a, b) =>
-              input.direction === 'asc'
-                ? a.request.createdAt - b.request.createdAt
-                : b.request.createdAt - a.request.createdAt,
             ),
+            input,
+            Date.now(),
+          ),
           input,
         ),
       )
@@ -547,7 +545,7 @@ export async function setProperties({
   )
 }
 
-function withRouteIdentity(params: {
+export function withRouteIdentity(params: {
   ownerId: string
   repositoryId: string
   pull_number?: string
@@ -585,7 +583,11 @@ export async function createPull({ request, params: route }: RepositoryWriteRequ
     request,
     createPullContract,
     async (input) => {
-      const { base, head, head_repo, ...fields } = input
+      const { base, head, head_repo, maintainer_can_modify, ...rest } = input
+      const fields = {
+        ...rest,
+        ...(maintainer_can_modify !== undefined && { maintainerCanModify: maintainer_can_modify }),
+      }
       // Resolve the head independently. A moved source must never redirect the write to another base.
       const source =
         head.owner === undefined
@@ -624,7 +626,11 @@ export async function updatePull({
     request,
     updatePullContract,
     async (input) => {
-      const { pull_number, ...fields } = input
+      const { pull_number, maintainer_can_modify, ...rest } = input
+      const fields = {
+        ...rest,
+        ...(maintainer_can_modify !== undefined && { maintainerCanModify: maintainer_can_modify }),
+      }
       const result = await httpResult(
         withPrincipal(
           request,

@@ -64,6 +64,7 @@ export type VersionCommand = VersionScope & { requestId: string } & (
         resourceId: string
         /** Omit on deletion. Omission preserves the prior format or starts a text document. */
         format?: DataFormat
+        sha?: string
         content: string | null
       }
     | { action: 'fork'; branch: string; expectedHeadCommitId: string; name: string }
@@ -77,6 +78,7 @@ export type VersionCommand = VersionScope & { requestId: string } & (
         expectedHeadCommitId: string
         title: string
         body?: string
+        maintainerCanModify?: boolean
         draft?: boolean
       }
     | ({ number: number; expectedRevision: number } & ReviewIntent)
@@ -108,6 +110,7 @@ export type VersionReceipt = {
   result: VersionSuccess
 }
 type VersionForkSummary = {
+  stars?: number
   repositoryId: string
   ownerId: string
   name: string
@@ -142,7 +145,11 @@ export type VersionView = {
 export type VersionReader = {
   access: (repositoryId: string, subject: string) => Promise<VersionAccess | undefined>
   state: (repositoryId: string) => Promise<VersionState | undefined>
-  forks: (repositoryId: string, subject: string) => Promise<Array<VersionForkSummary>>
+  forks: (
+    repositoryId: string,
+    subject: string,
+    mode?: 'all' | 'ranked' | 'preview',
+  ) => Promise<Array<VersionForkSummary>>
 }
 
 /** Specific atomic write plan; adapters may not commit a partial plan. */

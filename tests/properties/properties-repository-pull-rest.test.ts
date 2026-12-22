@@ -74,10 +74,22 @@ it('preserves omitted fields on a partial pull update and rejects an empty edit'
     { ...base, name: 'feature', headCommitId: 'b' },
   )
   if (!pull) throw Error('fixture')
-  const current = { ...pull, draft: true, body: 'retain' }
+  const consent = { action: 'update-pull' as const, maintainerCanModify: false }
+  expect(applyReviewIntent(pull, consent, 'manager', 'request', 3)).toBeUndefined()
+  expect(applyReviewIntent(pull, consent, 'author', 'request', 3)).toMatchObject({
+    maintainerCanModify: false,
+    revision: 2,
+  })
+  const current = { ...pull, draft: true, body: 'retain', maintainerCanModify: false }
   expect(
     applyReviewIntent(current, { action: 'update-pull', title: 'Updated' }, 'author', 'request', 3),
-  ).toMatchObject({ title: 'Updated', body: 'retain', draft: true, revision: 2 })
+  ).toMatchObject({
+    title: 'Updated',
+    body: 'retain',
+    draft: true,
+    revision: 2,
+    maintainerCanModify: false,
+  })
   expect(
     applyReviewIntent(current, { action: 'update-pull' }, 'author', 'request', 3),
   ).toBeUndefined()

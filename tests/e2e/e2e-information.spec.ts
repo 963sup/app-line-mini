@@ -465,6 +465,11 @@ test('named repository addresses share numbers, isolate readers and follow renam
   const base = await control('initialize')
   expect(base.code).toBe(200)
   const expectedHeadCommitId = base.body.commitId
+  const runs = await api(
+    page,
+    path + '/actions/runs?actor=' + username + '&status=success&head_sha=' + expectedHeadCommitId,
+  )
+  expect(runs).toMatchObject({ code: 200, body: { total_count: 0, workflow_runs: [] } })
   expect(
     (
       await control('create-branch', {
@@ -474,9 +479,37 @@ test('named repository addresses share numbers, isolate readers and follow renam
       })
     ).code,
   ).toBe(200)
-  const pushed = await control('push', {
+  const put = {
+    subject,
+    requestId: randomUUID(),
     branch: 'feature',
     expectedHeadCommitId,
+    message: 'draft',
+    content: 'draft',
+  }
+  const url = path + '/contents/temp'
+  expect((await api(page, url, { ...put, resourceId: 'forged' }, 'PUT')).code).toBe(400)
+  const written = await api(page, url, put, 'PUT')
+  expect(written.code).toBe(200)
+  expect(await api(page, url, put, 'PUT')).toEqual(written)
+  const remove = {
+    subject,
+    requestId: randomUUID(),
+    branch: 'feature',
+    expectedHeadCommitId: written.body.commitId,
+    message: 'retire',
+  }
+  expect((await api(page, url, { ...remove, expectedHeadCommitId }, 'DELETE')).code).toBe(409)
+  expect((await api(page, url, { ...remove, sha: 'stale' }, 'DELETE')).code).toBe(409)
+  expect(written.body.content.sha).toBe(written.body.commitId)
+  const retiredDoc = await api(page, url, remove, 'DELETE')
+  expect(retiredDoc.code).toBe(200)
+  expect(await api(page, url, remove, 'DELETE')).toEqual(retiredDoc)
+  expect((await api(page, url + '?ref=feature')).code).toBe(404)
+  expect((await api(page, url + '?ref=' + written.body.commitId)).body.entry.content).toBe('draft')
+  const pushed = await control('push', {
+    branch: 'feature',
+    expectedHeadCommitId: retiredDoc.body.commitId,
     message: 'update',
     resourceId: 'guide',
     format: 'text',
@@ -560,9 +593,17 @@ test('named repository addresses share numbers, isolate readers and follow renam
     expectedHeadCommitId: pushed.body.commitId,
     name: 'fork-' + name,
   }
+  for (const sort of ['updated', 'popularity', 'long-running'])
+    expect((await api(page, path + '/pulls?sort=' + sort)).code).toBe(200)
+  expect((await api(page, path)).body).toMatchObject({ forks_count: 0, forks: 0 })
   const copy = await api(page, path + '/forks', fork)
   expect(copy).toMatchObject({ code: 202, body: { repositoryId: expect.any(String) } })
   expect(await api(page, path + '/forks', fork)).toEqual(copy)
+  expect((await api(page, path)).body).toMatchObject({ forks_count: 1, forks: 1 })
+  for (const sort of ['stargazers', 'watchers'])
+    expect((await api(page, path + '/forks?sort=' + sort)).body[0].repositoryId).toBe(
+      copy.body.repositoryId,
+    )
   expect((await api(page, path + '/issues', issue)).body.number).toBe(i.body.number)
   const classification = { subject, repositoryId: id, action: 'create', version: 0 }
   expect(

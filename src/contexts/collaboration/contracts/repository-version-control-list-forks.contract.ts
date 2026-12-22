@@ -8,7 +8,9 @@ export const listForksContract = {
   input: v.strictObject({
     ...resource,
     ...pagination,
-    sort: v.optional(v.picklist(['newest', 'oldest']), 'newest'),
+    sort: v.optional(v.picklist(['newest', 'oldest', 'stargazers', 'watchers']), 'newest'),
   }),
   output: v.union([v.array(forkSchema), failure]),
 } as const
+
+export { orderedForks } from '../domain/repository-version-control-order.policy.ts'

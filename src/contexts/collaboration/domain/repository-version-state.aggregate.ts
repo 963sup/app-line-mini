@@ -87,7 +87,12 @@ export function commitToBranch(
   state: VersionState,
   branchName: string,
   expectedHeadCommitId: string | null,
-  change: { resourceId: string; content: string | null; format?: DataFormat } | null,
+  change: {
+    resourceId: string
+    expectedRevisionId?: string
+    content: string | null
+    format?: DataFormat
+  } | null,
   facts: { id: string; authorId: string; at: number; message: string },
 ):
   | { status: 'ok'; state: VersionState; commitId: string }
@@ -112,6 +117,11 @@ export function commitToBranch(
   if (change) {
     const index = snapshot.findIndex((entry) => entry.resourceId === change.resourceId)
     const previous = index < 0 ? undefined : snapshot.at(index)
+    if (
+      change.expectedRevisionId !== undefined &&
+      previous?.revisionId !== change.expectedRevisionId
+    )
+      return { status: 'conflict' }
     // Legacy writers editing a structured document must still satisfy its declared shape.
     const previousFormat = previous?.kind === 'data' ? (previous.format ?? 'text') : 'text'
     const format = change.format ?? previousFormat

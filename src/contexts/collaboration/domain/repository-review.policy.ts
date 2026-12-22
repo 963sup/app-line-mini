@@ -10,7 +10,13 @@ export type ReviewIntent =
   | { action: 'submit-review'; verdict: Review['verdict']; body: string }
   | { action: 'dismiss-review'; reviewId: string }
   | { action: 'comment-pull'; body: string; resourceId?: string }
-  | { action: 'update-pull'; title?: string; body?: string; draft?: boolean }
+  | {
+      action: 'update-pull'
+      title?: string
+      body?: string
+      draft?: boolean
+      maintainerCanModify?: boolean
+    }
 
 export function pullVersion(pull: PullRequest) {
   return pull.revision ?? 1
@@ -30,12 +36,21 @@ export function applyReviewIntent(
   const reviews = pull.reviews ?? [],
     requested = pull.requestedReviewers ?? []
   if (intent.action === 'update-pull') {
-    if (intent.title === undefined && intent.body === undefined && intent.draft === undefined)
+    if (intent.maintainerCanModify !== undefined && actor !== pull.authorId) return
+    if (
+      intent.maintainerCanModify === undefined &&
+      intent.title === undefined &&
+      intent.body === undefined &&
+      intent.draft === undefined
+    )
       return
     const title = intent.title?.trim() ?? pull.title
     if (!title) return
     return {
       ...pull,
+      ...(intent.maintainerCanModify !== undefined && {
+        maintainerCanModify: intent.maintainerCanModify,
+      }),
       title,
       ...(intent.body !== undefined ? { body: intent.body } : {}),
       ...(intent.draft !== undefined ? { draft: intent.draft } : {}),

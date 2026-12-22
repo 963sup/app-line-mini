@@ -162,7 +162,7 @@ function initialState(
   const at = new Date(repository.createdAt).toISOString()
   return {
     ...repositoryFeatures(features),
-    ...repositorySocialCounts(0, 0),
+    ...repositorySocialCounts(0, 0, 0),
     governanceVersion: 0 as const,
     open_issues: 0,
     open_issues_count: 0,

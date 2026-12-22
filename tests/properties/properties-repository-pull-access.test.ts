@@ -187,6 +187,14 @@ it('updates the independently owned source and pins both pull heads with the sam
     expectedRevision: 1,
     expectedHeadCommitId: 'b',
   }
+  const denied = attempt(true, {
+    ...advanced,
+    pulls: [{ ...pull, request: { ...pull.request, maintainerCanModify: false } }],
+  })
+  expect(await denied.mutate({ ...input, expectedBaseCommitId: 'c' })).toEqual({
+    status: 'forbidden',
+  })
+  expect(denied.save).not.toHaveBeenCalled()
   facts.features.updateBranch = false
   expect(await mutate({ ...input, expectedBaseCommitId: 'c' })).toEqual({ status: 'forbidden' })
   facts.features.updateBranch = true
@@ -250,6 +258,7 @@ it('reserves the next shared number with the pull and receipt and does not advan
 it('keeps history while refusing disabled publication and derived copies', async () => {
   const { facts, view, merge, mutate, save } = attempt(true)
   facts.features = { mergeCommit: false, forking: false }
+  expect(await view()).toMatchObject({ canFork: false, canManage: true })
   expect(await view()).toMatchObject({ status: 'ok', pulls: [{ mergeable: false }] })
   expect(await merge()).toEqual({ status: 'forbidden' })
   expect(

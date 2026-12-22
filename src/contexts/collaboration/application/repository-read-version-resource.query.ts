@@ -9,7 +9,8 @@ import type {
 } from '../ports/outbound/repository-store.out-port.ts'
 
 export type VersionResource =
-  | { kind: 'branches' | 'tags' | 'forks' | 'pulls' | 'topics' | 'properties' }
+  | { kind: 'branches' | 'tags' | 'pulls' | 'topics' | 'properties' }
+  | { kind: 'forks'; ranked?: boolean }
   | { kind: 'branch'; branch: string }
   | {
       kind: 'commits'
@@ -146,6 +147,12 @@ export async function readVersionResource(
   query: VersionResource,
   store: Pick<VersionStore, 'read'>,
 ) {
-  const view = await readVersionControl(input.subject, input, store)
+  const view = await readVersionControl(
+    input.subject,
+    input,
+    store,
+    Date.now(),
+    query.kind === 'forks' ? (query.ranked ? 'ranked' : 'all') : 'skip',
+  )
   return view.status === 'ok' ? projectVersionResource(view, query) : view
 }

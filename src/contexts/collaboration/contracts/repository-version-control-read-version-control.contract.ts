@@ -48,6 +48,8 @@ const pullFields = {
   rootRepositoryId: resourceFieldSchema,
   title: v.string(),
   body: v.optional(v.string()),
+  updatedAt: v.optional(v.number()),
+  maintainerCanModify: v.optional(v.boolean()),
   draft: v.optional(v.boolean()),
   revision: v.optional(v.number()),
   requestedReviewers: v.optional(v.array(resourceFieldSchema)),

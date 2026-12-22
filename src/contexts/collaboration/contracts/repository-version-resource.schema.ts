@@ -1,3 +1,4 @@
+import { repositoryPaths } from './repository-projection.schema.ts'
 import * as v from 'valibot'
 import { resourceFieldSchema } from './repository-resource-fields.schema.ts'
 
@@ -52,6 +53,7 @@ export const versionWrite = {
   requestId: v.pipe(v.string(), v.uuid()),
 }
 export const pullEdit = {
+  maintainer_can_modify: v.optional(v.boolean()),
   title: v.pipe(v.string(), v.trim(), v.minLength(1), v.maxLength(200)),
   body: v.optional(v.pipe(v.string(), v.maxLength(2048))),
   draft: v.optional(v.boolean()),
@@ -60,3 +62,46 @@ export const pullReceipt = v.union([
   v.object({ status: v.literal('ok'), number: v.pipe(v.number(), v.safeInteger(), v.minValue(1)) }),
   failure,
 ])
+
+export const documentReceipt = v.union([
+  v.object({
+    status: v.literal('ok'),
+    commitId: resourceFieldSchema,
+    content: v.nullable(
+      v.object({
+        type: v.literal('file'),
+        name: v.string(),
+        path: v.string(),
+        sha: resourceFieldSchema,
+        size: v.pipe(v.number(), v.safeInteger(), v.minValue(0)),
+        url: v.string(),
+      }),
+    ),
+    commit: v.object({ sha: resourceFieldSchema, url: v.string() }),
+  }),
+  failure,
+])
+export function contentReceipt(
+  route: { owner: string; repo: string; path: string },
+  commitId: string,
+  content: string | null,
+) {
+  const { url } = repositoryPaths(route.owner, route.repo)
+  const revision = encodeURIComponent(commitId)
+  return {
+    status: 'ok' as const,
+    commitId,
+    commit: { sha: commitId, url: url + '/commits/' + revision },
+    content:
+      content === null
+        ? null
+        : {
+            type: 'file' as const,
+            name: route.path,
+            path: route.path,
+            sha: commitId,
+            size: new TextEncoder().encode(content).length,
+            url: url + '/contents/' + encodeURIComponent(route.path) + '?ref=' + revision,
+          },
+  }
+}

@@ -7,6 +7,9 @@ export type LoadActionRuns = (
     ownerId: string
     repositoryId: string
     runId: string | null
+    actorId?: string | null
+    headSha?: string
+    status?: string
     branch?: string
     event?: string
     created?: { from: number; until: number }

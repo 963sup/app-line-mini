@@ -1,3 +1,4 @@
+import { repositoryFeatureEnabled } from '../domain/repository-definition.factory.ts'
 import { branchOf, combineHistory } from '../domain/repository-version-control-history.service.ts'
 import { emptyMetadata } from '../domain/repository-metadata.vo.ts'
 import { compareCommits } from '../domain/repository-version-control-commit.entity.ts'
@@ -18,6 +19,7 @@ export async function readVersionControl(
   input: VersionScope,
   store: Pick<VersionStore, 'read'>,
   now = Date.now(),
+  forkMode: 'skip' | 'all' | 'ranked' | 'preview' = 'preview',
 ): Promise<VersionView | VersionFailure> {
   if (subject !== input.subject) return { status: 'forbidden' }
   return store.read(async (tx) => {
@@ -47,7 +49,7 @@ export async function readVersionControl(
           changes,
           mergeable:
             !access.archived &&
-            access.features?.mergeCommit !== false &&
+            repositoryFeatureEnabled(access.features, 'mergeCommit') &&
             access.canWrite &&
             source.approved &&
             request.state === 'open' &&
@@ -68,7 +70,8 @@ export async function readVersionControl(
         ? { upstream: { repositoryId: parentId, ownerId: parent.ownerId } }
         : {}),
       canWrite: access.canWrite,
-      canFork: access.owner && access.canWrite,
+      canFork:
+        access.owner && access.canWrite && repositoryFeatureEnabled(access.features, 'forking'),
       canManage: access.owner && access.canWrite,
       metadata: access.metadata ?? emptyMetadata,
       tags: state?.tags ?? [],
@@ -78,7 +81,8 @@ export async function readVersionControl(
       pulls: pulls.sort(
         (a, b) => b.request.createdAt - a.request.createdAt || b.request.number - a.request.number,
       ),
-      forks: state ? await tx.forks(input.repositoryId, subject) : [],
+      forks:
+        state && forkMode !== 'skip' ? await tx.forks(input.repositoryId, subject, forkMode) : [],
     }
   })
 }

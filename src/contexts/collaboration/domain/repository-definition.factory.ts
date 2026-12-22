@@ -23,6 +23,12 @@ export type RepositoryFeatures = Readonly<{
   mergeCommit?: boolean
   pullRequests?: boolean
 }>
+export function repositoryFeatureEnabled(
+  features: RepositoryFeatures | undefined,
+  key: keyof RepositoryFeatures,
+) {
+  return features?.[key] ?? true
+}
 export type Repository = Readonly<{
   id: string
   name: string

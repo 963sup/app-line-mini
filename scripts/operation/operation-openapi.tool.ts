@@ -119,7 +119,47 @@ export function bodyKeys(shape: Shape) {
 }
 
 // Counterparts are review evidence, never aliases. An unmatched path remains a failure.
-export const routeComparison: Record<string, { reason: string; references: Array<string> }> = {}
+export const routeComparison: Record<string, { reason: string; references: Array<string> }> = {
+  'POST /api/automation/follow-ups': {
+    reason: 'Follow-up scheduling and local reminders',
+    references: [],
+  },
+  'POST /api/content/announcements': {
+    reason: 'Announcement inbox and acknowledgement',
+    references: [],
+  },
+  'POST /api/finance/claims': { reason: 'Expense claim and approval lifecycle', references: [] },
+  'POST /api/firebase-session': { reason: 'Firebase session creation', references: [] },
+  'DELETE /api/firebase-session': { reason: 'Firebase session termination', references: [] },
+  'POST /api/firebase-token': { reason: 'Firebase identity exchange', references: [] },
+  'GET /api/internal/repository-event-retries': {
+    reason: 'Internal event delivery recovery',
+    references: [],
+  },
+  'POST /api/line/group-notifications': {
+    reason: 'LINE group delivery preferences',
+    references: [],
+  },
+  'POST /api/telegram/identity': { reason: 'Telegram identity verification', references: [] },
+  'POST /api/line/webhook': { reason: 'Inbound LINE delivery', references: [] },
+  'POST /api/telegram/webhook': { reason: 'Inbound Telegram delivery', references: [] },
+  'POST /api/knowledge/entries': {
+    reason: 'Knowledge publication with review',
+    references: ['PUT /repos/{owner}/{repo}/contents/{path}'],
+  },
+  'GET /api/repository/files/download': {
+    reason: 'Authorized document download',
+    references: ['GET /repos/{owner}/{repo}/contents/{path}'],
+  },
+  'POST /api/repos/$owner/$repo/version-control': {
+    reason: 'Document revisions, review and publication',
+    references: [
+      'POST /repos/{owner}/{repo}/pulls/{pull_number}/reviews',
+      'PUT /repos/{owner}/{repo}/pulls/{pull_number}/merge',
+      'POST /repos/{owner}/{repo}/branches/{branch}/rename',
+    ],
+  },
+}
 
 // Scope describes the source of authority. It never suppresses an audit finding.
 export function contractScope(path: string): 'direct' | 'adapted' | 'integration' | 'extension' {
@@ -439,18 +479,15 @@ export async function auditGitHub(routes: Array<Route>, operations: Array<Contra
       }
       let shared: ReadonlyArray<string> | undefined
       let explicit = false
-      if (
-        candidates.length > 1 &&
-        expandPath(route.path).length === 1 &&
-        contractScope(route.path) === 'direct'
-      ) {
+      const dispatched = candidates.length > 1 || Boolean(candidates[0]?.action)
+      if (dispatched && expandPath(route.path).length === 1) {
         const first = candidates[0]
         const exports = await import(pathToFileURL(resolve(first.file)).href)
         const source: Contract = exports[first.exportName]
         explicit = explicitActions(source, candidates)
-        shared = patchFields(source, candidates)
+        if (contractScope(route.path) === 'direct') shared = patchFields(source, candidates)
       }
-      if (candidates.length > 1 && !shared && !explicit)
+      if (dispatched && !shared && !explicit)
         report('dispatch', candidates.map((o) => o.id).join(', '))
       for (const path of expandPath(route.path)) {
         checked++

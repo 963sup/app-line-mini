@@ -1,3 +1,4 @@
+import { repositoryFeatureEnabled } from '../domain/repository-definition.factory.ts'
 import type { RepositoryFeatures } from '../domain/repository-definition.factory.ts'
 import * as v from 'valibot'
 import {
@@ -109,14 +110,17 @@ export function organizationRepositoryIdentity(
 ) {
   return repositoryIdentity(row.id, organizationOwnerIdentity(request, ownerId, login), row.name)
 }
+export function repositoryPaths(owner: string, name: string) {
+  const html_url = '/' + encodeURIComponent(owner) + '/' + encodeURIComponent(name)
+  return { html_url, url: '/api/repos' + html_url }
+}
 export function repositoryIdentity<T extends ReturnType<typeof repositoryOwner>>(
   id: string,
   owner: T,
   name: string,
 ) {
   const { login } = owner
-  const html_url = '/' + encodeURIComponent(login) + '/' + encodeURIComponent(name)
-  const url = '/api/repos' + html_url
+  const { html_url, url } = repositoryPaths(login, name)
   return {
     id,
     node_id: 'Repository:' + id,
@@ -190,14 +194,14 @@ export function featurePatch(fields: {
 }
 export function repositoryFeatures(features?: RepositoryFeatures) {
   return {
-    has_issues: features?.issues ?? true,
-    has_wiki: features?.wiki ?? true,
-    has_projects: features?.projects ?? true,
-    has_discussions: features?.discussions ?? true,
-    allow_forking: features?.forking ?? true,
-    allow_update_branch: features?.updateBranch ?? true,
-    allow_merge_commit: features?.mergeCommit ?? true,
-    has_pull_requests: features?.pullRequests ?? true,
+    has_issues: repositoryFeatureEnabled(features, 'issues'),
+    has_wiki: repositoryFeatureEnabled(features, 'wiki'),
+    has_projects: repositoryFeatureEnabled(features, 'projects'),
+    has_discussions: repositoryFeatureEnabled(features, 'discussions'),
+    allow_forking: repositoryFeatureEnabled(features, 'forking'),
+    allow_update_branch: repositoryFeatureEnabled(features, 'updateBranch'),
+    allow_merge_commit: repositoryFeatureEnabled(features, 'mergeCommit'),
+    has_pull_requests: repositoryFeatureEnabled(features, 'pullRequests'),
     has_pages: false,
   }
 }
@@ -214,14 +218,18 @@ export const repositoryFeatureFields = {
 }
 const count = v.pipe(v.number(), v.safeInteger(), v.minValue(0))
 export const repositorySocialFields = {
+  forks: count,
+  forks_count: count,
   watchers: count,
   watchers_count: count,
   stargazers_count: count,
   subscribers_count: count,
 }
 // GitHub REST retains both legacy watcher aliases for stars.
-export function repositorySocialCounts(stars: number, subscribers: number) {
+export function repositorySocialCounts(stars: number, subscribers: number, forks: number) {
   return {
+    forks,
+    forks_count: forks,
     watchers: stars,
     watchers_count: stars,
     stargazers_count: stars,
@@ -266,6 +274,7 @@ type RepositorySnapshot = {
   modifiedAt?: number
   pushedAt?: number
   defaultBranch?: string
+  forkCount?: number
   stars?: number
   subscribers?: number
   openWork?: number
@@ -292,7 +301,8 @@ export function repositoryState(row: RepositorySnapshot) {
     ...basic,
     ...(row.stars !== undefined &&
       row.subscribers !== undefined &&
-      repositorySocialCounts(row.stars, row.subscribers)),
+      row.forkCount !== undefined &&
+      repositorySocialCounts(row.stars, row.subscribers, row.forkCount)),
     ...(row.openWork !== undefined && {
       open_issues: row.openWork,
       open_issues_count: row.openWork,

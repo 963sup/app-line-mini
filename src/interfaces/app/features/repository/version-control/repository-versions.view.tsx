@@ -1369,14 +1369,14 @@ function PullRequests({
   const [body, setBody] = useState('')
   const choices =
     sourceView?.branches
-      .filter(hasBranchHead)
+      .flatMap((item) => (hasBranchHead(item) ? [item] : []))
       .filter((item) => other || item.name !== baseBranch.name) ?? []
   const head = choices.find((item) => item.name === headName) ?? choices.at(0)
   const visiblePulls =
     selectedPull === undefined
       ? view.pulls
       : view.pulls.filter(({ request }) => request.number === selectedPull)
-  const canPropose = other ? Boolean(sourceView?.canFork) : view.canWrite
+  const canPropose = other ? Boolean(sourceView?.canManage) : view.canWrite
   return (
     <article className="grid gap-3 ui-panel">
       {selectedPull === undefined && (view.canWrite || sources.length > 1) && (
@@ -1620,7 +1620,7 @@ function SyncFork({
           className="w-fit"
           disabled={
             busy ||
-            !source?.canFork ||
+            !source?.canManage ||
             branch.protected ||
             head.headCommitId === branch.headCommitId
           }

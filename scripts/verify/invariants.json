@@ -431,6 +431,15 @@
     "repository.publication-version", "repository/repository", "domain", ["REPO-PUBLICATION-01"], ["repository/repository/manage-repository/publish"], ["tests/e2e/e2e-information.spec.ts#named repository addresses share numbers, isolate readers and follow renames"]
   ],
   [
+    "repository.document","repository/repository","domain",["REPO-DOCUMENT-01"],["repository/version-control/put-content","repository/version-control/delete-content"],["tests/e2e/e2e-information.spec.ts#named repository addresses share numbers, isolate readers and follow renames"]
+  ],
+  [
+    "repository.order","repository/version-control","domain",["REPO-ORDER-01"],["repository/version-control/list-pulls","repository/version-control/list-forks"],["tests/e2e/e2e-information.spec.ts#named repository addresses share numbers, isolate readers and follow renames"]
+  ],
+  [
+    "repository.settings","repository/repository","domain",["REPO-SETTINGS-01"],["repository/repository/manage-repository/update-settings"],["tests/e2e/e2e-information.spec.ts#named repository addresses share numbers, isolate readers and follow renames"]
+  ],
+  [
     "repository.shared-number",
     "repository/repository",
     "domain",

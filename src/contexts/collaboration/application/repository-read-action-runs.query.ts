@@ -15,6 +15,9 @@ export async function readActionRuns(
     repositoryId,
     runId,
     workflow,
+    actorId,
+    head_sha,
+    status,
     branch,
     event,
     created,
@@ -25,6 +28,9 @@ export async function readActionRuns(
     repositoryId: string
     runId: string | null
     workflow?: string
+    actorId?: string | null
+    head_sha?: string
+    status?: string
     branch?: string
     event?: string
     created?: { from: number; until: number }
@@ -39,6 +45,9 @@ export async function readActionRuns(
     repositoryId,
     runId,
     workflows,
+    ...(actorId !== undefined && { actorId }),
+    ...(head_sha && { headSha: head_sha }),
+    ...(status && { status }),
     ...(branch && { branch }),
     ...(created && { created }),
     ...(event && { event }),

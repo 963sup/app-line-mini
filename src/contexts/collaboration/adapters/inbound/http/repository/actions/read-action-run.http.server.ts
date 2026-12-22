@@ -1,3 +1,4 @@
+import { runProjection } from '../../../../../contracts/repository-action-run.schema.ts'
 import { resolveRepositoryRoute } from '../repository/resolve-repository.http.server.ts'
 import type { RepositoryRoute } from '../repository/resolve-repository.http.server.ts'
 /** @publicHttpRoute /api/repos/$owner/$repo/actions/runs/$run_id */
@@ -30,7 +31,11 @@ export async function readActionRun({
         withPrincipal(request, input, async ({ subject }, query) => {
           const result = await readRepositoryActionRuns(subject, query)
           if (result.status !== 'ok') return result
-          return { status: 'ok' as const, ...result.runs[0] }
+          return {
+            status: 'ok' as const,
+            ...result.runs[0],
+            ...runProjection(route, result.runs[0]),
+          }
         }),
       ),
     {},

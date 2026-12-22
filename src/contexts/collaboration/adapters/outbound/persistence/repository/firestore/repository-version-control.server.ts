@@ -118,25 +118,28 @@ export function versionReader(
       known?.set(id, hashes)
       return loadHistory(tx, states.doc(id), hashes)
     },
-    forks: async (id, subject) => {
-      const result = await tx.get(
-        states
-          .where('fork.parentRepositoryId', '==', id)
-          .limit(33)
-          .select('repositoryId', 'fork.createdAt'),
-      )
-      // This is a bounded candidate list; inaccessible forks are never disclosed.
+    forks: async (id, subject, mode = 'preview') => {
+      const authorized = await repositories.visibleForks(tx, id, subject, mode === 'preview')
       const rows = []
-      for (const doc of result.docs.slice(0, 32)) {
-        const repo = await repositories.readable(doc.id, subject, tx)
-        if (repo)
-          rows.push({
-            repositoryId: doc.id,
-            ownerId: repo.ownerId,
-            name: repo.name,
-            createdAt: doc.get('fork.createdAt') as number,
-            updatedAt: doc.updateTime.toMillis(),
-          })
+      for (let offset = 0; offset < authorized.length; offset += 16) {
+        const batch = authorized.slice(offset, offset + 16)
+        rows.push(
+          ...(await Promise.all(
+            batch.map(async (row) => ({
+              ...row,
+              ...(mode === 'ranked' && {
+                stars: (
+                  await tx.get(
+                    db
+                      .collection('repositoryStars')
+                      .where('repositoryId', '==', row.repositoryId)
+                      .count(),
+                  )
+                ).data().count,
+              }),
+            })),
+          )),
+        )
       }
       return rows.sort(
         (a, b) => b.createdAt - a.createdAt || a.repositoryId.localeCompare(b.repositoryId),

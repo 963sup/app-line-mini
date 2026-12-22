@@ -32,6 +32,8 @@ export type PullRequest = Readonly<{
   rootRepositoryId: string
   title: string
   body?: string
+  updatedAt?: number
+  maintainerCanModify?: boolean
   draft?: boolean
   revision?: number
   closedHistory?: ReadonlyArray<{ actorId: string; at: number }>

@@ -1,3 +1,9 @@
+import {
+  repositoryCreation,
+  repositoryFeatureEnabled,
+  repositoryName,
+  repositoryReference,
+} from '../domain/repository-definition.factory.ts'
 import { nextWorkNumber } from '../domain/repository-work-number.vo.ts'
 import { permitsProtectedPull, pullSource } from './repository-pull-access.service.ts'
 import { withinVersionLimits } from '../domain/repository-version-control-limits.specification.ts'
@@ -34,11 +40,6 @@ import type {
   VersionSuccess,
 } from '../ports/outbound/repository-store.out-port.ts'
 import { changeMetadata, emptyMetadata } from '../domain/repository-metadata.vo.ts'
-import {
-  repositoryCreation,
-  repositoryName,
-  repositoryReference,
-} from '../domain/repository-definition.factory.ts'
 import type { RepositoryCreation } from '../domain/repository-definition.factory.ts'
 import {
   commitToBranch,
@@ -120,10 +121,13 @@ export async function manageVersionControl(
 
     // A verified receipt replays an existing result. Only new transitions consume these permissions.
     if (
-      (input.action === 'fork' && access.features?.forking === false) ||
-      (input.action === 'create-pull' && access.features?.pullRequests === false) ||
-      (input.action === 'merge-pull' && access.features?.mergeCommit === false) ||
-      (input.action === 'update-pull-branch' && access.features?.updateBranch === false)
+      (input.action === 'fork' && !repositoryFeatureEnabled(access.features, 'forking')) ||
+      (input.action === 'create-pull' &&
+        !repositoryFeatureEnabled(access.features, 'pullRequests')) ||
+      (input.action === 'merge-pull' &&
+        !repositoryFeatureEnabled(access.features, 'mergeCommit')) ||
+      (input.action === 'update-pull-branch' &&
+        !repositoryFeatureEnabled(access.features, 'updateBranch'))
     )
       return { status: 'forbidden' }
 
@@ -289,7 +293,12 @@ export async function manageVersionControl(
         input.action === 'initialize' ? null : input.expectedHeadCommitId,
         input.action === 'initialize'
           ? null
-          : { resourceId: input.resourceId, content: input.content, format: input.format },
+          : {
+              resourceId: input.resourceId,
+              content: input.content,
+              format: input.format,
+              expectedRevisionId: input.sha,
+            },
         {
           id: facts.id,
           authorId: subject,
@@ -434,6 +443,9 @@ export async function manageVersionControl(
         request: {
           ...request,
           ...(input.body !== undefined ? { body: input.body } : {}),
+          ...(input.maintainerCanModify !== undefined && {
+            maintainerCanModify: input.maintainerCanModify,
+          }),
           ...(input.draft !== undefined ? { draft: input.draft } : {}),
         },
         baseOwnerId: access.ownerId,
@@ -452,7 +464,17 @@ export async function manageVersionControl(
     if ('expectedRevision' in input ? (input.expectedRevision ?? 1) !== version : version !== 1)
       return { status: 'conflict' }
     const replacePull = (next: typeof request) =>
-      state.pulls.map((p) => (p === stored ? { ...stored, request: next } : p))
+      state.pulls.map((p) =>
+        p === stored
+          ? {
+              ...stored,
+              request: {
+                ...next,
+                updatedAt: Math.max(facts.at, request.updatedAt ?? request.createdAt),
+              },
+            }
+          : p,
+      )
     const updatePull = (next: typeof request) =>
       save([{ ...state, pulls: replacePull(next) }], { status: 'ok', number: request.number })
     if (input.action === 'update-pull-branch') {
@@ -461,6 +483,7 @@ export async function manageVersionControl(
       const headAccess = await tx.access(request.head.repositoryId, subject)
       // Cross-repository copying requires ownership at both endpoints.
       if (
+        (request.maintainerCanModify === false && subject !== request.authorId) ||
         !headAccess?.canWrite ||
         headAccess.archived ||
         (!same && (!access.owner || !headAccess.owner))

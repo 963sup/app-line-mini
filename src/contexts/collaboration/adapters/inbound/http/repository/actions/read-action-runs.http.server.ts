@@ -1,3 +1,5 @@
+import { resolveUsernameForActor } from '../../../../../../../bootstrap/operations/account/account-public.server.ts'
+import { runProjection } from '../../../../../contracts/repository-action-run.schema.ts'
 import { resolveRepositoryRoute } from '../repository/resolve-repository.http.server.ts'
 import type { RepositoryRoute } from '../repository/resolve-repository.http.server.ts'
 /** @publicHttpRoute /api/repos/$owner/$repo/actions/runs/ */
@@ -26,10 +28,28 @@ export async function readActionRuns({
     readActionRunsContract,
     (input) =>
       httpResult(
-        withPrincipal(request, input, async ({ subject }, query) => {
-          const result = await readRepositoryActionRuns(subject, query)
+        withPrincipal(request, input, async (principal, query) => {
+          const { subject } = principal
+          const username = 'actor' in query ? query.actor : undefined
+          const user = username
+            ? await resolveUsernameForActor(principal, { subject, username })
+            : undefined
+          const actorId = !username
+            ? undefined
+            : user?.status === 'current' && user.target.kind === 'User'
+              ? user.target.id
+              : null
+          const result = await readRepositoryActionRuns(subject, { ...query, actorId })
           if (result.status !== 'ok') return result
-          return { status: 'ok' as const, total_count: result.total, workflow_runs: result.runs }
+          return {
+            status: 'ok' as const,
+            total_count: result.total,
+            workflow_runs: result.runs.map((run) => ({
+              ...run,
+              ...runProjection(route, run),
+              status: run.attempts.at(-1)!.status,
+            })),
+          }
         }),
       ),
     {},

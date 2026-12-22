@@ -18,7 +18,13 @@ export const updatePullContract = {
       ),
       expectedRevision: v.pipe(v.number(), v.safeInteger(), v.minValue(1)),
     }),
-    v.check((x) => x.title !== undefined || x.body !== undefined || x.draft !== undefined),
+    v.check(
+      (x) =>
+        x.maintainer_can_modify !== undefined ||
+        x.title !== undefined ||
+        x.body !== undefined ||
+        x.draft !== undefined,
+    ),
   ),
   output: pullReceipt,
 } as const

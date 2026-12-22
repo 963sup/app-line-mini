@@ -65,6 +65,7 @@ oracleProperty<string, unknown>({
     limits: 'Wire policy only.',
   },
   owns: [
+    'src/contexts/collaboration/domain/repository-definition.factory.ts#repositoryFeatureEnabled',
     'src/contexts/collaboration/contracts/repository-projection.schema.ts#featurePatch',
     'src/contexts/collaboration/contracts/repository-projection.schema.ts#repositoryFeatures',
   ],

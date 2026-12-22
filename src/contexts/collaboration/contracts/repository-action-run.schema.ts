@@ -1,4 +1,5 @@
 import { conclusions, runStatuses, validRunHistory } from '../domain/repository-actions-run.vo.ts'
+import { repositoryPaths } from './repository-projection.schema.ts'
 import { calendarDayTimestamp, utcDayMs } from '../../../core/time/time-calendar-day.core.ts'
 import { pagination } from './repository-version-resource.schema.ts'
 import * as v from 'valibot'
@@ -38,6 +39,9 @@ export function runInput(detail: boolean) {
           resource,
           exclude_pull_requests,
           ...pagination,
+          actor: v.optional(v.pipe(v.string(), v.regex(/^[a-zA-Z0-9-]{1,39}$/))),
+          head_sha: v.optional(resourceFieldSchema),
+          status: v.optional(v.picklist([...runStatuses, ...conclusions])),
           branch: v.optional(resourceFieldSchema),
           created: v.optional(createdWindow),
           event: v.optional(
@@ -79,6 +83,9 @@ export function runInput(detail: boolean) {
         per_page,
         ...('created' in dataset.value && { created: dataset.value.created }),
         ...('event' in dataset.value && { event: dataset.value.event }),
+        ...('actor' in dataset.value && { actor: dataset.value.actor }),
+        ...('head_sha' in dataset.value && { head_sha: dataset.value.head_sha }),
+        ...('status' in dataset.value && { status: dataset.value.status }),
         ...('branch' in dataset.value && { branch: dataset.value.branch }),
       }
     }),
@@ -122,8 +129,58 @@ export const manualRun = v.object({
   ),
   conclusion: v.nullable(v.picklist(conclusions)),
 })
+export const runFields = {
+  id: resourceFieldSchema,
+  node_id: v.string(),
+  run_number: v.pipe(v.number(), v.safeInteger()),
+  head_branch: v.string(),
+  head_sha: v.string(),
+  workflow_id: resourceFieldSchema,
+  display_title: v.string(),
+  event: v.string(),
+  url: v.string(),
+  workflow_url: v.string(),
+  created_at: v.string(),
+  updated_at: v.string(),
+  run_attempt: v.pipe(v.number(), v.safeInteger()),
+}
+export function runProjection(
+  route: { owner: string; repo: string },
+  run: {
+    workflow: string
+    runNumber: number
+    trigger: { id: string; ref: string; commitId: string; type: string; occurredAt: number }
+    attempts: ReadonlyArray<{
+      number: number
+      queuedAt: number
+      startedAt?: number
+      completedAt?: number
+    }>
+  },
+) {
+  const { trigger, workflow } = run
+  const last = run.attempts.at(-1)
+  const definition = findWorkflow(workflow)
+  if (!last || !definition) throw Error('Missing workflow or attempt')
+  const root = repositoryPaths(route.owner, route.repo).url + '/actions/'
+  return {
+    id: trigger.id,
+    node_id: 'WorkflowRun:' + trigger.id,
+    run_number: run.runNumber,
+    run_attempt: last.number,
+    head_branch: trigger.ref,
+    head_sha: trigger.commitId,
+    workflow_id: workflow,
+    display_title: definition.name,
+    event: trigger.type === 'issue.closed' ? 'issues' : trigger.type,
+    url: root + 'runs/' + encodeURIComponent(trigger.id),
+    workflow_url: root + 'workflows/' + encodeURIComponent(workflow),
+    created_at: new Date(trigger.occurredAt).toISOString(),
+    updated_at: new Date(last.completedAt ?? last.startedAt ?? last.queuedAt).toISOString(),
+  }
+}
 export const checkedRun = v.pipe(
-  manualRun,
+  v.object({ ...manualRun.entries, ...runFields, status: v.picklist(runStatuses) }),
   v.check((run) => validRunHistory(run)),
 )
 export const runFailure = v.object({
