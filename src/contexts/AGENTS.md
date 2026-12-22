@@ -150,6 +150,8 @@ Trace each decision through five conceptual levels. The bounded context defines 
 
 ## Operation and resource boundaries
 
+- **MUST** Apply the inherited product authority at the decision owner identified in the domain map. Preserve accepted, denied and replayed outcomes across adapters. An API category does not create a Context or transfer ownership.
+
 - **MUST** Apply [operation and resource constraints](../../docs/development/operations/development.md#operation-and-resource-boundaries) to named operations and their consumers regardless of edit location.
 
 <a id="repository-and-resource-responsibilities"></a>

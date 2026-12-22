@@ -27,7 +27,7 @@ Before editing files for a substantial task:
 
 Build a unified enterprise collaboration and resource governance platform that integrates organizational governance, ERP, knowledge management and document versioning. Enable individuals, teams, organizations and enterprises to coordinate work, manage resources, enforce policies and maintain traceable business outcomes through a consistent governance model.
 
-GitHub supplies the collaboration semantics. Preserve applicable concepts, resource relationships, behavior, lifecycles and governance guarantees. Exclude only software-development-specific uses. Adapt only as business needs require and keep governance independent of implementation.
+Use GitHub as the product design authority across this repository. Preserve applicable collaboration and governance behavior. Simplify software development workflows into equivalent enterprise workflows without requiring source code, Git or deployment infrastructure. The sole independent business model is Resource within `src/contexts/operations/domain`. Its exception concerns business semantics only. Shared identity, authorization, consistency and audit requirements still apply.
 
 Apply Strategic DDD, Tactical DDD, Hexagonal Architecture, Modular Monolith, CQRS and Thin Core. Maintain explicit domain ownership, shared language, stable contracts and source-level business invariants. The platform uses TanStack Start and Firebase, with LINE MINI App and messaging integrations as interaction surfaces. Verify LINE and Telegram delivery separately.
 
@@ -44,6 +44,9 @@ Leverage TypeScript native semantic tooling and TanStack Oracles throughout deve
 - **MUST** Preserve the Domain Map mandate; proactively apply [product alignment](docs/development/foundations/product-alignment.md) and [foundational models](docs/development/foundations/foundational-models.md) to relevant design, implementation, review and exploration decisions.
 
 ## GitHub semantic alignment
+
+- **MUST** Align public identifiers, references, canonical Web URLs and REST contracts with the applicable GitHub product and pinned OpenAPI revision. Resolve names to stable identities before making access decisions.
+- **MUST** Classify contracts as direct, adapted, extension or integration per the contract guide in `scripts/operation/README.md`. Require an explicit need and evidence that existing semantics cannot serve it before extending. Classification never waives verification.
 
 - **MUST** Use official GitHub Docs as the primary reference for applicable collaboration and governance semantics.
 - **MUST** Preserve applicable relationships, eligibility, permissions, policies, lifecycle transitions and observable outcomes across User, Enterprise, Organization, Team and Repository.

@@ -28,19 +28,18 @@ const settings = v.strictObject({
   ...updates,
   expectedVersion: managementTarget.expectedVersion,
 })
+const addressKeys = [
+  'address',
+  'addressCenter',
+  'addressRadiusMeters',
+  'additionalSites',
+  'expectedVersion',
+]
 export function repositoryPatch(body: unknown) {
   if (
     isInputRecord(body) &&
     'address' in body &&
-    Object.keys(body).every((key) =>
-      [
-        'address',
-        'addressCenter',
-        'addressRadiusMeters',
-        'additionalSites',
-        'expectedVersion',
-      ].includes(key),
-    )
+    Object.keys(body).every((key) => addressKeys.includes(key))
   )
     return { ...body, action: 'set-address' as const }
   const parsed = v.parse(settings, body)
@@ -140,6 +139,7 @@ const actions = {
 export const manageRepositoryContract = {
   authentication: 'required',
   http: { method: 'PATCH', path: '/api/repos/$owner/$repo/', status: 200 },
+  patchFields: [...Object.keys(settings.entries), ...addressKeys],
   actions,
   input: v.union([
     actions.rename.input,

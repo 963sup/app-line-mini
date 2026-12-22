@@ -37,3 +37,14 @@ Scaffold and `pnpm check:contracts` share name derivation. Checks cover source d
 Run `pnpm check:contracts` offline. The compressed [GitHub OpenAPI document](https://github.com/github/rest-api-description/blob/969698b2f8d0d511d3ed208a3868d0772d4f5df6/descriptions/api.github.com/api.github.com.json) is checked against the SHA-256 of its decompressed bytes before parsing. To upgrade, review a specific commit and its license, download the raw file, update the revision and digest in operation-openapi.tool.ts, then use `gzip -n -9 -c api.github.com.json > scripts/operation/github-rest.openapi.json.gz`. Review the new findings before committing.
 
 Every finding fails the check, including product extensions and unresolved shapes. Compare mounted methods and paths after expanding optional segments and stripping the local API prefix. Missing methods are measured on mapped templates only. A fixed segment matching a parameter provides partial coverage. Query and body differences include optional fields. Response checks inspect top-level required fields and array items. Static declarations cannot establish runtime adapter behavior or error serialization. Verify those separately with HTTP tests.
+
+## Contract authority
+
+Each finding carries a scope. Counts describe findings, not endpoints. Compare the same pinned revision on repeat runs. Every finding still fails the command.
+
+- **direct** covers shared GitHub semantics and is the strict default for unfamiliar paths. Verify resource addressing, methods, wire schemas, status and authorization.
+- **adapted** covers business revisions, reviews, publication and automation. Record the original operation, business purpose, preserved outcomes and intentional wire differences with the source contract. Verify them independently.
+- **extension** requires a documented business need, a decision owner and accepted, denied and replay cases. It confers no independent modeling authority outside Resource.
+- **integration** requires the provider contract and delivery tests. A missing GitHub match is an inventory discrepancy, never proof of provider conformance.
+
+For PATCH, compare public field coverage once only when every declared action is present in one input union and backed by its own operation ID. Check each output separately. Field coverage does not establish that arbitrary combinations are valid. Keep action selectors and route identities private.

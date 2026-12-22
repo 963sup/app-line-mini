@@ -42,7 +42,8 @@ type Shape = {
 type Contract = {
   input: Shape
   output?: Shape
-  actions?: Record<string, { input: Shape; output?: Shape }>
+  patchFields?: Array<string>
+  actions?: Record<string, { operationId: string; input: Shape; output?: Shape }>
 }
 type Route = ReturnType<typeof readApiRoutes> extends Generator<infer T> ? T : never
 type Finding = { rule: string; endpoint: string; file: string; detail: string }
@@ -115,6 +116,98 @@ export function bodyKeys(shape: Shape) {
       entries?.resource && entries.body?.entries ? entries.body.entries : (entries ?? {}),
     ),
   )
+}
+
+// Scope describes the source of authority. It never suppresses an audit finding.
+export function contractScope(path: string): 'direct' | 'adapted' | 'integration' | 'extension' {
+  const [root, owner, repo, section] = path
+    .replace(/^\/api\//, '/')
+    .slice(1)
+    .split('/')
+  if (
+    [
+      '/api/telegram/webhook',
+      '/api/telegram/identity',
+      '/api/line/webhook',
+      '/api/line/group-notifications',
+      '/api/firebase-session',
+      '/api/firebase-token',
+    ].includes(path)
+  )
+    return 'integration'
+  if (
+    [
+      '/api/finance/claims',
+      '/api/internal/repository-event-retries',
+      '/api/content/announcements',
+      '/api/automation/follow-ups',
+    ].includes(path)
+  )
+    return 'extension'
+  if (
+    ['/api/knowledge/entries', '/api/repository/files/download'].includes(path) ||
+    (root === 'repos' &&
+      owner &&
+      repo &&
+      [
+        'actions',
+        'branches',
+        'commits',
+        'compare',
+        'contents',
+        'forks',
+        'pulls',
+        'tags',
+        'version-control',
+      ].includes(section))
+  )
+    return 'adapted'
+  return 'direct'
+}
+
+type Candidate = Pick<ContractMetadata, 'file' | 'exportName' | 'endpoint' | 'action' | 'id'>
+export function patchFields(contract: Contract, ops: Array<Candidate>) {
+  const first = ops.at(0)
+  const actions = contract.actions
+  if (
+    !actions ||
+    ops.length < 2 ||
+    new Set(ops.map((o) => o.id)).size !== ops.length ||
+    !first?.endpoint?.startsWith('PATCH ') ||
+    contract.input.type !== 'union' ||
+    ops.length !== Object.keys(actions).length ||
+    new Set(ops.map((o) => o.action)).size !== ops.length ||
+    contract.input.options?.length !== ops.length
+  )
+    return
+  for (const op of ops) {
+    const entry = op.action && actions[op.action]
+    if (
+      !entry ||
+      entry.operationId !== op.id ||
+      op.file !== first.file ||
+      op.exportName !== first.exportName ||
+      op.endpoint !== first.endpoint ||
+      !contract.input.options.includes(entry.input)
+    )
+      return
+  }
+  if (contract.patchFields) {
+    const declared = new Set(bodyKeys(contract.input))
+    if (
+      contract.patchFields.every(
+        (key) => declared.has(key) && !['action', 'id', 'organizationId'].includes(key),
+      )
+    )
+      return contract.patchFields
+    return
+  }
+  if (
+    variants(contract.input).every(
+      (v) => v.entries?.resource && v.entries.body?.type === 'strict_object',
+    )
+  )
+    return bodyKeys(contract.input)
 }
 
 function disjoint(schema: Schema, shape: Shape) {
@@ -228,7 +321,14 @@ export async function auditGitHub(routes: Array<Route>, operations: Array<Contra
       const report = (rule: string, detail: string, file = route.file) => {
         issues.push({ rule, endpoint, file, detail })
       }
-      if (candidates.length > 1) report('dispatch', candidates.map((o) => o.id).join(', '))
+      let shared: Array<string> | undefined
+      if (method === 'patch' && candidates.length > 1 && expandPath(route.path).length === 1) {
+        const first = candidates[0]
+        const exports = await import(pathToFileURL(resolve(first.file)).href)
+        shared = patchFields(exports[first.exportName], candidates)
+      }
+      if (candidates.length > 1 && !shared)
+        report('dispatch', candidates.map((o) => o.id).join(', '))
       for (const path of expandPath(route.path)) {
         checked++
         const parts = path.split('/')
@@ -287,7 +387,7 @@ export async function auditGitHub(routes: Array<Route>, operations: Array<Contra
           if (missing.length) add('query', 'not declared at boundary: ' + missing.join(','))
           if (body) {
             const fields = Object.keys(body.properties ?? {})
-            const wire = bodyKeys(input)
+            const wire = shared ?? bodyKeys(input)
             const absent = fields.filter((k) => !wire.includes(k))
             if (
               !fields.length ||
@@ -295,7 +395,11 @@ export async function auditGitHub(routes: Array<Route>, operations: Array<Contra
               input.entries?.body?.type === 'unknown'
             )
               add('request-unverified', 'provide a verifiable wire body schema')
-            else if (absent.length) add('request', 'undeclared body fields: ' + absent.join(','))
+            else if (absent.length && (!shared || op === candidates[0])) {
+              const note = 'undeclared body fields: ' + absent.join(',')
+              if (shared) report('request', note, op.file)
+              else add('request', note)
+            }
           }
           if (!success.includes(String(op.status)))
             add('status', String(op.status) + ' -> ' + success.join('|'))
@@ -332,5 +436,13 @@ export async function auditGitHub(routes: Array<Route>, operations: Array<Contra
           detail: 'official operation absent on mapped path',
         })
     }
-  return { revision, checked, matched, issues }
+  return {
+    revision,
+    checked,
+    matched,
+    issues: issues.map((issue) => ({
+      ...issue,
+      scope: contractScope(issue.endpoint.split(' ')[1]),
+    })),
+  }
 }

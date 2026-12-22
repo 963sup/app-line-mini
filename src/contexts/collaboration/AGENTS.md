@@ -1,5 +1,6 @@
 # Collaboration · L2
 
+- **MUST** Translate software workflows into enterprise change governance under the domain map. Preserve revision identity, reviewer eligibility, conflict handling, approval policy and auditable publication. Keep Git-specific mechanics out of user requirements.
 - **MUST** Repository decides source content, issues and review. Project plans referenced work. Gist requires an independent revision lifecycle.
 - **MUST NOT** Infer source visibility from a project link or a saved view.
 - **SHOULD** Test a source transfer while the planning item survives.

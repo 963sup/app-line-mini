@@ -1087,13 +1087,18 @@ if (import.meta.main && process.argv[2] === '--available') {
     import('./operation-openapi.tool.ts')
       .then(async ({ auditGitHub }) => {
         const result = await auditGitHub(routes, operations)
-        for (const issue of result.issues) console.error(JSON.stringify(issue))
+        const scopes = { direct: 0, adapted: 0, extension: 0, integration: 0 }
+        for (const issue of result.issues) {
+          scopes[issue.scope]++
+          console.error(JSON.stringify(issue))
+        }
         console.log(
           JSON.stringify({
             revision: result.revision,
             checked: result.checked,
             matched: result.matched,
             findings: result.issues.length,
+            scopes,
           }),
         )
         if (result.issues.length) process.exitCode = 1

@@ -2,6 +2,16 @@
 
 [Decision identity, authority and evidence](../../docs/architecture/adr/0006-semantic-evidence.md)
 
+## Product authority
+
+全庫依根目錄的產品設計權威判定對照方式。僅 Operations 的 Resource 可獨立建模，邊界依業務決策判定。
+
+- Account 解析帳戶，IAM 判斷資格，Repository 核對擁有者、名稱與庫內編號並決定來源可見性。Project 僅持有工作引用。
+- Repository 將版本提交、修訂、變更申請、審查、合併及發布用於業務文件。文件改版後須依適用政策重新檢查核准與生效條件。Information 負責檔案保管與知識發布，持有檔案不授予來源存取權。
+- Human 管理人力容量，Workforce 判定出勤、移動、休息與假別。出勤紀錄不能直接證明可用容量、核准工時或應付款。
+- Physical 裁定資產與預約衝突，排程消費已確認的預約。Financial 裁定請款與支付，審查結果只提供決策證據。Intangible 管理無形資源的使用權。
+- LINE、Telegram 與 Firebase 依供應方契約轉接身分與傳遞結果。各入口共用來源操作與授權，分別驗證交付。
+
 ## 業務成果與決策邊界
 
 先問誰能拒絕一項業務承諾，再辨識其成立後不可被其他領域改寫的事實。下表按決策分類，模組細分見各章程。後文路徑供追溯，候選能力須另行核定。

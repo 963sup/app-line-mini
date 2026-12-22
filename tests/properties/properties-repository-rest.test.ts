@@ -588,3 +588,82 @@ it('reports unsupported query alternatives even when a selector name is present'
     ),
   ).toEqual([])
 })
+
+it('audits a complete PATCH once and rejects partial, duplicate or foreign action evidence', async () => {
+  const { patchFields } = await import('../../scripts/operation/operation-openapi.tool.ts')
+  const { manageRepositoryContract: repo } =
+    await import('../../src/contexts/collaboration/contracts/repository-manage-repository.contract.ts')
+  const { updateIssueContract: issue } =
+    await import('../../src/contexts/collaboration/contracts/repository-issue-update-issue.contract.ts')
+  for (const contract of [repo, issue]) {
+    const ops = Object.entries(contract.actions).map(([action, entry]) => ({
+      action,
+      id: entry.operationId,
+      file: 'one',
+      exportName: 'contract',
+      endpoint: 'PATCH ' + contract.http.path,
+    }))
+    const fields = patchFields(contract, ops)
+    expect(fields).toEqual(
+      expect.arrayContaining(
+        contract === repo
+          ? ['name', 'description', 'archived']
+          : ['title', 'body', 'state', 'state_reason', 'assignee', 'assignees'],
+      ),
+    )
+    for (const key of ['action', 'resource', 'ownerId', 'private', 'labels'])
+      expect(fields).not.toContain(key)
+    for (const bad of [
+      ops.slice(1),
+      [...ops.slice(1), ops[1]],
+      ops.map((o) => ({ ...o, id: 'unknown' })),
+      ops.map((o, i) => (i ? o : { ...o, file: 'other' })),
+    ]) {
+      expect(patchFields(contract, bad)).toBeUndefined()
+    }
+  }
+})
+
+it('classifies contract evidence independently of the HTTP spelling without waiving checks', async () => {
+  const { contractScope } = await import('../../scripts/operation/operation-openapi.tool.ts')
+  expect(contractScope('/api/repos/$owner/$repo/issues/')).toBe('direct')
+  expect(contractScope('/repos/{owner}/{repo}/actions/runs/{run_id}')).toBe('adapted')
+  expect(contractScope('/api/repos/$owner/$repo/pulls')).toBe('adapted')
+  expect(contractScope('/api/finance/claims')).toBe('extension')
+  expect(contractScope('/api/telegram/webhook')).toBe('integration')
+  expect(contractScope('/api/telegram/unrecognized')).toBe('direct')
+})
+
+it('reports shared PATCH coverage once, retaining response and incomplete dispatch evidence', async () => {
+  const { auditGitHub } = await import('../../scripts/operation/operation-openapi.tool.ts')
+  const { readApiRoutes, readOperationContracts } =
+    await import('../../scripts/operation/operation-contracts.tool.ts')
+  const path = '/api/repos/$owner/$repo/issues/$issue_number'
+  const routes = [...readApiRoutes()].filter((r) => r.path === path)
+  const ops = readOperationContracts().filter((o) => o.endpoint === 'PATCH ' + path)
+  const audit = async (actions: typeof ops) =>
+    (await auditGitHub(routes, actions)).issues.filter((i) => i.endpoint === 'PATCH ' + path)
+  const full = await audit(ops)
+  expect(full.some((i) => i.rule === 'dispatch')).toBe(false)
+  expect(full.filter((i) => i.rule === 'request')).toHaveLength(1)
+  expect(full.find((i) => i.rule === 'request')?.detail).toContain('labels')
+  expect(full.find((i) => i.rule === 'request')?.detail).not.toContain('title')
+  expect(full.some((i) => i.rule === 'response')).toBe(true)
+  expect((await audit(ops.slice(1))).some((i) => i.rule === 'dispatch')).toBe(true)
+})
+
+it('retains unmapped failures for provider, enterprise and revision routes', async () => {
+  const { auditGitHub } = await import('../../scripts/operation/operation-openapi.tool.ts')
+  const { readApiRoutes } = await import('../../scripts/operation/operation-contracts.tool.ts')
+  const scopeByPath = new Map([
+    ['/api/telegram/webhook', 'integration'],
+    ['/api/finance/claims', 'extension'],
+    ['/api/repos/$owner/$repo/version-control', 'adapted'],
+  ])
+  const routes = [...readApiRoutes()].filter((r) => scopeByPath.has(r.path))
+  const { issues } = await auditGitHub(routes, [])
+  for (const [path, scope] of scopeByPath)
+    expect(issues).toContainEqual(
+      expect.objectContaining({ endpoint: 'POST ' + path, scope, rule: 'unmapped' }),
+    )
+})
