@@ -92,6 +92,6 @@ async function currentProfile(request: Request, actor: Principal) {
     bio: profile.bio ?? null,
     company: profile.company ?? null,
     location: profile.location ?? null,
-    avatar_url: profile.avatarUrl ?? null,
+    avatar_url: profile.avatarUrl ?? new URL('/account-avatar.svg', request.url).href,
   } as const
 }

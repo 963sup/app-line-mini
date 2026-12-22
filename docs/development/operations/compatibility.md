@@ -31,6 +31,20 @@ public login yields a conflict for the page. The owner cannot stand in for the c
 The current user response counts published repositories and Gists separately from social edges.
 Repository homepage updates share the metadata transaction and accept null to clear the URL.
 
+### Authorized REST fields
+
+- Organization repository creation and listing bind the owner ID to the resolved organization.
+  A personal member query can cross owners. Never use the viewer's login for those addresses.
+- Creation records the initial document branch and timestamp in the idempotency receipt.
+  A retry returns those original facts after rechecking ownership. An incomplete receipt conflicts.
+  No submitted revision means a null submission time. Summary access omits version history.
+- Organization statistics count public repositories. Team counts deduplicate current direct
+  members without returning the roster. The signed-in user sees owned private repositories
+  and private Gists. Owned counts exclude other people's repositories shared with that user.
+- Issue content edits carry the observed content revision. Changes to workflow status, type or
+  custom fields require write access even for the original author. A metadata-only change records
+  one prior version and one event. A stale edit conflicts. Unchanged values create no revision.
+
 The pinned OpenAPI audit still checks omitted settings, identity fields, timestamps and statistics.
 Keep raw differences visible, including Git-specific fields without an enterprise implementation.
 Do not advertise an unsupported capability or supply a fabricated count to satisfy the schema.

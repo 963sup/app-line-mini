@@ -13,7 +13,15 @@ export type IssueEditTarget = {
 export type IssueEditFacts = { issue: Issue; canWrite: boolean; archived: boolean }
 export type IssueContentPatch = Pick<
   Issue,
-  'title' | 'body' | 'contentRevision' | 'updatedAt' | 'mentionedUserIds' | 'collaborationRevision'
+  | 'workflowStatus'
+  | 'issueFields'
+  | 'issueType'
+  | 'title'
+  | 'body'
+  | 'contentRevision'
+  | 'updatedAt'
+  | 'mentionedUserIds'
+  | 'collaborationRevision'
 >
 
 /** Consumer-owned storage port. Read, save history and stage the event within the same live scope. */

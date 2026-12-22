@@ -1,4 +1,4 @@
-import { publicUser } from './repository-issue-list-issue-comments.contract.ts'
+import { publicUser } from './repository-projection.schema.ts'
 import { issueCloseReasons } from '../domain/repository-issue.aggregate.ts'
 import type { Issue } from '../domain/repository-issue-detail.entity.ts'
 import * as v from 'valibot'
@@ -44,6 +44,7 @@ const issue = v.object({
           contentRevision: v.number(),
           titleChanged: v.boolean(),
           bodyChanged: v.boolean(),
+          metadataChanged: v.optional(v.boolean()),
         }),
         v.object({ ...timelineBase, type: v.literal('issue.unassigned'), recipientId: v.string() }),
         v.object({ ...labelFact, type: v.literal('issue.labeled') }),

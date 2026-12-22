@@ -45,10 +45,14 @@ export async function setFollowForActor(
 /** Only count publications belonging to the authenticated personal account. */
 export async function ownPublicationCounts({ subject }: Principal) {
   const db = adminFirestore()
-  const [library, public_repos] = await Promise.all([
+  const [library, counts] = await Promise.all([
     firestoreGistLibrary(db).read(subject),
-    firestoreRepositories(db).publicRepositoryCount(subject),
+    firestoreRepositories(db).personalRepositoryCounts(subject),
   ])
   if (!library) return
-  return { public_repos, public_gists: library.gists.filter((gist) => gist.public === true).length }
+  const public_gists = library.gists.filter((gist) => gist.public === true).length
+  return { ...counts, public_gists, private_gists: library.gists.length - public_gists }
+}
+export function publicRepositoryCount(ownerId: string) {
+  return firestoreRepositories(adminFirestore()).publicRepositoryCount(ownerId)
 }

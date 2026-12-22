@@ -344,31 +344,37 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
           : []
       })
       .sort(compareRepositoryNames)
-    if (
-      !directoryFacts ||
-      (directoryFacts.sort !== 'pushed' &&
-        directoryFacts.type !== 'forks' &&
-        directoryFacts.type !== 'sources')
-    )
-      return visible
+    if (!directoryFacts) return visible
     const refs = visible
       .filter((row) => 'createdAt' in row)
       .map((row) => db.collection('repositoryVersionControls').doc(row.id))
-    const history = new Map<string, { fork: boolean; pushedAt?: number }>()
+    const history = new Map<
+      string,
+      { fork: boolean; pushedAt?: number; defaultBranch?: string; historyLoaded: boolean }
+    >()
     for (let i = 0; i < refs.length; i += 40) {
       const [first, ...rest] = refs.slice(i, i + 40)
       for (const doc of await readSnapshots(transaction, [first, ...rest], {
-        fieldMask: directoryFacts.sort === 'pushed' ? ['fork', 'commits'] : ['fork'],
+        fieldMask:
+          directoryFacts.sort === 'pushed'
+            ? ['fork', 'defaultBranch', 'commits']
+            : ['fork', 'defaultBranch'],
       })) {
         if (!doc.exists) continue
         const commits = doc.get('commits') as Array<{ committedAt: number }> | undefined
         const latest = commits?.reduce((t, x) => Math.max(t, x.committedAt), 0)
-        history.set(doc.id, { fork: Boolean(doc.get('fork')), ...(latest && { pushedAt: latest }) })
+        const branch: unknown = doc.get('defaultBranch')
+        history.set(doc.id, {
+          fork: Boolean(doc.get('fork')),
+          historyLoaded: directoryFacts.sort === 'pushed',
+          ...(typeof branch === 'string' && { defaultBranch: branch }),
+          ...(commits?.length && latest !== undefined && { pushedAt: latest }),
+        })
       }
     }
     return visible.map((row) => ({
       ...row,
-      ...('createdAt' in row && { fork: false, ...history.get(row.id) }),
+      ...history.get(row.id),
     }))
   }
 
@@ -680,6 +686,19 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
       )
     },
     /** The public catalog exposes the same fields as a public repository summary. */
+    async personalRepositoryCounts(subject: string) {
+      const owned = repositories.where('ownerId', '==', subject)
+      return runFirestoreTransaction(db, async (transaction) => {
+        const [total, visible] = await Promise.all([
+          transaction.get(owned.count()),
+          transaction.get(owned.where('visibility.visible', '==', true).count()),
+        ])
+        return {
+          public_repos: visible.data().count,
+          owned_private_repos: total.data().count - visible.data().count,
+        }
+      })
+    },
     async publicRepositoryCount(ownerId: string) {
       const result = await repositories
         .where('ownerId', '==', ownerId)
@@ -864,8 +883,20 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
             if (!current || !matchesRepositoryCreation(current, repository.owner.id))
               return false as const
             const login = recorded.get('creationLogin')
+            const at: unknown = recorded.get('createdAt')
+            const branch: unknown = recorded.get('defaultBranch')
+            if (
+              typeof at !== 'number' ||
+              !Number.isSafeInteger(at) ||
+              at < 0 ||
+              typeof branch !== 'string' ||
+              !branch
+            )
+              return false as const
             return {
               id: id as string,
+              createdAt: at,
+              defaultBranch: branch,
               name: repository.name,
               ...(typeof login === 'string' && { creationLogin: login }),
             }
@@ -873,13 +904,23 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
         }
         if (!(await this.createInTransaction(transaction, creation, ownerVersion)))
           return false as const
+        const initial = {
+          createdAt: creation.version.branches[0].createdAt,
+          defaultBranch: creation.version.defaultBranch,
+        }
         if (receipt)
           transaction.create(receipt, {
+            ...initial,
             repositoryId: repository.id,
             fingerprint,
             ...(creationLogin && { creationLogin }),
           })
-        return { id: repository.id, name: repository.name, ...(creationLogin && { creationLogin }) }
+        return {
+          ...initial,
+          id: repository.id,
+          name: repository.name,
+          ...(creationLogin && { creationLogin }),
+        }
       })
     },
     updateSettings(

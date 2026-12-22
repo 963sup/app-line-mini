@@ -2,7 +2,11 @@ import type { BlockSource } from './repository-version-control-issue-source.serv
 import type { RepositoryItemLocation } from './repository-item-location.vo.ts'
 import type { CommentRevision } from './repository-comment-history.entity.ts'
 import type { CommentReaction } from './repository-comment-reactions.vo.ts'
-import type { CloseReason, IssueContentRevision } from './repository-issue.aggregate.ts'
+import type {
+  CloseReason,
+  IssueContentRevision,
+  IssueMetadata,
+} from './repository-issue.aggregate.ts'
 
 export type IssueEvidence = Readonly<{
   fileId: string
@@ -51,56 +55,61 @@ export type IssueTimelineEvent = Readonly<{
   (
     | { type: 'issue.assigned'; recipientId: string }
     | { type: 'issue.closed'; reason: CloseReason }
-    | { type: 'issue.edited'; contentRevision: number; titleChanged: boolean; bodyChanged: boolean }
+    | {
+        type: 'issue.edited'
+        contentRevision: number
+        titleChanged: boolean
+        bodyChanged: boolean
+        metadataChanged?: boolean
+      }
     | IssueLocalTimelineChange
   )
 
 /** Authorized source projection. Omitted legacy fields do not imply empty history or current access. */
-export type Issue = Readonly<{
-  workflowStatus?: 'Draft' | 'Backlog' | 'Todo' | 'In progress' | 'In review'
-  issueType?: string
-  issueFields?: Array<{ field_id: string; value: string | number }>
-  closedAt?: number | null
-  commentCount?: number
-  repositoryArchived?: boolean
-  classification?: {
-    labels: Array<{ id: string; name: string; color: string; description: string }>
-    milestone: {
-      createdAt: number
-      updatedAt: number
-      closedAt: number | null
-      createdBy: string
-      openIssues: number
-      closedIssues: number
-      id: string
-      number: number
-      title: string
-      state: 'open' | 'closed'
-      description: string
-      dueOn: string | null
-    } | null
+export type Issue = Readonly<
+  IssueMetadata & {
+    closedAt?: number | null
+    commentCount?: number
+    repositoryArchived?: boolean
+    classification?: {
+      labels: Array<{ id: string; name: string; color: string; description: string }>
+      milestone: {
+        createdAt: number
+        updatedAt: number
+        closedAt: number | null
+        createdBy: string
+        openIssues: number
+        closedIssues: number
+        id: string
+        number: number
+        title: string
+        state: 'open' | 'closed'
+        description: string
+        dueOn: string | null
+      } | null
+    }
+    assigneeId: string | null
+    id: string
+    repositoryId: string
+    number: number
+    title: string
+    participants?: Array<string>
+    comments?: Array<IssueComment>
+    timelineEvents?: Array<IssueTimelineEvent>
+    body?: string
+    contentRevision?: number
+    collaborationRevision?: number
+    contentHistory?: Array<IssueContentRevision>
+    canEditContent?: boolean
+    sourceBlock?: BlockSource
+    sourceDiscussionId?: string
+    createdBy?: string
+    createdAt?: number
+    updatedAt?: number
+    mentionedUserIds?: Array<string>
+    relations?: Array<IssueRelation>
+    evidence?: Array<IssueEvidence>
+    closeReason: CloseReason | null
+    version: number
   }
-  assigneeId: string | null
-  id: string
-  repositoryId: string
-  number: number
-  title: string
-  participants?: Array<string>
-  comments?: Array<IssueComment>
-  timelineEvents?: Array<IssueTimelineEvent>
-  body?: string
-  contentRevision?: number
-  collaborationRevision?: number
-  contentHistory?: Array<IssueContentRevision>
-  canEditContent?: boolean
-  sourceBlock?: BlockSource
-  sourceDiscussionId?: string
-  createdBy?: string
-  createdAt?: number
-  updatedAt?: number
-  mentionedUserIds?: Array<string>
-  relations?: Array<IssueRelation>
-  evidence?: Array<IssueEvidence>
-  closeReason: CloseReason | null
-  version: number
-}>
+>

@@ -5,6 +5,7 @@ import { resourceFieldSchema } from './repository-resource-fields.schema.ts'
 import {
   repositoryIdentityFields,
   repositoryProjectionFields,
+  repositoryStateFields,
 } from './repository-projection.schema.ts'
 
 export function directoryPage<
@@ -92,16 +93,9 @@ export const listRepositoriesContract = {
       v.object({
         ...repositoryProjectionFields,
         ...v.partial(v.omit(v.object(repositoryIdentityFields), ['id', 'name', 'node_id'])).entries,
-        private: v.boolean(),
-        homepage: v.nullable(v.string()),
-        description: v.nullable(v.string()),
+        ...repositoryStateFields,
         id: v.pipe(v.string(), v.nonEmpty(), v.maxLength(1500)),
         node_id: v.string(),
-        archived: v.boolean(),
-        fork: v.optional(v.boolean()),
-        created_at: v.optional(v.string()),
-        updated_at: v.optional(v.string()),
-        pushed_at: v.optional(v.string()),
       }),
     ),
     v.object({

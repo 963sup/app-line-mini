@@ -63,6 +63,8 @@ test('private language survives session resume and rejects a stale account', asy
     followers: expect.any(Number),
     following: expect.any(Number),
     public_gists: expect.any(Number),
+    private_gists: expect.any(Number),
+    owned_private_repos: expect.any(Number),
     public_repos: expect.any(Number),
   })
   expect(await choose(uid, 'en')).toMatchObject({ status: 'ok' })

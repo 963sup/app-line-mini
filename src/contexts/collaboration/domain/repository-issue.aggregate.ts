@@ -73,19 +73,35 @@ export function canReactToIssueComment(current: { deleted?: boolean }) {
 }
 
 /** Edit content without altering work state, assignment or comment versions. */
-export type IssueContentEdit = Readonly<{
-  action: 'edit'
-  expectedContentRevision: number
-  title: string
-  body: string
+export type IssueMetadata = Readonly<{
+  workflowStatus?: 'Draft' | 'Backlog' | 'Todo' | 'In progress' | 'In review'
+  issueType?: string
+  issueFields?: Array<{ field_id: string; value: string | number }>
 }>
-export type IssueContentRevision = Readonly<{
-  revision: number
-  title: string
-  body: string
-  replacedBy: string
-  replacedAt: number
-}>
+export function issueMetadata(source: IssueMetadata) {
+  return {
+    ...(source.workflowStatus && { workflowStatus: source.workflowStatus }),
+    ...(source.issueType && { issueType: source.issueType }),
+    ...(source.issueFields && { issueFields: source.issueFields }),
+  }
+}
+export type IssueContentEdit = Readonly<
+  IssueMetadata & {
+    action: 'edit'
+    expectedContentRevision: number
+    title: string
+    body: string
+  }
+>
+export type IssueContentRevision = Readonly<
+  IssueMetadata & {
+    revision: number
+    title: string
+    body: string
+    replacedBy: string
+    replacedAt: number
+  }
+>
 
 /** A source occurrence carries no old or new plaintext; consumers resolve current source facts. */
 export type IssueEdited = EventFact<'issue.edited'> &
@@ -96,6 +112,7 @@ export type IssueEdited = EventFact<'issue.edited'> &
     number: number
     contentRevision: number
     titleChanged: boolean
+    metadataChanged?: boolean
     bodyChanged: boolean
     newMentionedUserIds: Array<string>
     collaborationRevision?: number
@@ -111,12 +128,30 @@ export function canEditIssueContent(
 }
 
 export function editIssueContent(
-  current: { title: string; body?: string; contentRevision?: number; createdBy?: string },
+  current: IssueMetadata & {
+    title: string
+    body?: string
+    contentRevision?: number
+    createdBy?: string
+  },
   actorId: string,
   canWrite: boolean,
   command: IssueContentEdit,
 ) {
   if (!canEditIssueContent(current, actorId, canWrite)) return { status: 'forbidden' } as const
+  const metadata = issueMetadata(command)
+  if (!canWrite && Object.keys(metadata).length) return { status: 'forbidden' } as const
+  const metadataChanged =
+    (metadata.workflowStatus !== undefined && metadata.workflowStatus !== current.workflowStatus) ||
+    (metadata.issueType !== undefined && metadata.issueType !== current.issueType) ||
+    (metadata.issueFields !== undefined &&
+      (metadata.issueFields.length !== (current.issueFields?.length ?? 0) ||
+        metadata.issueFields.some(
+          (field) =>
+            !current.issueFields?.some(
+              (old) => old.field_id === field.field_id && old.value === field.value,
+            ),
+        )))
   const revision = current.contentRevision ?? 1
   if (revision !== command.expectedContentRevision) return { status: 'conflict' } as const
   const title = command.title.trim()
@@ -124,14 +159,16 @@ export function editIssueContent(
   const body = issueText(command.body, false)
   const titleChanged = title !== current.title
   const bodyChanged = body !== (current.body ?? '')
-  if ((titleChanged || bodyChanged) && !canAdvanceVersion(revision))
+  if ((titleChanged || bodyChanged || metadataChanged) && !canAdvanceVersion(revision))
     return { status: 'conflict' } as const
   return {
     status: 'ok',
     title,
     body,
-    contentRevision: revision + Number(titleChanged || bodyChanged),
+    contentRevision: revision + Number(titleChanged || bodyChanged || metadataChanged),
     titleChanged,
     bodyChanged,
+    metadataChanged,
+    metadata,
   } as const
 }

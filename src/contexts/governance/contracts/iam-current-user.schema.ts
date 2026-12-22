@@ -10,6 +10,8 @@ export const currentUser = v.object({
   following: count,
   public_repos: count,
   public_gists: count,
+  private_gists: count,
+  owned_private_repos: count,
   updated_at: v.pipe(v.string(), v.isoTimestamp()),
   created_at: v.pipe(v.string(), v.isoTimestamp()),
   events_url: v.nullable(v.string()),
@@ -30,6 +32,6 @@ export const currentUser = v.object({
   bio: v.nullable(v.string()),
   company: v.nullable(v.string()),
   location: v.nullable(v.string()),
-  avatar_url: v.nullable(v.string()),
+  avatar_url: v.string(),
   type: v.literal('User'),
 })

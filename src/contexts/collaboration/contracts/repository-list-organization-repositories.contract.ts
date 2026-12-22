@@ -1,3 +1,4 @@
+import { organizationRepositoryFields } from './repository-projection.schema.ts'
 import * as v from 'valibot'
 import { listRepositoriesContract } from './repository-list-repositories.contract.ts'
 
@@ -10,5 +11,13 @@ export const listOrganizationRepositoriesContract = {
     sort: v.optional(v.picklist(['created', 'updated', 'pushed', 'full_name']), 'created'),
     type: v.optional(v.picklist(['all', 'public', 'private', 'forks', 'sources', 'member'])),
   }),
-  output: listRepositoriesContract.output,
+  output: v.union([
+    v.array(
+      v.object({
+        ...listRepositoriesContract.output.options[0].item.entries,
+        ...organizationRepositoryFields,
+      }),
+    ),
+    listRepositoriesContract.output.options[1],
+  ]),
 } as const

@@ -949,6 +949,7 @@ export function firestoreIssues(
                         contentRevision: event.contentRevision,
                         titleChanged: event.titleChanged,
                         bodyChanged: event.bodyChanged,
+                        ...(event.metadataChanged && { metadataChanged: true }),
                       },
                     ]
                   return event.type === 'issue.assigned'

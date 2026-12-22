@@ -44,6 +44,7 @@ vi.mock('../../src/bootstrap/bootstrap-public.server.ts', () => ({
 }))
 vi.mock('../../src/bootstrap/operations/account/account-public.server.ts', () => ({
   manageOwnersForActor: write,
+  publicRepositoryCount: () => Promise.resolve(3),
   listMyAccountsForActor: write,
   manageTeamsForActor: write,
   resolveUsernameForActor: resolve,
@@ -155,20 +156,22 @@ it('reads authorized organization and team names and requires versioned patches 
   const params = { org: 'acme', team_slug: 'ops' }
   resolve.mockResolvedValue({ status: 'current', target: { kind: 'Organization', id: accountId } })
   slug.mockResolvedValue({ status: 'ok', ownerId: accountId, username: 'acme', slug: 'ops', id })
-  write
-    .mockReset()
-    .mockImplementation((_, input) =>
-      input.action === 'inspect'
-        ? { status: 'ok', ownership: { version: 7, name: 'Acme' } }
-        : input.action === 'rename'
-          ? { status: 'conflict' }
-          : { status: 'ok', teams: [{ id: teamId, ownerAccountId: accountId, name: 'Ops' }] },
-    )
+  write.mockReset().mockImplementation((_, input) =>
+    input.action === 'inspect'
+      ? { status: 'ok', ownership: { version: 7, name: 'Acme' } }
+      : input.action === 'rename'
+        ? { status: 'conflict' }
+        : {
+            status: 'ok',
+            teams: [{ id: teamId, membersCount: 2, ownerAccountId: accountId, name: 'Ops' }],
+          },
+  )
   const request = new Request('https://example.org/api/orgs/acme')
   expect(await (await readOrganization({ request, params: { org: 'acme' } })).json()).toMatchObject(
     {
       id: accountId,
       name: 'Acme',
+      public_repos: 3,
       login: 'acme',
       hooks_url: 'https://example.org/api/orgs/acme/hooks',
     },
@@ -269,4 +272,28 @@ it('resolves a local parent by slug or stable ID and keeps team privacy separate
       { accountId, teamId, expectedVersion: 7, ...command },
     )
   }
+})
+
+it('counts only active local team members and keeps the roster private', async () => {
+  const { visibleTeams } =
+    await import('../../src/contexts/governance/application/organization-visible-teams.query.ts')
+  const account = {
+    id: 'org',
+    kind: 'Organization' as const,
+    version: 1,
+    directOwners: ['u'],
+    members: ['u', 'v'],
+    teams: [
+      {
+        id: 'org/t',
+        incarnation: 'one',
+        ownerAccountId: 'org',
+        name: 'team',
+        members: ['u', 'v', 'removed', 'v'],
+      },
+    ],
+  }
+  const rows = await visibleTeams('u', 'org', () => Promise.resolve(account))
+  expect(rows[0]).toMatchObject({ membersCount: 2 })
+  expect(rows[0]).not.toHaveProperty('members')
 })

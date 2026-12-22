@@ -11,6 +11,7 @@ import {
   listMyAccountsForActor,
   manageOwnersForActor,
   manageTeamsForActor,
+  publicRepositoryCount,
   resolveUsernameForActor,
   slugsForActor,
 } from '../../../../../../../bootstrap/operations/account/account-public.server.ts'
@@ -53,6 +54,7 @@ async function orgSettings(actor: Principal, request: Request, { org }: Org, cha
     type: 'Organization',
     name: current.ownership.name ?? null,
     version: current.ownership.version,
+    public_repos: await publicRepositoryCount(accountId),
     html_url: new URL('/' + encodeURIComponent(org), request.url).href,
   } as const
 }
@@ -133,11 +135,18 @@ async function teamSettings(
   const current = await listMyAccountsForActor(actor, { accountId, teamId })
   if (current.status !== 'ok') return current
   const row = current.teams.find((t) => t.id === teamId && t.ownerAccountId === accountId)
-  if (!row) return missing
+  if (!row || row.membersCount === undefined) return missing
   const path = '/orgs/' + encodeURIComponent(org) + '/teams/' + encodeURIComponent(team_slug)
   const url = new URL('/api' + path, request.url).href
   return {
     status: 'ok',
+    organization: {
+      ...organizationIdentity(request, org, accountId),
+      html_url: new URL('/' + encodeURIComponent(org), request.url).href,
+      type: 'Organization',
+      public_repos: await publicRepositoryCount(accountId),
+    },
+    members_count: row.membersCount,
     id: teamId,
     node_id: 'Team:' + teamId,
     slug: team_slug,

@@ -75,6 +75,9 @@ export async function visibleTeams(
       )
         result.push({
           id: team.id,
+          ...(owner === selectedAccount && {
+            membersCount: new Set(team.members.filter((id) => owner.members.includes(id))).size,
+          }),
           name: team.name,
           ...(team.notifications === false && { notifications: false }),
           ...(team.visible && local.length && (localOwner || maintainsTeam(subject, owner, team.id))

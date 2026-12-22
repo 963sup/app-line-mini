@@ -13,11 +13,35 @@ const resource = v.object({
 const actor = { expectedSubject: v.optional(resourceFieldSchema) }
 const version = v.pipe(v.number(), v.safeInteger(), v.minValue(1))
 const login = v.pipe(v.string(), v.maxLength(39), v.regex(/^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$/))
+const metadata = {
+  status: v.optional(v.picklist(['Draft', 'Backlog', 'Todo', 'In progress', 'In review'])),
+  type: v.optional(
+    v.pipe(
+      v.string(),
+      v.trim(),
+      v.nonEmpty(),
+      v.maxLength(100),
+      v.check((x) => x !== '*' && x !== 'none'),
+    ),
+  ),
+  issue_field_values: v.optional(
+    v.pipe(
+      v.array(
+        v.strictObject({
+          field_id: v.pipe(v.string(), v.regex(/^[a-z0-9_-]{1,100}$/)),
+          value: v.union([v.pipe(v.string(), v.maxLength(512)), v.pipe(v.number(), v.finite())]),
+        }),
+      ),
+      v.maxLength(50),
+      v.check((xs) => new Set(xs.map((x) => x.field_id)).size === xs.length),
+    ),
+  ),
+}
 const commandBodies = {
   create: v.strictObject({
     ...actor,
     title: resourceFieldSchema,
-    status: v.optional(v.picklist(['Draft', 'Backlog', 'Todo', 'In progress', 'In review'])),
+    ...metadata,
     labels: v.optional(
       v.pipe(
         v.array(v.pipe(v.string(), v.trim(), v.nonEmpty(), v.maxLength(100))),
@@ -31,27 +55,6 @@ const commandBodies = {
     ),
     assignee: v.optional(v.nullable(login)),
     assignees: v.optional(v.pipe(v.array(login), v.maxLength(1))),
-    type: v.optional(
-      v.pipe(
-        v.string(),
-        v.trim(),
-        v.nonEmpty(),
-        v.maxLength(100),
-        v.check((x) => x !== '*' && x !== 'none'),
-      ),
-    ),
-    issue_field_values: v.optional(
-      v.pipe(
-        v.array(
-          v.strictObject({
-            field_id: v.pipe(v.string(), v.regex(/^[a-z0-9_-]{1,100}$/)),
-            value: v.union([v.pipe(v.string(), v.maxLength(512)), v.pipe(v.number(), v.finite())]),
-          }),
-        ),
-        v.maxLength(50),
-        v.check((xs) => new Set(xs.map((x) => x.field_id)).size === xs.length),
-      ),
-    ),
     requestId: resourceFieldSchema,
     body: v.optional(v.string()),
     sourceBlock: v.optional(
@@ -65,6 +68,7 @@ const commandBodies = {
   }),
   comment: v.strictObject({ ...actor, body: v.string(), requestId: resourceFieldSchema }),
   edit: v.strictObject({
+    ...metadata,
     ...actor,
     title: resourceFieldSchema,
     body: v.string(),
@@ -98,6 +102,13 @@ export function issueCommandInput(
           comments: action === 'comment',
         })
         if (command.action !== action) throw new Error('Issue action mismatch')
+        if (command.action === 'edit' && 'title' in body)
+          return {
+            ...command,
+            ...(body.status && { workflowStatus: body.status }),
+            ...(body.type && { issueType: body.type }),
+            ...(body.issue_field_values && { issueFields: body.issue_field_values }),
+          }
         if (command.action === 'create' && 'assignee' in body && 'assignees' in body)
           throw Error('Ambiguous assignment')
         if (

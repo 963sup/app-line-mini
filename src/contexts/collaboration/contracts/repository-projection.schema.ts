@@ -1,5 +1,14 @@
 import * as v from 'valibot'
+import {
+  organizationIdentity,
+  organizationSummary,
+} from '../../governance/contracts/organization-public.api.ts'
 import { repositoryRoles } from './repository-role.schema.ts'
+
+export {
+  publicUser,
+  publicUserIdentity,
+} from '../../governance/contracts/organization-public.api.ts'
 
 /** The directory and activity projections disclose only fields present in the authorized source row. */
 export const repositoryProjectionFields = {
@@ -55,6 +64,29 @@ export const repositoryIdentityFields = {
   compare_url: v.string(),
   tags_url: v.string(),
 }
+export const organizationRepositoryFields = {
+  ...repositoryIdentityFields,
+  owner: v.object({
+    ...organizationSummary.entries,
+    type: v.literal('Organization'),
+    html_url: v.string(),
+  }),
+}
+export function organizationRepositoryIdentity(
+  request: Request,
+  ownerId: string,
+  login: string,
+  row: { id: string; name: string },
+) {
+  return {
+    ...repositoryIdentity(row.id, login, row.name),
+    owner: {
+      ...organizationIdentity(request, login, ownerId),
+      type: 'Organization' as const,
+      html_url: new URL('/' + encodeURIComponent(login), request.url).href,
+    },
+  }
+}
 export function repositoryIdentity(id: string, login: string, name: string) {
   const html_url = '/' + encodeURIComponent(login) + '/' + encodeURIComponent(name)
   const url = '/api/repos' + html_url
@@ -81,7 +113,7 @@ export function repositoryIdentity(id: string, login: string, name: string) {
 
 /** A member query can cross owners. Never turn the viewer's login into a repository address. */
 export function directoryIdentity(
-  row: {
+  row: Omit<RepositorySnapshot, 'visibility'> & {
     id: string
     name: string
     description?: string
@@ -93,9 +125,7 @@ export function directoryIdentity(
 ) {
   return {
     ...(login && scope !== 'member' ? repositoryIdentity(row.id, login, row.name) : {}),
-    private: row.visibility?.kind === 'internal' || row.visibility?.visible !== true,
-    description: row.description ?? null,
-    homepage: row.homepage ?? null,
+    ...repositoryState(row),
   }
 }
 
@@ -109,6 +139,7 @@ export const repositoryStateFields = {
   created_at: v.optional(v.string()),
   updated_at: v.optional(v.string()),
   pushed_at: v.optional(v.nullable(v.string())),
+  default_branch: v.optional(v.string()),
   fork: v.optional(v.boolean()),
 }
 type RepositorySnapshot = {
@@ -116,10 +147,12 @@ type RepositorySnapshot = {
   homepage?: string
   archived?: boolean
   summaryOnly?: boolean
-  visibility?: { visible: boolean; version: number; kind?: string }
+  visibility?: { visible: boolean; version?: number; kind?: string }
   createdAt?: number
   modifiedAt?: number
   pushedAt?: number
+  defaultBranch?: string
+  historyLoaded?: boolean
   fork?: boolean
 }
 export function repositoryState(row: RepositorySnapshot) {
@@ -142,8 +175,9 @@ export function repositoryState(row: RepositorySnapshot) {
     visibilityVersion: row.visibility?.version ?? 0,
     ...(row.createdAt !== undefined && { created_at: new Date(row.createdAt).toISOString() }),
     ...(row.modifiedAt !== undefined && { updated_at: new Date(row.modifiedAt).toISOString() }),
-    ...(row.fork !== undefined && {
-      fork: row.fork,
+    ...(row.defaultBranch && { default_branch: row.defaultBranch }),
+    ...(row.fork !== undefined && { fork: row.fork }),
+    ...((row.historyLoaded || row.pushedAt !== undefined) && {
       pushed_at: row.pushedAt === undefined ? null : new Date(row.pushedAt).toISOString(),
     }),
   }

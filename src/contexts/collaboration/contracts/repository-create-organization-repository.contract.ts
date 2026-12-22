@@ -1,3 +1,5 @@
+import { organizationRepositoryFields } from './repository-projection.schema.ts'
+import * as v from 'valibot'
 import { createRepositoryContract } from './repository-create-repository.contract.ts'
 
 export const createOrganizationRepositoryContract = {
@@ -5,5 +7,11 @@ export const createOrganizationRepositoryContract = {
   authentication: 'required',
   http: { method: 'POST', path: '/api/orgs/$org/repos', status: 201 },
   input: createRepositoryContract.input,
-  output: createRepositoryContract.output,
+  output: v.union([
+    v.object({
+      ...createRepositoryContract.output.options[0].entries,
+      ...organizationRepositoryFields,
+    }),
+    createRepositoryContract.output.options[1],
+  ]),
 } as const

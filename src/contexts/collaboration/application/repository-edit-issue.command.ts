@@ -1,5 +1,5 @@
 import { canAdvanceVersion } from '../../../core/resource/resource-version.core.ts'
-import { editIssueContent } from '../domain/repository-issue.aggregate.ts'
+import { editIssueContent, issueMetadata } from '../domain/repository-issue.aggregate.ts'
 import type { IssueContentEdit, IssueEdited } from '../domain/repository-issue.aggregate.ts'
 import { mentionedAccounts } from '../domain/repository-issue-mentions.service.ts'
 import type {
@@ -21,7 +21,8 @@ export async function editIssue(
     const { issue, canWrite } = facts
     const next = editIssueContent(issue, target.subject, canWrite, command)
     if (next.status !== 'ok') return next
-    if (!next.titleChanged && !next.bodyChanged) return { status: 'ok', issue } as const
+    if (!next.titleChanged && !next.bodyChanged && !next.metadataChanged)
+      return { status: 'ok', issue } as const
     if (!canAdvanceVersion(issue.collaborationRevision ?? 0)) return { status: 'conflict' } as const
     const mentions = next.bodyChanged
       ? await dependencies.mentions(scope, issue.repositoryId, next.body)
@@ -39,9 +40,11 @@ export async function editIssue(
       collaborationRevision: (issue.collaborationRevision ?? 0) + 1,
       titleChanged: next.titleChanged,
       bodyChanged: next.bodyChanged,
+      ...(next.metadataChanged && { metadataChanged: true }),
       newMentionedUserIds: mentions.filter((uid) => !previous.has(uid)),
     }
     const patch = {
+      ...next.metadata,
       title: next.title,
       body: next.body,
       contentRevision: next.contentRevision,
@@ -50,6 +53,7 @@ export async function editIssue(
       mentionedUserIds: [...new Set([...(issue.mentionedUserIds ?? []), ...mentions])],
     }
     await dependencies.save(scope, issue, patch, {
+      ...issueMetadata(issue),
       revision: issue.contentRevision ?? 1,
       title: issue.title,
       body: issue.body ?? '',

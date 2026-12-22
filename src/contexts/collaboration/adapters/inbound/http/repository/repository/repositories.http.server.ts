@@ -1,5 +1,6 @@
 import {
   directoryIdentity,
+  organizationRepositoryIdentity,
   repositoryIdentity,
 } from '../../../../../contracts/repository-projection.schema.ts'
 import { withPrincipal } from '../../../../../../../bootstrap/bootstrap-public.server.ts'
@@ -45,23 +46,10 @@ function projectPage(
       message: result.status === 'forbidden' ? 'Forbidden' : 'Requires authentication',
     }
   return directoryPage(result.repositories, data).map((row) => {
-    const facts: {
-      createdAt?: number
-      modifiedAt?: number
-      pushedAt?: number
-      fork?: boolean
-      archived?: boolean
-    } = row
     return {
       ...row,
       ...directoryIdentity(row, login, data.type),
       node_id: 'Repository:' + row.id,
-      archived: Boolean(facts.archived),
-      ...(facts.createdAt !== undefined && { created_at: new Date(facts.createdAt).toISOString() }),
-      ...(facts.modifiedAt !== undefined && {
-        updated_at: new Date(facts.modifiedAt).toISOString(),
-      }),
-      ...(facts.pushedAt !== undefined && { pushed_at: new Date(facts.pushedAt).toISOString() }),
     }
   })
 }
@@ -124,7 +112,15 @@ export async function listOrganizationRepositories({ request, params }: Organiza
     (data) => withPrincipal(request, data, listRepositoriesForActor),
     {},
     () => directoryQuery(request, ownerId),
-    (result, data) => projectPage(result, data, params.org),
+    (result, data) => {
+      const rows = projectPage(result, data)
+      return Array.isArray(rows)
+        ? rows.map((row) => ({
+            ...row,
+            ...organizationRepositoryIdentity(request, ownerId, params.org, row),
+          }))
+        : rows
+    },
   )
 }
 export async function listPersonalRepositories({ request }: { request: Request }) {
@@ -148,6 +144,21 @@ export async function listPersonalRepositories({ request }: { request: Request }
     (result, data) => projectPage(result, data, login),
   )
 }
+function initialState(repository: { id: string; createdAt?: number; defaultBranch?: string }) {
+  if (repository.createdAt === undefined || !repository.defaultBranch)
+    throw Error('Incomplete creation receipt')
+  const at = new Date(repository.createdAt).toISOString()
+  return {
+    visibility: 'private' as const,
+    private: true,
+    archived: false,
+    fork: false,
+    pushed_at: null,
+    created_at: at,
+    updated_at: at,
+    default_branch: repository.defaultBranch,
+  }
+}
 export function createPersonalRepository({ request }: { request: Request }) {
   return contractJsonEndpoint(request, createRepositoryContract, (data) =>
     httpResult(
@@ -167,9 +178,7 @@ export function createPersonalRepository({ request }: { request: Request }) {
           ...created,
           homepage: fields.homepage ?? null,
           description: fields.description || null,
-          private: true,
-          archived: false,
-          fork: false,
+          ...initialState(created.repository),
           ...(creationLogin
             ? repositoryIdentity(id, creationLogin, name)
             : { id, name, node_id: 'Repository:' + id }),
@@ -190,13 +199,12 @@ export async function createOrganizationRepository({ request, params }: Organiza
           ...created,
           homepage: fields.homepage ?? null,
           description: fields.description || null,
-          private: true,
-          archived: false,
-          fork: false,
-          ...repositoryIdentity(
-            created.repository.id,
+          ...initialState(created.repository),
+          ...organizationRepositoryIdentity(
+            request,
+            ownerId,
             created.repository.creationLogin ?? params.org,
-            created.repository.name,
+            created.repository,
           ),
         }
       }),

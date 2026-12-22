@@ -38,6 +38,7 @@ export const organizationSettings = v.union([
     ...identity,
     ...organizationSummary.entries,
     version: v.number(),
+    public_repos: v.pipe(v.number(), v.safeInteger(), v.minValue(0)),
     members_url: v.string(),
     type: v.literal('Organization'),
   }),
@@ -47,6 +48,13 @@ export const teamSettings = v.union([
   v.object({
     ...identity,
     name: v.string(),
+    organization: v.object({
+      ...organizationSummary.entries,
+      html_url: v.string(),
+      type: v.literal('Organization'),
+      public_repos: v.pipe(v.number(), v.safeInteger(), v.minValue(0)),
+    }),
+    members_count: v.pipe(v.number(), v.safeInteger(), v.minValue(0)),
     type: v.literal('organization'),
     permission: v.picklist(['pull', 'push', 'admin']),
     privacy: v.picklist(['secret', 'closed']),

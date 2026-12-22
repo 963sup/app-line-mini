@@ -1,6 +1,6 @@
 import { withPrincipal } from '../../../../../../../bootstrap/bootstrap-public.server.ts'
 import { publicUsernamesForActor } from '../../../../../../../bootstrap/operations/account/account-public.server.ts'
-import { publicUserIdentity } from '../../../../../contracts/repository-issue-list-issue-comments.contract.ts'
+import { publicUserIdentity } from '../../../../../contracts/repository-projection.schema.ts'
 import type { Issue } from '../../../../../contracts/repository-client.api.ts'
 import type { RepositoryRoute } from '../repository/resolve-repository.http.server.ts'
 

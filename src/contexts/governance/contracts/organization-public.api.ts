@@ -28,6 +28,7 @@ export type TeamSummary = Pick<
   | 'description'
   | 'defaultRepositoryRole'
 > & {
+  membersCount?: number
   notifications?: boolean
   reviews?: Array<{
     child: string
@@ -116,4 +117,9 @@ export function compareByTitle(a: TitledResource, b: TitledResource) {
   return a.title.toLowerCase().localeCompare(b.title.toLowerCase()) || a.id.localeCompare(b.id)
 }
 
-export { publicUser, publicUserIdentity } from './organization-membership-rest.schema.ts'
+export {
+  organizationIdentity,
+  organizationSummary,
+  publicUser,
+  publicUserIdentity,
+} from './organization-membership-rest.schema.ts'

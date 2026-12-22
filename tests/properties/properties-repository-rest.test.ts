@@ -235,6 +235,7 @@ it('keeps creation authority on the directory RPC and exposes repository arrays 
   const rows = directory.repositories.map((row) => ({
     ...row,
     node_id: 'Repository:' + row.id,
+    visibility: 'private',
     private: true,
     description: null,
     homepage: null,
@@ -948,6 +949,11 @@ it('keeps public identities on successful writes and enforces integer references
       repository,
       homepage: null,
       description: null,
+      visibility: 'private',
+      pushed_at: null,
+      default_branch: 'main',
+      created_at: '2026-01-01T00:00:00.000Z',
+      updated_at: '2026-01-01T00:00:00.000Z',
       private: true,
       archived: false,
       fork: false,
@@ -1180,6 +1186,8 @@ it('uses the same authenticated user resource on PATCH and GET and rejects wrapp
     followers: 3,
     following: 2,
     public_repos: 4,
+    owned_private_repos: 2,
+    private_gists: 3,
     public_gists: 1,
     updated_at: '2026-02-01T00:00:00.000Z',
     created_at: '2026-01-01T00:00:00.000Z',
@@ -1315,4 +1323,116 @@ it('binds initial workflow, parent, milestone and label choices to Issue authori
     { labels: [''] },
   ])
     expect(safeParse(schema, { resource, body: { ...body, ...patch } }).success).toBe(false)
+})
+
+it('uses the authorized document branch in directory and detail without exposing summary history', async () => {
+  const { directoryIdentity, repositoryState } =
+    await import('../../src/contexts/collaboration/contracts/repository-projection.schema.ts')
+  const row = {
+    id: 'r',
+    name: 'site',
+    defaultBranch: 'review',
+    fork: true,
+    createdAt: 1000,
+    pushedAt: 0,
+    visibility: { visible: false, kind: 'internal', version: 2 },
+  }
+  for (const project of [(r: typeof row) => directoryIdentity(r, 'org'), repositoryState]) {
+    const full = project(row)
+    expect(full).toMatchObject({
+      default_branch: 'review',
+      private: true,
+      visibility: 'internal',
+      fork: true,
+      created_at: '1970-01-01T00:00:01.000Z',
+      pushed_at: '1970-01-01T00:00:00.000Z',
+    })
+    const limited = { ...row, summaryOnly: true }
+    for (const key of [
+      'default_branch',
+      'created_at',
+      'updated_at',
+      'pushed_at',
+      'fork',
+      'visibilityVersion',
+    ])
+      expect(project(limited)).not.toHaveProperty(key)
+  }
+})
+
+it('versions governed issue fields without granting them to an author who can only edit text', async () => {
+  const { editIssueContent } =
+    await import('../../src/contexts/collaboration/domain/repository-issue.aggregate.ts')
+  const before = {
+    createdBy: 'author',
+    title: 'A',
+    body: 'B',
+    contentRevision: 3,
+    workflowStatus: 'Todo' as const,
+  }
+  const edit = {
+    action: 'edit' as const,
+    title: 'A',
+    body: 'B',
+    expectedContentRevision: 3,
+    workflowStatus: 'In review' as const,
+    issueType: 'Risk',
+    issueFields: [{ field_id: 'priority', value: 2 }],
+  }
+  expect(editIssueContent(before, 'author', false, edit).status).toBe('forbidden')
+  expect(editIssueContent(before, 'writer', true, edit)).toMatchObject({
+    status: 'ok',
+    contentRevision: 4,
+    metadataChanged: true,
+  })
+  expect(
+    editIssueContent({ ...before, ...edit, contentRevision: 4 }, 'writer', true, edit).status,
+  ).toBe('conflict')
+  expect(editIssueContent({ ...before, ...edit }, 'writer', true, edit)).toMatchObject({
+    status: 'ok',
+    contentRevision: 3,
+    metadataChanged: false,
+  })
+})
+
+it('requires an organization address on creation and on every organization directory row', async () => {
+  const { createOrganizationRepositoryContract: create } =
+    await import('../../src/contexts/collaboration/contracts/repository-create-organization-repository.contract.ts')
+  const { listOrganizationRepositoriesContract: list } =
+    await import('../../src/contexts/collaboration/contracts/repository-list-organization-repositories.contract.ts')
+  const { repositoryIdentity } =
+    await import('../../src/contexts/collaboration/contracts/repository-projection.schema.ts')
+  const { safeParse } = await import('valibot')
+  const row = {
+    id: 'r',
+    name: 'site',
+    node_id: 'Repository:r',
+    visibility: 'private',
+    private: true,
+    archived: false,
+    fork: false,
+    description: null,
+    homepage: null,
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z',
+    pushed_at: null,
+    default_branch: 'main',
+  }
+  const { organizationIdentity } =
+    await import('../../src/contexts/governance/contracts/organization-membership-rest.schema.ts')
+  const identity = repositoryIdentity('r', 'org', 'site')
+  const owner = {
+    ...organizationIdentity(new Request('https://example.org'), 'org', 'org-id'),
+    html_url: 'https://example.org/org',
+    type: 'Organization',
+  }
+  expect(safeParse(list.output, [{ ...row, ...identity }]).success).toBe(false)
+  for (const named of [false, true]) {
+    const item = { ...row, ...(named && { ...identity, owner }) }
+    expect(safeParse(list.output, [item]).success).toBe(named)
+    expect(
+      safeParse(create.output, { ...item, status: 'ok', repository: { id: 'r', name: 'site' } })
+        .success,
+    ).toBe(named)
+  }
 })

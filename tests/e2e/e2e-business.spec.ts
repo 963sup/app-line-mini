@@ -187,7 +187,14 @@ test('only owners can change membership, teams and governance', async ({ page, b
         headers: { origin: 'http://127.0.0.1:15873', 'if-match': '"' + version + '"' },
         data: { name: newName },
       })
-    expect(await api(page, namedTeam)).toMatchObject({ code: 200, body: { name: 'Operators' } })
+    expect(await api(page, namedTeam)).toMatchObject({
+      code: 200,
+      body: {
+        name: 'Operators',
+        organization: { id: accountId, login: org },
+        members_count: expect.any(Number),
+      },
+    })
     expect((await patchName(namedTeam, 12, 'Operations')).status()).toBe(200)
     expect(await api(page, namedTeam)).toMatchObject({ code: 200, body: { name: 'Operations' } })
     const changeDefault = await page.request.fetch(namedTeam, {
@@ -539,6 +546,15 @@ test('a member-created child stays independent until a different session approve
         name: 'governance',
         requestId: randomUUID(),
       },
+    )
+    const orgLogin = await repositoryOwnerName(ownerSubject, accountId)
+    const named = {
+      full_name: orgLogin + '/governance',
+      owner: { login: orgLogin, id: accountId, type: 'Organization' },
+    }
+    expect(repository.body).toMatchObject(named)
+    expect((await api(page, '/api/orgs/' + orgLogin + '/repos?type=member')).body).toContainEqual(
+      expect.objectContaining({ ...named, owner: expect.objectContaining(named.owner) }),
     )
     const repositoryId = repository.body.repository.id
     const access = 'access'

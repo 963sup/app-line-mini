@@ -391,13 +391,24 @@ test('named repository addresses share numbers, isolate readers and follow renam
   const intent = { name, description: 'Initial notes', private: true, requestId: randomUUID() }
   const created = await api(page, '/api/user/repos', intent)
   expect(created.code).toBe(201)
+  expect(created.body).toMatchObject({
+    default_branch: 'main',
+    visibility: 'private',
+    created_at: expect.any(String),
+    pushed_at: null,
+  })
   expect(await api(page, '/api/user/repos', intent)).toEqual(created)
   expect((await api(page, '/api/user/repos', { ...intent, description: 'conflict' })).code).toBe(
     409,
   )
   const directory = await api(page, '/api/user/repos?visibility=private&since=2000-01-01T00:00:00Z')
   expect(directory.body).toContainEqual(
-    expect.objectContaining({ name, description: intent.description }),
+    expect.objectContaining({
+      name,
+      default_branch: 'main',
+      visibility: 'private',
+      description: intent.description,
+    }),
   )
   const id: string = created.body.repository.id
   const path = '/api/repos/' + username.toUpperCase() + '/' + name.toLowerCase()
@@ -410,6 +421,7 @@ test('named repository addresses share numbers, isolate readers and follow renam
       archived: false,
       description: intent.description,
       visibilityVersion: 0,
+      default_branch: 'main',
       created_at: expect.any(String),
     },
   })
@@ -583,6 +595,23 @@ test('named repository addresses share numbers, isolate readers and follow renam
     milestone: { number: 1 },
     workflow_status: 'In progress',
   })
+  const revision = {
+    title: child.title,
+    body: '',
+    expectedContentRevision: 1,
+    status: 'In review',
+    type: 'Risk',
+    issue_field_values: [{ field_id: 'priority', value: 2 }],
+  }
+  expect((await api(page, path + '/issues/3', revision, 'PATCH')).code).toBe(200)
+  expect((await api(page, path + '/issues/3', revision, 'PATCH')).code).toBe(409)
+  expect((await api(page, path + '/issues/3')).body).toMatchObject({
+    workflow_status: 'In review',
+    type: 'Risk',
+    issue_field_values: revision.issue_field_values,
+    contentRevision: 2,
+  })
+  expect((await api(page, path + '/issues', child)).body.id).toBe(next.body.id)
   expect((await api(page, path + '?ref=%23' + p.body.number)).body.kind).toBe('pull')
   const source = await api(page, '/api/user/repos', {
     name: 'source-' + name,
