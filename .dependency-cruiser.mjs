@@ -129,11 +129,6 @@ const presentation = {
   widget: ['widgets', 'widgets|workflows|features|feedback|i18n'],
   workflow: ['workflows', 'workflows|features|feedback|i18n|query'],
 }
-// Existing parent layout loaders read only their own public resource.
-const layoutLoaders = ['project', 'repository'].map((owner) => ({
-  source: layouts + owner + '/' + owner + '-main\\.route\\.tsx$',
-  target: driving + 'functions/' + owner + '/' + owner + '/read-public-container\\.functions\\.ts$',
-}))
 const browserIntegration =
   '^src/infrastructure/http/request/http-json-client\\.browser\\.ts$|^src/infrastructure/integrations/(?:firebase/client/|line/(?:mini-app/line-(?:initialize|session|sharing|messaging|url)\\.protocol\\.ts$|messaging/chat/line-chat-export\\.browser\\.ts$)|google-maps/google-maps-(?:coordinates\\.protocol|interactive-map\\.browser)\\.ts)'
 const cycle = { path: modules, circular: true }
@@ -171,10 +166,17 @@ export default {
     ]),
     deny('context-core-no-adapters', contextCore, localAdapter),
     restrict(
-      'adapter-own-context',
+      'adapter-own-subdomain',
       contexts + '([a-z-]+)/adapters/',
       localAdapter,
       contexts + '$1/adapters/',
+    ),
+    // Persistence paths name their registered business owner, unlike HTTP/RPC address groups.
+    restrict(
+      'persistence-adapter-own-context',
+      driven + 'persistence/(' + ownerPattern + ')/',
+      storageAdapter,
+      driven + 'persistence/$1/',
     ),
     deny('local-in-no-out', driving, driven),
     deny('local-out-no-in', driven, driving),
@@ -220,25 +222,18 @@ export default {
       driving + '(?!functions/)',
     ]),
     ...Object.entries(presentation).map(([name, [source, allowed]]) =>
-      restrict(
-        name + '-composition-only',
-        name === 'layout'
-          ? {
-              path: app + source + '/',
-              pathNot: layoutLoaders.map(({ source: loaderSource }) => loaderSource),
-            }
-          : app + source + '/',
-        modules,
-        [area('shadcn'), contexts, app + '(?:' + allowed + ')/'],
-      ),
-    ),
-    ...layoutLoaders.map(({ source, target }, index) =>
-      restrict('layout-public-container-loader-' + index, source, modules, [
+      restrict(name + '-composition-only', app + source + '/', modules, [
         area('shadcn'),
         contexts,
-        app + '(?:' + presentation.layout[1] + ')/',
-        target,
+        app + '(?:' + allowed + ')/',
       ]),
+    ),
+    // RPC is a Feature capability. A Layout Loader can call a public Feature entry.
+    deny('app-rpc-feature-only', { path: app, pathNot: features }, rpc),
+    deny(
+      'interfaces-no-application-or-persistence-api',
+      '^src/interfaces/',
+      contracts + '(?:application|persistence)\\.api\\.ts$',
     ),
     deny('transport-no-presentation', transport, app),
     restrict('root-route-public-dependencies', rootRoute, modules, [

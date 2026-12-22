@@ -34,13 +34,13 @@ Subpaths: [features](features/README.md#diagram-overview) · [feedback](feedback
 
 Choose responsibility directories according to the [Code Placement Decision Tree](#程式安置決策樹). The table is a placement template under `app/`, not a requirement to precreate directories or move current implementations.
 
-| Path                                                             | Components and Purpose                                                                                                                                                                                                                                                                       |
-| ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `features/<module>/<capability>/`                               | `components/` domain UI, `hooks/` interaction and subscription lifecycle, `queries/` queries and cache contracts, `mutations/` submission and cache coordination, `forms/` forms and input state, `models/` UI models and conversions. Provide named `*.entry.ts` capability boundaries as needed. |
-| `workflows/<journey>/`                                           | `components/`、`hooks/`、`steps/`、`state/`、named `*.entry.ts`                                                                                                                                                                                                                                      |
-| `layouts/<scope>/`, `pages/<resource>/`, `widgets/<capability>/` | Shared screen framework, complete pages, and composition components; see [Responsibility Matrix](#職責矩陣) for division of work.                                                                                                                                                            |
-| `i18n/`                                                          | Cross-page Locale, compiled translations, and formatting; does not own business facts.                                                                                                                                                                                                       |
-| `feedback/`, `styles/`                                           | Shared operation feedback and error presentation; global styles and Design Tokens.                                                                                                                                                                                                           |
+| Path                                                             | Components and Purpose                                                                                                                                                                                                                                                                             |
+| ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `features/<module>/<capability>/`                                | `components/` domain UI, `hooks/` interaction and subscription lifecycle, `queries/` queries and cache contracts, `mutations/` submission and cache coordination, `forms/` forms and input state, `models/` UI models and conversions. Provide named `*.entry.ts` capability boundaries as needed. |
+| `workflows/<journey>/`                                           | `components/`、`hooks/`、`steps/`、`state/`、named `*.entry.ts`                                                                                                                                                                                                                                    |
+| `layouts/<scope>/`, `pages/<resource>/`, `widgets/<capability>/` | Shared screen framework, complete pages, and composition components; see [Responsibility Matrix](#職責矩陣) for division of work.                                                                                                                                                                  |
+| `i18n/`                                                          | Cross-page Locale, compiled translations, and formatting; does not own business facts.                                                                                                                                                                                                             |
+| `feedback/`, `styles/`                                           | Shared operation feedback and error presentation; global styles and Design Tokens.                                                                                                                                                                                                                 |
 
 Named capability queries, mutations, forms, and query keys belong to source Features, such as [Project To-dos](features/project/task/project-task.entry.ts). [Confirmed Work Workflow](./workflows/confirmed-work/confirmed-work-public.entry.ts) coordinates account and repository selection, Repository receipt selection slots, and interaction rereads for group chats and direct lists.
 
@@ -50,16 +50,16 @@ Current Features include named platform tool capabilities such as `rich-menu/` a
 
 ## Responsibility Matrix
 
-| Directory | Ownership                                                                                                        | Not Responsible For                                                                               |
-| --------- | ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| features  | Source domain capabilities, UI, forms, queries, mutations, drafts, and subscriptions                             | Cross-domain workflows, business authorization, and persistence invariants                        |
-| feedback  | Shared operation feedback, error presentation, notification prompts, and presentation rules                      | Business error semantics, success conditions, retry policy, Router error boundaries, domain state |
-| layouts   | Shared shells, sidebars, content slots, parent Routes, and scope Providers                                       | Page-specific content and direct data reads/writes                                                |
-| pages     | Complete screens, page-specific URLs, navigation, composition, and arrangement                                   | Business queries, mutations, and direct data reads/writes                                         |
+| Directory | Ownership                                                                                                                    | Not Responsible For                                                                               |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| features  | Source domain capabilities, UI, forms, queries, mutations, drafts, and subscriptions                                         | Cross-domain workflows, business authorization, and persistence invariants                        |
+| feedback  | Shared operation feedback, error presentation, notification prompts, and presentation rules                                  | Business error semantics, success conditions, retry policy, Router error boundaries, domain state |
+| layouts   | Shared shells, sidebars, content slots, parent Routes, and scope Providers                                                   | Page-specific content and direct data reads/writes                                                |
+| pages     | Complete screens, page-specific URLs, navigation, composition, and arrangement                                               | Business queries, mutations, and direct data reads/writes                                         |
 | query     | [Rereads by Key](query/query-refresh.model.ts), handling within-batch deduplication, unfinished reads, and cache replacement | Business query keys, mutation impact scope, authorization, and data access                        |
-| styles    | Global CSS, themes, Design Tokens                                                                                | Capability-specific CSS and business state                                                        |
-| widgets   | Cross-domain capability display composition, event wiring, slots                                                 | Multi-step mutation order, direct RPC or platform operations                                      |
-| workflows | Cross-domain steps, partial success, retries, cross-domain cache coordination                                    | Server business invariants, direct RPC or platform operations                                     |
+| styles    | Global CSS, themes, Design Tokens                                                                                            | Capability-specific CSS and business state                                                        |
+| widgets   | Cross-domain capability display composition, event wiring, slots                                                             | Multi-step mutation order, direct RPC or platform operations                                      |
+| workflows | Cross-domain steps, partial success, retries, cross-domain cache coordination                                                | Server business invariants, direct RPC or platform operations                                     |
 
 <a id="靜態依賴"></a>
 
@@ -100,13 +100,13 @@ Determine placement by primary component responsibility rather than file form. C
 
 ## Public Entry Points
 
-| Directory           | Public Method                                                                                         |
-| ------------------- | ----------------------------------------------------------------------------------------------------- |
+| Directory           | Public Method                                                                                |
+| ------------------- | -------------------------------------------------------------------------------------------- |
 | features            | Named `*.entry.ts` capability boundaries; pure query keys follow existing explicit contracts |
-| widgets / workflows | Named exports from each capability or journey's `*.entry.ts`                                              |
-| pages               | Named page components and auxiliary functions required by Routes                                      |
-| layouts             | Named Layouts, Entries, Contexts, and slots                                                           |
-| feedback / styles   | Existing named utilities or global CSS entry points                                                   |
+| widgets / workflows | Named exports from each capability or journey's `*.entry.ts`                                 |
+| pages               | Named page components and auxiliary functions required by Routes                             |
+| layouts             | Named Layouts, Entries, Contexts, and slots                                                  |
+| feedback / styles   | Existing named utilities or global CSS entry points                                          |
 
 MUST confirm actual consumers before adding exports; root barrels that expose all private components are prohibited. Inject routing capabilities through props, callbacks, and slots rather than passing Route objects or navigation implementations down to Features.
 
@@ -116,14 +116,14 @@ MUST confirm actual consumers before adding exports; root barrels that expose al
 
 Retain source product terminology: kebab-case directories and files, PascalCase components and types, camelCase functions, and use-prefixed Hooks. Owned App files follow `<module>-<concept>.<role>`. The module prefix identifies the local presentation capability (not necessarily the Bounded Context); business ownership remains in the Domain Map. Name the concept by actual responsibility, not a generic helper or a directory alone.
 
-| Role | Meaning |
-| --- | --- |
-| `.route.tsx` | Native Route registration, including a colocated screen when needed; preserve Route IDs and URLs. |
-| `.page.tsx` | Complete composed screen rendered by a Route without its own native Route declaration. |
-| `.layout.tsx` | Shared shell, slots, Provider or layout lifecycle. |
-| `.view.tsx` | Rendered or deliberately mounted React component, including lifecycle-only components. |
-| `.model.ts` | Non-rendering presentation data, state, formatting, hooks, query options, or client operation coordination. A module with both queries and mutations is an operations model, not query-only. |
-| `.entry.ts` | Named public capability or journey entry, including direct or lazy exports. |
+| Role          | Meaning                                                                                                                                                                                      |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `.route.tsx`  | Native Route registration, including a colocated screen when needed; preserve Route IDs and URLs.                                                                                            |
+| `.page.tsx`   | Complete composed screen rendered by a Route without its own native Route declaration.                                                                                                       |
+| `.layout.tsx` | Shared shell, slots, Provider or layout lifecycle.                                                                                                                                           |
+| `.view.tsx`   | Rendered or deliberately mounted React component, including lifecycle-only components.                                                                                                       |
+| `.model.ts`   | Non-rendering presentation data, state, formatting, hooks, query options, or client operation coordination. A module with both queries and mutations is an operations model, not query-only. |
+| `.entry.ts`   | Named public capability or journey entry, including direct or lazy exports.                                                                                                                  |
 
 Do not rename framework-convention files, generated Router/Paraglide artifacts, shadcn registry primitives, or external URL/Operation IDs to force this taxonomy. Verify actual exports and consumers before changing a role; no new generic directories or forwarders are required.
 
@@ -190,7 +190,7 @@ Vite uses native TanStack Virtual File Routes to explicitly mount named Page/Lay
 
 / is the login entry point; /home can open directly. Existing view search parameters (dashboard, notifications, or profile) preserve parameters and fragments when redirecting after login; deep links do not route through the home page. After LIFF initialization and Session verification, resolve the destination, then start MiniApp Shell, Account Directory, and resource queries. In-app navigation retains the same Session and QueryClient. Entry points do not read business data. Home, Dashboard, Feed, Browse, Explore, Search, and Profile check MiniAppContext before mounting lazy screens.
 
-Loader/BeforeLoad only read or decide navigation and may be safely rerun; existing public container queries in Project and Repository parent Layouts are named exceptions allowing direct Loader RPC. Path, Search, workspace selection, and caches do not grant authorization; source Features and server use cases still manage business operations.
+Loader/BeforeLoad only read or decide navigation and may be safely rerun; obtain source reads through public Feature entries. Direct App RPC imports belong only to Features; Project and Repository parent Layouts must migrate their existing direct Loader RPC imports. Path, Search, workspace selection, and caches do not grant authorization; source Features and server use cases still manage business operations.
 
 <a id="architecture"></a>
 

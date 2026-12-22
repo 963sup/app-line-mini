@@ -4,7 +4,7 @@
 
 ## Operation transport boundaries
 
-- **MUST** Server Functions (internal): serve internal UI and named App Layout Loader calls to named Operations via RPC.
+- **MUST** Server Functions (internal): serve internal UI through source Feature entries and named Operations via RPC.
 - **MUST** Server Routes (external): serve external systems and clients through named HTTP APIs; preserve methods, URLs and transport contracts. Verify identity and invoke source authorization per operation.
 - **MUST** Map official inbound HTTP/RPC operations to named source Operations; validate inputs, trusted Principals, resource identity and legal Resource × Action. Reject unsupported contract combinations at dispatch. The source use case decides eligibility and legal state transitions.
 - **MUST** Reuse source contracts, use cases and authorization across transports for the same intent; preserve published methods, paths, status codes and compatible formats. Distinguish business operations from platform protocols.

@@ -10,20 +10,19 @@
     "scripts/check/check-firebase.tool.ts",
     "scripts/verify/verify-oracle-catalog.tool.ts",
     "scripts/verify/verify-oracle-run.tool.ts",
-    "src/bootstrap/bootstrap-public.server.ts!",
     "src/bootstrap/operations/line-messaging/line-messaging-line-worker-entry.server.ts!",
-    "src/bootstrap/operations/repository/repository-collaboration.server.ts!",
-    "src/contexts/*/contracts/*.api.ts!",
     "src/infrastructure/integrations/line/**/*.protocol.ts",
     "src/infrastructure/integrations/line/messaging/messages/flex/line-{bubble,carousel,message}.protocol.ts",
     "src/interfaces/routes/__root.tsx!",
-    "src/contexts/*/adapters/inbound/functions/**/*.functions.ts!",
-    "src/interfaces/shadcn/components/ui/*.tsx!",
-    "src/interfaces/shadcn/hooks/*.ts!",
-    "src/interfaces/shadcn/lib/*.{ts,tsx}!",
-    "src/{router.tsx,start.ts,server.ts}!"
+    "src/{router.tsx,start.ts,server.ts}!",
+    "playwright.config.ts",
+    "scripts/check/check-enterprise-teams-emulator.tool.ts"
   ],
-  "project": ["src/**/*.{ts,tsx,css}", "scripts/**/*.{ts,mjs}", "mocks/**/*.{ts,tsx,mjs}"],
+  "project": [
+    "src/**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs,css}",
+    "scripts/**/*.{ts,mjs}",
+    "mocks/**/*.{ts,tsx,mjs}"
+  ],
   "ignoreBinaries": ["cloudflared"],
   "ignoreDependencies": [
     "@inlang/plugin-message-format",
@@ -32,5 +31,9 @@
     "@tanstack/intent",
     "@tanstack/router-cli",
     "skills"
-  ]
+  ],
+  "playwright": {
+    "config": [],
+    "entry": ["tests/e2e/**/*.spec.ts"]
+  }
 }

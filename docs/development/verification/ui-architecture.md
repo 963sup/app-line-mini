@@ -51,7 +51,7 @@ flowchart TD
 - The Workspace Shell static exception covers only the two named imports `QueryClient` and `QueryClientProvider`.
 - Repository and Project layouts use named Features to read the required resource scope and display loading, denial, and retry states. App page and layout routes wire URLs and navigation.
 - Transferring a repository can affect projections for both the original and destination Owners. For [post-transfer rereads](../../../src/interfaces/app/workflows/repository-changes/repository-changes-use-repository-change-refresh.model.ts), the Workflow selects the current user’s account, repository, project, content, and notification queries, then refreshes them by specific key. Verify that other identities and unrelated operations remain unaffected.
-- Project and Repository parent Layouts still use named public container query RPCs for read-only Loaders and access conditions. Static boundary checks verify transport entry points and dependency direction. Confirm operation purpose through use cases and call sites.
+- Project and Repository parent Layouts currently import named public container query RPCs for read-only Loaders and access conditions. Direct App RPC imports outside Features are now errors until these consumers migrate to public Feature entries. Static boundary checks verify transport entry points and dependency direction. Confirm operation purpose through use cases and call sites.
 - External UI, charting, and syntax display packages in the base UI are public registry dependencies. Named browser interfaces expose Firebase, LIFF, and maps to the source Features.
 
 <a id="深度複查與退化防護"></a>
