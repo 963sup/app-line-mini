@@ -109,6 +109,11 @@ Leverage TypeScript native semantic tooling and TanStack Oracles throughout deve
 
 ## Semantic and behavioral verification
 
+- **MUST** Select and combine
+  [tools and skills](docs/development/workflow/codex.md#scope-and-tool-selection) by task, evidence
+  and risk without waiting for named tools. Reassess when a finding changes the scope or
+  suspected cause.
+
 - **MUST** Apply TypeScript native semantic tooling for applicable compiler diagnostics, language services, symbol resolution, reference analysis, change-impact assessment and type-safe refactoring. Select the applicable [native tooling and TanStack skills](docs/development/workflow/codex.md#semantic-tooling-skills), including for TanStack API questions.
 - **MUST** Apply TanStack Oracles to applicable business invariants, authorization, state transitions, data consistency and replay behavior using independent expectations, reproducible counterexamples and mutation analysis. Follow the [Oracles selection and isolation rules](docs/development/workflow/codex.md#tanstack-oracles) for behavioral changes, Oracles requests, counterexample searches and exploratory defect or coverage analysis.
 - **MUST** Combine structural and behavioral evidence where both are relevant to preserve domain contracts and verify development outcomes.

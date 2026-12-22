@@ -54,6 +54,27 @@ flowchart TD
 
 For business ownership, consult the [Domain Map](../../../src/contexts/domain-map.md) and [domain index](../../../src/contexts/README.md). For boundary reviews, use the [verification priorities](../../../src/contexts/domain-map.md#待驗證優先序), then inspect the source charter, model, Port, and actual operations. Pending items are not confirmed defects or approved migrations; a directory alone does not establish ownership.
 
+Start with the requested outcome and the consequence of a wrong decision. For documentation
+alone, check instructions, links and executable examples. For a failing check, trace the
+reported symbol or dependency to its consumers before choosing a fix.
+
+- For unclear ownership, combine `architecture-governance` and `domain-governance`. Use
+  `ddd-context-mapping` to identify who owns the fact, who may refuse the operation and what
+  must change atomically. Use `ddd-tactical-patterns` within that boundary when an invariant
+  needs a model.
+- For uncertain dependencies, follow the Graphify route below. Use Repomix Explorer when
+  available or the pinned CLI to bundle only the relevant contracts, callers and tests. Confirm
+  candidate edges with TypeScript definitions and references, then check runtime wiring. A graph
+  cluster alone cannot justify a new Context.
+- For repeated violations, use `autonomous-refactoring` with the
+  [semantic skills](#semantic-tooling-skills). Confirm runtime use before deleting unused code.
+  For forbidden imports, correct ownership or dependency direction before adding a Port. Compare
+  affected callers and dependencies before and after the change.
+- When the trace reaches a business decision, apply [Oracle selection](#tanstack-oracles) before
+  editing production. Verify the affected promise with an accepted case and a refusal or replay.
+  Rerun the originating check and verify that the same cause no longer affects related
+  consumers.
+
 Use the [specialized guides](../README.md#專項指南) when the task calls for them. Confirm the graph revision, package versions and actual callers against the current worktree.
 
 | When                                           | Action                                                                                                                                                                                                                                                                      |
@@ -116,7 +137,7 @@ Use Git diffs, dependency analysis, contracts, and targeted tests to show what c
 
 ### Semantic tooling skills
 
-Select only the relevant repository skill from `.agents/skills/`:
+Combine only the relevant repository skills from `.agents/skills/`:
 
 | Intent                                              | Skill                 |
 | --------------------------------------------------- | --------------------- |
@@ -147,7 +168,13 @@ Trace the actual importer and pinned version first. Follow the Intent-managed Sk
 | Review oracle quality                                           | `oracles-review`          |
 | Evaluate review findings before acting                          | `oracles-evaluate-review` |
 
-Read the selected skill in full from `node_modules/@tanstack/oracles/skills/` and follow its required references. Repository pointers expose the same installed version to agents. The pnpm lockfile is the authority for these package-distributed skills; do not fetch independent copies from main. Restore missing dependencies with `pnpm install --frozen-lockfile`. Upgrade tools and skills together in a reviewed change.
+Treat `$oracles` as a request to select by intent from this table. Load
+`@tanstack/oracles#<skill>` with Intent. The five `.agents/skills/oracles-*/SKILL.md` pointers
+lead to the same installed skills in `node_modules/@tanstack/oracles/skills/`. Read the selected
+skill in full and follow its required references. The pnpm lockfile is the authority for these
+package-distributed skills; do not fetch independent copies from main. Restore missing
+dependencies with `pnpm install --frozen-lockfile`. Upgrade tools and skills together in a
+reviewed change.
 
 <a id="語意路由"></a>
 

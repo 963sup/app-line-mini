@@ -146,6 +146,7 @@
       "@tanstack/highlight",
       "@tanstack/hotkeys",
       "@tanstack/markdown",
+      "@tanstack/oracles",
       "@tanstack/react-db",
       "@tanstack/react-hotkeys",
       "@tanstack/react-router",
