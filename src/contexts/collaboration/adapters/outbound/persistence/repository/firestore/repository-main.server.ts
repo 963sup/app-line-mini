@@ -248,6 +248,7 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
     projection: 'summary' | 'directory' | 'activity' = 'summary',
     repositoryId?: string,
     organizationMap = false,
+    directoryFacts?: { sort: string; type?: string },
   ) {
     const account = ownerId.startsWith('organization:')
       ? await withFirestoreTransactionScope(db, transaction, (scope) =>
@@ -263,7 +264,7 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
       : ownerId === subject || isAccountMember(subject, account)
         ? await queryDocuments(transaction, repositories.where('ownerId', '==', ownerId))
         : await directAccessDocuments(transaction, subject)
-    return documents
+    const visible = documents
       .flatMap((doc) => {
         const repository = storedRepository(doc.data())
         if (
@@ -284,6 +285,12 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
               {
                 id: doc.id,
                 name: repository.name,
+                ...(directoryFacts &&
+                  permission.canRead && {
+                    createdAt: doc.createTime.toMillis(),
+                    modifiedAt: doc.updateTime.toMillis(),
+                    member: ownerId !== subject,
+                  }),
                 // A cache discriminator for one authorized detail read, never a credential.
                 ...(disclosure.viewGeneration && {
                   viewGeneration: stableTupleKey([
@@ -334,6 +341,29 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
           : []
       })
       .sort(compareRepositoryNames)
+    if (
+      !directoryFacts ||
+      (directoryFacts.sort !== 'pushed' &&
+        directoryFacts.type !== 'forks' &&
+        directoryFacts.type !== 'sources')
+    )
+      return visible
+    const refs = visible
+      .filter((row) => 'createdAt' in row)
+      .map((row) => db.collection('repositoryVersionControls').doc(row.id))
+    const history = new Map<string, { fork: boolean; pushedAt?: number }>()
+    for (let i = 0; i < refs.length; i += 40) {
+      const [first, ...rest] = refs.slice(i, i + 40)
+      for (const doc of await readSnapshots(transaction, [first, ...rest], {
+        fieldMask: directoryFacts.sort === 'pushed' ? ['fork', 'commits'] : ['fork'],
+      })) {
+        if (!doc.exists) continue
+        const commits = doc.get('commits') as Array<{ committedAt: number }> | undefined
+        const latest = commits?.reduce((t, x) => Math.max(t, x.committedAt), 0)
+        history.set(doc.id, { fork: Boolean(doc.get('fork')), ...(latest && { pushedAt: latest }) })
+      }
+    }
+    return visible.map((row) => ({ ...row, ...history.get(row.id) }))
   }
 
   function change(
@@ -597,7 +627,36 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
       teamId?: string,
       repositoryId?: string,
       organizationMap = false,
+      directoryFacts?: { sort: string; type?: string },
+      memberOwners?: Array<string>,
     ) {
+      if (memberOwners && subject === ownerId && directoryFacts) {
+        return runFirestoreTransaction(
+          db,
+          async (tx) => {
+            const owners = new Set(memberOwners)
+            for (const doc of await directAccessDocuments(tx, subject))
+              owners.add(storedRepository(doc.data()).ownerId)
+            owners.delete(subject)
+            const results = []
+            for (const owner of owners)
+              results.push(
+                ...(await listVisibleInTransaction(
+                  tx,
+                  owner,
+                  subject,
+                  undefined,
+                  'directory',
+                  undefined,
+                  false,
+                  directoryFacts,
+                )),
+              )
+            return results
+          },
+          { readOnly: true },
+        )
+      }
       return runFirestoreTransaction(
         db,
         (transaction) =>
@@ -609,6 +668,7 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
             'directory',
             repositoryId,
             organizationMap,
+            directoryFacts,
           ),
         { readOnly: true },
       )

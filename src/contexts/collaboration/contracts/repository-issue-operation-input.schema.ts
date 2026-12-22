@@ -17,6 +17,27 @@ const commandBodies = {
   create: v.strictObject({
     ...actor,
     title: resourceFieldSchema,
+    type: v.optional(
+      v.pipe(
+        v.string(),
+        v.trim(),
+        v.nonEmpty(),
+        v.maxLength(100),
+        v.check((x) => x !== '*' && x !== 'none'),
+      ),
+    ),
+    issue_field_values: v.optional(
+      v.pipe(
+        v.array(
+          v.strictObject({
+            field_id: v.pipe(v.string(), v.regex(/^[a-z0-9_-]{1,100}$/)),
+            value: v.union([v.pipe(v.string(), v.maxLength(512)), v.pipe(v.number(), v.finite())]),
+          }),
+        ),
+        v.maxLength(50),
+        v.check((xs) => new Set(xs.map((x) => x.field_id)).size === xs.length),
+      ),
+    ),
     requestId: resourceFieldSchema,
     body: v.optional(v.string()),
     sourceBlock: v.optional(
@@ -63,6 +84,12 @@ export function issueCommandInput(
           comments: action === 'comment',
         })
         if (command.action !== action) throw new Error('Issue action mismatch')
+        if (command.action === 'create' && 'title' in body && 'requestId' in body)
+          return {
+            ...command,
+            ...(body.type && { issueType: body.type }),
+            ...(body.issue_field_values && { issueFields: body.issue_field_values }),
+          }
         return command
       } catch {
         addIssue({ message: '無效的 Issue 操作' })

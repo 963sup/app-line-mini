@@ -80,7 +80,7 @@ export function addMember(route: Route) {
             ...result,
             state: 'active',
             role: 'member',
-            ...organizationLinks(request, input),
+            ...organizationLinks(request, input, target),
           } as const
         }),
       ),
@@ -189,12 +189,33 @@ function membershipUrl(request: Request) {
   const { origin, pathname } = new URL(request.url)
   return origin + pathname
 }
-function organizationLinks(request: Request, { org, username }: Address) {
+function organizationLinks(
+  request: Request,
+  { org, username }: Address,
+  target: { accountId: string; userId: string },
+) {
+  const organization_url = new URL('/api/orgs/' + encodeURIComponent(org), request.url).href
+  const html_url = new URL('/' + encodeURIComponent(username), request.url).href
+  const url = new URL('/api/users/' + encodeURIComponent(username), request.url).href
   return {
     url: membershipUrl(request),
-    organization_url: new URL('/api/orgs/' + encodeURIComponent(org), request.url).href,
-    organization: { login: org },
-    user: { login: username },
+    organization_url,
+    organization: {
+      login: org,
+      url: organization_url,
+      id: target.accountId,
+      node_id: 'Organization:' + target.accountId,
+      repos_url: organization_url + '/repos',
+    },
+    user: {
+      login: username,
+      id: target.userId,
+      node_id: 'User:' + target.userId,
+      url,
+      html_url,
+      repos_url: url + '/repos',
+      type: 'User' as const,
+    },
   }
 }
 function pathOnly(route: Route) {
@@ -226,7 +247,7 @@ export function readMember(route: Route) {
             state: 'active',
             role: directOwners.includes(target.userId) ? 'admin' : 'member',
             version,
-            ...organizationLinks(request, input),
+            ...organizationLinks(request, input, target),
           } as const
         }),
       ),

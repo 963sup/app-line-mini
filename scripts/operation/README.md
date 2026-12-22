@@ -48,3 +48,14 @@ Each finding carries a scope. Counts describe findings, not endpoints. Compare t
 - **integration** requires the provider contract and delivery tests. A missing GitHub match is an inventory discrepancy, never proof of provider conformance.
 
 For PATCH, compare public field coverage once only when every declared action is present in one input union and backed by its own operation ID. Check each output separately. Field coverage does not establish that arbitrary combinations are valid. Keep action selectors and route identities private.
+
+### Field comparison
+
+Run `CONTRACT_FIELDS=1 pnpm check:contracts` for field-level evidence.
+Repeated fields across actions do not count as separate endpoint findings.
+Public IDs remain bounded nonempty strings and resource numbers remain integers.
+Enterprise replacements and exclusions are candidates for review.
+They do not suppress a failing comparison against the pinned specification.
+
+Project item queries support title matching and selected status filters.
+They do not implement the complete GitHub search language.

@@ -5,7 +5,15 @@ import { resourceFieldSchema } from './repository-resource-fields.schema.ts'
 import { repositoryProjectionFields } from './repository-projection.schema.ts'
 
 export function directoryPage<
-  T extends { name: string; modifiedAt?: number; visibility?: { visible: boolean; kind?: string } },
+  T extends {
+    name: string
+    createdAt?: number
+    pushedAt?: number
+    fork?: boolean
+    member?: boolean
+    modifiedAt?: number
+    visibility?: { visible: boolean; kind?: string }
+  },
 >(
   rows: ReadonlyArray<T>,
   input: {
@@ -13,7 +21,8 @@ export function directoryPage<
     before?: number
     type?: string
     visibility?: string
-    direction: 'asc' | 'desc'
+    sort?: string
+    direction?: 'asc' | 'desc'
     page: number
     per_page: number
   },
@@ -30,13 +39,28 @@ export function directoryPage<
       (row.modifiedAt === undefined || row.modifiedAt >= input.before)
     )
       return false
+    if (scope === 'member') return row.member === true
+    if (scope === 'forks' || scope === 'sources') return row.fork === (scope === 'forks')
     if (scope !== 'public' && scope !== 'private') return true
     return (
       row.visibility?.kind !== 'internal' &&
       Boolean(row.visibility?.visible) === (scope === 'public')
     )
   })
-  if (input.direction === 'desc') items.reverse()
+  const sort = input.sort ?? 'full_name'
+  const direction = input.direction ?? (sort === 'full_name' ? 'asc' : 'desc')
+  const sign = direction === 'asc' ? 1 : -1
+  const timestamp = (row: T) =>
+    sort === 'created' ? row.createdAt : sort === 'pushed' ? row.pushedAt : row.modifiedAt
+  items.sort((a, b) => {
+    const name = a.name.toLowerCase().localeCompare(b.name.toLowerCase())
+    if (sort === 'full_name') return sign * name
+    const left = timestamp(a),
+      right = timestamp(b)
+    if (left === undefined || right === undefined)
+      return left === right ? name : left === undefined ? 1 : -1
+    return sign * (left - right) || name
+  })
   const start = (input.page - 1) * input.per_page
   return items.slice(start, start + input.per_page)
 }
@@ -48,9 +72,9 @@ export const listRepositoriesContract = {
   input: v.object({
     ownerId: resourceFieldSchema,
     ...pagination,
-    type: v.optional(v.picklist(['all', 'owner'])),
-    sort: v.optional(v.literal('full_name'), 'full_name'),
-    direction: v.optional(v.picklist(['asc', 'desc']), 'asc'),
+    type: v.optional(v.picklist(['all', 'owner', 'member'])),
+    sort: v.optional(v.picklist(['full_name', 'created', 'updated', 'pushed']), 'full_name'),
+    direction: v.optional(v.picklist(['asc', 'desc'])),
   }),
   rpcOutput: v.union([
     v.object({
@@ -61,7 +85,18 @@ export const listRepositoriesContract = {
     v.object({ status: v.picklist(['forbidden', 'not-found', 'unauthenticated']) }),
   ]),
   output: v.union([
-    v.array(v.object(repositoryProjectionFields)),
+    v.array(
+      v.object({
+        ...repositoryProjectionFields,
+        id: v.pipe(v.string(), v.nonEmpty(), v.maxLength(1500)),
+        node_id: v.string(),
+        archived: v.boolean(),
+        fork: v.optional(v.boolean()),
+        created_at: v.optional(v.string()),
+        updated_at: v.optional(v.string()),
+        pushed_at: v.optional(v.string()),
+      }),
+    ),
     v.object({
       status: v.picklist(['forbidden', 'not-found', 'unauthenticated']),
       message: v.string(),

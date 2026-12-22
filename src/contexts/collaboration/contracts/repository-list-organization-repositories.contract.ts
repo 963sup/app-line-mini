@@ -7,7 +7,8 @@ export const listOrganizationRepositoriesContract = {
   http: { method: 'GET', path: '/api/orgs/$org/repos', status: 200 },
   input: v.strictObject({
     ...listRepositoriesContract.input.entries,
-    type: v.optional(v.picklist(['all', 'public', 'private'])),
+    sort: v.optional(v.picklist(['created', 'updated', 'pushed', 'full_name']), 'created'),
+    type: v.optional(v.picklist(['all', 'public', 'private', 'forks', 'sources', 'member'])),
   }),
   output: listRepositoriesContract.output,
 } as const

@@ -34,6 +34,7 @@ export {
 } from '../domain/project-planning-project.aggregate.ts'
 export {
   reviseDraft,
+  planFieldBatch,
   planItemEdit,
   replaysDraftCreation,
 } from '../domain/project-planning-project-item.entity.ts'

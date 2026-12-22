@@ -1,3 +1,4 @@
+import { listMyAccountsForActor } from '../../account/directory/account-list-my-accounts.server.ts'
 import type { deleteRepositoryContract } from '../../../../contexts/collaboration/contracts/repository-delete-repository.contract.ts'
 import type { Principal } from '../../../../core/identity/identity-principal.core.ts'
 import { adminFirestore } from '../../../../infrastructure/integrations/firebase-admin/firestore/firebase-admin-firestore.server.ts'
@@ -47,7 +48,7 @@ export async function createRepository(
 }
 
 /** The RPC expected subject is a session check, not a source of authority. */
-export function listRepositoriesForActor(
+export async function listRepositoriesForActor(
   actor: Principal,
   input: {
     ownerId: string
@@ -55,12 +56,29 @@ export function listRepositoriesForActor(
     teamId?: string
     repositoryId?: string
     organizationMap?: boolean
+    sort?: string
+    type?: string
   },
 ) {
+  let memberOwners: Array<string> | undefined
+  if (input.sort !== undefined && input.type === 'member' && !isOrganizationId(input.ownerId)) {
+    if (input.ownerId !== actor.subject) return { status: 'forbidden' as const }
+    const accounts = await listMyAccountsForActor(actor, {})
+    if (accounts.status !== 'ok') return { status: 'forbidden' as const }
+    memberOwners = accounts.accounts.filter((x) => x.kind === 'Organization').map((x) => x.id)
+  }
   return listRepositories(actor.subject, input, {
     access: readResourceOwnerAccess,
     list: (owner, subject, team, id, organizationMap) =>
-      firestoreRepositories(adminFirestore()).list(owner, subject, team, id, organizationMap),
+      firestoreRepositories(adminFirestore()).list(
+        owner,
+        subject,
+        team,
+        id,
+        organizationMap,
+        input.sort ? { sort: input.sort, type: input.type } : undefined,
+        memberOwners,
+      ),
   })
 }
 

@@ -90,7 +90,7 @@ type IssueDocument = Omit<
 > & { createIntentHash?: string; copyOrigin?: ContentBlock['copyOrigin'] }
 const createIntentHash = (
   title: string,
-  content: Pick<Issue, 'body' | 'sourceDiscussionId' | 'sourceBlock'>,
+  content: Pick<Issue, 'issueFields' | 'issueType' | 'body' | 'sourceDiscussionId' | 'sourceBlock'>,
 ) => stableTupleKey(issueCreationIdentity(title, content))
 
 export function firestoreIssues(
@@ -188,7 +188,10 @@ export function firestoreIssues(
     scope: Scope,
     id: string,
     title: string,
-    content: Pick<Issue, 'body' | 'sourceDiscussionId' | 'sourceBlock'> = {},
+    content: Pick<
+      Issue,
+      'issueFields' | 'issueType' | 'body' | 'sourceDiscussionId' | 'sourceBlock'
+    > = {},
     bus = defaultEvents,
   ) {
     const { db: activeDb, transaction } = firestoreTransaction(atomic)
@@ -686,14 +689,14 @@ export function firestoreIssues(
             transaction.update(issue, activity)
             return { ...current, ...activity, id }
           }),
-        create: async (requestId, title, body, sourceBlock) => {
+        create: async (requestId, title, body, sourceBlock, metadata) => {
           const created = await runFirestoreTransaction(db, (_, atomic) =>
             create(
               atomic,
               scope,
               stableTupleKey([scope.id, scope.subject, requestId]),
               title,
-              { ...(body ? { body } : {}), ...(sourceBlock ? { sourceBlock } : {}) },
+              { ...metadata, ...(body ? { body } : {}), ...(sourceBlock ? { sourceBlock } : {}) },
               bus,
             ),
           )
@@ -716,7 +719,9 @@ export function firestoreIssues(
     list(
       scope: Scope,
       detailNumber?: number,
-      classification?: Parameters<ReturnType<ClassificationProvider>['issueFilter']>[1],
+      classification?: Parameters<ReturnType<ClassificationProvider>['issueFilter']>[1] & {
+        counts?: boolean
+      },
     ) {
       return runFirestoreTransaction(
         db,
@@ -912,12 +917,23 @@ export function firestoreIssues(
                 })
             }
           }
-          if (classification) {
+          if (classification?.milestone || classification?.labels) {
             const matches = await firestoreClassifications(db, {
               ...scope,
               repositoryId: scope.id,
             }).issueFilter(transaction, classification)
             for (const id of results.keys()) if (!matches(id)) results.delete(id)
+          }
+          if (classification?.counts) {
+            for (const row of results.values()) {
+              const docs = await readCompleteView(
+                transaction,
+                issues.doc(row.id).collection('comments').select('deleted', 'moderated'),
+              )
+              row.commentCount = docs.docs.filter(
+                (x) => !x.get('deleted') && !x.get('moderated'),
+              ).length
+            }
           }
           return [...results.values()].sort((a, b) => b.number - a.number)
         },

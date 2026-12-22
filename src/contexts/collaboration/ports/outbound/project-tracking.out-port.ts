@@ -6,6 +6,18 @@ import type {
 } from '../../domain/project-tracking-project-field.entity.ts'
 
 export type FieldAction =
+  | {
+      action: 'patchValues'
+      projectId: string
+      ownerId: string
+      projectNumber: number
+      itemId: string
+      changes: Array<{
+        fieldId: string
+        value: ProjectFieldValue['value']
+        expectedVersion: number
+      }>
+    }
   | { action: 'create'; projectId: string; field: ProjectFieldDraft }
   | ({ projectId: string; fieldId: string } & FieldDefinitionChange)
   | {

@@ -1,3 +1,4 @@
+import { repositoryIdentity } from '../../../../../contracts/repository-projection.schema.ts'
 import { withPrincipal } from '../../../../../../../bootstrap/bootstrap-public.server.ts'
 import {
   contractJsonEndpoint,
@@ -13,7 +14,10 @@ import {
   listRepositoriesForActor,
 } from '../../../../../../../bootstrap/operations/repository/repository-public.server.ts'
 
-import { resolveUsernameForActor } from '../../../../../../../bootstrap/operations/account/account-public.server.ts'
+import {
+  readManagedUsername,
+  resolveUsernameForActor,
+} from '../../../../../../../bootstrap/operations/account/account-public.server.ts'
 import { privateJson } from '../../../../../../../infrastructure/http/response/http-private-json.server.ts'
 import { listPersonalRepositoriesContract } from '../../../../../contracts/repository-list-personal-repositories.contract.ts'
 import { listOrganizationRepositoriesContract } from '../../../../../contracts/repository-list-organization-repositories.contract.ts'
@@ -23,14 +27,32 @@ function projectPage(
   result:
     | Awaited<ReturnType<typeof listRepositoriesForActor>>
     | { status: 'unauthenticated' | 'forbidden' },
-  data: { ownerId: string; page: number; per_page: number; direction: 'asc' | 'desc' },
+  data: { ownerId: string; page: number; per_page: number; direction?: 'asc' | 'desc' },
 ) {
   if (result.status !== 'ok')
     return {
       ...result,
       message: result.status === 'forbidden' ? 'Forbidden' : 'Requires authentication',
     }
-  return directoryPage(result.repositories, data)
+  return directoryPage(result.repositories, data).map((row) => {
+    const facts: {
+      createdAt?: number
+      modifiedAt?: number
+      pushedAt?: number
+      fork?: boolean
+      archived?: boolean
+    } = row
+    return {
+      ...row,
+      node_id: 'Repository:' + row.id,
+      archived: Boolean(facts.archived),
+      ...(facts.createdAt !== undefined && { created_at: new Date(facts.createdAt).toISOString() }),
+      ...(facts.modifiedAt !== undefined && {
+        updated_at: new Date(facts.modifiedAt).toISOString(),
+      }),
+      ...(facts.pushedAt !== undefined && { pushed_at: new Date(facts.pushedAt).toISOString() }),
+    }
+  })
 }
 function directoryQuery(request: Request, ownerId: string, personal = false) {
   const params = new URL(request.url).searchParams
@@ -113,9 +135,21 @@ export async function listPersonalRepositories({ request }: { request: Request }
 export function createPersonalRepository({ request }: { request: Request }) {
   return contractJsonEndpoint(request, createRepositoryContract, (data) =>
     httpResult(
-      withPrincipal(request, data, (actor, fields) =>
-        createRepository(actor, { ...fields, ownerId: actor.subject }),
-      ),
+      withPrincipal(request, data, async (actor, fields) => {
+        const account = await readManagedUsername(actor, {
+          subject: actor.subject,
+          target: { kind: 'User', id: actor.subject },
+        })
+        const created = await createRepository(actor, { ...fields, ownerId: actor.subject })
+        if (created.status !== 'ok') return created
+        const { id, name } = created.repository
+        return {
+          ...created,
+          ...(account.status === 'current'
+            ? repositoryIdentity(id, account.username, name)
+            : { id, name, node_id: 'Repository:' + id }),
+        }
+      }),
     ),
   )
 }
@@ -124,9 +158,14 @@ export async function createOrganizationRepository({ request, params }: Organiza
   if (ownerId instanceof Response) return ownerId
   return contractJsonEndpoint(request, createOrganizationRepositoryContract, (data) =>
     httpResult(
-      withPrincipal(request, data, (actor, fields) =>
-        createRepository(actor, { ...fields, ownerId }),
-      ),
+      withPrincipal(request, data, async (actor, fields) => {
+        const created = await createRepository(actor, { ...fields, ownerId })
+        if (created.status !== 'ok') return created
+        return {
+          ...created,
+          ...repositoryIdentity(created.repository.id, params.org, created.repository.name),
+        }
+      }),
     ),
   )
 }

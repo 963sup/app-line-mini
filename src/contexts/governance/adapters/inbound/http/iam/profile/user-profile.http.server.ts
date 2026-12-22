@@ -40,9 +40,20 @@ export function readCurrentUser({ request }: { request: Request }) {
         return {
           status: 'ok',
           id: profile.id,
+          node_id: 'User:' + profile.id,
+          url: new URL('/api/user', request.url).href,
+          repos_url: new URL('/api/user/repos', request.url).href,
+          html_url:
+            login.status === 'current'
+              ? new URL('/' + encodeURIComponent(login.username), request.url).href
+              : null,
           login: login.status === 'current' ? login.username : null,
           name: profile.displayName,
           type: 'User',
+          email: profile.publicEmail ?? null,
+          blog: profile.blog ?? null,
+          twitter_username: profile.twitterUsername ?? null,
+          hireable: profile.hireable ?? null,
           bio: profile.bio ?? null,
           company: profile.company ?? null,
           location: profile.location ?? null,

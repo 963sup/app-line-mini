@@ -14,6 +14,8 @@ export type ManageIssueCommand<TTarget = { id: string }> =
       title: string
       body?: string
       sourceBlock?: BlockSource
+      issueType?: string
+      issueFields?: Array<{ field_id: string; value: string | number }>
     }
   | (TTarget & { action: 'comment'; requestId: string; body: string })
   | (TTarget & IssueCommentChange)

@@ -1,3 +1,4 @@
+import { repositoryIdentityFields } from './repository-projection.schema.ts'
 import { isInputRecord } from '../../../core/operation/operation-record.core.ts'
 import { resourceFieldSchema, resourceInputSchema } from './repository-resource-fields.schema.ts'
 import * as v from 'valibot'
@@ -148,7 +149,10 @@ export const manageRepositoryContract = {
     actions['set-description'].input,
     actions['set-address'].input,
   ]),
-  output: managementOutput,
+  output: v.union([
+    v.object({ status: v.literal('ok'), ...repositoryIdentityFields }),
+    managementOutput.options[1],
+  ]),
 } as const
 
 export function repositoryTarget({

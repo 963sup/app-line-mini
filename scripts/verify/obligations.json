@@ -740,6 +740,12 @@
         "project/add-organization-item",
         "project/delete-user-item",
         "project/add-user-item",
+        "project/list-user-items",
+        "project/read-user-item",
+        "project/update-user-item",
+        "project/list-organization-items",
+        "project/read-organization-item",
+        "project/update-organization-item",
         "project/project-item/manage-issue-items/remove",
         "project/set-item-archived"
       ]
@@ -1004,7 +1010,7 @@
     {
       "file": "tests/properties/properties-membership-rest.test.ts",
       "title": "limits organization reads to inspected direct memberships and rejects role disclosure after revocation",
-      "digest": "5e90883142ee068ac13943c1f4cd1c5e3b47c1bd5cff9247953a4fb6efefe650",
+      "digest": "968f7fb639fd8f82965c87ae4b9da5abcc682545b48f95359c8c26c19320efc4",
       "observations": {
         "iam/membership/read-member": "擁有者可檢視直接成員，權限撤銷後拒絕角色查詢"
       }

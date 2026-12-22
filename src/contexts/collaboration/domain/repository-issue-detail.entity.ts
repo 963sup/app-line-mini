@@ -57,6 +57,9 @@ export type IssueTimelineEvent = Readonly<{
 
 /** Authorized source projection. Omitted legacy fields do not imply empty history or current access. */
 export type Issue = Readonly<{
+  issueType?: string
+  issueFields?: Array<{ field_id: string; value: string | number }>
+  commentCount?: number
   assigneeId: string | null
   id: string
   repositoryId: string

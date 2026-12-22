@@ -16,12 +16,29 @@ import type {
 import type { Firestore, QueryDocumentSnapshot } from 'firebase-admin/firestore'
 
 function publicDetails(doc: { get: (field: string) => unknown }) {
-  const fields: { bio?: string; company?: string; location?: string; avatarUrl?: string } = {}
-  for (const key of ['bio', 'company', 'location', 'avatarUrl'] as const) {
+  const fields: {
+    publicEmail?: string
+    blog?: string
+    twitterUsername?: string
+    bio?: string
+    company?: string
+    location?: string
+    avatarUrl?: string
+  } = {}
+  for (const key of [
+    'publicEmail',
+    'blog',
+    'twitterUsername',
+    'bio',
+    'company',
+    'location',
+    'avatarUrl',
+  ] as const) {
     const value = doc.get(key)
     if (typeof value === 'string' && value) fields[key] = value
   }
-  return fields
+  const hireable = doc.get('hireable')
+  return { ...fields, ...(typeof hireable === 'boolean' && { hireable }) }
 }
 
 function isValidProfileUid(uid: string) {

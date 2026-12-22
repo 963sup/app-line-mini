@@ -32,8 +32,41 @@ export const listIssuesContract = {
     assignee: v.optional(v.union([username, v.literal('*')])),
     state: v.optional(v.picklist(['all', 'open', 'closed']), 'open'),
     since: v.optional(v.pipe(v.string(), v.isoTimestamp())),
-    sort: v.optional(v.picklist(['created', 'updated']), 'created'),
+    type: v.optional(v.pipe(v.string(), v.trim(), v.nonEmpty(), v.maxLength(100))),
+    issue_field_values: v.optional(
+      v.pipe(
+        v.string(),
+        v.maxLength(4096),
+        v.regex(/^[a-z0-9_-]{1,100}:[^,]+(?:,[a-z0-9_-]{1,100}:[^,]+)*$/),
+      ),
+    ),
+    sort: v.optional(v.picklist(['created', 'updated', 'comments']), 'created'),
     direction: v.optional(v.picklist(['asc', 'desc']), 'desc'),
   }),
   output: issueListOutput,
 } as const
+
+export function matchesIssueFields(
+  row: { issueType?: string; issueFields?: Array<{ field_id: string; value: string | number }> },
+  query: { type?: string; issue_field_values?: string },
+) {
+  const { type, issue_field_values: filters } = query
+  if (
+    type &&
+    !(type === 'none'
+      ? !row.issueType
+      : type === '*'
+        ? Boolean(row.issueType)
+        : row.issueType?.toLowerCase() === type.toLowerCase())
+  )
+    return false
+  return (
+    !filters ||
+    filters.split(',').every((pair) => {
+      const split = pair.indexOf(':')
+      return row.issueFields?.some(
+        (f) => f.field_id === pair.slice(0, split) && String(f.value) === pair.slice(split + 1),
+      )
+    })
+  )
+}

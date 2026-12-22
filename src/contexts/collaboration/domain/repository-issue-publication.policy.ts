@@ -6,7 +6,10 @@ import { initialIssueState } from './repository-issue.aggregate.ts'
 import type { IssueCommentChange } from './repository-issue.aggregate.ts'
 import type { Issue } from './repository-issue-detail.entity.ts'
 
-type Content = Pick<Issue, 'body' | 'sourceDiscussionId' | 'sourceBlock'>
+type Content = Pick<
+  Issue,
+  'issueType' | 'issueFields' | 'body' | 'sourceDiscussionId' | 'sourceBlock'
+>
 type Source = Pick<
   Issue,
   | 'repositoryId'
@@ -23,7 +26,7 @@ type Created = Source &
   Pick<Issue, 'title' | 'contentRevision'> & { createIntentHash?: string }
 
 export function issueCreationAccess(content: Content) {
-  return content.sourceBlock ? 'write' : 'read'
+  return content.sourceBlock || content.issueFields || content.issueType ? 'write' : 'read'
 }
 
 /** The ordered components of the existing creation receipt, including a pinned block when present. */
@@ -33,6 +36,14 @@ export function issueCreationIdentity(title: string, content: Content) {
     title,
     content.body ?? '',
     content.sourceDiscussionId ?? '',
+    ...(content.issueType || content.issueFields
+      ? [
+          JSON.stringify([
+            content.issueType ?? null,
+            content.issueFields?.map((x) => [x.field_id, x.value]) ?? [],
+          ]),
+        ]
+      : []),
     ...(block ? [block.branch, block.commitId, block.documentId, block.blockId] : []),
   ]
 }
@@ -87,7 +98,9 @@ export function planIssueCreation(
     const matches =
       current.createIntentHash !== undefined
         ? current.createIntentHash === createIntentHash
-        : !content.sourceBlock &&
+        : !content.issueFields &&
+          !content.issueType &&
+          !content.sourceBlock &&
           !current.sourceBlock &&
           current.title === title &&
           current.body === content.body &&

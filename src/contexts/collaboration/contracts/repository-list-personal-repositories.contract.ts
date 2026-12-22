@@ -9,7 +9,7 @@ export const listPersonalRepositoriesContract = {
   input: v.pipe(
     v.strictObject({
       ...listRepositoriesContract.input.entries,
-      type: v.optional(v.picklist(['all', 'owner', 'public', 'private'])),
+      type: v.optional(v.picklist(['all', 'owner', 'member', 'public', 'private'])),
       visibility: v.optional(v.picklist(['all', 'private', 'public'])),
       since: utcTimestamp,
       before: utcTimestamp,

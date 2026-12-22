@@ -4,6 +4,10 @@ export type PublicProfileSummary = {
   organizations?: Array<string>
   id: string
   displayName: string
+  publicEmail?: string
+  blog?: string
+  twitterUsername?: string
+  hireable?: boolean
   bio?: string
   company?: string
   location?: string

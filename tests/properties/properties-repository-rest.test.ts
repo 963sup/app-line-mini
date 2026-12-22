@@ -226,7 +226,13 @@ it('keeps creation authority on the directory RPC and exposes repository arrays 
   const { parse, safeParse } = await import('valibot')
   const directory = { status: 'ok', canCreate: true, repositories: [{ id: 'r', name: 'site' }] }
   expect(safeParse(c.output, directory).success).toBe(false)
-  expect(parse(c.output, directory.repositories)).toEqual(directory.repositories)
+  const rows = directory.repositories.map((row) => ({
+    ...row,
+    node_id: 'Repository:' + row.id,
+    archived: false,
+  }))
+  expect(parse(c.output, rows)).toEqual(rows)
+  expect(safeParse(c.output, directory.repositories).success).toBe(false)
   expect(parse(c.rpcOutput, directory)).toEqual(directory)
   expect(safeParse(c.input, { ownerId: 'owner', page: '0' }).success).toBe(false)
 })
@@ -477,7 +483,7 @@ it('keeps status, deletion and locale out of the public profile patch', async ()
   for (const bad of [
     { action: 'delete', confirm: true },
     { name: 'Ada', action: 'rename' },
-    { name: 'Ada', hireable: true },
+    { name: 'Ada', hireable: 'true' },
   ])
     expect(safeParse(c.input, bad).success).toBe(false)
 })
@@ -666,4 +672,221 @@ it('retains unmapped failures for provider, enterprise and revision routes', asy
     expect(issues).toContainEqual(
       expect.objectContaining({ endpoint: 'POST ' + path, scope, rule: 'unmapped' }),
     )
+})
+
+it('permits a bounded string identity only at approved resource fields and keeps numeric issue numbers', async () => {
+  const { fieldPolicy } = await import('../../scripts/operation/operation-openapi.tool.ts')
+  expect(fieldPolicy('id')).toBe('representation')
+  expect(fieldPolicy('number')).toBe('direct')
+  expect(fieldPolicy('allow_merge_commit')).toBe('adapted')
+  expect(fieldPolicy('gitignore_template')).toBe('adapted')
+  expect(fieldPolicy('hash_algorithm')).toBe('excluded')
+  expect(fieldPolicy('unknown_url')).toBe('direct')
+})
+
+it('uses resource ID representation without accepting loose IDs, string numbers or missing siblings', async () => {
+  const { directOutputGap, loadGitHub } =
+    await import('../../scripts/operation/operation-openapi.tool.ts')
+  const v = await import('valibot')
+  const spec = loadGitHub()
+  const schema = {
+    type: 'object',
+    required: ['id', 'number'],
+    properties: { id: { type: 'integer' }, number: { type: 'integer' } },
+  }
+  const id = v.pipe(v.string(), v.nonEmpty(), v.maxLength(128))
+  const number = v.pipe(v.number(), v.safeInteger())
+  expect(directOutputGap(spec, schema, v.object({ id, number }))).toBeUndefined()
+  for (const shape of [
+    v.object({ id: v.string(), number }),
+    v.object({ id, number: id }),
+    v.object({ id }),
+  ])
+    expect(directOutputGap(spec, schema, shape)).toBeTruthy()
+})
+
+it('checks distinct action selectors without allowing an unmapped route to pass', async () => {
+  const { auditGitHub } = await import('../../scripts/operation/operation-openapi.tool.ts')
+  const { readApiRoutes, readOperationContracts } =
+    await import('../../scripts/operation/operation-contracts.tool.ts')
+  const routes = [...readApiRoutes()].filter((r) => r.path === '/api/iam/team-memberships')
+  const ops = readOperationContracts().filter(
+    (o) => o.endpoint === 'POST /api/iam/team-memberships',
+  )
+  expect((await auditGitHub(routes, ops)).issues.map((x) => x.rule)).toEqual(['unmapped'])
+  expect((await auditGitHub(routes, [ops[0], ops[0]])).issues.map((x) => x.rule)).toContain(
+    'dispatch',
+  )
+})
+
+it('stores public contact preferences separately from login email and rejects invalid contact fields', async () => {
+  const { userProfileContract: c } =
+    await import('../../src/contexts/governance/contracts/iam-profile-user-profile.contract.ts')
+  const v = await import('valibot')
+  const data = {
+    name: 'Ada',
+    email: 'public@example.org',
+    blog: 'https://example.org',
+    twitter_username: 'ada',
+    hireable: false,
+  }
+  expect(v.parse(c.input, data)).toMatchObject({
+    details: { publicEmail: data.email, blog: data.blog, twitterUsername: 'ada', hireable: false },
+  })
+  for (const patch of [
+    { email: 'bad' },
+    { blog: 'javascript:alert(1)' },
+    { hireable: 'yes' },
+    { twitter_username: 'a/b' },
+    { publicEmail: 'hidden' },
+  ])
+    expect(v.safeParse(c.input, { ...data, ...patch }).success).toBe(false)
+})
+it('orders authorized revisions before paging without treating unknown history as a source', async () => {
+  const { directoryPage, listRepositoriesContract } =
+    await import('../../src/contexts/collaboration/contracts/repository-list-repositories.contract.ts')
+  const { listOrganizationRepositoriesContract } =
+    await import('../../src/contexts/collaboration/contracts/repository-list-organization-repositories.contract.ts')
+  const { parse } = await import('valibot')
+  const rows = [
+    { name: 'a', fork: true, pushedAt: 100, createdAt: 300, modifiedAt: 200, member: true },
+    { name: 'b', fork: false, pushedAt: 300, createdAt: 200, modifiedAt: 100, member: false },
+    { name: 'summary' },
+  ]
+  for (const [type, name] of [
+    ['forks', 'a'],
+    ['sources', 'b'],
+    ['member', 'a'],
+  ]) {
+    expect(
+      directoryPage(
+        rows,
+        parse(listOrganizationRepositoriesContract.input, { ownerId: 'org', type }),
+      ).map((x) => x.name),
+    ).toEqual([name])
+  }
+  for (const [sort, name] of [
+    ['created', 'a'],
+    ['updated', 'a'],
+    ['pushed', 'b'],
+  ]) {
+    expect(
+      directoryPage(
+        rows,
+        parse(listRepositoriesContract.input, { ownerId: 'owner', sort, per_page: '1' }),
+      )[0].name,
+    ).toBe(name)
+  }
+})
+it('binds scoped issue fields to replay identity and intersects all selectors', async () => {
+  const { issueCreationIdentity } =
+    await import('../../src/contexts/collaboration/domain/repository-issue-publication.policy.ts')
+  const { matchesIssueFields, listIssuesContract } =
+    await import('../../src/contexts/collaboration/contracts/repository-issue-list-issues.contract.ts')
+  const { issueCommandInput } =
+    await import('../../src/contexts/collaboration/contracts/repository-issue-operation-input.schema.ts')
+  const v = await import('valibot')
+  const resource = { ownerId: 'user', repositoryId: 'repo' }
+  const fields = [
+    { field_id: 'priority', value: 'Urgent' },
+    { field_id: 'severity', value: 'High' },
+  ]
+  const body = { requestId: '1', title: 'A', type: 'Task', issue_field_values: fields }
+  const created = v.parse(issueCommandInput('create'), { resource, body })
+  expect(created).toMatchObject({ issueType: 'Task', issueFields: fields })
+  const row = { issueType: 'Task', issueFields: fields }
+  expect(issueCreationIdentity('A', row)).not.toEqual(
+    issueCreationIdentity('A', { ...row, issueType: 'Other' }),
+  )
+  const query = {
+    scope: { resource, body: {} },
+    sort: 'comments',
+    type: 'Task',
+    issue_field_values: 'priority:Urgent,severity:High',
+  }
+  const parsed = v.parse(listIssuesContract.input, query)
+  expect(matchesIssueFields(row, parsed)).toBe(true)
+  expect(matchesIssueFields({ ...row, issueFields: fields.slice(1) }, parsed)).toBe(false)
+  expect(matchesIssueFields(row, { type: 'none' })).toBe(false)
+  expect(
+    v.safeParse(listIssuesContract.input, { ...query, issue_field_values: 'broken' }).success,
+  ).toBe(false)
+  expect(
+    v.safeParse(issueCommandInput('create'), {
+      resource,
+      body: { ...body, issue_field_values: [fields[0], fields[0]] },
+    }).success,
+  ).toBe(false)
+})
+it('requires a disjoint selector for every pair of ownership commands', async () => {
+  const { auditGitHub } = await import('../../scripts/operation/operation-openapi.tool.ts')
+  const { readApiRoutes, readOperationContracts } =
+    await import('../../scripts/operation/operation-contracts.tool.ts')
+  const routes = [...readApiRoutes()].filter((r) => r.path === '/api/account/ownerships')
+  const ops = readOperationContracts().filter((o) => o.endpoint === 'POST /api/account/ownerships')
+  expect((await auditGitHub(routes, ops)).issues.map((x) => x.rule)).toEqual(['unmapped'])
+  expect((await auditGitHub(routes, ops.slice(1))).issues.map((x) => x.rule)).toContain('dispatch')
+})
+it('projects one stable repository identity across names without manufacturing Git capabilities', async () => {
+  const { repositoryIdentity } =
+    await import('../../src/contexts/collaboration/contracts/repository-projection.schema.ts')
+  const first = repositoryIdentity('stable', 'acme', 'site')
+  expect(first).toMatchObject({
+    id: 'stable',
+    name: 'site',
+    owner: { login: 'acme' },
+    full_name: 'acme/site',
+    html_url: '/acme/site',
+    url: '/api/repos/acme/site',
+    issues_url: '/api/repos/acme/site/issues{/number}',
+  })
+  expect(repositoryIdentity('stable', 'new', 'renamed').node_id).toBe(first.node_id)
+  expect(first).not.toHaveProperty('clone_url')
+})
+it('projects comment identity, author and timestamps without fabricating a missing timestamp', async () => {
+  const { commentProjection } =
+    await import('../../src/contexts/collaboration/adapters/inbound/http/repository/issue/issue-resource.http.server.ts')
+  const request = new Request('https://example.org')
+  const route = { owner: 'org', repo: 'repo' }
+  const row = { authorId: 'author', id: 'comment', body: 'ok', createdAt: 1000 }
+  expect(commentProjection(request, route, 3, row)).toMatchObject({
+    id: 'comment',
+    node_id: 'IssueComment:comment',
+    user: { id: 'author' },
+    created_at: '1970-01-01T00:00:01.000Z',
+  })
+  expect(() => commentProjection(request, route, 3, { ...row, createdAt: undefined })).toThrow()
+})
+it('keeps endpoint differences blocking and validates every reference against the pinned specification', async () => {
+  const { loadGitHub, routeComparison } =
+    await import('../../scripts/operation/operation-openapi.tool.ts')
+  const spec = loadGitHub()
+  const { readApiRoutes } = await import('../../scripts/operation/operation-contracts.tool.ts')
+  const routes = [...readApiRoutes()]
+  for (const [endpoint, comparison] of Object.entries(routeComparison)) {
+    expect(routes.some((r) => r.path === endpoint.split(' ')[1])).toBe(true)
+    expect(comparison.reason.trim()).not.toBe('')
+    for (const ref of comparison.references) {
+      const [method, path] = ref.split(' ')
+      expect(spec.paths[path]?.[method.toLowerCase()], ref).toBeDefined()
+    }
+  }
+  expect(routeComparison['POST /api/iam/team-memberships'].references).toContain(
+    'PUT /orgs/{org}/teams/{team_slug}/memberships/{username}',
+  )
+})
+it('keeps public identities on successful writes and enforces integer references', async () => {
+  const v = await import('valibot')
+  const { createRepositoryContract: creation } =
+    await import('../../src/contexts/collaboration/contracts/repository-create-repository.contract.ts')
+  const { readAddressContract: read } =
+    await import('../../src/contexts/collaboration/contracts/repository-read-address.contract.ts')
+  const { repositoryIdentity } =
+    await import('../../src/contexts/collaboration/contracts/repository-projection.schema.ts')
+  const repository = { id: 'stable', name: 'site' }
+  expect(v.safeParse(creation.output, { status: 'ok', repository }).success).toBe(false)
+  const resource = { status: 'ok', ...repositoryIdentity('stable', 'acme', 'site') }
+  expect(v.safeParse(creation.output, { ...resource, repository }).success).toBe(true)
+  for (const number of ['1', 0, -1, 1.1, Number.MAX_SAFE_INTEGER + 1])
+    expect(v.safeParse(read.output, { ...resource, number }).success).toBe(false)
 })

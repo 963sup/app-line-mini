@@ -29,7 +29,10 @@ it('cannot mutate an item through a stale owner binding even when the caller man
   expect(items).not.toHaveBeenCalled()
 })
 
-const { write } = vi.hoisted(() => ({ write: vi.fn() }))
+const { write, edit } = vi.hoisted(() => ({
+  write: vi.fn(),
+  edit: vi.fn().mockResolvedValue({ status: 'ok' }),
+}))
 vi.mock('../../src/bootstrap/bootstrap-public.server.ts', () => ({
   withPrincipal: (
     _request: Request,
@@ -56,12 +59,27 @@ vi.mock('../../src/bootstrap/operations/project/project-public.server.ts', () =>
         : {
             status: 'ok',
             projects: [
-              { id: 'one', number: 1, title: 'One' },
+              {
+                id: 'one',
+                number: 1,
+                title: 'One',
+                items: [
+                  {
+                    kind: 'issue',
+                    id: 'inclusion',
+                    title: 'Work',
+                    createdAt: 1000,
+                    updatedAt: 2000,
+                    fieldValues: [{ fieldId: 'status', value: 'todo', version: 2 }],
+                  },
+                ],
+              },
               { id: 'two', number: 2, title: 'Two', lifecycle: { closed: true } },
             ],
           },
     ),
   manageIssueItemsForActor: write,
+  manageFieldsForActor: edit,
 }))
 it('never defaults another username to the caller and binds item paths by owner, project number and item ID', async () => {
   const { listUserProjects, listOrganizationProjects, addUserItem, deleteOrganizationItem } =
@@ -80,7 +98,17 @@ it('never defaults another username to the caller and binds item paths by owner,
   ).toBe(403)
   expect(
     await (await listOrganizationProjects({ request, params: { org: 'org' } })).json(),
-  ).toEqual([{ id: 'two', number: 2, title: 'Two', closed: true, public: false }])
+  ).toEqual([
+    {
+      id: 'two',
+      number: 2,
+      title: 'Two',
+      closed: true,
+      public: false,
+      node_id: 'Project:two',
+      owner: { id: 'org', login: 'org', type: 'Organization' },
+    },
+  ])
   const add = (extra: object) =>
     addUserItem({
       params: { username: 'self', project_number: '1' },
@@ -117,4 +145,66 @@ it('never defaults another username to the caller and binds item paths by owner,
       itemId: 'inclusion',
     },
   )
+})
+
+it('reads visible inclusions, pins the owner and rejects duplicate edits before dispatch', async () => {
+  const { listUserItems, readOrganizationItem, updateUserItem } =
+    await import('../../src/contexts/collaboration/adapters/inbound/http/project/project/named-projects.http.server.ts')
+  const params = { username: 'self', project_number: '1', item_id: 'inclusion' }
+  const url = 'https://example.org/'
+  const rows = await listUserItems({
+    request: new Request(url + '?fields[]=status&per_page=1'),
+    params,
+  })
+  expect(rows.status).toBe(200)
+  expect(await rows.json()).toMatchObject([
+    {
+      id: 'inclusion',
+      content_type: 'Issue',
+      created_at: '1970-01-01T00:00:01.000Z',
+      archived_at: null,
+    },
+  ])
+  expect(
+    (
+      await readOrganizationItem({
+        request: new Request(url),
+        params: { org: 'org', project_number: '1', item_id: 'hidden' },
+      })
+    ).status,
+  ).toBe(404)
+  const field = { id: 'status', value: 'done' }
+  const update = (fields: Array<unknown>) =>
+    updateUserItem({
+      params,
+      request: new Request(url, { method: 'PATCH', body: JSON.stringify({ fields }) }),
+    })
+  expect((await update([field, field])).status).toBe(400)
+  expect((await update([field])).status).toBe(200)
+  expect(edit).toHaveBeenCalledWith(
+    { subject: 'self' },
+    expect.objectContaining({
+      projectId: 'one',
+      ownerId: 'self',
+      projectNumber: 1,
+      itemId: 'inclusion',
+      changes: [{ fieldId: 'status', value: 'done', expectedVersion: 2 }],
+    }),
+  )
+})
+it('plans all fields together and rejects stale siblings, preserving the original snapshot', async () => {
+  const { planFieldBatch } =
+    await import('../../src/contexts/collaboration/domain/project-planning-project-item.entity.ts')
+  const item = { kind: 'draft' as const, title: 'a' }
+  const fields = ['a', 'b'].map((id) => ({
+    field: { id, name: id, kind: 'text' as const, version: 1, options: [] },
+    fieldId: id,
+    value: 'new',
+    expectedVersion: 0,
+  }))
+  const plan = planFieldBatch(item, fields)
+  expect(plan?.fieldValues).toHaveLength(2)
+  expect(planFieldBatch(item, [fields[0], { ...fields[1], expectedVersion: 5 }])).toBeUndefined()
+  expect(planFieldBatch(item, [fields[0], fields[0]])).toBeUndefined()
+  expect(item).toEqual({ kind: 'draft', title: 'a' })
 })

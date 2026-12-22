@@ -39,7 +39,8 @@ export type IssueProjectItem = Pick<
   fieldValues?: Array<ProjectFieldValue>
 }
 
-export type ProjectItem = DraftProjectItem | IssueProjectItem
+type ItemTimes = { createdAt?: number; updatedAt?: number; archivedAt?: number }
+export type ProjectItem = (DraftProjectItem | IssueProjectItem) & ItemTimes
 
 export interface ProjectListEntry {
   updatedAt?: number
@@ -73,7 +74,7 @@ type ProjectIssueProjection = {
 
 /** Assemble planning items from the viewer's current read snapshot. */
 export type ResolveProjectItems = (
-  pages: AsyncIterable<ReadonlyArray<{ id: string; item: StoredProjectItem }>>,
+  pages: AsyncIterable<ReadonlyArray<{ id: string; item: StoredProjectItem } & ItemTimes>>,
   fields: ReadonlyArray<ProjectField>,
   graph: boolean | undefined,
   ports: ProjectIssueProjection,

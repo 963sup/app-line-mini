@@ -14,7 +14,7 @@ export async function readIssueSelection(
     repositoryId: string
     expectedSubject?: string
     detailNumber?: number
-    classification?: { milestone?: string; labels?: Array<string> }
+    classification?: { counts?: boolean; milestone?: string; labels?: Array<string> }
   },
   sources: {
     access: (id: string, subject: string, ownerId: string) => Promise<IssueReadAccess | undefined>

@@ -1087,6 +1087,9 @@ if (import.meta.main && process.argv[2] === '--available') {
     import('./operation-openapi.tool.ts')
       .then(async ({ auditGitHub }) => {
         const result = await auditGitHub(routes, operations)
+        if (process.env.CONTRACT_FIELDS === '1')
+          for (const field of result.fields) console.log(JSON.stringify(field))
+        for (const evidence of result.representations) console.log(JSON.stringify(evidence))
         const scopes = { direct: 0, adapted: 0, extension: 0, integration: 0 }
         for (const issue of result.issues) {
           scopes[issue.scope]++
@@ -1098,6 +1101,8 @@ if (import.meta.main && process.argv[2] === '--available') {
             checked: result.checked,
             matched: result.matched,
             findings: result.issues.length,
+            representations: result.representations.length,
+            fieldDifferences: result.fields.length,
             scopes,
           }),
         )

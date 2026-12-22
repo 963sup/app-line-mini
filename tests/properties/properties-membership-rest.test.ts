@@ -217,8 +217,8 @@ it('limits organization reads to inspected direct memberships and rejects role d
     role: 'admin',
     state: 'active',
     version: 9,
-    organization: { login: 'studio' },
-    user: { login: 'alice' },
+    organization: { login: 'studio', id: accountId, url: 'https://example.org/api/orgs/studio' },
+    user: { login: 'alice', id: 'uid', html_url: 'https://example.org/alice' },
   })
   inspect.mockResolvedValueOnce({ status: 'forbidden' })
   expect((await get()).status).toBe(403)

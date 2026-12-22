@@ -10,7 +10,10 @@ import {
 } from '../../../../../../../infrastructure/http/response/http-json-endpoint.server.ts'
 import { listIssuesForActor } from '../../../../../../../bootstrap/operations/repository/repository-public.server.ts'
 import { withPrincipal } from '../../../../../../../bootstrap/bootstrap-public.server.ts'
-import { listIssuesContract } from '../../../../../contracts/repository-issue-list-issues.contract.ts'
+import {
+  listIssuesContract,
+  matchesIssueFields,
+} from '../../../../../contracts/repository-issue-list-issues.contract.ts'
 import { readIssueContract } from '../../../../../contracts/repository-issue-read-issue.contract.ts'
 
 function queryFields(request: Request) {
@@ -43,8 +46,12 @@ export async function listIssues({
           const selection = await listIssuesForActor(actor, {
             ...scope,
             classification:
-              data.labels || data.milestone
-                ? { labels: data.labels, milestone: data.milestone }
+              data.labels || data.milestone || data.sort === 'comments'
+                ? {
+                    labels: data.labels,
+                    milestone: data.milestone,
+                    ...(data.sort === 'comments' && { counts: true }),
+                  }
                 : undefined,
           })
           if (selection.status !== 'ok') return selection
@@ -65,6 +72,7 @@ export async function listIssues({
           ])
           const issues = selection.issues.filter(
             (row) =>
+              matchesIssueFields(row, data) &&
               (creator === undefined || creator === row.createdBy) &&
               (mentioned === undefined ||
                 (mentioned !== null && row.mentionedUserIds?.includes(mentioned))) &&
@@ -83,7 +91,9 @@ export async function listIssues({
       const since = data.since ? Date.parse(data.since) : undefined
       const sign = data.direction === 'asc' ? 1 : -1
       const timestamp = (row: (typeof result.issues)[number]) =>
-        (data.sort === 'updated' ? row.updatedAt : undefined) ?? row.createdAt ?? 0
+        data.sort === 'comments'
+          ? (row.commentCount ?? 0)
+          : ((data.sort === 'updated' ? row.updatedAt : undefined) ?? row.createdAt ?? 0)
       return result.issues
         .filter(
           (row) =>

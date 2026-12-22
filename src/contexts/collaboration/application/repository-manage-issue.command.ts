@@ -15,7 +15,11 @@ export async function manageIssue(
   },
   store: ManageIssue,
 ) {
-  if (command.action === 'create' && command.sourceBlock && !access.canModerate)
+  if (
+    command.action === 'create' &&
+    (command.sourceBlock || command.issueType || command.issueFields) &&
+    !access.canModerate
+  )
     return { status: 'forbidden' } as const
   if (command.action === 'add-reaction' || command.action === 'remove-reaction') {
     const issue = await store.reactToComment(command.id, command)
@@ -41,7 +45,10 @@ export async function manageIssue(
     return { status: 'invalid' } as const
   const issue =
     command.action === 'create'
-      ? await store.create(command.requestId, command.title, command.body, command.sourceBlock)
+      ? await store.create(command.requestId, command.title, command.body, command.sourceBlock, {
+          ...(command.issueType && { issueType: command.issueType }),
+          ...(command.issueFields && { issueFields: command.issueFields }),
+        })
       : command.action === 'comment'
         ? await store.comment(command.id, command.requestId, command.body)
         : await store.change(command.id, command.expectedVersion, command)

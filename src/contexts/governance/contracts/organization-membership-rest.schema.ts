@@ -31,13 +31,20 @@ export const activeTeamMembership = v.union([
   v.object({ ...active, role: v.picklist(['member', 'maintainer']) }),
   failure,
 ])
+const identity = {
+  login: name,
+  id: v.pipe(v.string(), v.nonEmpty(), v.maxLength(128)),
+  node_id: v.string(),
+  url: v.string(),
+  repos_url: v.string(),
+}
 export const activeOrganizationMembership = v.union([
   v.object({
     ...active,
     role: v.picklist(['member', 'admin']),
     organization_url: v.string(),
-    organization: v.object({ login: name }),
-    user: v.object({ login: name }),
+    organization: v.object(identity),
+    user: v.object({ ...identity, html_url: v.string(), type: v.literal('User') }),
   }),
   failure,
 ])

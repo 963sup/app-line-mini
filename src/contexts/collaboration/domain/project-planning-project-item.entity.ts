@@ -168,3 +168,19 @@ export function planItemEdit(
   const fieldValues = replaceFieldValue(previous, edit)
   if (fieldValues) return { issueId, patch: fieldValues === previous ? undefined : { fieldValues } }
 }
+
+type FieldEdit = Exclude<Parameters<typeof planItemEdit>[1], { archived: boolean }>
+export function planFieldBatch(
+  item: StoredProjectItem | undefined,
+  edits: ReadonlyArray<FieldEdit>,
+) {
+  if (!item || !edits.length || new Set(edits.map((e) => e.fieldId)).size !== edits.length) return
+  let current = item
+  for (const edit of edits) {
+    const plan = planItemEdit(current, edit)
+    if (!plan) return
+    if (plan.patch && 'fieldValues' in plan.patch)
+      current = { ...current, fieldValues: plan.patch.fieldValues }
+  }
+  return current
+}

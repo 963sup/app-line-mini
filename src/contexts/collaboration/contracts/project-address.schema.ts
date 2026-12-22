@@ -22,9 +22,16 @@ export const projectDirectoryInput = v.pipe(
 export const projectDirectoryOutput = v.union([
   v.array(
     v.object({
-      id: v.string(),
+      id: v.pipe(v.string(), v.nonEmpty(), v.maxLength(1500)),
+      node_id: v.string(),
+      owner: v.object({
+        id: v.pipe(v.string(), v.nonEmpty(), v.maxLength(128)),
+        login: v.string(),
+        type: v.picklist(['Organization', 'User']),
+      }),
+      updated_at: v.optional(v.string()),
       title: v.string(),
-      number: v.pipe(v.number(), v.safeInteger()),
+      number: v.pipe(v.number(), v.safeInteger(), v.minValue(1)),
       public: v.boolean(),
       closed: v.boolean(),
     }),
@@ -42,6 +49,56 @@ export const projectInclusionInput = v.union([
     number: v.pipe(v.number(), v.safeInteger(), v.minValue(1)),
   }),
 ])
-export const projectInclusionOutput = v.union([v.object({ status: v.literal('ok'), id }), failure])
+const fieldKey = v.pipe(v.string(), v.regex(/^[a-z0-9-]{1,128}$/i))
+const selection = v.optional(
+  v.pipe(
+    v.string(),
+    v.transform((x) => x.split(',')),
+    v.array(fieldKey),
+    v.maxLength(100),
+  ),
+)
+export const projectItemsInput = v.pipe(
+  v.strictObject({
+    ...project,
+    fields: selection,
+    after: v.optional(id),
+    before: v.optional(id),
+    q: v.optional(v.pipe(v.string(), v.maxLength(256))),
+    per_page: v.optional(v.pipe(positive, v.maxValue(100)), '30'),
+  }),
+  v.check((x) => !x.before || !x.after),
+)
+export const projectItemInput = v.strictObject({ ...project, item_id: id, fields: selection })
+export const projectPatchInput = v.strictObject({
+  ...project,
+  item_id: id,
+  fields: v.pipe(
+    v.array(
+      v.strictObject({
+        id: fieldKey,
+        value: v.nullable(v.union([v.pipe(v.string(), v.maxLength(512)), v.number()])),
+      }),
+    ),
+    v.minLength(1),
+    v.maxLength(100),
+    v.check((xs) => new Set(xs.map((x) => x.id)).size === xs.length),
+  ),
+})
+const item = v.object({
+  id: v.pipe(v.string(), v.nonEmpty(), v.maxLength(128)),
+  content_type: v.picklist(['Issue', 'DraftIssue']),
+  created_at: v.string(),
+  updated_at: v.string(),
+  archived_at: v.nullable(v.string()),
+  fields: v.array(
+    v.object({ id: v.string(), value: v.nullable(v.union([v.string(), v.number()])) }),
+  ),
+})
+export const projectItemsOutput = v.union([v.array(item), failure])
+export const projectInclusionOutput = v.union([
+  v.object({ status: v.literal('ok'), ...item.entries }),
+  failure,
+])
 export const projectRemovalInput = v.strictObject({ ...project, item_id: id })
 export const projectRemovalOutput = v.union([v.object({ status: v.literal('ok') }), failure])

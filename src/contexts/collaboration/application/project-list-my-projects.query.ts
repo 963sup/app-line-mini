@@ -48,12 +48,13 @@ export const resolveProjectItems: ResolveProjectItems = async (pages, fields, gr
   for await (const page of pages) {
     const ids = page.flatMap(({ item }) => (item.kind === 'issue' ? [item.issueId] : []))
     const visible = await ports.visible(ids, 'project')
-    for (const { id, item } of page) {
+    for (const { id, item, ...times } of page) {
       const target = item.archived ? archivedItems : items
       const fieldValues = item.fieldValues && projectFieldValues(fields, item.fieldValues)
       if (item.kind === 'draft') {
         if (!isRetainedProjectItem(item)) continue
         target.push({
+          ...times,
           id,
           kind: 'draft',
           title: item.title,
@@ -68,6 +69,7 @@ export const resolveProjectItems: ResolveProjectItems = async (pages, fields, gr
       const issue = visible.get(item.issueId)
       if (issue)
         target.push({
+          ...times,
           id,
           kind: 'issue',
           issueId: item.issueId,

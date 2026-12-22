@@ -1,5 +1,5 @@
 import { issueGraphLimits } from '../../../../../contracts/repository-public.api.ts'
-import { FieldPath } from 'firebase-admin/firestore'
+import { FieldPath, FieldValue } from 'firebase-admin/firestore'
 import type { DocumentSnapshot, Firestore, Transaction } from 'firebase-admin/firestore'
 import {
   queryDocumentPages,
@@ -23,6 +23,7 @@ import {
   defaultStatusField,
   initialFieldValues,
   mayDefineProjectField,
+  planFieldBatch,
   planItemEdit,
   planProjectView,
   replaysDraftCreation,
@@ -215,7 +216,18 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
     if (!plan) return false
     if (plan.issueId !== undefined && !(await readVisibleIssueSource(scope, plan.issueId, subject)))
       return false
-    if (plan.patch) transaction.update(snapshot.ref, plan.patch)
+    if (plan.patch)
+      transaction.update(
+        snapshot.ref,
+        'archived' in edit
+          ? {
+              ...plan.patch,
+              ...(Boolean(snapshot.get('archived')) !== edit.archived && {
+                archivedAt: edit.archived ? FieldValue.serverTimestamp() : FieldValue.delete(),
+              }),
+            }
+          : plan.patch,
+      )
     return true
   }
 
@@ -362,7 +374,13 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
                 transaction,
                 doc.ref.collection('items'),
               )) {
-                yield docs.map((row) => ({ id: row.id, item: row.data() as StoredProjectItem }))
+                yield docs.map((row) => ({
+                  id: row.id,
+                  createdAt: row.createTime.toMillis(),
+                  updatedAt: row.updateTime.toMillis(),
+                  archivedAt: row.get('archivedAt')?.toMillis(),
+                  item: row.data() as StoredProjectItem,
+                }))
               }
             }
             const { items, archivedItems } = await resolveProjectItems(pages(), fields, graph, {
@@ -507,59 +525,85 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
     },
     writeField(subject: string, scope: Scope): FieldWriter {
       return (command) =>
-        change(scope, command.projectId, async (transaction, atomic) => {
-          const project = projects.doc(command.projectId)
-          const fields = project.collection('fields')
-          const definitions = async () =>
-            (await queryDocuments(transaction, fields)).map((doc) => ({
-              id: doc.id,
-              name: String(doc.get('name')),
-              retired: doc.get('retired'),
-              role: doc.get('role'),
-            }))
-          if (command.action === 'create') {
-            if (!validProjectField(command.field)) return false
-            const reference = fields.doc(command.field.id)
-            const existing = (await transaction.get(reference)).data() as
-              | ProjectFieldDefinition
-              | undefined
-            if (existing) return replaysFieldCreation(existing, command.field)
-            if (!mayDefineProjectField(await definitions(), command.field)) return false
-            transaction.create(reference, { ...command.field, version: 1 })
-            return true
-          }
-          if (command.action === 'update' || command.action === 'delete') {
-            const reference = fields.doc(command.fieldId)
-            const current = storedField(await transaction.get(reference))
-            if (!current) return false
-            const next = changeFieldDefinition(current, command)
-            if (!next) return false
-            if (next === current) return true
-            if (command.action === 'delete') {
-              const views = await queryDocuments(transaction, project.collection('views'))
-              if (views.some((view) => viewUsesField(view.data() as StoredView, command.fieldId)))
-                return false
+        change(
+          command.action === 'patchValues'
+            ? { ...scope, projectNumber: command.projectNumber }
+            : scope,
+          command.projectId,
+          async (transaction, atomic) => {
+            const project = projects.doc(command.projectId)
+            const fields = project.collection('fields')
+            const definitions = async () =>
+              (await queryDocuments(transaction, fields)).map((doc) => ({
+                id: doc.id,
+                name: String(doc.get('name')),
+                retired: doc.get('retired'),
+                role: doc.get('role'),
+              }))
+            if (command.action === 'create') {
+              if (!validProjectField(command.field)) return false
+              const reference = fields.doc(command.field.id)
+              const existing = (await transaction.get(reference)).data() as
+                | ProjectFieldDefinition
+                | undefined
+              if (existing) return replaysFieldCreation(existing, command.field)
+              if (!mayDefineProjectField(await definitions(), command.field)) return false
+              transaction.create(reference, { ...command.field, version: 1 })
+              return true
             }
-            if (
-              command.action === 'update' &&
-              !mayDefineProjectField(await definitions(), next, command.fieldId)
-            )
-              return false
-            transaction.set(reference, next)
-            return true
-          }
-          const itemRef = project.collection('items').doc(command.itemId)
-          const [fieldSnapshot, itemSnapshot] = await readSnapshots(transaction, [
-            fields.doc(command.fieldId),
-            itemRef,
-          ])
-          return commitItemEdit(transaction, atomic, subject, itemSnapshot, {
-            field: storedField(fieldSnapshot),
-            fieldId: command.fieldId,
-            value: command.value,
-            expectedVersion: command.expectedVersion,
-          })
-        })
+            if (command.action === 'update' || command.action === 'delete') {
+              const reference = fields.doc(command.fieldId)
+              const current = storedField(await transaction.get(reference))
+              if (!current) return false
+              const next = changeFieldDefinition(current, command)
+              if (!next) return false
+              if (next === current) return true
+              if (command.action === 'delete') {
+                const views = await queryDocuments(transaction, project.collection('views'))
+                if (views.some((view) => viewUsesField(view.data() as StoredView, command.fieldId)))
+                  return false
+              }
+              if (
+                command.action === 'update' &&
+                !mayDefineProjectField(await definitions(), next, command.fieldId)
+              )
+                return false
+              transaction.set(reference, next)
+              return true
+            }
+            const itemRef = project.collection('items').doc(command.itemId)
+            if (command.action === 'patchValues') {
+              if (command.ownerId !== scope.ownerId) return false
+              const [snapshot, ...fieldSnapshots] = await readSnapshots(transaction, [
+                itemRef,
+                ...command.changes.map((x) => fields.doc(x.fieldId)),
+              ])
+              const item = snapshot.data() as StoredProjectItem | undefined
+              const plan = planFieldBatch(
+                item,
+                command.changes.map((x, i) => ({ ...x, field: storedField(fieldSnapshots[i]) })),
+              )
+              if (
+                !plan ||
+                (plan.kind === 'issue' &&
+                  !(await readVisibleIssueSource(atomic, plan.issueId, subject)))
+              )
+                return false
+              if (plan !== item) transaction.update(itemRef, { fieldValues: plan.fieldValues })
+              return true
+            }
+            const [fieldSnapshot, itemSnapshot] = await readSnapshots(transaction, [
+              fields.doc(command.fieldId),
+              itemRef,
+            ])
+            return commitItemEdit(transaction, atomic, subject, itemSnapshot, {
+              field: storedField(fieldSnapshot),
+              fieldId: command.fieldId,
+              value: command.value,
+              expectedVersion: command.expectedVersion,
+            })
+          },
+        )
     },
     writeView(scope: Scope): ViewWriter {
       return (command) =>

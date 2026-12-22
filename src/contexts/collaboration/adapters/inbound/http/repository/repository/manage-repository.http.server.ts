@@ -1,3 +1,4 @@
+import { repositoryIdentity } from '../../../../../contracts/repository-projection.schema.ts'
 import {
   manageRepositoryContract,
   repositoryPatch,
@@ -22,7 +23,18 @@ export async function PATCH({ request, params }: RouteRequest) {
   return contractJsonEndpoint(
     request,
     manageRepositoryContract,
-    (data) => httpResult(withPrincipal(request, data, manageRepositoryForActor)),
+    async (data) => {
+      const result = await httpResult(withPrincipal(request, data, manageRepositoryForActor))
+      if (result.status !== 'ok') return result
+      return {
+        ...result,
+        ...repositoryIdentity(
+          resource.repositoryId,
+          params.owner,
+          data.action === 'rename' ? data.name : params.repo,
+        ),
+      }
+    },
     {},
     (body) => ({ ...repositoryPatch(body), ...repositoryTarget(resource) }),
   )

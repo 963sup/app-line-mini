@@ -34,3 +34,44 @@ export const repositoryProjectionFields = {
   visibility: v.optional(v.object({ visible: v.boolean(), version: v.number() })),
   archived: v.optional(v.literal(true)),
 }
+
+export const repositoryIdentityFields = {
+  id: v.pipe(v.string(), v.nonEmpty(), v.maxLength(1500)),
+  node_id: v.string(),
+  name: v.string(),
+  owner: v.object({ login: v.string() }),
+  full_name: v.string(),
+  html_url: v.string(),
+  url: v.string(),
+  issues_url: v.string(),
+  issue_comment_url: v.string(),
+  pulls_url: v.string(),
+  forks_url: v.string(),
+  branches_url: v.string(),
+  commits_url: v.string(),
+  contents_url: v.string(),
+  compare_url: v.string(),
+  tags_url: v.string(),
+}
+export function repositoryIdentity(id: string, login: string, name: string) {
+  const html_url = '/' + encodeURIComponent(login) + '/' + encodeURIComponent(name)
+  const url = '/api/repos' + html_url
+  return {
+    id,
+    node_id: 'Repository:' + id,
+    name,
+    owner: { login },
+    full_name: login + '/' + name,
+    html_url,
+    url,
+    issues_url: url + '/issues{/number}',
+    issue_comment_url: url + '/issues/comments{/number}',
+    pulls_url: url + '/pulls{/number}',
+    forks_url: url + '/forks',
+    branches_url: url + '/branches{/branch}',
+    commits_url: url + '/commits{/sha}',
+    contents_url: url + '/contents/{+path}',
+    compare_url: url + '/compare/{base}...{head}',
+    tags_url: url + '/tags',
+  }
+}

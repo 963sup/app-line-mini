@@ -1,3 +1,9 @@
+import { updateOrganizationItemContract } from '../../../../../contracts/project-item-update-organization-item.contract.ts'
+import { readOrganizationItemContract } from '../../../../../contracts/project-item-read-organization-item.contract.ts'
+import { listOrganizationItemsContract } from '../../../../../contracts/project-item-list-organization-items.contract.ts'
+import { updateUserItemContract } from '../../../../../contracts/project-item-update-user-item.contract.ts'
+import { readUserItemContract } from '../../../../../contracts/project-item-read-user-item.contract.ts'
+import { listUserItemsContract } from '../../../../../contracts/project-item-list-user-items.contract.ts'
 import { listUserProjectsContract } from '../../../../../contracts/project-list-user-projects.contract.ts'
 import { addUserItemContract } from '../../../../../contracts/project-item-add-user-item.contract.ts'
 import { deleteUserItemContract } from '../../../../../contracts/project-item-delete-user-item.contract.ts'
@@ -12,6 +18,7 @@ import { withPrincipal } from '../../../../../../../bootstrap/bootstrap-public.s
 import { resolveUsernameForActor } from '../../../../../../../bootstrap/operations/account/account-public.server.ts'
 import {
   listMyProjectsForActor,
+  manageFieldsForActor,
   manageIssueItemsForActor,
 } from '../../../../../../../bootstrap/operations/project/project-public.server.ts'
 import { listIssuesForActor } from '../../../../../../../bootstrap/operations/repository/repository-public.server.ts'
@@ -45,6 +52,7 @@ async function ownerProjects(
   actor: Principal,
   kind: OwnerKind,
   input: { login: string; expectedSubject?: string },
+  projectNumber?: number,
 ) {
   const owner = await resolveUsernameForActor(actor, {
     subject: actor.subject,
@@ -57,7 +65,7 @@ async function ownerProjects(
   )
     return missing
   const listed = await listMyProjectsForActor(actor, {
-    summaryOnly: true,
+    ...(projectNumber === undefined ? { summaryOnly: true as const } : { projectNumber }),
     expectedSubject: input.expectedSubject,
     ...(kind === 'Organization' ? { organizationId: owner.target.id } : {}),
   })
@@ -80,6 +88,11 @@ async function directory(
   return (before === undefined ? rows.slice(0, per_page) : rows.slice(-per_page)).map(
     (project) => ({
       id: project.id,
+      node_id: 'Project:' + project.id,
+      owner: { id: result.ownerId, login: input.login, type: kind },
+      ...(project.updatedAt !== undefined && {
+        updated_at: new Date(project.updatedAt).toISOString(),
+      }),
       number: project.number,
       title: project.title,
       public: project.visibility?.visible ?? false,
@@ -128,7 +141,7 @@ async function addItem(
     issueId,
   })
   return result.status === 'ok' && 'itemId' in result
-    ? { status: 'ok' as const, id: result.itemId }
+    ? itemResult(actor, kind, { ...input, item_id: result.itemId }, target.projectId)
     : result
 }
 async function removeItem(
@@ -248,6 +261,236 @@ export function deleteOrganizationItem({
     (input) =>
       withPrincipal(request, input, (actor) => removeItem(actor, 'Organization', input)).then(
         (result) => v.parse(deleteOrganizationItemContract.output, describe(result)),
+      ),
+    {},
+    (body) => bodyFields(body, params.org, params.project_number, params.item_id),
+  )
+}
+
+type ItemAddress = {
+  login: string
+  expectedSubject?: string
+  project_number: number
+  item_id?: string
+}
+async function visibleItems(
+  actor: Principal,
+  kind: OwnerKind,
+  input: ItemAddress,
+  expectedId?: string,
+) {
+  const result = await ownerProjects(actor, kind, input, input.project_number)
+  if (result.status !== 'ok') return result
+  const matches = result.projects.filter((p) => p.number === input.project_number)
+  if (matches.length !== 1 || (expectedId !== undefined && matches[0].id !== expectedId))
+    return missing
+  const project = matches[0]
+  return {
+    status: 'ok' as const,
+    ownerId: result.ownerId,
+    projectId: project.id,
+    active: project.items,
+    archived: project.archivedItems ?? [],
+  }
+}
+type Item = Extract<Awaited<ReturnType<typeof visibleItems>>, { status: 'ok' }>['active'][number]
+function projectItem(row: Item, fields?: Array<string>) {
+  if (row.createdAt === undefined || row.updatedAt === undefined)
+    throw Error('Missing item snapshot times')
+  return {
+    id: row.id,
+    content_type: row.kind === 'issue' ? 'Issue' : 'DraftIssue',
+    created_at: new Date(row.createdAt).toISOString(),
+    updated_at: new Date(row.updatedAt).toISOString(),
+    archived_at: row.archivedAt === undefined ? null : new Date(row.archivedAt).toISOString(),
+    fields: fields
+      ? (row.fieldValues ?? [])
+          .filter((x) => fields.includes(x.fieldId))
+          .map((x) => ({ id: x.fieldId, value: x.value }))
+      : [{ id: 'title', value: row.title }],
+  }
+}
+async function itemResult(
+  actor: Principal,
+  kind: OwnerKind,
+  input: ItemAddress & { fields?: Array<string> },
+  expectedId?: string,
+) {
+  const result = await visibleItems(actor, kind, input, expectedId)
+  if (result.status !== 'ok') return result
+  const row = [...result.active, ...result.archived].find((x) => x.id === input.item_id)
+  return row ? { status: 'ok', ...projectItem(row, input.fields) } : missing
+}
+async function itemDirectory(
+  actor: Principal,
+  kind: OwnerKind,
+  input: v.InferOutput<typeof listUserItemsContract.input>,
+) {
+  const result = await visibleItems(actor, kind, input)
+  if (result.status !== 'ok') return result
+  const { q, before, after, fields, per_page } = input
+  const rows =
+    q === 'is:archived'
+      ? result.archived
+      : result.active.filter((row) => {
+          if (!q) return true
+          if (q === 'is:issue') return row.kind === 'issue'
+          if (q === 'is:draft') return row.kind === 'draft'
+          if (q === 'is:open' || q === 'is:closed')
+            return row.kind === 'issue' && (row.closeReason === null) === (q === 'is:open')
+          return row.title.toLowerCase().includes(q.toLowerCase())
+        })
+  const cursor = before ?? after
+  const index = rows.findIndex((row) => row.id === cursor)
+  if (cursor !== undefined && index < 0) return missing
+  return (
+    before
+      ? rows.slice(Math.max(0, index - per_page), index)
+      : rows.slice(index + 1, index + 1 + per_page)
+  ).map((row) => projectItem(row, fields))
+}
+async function patchItem(
+  actor: Principal,
+  kind: OwnerKind,
+  input: v.InferOutput<typeof updateUserItemContract.input>,
+) {
+  const result = await visibleItems(actor, kind, input)
+  if (result.status !== 'ok') return result
+  const item = result.active.find((row) => row.id === input.item_id)
+  if (!item) return missing
+  const changes = input.fields.map(({ id, value }) => ({
+    fieldId: id,
+    value,
+    expectedVersion: item.fieldValues?.find((x) => x.fieldId === id)?.version ?? 0,
+  }))
+  const saved = await manageFieldsForActor(actor, {
+    subject: actor.subject,
+    action: 'patchValues',
+    ownerId: result.ownerId,
+    projectId: result.projectId,
+    projectNumber: input.project_number,
+    itemId: item.id,
+    changes,
+  })
+  if (saved.status !== 'ok') return saved
+  return itemResult(
+    actor,
+    kind,
+    { ...input, fields: changes.map((x) => x.fieldId) },
+    result.projectId,
+  )
+}
+function itemQuery(request: Request) {
+  const search = new URL(request.url).searchParams
+  const fields = search.getAll('fields[]')
+  search.delete('fields[]')
+  if (search.size !== new Set(search.keys()).size || (fields.length && search.has('fields')))
+    throw Error('Ambiguous query')
+  return { ...Object.fromEntries(search), ...(fields.length ? { fields: fields.join(',') } : {}) }
+}
+export function listUserItems({
+  request,
+  params,
+}: {
+  request: Request
+  params: { username: string; project_number: string }
+}) {
+  return contractJsonEndpoint(
+    request,
+    listUserItemsContract,
+    (input) =>
+      withPrincipal(request, input, (actor) => itemDirectory(actor, 'User', input)).then((result) =>
+        v.parse(listUserItemsContract.output, describe(result)),
+      ),
+    {},
+    () => bodyFields(itemQuery(request), params.username, params.project_number),
+  )
+}
+export function readUserItem({
+  request,
+  params,
+}: {
+  request: Request
+  params: { username: string; project_number: string; item_id: string }
+}) {
+  return contractJsonEndpoint(
+    request,
+    readUserItemContract,
+    (input) =>
+      withPrincipal(request, input, (actor) => itemResult(actor, 'User', input)).then((result) =>
+        v.parse(readUserItemContract.output, describe(result)),
+      ),
+    {},
+    () => bodyFields(itemQuery(request), params.username, params.project_number, params.item_id),
+  )
+}
+export function updateUserItem({
+  request,
+  params,
+}: {
+  request: Request
+  params: { username: string; project_number: string; item_id: string }
+}) {
+  return contractJsonEndpoint(
+    request,
+    updateUserItemContract,
+    (input) =>
+      withPrincipal(request, input, (actor) => patchItem(actor, 'User', input)).then((result) =>
+        v.parse(updateUserItemContract.output, describe(result)),
+      ),
+    {},
+    (body) => bodyFields(body, params.username, params.project_number, params.item_id),
+  )
+}
+export function listOrganizationItems({
+  request,
+  params,
+}: {
+  request: Request
+  params: { org: string; project_number: string }
+}) {
+  return contractJsonEndpoint(
+    request,
+    listOrganizationItemsContract,
+    (input) =>
+      withPrincipal(request, input, (actor) => itemDirectory(actor, 'Organization', input)).then(
+        (result) => v.parse(listOrganizationItemsContract.output, describe(result)),
+      ),
+    {},
+    () => bodyFields(itemQuery(request), params.org, params.project_number),
+  )
+}
+export function readOrganizationItem({
+  request,
+  params,
+}: {
+  request: Request
+  params: { org: string; project_number: string; item_id: string }
+}) {
+  return contractJsonEndpoint(
+    request,
+    readOrganizationItemContract,
+    (input) =>
+      withPrincipal(request, input, (actor) => itemResult(actor, 'Organization', input)).then(
+        (result) => v.parse(readOrganizationItemContract.output, describe(result)),
+      ),
+    {},
+    () => bodyFields(itemQuery(request), params.org, params.project_number, params.item_id),
+  )
+}
+export function updateOrganizationItem({
+  request,
+  params,
+}: {
+  request: Request
+  params: { org: string; project_number: string; item_id: string }
+}) {
+  return contractJsonEndpoint(
+    request,
+    updateOrganizationItemContract,
+    (input) =>
+      withPrincipal(request, input, (actor) => patchItem(actor, 'Organization', input)).then(
+        (result) => v.parse(updateOrganizationItemContract.output, describe(result)),
       ),
     {},
     (body) => bodyFields(body, params.org, params.project_number, params.item_id),

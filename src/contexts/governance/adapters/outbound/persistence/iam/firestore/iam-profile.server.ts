@@ -17,7 +17,15 @@ export async function renameFirestoreProfile(
   uid: string,
   displayName: string,
   bio?: string,
-  details?: { company?: string; location?: string; avatarUrl?: string },
+  details?: {
+    publicEmail?: string | null
+    blog?: string | null
+    twitterUsername?: string | null
+    hireable?: boolean | null
+    company?: string
+    location?: string
+    avatarUrl?: string
+  },
 ) {
   const firestore = adminFirestore()
   const reference = firestore.collection('users').doc(uid)

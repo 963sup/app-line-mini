@@ -8,9 +8,17 @@ export const readCurrentUserContract = {
   output: v.union([
     v.object({
       status: v.literal('ok'),
-      id: v.string(),
+      id: v.pipe(v.string(), v.nonEmpty(), v.maxLength(128)),
+      node_id: v.string(),
+      url: v.string(),
+      repos_url: v.string(),
+      html_url: v.nullable(v.string()),
       login: v.nullable(v.string()),
       name: v.string(),
+      email: v.nullable(v.string()),
+      blog: v.nullable(v.string()),
+      twitter_username: v.nullable(v.string()),
+      hireable: v.nullable(v.boolean()),
       bio: v.nullable(v.string()),
       company: v.nullable(v.string()),
       location: v.nullable(v.string()),

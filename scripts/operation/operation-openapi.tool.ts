@@ -34,7 +34,7 @@ type Shape = {
   type: string
   entries?: Partial<Record<string, Shape>>
   options?: ReadonlyArray<unknown>
-  pipe?: ReadonlyArray<{ type: string }>
+  pipe?: ReadonlyArray<{ type: string; requirement?: unknown }>
   wrapped?: Shape
   item?: Shape
   literal?: unknown
@@ -42,7 +42,7 @@ type Shape = {
 type Contract = {
   input: Shape
   output?: Shape
-  patchFields?: Array<string>
+  patchFields?: ReadonlyArray<string>
   actions?: Record<string, { operationId: string; input: Shape; output?: Shape }>
 }
 type Route = ReturnType<typeof readApiRoutes> extends Generator<infer T> ? T : never
@@ -118,6 +118,96 @@ export function bodyKeys(shape: Shape) {
   )
 }
 
+// Counterparts are review evidence, never aliases. An unmatched path remains a failure.
+export const routeComparison: Record<string, { reason: string; references: Array<string> }> = {
+  'DELETE /api/account/deletion': {
+    reason:
+      'Account erasure requires explicit confirmation and provider cleanup. No current-user DELETE operation.',
+    references: [],
+  },
+  'PATCH /api/account/locale': {
+    reason: 'Private interface preference is outside public profile edits.',
+    references: [],
+  },
+  'PATCH /api/account/status': {
+    reason: 'Audience and expiration apply to presence, not profile text.',
+    references: [],
+  },
+  'POST /api/account/ownerships': {
+    reason: 'Separate account administration, affiliation and ownership transitions.',
+    references: [
+      'PATCH /orgs/{org}',
+      'DELETE /orgs/{org}',
+      'PUT /orgs/{org}/memberships/{username}',
+    ],
+  },
+  'POST /api/account/teams': {
+    reason:
+      'Resolve org and team slug before team changes. Enterprise links have separate eligibility.',
+    references: [
+      'POST /orgs/{org}/teams',
+      'PATCH /orgs/{org}/teams/{team_slug}',
+      'DELETE /orgs/{org}/teams/{team_slug}',
+    ],
+  },
+  'GET /api/directory/account': {
+    reason: 'Stable ID selection mixes personal, organization and enterprise views.',
+    references: ['GET /user', 'GET /orgs/{org}'],
+  },
+  'GET /api/directory/accounts': {
+    reason: 'Separate account directory from effective organization and team membership.',
+    references: ['GET /user/orgs', 'GET /user/teams'],
+  },
+  'POST /api/iam/memberships': {
+    reason: 'Bind membership and visibility to distinct user operations.',
+    references: [
+      'PUT /orgs/{org}/memberships/{username}',
+      'DELETE /orgs/{org}/memberships/{username}',
+      'PUT /orgs/{org}/public_members/{username}',
+      'DELETE /orgs/{org}/public_members/{username}',
+    ],
+  },
+  'POST /api/iam/team-memberships': {
+    reason: 'Use the existing named team routes after resolving both identities.',
+    references: [
+      'PUT /orgs/{org}/teams/{team_slug}/memberships/{username}',
+      'DELETE /orgs/{org}/teams/{team_slug}/memberships/{username}',
+    ],
+  },
+  'GET /api/projects/boards': {
+    reason: 'Use named owner lists. Board details also depend on current source visibility.',
+    references: ['GET /users/{username}/projectsV2', 'GET /orgs/{org}/projectsV2'],
+  },
+  'POST /api/projects/boards': {
+    reason: 'Project creation has no corresponding POST in the pinned REST description.',
+    references: [],
+  },
+  'POST /api/projects/settings': {
+    reason:
+      'The pinned REST description has project reads only at this address. Keep change and removal evidence separate.',
+    references: [],
+  },
+  'GET /api/projects/summary': {
+    reason: 'Anonymous summaries may disclose only the public title.',
+    references: [
+      'GET /users/{username}/projectsV2/{project_number}',
+      'GET /orgs/{org}/projectsV2/{project_number}',
+    ],
+  },
+  'POST /api/repository/access': {
+    reason: 'Individual grants, team grants and base policy have different decision owners.',
+    references: [
+      'GET /repos/{owner}/{repo}/collaborators',
+      'PUT /repos/{owner}/{repo}/collaborators/{username}',
+      'PUT /orgs/{org}/teams/{team_slug}/repos/{owner}/{repo}',
+    ],
+  },
+  'GET /api/repository/summary': {
+    reason: 'Resolve public names while preserving the anonymous disclosure limit.',
+    references: ['GET /repos/{owner}/{repo}'],
+  },
+}
+
 // Scope describes the source of authority. It never suppresses an audit finding.
 export function contractScope(path: string): 'direct' | 'adapted' | 'integration' | 'extension' {
   const [root, owner, repo, section] = path
@@ -166,32 +256,64 @@ export function contractScope(path: string): 'direct' | 'adapted' | 'integration
 }
 
 type Candidate = Pick<ContractMetadata, 'file' | 'exportName' | 'endpoint' | 'action' | 'id'>
-export function patchFields(contract: Contract, ops: Array<Candidate>) {
+function completeUnion(contract: Contract, ops: Array<Candidate>) {
   const first = ops.at(0)
   const actions = contract.actions
-  if (
-    !actions ||
-    ops.length < 2 ||
-    new Set(ops.map((o) => o.id)).size !== ops.length ||
-    !first?.endpoint?.startsWith('PATCH ') ||
-    contract.input.type !== 'union' ||
-    ops.length !== Object.keys(actions).length ||
-    new Set(ops.map((o) => o.action)).size !== ops.length ||
-    contract.input.options?.length !== ops.length
+  const options = contract.input.options
+  return Boolean(
+    first &&
+    actions &&
+    options &&
+    ['union', 'variant'].includes(contract.input.type) &&
+    ops.length > 1 &&
+    Object.keys(actions).length === ops.length &&
+    options.length === ops.length &&
+    new Set(options).size === ops.length &&
+    new Set(ops.map((o) => o.id)).size === ops.length &&
+    new Set(ops.map((o) => o.action)).size === ops.length &&
+    ops.every(
+      (op) =>
+        op.file === first.file &&
+        op.endpoint === first.endpoint &&
+        op.exportName === first.exportName &&
+        op.action &&
+        actions[op.action]?.operationId === op.id &&
+        options.includes(actions[op.action].input),
+    ),
   )
-    return
-  for (const op of ops) {
-    const entry = op.action && actions[op.action]
-    if (
-      !entry ||
-      entry.operationId !== op.id ||
-      op.file !== first.file ||
-      op.exportName !== first.exportName ||
-      op.endpoint !== first.endpoint ||
-      !contract.input.options.includes(entry.input)
-    )
-      return
-  }
+}
+function explicitActions(contract: Contract, ops: Array<Candidate>) {
+  if (!completeUnion(contract, ops)) return false
+  const entries = ops.map((op) => contract.actions?.[op.action ?? '']?.input.entries)
+  const values = (shape: Shape) =>
+    shape.type === 'literal'
+      ? [shape.literal]
+      : shape.type === 'picklist'
+        ? shape.options
+        : undefined
+  const prefix = (shape: Shape) => shape.pipe?.find((x) => x.type === 'starts_with')?.requirement
+  return entries.every(
+    (left, i) =>
+      left?.action?.type === 'literal' &&
+      entries.slice(i + 1).every((right) =>
+        Object.keys(left).some((key) => {
+          const a = left[key],
+            b = right?.[key]
+          if (!a || !b) return false
+          const x = values(a),
+            y = values(b)
+          if (x && y) return x.every((v) => !y.includes(v))
+          const l = prefix(a),
+            r = prefix(b)
+          return (
+            typeof l === 'string' && typeof r === 'string' && !l.startsWith(r) && !r.startsWith(l)
+          )
+        }),
+      ),
+  )
+}
+export function patchFields(contract: Contract, ops: Array<Candidate>) {
+  if (!ops.at(0)?.endpoint?.startsWith('PATCH ') || !completeUnion(contract, ops)) return
   if (contract.patchFields) {
     const declared = new Set(bodyKeys(contract.input))
     if (
@@ -224,28 +346,88 @@ function disjoint(schema: Schema, shape: Shape) {
     !(kind === 'number' && type === 'integer')
   )
 }
-export function outputGap(spec: Spec, expected: Schema, actual: Shape): string | undefined {
+// Field intent is independent of acceptance. An adaptation still needs executable evidence.
+const adaptations: Record<string, string> = {
+  gitignore_template: 'resource exclusion policy',
+  license_template: 'usage terms',
+  auto_init: 'initial documents',
+  default_branch: 'published revision line',
+  allow_merge_commit: 'approved revision merge',
+  allow_squash_merge: 'consolidated publication',
+  allow_rebase_merge: 'revision replay',
+  allow_auto_merge: 'automatic publication after checks',
+  allow_update_branch: 'refresh revision baseline',
+  delete_branch_on_merge: 'retire incorporated drafts',
+  web_commit_signoff_required: 'author attestation',
+  allow_forking: 'derived copy policy',
+  is_template: 'resource template',
+  security_and_analysis: 'compliance checks',
+  has_pull_requests: 'change requests',
+  pull_request_creation_policy: 'change request eligibility',
+  squash_merge_commit_message: 'consolidated change summary',
+  squash_merge_commit_title: 'consolidated change title',
+  merge_commit_title: 'publication title',
+  merge_commit_message: 'publication summary',
+  use_squash_pr_title_as_default: 'reuse change request title',
+  has_downloads: 'export permission',
+  commits_url: 'revision history',
+  branches_url: 'revision lines',
+  compare_url: 'revision comparison',
+  pulls_url: 'change requests',
+  deployments_url: 'effective releases',
+  merges_url: 'revision merges',
+  statuses_url: 'validation results',
+  forks_url: 'derived copies',
+  pushed_at: 'latest revision submission',
+}
+const gitOnly = new Set([
+  'hash_algorithm',
+  'ssh_url',
+  'git_url',
+  'svn_url',
+  'clone_url',
+  'git_refs_url',
+  'git_tags_url',
+  'git_commits_url',
+  'blobs_url',
+  'trees_url',
+  'keys_url',
+])
+export function fieldPolicy(field: string) {
+  if (field === 'id') return 'representation'
+  if (gitOnly.has(field)) return 'excluded'
+  return Object.hasOwn(adaptations, field) ? 'adapted' : 'direct'
+}
+export function directOutputGap(spec: Spec, expected: Schema, actual: Shape) {
+  return outputGap(spec, expected, actual, true)
+}
+export function outputGap(
+  spec: Spec,
+  expected: Schema,
+  actual: Shape,
+  direct = false,
+): string | undefined {
   if ((actual.type === 'union' || actual.type === 'variant') && actual.options) {
     for (const option of actual.options as Array<Shape>) {
-      const gap = outputGap(spec, expected, option)
+      const gap = outputGap(spec, expected, option, direct)
       if (gap) return gap
     }
     return
   }
   if (actual.type === 'nullable' && actual.wrapped) {
     if (!expected.nullable) return 'unexpected nullable response'
-    return outputGap(spec, expected, actual.wrapped)
+    return outputGap(spec, expected, actual.wrapped, direct)
   }
   if (expected.allOf) {
     for (const part of expected.allOf) {
-      const gap = outputGap(spec, deref(spec, part), actual)
+      const gap = outputGap(spec, deref(spec, part), actual, direct)
       if (gap) return 'allOf ' + gap
     }
   }
   for (const mode of ['oneOf', 'anyOf'] as const) {
     const options = expected[mode]?.map((x) => deref(spec, x))
     if (!options) continue
-    const gaps = options.map((x) => outputGap(spec, x, actual))
+    const gaps = options.map((x) => outputGap(spec, x, actual, direct))
     if (!gaps.includes(undefined)) return mode + ' ' + gaps.join(' | ')
     if (
       mode === 'oneOf' &&
@@ -282,7 +464,7 @@ export function outputGap(spec: Spec, expected: Schema, actual: Shape): string |
   if (expected.type === 'array') {
     if (actual.type !== 'array' || !actual.item) return 'expected array, found ' + actual.type
     if (!expected.items) return
-    const gap = outputGap(spec, deref(spec, expected.items), actual.item)
+    const gap = outputGap(spec, deref(spec, expected.items), actual.item, direct)
     return gap && '[]' + (gap.startsWith('[') ? '' : '.') + gap
   }
   if (expected.type === 'object' || expected.properties) {
@@ -297,7 +479,17 @@ export function outputGap(spec: Spec, expected: Schema, actual: Shape): string |
       const child = expected.properties?.[name]
       const entry = actual.entries[name]
       if (!child || !entry) return 'unverified field ' + name
-      const gap = outputGap(spec, deref(spec, child), entry)
+      const required = deref(spec, child)
+      if (
+        direct &&
+        name === 'id' &&
+        ['integer', 'number'].includes(required.type ?? '') &&
+        entry.type === 'string' &&
+        entry.pipe?.some((x) => x.type === 'non_empty') &&
+        entry.pipe.some((x) => x.type === 'max_length')
+      )
+        continue
+      const gap = outputGap(spec, required, entry, direct)
       if (gap) return name + (gap.startsWith('[') ? '' : '.') + gap
     }
     return
@@ -309,6 +501,17 @@ export function outputGap(spec: Spec, expected: Schema, actual: Shape): string |
 export async function auditGitHub(routes: Array<Route>, operations: Array<ContractMetadata>) {
   const spec = loadGitHub()
   const issues: Array<Finding> = []
+  const representations: Array<Finding> = []
+  const fields: Array<{
+    endpoint: string
+    operation: string
+    part: string
+    field: string
+    policy: string
+    meaning?: string
+    gap: string
+  }> = []
+
   const paths = Object.keys(spec.paths).map((path) => ({ path, parts: path.split('/') }))
   const coverage = new Map<string, Set<string>>()
   let checked = 0,
@@ -321,13 +524,20 @@ export async function auditGitHub(routes: Array<Route>, operations: Array<Contra
       const report = (rule: string, detail: string, file = route.file) => {
         issues.push({ rule, endpoint, file, detail })
       }
-      let shared: Array<string> | undefined
-      if (method === 'patch' && candidates.length > 1 && expandPath(route.path).length === 1) {
+      let shared: ReadonlyArray<string> | undefined
+      let explicit = false
+      if (
+        candidates.length > 1 &&
+        expandPath(route.path).length === 1 &&
+        contractScope(route.path) === 'direct'
+      ) {
         const first = candidates[0]
         const exports = await import(pathToFileURL(resolve(first.file)).href)
-        shared = patchFields(exports[first.exportName], candidates)
+        const source: Contract = exports[first.exportName]
+        explicit = explicitActions(source, candidates)
+        shared = patchFields(source, candidates)
       }
-      if (candidates.length > 1 && !shared)
+      if (candidates.length > 1 && !shared && !explicit)
         report('dispatch', candidates.map((o) => o.id).join(', '))
       for (const path of expandPath(route.path)) {
         checked++
@@ -341,7 +551,19 @@ export async function auditGitHub(routes: Array<Route>, operations: Array<Contra
           .sort((a, b) => a.path.split('{').length - b.path.split('{').length)
           .at(0)
         if (!match) {
-          report('unmapped', path)
+          const mapping = Object.hasOwn(routeComparison, endpoint)
+            ? routeComparison[endpoint]
+            : undefined
+          if (mapping)
+            for (const ref of mapping.references) {
+              const [verb, template] = ref.split(' ')
+              if (!spec.paths[template]?.[verb.toLowerCase()])
+                throw Error('Unknown operation reference ' + ref)
+            }
+          report(
+            'unmapped',
+            mapping ? [path, mapping.reason, ...mapping.references].join(' | ') : path,
+          )
           continue
         }
         const fixed = match.parts.some(
@@ -383,19 +605,34 @@ export async function auditGitHub(routes: Array<Route>, operations: Array<Contra
           const action = op.action ? contract.actions?.[op.action] : undefined
           const input = action?.input ?? contract.input
           const output = action?.output ?? contract.output
+          const direct = contractScope(route.path) === 'direct'
+          const record = (part: string, field: string, gap: string) => {
+            if (!direct) return
+            fields.push({
+              endpoint,
+              operation: op.id,
+              part,
+              field,
+              policy: fieldPolicy(field),
+              meaning: adaptations[field],
+              gap,
+            })
+          }
           const missing = queryGaps(query, input)
+          for (const key of missing) record('query', key, 'not declared')
           if (missing.length) add('query', 'not declared at boundary: ' + missing.join(','))
           if (body) {
-            const fields = Object.keys(body.properties ?? {})
+            const bodyNames = Object.keys(body.properties ?? {})
             const wire = shared ?? bodyKeys(input)
-            const absent = fields.filter((k) => !wire.includes(k))
+            const absent = bodyNames.filter((k) => !wire.includes(k))
             if (
-              !fields.length ||
+              !bodyNames.length ||
               (wire.includes('body') && !body.properties?.body) ||
               input.entries?.body?.type === 'unknown'
             )
               add('request-unverified', 'provide a verifiable wire body schema')
             else if (absent.length && (!shared || op === candidates[0])) {
+              for (const key of absent) record('request', key, 'not declared')
               const note = 'undeclared body fields: ' + absent.join(',')
               if (shared) report('request', note, op.file)
               else add('request', note)
@@ -415,7 +652,35 @@ export async function auditGitHub(routes: Array<Route>, operations: Array<Contra
             if (!ok.length) add('unverified', 'cannot identify success shape')
             for (const actual of ok) {
               const gap = outputGap(spec, schema, actual)
-              if (gap) add('response', gap)
+              if (gap && direct) {
+                const inspect = (fragment: Schema, shape: Shape, prefix: string) => {
+                  const expected = deref(spec, fragment)
+                  if (expected.items && shape.item)
+                    inspect(expected.items, shape.item, prefix + '[]')
+                  for (const option of expected.allOf ?? []) inspect(option, shape, prefix)
+                  for (const [index, option] of (expected.oneOf ?? expected.anyOf ?? []).entries())
+                    inspect(option, shape, prefix + '#' + index)
+                  for (const key of expected.required ?? []) {
+                    const member = shape.entries?.[key]
+                    const child = expected.properties?.[key]
+                    const mismatch =
+                      member && child ? outputGap(spec, deref(spec, child), member) : 'missing'
+                    if (mismatch) record('response' + prefix, key, mismatch)
+                    if (mismatch && child && member?.entries)
+                      inspect(child, member, prefix + '.' + key)
+                  }
+                }
+                inspect(schema, actual, '')
+                const remaining = directOutputGap(spec, schema, actual)
+                if (!remaining)
+                  representations.push({
+                    rule: 'representation',
+                    endpoint,
+                    file: op.file,
+                    detail: op.id + ' ' + gap,
+                  })
+                else add('response', remaining)
+              } else if (gap) add('response', gap)
             }
           } else if (op.status !== 204) add('unverified', 'no JSON success schema')
           if (errors.length && !shapes.some((x) => x.entries?.message?.type === 'string'))
@@ -438,6 +703,8 @@ export async function auditGitHub(routes: Array<Route>, operations: Array<Contra
     }
   return {
     revision,
+    fields,
+    representations,
     checked,
     matched,
     issues: issues.map((issue) => ({

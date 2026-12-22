@@ -8,8 +8,16 @@ import {
 import type { OwnershipRequest } from '../ports/inbound/organization-manage-owners.in-port.ts'
 
 const { accountId, expectedVersion } = governanceScope
-const organizationId = v.custom<string>(isOrganizationId)
-const enterpriseId = v.custom<string>(isEnterpriseId)
+const organizationId = v.pipe(
+  v.string(),
+  v.startsWith('organization:'),
+  v.check((id: string) => isOrganizationId(id)),
+)
+const enterpriseId = v.pipe(
+  v.string(),
+  v.startsWith('enterprise:'),
+  v.check((id: string) => isEnterpriseId(id)),
+)
 
 const requiredName = v.pipe(v.string(), v.trim(), v.nonEmpty(), v.maxLength(120))
 const name = v.optional(requiredName)
