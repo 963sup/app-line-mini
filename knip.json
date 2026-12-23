@@ -9,7 +9,6 @@
         "src/infrastructure/integrations/openai/*/*.test.ts",
         "vitest.oracles.config.ts",
         "tests/contracts/firebase/firebase-hub.test.ts",
-        "scripts/check/check-enterprise-teams-emulator.tool.ts",
         "scripts/verify/verify-oracle-catalog.tool.ts",
         "scripts/verify/verify-oracle-run.tool.ts",
         "src/bootstrap/operations/line-messaging/line-messaging-line-worker-entry.server.ts!",
