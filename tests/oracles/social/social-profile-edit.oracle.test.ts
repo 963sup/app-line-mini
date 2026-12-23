@@ -82,6 +82,20 @@ const histories: Array<{
     calls: [['rename', 'u', 'Ada', 'Author', { company: 'A' }]],
   },
   {
+    name: 'unsupported action',
+    input: { ...rename, action: 'erase' } as unknown as typeof rename,
+    exists: true,
+    expected: { status: 'forbidden' },
+    calls: [],
+  },
+  {
+    name: 'empty rename',
+    input: { ...rename, name: '  ' },
+    exists: true,
+    expected: { status: 'forbidden' },
+    calls: [],
+  },
+  {
     name: 'edit',
     input: rename,
     exists: true,
