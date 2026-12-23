@@ -4,7 +4,16 @@ import { Badge } from '@/interfaces/shadcn/components/ui/badge'
 import { insertMention, mentionAt } from './repository-block-mention.model.ts'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { ArrowDown, ArrowUp, GripVertical, Plus, X } from 'lucide-react'
+import {
+  ArrowDown,
+  ArrowUp,
+  CircleCheck,
+  CircleDot,
+  CircleSlash,
+  GripVertical,
+  Plus,
+  X,
+} from 'lucide-react'
 import * as m from '@/interfaces/app/i18n/generated/messages.js'
 import { Button } from '@/interfaces/shadcn/components/ui/button'
 import { Input } from '@/interfaces/shadcn/components/ui/input'
@@ -28,9 +37,10 @@ import type {
 export type BlockSlots = {
   labels?: Array<Label>
   filterId?: string
+  issuesByNumber?: ReadonlyMap<number, Issue>
   origins?: Map<string, Array<Issue>>
   targets: ReadonlyArray<{ fileId: string; id: string; title: string; version: number }>
-  renderReference: (value: BlockReference, branch?: string, caption?: string) => ReactNode
+  renderReference: (value: BlockReference, branch?: string, caption?: ReactNode) => ReactNode
   renderAnchor: (hash: string, branch: string, label?: string) => ReactNode
   pickFile: (choose: (fileId: string, revisionId: string) => void) => ReactNode
 }
@@ -130,6 +140,37 @@ function reference(value: BlockReference, index: BlockIndex, slots: BlockSlots, 
   return slots.renderReference(value, branch, caption)
 }
 
+function IssueCaption({ issue }: { issue: Issue }) {
+  const reason = issue.closeReason
+  const Icon = !reason ? CircleDot : reason === 'completed' ? CircleCheck : CircleSlash
+  const status = !reason
+    ? m.open()
+    : reason === 'completed'
+      ? m.issue_completed()
+      : reason === 'duplicate'
+        ? m.duplicate()
+        : m.issue_not_planned()
+  return (
+    <span className="flex min-h-11 min-w-0 items-center gap-2 py-2">
+      <Icon
+        aria-hidden="true"
+        className={
+          !reason
+            ? 'size-4 shrink-0 text-green-700 dark:text-green-400'
+            : reason === 'completed'
+              ? 'size-4 shrink-0 text-purple-600 dark:text-purple-400'
+              : 'size-4 shrink-0 text-muted-foreground'
+        }
+      />
+      <span className="sr-only">{status} </span>
+      <span className="shrink-0 text-xs text-muted-foreground tabular-nums">#{issue.number}</span>
+      <span className="truncate font-medium hover:underline" title={issue.title}>
+        {issue.title}
+      </span>
+    </span>
+  )
+}
+
 /** The scope of an occurrence is its document on the selected branch. */
 export function BlockList({
   scope,
@@ -195,21 +236,34 @@ export function BlockList({
                 </span>
               )}
               <BlockLabels labels={slots.labels} ids={labelIds} />
-              {orderedIssues.map((ref) => (
-                <span
-                  key={referenceKey(ref)}
-                  className="inline-flex items-center gap-1 rounded-md bg-muted px-2 py-1 text-xs font-medium"
+              {orderedIssues.length > 0 && (
+                <ul
+                  aria-label={m.issues_nav()}
+                  className="min-w-0 basis-full divide-y overflow-hidden rounded-lg border bg-card text-card-foreground"
                 >
-                  {reference(ref, index, slots, branch)}
-                  {(index.incoming.get(referenceKey(ref))?.length ?? 0) > 1 && (
-                    <Sources
-                      slots={slots}
-                      branch={branch}
-                      sources={index.incoming.get(referenceKey(ref))}
-                    />
-                  )}
-                </span>
-              ))}
+                  {orderedIssues.map((ref) => {
+                    const key = referenceKey(ref)
+                    const sources = index.incoming.get(key)
+                    const issue =
+                      ref.repositoryId === scope.repositoryId
+                        ? slots.issuesByNumber?.get(Number(ref.id))
+                        : undefined
+                    return (
+                      <li
+                        key={key}
+                        className="flex min-h-11 min-w-0 flex-wrap items-center gap-x-2 px-3 hover:bg-muted/50 focus-within:bg-muted/50 [&>a]:min-w-0 [&>a]:flex-1 [&>a]:basis-40 [&>a]:rounded-sm [&>a]:focus-visible:ring-2"
+                      >
+                        {issue
+                          ? slots.renderReference(ref, branch, <IssueCaption issue={issue} />)
+                          : reference(ref, index, slots, branch)}
+                        {sources && sources.length > 1 && (
+                          <Sources slots={slots} branch={branch} sources={sources} />
+                        )}
+                      </li>
+                    )
+                  })}
+                </ul>
+              )}
               {onEdit && typeof value === 'string' && value.trim() && (
                 <IssueCreateForm
                   key={JSON.stringify([branch, commitId, resourceId, id])}

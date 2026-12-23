@@ -196,7 +196,12 @@ function VersionWorkspace({
     }
     return byPosition
   }, [issues.data, branch?.name])
+  const issuesByNumber = useMemo(
+    () => new Map(issues.data?.issues.map((issue) => [issue.number, issue])),
+    [issues.data],
+  )
   const blocks = blockSlots && {
+    issuesByNumber,
     ...blockSlots,
     labels: labels.data,
     origins,

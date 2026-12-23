@@ -100,7 +100,7 @@ function RoutePage() {
               if (ref.kind === 'issue' || ref.kind === 'discussion' || ref.kind === 'pull')
                 return (
                   <RepositoryLink
-                    className="underline"
+                    className={caption && ref.kind === 'issue' ? 'block' : 'underline'}
                     section={
                       ref.kind === 'issue'
                         ? 'issues'
@@ -111,7 +111,7 @@ function RoutePage() {
                     params={{ ...target, number: Number(ref.id) }}
                   >
                     {ref.kind === 'issue'
-                      ? m.view_issue_number_full({ number: ref.id })
+                      ? (caption ?? m.view_issue_number_full({ number: ref.id }))
                       : ref.kind === 'discussion'
                         ? 'Discussion #' + ref.id
                         : 'PR #' + ref.id}
