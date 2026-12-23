@@ -77,14 +77,13 @@ export function Members({
           result.addresses[0],
           result.addresses[1],
         )
-        if (named) {
-          await requestOk(named.path, {
-            method: named.method,
-            headers: { 'content-type': 'application/json', 'if-match': '"' + named.version + '"' },
-            body: JSON.stringify(named.body),
-          })
-          return
-        }
+        if (!named) throw { status: 'not-found' }
+        await requestOk(named.path, {
+          method: named.method,
+          headers: { 'content-type': 'application/json', 'if-match': '"' + named.version + '"' },
+          body: JSON.stringify(named.body),
+        })
+        return
       }
       const target = { accountId, userId: inputUserId, expectedVersion: version }
       const result = teamId

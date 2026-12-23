@@ -948,7 +948,7 @@ it('keeps a repository homepage separate from its public owner address', async (
       owner: () => Promise.resolve({ owner: { kind: 'User', id: 'u' } }),
       create: ({ repository }) => {
         expect(repository).toMatchObject({ homepage })
-        return Promise.resolve({ id: 'r', name: 'demo' })
+        return Promise.resolve({ id: 'r', name: 'demo', creationLogin: 'alice' })
       },
     },
     { id: 'r', at: 1 },

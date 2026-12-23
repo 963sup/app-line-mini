@@ -595,6 +595,7 @@ test('a member-created child stays independent until a different session approve
         site_admin: false,
       },
     }
+    expect(repository.code).toBe(201)
     expect(repository.body).toMatchObject(named)
     expect((await api(page, '/api/orgs/' + orgLogin + '/repos?type=member')).body).toContainEqual(
       expect.objectContaining({ ...named, owner: expect.objectContaining(named.owner) }),

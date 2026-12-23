@@ -63,7 +63,7 @@ LINE 身分解析以主綁定決定是否已註冊，替代識別與主 UID 不�
 
 ### Username 一致性邊界
 
-[Username 目標](../../src/contexts/governance/domain/organization-account-addressing.aggregate.ts)只接受個人 UID 或組織識別。Profile 顯示名稱與 LINE 綁定不參與目標識別。遵循[名稱規格](#公開名稱與轉址規格)。`users` 或 `accounts` 的 `username` 欄位持有現名與獨立版本，缺欄位代表尚未設定、版本 0。實際改名才加一，與組織治理版本分開。每個正規化名稱只占用一個 `accountUsernames/{name}` 文件，值為固定 kind 和 ID。新增綁定只可建立，不能覆寫。讀取歷史名稱時核對目標存續、權限和現名反向綁定。刪除帳戶後保留名稱，停止解析，穩定 ID 不得重用。
+[Username 目標](../../src/contexts/governance/domain/organization-account-addressing.aggregate.ts)只接受個人 UID 或組織識別。Profile 顯示名稱與 LINE 綁定不參與目標識別。遵循[名稱規格](#公開名稱與轉址規格)。`users` 或 `accounts` 的 `username` 欄位持有現名與獨立版本，新組織必須在建立交易取得版本 1 的公開 ID。個人帳戶未設定時版本為 0。實際改名才加一，與組織治理版本分開。每個正規化名稱只占用一個 `accountUsernames/{name}` 文件，值為固定 kind 和 ID。新增綁定只可建立，不能覆寫。讀取歷史名稱時核對目標存續、權限和現名反向綁定。刪除帳戶後保留名稱，停止解析，穩定 ID 不得重用。
 
 `accountUsernameReceipts` 以登入者與 requestId 的穩定 tuple 雜湊為鍵，保存目標、正規化名稱、預期版本與結果版本。成功及同名確認都寫收據，同名不更新現名。完全相同的重送回傳當時結果，不回寫舊版本。後續狀態須重讀。相同請求鍵換意圖、競爭失敗或版本過期回傳 conflict。必要綁定缺失回傳 inconsistent。這些拒絕均無寫入。結果未確認時使用原鍵重送。收據及歷史綁定不設自動過期，尚無獨立事件消費者。
 
@@ -92,6 +92,14 @@ The creation and membership guards cap enterprise teams at 2,500 per enterprise 
 [User](#domain-account-user) retains a UID across profile edits. [Organization](#domain-account-organization) and [Enterprise](#domain-account-enterprise) each own an independent versioned roster. [Team](#domain-account-team) changes within its parent account. A cross-account link changes the organization without transferring ownership of the enterprise team.
 
 [Governance state](../../src/contexts/governance/domain/organization-account-governance-state.aggregate.ts) starts each Enterprise or Organization at version 1 with the creator as its only direct member and direct Owner. A missing name stays absent. Each account owns its own roster and version. [Relationship](../../src/contexts/governance/domain/organization-ownership.policy.ts) checks current direct assignments against the roster and protects the last effective Owner. See the [initial state Oracle](../oracles/organization/governance-state.md).
+
+建立組織時，依[公開 ID 分配規則](../../src/contexts/governance/domain/organization-account-initial-login.policy.ts)在同一筆交易寫入首位 Owner、公開 ID、反向綁定及建立收據。
+一般組織和企業下的組織共用此規則。企業使用獨立的網址命名空間。
+優先將合法顯示名稱轉小寫，空白改為連字號。重名時附加組織 UUID 前 12 碼。
+中文、過長或保留名稱改用 org 加識別尾碼。若再撞名則使用完整 UUID 的 32 碼。
+所有候選均已占用時，整筆建立失敗。顯示名稱後續變更不會更動 Login。
+重送建立請求必須核對現行綁定。改名後保留歷史名稱，寫入一律核對目前 Login。
+儲存庫一般建立、私訊建立與 Fork 都在寫入交易內驗證 Owner 的現行公開 ID。
 
 Trace [creation and ownership](../../src/contexts/governance/application/organization-ownership.service.ts) and [team changes](../../src/contexts/governance/application/organization-manage-teams.command.ts).
 

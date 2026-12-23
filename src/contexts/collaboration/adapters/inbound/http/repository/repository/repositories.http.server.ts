@@ -258,11 +258,7 @@ export function createPersonalRepository({ request }: { request: Request }) {
           description: fields.description || null,
           ...initialState(created.repository, featurePatch(fields)),
           is_template: fields.is_template ?? false,
-          ...repositoryIdentity(
-            id,
-            repositoryOwner(request, actor.subject, creationLogin ?? account.username),
-            name,
-          ),
+          ...repositoryIdentity(id, repositoryOwner(request, actor.subject, creationLogin), name),
         }
       }),
     ),
@@ -289,7 +285,7 @@ export async function createOrganizationRepository({ request, params }: Organiza
           ...organizationRepositoryIdentity(
             request,
             ownerId,
-            created.repository.creationLogin ?? params.org,
+            created.repository.creationLogin,
             created.repository,
           ),
         }

@@ -8,6 +8,6 @@ export const readUsernameContract = {
   output: v.union([
     v.object({ status: v.literal('current'), username: v.string(), version: v.number() }),
     v.object({ status: v.literal('unassigned'), version: v.literal(0) }),
-    v.object({ status: v.picklist(['not-found', 'forbidden', 'unauthenticated']) }),
+    v.object({ status: v.picklist(['not-found', 'forbidden', 'unauthenticated', 'inconsistent']) }),
   ]),
 } as const

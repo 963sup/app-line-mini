@@ -24,7 +24,7 @@ initialGovernance('u') // → version 1, sole member and direct owner u, no name
 
 ## Invariants
 
-兩份名冊獨立，建立另一帳戶不影響先前狀態。
+組織必須在共享命名空間取得有效 Login，重名與保留字不可覆寫。兩份名冊獨立，建立另一帳戶不影響先前狀態。
 
 ## State Transitions
 

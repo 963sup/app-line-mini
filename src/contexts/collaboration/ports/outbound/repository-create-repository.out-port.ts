@@ -19,7 +19,7 @@ export type RepositoryCreationPort = {
     | {
         id: string
         name: string
-        creationLogin?: string
+        creationLogin: string
         createdAt?: number
         defaultBranch?: string
       }

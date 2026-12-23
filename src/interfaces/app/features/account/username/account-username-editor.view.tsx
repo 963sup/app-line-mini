@@ -52,6 +52,7 @@ export default function UsernameEditor({
       </p>
     )
   const data = query.data
+  if (data.status === 'inconsistent') return <p role="alert">{m.username_inconsistent()}</p>
   if (data.status !== 'unassigned' && data.status !== 'current')
     return <p role="alert">{m.account_management_required()}</p>
   const current = data.status === 'current' ? data.username : ''

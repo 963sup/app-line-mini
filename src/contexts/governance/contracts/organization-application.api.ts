@@ -28,6 +28,7 @@ export { joinInvitedMembership } from '../application/organization-ownership.ser
 
 export { reviewTrial } from '../application/organization-review-trial.command.ts'
 export { type UsernameChange } from '../application/organization-change-username.command.ts'
+export { currentOwnerLogin } from '../ports/outbound/organization-username-store.out-port.ts'
 export { resolveUsername } from '../application/organization-read-username.query.ts'
 export type { UsernameTarget } from '../domain/organization-account-addressing.aggregate.ts'
 export { listAddresses } from '../application/organization-list-addresses.query.ts'

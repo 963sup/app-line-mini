@@ -91,7 +91,7 @@ test('private creation commits four resource kinds only after current confirmati
   }
   const title = 'project-' + randomUUID()
   const repo = 'repo-' + randomUUID()
-  const org = 'org-' + randomUUID()
+  const org = '研發組織-' + randomUUID()
   const team = 'team-' + randomUUID()
   await create('建立專案', title)
   const projects = await callOperation(page, 'listProjects', { expectedSubject })
@@ -116,6 +116,28 @@ test('private creation commits four resource kinds only after current confirmati
   expect(teams.filter((t: { name: string }) => t.name === team)).toHaveLength(1)
   await page.goto('/home?line=organizations')
   await expect(page.getByRole('link', { name: org, exact: true })).toBeVisible()
+  // Exercise the actual form without pre-claiming a login in the fixture.
+  const groupId = 'C' + randomBytes(16).toString('hex')
+  await page.goto('/home?line=bind&groupId=' + groupId)
+  await page.getByRole('button', { name: new RegExp(org + '$') }).click()
+  const createRepo = /^(Create repository|建立程式庫)$/
+  await page.getByRole('button', { name: createRepo }).click()
+  const dialog = page.getByRole('dialog')
+  await dialog.getByRole('textbox').fill('operations')
+  const posted = page.waitForResponse(
+    (response) =>
+      response.request().method() === 'POST' &&
+      new URL(response.url()).pathname.startsWith('/api/orgs/'),
+  )
+  await dialog.getByRole('button', { name: createRepo }).click()
+  const response = await posted
+  expect(response.status()).toBe(201)
+  const loginName = await repositoryOwnerName(expectedSubject, owned[0].id)
+  expect(new URL(response.url()).pathname).toBe('/api/orgs/' + loginName + '/repos')
+  expect(await response.json()).toMatchObject({
+    owner: { login: loginName, id: owned[0].id },
+    full_name: loginName + '/operations',
+  })
   await page.goto('/home?line=new-enterprise')
   await page
     .getByRole('button', { name: /^(建立企業|Create enterprise)$/ })

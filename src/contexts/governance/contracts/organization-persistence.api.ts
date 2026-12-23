@@ -17,6 +17,7 @@ export { validTeamRoster } from '../domain/organization-account-team-roster.spec
 export { disclosedTeams } from '../domain/organization-account-team-disclosure.policy.ts'
 export type { Team } from '../domain/organization-account-team.entity.ts'
 export type { OwnershipFacts } from '../domain/organization-ownership.policy.ts'
+export { organizationLoginCandidates } from '../domain/organization-account-initial-login.policy.ts'
 export { governedAccountKind } from '../domain/organization-account-governance-namespace.vo.ts'
 export {
   initialGovernance,
@@ -31,6 +32,7 @@ export {
 export { canEstablishEnterprise } from '../domain/organization-account-organization.entity.ts'
 export type { Organization } from '../domain/organization-account-organization.entity.ts'
 export type { User } from '../domain/organization-account-user.entity.ts'
+export { currentOwnerLogin } from '../ports/outbound/organization-username-store.out-port.ts'
 export type { UsernameStore } from '../ports/outbound/organization-username-store.out-port.ts'
 export type { UsernameTarget } from '../domain/organization-account-addressing.aggregate.ts'
 export type { SlugStore } from '../ports/outbound/organization-slug-store.out-port.ts'

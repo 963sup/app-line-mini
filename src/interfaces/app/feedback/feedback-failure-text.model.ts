@@ -1,6 +1,8 @@
 import * as m from '../i18n/generated/messages.js'
 
 const publicFailures = {
+  unassigned: m.username_unassigned,
+  inconsistent: m.username_inconsistent,
   conflict: m.failure_conflict,
   forbidden: m.failure_forbidden,
   invalid: m.failure_invalid,

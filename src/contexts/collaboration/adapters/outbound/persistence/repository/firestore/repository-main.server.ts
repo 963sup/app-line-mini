@@ -112,6 +112,10 @@ export function storedRepository(
  * operations, all with the caller's transaction scope; this adapter never opens another owner's collection.
  */
 export type RepositoryCollaborators = {
+  ownerLogin: (
+    scope: TransactionScope,
+    owner: { id: string; kind: 'User' | 'Organization' },
+  ) => Promise<string | undefined>
   readAccountOwnership: (
     ownerId: string,
     scope?: TransactionScope,
@@ -174,6 +178,18 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
     return withFirestoreTransactionScope(db, transaction, (scope) =>
       matchesResourceOwnerSnapshot(scope, ownerId, version),
     )
+  }
+
+  // Account names version independently of the roster. Pin both in the transaction.
+  async function creationOwnerLogin(
+    transaction: Transaction,
+    creation: RepositoryCreation,
+    expected?: string,
+  ) {
+    const current = await withFirestoreTransactionScope(db, transaction, (scope) =>
+      collaborators.ownerLogin(scope, creation.repository.owner),
+    )
+    return expected === undefined || current === expected ? current : undefined
   }
 
   async function affectedAccessScopes(
@@ -1054,8 +1070,11 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
       transaction: Transaction,
       creation: RepositoryCreation,
       ownerVersion?: number,
+      expectedLogin?: string,
     ) {
       if (!validRepositoryCreation(creation)) return false
+      const login = await creationOwnerLogin(transaction, creation, expectedLogin)
+      if (!login) return false
       const { repository, version } = creation
       const {
         id,
@@ -1093,17 +1112,15 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
       } satisfies RepositoryDocument)
       transaction.create(reservation, { repositoryId: id })
       transaction.create(history, storeHistory(transaction, history, version))
-      return true
+      return login
     },
-    /** Create once for an optional actor-scoped intent; retain its receipt beyond container deletion.
-     * Older callers without requestId retain name-conflict behavior. Fork/template use createInTransaction.
-     */
+    /** Preserve resource identity on replay and return the currently verified owner login. */
     create(
       creation: RepositoryCreation,
       actorId: string,
       ownerVersion?: number,
       requestId?: string,
-      creationLogin?: string,
+      expectedLogin?: string,
     ) {
       if (
         !validRepositoryCreation(creation) ||
@@ -1136,7 +1153,8 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
             // A receipt is not authorization and cannot recreate a deleted or transferred resource.
             if (!current || !matchesRepositoryCreation(current, repository.owner.id))
               return false as const
-            const login = recorded.get('creationLogin')
+            const creationLogin = await creationOwnerLogin(transaction, creation, expectedLogin)
+            if (!creationLogin) return false as const
             const at: unknown = recorded.get('createdAt')
             const branch: unknown = recorded.get('defaultBranch')
             if (
@@ -1152,12 +1170,17 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
               createdAt: at,
               defaultBranch: branch,
               name: repository.name,
-              ...(typeof login === 'string' && { creationLogin: login }),
+              creationLogin,
             }
           }
         }
-        if (!(await this.createInTransaction(transaction, creation, ownerVersion)))
-          return false as const
+        const creationLogin = await this.createInTransaction(
+          transaction,
+          creation,
+          ownerVersion,
+          expectedLogin,
+        )
+        if (!creationLogin) return false as const
         const initial = {
           createdAt: creation.version.branches[0].createdAt,
           defaultBranch: creation.version.defaultBranch,
@@ -1167,13 +1190,12 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
             ...initial,
             repositoryId: repository.id,
             fingerprint,
-            ...(creationLogin && { creationLogin }),
           })
         return {
           ...initial,
           id: repository.id,
           name: repository.name,
-          ...(creationLogin && { creationLogin }),
+          creationLogin,
         }
       })
     },

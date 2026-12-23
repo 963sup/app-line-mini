@@ -45,6 +45,8 @@ export async function repositoryOwnerName(subject: string, organizationId?: stri
     : { kind: 'User' as const, id: subject }
   const current = await readManagedUsername({ subject }, { subject, target })
   if (current.status === 'current') return current.username
+  if (organizationId)
+    throw Error('Organization must have a verified login at creation: ' + current.status)
   if (current.status !== 'unassigned') throw Error('Cannot claim login: ' + current.status)
   const username = 'owner-' + crypto.randomUUID().slice(0, 8)
   const claim = await changeUsernameForActor(

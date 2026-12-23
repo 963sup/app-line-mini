@@ -82,7 +82,8 @@ test('team navigation uses the committed public address and rejects an unresolve
   const accountId = 'organization:' + randomUUID()
   const teamId = randomUUID()
   const suffix = randomUUID().slice(0, 8)
-  const username = 'navigation-' + suffix
+  const initialLogin = 'navigation-' + suffix
+  const username = 'renamed-' + suffix
   const slug = 'crew-' + suffix
   const name = 'Navigation Crew ' + suffix
   expect(
@@ -111,10 +112,13 @@ test('team navigation uses the committed public address and rejects an unresolve
   const committedLink = page.getByRole('link', { name: committedPath, exact: true })
   const teamLink = page.getByRole('link', { name, exact: true })
 
-  await test.step('publish the organization username', async () => {
+  await test.step('verify the creation login and rename it', async () => {
     await page.goto(ownerPath + workspace + '&section=settings')
     await page.getByText(/^(Username settings|公開 ID 設定)$/).click()
-    await page.getByRole('textbox', { name: /^(Username|公開 ID)$/ }).fill(username)
+    const loginInput = page.getByRole('textbox', { name: /^(Username|公開 ID)$/ })
+    await expect(loginInput).toHaveValue(initialLogin)
+    await expect(page.getByRole('button', { name: /^(Save username|儲存公開 ID)$/ })).toBeDisabled()
+    await loginInput.fill(username)
     await page.getByRole('button', { name: /^(Save username|儲存公開 ID)$/ }).click()
     const link = page.getByRole('link', { name: '/' + username, exact: true })
     await expect(link).toBeVisible()

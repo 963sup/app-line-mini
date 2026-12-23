@@ -221,7 +221,8 @@ export async function accessAccountSlug(
         ? await readUsername(subject, managed, names)
         : missing
   if (result.status === 'unassigned') return result
-  if (!('target' in result)) return missing
+  if (result.status !== 'current' && result.status !== 'redirect' && result.status !== 'bound')
+    return missing
   const { target: owner, username } = result
   if (input.collection === 'Repository') {
     if (input.action !== 'resolve' && sources.repositoryName) {

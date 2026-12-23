@@ -198,6 +198,7 @@
   "slug_label": "URL slug",
   "slug_save": "Save URL",
   "slug_conflict": "Unable to save. Check access and the current URL or try a different slug.",
+  "username_inconsistent": "The public ID does not match the account binding. Contact an administrator.",
   "username_settings": "Username settings",
   "username_current": "Current username is {name}",
   "username_unassigned": "No username yet.",

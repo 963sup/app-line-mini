@@ -3,35 +3,17 @@ import type { UnitOfWork } from '../../../core/transaction/transaction-unit-of-w
 import type { TransactionScope } from '../../../core/transaction/transaction-scope.core.ts'
 import {
   parseUsername,
-  resolveName,
   usernameTarget,
 } from '../domain/organization-account-addressing.aggregate.ts'
 import type { UsernameTarget } from '../domain/organization-account-addressing.aggregate.ts'
 import type { OwnershipFacts } from '../domain/organization-ownership.policy.ts'
 import type { UsernameReader } from '../ports/outbound/organization-username-store.out-port.ts'
 import { managedUsername } from './organization-username.service.ts'
-import { usernameBindings } from '../ports/outbound/organization-username-store.out-port.ts'
+import { verifiedName } from '../ports/outbound/organization-username-store.out-port.ts'
 
 async function aliasTarget(requested: string, store: Pick<UsernameReader, 'binding'>) {
   const name = parseUsername(requested)
   if (name) return store.binding(name)
-}
-
-/** Verify canonical and requested keys together. A stable-id lookup has no pre-read binding. */
-async function verifiedName(
-  store: Pick<UsernameReader, 'binding'>,
-  target: UsernameTarget,
-  name: string,
-  alias?: string,
-) {
-  const requested = alias ?? name
-  const bindings = await usernameBindings(
-    store,
-    name,
-    requested,
-    alias === undefined ? undefined : target,
-  )
-  return resolveName('platform', requested, { target, name }, bindings)
 }
 
 /** Owner-only lookup by stable identity or present/historical name. Never disclose another owner's alias. */
@@ -54,7 +36,7 @@ export async function readUsername(
     current.name,
     typeof lookup === 'string' ? lookup : undefined,
   )
-  if (!resolved) return missing
+  if (!resolved) return typeof lookup === 'string' ? missing : ({ status: 'inconsistent' } as const)
   return {
     status: resolved.status,
     target,

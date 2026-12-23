@@ -1,5 +1,5 @@
 import { createOrganizationRepositoryContract } from '../../../../../contexts/collaboration/contracts/repository-create-organization-repository.contract'
-import { run as addresses } from '../../../../../contexts/governance/adapters/inbound/functions/iam/addresses/list-addresses.functions'
+import { run as readOwner } from '../../../../../contexts/governance/adapters/inbound/functions/iam/username/read-username.functions'
 import { repositoryApiRoot } from '../sources/repository-api-root.model'
 import { deleteRepositoryContract } from '../../../../../contexts/collaboration/contracts/repository-delete-repository.contract'
 import { manageRepositoryContract } from '../../../../../contexts/collaboration/contracts/repository-manage-repository.contract'
@@ -36,11 +36,11 @@ export async function writeRepository(ownerId: string, subject: string, operatio
   if (operation.action === 'create') {
     let path: string = createRepositoryContract.http.path
     if (ownerId !== subject) {
-      const names = await addresses({
-        data: { subject, targets: [{ kind: 'Organization', id: ownerId }] },
+      const owner = await readOwner({
+        data: { subject, target: { kind: 'Organization', id: ownerId } },
       })
-      const org = names.status === 'ok' && names.addresses[0]?.username
-      if (!org) throw Error('Organization has no public login')
+      if (owner.status !== 'current') throw owner
+      const org = owner.username
       path = createOrganizationRepositoryContract.http.path.replace('$org', encodeURIComponent(org))
     }
     const response = await postJson(path, {

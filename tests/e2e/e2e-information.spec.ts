@@ -1368,20 +1368,7 @@ test('named repository addresses share numbers, isolate readers and follow renam
       })
     ).status,
   ).toBe('ok')
-  expect(
-    (
-      await changeUsernameForActor(
-        { subject },
-        {
-          subject,
-          target: { kind: 'Organization', id: destinationOwnerId },
-          username: org,
-          expectedVersion: 0,
-          requestId: randomUUID(),
-        },
-      )
-    ).status,
-  ).toBe('ok')
+  expect(await repositoryOwnerName(subject, destinationOwnerId)).toBe(org)
   const companyUrl = '/api/orgs/' + org
   const company = await api(page, companyUrl)
   const patchCompany = () =>

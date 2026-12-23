@@ -25,7 +25,7 @@ initialGovernance('u') // → version 1, sole member and direct owner u, no name
 
 ## Invariants
 
-兩份名冊獨立，建立另一帳戶不影響先前狀態。
+組織必須在共享命名空間取得有效 Login，重名與保留字不可覆寫。兩份名冊獨立，建立另一帳戶不影響先前狀態。
 
 ## State Transitions
 
@@ -49,19 +49,22 @@ initialGovernance('u') // → version 1, sole member and direct owner u, no name
 */
 import { differs, oracleProperty, pass } from '@tanstack/oracles'
 import * as fc from 'fast-check'
+import { organizationLoginCandidates } from '../../../src/contexts/governance/domain/organization-account-initial-login.policy.ts'
 import { initialGovernance } from '../../../src/contexts/governance/domain/organization-account-governance-state.aggregate.ts'
 
 const law = 'IAM-ROOT-01'
 const choices = ['personal', 'named', 'empty', 'other'] as const
+const source = { personal: 'Acme Labs', named: '研發', empty: 'API', other: 'Acme Labs' }
 const histories = fc.array(fc.constantFrom(...choices), { minLength: 1, maxLength: 8 })
 oracleProperty<Array<(typeof choices)[number]>, unknown>({
   id: law,
   law: {
-    statement: '建立時版本為一，建立者是唯一直接成員與 Owner。',
+    statement: '建立時版本為一，建立者是唯一直接成員與 Owner，組織取得可用的公開 ID。',
     authority: 'docs/domain/organization.model.md#domain-account-cases',
     limits: '限初始快照。',
   },
   owns: [
+    'src/contexts/governance/domain/organization-account-initial-login.policy.ts#organizationLoginCandidates',
     'src/contexts/governance/domain/organization-account-governance-state.aggregate.ts#initialGovernance',
   ],
   histories: {
@@ -77,6 +80,14 @@ oracleProperty<Array<(typeof choices)[number]>, unknown>({
         version: 1,
         members: [id],
         directOwners: [id],
+        candidates: [
+          ...(s === 'personal' || s === 'other'
+            ? ['acme-labs', 'acme-labs-0123456789ab']
+            : ['org-0123456789ab']),
+          'org-0123456789ab412380000123456789ab',
+        ],
+        invalid: [],
+        absent: ['org-0123456789ab', 'org-0123456789ab412380000123456789ab'],
         separate: true,
         ...(s === 'named' ? { name: '研發' } : s === 'empty' ? { name: '' } : {}),
       }
@@ -99,9 +110,20 @@ oracleProperty<Array<(typeof choices)[number]>, unknown>({
       observe('roots', { missingInitialState: true })
       return
     }
+    const org = 'organization:01234567-89ab-4123-8000-0123456789ab'
+    function candidates(id: string, name?: string) {
+      try {
+        return organizationLoginCandidates(id, name)
+      } catch {
+        return 'invalid decision'
+      }
+    }
     observe(
       'roots',
-      records.map((r) => ({
+      records.map((r, i) => ({
+        candidates: candidates(org, source[h[i]]),
+        invalid: candidates('enterprise:01234567-89ab-4123-8000-0123456789ab', source[h[i]]),
+        absent: candidates(org),
         ...r,
         separate:
           r.members !== r.directOwners &&

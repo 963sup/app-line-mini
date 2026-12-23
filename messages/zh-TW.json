@@ -198,6 +198,7 @@
   "slug_label": "網址代稱",
   "slug_save": "儲存網址",
   "slug_conflict": "無法儲存。請確認權限、最新網址或換一個代稱。",
+  "username_inconsistent": "公開 ID 與帳戶綁定不一致，請聯絡管理員。",
   "username_settings": "公開 ID 設定",
   "username_current": "目前的公開 ID 為 {name}",
   "username_unassigned": "尚未設定公開 ID。",

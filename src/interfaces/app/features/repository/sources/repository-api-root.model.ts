@@ -7,7 +7,7 @@ export async function repositoryAddress(subject: string, ownerId: string, reposi
   })
   if (result.status !== 'ok') throw result
   const address = result.addresses[0]
-  if (!address?.slug) throw Error('Repository has no public address')
+  if (!address?.slug) throw { status: 'not-found' }
   return { owner: address.username, repo: address.slug }
 }
 

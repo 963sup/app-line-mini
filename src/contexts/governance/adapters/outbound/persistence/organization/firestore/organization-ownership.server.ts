@@ -1,4 +1,5 @@
 import { isDeepStrictEqual } from 'node:util'
+import { firestoreUsernames } from './organization-username.server.ts'
 import { firestoreSlugs, prepareInitialSlug } from './organization-slug.server.ts'
 import {
   firestoreTransaction,
@@ -12,6 +13,7 @@ import {
   affiliationChange,
   canEstablishEnterprise,
   changedIds,
+  currentOwnerLogin,
   effectiveMembership,
   enterpriseMembershipTeams,
   governanceCreationKind,
@@ -19,6 +21,7 @@ import {
   initialGovernance,
   isEnterpriseRoster,
   membershipDirectory,
+  organizationLoginCandidates,
   permitsGovernancePatch,
   preservesOwner,
   retainedApprovals,
@@ -234,8 +237,20 @@ function ownershipDocuments(db: Firestore) {
           enterprise.version !== parent.version
         )
           return false
-        markAccountAccessChange(db, transaction, parent.id)
       }
+      const username = organization
+        ? undefined
+        : await withFirestoreTransactionScope(db, transaction, async (scope) => {
+            const store = firestoreUsernames(scope)
+            for (const login of organizationLoginCandidates(id, name)) {
+              if ((await store.binding(login)) === null) {
+                store.reserve(login, { kind: 'Organization', id })
+                return { name: login, version: 1 }
+              }
+            }
+          })
+      if (!organization && !username) return false
+      if (parent) markAccountAccessChange(db, transaction, parent.id)
       if (organization && organizationRef) {
         const current = await read(organization.id, transaction)
         if (
@@ -257,6 +272,7 @@ function ownershipDocuments(db: Firestore) {
         markAccountAccessChange(db, transaction, organization.id)
       }
       transaction.create(account, {
+        ...(username && { username }),
         ...initialGovernance(subject, name),
         ...(parent && {
           enterpriseId: parent.id,
@@ -379,7 +395,21 @@ function ownershipDocuments(db: Firestore) {
       return create(id, subject, name, { id: organizationId, version })
     },
     async matchesCreation(id: string, subject: string, name?: string, organizationId?: string) {
-      return (await receipts.doc(id).get()).get('request') === intent(subject, name, organizationId)
+      return runFirestoreTransaction(
+        db,
+        async (tx) => {
+          const recorded = await tx.get(receipts.doc(id))
+          if (recorded.get('request') !== intent(subject, name, organizationId)) return false
+          if (governedAccountKind(id) === 'Enterprise')
+            return (await tx.get(accounts.doc(id))).exists
+          return withFirestoreTransactionScope(db, tx, async (scope) =>
+            Boolean(
+              await currentOwnerLogin({ kind: 'Organization', id }, firestoreUsernames(scope)),
+            ),
+          )
+        },
+        { readOnly: true },
+      )
     },
     memberships(subject: string, transaction?: Transaction) {
       const load = async (tx: Transaction) => {

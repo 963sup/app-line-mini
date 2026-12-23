@@ -1,3 +1,5 @@
+import { currentOwnerLogin } from '../../../../contexts/governance/contracts/organization-application.api.ts'
+import { firestoreUsernames } from '../../../../contexts/governance/adapters/outbound/persistence/organization/firestore/organization-username.server.ts'
 import type { AdminFirestore } from '../../../../infrastructure/integrations/firebase-admin/firestore/firebase-admin-firestore.server.ts'
 import { prepareRepositoryRemoval } from '../../../../contexts/collaboration/contracts/repository-application.api.ts'
 import { createFirestoreRepositories } from '../../../../contexts/collaboration/adapters/outbound/persistence/repository/firestore/repository-main.server.ts'
@@ -23,6 +25,7 @@ export type { RepositoryScope } from '../../../../contexts/collaboration/adapter
 /** Bind source-owned capabilities to the Repository adapter without holding facts or transaction state. */
 export function firestoreRepositories(db: AdminFirestore) {
   return createFirestoreRepositories(db, {
+    ownerLogin: (scope, owner) => currentOwnerLogin(owner, firestoreUsernames(scope)),
     readAccountOwnership,
     readAccountsOwnership,
     matchesResourceOwnerSnapshot,

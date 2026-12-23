@@ -1,4 +1,7 @@
-import { namespaceEntry } from '../../domain/organization-account-addressing.aggregate.ts'
+import {
+  namespaceEntry,
+  resolveName,
+} from '../../domain/organization-account-addressing.aggregate.ts'
 import type {
   UsernameReceipt,
   UsernameState,
@@ -39,4 +42,29 @@ export async function usernameBindings(
     if (entry && !bindings.has(entry.key)) bindings.set(entry.key, await store.binding(entry.name))
   }
   return bindings
+}
+
+/** Verify canonical and requested keys together. A stable-id lookup has no pre-read binding. */
+export async function verifiedName(
+  store: Pick<UsernameReader, 'binding'>,
+  target: UsernameTarget,
+  name: string,
+  alias?: string,
+) {
+  const requested = alias ?? name
+  const bindings = await usernameBindings(
+    store,
+    name,
+    requested,
+    alias === undefined ? undefined : target,
+  )
+  return resolveName('platform', requested, { target, name }, bindings)
+}
+
+/** Internal source reference only. The calling operation must authorize the resource independently. */
+export async function currentOwnerLogin(target: UsernameTarget, store: UsernameReader) {
+  const name = (await store.account(target))?.current.name
+  if (!name) return
+  const verified = await verifiedName(store, target, name)
+  return verified?.status === 'current' ? verified.name : undefined
 }
