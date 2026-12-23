@@ -100,7 +100,6 @@ import { Route as ApiReposOwnerRepoCommentsRouteRouteImport } from './interfaces
 import { Route as ApiReposOwnerRepoCommitsRouteRouteImport } from './interfaces/routes/api/repos/$owner/$repo/commits/route'
 import { Route as ApiReposOwnerRepoContributorsRouteRouteImport } from './interfaces/routes/api/repos/$owner/$repo/contributors/route'
 import { Route as ApiReposOwnerRepoDeploymentsRouteRouteImport } from './interfaces/routes/api/repos/$owner/$repo/deployments/route'
-import { Route as ApiReposOwnerRepoDownloadsRouteRouteImport } from './interfaces/routes/api/repos/$owner/$repo/downloads/route'
 import { Route as ApiReposOwnerRepoEventsRouteRouteImport } from './interfaces/routes/api/repos/$owner/$repo/events/route'
 import { Route as ApiReposOwnerRepoForksRouteRouteImport } from './interfaces/routes/api/repos/$owner/$repo/forks/route'
 import { Route as ApiReposOwnerRepoHooksRouteRouteImport } from './interfaces/routes/api/repos/$owner/$repo/hooks/route'
@@ -712,12 +711,6 @@ const ApiReposOwnerRepoDeploymentsRouteRoute =
     path: '/api/repos/$owner/$repo/deployments',
     getParentRoute: () => rootRouteImport,
   } as any)
-const ApiReposOwnerRepoDownloadsRouteRoute =
-  ApiReposOwnerRepoDownloadsRouteRouteImport.update({
-    id: '/api/repos/$owner/$repo/downloads',
-    path: '/api/repos/$owner/$repo/downloads',
-    getParentRoute: () => rootRouteImport,
-  } as any)
 const ApiReposOwnerRepoEventsRouteRoute =
   ApiReposOwnerRepoEventsRouteRouteImport.update({
     id: '/api/repos/$owner/$repo/events',
@@ -1233,7 +1226,6 @@ export interface FileRoutesByFullPath {
   '/api/repos/$owner/$repo/commits': typeof ApiReposOwnerRepoCommitsRouteRouteWithChildren
   '/api/repos/$owner/$repo/contributors': typeof ApiReposOwnerRepoContributorsRouteRoute
   '/api/repos/$owner/$repo/deployments': typeof ApiReposOwnerRepoDeploymentsRouteRoute
-  '/api/repos/$owner/$repo/downloads': typeof ApiReposOwnerRepoDownloadsRouteRoute
   '/api/repos/$owner/$repo/events': typeof ApiReposOwnerRepoEventsRouteRoute
   '/api/repos/$owner/$repo/forks': typeof ApiReposOwnerRepoForksRouteRoute
   '/api/repos/$owner/$repo/hooks': typeof ApiReposOwnerRepoHooksRouteRoute
@@ -1388,7 +1380,6 @@ export interface FileRoutesByTo {
   '/api/repos/$owner/$repo/commits': typeof ApiReposOwnerRepoCommitsRouteRouteWithChildren
   '/api/repos/$owner/$repo/contributors': typeof ApiReposOwnerRepoContributorsRouteRoute
   '/api/repos/$owner/$repo/deployments': typeof ApiReposOwnerRepoDeploymentsRouteRoute
-  '/api/repos/$owner/$repo/downloads': typeof ApiReposOwnerRepoDownloadsRouteRoute
   '/api/repos/$owner/$repo/events': typeof ApiReposOwnerRepoEventsRouteRoute
   '/api/repos/$owner/$repo/forks': typeof ApiReposOwnerRepoForksRouteRoute
   '/api/repos/$owner/$repo/hooks': typeof ApiReposOwnerRepoHooksRouteRoute
@@ -1552,7 +1543,6 @@ export interface FileRoutesById {
   '/api/repos/$owner/$repo/commits': typeof ApiReposOwnerRepoCommitsRouteRouteWithChildren
   '/api/repos/$owner/$repo/contributors': typeof ApiReposOwnerRepoContributorsRouteRoute
   '/api/repos/$owner/$repo/deployments': typeof ApiReposOwnerRepoDeploymentsRouteRoute
-  '/api/repos/$owner/$repo/downloads': typeof ApiReposOwnerRepoDownloadsRouteRoute
   '/api/repos/$owner/$repo/events': typeof ApiReposOwnerRepoEventsRouteRoute
   '/api/repos/$owner/$repo/forks': typeof ApiReposOwnerRepoForksRouteRoute
   '/api/repos/$owner/$repo/hooks': typeof ApiReposOwnerRepoHooksRouteRoute
@@ -1716,7 +1706,6 @@ export interface FileRouteTypes {
     | '/api/repos/$owner/$repo/commits'
     | '/api/repos/$owner/$repo/contributors'
     | '/api/repos/$owner/$repo/deployments'
-    | '/api/repos/$owner/$repo/downloads'
     | '/api/repos/$owner/$repo/events'
     | '/api/repos/$owner/$repo/forks'
     | '/api/repos/$owner/$repo/hooks'
@@ -1871,7 +1860,6 @@ export interface FileRouteTypes {
     | '/api/repos/$owner/$repo/commits'
     | '/api/repos/$owner/$repo/contributors'
     | '/api/repos/$owner/$repo/deployments'
-    | '/api/repos/$owner/$repo/downloads'
     | '/api/repos/$owner/$repo/events'
     | '/api/repos/$owner/$repo/forks'
     | '/api/repos/$owner/$repo/hooks'
@@ -2034,7 +2022,6 @@ export interface FileRouteTypes {
     | '/api/repos/$owner/$repo/commits'
     | '/api/repos/$owner/$repo/contributors'
     | '/api/repos/$owner/$repo/deployments'
-    | '/api/repos/$owner/$repo/downloads'
     | '/api/repos/$owner/$repo/events'
     | '/api/repos/$owner/$repo/forks'
     | '/api/repos/$owner/$repo/hooks'
@@ -2132,7 +2119,6 @@ export interface RootRouteChildren {
   ApiReposOwnerRepoCommitsRouteRoute: typeof ApiReposOwnerRepoCommitsRouteRouteWithChildren
   ApiReposOwnerRepoContributorsRouteRoute: typeof ApiReposOwnerRepoContributorsRouteRoute
   ApiReposOwnerRepoDeploymentsRouteRoute: typeof ApiReposOwnerRepoDeploymentsRouteRoute
-  ApiReposOwnerRepoDownloadsRouteRoute: typeof ApiReposOwnerRepoDownloadsRouteRoute
   ApiReposOwnerRepoEventsRouteRoute: typeof ApiReposOwnerRepoEventsRouteRoute
   ApiReposOwnerRepoForksRouteRoute: typeof ApiReposOwnerRepoForksRouteRoute
   ApiReposOwnerRepoHooksRouteRoute: typeof ApiReposOwnerRepoHooksRouteRoute
@@ -2803,13 +2789,6 @@ declare module '@tanstack/react-router' {
       path: '/api/repos/$owner/$repo/deployments'
       fullPath: '/api/repos/$owner/$repo/deployments'
       preLoaderRoute: typeof ApiReposOwnerRepoDeploymentsRouteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/repos/$owner/$repo/downloads': {
-      id: '/api/repos/$owner/$repo/downloads'
-      path: '/api/repos/$owner/$repo/downloads'
-      fullPath: '/api/repos/$owner/$repo/downloads'
-      preLoaderRoute: typeof ApiReposOwnerRepoDownloadsRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/repos/$owner/$repo/events': {
@@ -3892,7 +3871,6 @@ const rootRouteChildren: RootRouteChildren = {
     ApiReposOwnerRepoContributorsRouteRoute,
   ApiReposOwnerRepoDeploymentsRouteRoute:
     ApiReposOwnerRepoDeploymentsRouteRoute,
-  ApiReposOwnerRepoDownloadsRouteRoute: ApiReposOwnerRepoDownloadsRouteRoute,
   ApiReposOwnerRepoEventsRouteRoute: ApiReposOwnerRepoEventsRouteRoute,
   ApiReposOwnerRepoForksRouteRoute: ApiReposOwnerRepoForksRouteRoute,
   ApiReposOwnerRepoHooksRouteRoute: ApiReposOwnerRepoHooksRouteRoute,

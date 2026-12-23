@@ -106,6 +106,7 @@ export type {
   AttemptObservation,
   MeasuredDeliveryAttempt,
 } from '../domain/repository-actions-delivery-attempt.entity.ts'
+export { emptyMetadata } from '../domain/repository-metadata.vo.ts'
 export type { RepositoryMetadata } from '../domain/repository-metadata.vo.ts'
 
 /** The adapter persists workflow facts, not the workflow Application command. */

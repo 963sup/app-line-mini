@@ -1,4 +1,4 @@
-import { repositoryFeatureEnabled } from '../domain/repository-definition.factory.ts'
+import { repositoryFeatureEnabled } from '../domain/repository-features.policy.ts'
 import { branchOf, combineHistory } from '../domain/repository-version-control-history.service.ts'
 import { emptyMetadata } from '../domain/repository-metadata.vo.ts'
 import { reachableVersionHistory } from '../domain/repository-version-control-version-insights.service.ts'
@@ -77,6 +77,7 @@ export async function readVersionControl(
         ? { upstream: { repositoryId: parentId, ownerId: parent.ownerId } }
         : {}),
       canWrite: access.canWrite,
+      canDownload: repositoryFeatureEnabled(access.features, 'downloads'),
       canFork:
         access.owner && access.canWrite && repositoryFeatureEnabled(access.features, 'forking'),
       canManage: access.owner && access.canWrite,

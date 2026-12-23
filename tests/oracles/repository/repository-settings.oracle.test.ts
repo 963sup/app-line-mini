@@ -56,6 +56,11 @@ import {
 
 const id = 'REPO-SETTINGS-01'
 const keys = [
+  'has_issues',
+  'has_wiki',
+  'has_projects',
+  'has_discussions',
+  'has_downloads',
   'has_pull_requests',
   'allow_merge_commit',
   'allow_update_branch',
@@ -69,13 +74,19 @@ oracleProperty<string, unknown>({
     limits: 'Wire policy only.',
   },
   owns: [
-    'src/contexts/collaboration/domain/repository-definition.factory.ts#repositoryFeatureEnabled',
-    'src/contexts/collaboration/contracts/repository-projection.schema.ts#featurePatch',
-    'src/contexts/collaboration/contracts/repository-projection.schema.ts#repositoryFeatures',
+    'src/contexts/collaboration/domain/repository-features.policy.ts#repositoryFeatureEnabled',
+    'src/contexts/collaboration/contracts/repository-features.schema.ts#featurePatch',
+    'src/contexts/collaboration/contracts/repository-features.schema.ts#repositoryFeatures',
   ],
   histories: [...keys],
   label: (h) => h,
-  model: (h) => [true, keys.map((k) => k !== h), keys.map(() => true)],
+  model: (h) => [
+    true,
+    null,
+    false,
+    keys.map(() => true),
+    ...[false, true].map((enabled) => [1, keys.map((k) => k !== h || enabled)]),
+  ],
   driver(h, observe) {
     let rejected = false
     try {
@@ -83,13 +94,29 @@ oracleProperty<string, unknown>({
     } catch {
       rejected = true
     }
-    const states = [false, true].map((enabled) => {
-      const patch = repositoryPatch({ [h]: enabled, expectedVersion: 0 })
-      if (patch.action !== 'update-settings') throw Error('wrong command')
-      const row = repositoryFeatures(featurePatch(patch))
-      return keys.map((k) => row[k])
-    })
-    observe('settings', [rejected, ...states])
+    try {
+      const states = [false, true].map((enabled) => {
+        const raw = { [h]: enabled }
+        const patch = featurePatch(raw)
+        try {
+          const command = repositoryPatch({ ...raw, expectedVersion: 0 })
+          if (command.action !== 'update-settings') return null
+        } catch {
+          return null
+        }
+        const row = repositoryFeatures(patch)
+        return [Object.keys(patch ?? {}).length, keys.map((k) => row[k])]
+      })
+      observe('settings', [
+        rejected,
+        featurePatch({}) ?? null,
+        repositoryFeatures().has_pages,
+        keys.map((k) => repositoryFeatures()[k]),
+        ...states,
+      ])
+    } catch (error) {
+      observe('settings', { failure: String(error) })
+    }
   },
   check: (_, trace, expected) =>
     differs('settings', id, trace, [{ checkpoint: 'settings', value: expected }]) ?? pass,

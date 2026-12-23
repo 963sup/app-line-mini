@@ -38,7 +38,6 @@ export async function pullPage(
       repo: {
         ...repo,
         ...repositoryIdentity(repo.id, owner, repo.name),
-        has_downloads: true,
       },
       user: owner,
     }

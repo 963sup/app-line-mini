@@ -1,9 +1,9 @@
 import {
   repositoryCreation,
-  repositoryFeatureEnabled,
   repositoryName,
   repositoryReference,
 } from '../domain/repository-definition.factory.ts'
+import { repositoryFeatureEnabled } from '../domain/repository-features.policy.ts'
 import { nextWorkNumber } from '../domain/repository-work-number.vo.ts'
 import { permitsProtectedPull, pullSource } from './repository-pull-access.service.ts'
 import { withinVersionLimits } from '../domain/repository-version-control-limits.specification.ts'

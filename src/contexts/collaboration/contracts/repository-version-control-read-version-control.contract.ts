@@ -121,6 +121,7 @@ export const readVersionControlContract = {
       status: v.literal('ok'),
       observedAt: v.number(),
       canWrite: v.boolean(),
+      canDownload: v.boolean(),
       canFork: v.boolean(),
       canManage: v.boolean(),
       metadata: v.object({

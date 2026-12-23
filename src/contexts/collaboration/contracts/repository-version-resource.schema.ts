@@ -54,7 +54,6 @@ const endpoint = v.object({
   repo: v.object({
     ...repositoryIdentityFields,
     ...repositoryDetailFields,
-    has_downloads: v.literal(true),
   }),
 })
 export const pullFields = {

@@ -36,11 +36,13 @@ export async function createRepository(
     requestId,
     description,
     features,
+    isTemplate,
     homepage,
   }: {
     ownerId: string
     name: string
     description?: string
+    isTemplate?: boolean
     features?: Parameters<typeof createRepositoryForActor>[1]['features']
     homepage?: string
     requestId?: string
@@ -49,7 +51,7 @@ export async function createRepository(
 ) {
   return createRepositoryForActor(
     subject,
-    { ownerId, name, requestId, description, homepage, features },
+    { ownerId, name, requestId, description, homepage, features, isTemplate },
     {
       owner: repositoryCreationOwner.bind(undefined, resolveResourceWriteOwner),
       create: (creation, actor, version, intent) =>

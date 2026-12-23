@@ -10,7 +10,6 @@ import { listNotificationsContract } from '../../../../../contracts/repository-r
 import { readSubscriptionContract } from '../../../../../contracts/repository-relation-read-subscription.contract.ts'
 import { updateSubscriptionContract } from '../../../../../contracts/repository-relation-update-subscription.contract.ts'
 import { deleteSubscriptionContract } from '../../../../../contracts/repository-relation-delete-subscription.contract.ts'
-import { listDownloadsContract } from '../../../../../contracts/repository-relation-list-downloads.contract.ts'
 import { listRevisionCommentsContract } from '../../../../../contracts/repository-relation-list-revision-comments.contract.ts'
 import { listCommitCommentsContract } from '../../../../../contracts/repository-relation-list-commit-comments.contract.ts'
 import { createCommitCommentContract } from '../../../../../contracts/repository-relation-create-commit-comment.contract.ts'
@@ -45,7 +44,6 @@ import {
   listAssigneesResult,
   listCommitCommentsResult,
   listDeploymentsResult,
-  listDownloadsResult,
   listEventsResult,
   listHooksResult,
   listIssueEventsResult,
@@ -443,35 +441,6 @@ export async function deleteSubscription({
       )
       if (value.status !== 'ok') return value
       return v.parse(deleteSubscriptionContract.output, value.data)
-    },
-    { limit: 422 },
-    (body) => relationInput(request, body, {}),
-  )
-}
-
-export async function listDownloads({
-  request,
-  params: route,
-}: {
-  request: Request
-  params: RepositoryRoute
-}) {
-  const result = await resolveRepositoryAddress(request, route)
-  if (result instanceof Response) return result
-  const scope = { ownerId: result.scope.ownerId, repositoryId: result.scope.repositoryId }
-  return contractJsonEndpoint(
-    request,
-    listDownloadsContract,
-    async (input) => {
-      const value = await httpResult(
-        withPrincipal(request, input, async (actor) => {
-          const gate = await publicationsForActor(actor, scope, 'scope')
-          if (gate.status !== 'ok') return gate
-          return listDownloadsResult(actor, scope, input, request, result.address)
-        }),
-      )
-      if (value.status !== 'ok') return value
-      return v.parse(listDownloadsContract.output, value.data)
     },
     { limit: 422 },
     (body) => relationInput(request, body, {}),

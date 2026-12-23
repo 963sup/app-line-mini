@@ -36,6 +36,7 @@ import {
   changeRepositoryTeamGrant,
   compareRepositoryNames,
   effectiveRepositoryPermission,
+  emptyMetadata,
   isUnbornVersionHistory,
   matchesRepositoryCreation,
   matchesRepositoryMove,
@@ -386,6 +387,7 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
               {
                 id: doc.id,
                 name: repository.name,
+                ...(repository.metadata?.isTemplate && { isTemplate: true }),
                 ...(repository.features && { features: repository.features }),
                 ...(directoryFacts &&
                   permission.canRead && {
@@ -1051,6 +1053,7 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
       )
         return false
       transaction.create(reference, {
+        ...(creation.initialTemplate && { metadata: { ...emptyMetadata, isTemplate: true } }),
         ...(repository.description && { description: repository.description }),
         ...(repository.features && { features: repository.features }),
         ...(repository.homepage && { homepage: repository.homepage }),
@@ -1090,6 +1093,7 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
         repository.name,
         ...(repository.description ? [repository.description] : []),
         ...(repository.homepage ? ['homepage', repository.homepage] : []),
+        ...(creation.initialTemplate ? ['template', 1] : []),
         ...(repository.features ? ['features', JSON.stringify(repository.features)] : []),
       ])
       return runFirestoreTransaction(db, async (transaction) => {

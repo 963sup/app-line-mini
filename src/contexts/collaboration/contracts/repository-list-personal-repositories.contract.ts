@@ -24,7 +24,6 @@ export const listPersonalRepositoriesContract = {
         v.object({
           ...listRepositoriesContract.output.options[0].item.entries,
           ...repositoryDetailFields,
-          has_downloads: v.boolean(),
         }),
         v.check((row) => !row.summaryOnly),
       ),

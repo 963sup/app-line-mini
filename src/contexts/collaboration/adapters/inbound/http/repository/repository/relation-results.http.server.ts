@@ -10,7 +10,6 @@ import type { listNotificationsContract } from '../../../../../contracts/reposit
 import type { readSubscriptionContract } from '../../../../../contracts/repository-relation-read-subscription.contract.ts'
 import type { updateSubscriptionContract } from '../../../../../contracts/repository-relation-update-subscription.contract.ts'
 import type { deleteSubscriptionContract } from '../../../../../contracts/repository-relation-delete-subscription.contract.ts'
-import type { listDownloadsContract } from '../../../../../contracts/repository-relation-list-downloads.contract.ts'
 import type { listRevisionCommentsContract } from '../../../../../contracts/repository-relation-list-revision-comments.contract.ts'
 import type { listCommitCommentsContract } from '../../../../../contracts/repository-relation-list-commit-comments.contract.ts'
 import type { createCommitCommentContract } from '../../../../../contracts/repository-relation-create-commit-comment.contract.ts'
@@ -68,7 +67,6 @@ type ListNotifications = v.InferOutput<typeof listNotificationsContract.input>
 type ReadSubscription = v.InferOutput<typeof readSubscriptionContract.input>
 type UpdateSubscription = v.InferOutput<typeof updateSubscriptionContract.input>
 type DeleteSubscription = v.InferOutput<typeof deleteSubscriptionContract.input>
-type ListDownloads = v.InferOutput<typeof listDownloadsContract.input>
 type ListCommitComments = v.InferOutput<typeof listCommitCommentsContract.input>
 type CreateCommitComment = v.InferOutput<typeof createCommitCommentContract.input>
 type ListStatuses = v.InferOutput<typeof listStatusesContract.input>
@@ -144,6 +142,7 @@ export const readArchiveResult: (
 ) => {
   const view = await version(actor, scope)
   if (view.status !== 'ok') return view
+  if (!view.canDownload) return { status: 'forbidden' }
   const sha = retainedCommit(view, input.ref)
   const commit = view.commits.find((c) => c.id === sha)
   if (!commit) return missing
@@ -849,28 +848,4 @@ export const listStatusesResult: Result<ListStatuses> = async (actor, scope, x, 
     (row): row is StatusRow => row.kind === 'statuses' && row.commit === sha,
   )
   return ok(await projectStatuses(actor, request, route, scope.repositoryId, pageOf(rows, x)))
-}
-export const listDownloadsResult: Result<ListDownloads> = async (
-  actor,
-  scope,
-  x,
-  request,
-  route,
-) => {
-  const result = await publicationsForActor(actor, scope, 'releases')
-  if (result.status !== 'ok') return result
-  return ok(
-    pageOf(result.records, x).flatMap((row) =>
-      row.kind === 'releases' && row.commit
-        ? [
-            {
-              id: row.id,
-              created_at: row.created_at,
-              name: row.tag_name + '.zip',
-              download_url: root(route) + '/zipball/' + encodeURIComponent(row.commit),
-            },
-          ]
-        : [],
-    ),
-  )
 }

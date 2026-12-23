@@ -63,7 +63,7 @@ Run `CONTRACT_FIELDS=1 pnpm check:contracts` for field-level evidence.
 Repeated fields across actions do not count as separate endpoint findings.
 The request comparison checks declarations. The field report distinguishes rejected options from fixed values. A rejection requires the option to be absent. A fixed value is a precondition on a supported write. Neither indicates a configurable feature. The counts include each applicable operation separately.
 
-- Site creation starts with an empty revision line. Apply department grants, metadata and template changes through versioned operations. Git hash selection, ignore templates and license generation are unavailable.
+- Site creation starts with an empty revision line. The initial template flag and archive download policy are part of the atomic creation intent. Apply subsequent edits and department grants through versioned operations. Git hash selection, ignore templates and license generation are unavailable.
 - Site updates can change the published line with an observed head, or the template setting with a metadata version. Each requires its own request ID. Consolidation, replay and automatic publication are disabled.
 - Company contact information belongs to the owner-controlled profile. Billing, private fork authorization and code scanning links cannot be written through the contact endpoint.
 

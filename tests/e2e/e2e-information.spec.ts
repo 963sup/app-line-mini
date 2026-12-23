@@ -575,7 +575,7 @@ test('named repository addresses share numbers, isolate readers and follow renam
     assignees_url: canonical + '/assignees{/user}',
     comments_url: canonical + '/comments{/number}',
     deployments_url: canonical + '/deployments',
-    downloads_url: canonical + '/downloads',
+    downloads_url: canonical + '/releases',
     events_url: canonical + '/events',
     hooks_url: canonical + '/hooks',
     issue_events_url: canonical + '/issues/events{/number}',
@@ -595,7 +595,6 @@ test('named repository addresses share numbers, isolate readers and follow renam
     'issues/events',
     'comments',
     'deployments',
-    'downloads',
     'hooks',
     'languages',
     'notifications',
@@ -824,8 +823,8 @@ test('named repository addresses share numbers, isolate readers and follow renam
   expect((await page.request.delete(runPath, { headers })).status()).toBe(204)
   expect((await api(page, runPath)).code).toBe(404)
   expect((await page.request.delete(runPath, { headers })).status()).toBe(404)
-  expect((await api(page, path + '/downloads')).body).toEqual([
-    expect.objectContaining({ download_url: canonical + '/zipball/' + pushed.body.commitId }),
+  expect((await api(page, created.body.downloads_url)).body).toEqual([
+    expect.objectContaining({ zipball_url: canonical + '/zipball/' + pushed.body.commitId }),
   ])
   expect(
     (await api(page, path + '/subscription', { subscribed: true }, 'PUT')).body.subscribed,
@@ -1195,10 +1194,27 @@ test('named repository addresses share numbers, isolate readers and follow renam
     body: { version: 5, duplicate_issue_id: null },
   })
   expect((await api(page, path + '?ref=%23' + p.body.number)).body.kind).toBe('pull')
+  const currentVersion = (await api(page, path)).body.governanceVersion
+  const changeExport = (enabled: boolean, expectedVersion: number) =>
+    api(page, path, { has_downloads: enabled, expectedVersion }, 'PATCH')
+  expect(await changeExport(false, currentVersion)).toMatchObject({
+    code: 200,
+    body: { has_downloads: false },
+  })
+  for (const kind of ['zipball', 'tarball']) {
+    const url = path + '/' + kind + '/' + pushed.body.commitId
+    for (const suffix of ['', '?download=1'])
+      expect((await page.request.get(url + suffix, { maxRedirects: 0 })).status()).toBe(403)
+  }
+  expect((await changeExport(true, currentVersion)).code).toBe(409)
+  expect((await changeExport(true, currentVersion + 1)).code).toBe(200)
+  expect((await page.request.get(path + '/zipball/' + pushed.body.commitId)).status()).toBe(200)
   const countsBefore = (await api(page, '/api/user')).body
   const policyName = 'policy-' + name
   const policyIntent = {
     name: policyName,
+    is_template: true,
+    has_downloads: false,
     has_issues: false,
     has_wiki: false,
     has_projects: false,
@@ -1220,6 +1236,14 @@ test('named repository addresses share numbers, isolate readers and follow renam
     collaborators: countsBefore.collaborators,
   })
   const policyPath = '/api/repos/' + username + '/' + policyName
+  expect(policy.body).toMatchObject({ is_template: true, has_downloads: false })
+  expect((await api(page, policyPath)).body).toMatchObject({
+    is_template: true,
+    has_downloads: false,
+  })
+  expect((await api(page, '/api/user/repos', { ...policyIntent, is_template: false })).code).toBe(
+    409,
+  )
   const createWork = { title: 'Governed', requestId: randomUUID() }
   expect((await api(page, policyPath + '/issues', createWork)).code).toBe(409)
   expect((await api(page, '/api/user/repos', { ...policyIntent, has_issues: true })).code).toBe(409)

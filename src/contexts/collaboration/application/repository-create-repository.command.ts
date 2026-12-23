@@ -15,6 +15,7 @@ export async function createRepositoryForActor(
     ownerId: string
     name: string
     description?: string
+    isTemplate?: boolean
     features?: RepositoryFeatures
     homepage?: string
     requestId?: string
@@ -45,7 +46,12 @@ export async function createRepositoryForActor(
     subject,
     facts.at,
   )
-  const created = await port.create(creation, subject, access.version, input.requestId)
+  const created = await port.create(
+    input.isTemplate ? { ...creation, initialTemplate: true } : creation,
+    subject,
+    access.version,
+    input.requestId,
+  )
   return created
     ? ({ status: 'ok', repository: created } as const)
     : ({ status: 'conflict' } as const)

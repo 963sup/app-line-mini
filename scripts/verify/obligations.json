@@ -418,7 +418,6 @@
     "repository/read-subscription",
     "repository/update-subscription",
     "repository/delete-subscription",
-    "repository/list-downloads",
     "repository/list-commit-comments",
     "repository/create-commit-comment",
     "repository/list-statuses",
@@ -1119,7 +1118,7 @@
     {
       "file": "tests/e2e/e2e-information.spec.ts",
       "title": "named repository addresses share numbers, isolate readers and follow renames",
-      "digest": "363478b252c0269aba2581fad0d48d3d1781e1f29a535224dc924b251c88abbf",
+      "digest": "3f295aae0b5cb9a39ac77f6bf643c1cd109cb7cb4d5d2a171197e7eba36d9a0e",
       "observations": {
         "repository/actionRun/delete": "擁有者刪除已完成執行後回傳 204，再次讀取與刪除均回傳 404。",
         "repository/read-tar-archive": "未授權讀取回傳 404，擁有者可從發行版本讀取封存快照。",
@@ -1139,7 +1138,6 @@
         "repository/read-subscription": "subscription GET 核對授權查詢與資源範圍",
         "repository/update-subscription": "subscription PUT 檢驗授權變更與結果",
         "repository/delete-subscription": "subscription DELETE 檢驗授權變更與結果",
-        "repository/list-downloads": "downloads GET 核對授權查詢與資源範圍",
         "repository/list-commit-comments": "comments GET 核對授權查詢與資源範圍",
         "repository/create-commit-comment": "commits/$commit_sha/comments POST 檢驗授權變更與結果",
         "repository/list-statuses": "commits/$ref/statuses GET 核對授權查詢與資源範圍",
@@ -1148,7 +1146,7 @@
         "repository/create-hook": "hooks POST 檢驗授權變更與結果",
         "repository/list-deployments": "deployments GET 核對授權查詢與資源範圍",
         "repository/create-deployment": "deployments POST 檢驗授權變更與結果",
-        "repository/list-releases": "releases GET 核對授權查詢與資源範圍",
+        "repository/list-releases": "releases GET 核對授權範圍與固定版次的 ZIP 及 TAR 下載",
         "repository/create-release": "releases POST 檢驗授權變更與結果",
         "repository/create-label": "拒絕偽造擁有者，重送沿用同一識別，變更內容拒絕寫入。",
         "repository/list-labels": "私有庫拒絕未授權查詢，建立後列出啟用的標籤。",

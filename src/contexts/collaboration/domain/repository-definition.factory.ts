@@ -14,6 +14,7 @@ function isRepositoryOwnerKind(kind: unknown) {
 }
 
 export type RepositoryFeatures = Readonly<{
+  downloads?: boolean
   issues?: boolean
   projects?: boolean
   wiki?: boolean
@@ -23,12 +24,6 @@ export type RepositoryFeatures = Readonly<{
   mergeCommit?: boolean
   pullRequests?: boolean
 }>
-export function repositoryFeatureEnabled(
-  features: RepositoryFeatures | undefined,
-  key: keyof RepositoryFeatures,
-) {
-  return features?.[key] ?? true
-}
 export type Repository = Readonly<{
   id: string
   name: string
@@ -61,7 +56,11 @@ export function repositoryReference(id: string, name: string, owner: RepositoryO
 }
 
 /** The complete source facts required to establish a repository in one transaction. */
-export type RepositoryCreation = Readonly<{ repository: Repository; version: VersionState }>
+export type RepositoryCreation = Readonly<{
+  repository: Repository
+  version: VersionState
+  initialTemplate?: true
+}>
 
 /**
  * All creation origins share the same invariant: one actual default branch with either

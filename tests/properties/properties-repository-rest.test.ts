@@ -253,6 +253,8 @@ it('keeps creation authority on the directory RPC and exposes repository arrays 
     mirror_url: null,
     license: null,
     disabled: false,
+    has_downloads: true,
+    is_template: false,
     has_pull_requests: true,
     allow_merge_commit: true,
     allow_update_branch: true,
@@ -1140,6 +1142,8 @@ it('keeps public identities on successful writes and enforces integer references
       has_pages: false,
       mirror_url: null,
       size: 0,
+      has_downloads: true,
+      is_template: false,
       has_pull_requests: true,
       allow_merge_commit: true,
       allow_update_branch: true,
@@ -1585,6 +1589,8 @@ it('uses the authorized document branch in directory and detail without exposing
       mirror_url: null,
       license: null,
       disabled: false,
+      has_downloads: true,
+      is_template: false,
       has_pull_requests: true,
       allow_merge_commit: true,
       allow_update_branch: true,
@@ -1667,6 +1673,8 @@ it('requires an organization address on creation and on every organization direc
     has_pages: false,
     mirror_url: null,
     size: 0,
+    has_downloads: true,
+    is_template: false,
     has_pull_requests: true,
     allow_merge_commit: true,
     allow_update_branch: true,
@@ -2102,6 +2110,9 @@ it('checks site policy assertions before creation and routes versioned settings 
   const v = await import('valibot')
   const name = 'Site'
   expect(
+    v.parse(createRepositoryContract.input, { name, has_downloads: false, is_template: true }),
+  ).toMatchObject({ has_downloads: false, is_template: true })
+  expect(
     v.safeParse(createRepositoryContract.input, {
       name,
       auto_init: false,
@@ -2114,7 +2125,8 @@ it('checks site policy assertions before creation and routes versioned settings 
     { hash_algorithm: 'sha256' },
     { gitignore_template: 'Node' },
     { allow_auto_merge: true },
-    { has_downloads: false },
+    { has_downloads: 'false' },
+    { is_template: 1 },
     { auto_init: true },
   ]) {
     expect(v.safeParse(createRepositoryContract.input, { name, ...field }).success).toBe(false)
@@ -2137,4 +2149,16 @@ it('checks site policy assertions before creation and routes versioned settings 
     read({ is_template: true, expectedVersion: 1, description: 'also changing metadata' }),
   ).toThrow()
   expect(() => read({ default_branch: 'draft' })).toThrow()
+})
+
+it('links published downloads to the authorized release collection without a shadow route', async () => {
+  const { readApiRoutes } = await import('../../scripts/operation/operation-contracts.tool.ts')
+  const { repositoryIdentity, repositoryOwner } =
+    await import('../../src/contexts/collaboration/contracts/repository-projection.schema.ts')
+  const owner = repositoryOwner(new Request('https://example.org'), 'uid', 'alice')
+  const repo = repositoryIdentity('repo', owner, 'work')
+  expect(repo.downloads_url).toBe('/api/repos/alice/work/releases')
+  const paths = [...readApiRoutes()].map((r) => r.path)
+  expect(paths).toContain('/api/repos/$owner/$repo/releases')
+  expect(paths).not.toContain('/api/repos/$owner/$repo/downloads')
 })

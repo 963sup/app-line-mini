@@ -1,6 +1,7 @@
 import { repositoryPaths } from './repository-path.schema.ts'
 
-import { repositoryFeatureEnabled } from '../domain/repository-definition.factory.ts'
+import { repositoryFeatures } from './repository-features.schema.ts'
+export { featurePatch, repositoryFeatures } from './repository-features.schema.ts'
 import type { RepositoryFeatures } from '../domain/repository-definition.factory.ts'
 import * as v from 'valibot'
 import {
@@ -49,8 +50,10 @@ export const repositoryProjectionFields = {
   modifiedAt: v.optional(v.number()),
   viewGeneration: v.optional(v.string()),
   governanceVersion: v.optional(v.number()),
+  isTemplate: v.optional(v.boolean()),
   features: v.optional(
     v.object({
+      downloads: v.optional(v.boolean()),
       issues: v.optional(v.boolean()),
       projects: v.optional(v.boolean()),
       wiki: v.optional(v.boolean()),
@@ -62,7 +65,13 @@ export const repositoryProjectionFields = {
     }),
   ),
   summaryOnly: v.optional(v.literal(true)),
-  visibility: v.optional(v.object({ visible: v.boolean(), version: v.number() })),
+  visibility: v.optional(
+    v.object({
+      visible: v.boolean(),
+      version: v.number(),
+      kind: v.optional(v.literal('internal')),
+    }),
+  ),
   archived: v.optional(v.literal(true)),
 }
 
@@ -160,7 +169,7 @@ export function repositoryIdentity<T extends ReturnType<typeof repositoryOwner>>
     assignees_url: url + '/assignees{/user}',
     comments_url: url + '/comments{/number}',
     deployments_url: url + '/deployments',
-    downloads_url: url + '/downloads',
+    downloads_url: url + '/releases',
     events_url: url + '/events',
     hooks_url: url + '/hooks',
     issue_events_url: url + '/issues/events{/number}',
@@ -195,6 +204,7 @@ export function directoryIdentity(
 }
 
 const featureFields = {
+  has_downloads: v.boolean(),
   has_issues: v.boolean(),
   has_wiki: v.boolean(),
   has_projects: v.boolean(),
@@ -218,33 +228,6 @@ export const publicationPolicy = {
   merge_commit_message: v.optional(v.literal('BLANK')),
 }
 export const repositoryFeatureInput = v.partial(v.object(featureFields)).entries
-const featureSchema = v.object(repositoryFeatureInput)
-export function featurePatch(fields: v.InferOutput<typeof featureSchema>) {
-  const patch = {
-    ...(fields.has_issues !== undefined && { issues: fields.has_issues }),
-    ...(fields.has_wiki !== undefined && { wiki: fields.has_wiki }),
-    ...(fields.has_projects !== undefined && { projects: fields.has_projects }),
-    ...(fields.has_discussions !== undefined && { discussions: fields.has_discussions }),
-    ...(fields.allow_forking !== undefined && { forking: fields.allow_forking }),
-    ...(fields.allow_update_branch !== undefined && { updateBranch: fields.allow_update_branch }),
-    ...(fields.allow_merge_commit !== undefined && { mergeCommit: fields.allow_merge_commit }),
-    ...(fields.has_pull_requests !== undefined && { pullRequests: fields.has_pull_requests }),
-  }
-  return Object.keys(patch).length ? patch : undefined
-}
-export function repositoryFeatures(features?: RepositoryFeatures) {
-  return {
-    has_issues: repositoryFeatureEnabled(features, 'issues'),
-    has_wiki: repositoryFeatureEnabled(features, 'wiki'),
-    has_projects: repositoryFeatureEnabled(features, 'projects'),
-    has_discussions: repositoryFeatureEnabled(features, 'discussions'),
-    allow_forking: repositoryFeatureEnabled(features, 'forking'),
-    allow_update_branch: repositoryFeatureEnabled(features, 'updateBranch'),
-    allow_merge_commit: repositoryFeatureEnabled(features, 'mergeCommit'),
-    has_pull_requests: repositoryFeatureEnabled(features, 'pullRequests'),
-    has_pages: false,
-  }
-}
 export const repositoryFeatureFields = {
   ...featureFields,
   has_pages: v.boolean(),
@@ -291,6 +274,7 @@ const historyFields = {
   fork: v.boolean(),
 }
 export const repositoryDetailFields = {
+  is_template: v.boolean(),
   ...repositoryFeatureFields,
   mirror_url: v.nullable(v.string()),
   license: v.null(),
@@ -310,6 +294,7 @@ export const repositoryStateFields = {
   ...v.partial(v.object(historyFields)).entries,
 }
 type RepositorySnapshot = {
+  isTemplate?: boolean
   features?: RepositoryFeatures
   governanceVersion?: number
   description?: string
@@ -341,6 +326,7 @@ export function repositoryState(row: RepositorySnapshot) {
         : 'private'
   const basic = {
     ...repositoryFeatures(row.features),
+    is_template: row.isTemplate === true,
     // Local copies retain lineage but never synchronize with an external mirror.
     mirror_url: null,
     license: null,

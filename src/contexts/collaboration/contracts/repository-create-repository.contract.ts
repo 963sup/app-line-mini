@@ -16,9 +16,8 @@ export const createRepositoryContract = {
   input: v.strictObject({
     ...repositoryFeatureInput,
     ...publicationPolicy,
-    has_downloads: v.optional(v.literal(true)),
     auto_init: v.optional(v.literal(false)),
-    is_template: v.optional(v.literal(false)),
+    is_template: v.optional(v.boolean()),
     team_id: v.optional(v.never('A department grant requires the current team generation')),
     gitignore_template: v.optional(
       v.never('Firestore snapshots have explicit document membership'),
@@ -38,6 +37,7 @@ export const createRepositoryContract = {
     v.object({
       status: v.literal('ok'),
       ...repositoryIdentityFields,
+      is_template: v.boolean(),
       homepage: v.nullable(v.string()),
       description: v.nullable(v.string()),
       ...repositoryFeatureFields,

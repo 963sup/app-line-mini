@@ -682,6 +682,10 @@ Repository 群組操作沿用當前歸屬世代、活動授權及通知政策；
 
 同一譜系的初始 Commit 由根庫建立。新增 Branch 與 Fork 均引用已有 Commit；不同 Fork 可新增各自的 Commit，但沿用根庫識別。舊單父 Commit 不遷移。
 
+[發布清單](https://docs.github.com/en/rest/releases/releases#list-releases)是已發布文件下載的唯一清單。`downloads_url` 指向同一個 `/releases` 集合，沿用授權、分頁與固定版次的 ZIP、TAR 連結。停用 `has_downloads` 後，清單與歷史仍可讀，封存檔重導與實際下載均回應 403。已取得的連結不可繞過目前政策。此設定不取代個別文件的讀取權限。
+
+個人與組織可在建立時設定 `is_template`，初始中繼資料版本為 0。建立收據綁定範本與匯出選項，同鍵不同設定回應 409。後續變更範本必須核對中繼資料版本，下載政策則核對治理版本。
+
 [Fork 清單 REST 入口](https://docs.github.com/en/rest/repos/forks#list-forks)沿用 GitHub 的集合、排序與分頁介面。清單僅顯示查閱者有權讀取的 Firestore 衍生庫，並以衍生庫識別碼提供 `id`、以父庫關係提供 `fork: true`、以譜系記錄的建立時間提供 `created_at`，以版本狀態的更新時間提供 `updated_at`。清單分頁前排除無法解析或名稱不符的公開地址。Internal 即使帶有舊的公開旗標，仍回傳 `private: true`。建立回應依成功收據提供新案場的 `id`、`node_id` 與 `repositoryId`，並回傳建立時的名稱、私人可見性及所選分支。
 
 [案場詳情](https://docs.github.com/en/rest/repos/repos#get-a-repository)的 `forks_count` 和 `forks` 計算可讀的直接衍生案場。`network_count` 計算[同一譜系](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/working-with-forks/about-forks)中可讀的所有衍生案場，包含多層衍生與目前查閱的衍生案場，排除根案場。摘要省略這些統計。`language` 沿用預設分支 Data 文件的 UTF-8 位元組統計，取總量最多的格式，同量時依名稱排序，空白案場為 null。案場未提供軟體授權或停用機制，`license` 為 null，`disabled` 為 false，封存狀態另由 `archived` 提供。

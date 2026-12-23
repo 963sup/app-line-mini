@@ -141,6 +141,7 @@ export type VersionView = {
   status: 'ok'
   observedAt: number
   canWrite: boolean
+  canDownload: boolean
   canFork: boolean
   canManage: boolean
   metadata: RepositoryMetadata

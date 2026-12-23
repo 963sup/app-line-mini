@@ -191,7 +191,7 @@ export async function listPersonalRepositories({ request }: { request: Request }
               current.owner.login !== row.owner.login
             )
               return
-            return { ...row, ...current, owner: row.owner, has_downloads: true }
+            return { ...row, ...current, owner: row.owner }
           }),
         )
         for (const row of batch) if (row) rows.push(row)
@@ -242,7 +242,12 @@ export function createPersonalRepository({ request }: { request: Request }) {
         if (account.status !== 'current') return { status: 'conflict' as const }
         const created = await createRepository(
           actor,
-          { ...fields, features: featurePatch(fields), ownerId: actor.subject },
+          {
+            ...fields,
+            isTemplate: fields.is_template,
+            features: featurePatch(fields),
+            ownerId: actor.subject,
+          },
           account.username,
         )
         if (created.status !== 'ok') return created
@@ -252,6 +257,7 @@ export function createPersonalRepository({ request }: { request: Request }) {
           homepage: fields.homepage ?? null,
           description: fields.description || null,
           ...initialState(created.repository, featurePatch(fields)),
+          is_template: fields.is_template ?? false,
           ...repositoryIdentity(
             id,
             repositoryOwner(request, actor.subject, creationLogin ?? account.username),
@@ -270,7 +276,7 @@ export async function createOrganizationRepository({ request, params }: Organiza
       withPrincipal(request, data, async (actor, fields) => {
         const created = await createRepository(
           actor,
-          { ...fields, features: featurePatch(fields), ownerId },
+          { ...fields, isTemplate: fields.is_template, features: featurePatch(fields), ownerId },
           params.org,
         )
         if (created.status !== 'ok') return created
@@ -279,6 +285,7 @@ export async function createOrganizationRepository({ request, params }: Organiza
           homepage: fields.homepage ?? null,
           description: fields.description || null,
           ...initialState(created.repository, featurePatch(fields)),
+          is_template: fields.is_template ?? false,
           ...organizationRepositoryIdentity(
             request,
             ownerId,
