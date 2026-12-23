@@ -1,3 +1,4 @@
+import { UserName } from '@/interfaces/app/query/query-user-name.view'
 import { Participants } from '../repository-participants.view'
 import type { RepositoryScope } from '../../../query/query-repository-scope.model'
 import { refreshDiscussion } from './repository-refresh-discussion.model'
@@ -216,7 +217,7 @@ export function RepositoryDiscussions({
         <p className="flex flex-wrap gap-2 text-xs text-muted-foreground">
           <span>
             {m.author_label()}
-            {c.authorId || m.unknown()}
+            <UserName id={c.authorId} />
           </span>
           {c.createdAt === undefined ? (
             <span>{m.unknown_time()}</span>

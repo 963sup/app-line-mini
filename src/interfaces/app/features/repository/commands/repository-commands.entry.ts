@@ -3,31 +3,7 @@ import type { RepositoryScope } from '../../../query/query-repository-scope.mode
 import type { IssueCommand } from './repository-write-issue.model'
 import { refreshIssue } from '../issue/repository-refresh-issue.model'
 
-type BlockBatch = {
-  rows: Array<Extract<IssueCommand, { action: 'create' }>>
-  active: () => boolean
-  confirmed: (count: number) => void
-}
 export const commands = {
-  /** Independent source transactions. Stop on the first unconfirmed row, then reconcile once. */
-  createBlockIssues: async (
-    client: QueryClient,
-    { subject, ownerId, repositoryId }: RepositoryScope,
-    batch: BlockBatch,
-  ) => {
-    const { writeIssue } = await import('./repository-write-issue.model')
-    let count = 0
-    try {
-      for (const command of batch.rows) {
-        if (!batch.active()) break
-        await writeIssue(subject, ownerId, repositoryId, command)
-        count++
-        if (batch.active()) batch.confirmed(count)
-      }
-    } finally {
-      await refreshIssue(client, subject, ownerId, repositoryId, 'create')
-    }
-  },
   issue: async (
     client: QueryClient,
     { subject, ownerId, repositoryId }: RepositoryScope,

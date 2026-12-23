@@ -47,3 +47,4 @@ export function AddressObserver({
 }) {
   return children(usePublicAddress(subject, target))
 }
+export { UserNameContext } from '../../../query/query-user-name.view'

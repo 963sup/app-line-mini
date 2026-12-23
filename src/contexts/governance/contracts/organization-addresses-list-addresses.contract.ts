@@ -23,7 +23,13 @@ export const listAddressesContract = {
     v.object({
       status: v.literal('ok'),
       addresses: v.array(
-        v.nullable(v.object({ username: v.string(), slug: v.nullable(v.string()) })),
+        v.nullable(
+          v.object({
+            username: v.string(),
+            displayName: v.optional(v.string()),
+            slug: v.nullable(v.string()),
+          }),
+        ),
       ),
     }),
     v.object({ status: v.picklist(['unauthenticated', 'forbidden']) }),

@@ -60,6 +60,7 @@ function RoutePage() {
       title={browseSections[browseSection]()}
       view={{
         kind,
+        ownerId: workspace && workspace !== session.account.id ? workspace : undefined,
         assigned: kind === 'issue' ? assigned : undefined,
         state: kind === 'issue' || kind === 'discussion' ? state : undefined,
       }}

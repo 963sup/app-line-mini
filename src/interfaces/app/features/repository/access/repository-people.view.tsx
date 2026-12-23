@@ -111,7 +111,7 @@ export function RepositoryPeopleList({
         {people.length ? (
           <ul aria-label={navMsg.insight_people_access()}>
             {people.map(({ uid, role, displayName, avatarUrl, sources, outsideCollaborator }) => {
-              const name = displayName || uid
+              const name = displayName || navMsg.unknown()
               return (
                 <li key={uid} className="resource-list-row flex flex-wrap items-center gap-3">
                   <Avatar size="lg">

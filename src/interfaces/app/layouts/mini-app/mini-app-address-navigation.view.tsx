@@ -1,3 +1,4 @@
+import * as m from '@/interfaces/app/i18n/generated/messages.js'
 import type { RepositoryItemLocation } from '../../../../contexts/collaboration/contracts/repository-client.api'
 import { itemLocation, publicItemLocation } from './mini-app-repository-item-location.model'
 import type { ItemSection } from './mini-app-repository-item-location.model'
@@ -85,7 +86,7 @@ function RosterIdentity({ id }: { id: string }) {
   const session = useMiniAppContext()
   const fallback = (
     <Link to="/profile/$accountId" params={{ accountId: id }}>
-      {'…' + id.slice(-8)}
+      {session?.account.id === id ? session.account.displayName : m.unknown()}
     </Link>
   )
   if (!session) return fallback
@@ -94,7 +95,8 @@ function RosterIdentity({ id }: { id: string }) {
       {(address) =>
         address ? (
           <Link to="/$username" params={{ username: address.username }} search={clearSelection}>
-            @{address.username}
+            {address.displayName ||
+              (session.account.id === id ? session.account.displayName : m.unknown())}
           </Link>
         ) : (
           fallback

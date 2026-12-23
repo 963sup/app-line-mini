@@ -9,7 +9,11 @@ import {
   useRouter,
   useRouterState,
 } from '@tanstack/react-router'
-import { parseAccountSelectionSearch } from '../../../../contexts/governance/contracts/organization-client.api'
+import {
+  isEnterpriseId,
+  isOrganizationId,
+  parseAccountSelectionSearch,
+} from '../../../../contexts/governance/contracts/organization-client.api'
 
 import { MiniAppEntry, MiniAppEntryPending } from './mini-app-entry.view'
 import type { AccountMenuLinks, MiniAppNavigationLinks } from './mini-app-entry.view'
@@ -37,6 +41,13 @@ function RoutePage() {
   const containerId = useRouterState({
     select: ({ matches }) => {
       const params = matches.at(-1)?.params
+      if (
+        params &&
+        'ownerId' in params &&
+        typeof params.ownerId === 'string' &&
+        (isOrganizationId(params.ownerId) || isEnterpriseId(params.ownerId))
+      )
+        return params.ownerId
       if (params && 'organizationId' in params) return params.organizationId
       if (params && 'enterpriseId' in params) return params.enterpriseId
       return undefined
@@ -82,7 +93,9 @@ function RoutePage() {
   }
   function appLink(to: (typeof financeRoutes)[keyof typeof financeRoutes]) {
     return {
-      render: <Link to={to} activeOptions={{ exact: true, includeSearch: false }} />,
+      render: (
+        <Link to={to} search={selection} activeOptions={{ exact: true, includeSearch: false }} />
+      ),
       active: pathname === to,
     }
   }
@@ -125,7 +138,11 @@ function RoutePage() {
     repositories: (ownerId) => ({
       listLink: <Link to="/repositories/$ownerId" params={{ ownerId }} />,
       openRepository: (repositoryId) =>
-        navigate({ to: '/repositories/$ownerId/$repositoryId', params: { ownerId, repositoryId } }),
+        navigate({
+          to: '/repositories/$ownerId/$repositoryId',
+          params: { ownerId, repositoryId },
+          search: selection,
+        }),
     }),
   }
   function accountMenu(ownerId: string): AccountMenuLinks {
@@ -142,7 +159,19 @@ function RoutePage() {
           activeProps={activeProps}
         />
       ),
-      settings: (
+      settings: isOrganizationId(ownerId) ? (
+        <Link
+          to="/organizations/$organizationId"
+          params={{ organizationId: ownerId }}
+          search={{ workspace: ownerId, section: 'settings' }}
+        />
+      ) : isEnterpriseId(ownerId) ? (
+        <Link
+          to="/enterprises/$enterpriseId"
+          params={{ enterpriseId: ownerId }}
+          search={{ workspace: ownerId, section: 'settings' }}
+        />
+      ) : (
         <Link
           to="/profile"
           search={{ ...selection, tab: 'settings' }}
@@ -183,18 +212,46 @@ function RoutePage() {
   }, [router])
   const selectAccount = useCallback(
     (id: string, team?: string, replace = false) => {
+      if (!replace && !team && pathname.startsWith('/browse/')) {
+        void navigate({ search: (previous) => ({ ...previous, workspace: id, team: undefined }) })
+        return
+      }
+      if (
+        !team &&
+        !replace &&
+        (pathname === '/profile' || /^\/(organizations|enterprises)\/[^/]+\/?$/.test(pathname))
+      ) {
+        const destination = { workspace: id, team: undefined }
+        if (isOrganizationId(id))
+          void navigate({
+            to: '/organizations/$organizationId',
+            params: { organizationId: id },
+            search: destination,
+          })
+        else if (isEnterpriseId(id))
+          void navigate({
+            to: '/enterprises/$enterpriseId',
+            params: { enterpriseId: id },
+            search: destination,
+          })
+        else void navigate({ to: '/profile', search: destination })
+        return
+      }
       void navigate({
         to: '/home',
         search: (previous) => ({ ...previous, workspace: id, team }),
         replace,
       })
     },
-    [navigate],
+    [navigate, pathname],
   )
   return (
     <MiniAppEntry
       onIdentityChange={onIdentityChange}
       destination={EntryDestination}
+      resourceOwnerRoute={
+        pathname.startsWith('/repositories/') || pathname.startsWith('/projects/')
+      }
       selectedAccountId={selection.workspace}
       selectedTeamId={selection.team}
       navigation={navigation}

@@ -55,6 +55,7 @@ export type Picker = {
   toggle: (file: SelectedFile) => void
 }
 function formatSelectedFileLabel(file: SelectedFile) {
+  if (!file.version) return file.title
   return file.title + ' · ' + m.version() + ' ' + file.version
 }
 
@@ -70,12 +71,26 @@ export function FileExtraction({
   scope: VersionScope
   children: (picker: Picker) => ReactNode
 }) {
+  const [local, setLocal] = useState<File>()
+  const [reading, setReading] = useState(false)
+  const [invalid, setInvalid] = useState(false)
   const [selected, setSelected] = useState<Array<SelectedFile>>([])
   const [preview, setPreview] = useState<Preview>()
   const sources = selected.map(({ fileId, revisionId }) => ({ fileId, revisionId }))
   const recognition = useFileCommand('file.extract', {
     mutationFn: async (base: string | null) => {
-      const result = await extract({ data: { ...scope, sources } })
+      const localPdf = local
+        ? await new Promise<string>((resolve, reject) => {
+            const reader = new FileReader()
+            reader.onerror = () => reject(new ExtractionError('invalid'))
+            reader.onload = () =>
+              typeof reader.result === 'string'
+                ? resolve(reader.result.split(',')[1])
+                : reject(new ExtractionError('invalid'))
+            reader.readAsDataURL(local)
+          })
+        : undefined
+      const result = await extract({ data: { ...scope, sources, localPdf } })
       if (result.status !== 'ok') {
         const source = result.sourceIndex === undefined ? undefined : selected[result.sourceIndex]
         throw new ExtractionError(result.status, source)
@@ -100,9 +115,29 @@ export function FileExtraction({
     },
     onSuccess: setPreview,
   })
-  const locked = busy || recognition.isPending
+  const locked = busy || recognition.isPending || reading
+  async function selectLocal(file: File) {
+    setReading(true)
+    setInvalid(false)
+    try {
+      if (file.size > 3145728 || (await file.slice(0, 5).text()) !== '%PDF-') {
+        setInvalid(true)
+        return
+      }
+      const bytes = new Uint8Array(await crypto.subtle.digest('SHA-256', await file.arrayBuffer()))
+      const digest = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('')
+      change([{ fileId: digest, revisionId: digest, title: file.name, version: 0 }])
+      setLocal(file)
+    } catch {
+      setInvalid(true)
+    } finally {
+      setReading(false)
+    }
+  }
   function change(next: Array<SelectedFile>) {
     if (locked || next.length > maxExtractionSources) return
+    if (!next.length) setLocal(undefined)
+    setInvalid(false)
     setPreview(undefined)
     recognition.reset()
     setSelected(next)
@@ -134,15 +169,16 @@ export function FileExtraction({
     const rows: Array<ContentBlock> = []
     for (const { source, items: inputItems } of preview.groups) {
       if (!inputItems.length) continue
-      rows.push({
-        id: crypto.randomUUID(),
-        value: {
-          kind: 'file',
-          repositoryId: scope.repositoryId,
-          id: source.fileId,
-          revisionId: source.revisionId,
-        },
-      })
+      if (!local)
+        rows.push({
+          id: crypto.randomUUID(),
+          value: {
+            kind: 'file',
+            repositoryId: scope.repositoryId,
+            id: source.fileId,
+            revisionId: source.revisionId,
+          },
+        })
       for (const item of inputItems)
         rows.push({
           id: item.id,
@@ -162,7 +198,21 @@ export function FileExtraction({
       {!preview && (
         <>
           <p className="text-sm text-muted-foreground">{m.extraction_hint()}</p>
-          {children({ selected, locked, toggle })}
+          <label className="grid gap-2 text-sm">
+            {m.extraction_local()}
+            <Input
+              type="file"
+              accept=".pdf,application/pdf"
+              disabled={locked || !!selected.length}
+              onChange={(e) => {
+                const file = e.target.files?.[0]
+                e.target.value = ''
+                if (file) void selectLocal(file)
+              }}
+            />
+          </label>
+          {invalid && <p role="alert">{m.extraction_local_invalid()}</p>}
+          {!local && children({ selected, locked, toggle })}
         </>
       )}
       {preview ? (
@@ -187,7 +237,7 @@ export function FileExtraction({
             <div className="flex flex-wrap items-center gap-2">
               <Button disabled={locked} onClick={() => recognition.mutate(head)}>
                 {recognition.isPending ? m.extraction_busy() : m.extraction_extract()} ·{' '}
-                {selected.length}/{maxExtractionSources}
+                {selected.length}/{local ? 1 : maxExtractionSources}
               </Button>
               <Button variant="outline" disabled={locked} onClick={() => change([])}>
                 {m.extraction_clear()}

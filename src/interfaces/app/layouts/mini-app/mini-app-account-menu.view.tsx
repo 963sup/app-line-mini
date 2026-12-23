@@ -38,14 +38,23 @@ const accountSubmenus = [
 ] as const
 
 export function AccountMenu({
+  workspace,
   account,
   directory,
   links,
 }: {
+  workspace?: { kind: string; name: string; id: string }
   account: MiniAppAccount
   directory: ReturnType<typeof useAccountDirectory>
   links: AccountMenuLinks
 }) {
+  const container = workspace && workspace.kind !== 'User' ? workspace : undefined
+  const profile = container
+    ? container.kind === 'Enterprise'
+      ? links.enterprise(container.id)
+      : links.organization(container.id)
+    : links.profile
+  const name = container?.name ?? account.displayName
   const localeMenu = useInterfaceLocaleMenu(account.id)
   const [editingStatus, setEditingStatus] = useState(false)
   const trigger = useRef<HTMLButtonElement>(null)
@@ -60,18 +69,28 @@ export function AccountMenu({
           }
         >
           <Avatar>
-            {account.pictureUrl && <AvatarImage src={account.pictureUrl} alt="" />}
-            <AvatarFallback>{Array.from(account.displayName)[0]}</AvatarFallback>
+            {!container && account.pictureUrl && <AvatarImage src={account.pictureUrl} alt="" />}
+            <AvatarFallback>{Array.from(name)[0]}</AvatarFallback>
           </Avatar>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="max-w-[calc(100vw-2rem)]">
-          <DropdownMenuItem disabled>{account.displayName}</DropdownMenuItem>
-          <DropdownMenuItem onClick={() => setEditingStatus(true)}>
-            {m.set_status()}
-          </DropdownMenuItem>
+          <DropdownMenuItem disabled>{name}</DropdownMenuItem>
+          {!container && (
+            <DropdownMenuItem onClick={() => setEditingStatus(true)}>
+              {m.set_status()}
+            </DropdownMenuItem>
+          )}
           <DropdownMenuSeparator />
-          <DropdownMenuItem render={links.profile}>{m.profile()}</DropdownMenuItem>
-          <DropdownMenuItem render={links.repositories}>{m.repositories()}</DropdownMenuItem>
+          <DropdownMenuItem render={profile}>
+            {container?.kind === 'Enterprise'
+              ? m.enterprise_profile()
+              : container
+                ? m.organization_profile()
+                : m.profile()}
+          </DropdownMenuItem>
+          {container?.kind !== 'Enterprise' && (
+            <DropdownMenuItem render={links.repositories}>{m.repositories()}</DropdownMenuItem>
+          )}
           <DropdownMenuItem render={links.stars}>{m.stars()}</DropdownMenuItem>
           <DropdownMenuItem render={links.gists}>{m.gists()}</DropdownMenuItem>
           {accountSubmenus.map(({ kind, label }) => {

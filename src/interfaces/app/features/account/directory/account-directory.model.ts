@@ -9,14 +9,18 @@ async function readDirectory(
   subject: string,
   selectedAccountId: string | undefined,
   signal: AbortSignal,
+  resourceOwnerRoute: boolean,
 ) {
   // Let a synchronous unsubscribe cancel the query before starting network I/O.
   await Promise.resolve()
   signal.throwIfAborted()
-  const result = await listMyAccounts({
+  let result = await listMyAccounts({
     data: selectedAccountId ? { accountId: selectedAccountId } : {},
     signal,
   })
+  // A direct repository grant does not imply membership of the owner account.
+  if (result.status === 'forbidden' && resourceOwnerRoute && selectedAccountId)
+    result = await listMyAccounts({ data: {}, signal })
   if (result.status === 'unauthenticated') return { state: 'login' } as const
   if (result.status === 'forbidden' && selectedAccountId && selectedAccountId !== subject)
     return { state: 'revoked' } as const
@@ -32,12 +36,13 @@ export function useAccountDirectory(
   subject: string,
   selectedAccountId: string | undefined,
   onAccountAccessChanged: (accountId: string, access: 'changed' | 'revoked') => void,
+  resourceOwnerRoute = false,
 ) {
   // No selected account and an explicit personal selection return the same directory and no teams.
   const accountId = selectedAccountId === subject ? undefined : selectedAccountId
   const query = useQuery({
-    queryKey: [...accountDirectoryScope(subject), accountId ?? null],
-    queryFn: ({ signal }) => readDirectory(subject, accountId, signal),
+    queryKey: [...accountDirectoryScope(subject), accountId ?? null, resourceOwnerRoute],
+    queryFn: ({ signal }) => readDirectory(subject, accountId, signal, resourceOwnerRoute),
     placeholderData: keepPreviousData,
   })
   const [attempt, retry] = useState(0)

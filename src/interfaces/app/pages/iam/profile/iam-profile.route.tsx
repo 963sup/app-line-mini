@@ -1,5 +1,9 @@
 import { Outlet, createFileRoute, redirect } from '@tanstack/react-router'
-import { isAccountId } from '../../../../../contexts/governance/contracts/organization-client.api'
+import {
+  isAccountId,
+  isEnterpriseId,
+  isOrganizationId,
+} from '../../../../../contexts/governance/contracts/organization-client.api'
 
 export const Route = createFileRoute('/_mini-app/profile')({
   validateSearch: (
@@ -46,6 +50,35 @@ export const Route = createFileRoute('/_mini-app/profile')({
         : undefined,
   }),
   beforeLoad: ({ search, location }) => {
+    if (
+      location.pathname === '/profile' &&
+      !search.profile &&
+      !search.status &&
+      !search.setting &&
+      !location.hash &&
+      (!search.tab ||
+        search.tab === 'overview' ||
+        search.tab === 'settings' ||
+        search.tab === 'projects' ||
+        search.tab === 'repositories')
+    ) {
+      const id = search.workspace
+      const section = search.tab
+      if (id && isOrganizationId(id))
+        throw redirect({
+          to: '/organizations/$organizationId',
+          params: { organizationId: id },
+          search: { workspace: id, section },
+          replace: true,
+        })
+      if (id && isEnterpriseId(id))
+        throw redirect({
+          to: '/enterprises/$enterpriseId',
+          params: { enterpriseId: id },
+          search: { workspace: id, section: section === 'settings' ? section : 'overview' },
+          replace: true,
+        })
+    }
     if (
       !search.profile &&
       location.pathname === '/profile' &&

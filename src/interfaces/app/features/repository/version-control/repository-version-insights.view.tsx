@@ -1,3 +1,4 @@
+import { UserName } from '@/interfaces/app/query/query-user-name.view'
 import { failureText } from '@/interfaces/app/feedback/feedback-failure-text.model'
 import { ReadFailure } from '@/interfaces/app/feedback/feedback-read-failure.view'
 import type {
@@ -530,7 +531,7 @@ function CommitList({ entries }: { entries: Entries }) {
                 {date(commit.committedAt)} · {commit.message} · {commit.id.slice(0, 8)}
               </summary>
               <p>
-                {commit.authorId} · {new Date(commit.committedAt).toISOString()}
+                <UserName id={commit.authorId} /> · {new Date(commit.committedAt).toISOString()}
               </p>
               <code>{commit.id}</code>
               <p>{m.version_document_counts(changes)}</p>

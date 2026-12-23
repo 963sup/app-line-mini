@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { expect, test } from '@playwright/test'
-import { api, callOperation, login, repositoryOwnerName } from './e2e-actors.fixture'
+import { accountMenu, api, callOperation, login, repositoryOwnerName } from './e2e-actors.fixture'
 
 // Route generation and the lazy browser modules must agree, not merely retain a route ID.
 test('existing deep links render their source pages after interface module renames', async ({
@@ -54,7 +54,12 @@ test('existing deep links render their source pages after interface module renam
     await open(repoPath + '/projects', /^(Projects|專案)$/)
     // Hidden or duplicate links only surface once the responsive shell and router are composed.
     const navigation = page.getByRole('navigation', { name: /^(Repository|儲存庫)$/ })
-    await navigation.locator('summary').click()
+    const trigger = navigation.locator('summary')
+    await expect(trigger).toBeVisible()
+    const anchor = await trigger.boundingBox()
+    await trigger.click()
+    await expect(trigger.locator('..')).toHaveAttribute('open', '')
+    expect(await trigger.boundingBox()).toEqual(anchor)
     await navigation.getByRole('link', { name: /^(Discussions|討論)$/ }).click()
     await expect(page.getByRole('heading', { name: /^(Discussions|討論)$/ })).toBeVisible()
     await expect(navigation.locator('details')).not.toHaveAttribute('open')
@@ -169,4 +174,73 @@ test('team navigation uses the committed public address and rejects an unresolve
       page.getByRole('alert').getByRole('heading', { name: /^(Page not found|找不到頁面)$/ }),
     ).toBeVisible()
   })
+})
+
+test('organization issue links retain workspace and PDF selection stays local until extraction', async ({
+  page,
+}) => {
+  test.setTimeout(180000)
+  const subject = await login(page, 'Local owner')
+  await repositoryOwnerName(subject)
+  const ownerId = 'organization:' + randomUUID()
+  const org = 'org-' + randomUUID().slice(0, 8)
+  expect(
+    (await callOperation(page, 'owners', { action: 'create', accountId: ownerId, name: org }))
+      .status,
+  ).toBe('ok')
+  expect(await repositoryOwnerName(subject, ownerId)).toBe(org)
+  const name = 'r01'
+  const repo = await api(page, '/api/orgs/' + org + '/repos', { name, requestId: randomUUID() })
+  expect(repo.code).toBe(201)
+  expect(
+    (
+      await api(page, '/api/repos/' + org + '/' + name + '/issues', {
+        title: 'Inspect switchboard',
+        requestId: randomUUID(),
+      })
+    ).code,
+  ).toBe(201)
+  const enterpriseId = 'enterprise:' + randomUUID()
+  expect(
+    await callOperation(page, 'owners', {
+      action: 'create',
+      accountId: enterpriseId,
+      organizationId: ownerId,
+      name: 'Enterprise ' + org,
+    }),
+  ).toMatchObject({ status: 'ok' })
+  await page.goto('/profile?workspace=' + encodeURIComponent(enterpriseId))
+  await expect(page).toHaveURL(/enterprises\//)
+  await page.goto('/browse/repositories?workspace=' + encodeURIComponent(enterpriseId))
+  await expect(
+    page.locator('.resource-list').getByText(name, { exact: true }).first(),
+  ).toBeVisible()
+  for (const width of [390, 1366]) {
+    await page.setViewportSize({ width, height: 844 })
+    await page.goto('/' + org + '/' + name + '/issues/1')
+    await expect(page.locator('.issue-conversation')).toContainText('Local owner')
+    await page.getByRole('button', { name: accountMenu }).click()
+    const profile = page.getByRole('menuitem', { name: /^(Organization profile|組織檔案)$/ })
+    await expect(page.getByRole('menu').first()).toContainText(org)
+    await expect(profile).toHaveAttribute('href', /organizations/)
+    await profile.click()
+    await expect(page).toHaveURL(/organizations/)
+    await page.goto('/repositories/' + ownerId + '/' + repo.body.repository.id + '/content/files')
+    const input = page.getByLabel(/Local PDF|本機 PDF/)
+    await input.setInputFiles({
+      name: 'bad.pdf',
+      mimeType: 'application/pdf',
+      buffer: Buffer.from('xx'),
+    })
+    await expect(page.getByRole('alert').filter({ hasText: /3 MiB/ })).toBeVisible()
+    await input.setInputFiles({
+      name: 'test.pdf',
+      mimeType: 'application/pdf',
+      buffer: Buffer.from('%PDF-1.4'),
+    })
+    await expect(page.getByText('test.pdf', { exact: true })).toBeVisible()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      width,
+    )
+  }
 })

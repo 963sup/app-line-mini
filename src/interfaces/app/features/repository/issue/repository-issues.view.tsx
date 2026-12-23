@@ -1,3 +1,4 @@
+import { UserName } from '@/interfaces/app/query/query-user-name.view'
 import { Participants } from '../repository-participants.view'
 import type { timelineRows } from '../views/repository-issue-timeline.model'
 import { useRepository } from '../repository-use-repository.model'
@@ -272,13 +273,13 @@ function IssueList({
     for (const row of source) {
       for (const tag of row.labels ?? []) labels.set(String(tag.id), tag.name)
       if (row.milestone) milestones.set(String(row.milestone.number), row.milestone.title)
-      if (row.assignee?.login) people.add(row.assignee.login)
+      if (row.assigneeId) people.add(row.assigneeId)
     }
     const filtered = source.filter(
       (row) =>
         (!label || row.labels?.some((tag) => String(tag.id) === label)) &&
         (!milestone || String(row.milestone?.number) === milestone) &&
-        (!person || (person === ':none' ? !row.assigneeId : row.assignee?.login === person)),
+        (!person || (person === ':none' ? !row.assigneeId : row.assigneeId === person)),
     )
     const result = selectIssueView(filtered, subject, { view, term, closed }, now)
     const ordered = [...result.issues]
@@ -387,9 +388,9 @@ function IssueList({
               >
                 <NativeSelectOption value="">{m.repo_all_people()}</NativeSelectOption>
                 <NativeSelectOption value=":none">{m.unassigned()}</NativeSelectOption>
-                {[...assigneeOptions].map((login) => (
-                  <NativeSelectOption key={login} value={login}>
-                    @{login}
+                {[...assigneeOptions].map((id) => (
+                  <NativeSelectOption key={id} value={id}>
+                    <UserName id={id} />
                   </NativeSelectOption>
                 ))}
               </NativeSelect>
@@ -518,7 +519,7 @@ function IssueDetail({
     >
       <header className="flex flex-wrap items-center gap-2 border-b pb-3">
         <h2 className="min-w-0 font-semibold">
-          {issue.title} <span className="font-normal text-muted-foreground">#{issue.number}</span>
+          <span className="font-normal text-muted-foreground">#{issue.number}</span> {issue.title}
         </h2>
         <span className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium">
           <IssueStateIcon reason={issue.closeReason} />
@@ -629,11 +630,7 @@ function IssueDetail({
             </details>
           )}
           <section className="issue-conversation" aria-label={m.issue_comment()}>
-            <Participants
-              authorName={issue.user?.login}
-              author={issue.createdBy}
-              actors={issue.participants ?? []}
-            />
+            <Participants author={issue.createdBy} actors={issue.participants ?? []} />
             <ol aria-label={m.issue_timeline()} className="grid gap-2 border-s ps-3 empty:hidden">
               {timeline.map((entry) => {
                 const c = entry.kind === 'comment' ? entry.comment : undefined
@@ -647,7 +644,7 @@ function IssueDetail({
                     <p className="flex flex-wrap gap-2 text-xs text-muted-foreground">
                       <span>
                         {entry.kind === 'comment' ? m.author() : m.actor()}：
-                        {entry.actorId || m.unknown()}
+                        <UserName id={entry.actorId} />
                       </span>
                       {entry.at === undefined ? (
                         <span>{m.unknown_time()}</span>

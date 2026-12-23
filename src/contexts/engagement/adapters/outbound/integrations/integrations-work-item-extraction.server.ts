@@ -58,6 +58,7 @@ function extractionFailure(stage: Stage, error: unknown, errors: Errors) {
 export function workItemExtraction(
   sources: ReadonlyArray<Source>,
   ports: Errors & {
+    localPdf?: string
     access: () => Promise<boolean>
     resolve: (source: Source) => Promise<{ path: string; size: number; sha256: string } | undefined>
     load: (path: string, signal: AbortSignal) => Promise<Response>
@@ -80,6 +81,12 @@ export function workItemExtraction(
     read: async (source: Source) => {
       stage = 'metadata'
       sourceIndex = sources.indexOf(source)
+      if (ports.localPdf !== undefined) {
+        const bytes = Buffer.from(ports.localPdf, 'base64')
+        const digest = createHash('sha256').update(bytes).digest('hex')
+        if (sources.length !== 1 || digest !== source.fileId || digest !== source.revisionId) return
+        return bytes
+      }
       const file = await ports.resolve(source)
       if (!file) return
       stage = 'storage'

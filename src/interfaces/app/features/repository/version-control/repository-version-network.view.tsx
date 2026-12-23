@@ -1,3 +1,4 @@
+import { UserName } from '@/interfaces/app/query/query-user-name.view'
 import * as m from '@/interfaces/app/i18n/generated/messages.js'
 import { useState } from 'react'
 import { formatDateTime, formatNumber } from '@/interfaces/app/i18n/i18n-formatting.model'
@@ -149,7 +150,7 @@ export function VersionNetwork({ view }: { view: VersionView }) {
           <code className="break-all text-xs">{active.commit.id}</code>
           <p className="break-words">{active.commit.message}</p>
           <p className="break-all text-sm text-muted-foreground">
-            {m.author()}: {active.commit.authorId} ·{' '}
+            {m.author()}: <UserName id={active.commit.authorId} /> ·{' '}
             {formatDateTime(active.commit.committedAt, {
               dateStyle: 'medium',
               timeStyle: 'short',

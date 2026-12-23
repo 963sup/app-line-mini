@@ -27,6 +27,7 @@ export async function extractWorkItemsForActor(
   const { subject, ownerId, repositoryId, sources } = input
   if (!matchesRequiredSubject(actor.subject, subject)) return { status: 'forbidden' } as const
   const adapter = workItemExtraction(sources, {
+    localPdf: input.localPdf,
     access: extractionWriter(ownerId, () => firestoreRepositoryScope(subject, repositoryId)),
     resolve: async (source) => resolveStoredFile(subject, { repositoryId, ...source }),
     load: readObject,

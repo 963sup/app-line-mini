@@ -3,7 +3,11 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useAccountDirectory } from '@/interfaces/app/features/account/directory/account-directory.entry'
 import { updateAccountResourceQueries } from './account-selection-update-account-resource-queries.model'
 
-export function useAccountSelection(subject: string, selectedAccountId: string | undefined) {
+export function useAccountSelection(
+  subject: string,
+  selectedAccountId: string | undefined,
+  resourceOwnerRoute = false,
+) {
   const client = useQueryClient()
   const onAccountAccessChanged = useCallback(
     (ownerId: string, access: 'changed' | 'revoked') => {
@@ -11,5 +15,5 @@ export function useAccountSelection(subject: string, selectedAccountId: string |
     },
     [client, subject],
   )
-  return useAccountDirectory(subject, selectedAccountId, onAccountAccessChanged)
+  return useAccountDirectory(subject, selectedAccountId, onAccountAccessChanged, resourceOwnerRoute)
 }

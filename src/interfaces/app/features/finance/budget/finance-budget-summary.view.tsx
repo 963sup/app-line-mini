@@ -1,3 +1,4 @@
+import { UserName } from '@/interfaces/app/query/query-user-name.view'
 import { formatDateTime, formatNumber } from '@/interfaces/app/i18n/i18n-formatting.model'
 import * as m from '@/interfaces/app/i18n/generated/messages.js'
 import type { run } from '../../../../../contexts/operations/adapters/inbound/functions/resource/financial/budget/budget.functions'
@@ -52,7 +53,7 @@ export function BudgetSummary({
           <ol>
             {result.rateChanges.map((change) => (
               <li key={change.budgetVersion}>
-                {formatDateTime(change.changedAt)} · {change.actorId} ·{' '}
+                {formatDateTime(change.changedAt)} · <UserName id={change.actorId} /> ·{' '}
                 {change.rate
                   ? m.checkout_rate_summary({
                       minutes: change.rate.intervalMinutes,

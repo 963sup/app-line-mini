@@ -1,10 +1,10 @@
+import { UserName } from '@/interfaces/app/query/query-user-name.view'
 import { parse } from 'valibot'
 import { manageVersionControlContract } from '../../../../../contexts/collaboration/contracts/repository-version-control-manage-version-control.contract'
 import { repositoryAddress, repositoryApiRoot } from '../sources/repository-api-root.model'
 import { Participants } from '../repository-participants.view'
 import { labelOptions } from '../label/repository-labels.view'
 import { issueListOptions } from '../sources/repository-issue-requests.model'
-import { BlockIssueBatch } from './repository-block-issue-batch.view'
 import { useRepository } from '../repository-use-repository.model'
 import { refreshFamilies } from '../../../query/query-refresh.model'
 import { formatDateTime } from '@/interfaces/app/i18n/i18n-formatting.model'
@@ -396,13 +396,11 @@ function VersionWorkspace({
   const canEditBlocks = writable && !draft && !busy
   const dataDialog = writable && !draft && (
     <Dialog key={currentBranch + ':' + (head?.id ?? '')}>
-      <DialogTrigger
-        render={<Button className="ml-auto" disabled={busy} variant="outline" size="sm" />}
-      >
-        <Plus aria-hidden="true" /> {m.workspace_data()}
+      <DialogTrigger render={<Button disabled={busy} variant="ghost" size="sm" />}>
+        {m.workspace_data()}
       </DialogTrigger>
       <DialogContent className="max-h-[85dvh] overflow-y-auto">
-        <DialogTitle>Commit data</DialogTitle>
+        <DialogTitle>{m.workspace_data()}</DialogTitle>
         <DialogDescription>{m.branch_data_edit()}</DialogDescription>
         <DataEditor branch={currentBranch} head={head} disabled={busy} send={send} />
         {status}
@@ -615,7 +613,6 @@ function VersionWorkspace({
                             ) ? (
                               <>
                                 <strong className="text-base">{m.extraction_document()}</strong>
-                                <p className="text-xs text-muted-foreground">{entry.resourceId}</p>
                               </>
                             ) : (
                               <strong className="text-base">{entry.resourceId}</strong>
@@ -649,18 +646,6 @@ function VersionWorkspace({
                               preview={(copies) => editBlocks('', copies)}
                             />
                           )}
-                        {canEditBlocks && issues.isSuccess && (
-                          <BlockIssueBatch
-                            key={JSON.stringify([currentBranch, head.id, filterId])}
-                            scope={scope}
-                            branch={currentBranch}
-                            commitId={head.id}
-                            documentId={entry.resourceId}
-                            slots={blocks}
-                            rows={rows}
-                            documentLabels={index.documentLabels.get(entry.resourceId)}
-                          />
-                        )}
                         <Backlinks
                           index={index}
                           slots={blocks}
@@ -1316,8 +1301,8 @@ function CommitHistory({ head, commits }: { head: Commit; commits: Array<Commit>
         ))}
       </ul>
       <p className="break-words text-sm">
-        {commit.authorId} · {new Date(commit.committedAt).toISOString()} · {commit.snapshot.length}{' '}
-        documents
+        <UserName id={commit.authorId} /> · {new Date(commit.committedAt).toISOString()} ·{' '}
+        {commit.snapshot.length} documents
       </p>
       <label className="grid gap-1 text-sm">
         Compare from
@@ -1519,7 +1504,7 @@ function PullRequests({
             </summary>
             <div className="mt-3 grid gap-2">
               <p className="break-words text-sm">
-                {request.head.name} → {request.base.name} · {request.authorId} ·{' '}
+                {request.head.name} → {request.base.name} · <UserName id={request.authorId} /> ·{' '}
                 <time dateTime={new Date(request.createdAt).toISOString()}>
                   {formatDateTime(request.createdAt)}
                 </time>
@@ -1735,7 +1720,7 @@ function PullReviewPanel({
               {'verdict' in event.entry && (
                 <span className="me-2 rounded-full border px-2 text-xs">{m.repo_reviewer()}</span>
               )}
-              {event.entry.actorId} ·{' '}
+              <UserName id={event.entry.actorId} /> ·{' '}
               <time dateTime={new Date(event.at).toISOString()}>{formatDateTime(event.at)}</time>
             </p>
             {'verdict' in event.entry ? (

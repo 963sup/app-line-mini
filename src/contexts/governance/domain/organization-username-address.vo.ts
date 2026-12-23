@@ -5,7 +5,11 @@ export const addressBatchLimit = 100
 export type AddressTarget =
   | UsernameTarget
   | Readonly<{ kind: 'Repository' | 'Team'; ownerId: string; id: string }>
-export type PublicAddress = Readonly<{ username: string; slug: string | null }>
+export type PublicAddress = Readonly<{
+  username: string
+  displayName?: string
+  slug: string | null
+}>
 export type ChildScope = Exclude<Namespace, 'platform'>
 
 /** Storage-independent identity shared by slug claims, alias verification and bulk reads. */

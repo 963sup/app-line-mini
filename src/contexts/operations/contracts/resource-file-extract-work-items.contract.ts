@@ -22,15 +22,19 @@ export const workItems = v.strictObject({
 export const extractWorkItemsContract = {
   operationId: 'content.file.extractWorkItems',
   authentication: 'required',
-  input: v.strictObject({
-    subject: resourceFieldSchema,
-    ownerId: resourceFieldSchema,
-    repositoryId: v.pipe(v.string(), v.uuid()),
-    sources: v.pipe(
-      v.array(source),
-      v.check((rows) => validExtractionSources(rows)),
-    ),
-  }),
+  input: v.pipe(
+    v.strictObject({
+      localPdf: v.optional(v.pipe(v.string(), v.nonEmpty(), v.maxLength(4194304), v.base64())),
+      subject: resourceFieldSchema,
+      ownerId: resourceFieldSchema,
+      repositoryId: v.pipe(v.string(), v.uuid()),
+      sources: v.pipe(
+        v.array(source),
+        v.check((rows) => validExtractionSources(rows)),
+      ),
+    }),
+    v.check(({ localPdf, sources }) => localPdf === undefined || sources.length === 1),
+  ),
   output: v.union([
     v.object({
       status: v.literal('ok'),

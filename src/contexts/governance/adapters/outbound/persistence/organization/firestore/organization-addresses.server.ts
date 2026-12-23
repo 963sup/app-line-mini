@@ -36,9 +36,12 @@ export function firestoreAddresses(scope: TransactionScope) {
       }
       const includeViewer = owners.some((o) => o.kind === 'User' && o.id === subject)
       const snapshots = await transaction.getAll(...refs.values(), {
-        fieldMask: ['username', 'members', 'directOwners'],
+        fieldMask: ['displayName', 'username', 'members', 'directOwners'],
       })
-      const names = new Map<string, { name: string; members: Array<string> }>()
+      const names = new Map<
+        string,
+        { name: string; displayName?: string; members: Array<string> }
+      >()
       if (!snapshots[0]?.exists) return names
       const rows = snapshots.flatMap((doc, i) => {
         if (i === 0 && !includeViewer) return []
@@ -57,6 +60,10 @@ export function firestoreAddresses(scope: TransactionScope) {
           {
             owner: { kind: org ? ('Organization' as const) : ('User' as const), id: doc.id },
             name: current.name as string,
+            displayName:
+              !org && typeof doc.get('displayName') === 'string'
+                ? String(doc.get('displayName')).trim()
+                : undefined,
             members: org ? (members as Array<string>) : [],
           },
         ]
@@ -68,10 +75,10 @@ export function firestoreAddresses(scope: TransactionScope) {
         ),
       )
       const byName = new Map(bindings.map((d) => [d.id, usernameTarget(d.data())]))
-      for (const { owner, name, members } of rows) {
+      for (const { owner, name, members, displayName } of rows) {
         const bound = byName.get(name)
         if (bound && sameResourceRef(owner, bound))
-          names.set(resourceRefKey(owner), { name, members })
+          names.set(resourceRefKey(owner), { name, members, displayName })
       }
       return names
     },

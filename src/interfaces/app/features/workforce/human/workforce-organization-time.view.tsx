@@ -1,3 +1,4 @@
+import { UserName } from '@/interfaces/app/query/query-user-name.view'
 import { is } from 'valibot'
 import {
   breakRuleSchema,
@@ -118,7 +119,7 @@ function WorkDay({ target, data }: { target: Target; data: Result }) {
   return (
     <>
       <p className="break-all font-medium">
-        {date} · {member}
+        {date} · <UserName id={member} />
       </p>
       {item ? (
         <dl className="grid grid-cols-[1fr_auto] gap-2 tabular-nums">

@@ -29,7 +29,9 @@ export async function listAddresses(
       accounts: (
         subject: string,
         owners: Array<UsernameTarget>,
-      ) => Promise<ReadonlyMap<string, { name: string; members: Array<string> }>>
+      ) => Promise<
+        ReadonlyMap<string, { name: string; displayName?: string; members: Array<string> }>
+      >
       children: (targets: Array<Child>) => Promise<ReadonlyMap<string, string>>
     }
     readableMany: (
@@ -69,7 +71,7 @@ export async function listAddresses(
         account &&
         (input.targets[index].kind === 'Repository' || canResolveUsername(subject, o, account))
       )
-        return { owner: o, username: account.name }
+        return { owner: o, username: account.name, displayName: account.displayName }
     })
     const ids = new Set<string>(),
       orgs = new Set<string>()
@@ -120,7 +122,12 @@ export async function listAddresses(
     const addresses = input.targets.map((t, i): PublicAddress | null => {
       const username = visible[i]?.username
       if (!username) return null
-      if (!('ownerId' in t)) return { username, slug: null }
+      if (!('ownerId' in t)) {
+        const displayName = visible[i]?.displayName
+        return t.kind === 'User' && displayName
+          ? { username, slug: null, displayName }
+          : { username, slug: null }
+      }
       const name = canonical.get(i)
       if (name) return { username, slug: name }
       const child = children[i]

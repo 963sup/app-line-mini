@@ -1,4 +1,4 @@
-import { directoryOwners } from '../contracts/organization-public.api.ts'
+import { directoryOwners, governedAccountKind } from '../contracts/organization-public.api.ts'
 import * as v from 'valibot'
 import type { CursorContinuation } from '../../../core/query/query-cursor.core.ts'
 import type { GlobalResource, ResourcePageInput } from '../contracts/iam-public.api.ts'
@@ -14,6 +14,7 @@ type Scan = (
 }>
 
 type Sources = {
+  enterpriseOrganizations?: (subject: string, id: string) => Promise<Array<string>>
   memberships: (subject: string) => Promise<Array<{ id: string }>>
   directlyGrantedRepositories: (subject: string) => Promise<Array<{ ownerId: string }>>
   scan:
@@ -50,11 +51,12 @@ export async function listDirectoryPage(input: ResourcePageInput, sources: Sourc
   if (assigned && kind !== 'issue') return { status: 'invalid' } as const
   if (state && kind !== 'issue' && kind !== 'discussion') return { status: 'invalid' } as const
   const binding = JSON.stringify([2, subject, ownerId ?? null, kind, !!assigned, state ?? null])
-  let position: Position = { owner: ownerId ?? '' }
+  const enterprise = ownerId && governedAccountKind(ownerId) === 'Enterprise' ? ownerId : undefined
+  let position: Position = { owner: enterprise ? '' : (ownerId ?? '') }
   if (cursor !== undefined) {
     try {
       const [key, decoded] = v.parse(envelope, JSON.parse(cursor))
-      if (key !== binding || (ownerId !== undefined && decoded.owner !== ownerId))
+      if (key !== binding || (!enterprise && ownerId !== undefined && decoded.owner !== ownerId))
         return { status: 'invalid' } as const
       position = decoded
     } catch {
@@ -83,7 +85,9 @@ export async function listDirectoryPage(input: ResourcePageInput, sources: Sourc
       ownerId ? [] : sources.memberships(subject),
       ownerId || kind === 'project' ? [] : sources.directlyGrantedRepositories(subject),
     ])
-    const { owners } = directoryOwners(subject, ownerId, memberships)
+    const owners = enterprise
+      ? new Set((await sources.enterpriseOrganizations?.(subject, enterprise)) ?? [])
+      : directoryOwners(subject, ownerId, memberships).owners
     for (const grant of direct) owners.add(grant.ownerId)
     for (const owner of [...owners].sort()) {
       if (owner < position.owner) continue

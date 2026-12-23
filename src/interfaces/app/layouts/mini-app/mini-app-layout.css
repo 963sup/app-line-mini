@@ -163,8 +163,16 @@
   .repo-nav:has(.repo-more[open]) > a:nth-of-type(n + 3) {
     display: none;
   }
+  .repo-nav {
+    position: relative;
+  }
   .repo-more[open] {
     flex-basis: 100%;
+  }
+  .repo-more[open] > summary {
+    position: absolute;
+    inset-inline-end: 0;
+    inset-block-start: 0;
   }
   .repo-more > div {
     display: grid;

@@ -1,3 +1,4 @@
+import { UserName } from '@/interfaces/app/query/query-user-name.view'
 import { IssueStateIcon, issueStateLabel } from './repository-issue-state.view'
 import * as msg from '@/interfaces/app/i18n/generated/messages.js'
 import { formatDateTime } from '@/interfaces/app/i18n/i18n-formatting.model'
@@ -99,12 +100,15 @@ export function IssueRows({
                   >
                     <IssueStateIcon reason={issue.closeReason} />
                     <span className="issue-row-text">
-                      <span className="issue-row-title">{issue.title}</span>
+                      <span className="issue-row-title">
+                        <span className="font-normal text-muted-foreground">#{issue.number}</span>{' '}
+                        {issue.title}
+                      </span>
                       <span className="issue-row-meta">
+                        <span>{status}</span>
                         <span>
-                          #{issue.number} · {status}
+                          <UserName id={issue.createdBy} />
                         </span>
-                        {issue.user && <span>@{issue.user.login}</span>}
                         {issue.labels?.map((tag) => (
                           <Badge key={tag.id} variant="secondary">
                             {tag.name}
@@ -116,7 +120,11 @@ export function IssueRows({
                             {issue.milestone.title}
                           </span>
                         )}
-                        {issue.assignee && <span>@{issue.assignee.login}</span>}
+                        {issue.assigneeId && (
+                          <span>
+                            <UserName id={issue.assigneeId} />
+                          </span>
+                        )}
                         {!!issue.commentCount && (
                           <span aria-label={msg.issue_comment()}>
                             <MessageSquare className="inline size-3" aria-hidden />{' '}
