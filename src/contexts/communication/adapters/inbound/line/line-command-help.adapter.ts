@@ -88,6 +88,8 @@ export function privateIntentRegistry(
         text: '我的',
         hint: '先用「我的群組」選取群組，再查看私人筆記。',
         children: [
+          navigation('我擁有的', base + '/home?line=owned'),
+          navigation('我參與的', base + '/home?line=participating'),
           '我的群組',
           '我的筆記',
           history,

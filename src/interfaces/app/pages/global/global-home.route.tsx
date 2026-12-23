@@ -18,6 +18,8 @@ function isWork(value: ManagementAction): value is (typeof workActions)[number] 
 }
 const actions = [
   ...workActions,
+  'owned',
+  'participating',
   'new-enterprise',
   'organizations',
   'enterprises',
@@ -54,6 +56,29 @@ function RoutePage() {
         groupId={groupId}
         subject={session.account.id}
         directory={session.directory}
+        renderScope={(row, active) => (
+          <Link
+            key={row.id}
+            className="rounded-lg border p-3 aria-current:bg-muted"
+            activeOptions={{ exact: true }}
+            aria-current={active ? 'page' : undefined}
+            to="/home"
+            search={{ line, workspace: row.id, team: undefined }}
+          >
+            {row.name}
+          </Link>
+        )}
+        renderProject={(ownerId, project) => (
+          <Link
+            key={project.number}
+            className="underline"
+            to="/projects/$ownerId/$projectNumber"
+            params={{ ownerId, projectNumber: String(project.number) }}
+            search={{ workspace: ownerId }}
+          >
+            #{project.number} · {project.title}
+          </Link>
+        )}
         renderAccountLink={(row, enterprise) => {
           const search = { workspace: row.id, team: undefined, section: undefined }
           return enterprise ? (
@@ -85,15 +110,24 @@ function RoutePage() {
             search: { workspace: id, team: undefined },
           })
         }}
-        renderRepositoryLink={(ownerId, row) => (
+        renderRepositoryLink={(ownerId, row, outside) => (
           <Link
             className="underline"
             key={row.id}
             to="/repositories/$ownerId/$repositoryId"
             params={{ ownerId, repositoryId: row.id }}
-            search={{ workspace: ownerId, team: undefined }}
+            search={{ workspace: outside ? undefined : ownerId, team: undefined }}
           >
-            {row.name}
+            {outside ? (
+              <session.Address
+                subject={session.account.id}
+                target={{ kind: 'Repository', id: row.id, ownerId }}
+              >
+                {(address) => (address ? address.username + '/' + row.name : row.name)}
+              </session.Address>
+            ) : (
+              row.name
+            )}
           </Link>
         )}
         onRepositoryCreated={(ownerId, repositoryId) =>

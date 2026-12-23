@@ -1,4 +1,8 @@
 {
+  "line_outside_repositories": "Outside collaborator repositories",
+  "line_owned": "I own",
+  "line_participating": "I participate in",
+  "line_select_scope": "Select an account to see its resources. Projects and repositories are grouped by owning account.",
   "affiliation_acknowledge": "I understand that transferring removes all links to teams in this enterprise.",
   "affiliation_create": "Create organization in this enterprise",
   "affiliation_invite": "Invite organization",

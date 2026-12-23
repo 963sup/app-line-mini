@@ -93,7 +93,12 @@ export const listRepositoriesContract = {
     v.object({
       status: v.literal('ok'),
       canCreate: v.boolean(),
-      repositories: v.array(v.object(repositoryProjectionFields)),
+      repositories: v.array(
+        v.object({
+          ...repositoryProjectionFields,
+          outsideOwnerId: v.optional(resourceFieldSchema),
+        }),
+      ),
     }),
     v.object({ status: v.picklist(['forbidden', 'not-found', 'unauthenticated']) }),
   ]),

@@ -75,11 +75,40 @@ export async function listRepositoriesForActor(
     subject?: string
     teamId?: string
     repositoryId?: string
+    outside?: boolean
     organizationMap?: boolean
     sort?: string
     type?: string
   },
 ) {
+  if (input.outside) {
+    if (
+      actor.subject !== input.subject ||
+      actor.subject !== input.ownerId ||
+      input.teamId ||
+      input.repositoryId ||
+      input.organizationMap ||
+      (input.type && input.type !== 'all')
+    )
+      return { status: 'forbidden' } as const
+    const rows = await firestoreRepositories(adminFirestore()).listOutsideRepositories(
+      actor.subject,
+    )
+    const repositories = rows.map(({ id, name, ownerId, role }) => ({
+      id,
+      name,
+      outsideOwnerId: ownerId,
+      collaborationRole: role,
+      summaryOnly: undefined,
+      directoryOwnerId: ownerId,
+    }))
+    return {
+      status: 'ok',
+      canCreate: false,
+      repositories,
+      memberLogins: new Map<string, string>(),
+    } as const
+  }
   let memberOwners: Array<string> | undefined
   if (input.sort !== undefined && input.type === 'member' && !isOrganizationId(input.ownerId)) {
     if (input.ownerId !== actor.subject) return { status: 'forbidden' as const }

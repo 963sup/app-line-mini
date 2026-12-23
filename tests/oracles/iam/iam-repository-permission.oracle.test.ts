@@ -53,6 +53,7 @@ IAM Relationship 提供有效角色，Repository 依來源狀態決定摘要及�
 
 本次權限契約範圍內無未決事項。
 */
+import * as directory from '../../../src/contexts/collaboration/contracts/repository-permission.schema.ts'
 import { canReadPublicRepositorySummary } from '../../../src/contexts/collaboration/domain/repository-access.policy.ts'
 import { differs, oracleProperty, pass } from '@tanstack/oracles'
 import {
@@ -206,6 +207,7 @@ oracleProperty<TeamCase, unknown>({
     limits: 'Synthetic account snapshots.',
   },
   owns: [
+    'src/contexts/collaboration/contracts/repository-permission.schema.ts#outsideRepositoryEntry',
     'src/contexts/governance/domain/organization-structure-team-eligibility.policy.ts#repositoryTeamIncarnations',
   ],
   histories: teams,
@@ -494,6 +496,11 @@ const lifecycle: Array<Decision> = [
 
 const histories = [
   ...cases.map((s) => [s]),
+  [
+    lifecycle[1],
+    { name: 'revoked outside with summary', repo: { directReaders: [user] }, summary: true },
+    lifecycle[1],
+  ],
   [...lifecycle, lifecycle[3]],
   [false, true, false].map((archived) => ({
     name: 'archive cycle',
@@ -523,6 +530,7 @@ function expectedDecision(s: Decision) {
     canWrite: active && writeRole,
     canMaintain: active && maintainRole,
     canManageAccess,
+    external: s.outside && canRead ? [{ id: 'r', ownerId: org, name: 'Shared', role: s.role }] : [],
     outsideCollaborator: s.outside ?? false,
     summaryEntry: s.public ?? false,
     readEntry: s.legacyRead ?? canRead,
@@ -559,6 +567,12 @@ oracleProperty<Array<Decision>, unknown>({
         )
         observe('permission', {
           ...result,
+          external: directory.outsideRepositoryEntry(
+            'r',
+            { ...repo, name: 'Shared' },
+            user,
+            s.facts,
+          ),
           role: 'role' in result ? (result.role ?? 'none') : 'missing',
           summaryEntry: canReadPublicRepositorySummary(repo),
           readEntry: canReadRepository(repo, user, s.facts, [user]),

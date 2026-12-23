@@ -1,4 +1,8 @@
 {
+  "line_outside_repositories": "外部協作儲存庫",
+  "line_owned": "我擁有的",
+  "line_participating": "我參與的",
+  "line_select_scope": "選擇帳戶查看所屬資源。專案與儲存庫依帳戶歸屬列出。",
   "affiliation_acknowledge": "我了解移轉將解除與本企業所有團隊的連結。",
   "affiliation_create": "在此企業建立組織",
   "affiliation_invite": "邀請組織",

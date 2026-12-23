@@ -90,6 +90,7 @@ export function membershipDirectory(
       id: current.id,
       kind: current.kind,
       memberId: subject,
+      ...(direct.has(current.id) && mayManageOwners(subject, current) && { isOwner: true }),
       enterpriseId: current.enterpriseId,
       name: current.name || current.id,
       ...(!direct.has(current.id) && { viaEnterpriseTeam: true }),

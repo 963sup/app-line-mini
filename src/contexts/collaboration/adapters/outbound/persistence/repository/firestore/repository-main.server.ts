@@ -42,6 +42,7 @@ import {
   matchesRepositoryMove,
   nextGovernanceVersion,
   organizationMapRow,
+  outsideRepositoryEntry,
   repositoryCollaborators,
   repositoryDisclosure,
   repositoryRetentionChecks,
@@ -805,6 +806,30 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
       )
     },
     listVisibleInTransaction,
+    listOutsideRepositories(subject: string) {
+      return runFirestoreTransaction(
+        db,
+        async (tx) => {
+          const rows = (await directAccessDocuments(tx, subject)).map((doc) => ({
+            id: doc.id,
+            repo: storedRepository(doc.data()),
+          }))
+          const owners = [
+            ...new Set(
+              rows.map((row) => row.repo.ownerId).filter((id) => id.startsWith('organization:')),
+            ),
+          ]
+          if (!owners.length) return []
+          const accounts = await withFirestoreTransactionScope(db, tx, (scope) =>
+            readAccountsOwnership(scope, owners),
+          )
+          return rows.flatMap(({ id, repo }) =>
+            outsideRepositoryEntry(id, repo, subject, accounts.get(repo.ownerId)),
+          )
+        },
+        { readOnly: true },
+      )
+    },
     list(
       ownerId: string,
       subject: string,

@@ -30,7 +30,11 @@ export type { RenameWiki } from '../ports/outbound/repository-rename-wiki.out-po
 export type { SaveWikiRevision } from '../ports/outbound/repository-revise-wiki.out-port.ts'
 export { listIssueParticipants } from '../domain/repository-issue-participants.service.ts'
 export { canReadPublicRepositorySummary } from '../domain/repository-access.policy.ts'
-export { canReadRepository, effectiveRepositoryPermission } from './repository-permission.schema.ts'
+export {
+  canReadRepository,
+  effectiveRepositoryPermission,
+  outsideRepositoryEntry,
+} from './repository-permission.schema.ts'
 export {
   contributionDays,
   contributionInterval,

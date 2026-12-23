@@ -7,6 +7,7 @@ const account = v.object({
   kind: v.picklist(['User', 'Enterprise', 'Organization']),
   enterpriseId: v.optional(v.string()),
   hasOrganizationMembership: v.optional(v.boolean()),
+  isOwner: v.optional(v.boolean()),
   viaEnterpriseTeam: v.optional(v.boolean()),
   teamCreationVersion: v.optional(v.number()),
   membersCanCreateTeams: v.optional(v.boolean()),

@@ -12,6 +12,7 @@ const input = v.intersect([
   listRepositoriesContract.input,
   v.object({
     subject: resourceFieldSchema,
+    outside: v.optional(v.literal(true)),
     organizationMap: v.optional(v.boolean()),
     teamId: v.optional(resourceFieldSchema),
     repositoryId: v.optional(

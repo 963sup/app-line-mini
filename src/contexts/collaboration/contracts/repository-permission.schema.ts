@@ -28,3 +28,15 @@ export function canReadRepository(
 ) {
   return effectiveRepositoryPermission(repository, subject, account).canRead
 }
+
+/** Direct access provides no right to browse the owning organization. */
+export function outsideRepositoryEntry(
+  id: string,
+  repository: RepositoryAccess & { name: string },
+  subject: string,
+  account?: RepositoryAccessFacts,
+) {
+  const permission = effectiveRepositoryPermission(repository, subject, account)
+  if (!permission.outsideCollaborator || !permission.canRead || !permission.role) return []
+  return [{ id, ownerId: repository.ownerId, name: repository.name, role: permission.role }]
+}

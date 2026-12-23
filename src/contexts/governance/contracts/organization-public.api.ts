@@ -11,6 +11,7 @@ export type AccountDirectoryEntry = {
   enterpriseId?: string
   /** Current organization-derived qualification on an already visible enterprise. */
   hasOrganizationMembership?: boolean
+  isOwner?: boolean
   viaEnterpriseTeam?: boolean
   teamCreationVersion?: number
   membersCanCreateTeams?: boolean

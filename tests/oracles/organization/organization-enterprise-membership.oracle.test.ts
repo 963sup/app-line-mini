@@ -66,7 +66,11 @@ const e = 'enterprise:e',
 const law = 'IAM-ENT-01'
 // Each step is a source snapshot: direct A, direct B, link A, leave E roster, detach A, move B.
 async function read(mask: number) {
-  const base = { version: 1, directOwners: ['owner'], members: ['owner', 'u'] }
+  const base = {
+    version: 1,
+    directOwners: mask & 64 ? ['owner', 'u'] : ['owner'],
+    members: ['owner', 'u'],
+  }
   const enterprise = {
     ...base,
     id: e,
@@ -128,6 +132,10 @@ async function read(mask: number) {
   ).role
   return {
     sources: Object.fromEntries([...sources].map(([key, values]) => [key, [...values].sort()])),
+    owned: result.accounts
+      .filter((row) => row.isOwner)
+      .map((row) => row.id)
+      .sort(),
     qualified,
     role,
     visible: result.accounts.some((x) => x.id === e),
@@ -144,12 +152,13 @@ oracleProperty<Array<number>, unknown>({
     'src/contexts/governance/domain/organization-account-effective-membership.policy.ts#enterpriseMembershipSources',
   ],
   histories: {
-    arbitrary: fc.array(fc.integer({ min: 0, max: 63 }), { minLength: 1, maxLength: 8 }),
+    arbitrary: fc.array(fc.integer({ min: 0, max: 127 }), { minLength: 1, maxLength: 8 }),
     fixedSeeds: [42],
     runs: 96,
     fixed: [
       { name: '加入與撤銷', history: [1, 5, 7, 6, 2, 0] },
       { name: '歸屬與隔離', history: [3, 35, 51, 9, 12, 8] },
+      { name: 'Owner 授予、失去直接成員資格與撤銷', history: [7, 71, 68, 4] },
       { name: '只有團隊', history: [4, 20, 4, 0] },
     ],
   },
@@ -162,6 +171,15 @@ oracleProperty<Array<number>, unknown>({
       const local = [...(first ? [a] : []), ...(second && !moved ? [b] : [])]
       return {
         sources: { ...(local.length && { [e]: local }), ...(second && moved && { [other]: [b] }) },
+        owned:
+          mask & 64
+            ? [
+                other,
+                ...(visible ? [e] : []),
+                ...(mask & 1 ? [a] : []),
+                ...(second ? [b] : []),
+              ].sort()
+            : [],
         qualified: [
           ...(visible && (first || (second && !moved)) ? [e] : []),
           ...(second && moved ? [other] : []),

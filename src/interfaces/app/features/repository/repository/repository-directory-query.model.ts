@@ -27,3 +27,29 @@ export function useRepositoryList(
     },
   })
 }
+
+export function useOutsideRepositories(subject: string) {
+  const { sources, useView } = useRepository()
+  return useView('directory', {
+    queryKey: [...sources.list(subject, subject), { outside: true }],
+    queryFn: async ({ signal }) => {
+      const result = await readRepositoryList({
+        data: { subject, ownerId: subject, outside: true },
+        signal,
+      })
+      if (result.status !== 'ok') throw result
+      return result.repositories.flatMap((row) =>
+        row.outsideOwnerId && row.collaborationRole && !row.summaryOnly
+          ? [
+              {
+                id: row.id,
+                name: row.name,
+                ownerId: row.outsideOwnerId,
+                role: row.collaborationRole,
+              },
+            ]
+          : [],
+      )
+    },
+  })
+}
