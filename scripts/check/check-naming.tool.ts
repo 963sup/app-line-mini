@@ -4,6 +4,10 @@ import { activeOwners, layerRoot, ownerOf } from '../operation/operation-context
 // Tool entry points, generated code and imported skill assets have fixed paths.
 const reserved = new Set([
   'project.inlang/paraglide.config.ts',
+  '.agents/skills/playwright-component-testing/templates/react/Button.story.tsx',
+  '.agents/skills/playwright-component-testing/templates/react/button.spec.ts',
+  '.agents/skills/playwright-component-testing/templates/vue/Button.story.ts',
+  '.agents/skills/playwright-component-testing/templates/vue/button.spec.ts',
   'src/routeTree.gen.ts',
   'src/router.tsx',
   'src/server.ts',

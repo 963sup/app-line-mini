@@ -10,6 +10,10 @@ test('module ownership and runtime role must agree with placement', () => {
     'tests/oracles/iam/iam-invitation.oracle.test.ts',
     'src/interfaces/routes/api/repositories/$ownerId/route.ts',
     'mocks/firebase/firebase-seed.mock.ts',
+    '.agents/skills/playwright-component-testing/templates/react/Button.story.tsx',
+    '.agents/skills/playwright-component-testing/templates/react/button.spec.ts',
+    '.agents/skills/playwright-component-testing/templates/vue/Button.story.ts',
+    '.agents/skills/playwright-component-testing/templates/vue/button.spec.ts',
   ])
     expect(validModulePath(name), name).toBe(true)
   for (const name of [
@@ -27,6 +31,8 @@ test('module ownership and runtime role must agree with placement', () => {
     'src/interfaces/shadcn/other/Fake.ts',
     'mocks/firebase/firebase-seed.ts',
     'unchecked/path.ts',
+    '.agents/skills/playwright-component-testing/templates/react/other.spec.ts',
+    '.agents/skills/playwright-skill/run.js',
     'bad.js',
   ])
     expect(validModulePath(name), name).toBe(false)
