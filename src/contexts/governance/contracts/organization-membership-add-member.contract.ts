@@ -2,7 +2,7 @@ import * as v from 'valibot'
 import {
   activeOrganizationMembership,
   membershipAddress,
-} from './organization-membership-rest.schema.ts'
+} from './organization-membership-rest-fields.schema.ts'
 
 export const addMemberContract = {
   operationId: 'organization.membership.addMember',

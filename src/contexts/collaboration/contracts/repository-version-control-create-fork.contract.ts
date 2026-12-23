@@ -1,4 +1,7 @@
-import { repositoryDetailFields, repositoryIdentityFields } from './repository-projection.schema.ts'
+import {
+  repositoryDetailFields,
+  repositoryIdentityFields,
+} from './repository-projection-fields.schema.ts'
 import * as v from 'valibot'
 import { resourceFieldSchema } from './repository-resource-fields.schema.ts'
 import { isValidBranchName } from '../domain/repository-version-control-branch.entity.ts'

@@ -1,5 +1,5 @@
 import { publicResourceId } from './repository-resource-fields.schema.ts'
-import { publicUser } from './repository-projection.schema.ts'
+import { publicUser } from './repository-projection-fields.schema.ts'
 import { issueCloseReasons } from '../domain/repository-issue.aggregate.ts'
 import type { Issue } from '../domain/repository-issue-detail.entity.ts'
 import * as v from 'valibot'

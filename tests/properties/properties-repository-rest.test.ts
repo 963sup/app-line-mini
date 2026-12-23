@@ -1818,9 +1818,9 @@ it('links published downloads to the authorized release collection without a sha
 it('rejects blank and oversized public identifiers without coercing opaque keys', async () => {
   const v = await import('valibot')
   const { repositoryProjectionFields, repositoryIdentityFields } =
-    await import('../../src/contexts/collaboration/contracts/repository-projection.schema.ts')
+    await import('../../src/contexts/collaboration/contracts/repository-projection-fields.schema.ts')
   const { publicUser, organizationOwner } =
-    await import('../../src/contexts/governance/contracts/organization-membership-rest.schema.ts')
+    await import('../../src/contexts/governance/contracts/organization-membership-rest-fields.schema.ts')
   for (const [schema, max] of [
     [repositoryProjectionFields.id, 1500],
     [repositoryIdentityFields.id, 1500],

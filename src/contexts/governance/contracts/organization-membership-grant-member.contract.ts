@@ -1,5 +1,5 @@
 import * as v from 'valibot'
-import { activeTeamMembership, teamAddress } from './organization-membership-rest.schema.ts'
+import { activeTeamMembership, teamAddress } from './organization-membership-rest-fields.schema.ts'
 
 export const grantMemberContract = {
   operationId: 'organization.membership.grantMember',

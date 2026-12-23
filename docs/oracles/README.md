@@ -89,7 +89,7 @@
 - [issue-relations](repository/issue-relations.md) · [Oracle](../../tests/oracles/repository/repository-issue-relations.oracle.test.ts) · REPO-GRAPH-01
 - [order](repository/order.md) · [Oracle](../../tests/oracles/repository/repository-order.oracle.test.ts) · REPO-ORDER-01, REPO-COMMUNITY-01, REPO-FORK-PAGE-01
 - [organization-map](repository/organization-map.md) · [Oracle](../../tests/oracles/repository/repository-organization-map.oracle.test.ts) · ORG-MAP-01
-- [owner-projection](repository/owner-projection.md) · [Oracle](../../tests/oracles/repository/repository-owner-projection.oracle.test.ts) · REPO-OWNER-PROJECTION-01
+- [owner-projection](repository/owner-projection.md) · [Oracle](../../tests/oracles/repository/repository-owner-projection.oracle.test.ts) · REPO-OWNER-PROJECTION-01, ORG-MEMBERSHIP-01, REPO-PROJECTION-01
 - [publication-identity](repository/publication-identity.md) · [Oracle](../../tests/oracles/repository/repository-publication-identity.oracle.test.ts) · REPO-PUBLICATION-IDENTITY-01
 - [publication](repository/publication.md) · [Oracle](../../tests/oracles/repository/repository-publication.oracle.test.ts) · REPO-PUBLICATION-01, REPO-TRANSFER-01
 - [relations](repository/relations.md) · [Oracle](../../tests/oracles/repository/repository-relations.oracle.test.ts) · REPO-RELATION-01

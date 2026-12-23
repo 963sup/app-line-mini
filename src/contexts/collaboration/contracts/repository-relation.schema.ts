@@ -1,7 +1,7 @@
 import { publicResourceId } from './repository-resource-fields.schema.ts'
 import * as v from 'valibot'
 import { issueResource } from './repository-issue.schema.ts'
-import { publicUser } from './repository-projection.schema.ts'
+import { publicUser } from './repository-projection-fields.schema.ts'
 
 export { publicationIdentity } from '../domain/repository-publication-identity.vo.ts'
 export { retainedCommit } from '../domain/repository-relation.vo.ts'

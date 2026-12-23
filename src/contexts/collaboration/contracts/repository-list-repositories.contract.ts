@@ -6,7 +6,7 @@ import {
   repositoryIdentityFields,
   repositoryProjectionFields,
   repositoryStateFields,
-} from './repository-projection.schema.ts'
+} from './repository-projection-fields.schema.ts'
 
 export function directoryPage<
   T extends {

@@ -1,6 +1,6 @@
 import * as v from 'valibot'
 import { failure, pagination } from './repository-version-resource.schema.ts'
-import { publicUser } from './repository-projection.schema.ts'
+import { publicUser } from './repository-projection-fields.schema.ts'
 
 export const listAssigneesContract = {
   operationId: 'repository.relation.listAssignees',

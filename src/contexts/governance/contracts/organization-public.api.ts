@@ -121,8 +121,7 @@ export function compareByTitle(a: TitledResource, b: TitledResource) {
 }
 
 export {
-  organizationOwner,
+  membershipSchemas,
   organizationOwnerIdentity,
-  publicUser,
   publicUserIdentity,
 } from './organization-membership-rest.schema.ts'

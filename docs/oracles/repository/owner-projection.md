@@ -20,6 +20,14 @@ organizationRepositoryIdentity(request, ownerId, login, { id: 'repo', name: 'wor
 相同公開名稱的個人與組織必須具有完整且一致的七種帳號關係 URL。
 組織保留其身分類型、穩定識別及組織管理入口。
 
+### ORG-MEMBERSHIP-01
+
+Membership resources preserve scoped addresses, public identities, role vocabularies and refusal details.
+
+### REPO-PROJECTION-01
+
+Directory summaries withhold history and viewer identity. Details require complete, valid history and distinguish publication from creation.
+
 ## Authority
 
 [GitHub REST repositories](https://docs.github.com/en/rest/repos/repos)

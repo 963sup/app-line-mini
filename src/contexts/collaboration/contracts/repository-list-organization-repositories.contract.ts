@@ -1,4 +1,4 @@
-import { organizationRepositoryFields } from './repository-projection.schema.ts'
+import { organizationRepositoryFields } from './repository-projection-fields.schema.ts'
 import * as v from 'valibot'
 import {
   hasDirectoryForkDisclosure,

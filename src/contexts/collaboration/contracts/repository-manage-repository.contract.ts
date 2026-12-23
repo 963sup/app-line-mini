@@ -5,7 +5,7 @@ import {
   repositoryDetailFields,
   repositoryFeatureInput,
   repositoryIdentityFields,
-} from './repository-projection.schema.ts'
+} from './repository-projection-fields.schema.ts'
 import { isInputRecord } from '../../../core/operation/operation-record.core.ts'
 import { resourceFieldSchema, resourceInputSchema } from './repository-resource-fields.schema.ts'
 import * as v from 'valibot'

@@ -1,6 +1,6 @@
 import { jobResults, validJobHistory } from '../domain/repository-actions-jobs.service.ts'
 import { conclusions, runStatuses, validRunHistory } from '../domain/repository-actions-run.vo.ts'
-import { minimalRepository, repositoryPaths } from './repository-projection.schema.ts'
+import { minimalRepository, repositoryPaths } from './repository-projection-fields.schema.ts'
 import { calendarDayTimestamp, utcDayMs } from '../../../core/time/time-calendar-day.core.ts'
 import { pagination } from './repository-version-resource.schema.ts'
 import * as v from 'valibot'

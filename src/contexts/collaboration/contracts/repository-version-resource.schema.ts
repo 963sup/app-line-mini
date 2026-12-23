@@ -3,7 +3,7 @@ import {
   repositoryDetailFields,
   repositoryIdentityFields,
   repositoryPaths,
-} from './repository-projection.schema.ts'
+} from './repository-projection-fields.schema.ts'
 import * as v from 'valibot'
 import { publicResourceId, resourceFieldSchema } from './repository-resource-fields.schema.ts'
 

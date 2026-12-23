@@ -146,6 +146,8 @@
     ["edit-repository-settings", "擁有者是否可依觀察版本改變功能政策？", "commit", ["principal", "repository", "owner"], ["repository.settings"]],
     ["allocate-work-number", "同一筆交易可配置哪個未使用的庫內編號？", "commit", ["repository", "work-counter", "pull-history", "issue"], ["repository.shared-number"]],
     ["transfer-repository", "移轉時應如何撤銷原有授權與公開狀態？", "commit", ["principal","repository","owner","grant"], ["repository.transfer-boundary"]],
+    ["project-membership", "已授權的組織與團隊成員回應應保留哪些身分與角色？", "compute", ["membership","account"], ["membership.projection"]],
+    ["project-repository", "清單與詳細資料可揭露哪些儲存庫欄位與歷史？", "compute", ["repository","document-history"], ["repository.projection"]],
     ["edit-issue-content", "編輯內容或中繼資料時如何驗證權限與內容版次？", "commit", ["principal","repository","issue"], ["issue.content-revision"]],
     ["publish-repository", "擁有者可否依觀察到的公開版本異動此儲存庫？", "commit", ["principal", "repository", "owner"], ["repository.publication-version"]],
     ["resolve-work-reference", "目前使用者能否透過名稱與編號唯一定位工作？", "read", ["principal", "username", "repository-name", "repository", "issue", "pull-history"], ["repository.work-reference"]],

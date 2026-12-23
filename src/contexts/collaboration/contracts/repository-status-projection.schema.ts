@@ -1,5 +1,5 @@
 import type { PublicationRecord } from '../domain/repository-relation.vo.ts'
-import { publicUserIdentity } from './repository-projection.schema.ts'
+import { publicUserIdentity } from './repository-projection-fields.schema.ts'
 import { publicationIdentity } from '../domain/repository-publication-identity.vo.ts'
 
 type StatusRecord = Extract<PublicationRecord, { kind: 'statuses' }>

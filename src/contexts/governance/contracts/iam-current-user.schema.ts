@@ -1,5 +1,7 @@
 import * as v from 'valibot'
-import { publicUser } from './iam-public.api.ts'
+import { membershipSchemas } from './iam-public.api.ts'
+
+const { publicUser } = membershipSchemas()
 
 const count = v.pipe(v.number(), v.safeInteger(), v.minValue(0))
 

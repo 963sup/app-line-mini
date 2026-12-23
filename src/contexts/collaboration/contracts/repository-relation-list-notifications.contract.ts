@@ -1,5 +1,5 @@
 import * as v from 'valibot'
-import { minimalRepository } from './repository-projection.schema.ts'
+import { minimalRepository } from './repository-projection-fields.schema.ts'
 import { failure, pagination } from './repository-version-resource.schema.ts'
 import { date, flag, text } from './repository-relation.schema.ts'
 

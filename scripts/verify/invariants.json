@@ -1,5 +1,7 @@
 [
   ["grant.removal","repository/repository","authorization",["GRANT-REMOVAL-01"],[],[]],
+  ["membership.projection","organization/membership","domain",["ORG-MEMBERSHIP-01"],[],[]],
+  ["repository.projection","repository/repository","domain",["REPO-PROJECTION-01"],[],[]],
   ["repository.transfer-boundary","repository/repository","domain",["REPO-TRANSFER-01"],[],[]],
   ["issue.content-revision","repository/issue","domain",["REPO-ISSUE-EDIT-01"],[],[]],
   ["workflow.current-attempt", "repository/actions", "domain", ["REPO-ACTIONS-01", "REPO-ACTIONS-02"], ["repository/actionRun/delete", "repository/actions/manual/cancel", "repository/actions/manual/rerun"], ["tests/properties/properties-repository-workflow.test.ts#deletes only completed runs in a writable current owner generation", "tests/properties/properties-repository-workflow.test.ts#never lets a delayed queue item consume a newer retry", "tests/properties/properties-repository-workflow.test.ts#returns the same cancellation receipt, rejects a changed request and fences terminal attempts", "tests/properties/properties-repository-workflow.test.ts#retries only failed jobs with trusted prior results and projects the audit trail"]],

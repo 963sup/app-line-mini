@@ -6,9 +6,8 @@ import type { RepositoryFeatures } from '../domain/repository-definition.factory
 import * as v from 'valibot'
 import {
   isOrganizationId,
-  organizationOwner,
+  membershipSchemas,
   organizationOwnerIdentity,
-  publicUser,
   publicUserIdentity,
 } from '../../governance/contracts/organization-public.api.ts'
 import { repositoryRoles } from './repository-role.schema.ts'
@@ -21,117 +20,183 @@ export {
 } from './repository-features.schema.ts'
 export { repositoryPaths } from './repository-path.schema.ts'
 
-export {
-  publicUser,
-  publicUserIdentity,
-} from '../../governance/contracts/organization-public.api.ts'
+export { publicUserIdentity } from '../../governance/contracts/organization-public.api.ts'
 
-/** The directory and activity projections disclose only fields present in the authorized source row. */
-export const repositoryProjectionFields = {
-  id: publicResourceId,
-  name: v.string(),
-  capabilities: v.optional(
-    v.object({
-      ownerSettings: v.boolean(),
-      canWrite: v.boolean(),
-      canManageAccess: v.boolean(),
-      canMaintainSettings: v.boolean(),
-    }),
-  ),
-  collaborationRole: v.optional(v.picklist(repositoryRoles)),
-  address: v.optional(v.string()),
-  addressRadiusMeters: v.optional(v.number()),
-  additionalSites: v.optional(
-    v.array(
+export function repositorySchemas() {
+  const { publicUser, organizationOwner } = membershipSchemas()
+  /** The directory and activity projections disclose only fields present in the authorized source row. */
+  const repositoryProjectionFields = {
+    id: publicResourceId,
+    name: v.string(),
+    capabilities: v.optional(
       v.object({
-        address: v.string(),
-        addressCenter: v.string(),
-        addressRadiusMeters: v.optional(v.number()),
+        ownerSettings: v.boolean(),
+        canWrite: v.boolean(),
+        canManageAccess: v.boolean(),
+        canMaintainSettings: v.boolean(),
       }),
     ),
-  ),
-  addressCenter: v.optional(v.string()),
-  description: v.optional(v.string()),
-  homepage: v.optional(v.string()),
-  modifiedAt: v.optional(v.number()),
-  viewGeneration: v.optional(v.string()),
-  governanceVersion: v.optional(v.number()),
-  isTemplate: v.optional(v.boolean()),
-  features: v.optional(
-    v.object({
-      mergeTitle: v.optional(v.picklist(['PR_TITLE', 'MERGE_MESSAGE'])),
-      mergeMessage: v.optional(v.picklist(['PR_BODY', 'PR_TITLE', 'BLANK'])),
-      externalProposals: v.optional(v.boolean()),
-      downloads: v.optional(v.boolean()),
-      issues: v.optional(v.boolean()),
-      projects: v.optional(v.boolean()),
-      wiki: v.optional(v.boolean()),
-      discussions: v.optional(v.boolean()),
-      forking: v.optional(v.boolean()),
-      updateBranch: v.optional(v.boolean()),
-      mergeCommit: v.optional(v.boolean()),
-      pullRequests: v.optional(v.boolean()),
-    }),
-  ),
-  summaryOnly: v.optional(v.literal(true)),
-  visibility: v.optional(
-    v.object({
-      visible: v.boolean(),
-      version: v.number(),
-      kind: v.optional(v.literal('internal')),
-    }),
-  ),
-  archived: v.optional(v.literal(true)),
-}
+    collaborationRole: v.optional(v.picklist(repositoryRoles)),
+    address: v.optional(v.string()),
+    addressRadiusMeters: v.optional(v.number()),
+    additionalSites: v.optional(
+      v.array(
+        v.object({
+          address: v.string(),
+          addressCenter: v.string(),
+          addressRadiusMeters: v.optional(v.number()),
+        }),
+      ),
+    ),
+    addressCenter: v.optional(v.string()),
+    description: v.optional(v.string()),
+    homepage: v.optional(v.string()),
+    modifiedAt: v.optional(v.number()),
+    viewGeneration: v.optional(v.string()),
+    governanceVersion: v.optional(v.number()),
+    isTemplate: v.optional(v.boolean()),
+    features: v.optional(
+      v.object({
+        mergeTitle: v.optional(v.picklist(['PR_TITLE', 'MERGE_MESSAGE'])),
+        mergeMessage: v.optional(v.picklist(['PR_BODY', 'PR_TITLE', 'BLANK'])),
+        externalProposals: v.optional(v.boolean()),
+        downloads: v.optional(v.boolean()),
+        issues: v.optional(v.boolean()),
+        projects: v.optional(v.boolean()),
+        wiki: v.optional(v.boolean()),
+        discussions: v.optional(v.boolean()),
+        forking: v.optional(v.boolean()),
+        updateBranch: v.optional(v.boolean()),
+        mergeCommit: v.optional(v.boolean()),
+        pullRequests: v.optional(v.boolean()),
+      }),
+    ),
+    summaryOnly: v.optional(v.literal(true)),
+    visibility: v.optional(
+      v.object({
+        visible: v.boolean(),
+        version: v.number(),
+        kind: v.optional(v.literal('internal')),
+      }),
+    ),
+    archived: v.optional(v.literal(true)),
+  }
 
-export const repositoryIdentityFields = {
-  id: publicResourceId,
-  node_id: v.string(),
-  name: v.string(),
-  owner: v.union([publicUser, organizationOwner]),
-  full_name: v.string(),
-  html_url: v.string(),
-  url: v.string(),
-  collaborators_url: v.string(),
-  issues_url: v.string(),
-  issue_comment_url: v.string(),
-  pulls_url: v.string(),
-  forks_url: v.string(),
-  branches_url: v.string(),
-  commits_url: v.string(),
-  contents_url: v.string(),
-  compare_url: v.string(),
-  tags_url: v.string(),
-  contributors_url: v.string(),
-  stargazers_url: v.string(),
-  subscribers_url: v.string(),
-  archive_url: v.string(),
-  assignees_url: v.string(),
-  comments_url: v.string(),
-  deployments_url: v.string(),
-  downloads_url: v.string(),
-  events_url: v.string(),
-  hooks_url: v.string(),
-  issue_events_url: v.string(),
-  languages_url: v.string(),
-  merges_url: v.string(),
-  notifications_url: v.string(),
-  releases_url: v.string(),
-  statuses_url: v.string(),
-  subscription_url: v.string(),
-  teams_url: v.string(),
-  labels_url: v.string(),
-  milestones_url: v.string(),
-}
-export const minimalRepository = v.object({
-  ...repositoryIdentityFields,
-  private: v.boolean(),
-  description: v.nullable(v.string()),
-  fork: v.boolean(),
-})
-export const organizationRepositoryFields = {
-  ...repositoryIdentityFields,
-  owner: organizationOwner,
+  const repositoryIdentityFields = {
+    id: publicResourceId,
+    node_id: v.string(),
+    name: v.string(),
+    owner: v.union([publicUser, organizationOwner]),
+    full_name: v.string(),
+    html_url: v.string(),
+    url: v.string(),
+    collaborators_url: v.string(),
+    issues_url: v.string(),
+    issue_comment_url: v.string(),
+    pulls_url: v.string(),
+    forks_url: v.string(),
+    branches_url: v.string(),
+    commits_url: v.string(),
+    contents_url: v.string(),
+    compare_url: v.string(),
+    tags_url: v.string(),
+    contributors_url: v.string(),
+    stargazers_url: v.string(),
+    subscribers_url: v.string(),
+    archive_url: v.string(),
+    assignees_url: v.string(),
+    comments_url: v.string(),
+    deployments_url: v.string(),
+    downloads_url: v.string(),
+    events_url: v.string(),
+    hooks_url: v.string(),
+    issue_events_url: v.string(),
+    languages_url: v.string(),
+    merges_url: v.string(),
+    notifications_url: v.string(),
+    releases_url: v.string(),
+    statuses_url: v.string(),
+    subscription_url: v.string(),
+    teams_url: v.string(),
+    labels_url: v.string(),
+    milestones_url: v.string(),
+  }
+  const minimalRepository = v.object({
+    ...repositoryIdentityFields,
+    private: v.boolean(),
+    description: v.nullable(v.string()),
+    fork: v.boolean(),
+  })
+  const organizationRepositoryFields = {
+    ...repositoryIdentityFields,
+    owner: organizationOwner,
+  }
+  // Data revisions preserve history and require an explicit, authorized publication.
+  const disabled = v.optional(v.literal(false))
+  const publicationPolicy = {
+    allow_squash_merge: disabled,
+    allow_rebase_merge: disabled,
+    allow_auto_merge: disabled,
+    delete_branch_on_merge: disabled,
+    use_squash_pr_title_as_default: disabled,
+    squash_merge_commit_title: v.optional(v.never('No consolidated revisions')),
+    squash_merge_commit_message: v.optional(v.never('No consolidated revisions')),
+  }
+  const count = v.pipe(v.number(), v.safeInteger(), v.minValue(0))
+  const repositorySocialFields = {
+    forks: count,
+    forks_count: count,
+    network_count: count,
+    watchers: count,
+    watchers_count: count,
+    stargazers_count: count,
+    subscribers_count: count,
+  }
+  const historyFields = {
+    size: count,
+    language: v.nullable(v.string()),
+    ...repositorySocialFields,
+    open_issues: count,
+    open_issues_count: count,
+    created_at: v.string(),
+    updated_at: v.string(),
+    pushed_at: v.pipe(v.string(), v.isoTimestamp()),
+    last_snapshot_at: v.nullable(v.pipe(v.string(), v.isoTimestamp())),
+    default_branch: v.pipe(v.string(), v.nonEmpty()),
+    fork: v.boolean(),
+  }
+  const repositoryDetailFields = {
+    is_template: v.boolean(),
+    ...repositoryFeatureFields,
+    mirror_url: v.nullable(v.string()),
+    license: v.null(),
+    disabled: v.boolean(),
+    ...historyFields,
+    description: v.nullable(v.string()),
+    homepage: v.nullable(v.string()),
+    private: v.boolean(),
+    archived: v.boolean(),
+    visibility: v.picklist(['public', 'private', 'internal']),
+    governanceVersion: v.optional(count),
+    visibilityVersion: v.optional(v.pipe(v.number(), v.safeInteger(), v.minValue(0))),
+  }
+  // Directory summaries can omit protected history. GET and PATCH detail cannot.
+  const repositoryStateFields = {
+    ...repositoryDetailFields,
+    ...v.partial(v.object(historyFields)).entries,
+  }
+
+  return {
+    repositoryProjectionFields,
+    repositoryIdentityFields,
+    minimalRepository,
+    organizationRepositoryFields,
+    publicationPolicy,
+    repositorySocialFields,
+    repositoryDetailFields,
+    repositoryStateFields,
+    publicUser,
+  }
 }
 export function repositoryOwner(request: Request, ownerId: string, login: string) {
   return isOrganizationId(ownerId)
@@ -212,27 +277,6 @@ export function directoryIdentity(
   }
 }
 
-// Data revisions preserve history and require an explicit, authorized publication.
-const disabled = v.optional(v.literal(false))
-export const publicationPolicy = {
-  allow_squash_merge: disabled,
-  allow_rebase_merge: disabled,
-  allow_auto_merge: disabled,
-  delete_branch_on_merge: disabled,
-  use_squash_pr_title_as_default: disabled,
-  squash_merge_commit_title: v.optional(v.never('No consolidated revisions')),
-  squash_merge_commit_message: v.optional(v.never('No consolidated revisions')),
-}
-const count = v.pipe(v.number(), v.safeInteger(), v.minValue(0))
-export const repositorySocialFields = {
-  forks: count,
-  forks_count: count,
-  network_count: count,
-  watchers: count,
-  watchers_count: count,
-  stargazers_count: count,
-  subscribers_count: count,
-}
 // GitHub REST retains both legacy watcher aliases for stars.
 /** Count authorized direct forks and all readable derivatives of the same root separately. */
 export function repositorySocialCounts(
@@ -250,39 +294,6 @@ export function repositorySocialCounts(
     stargazers_count: stars,
     subscribers_count: subscribers,
   }
-}
-const historyFields = {
-  size: count,
-  language: v.nullable(v.string()),
-  ...repositorySocialFields,
-  open_issues: count,
-  open_issues_count: count,
-  created_at: v.string(),
-  updated_at: v.string(),
-  pushed_at: v.pipe(v.string(), v.isoTimestamp()),
-  last_snapshot_at: v.nullable(v.pipe(v.string(), v.isoTimestamp())),
-  default_branch: v.pipe(v.string(), v.nonEmpty()),
-  fork: v.boolean(),
-}
-export const repositoryDetailFields = {
-  is_template: v.boolean(),
-  ...repositoryFeatureFields,
-  mirror_url: v.nullable(v.string()),
-  license: v.null(),
-  disabled: v.boolean(),
-  ...historyFields,
-  description: v.nullable(v.string()),
-  homepage: v.nullable(v.string()),
-  private: v.boolean(),
-  archived: v.boolean(),
-  visibility: v.picklist(['public', 'private', 'internal']),
-  governanceVersion: v.optional(count),
-  visibilityVersion: v.optional(v.pipe(v.number(), v.safeInteger(), v.minValue(0))),
-}
-// Directory summaries can omit protected history. GET and PATCH detail cannot.
-export const repositoryStateFields = {
-  ...repositoryDetailFields,
-  ...v.partial(v.object(historyFields)).entries,
 }
 type RepositorySnapshot = {
   isTemplate?: boolean
@@ -356,10 +367,12 @@ export function repositoryState(row: RepositorySnapshot) {
   }
 }
 
-const detailState = v.object(repositoryDetailFields)
 export function repositoryDetail(row: RepositorySnapshot) {
   if (row.summaryOnly || !row.historyLoaded) return
-  const parsed = v.safeParse(detailState, repositoryState(row))
+  const parsed = v.safeParse(
+    v.object(repositorySchemas().repositoryDetailFields),
+    repositoryState(row),
+  )
   return parsed.success ? parsed.output : undefined
 }
 

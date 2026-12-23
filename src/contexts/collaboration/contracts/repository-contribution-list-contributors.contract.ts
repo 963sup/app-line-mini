@@ -1,5 +1,5 @@
 import * as v from 'valibot'
-import { publicUser } from './repository-projection.schema.ts'
+import { publicUser } from './repository-projection-fields.schema.ts'
 import { failure, pagination, resource } from './repository-version-resource.schema.ts'
 
 const contributions = v.pipe(v.number(), v.safeInteger(), v.minValue(1))

@@ -3,7 +3,7 @@ import {
   membershipPath,
   organizationSummary,
   teamMembershipPath,
-} from './organization-membership-rest.schema.ts'
+} from './organization-membership-rest-fields.schema.ts'
 import { governanceScope } from './organization-ownership-input.schema.ts'
 
 export const notificationSetting = v.picklist(['notifications_enabled', 'notifications_disabled'])

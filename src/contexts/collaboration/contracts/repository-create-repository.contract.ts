@@ -4,7 +4,7 @@ import {
   repositoryFeatureInput,
   repositoryIdentityFields,
   repositorySocialFields,
-} from './repository-projection.schema.ts'
+} from './repository-projection-fields.schema.ts'
 import { validHomepage } from '../domain/repository-definition.factory.ts'
 import * as v from 'valibot'
 import { resourceFieldSchema } from './repository-resource-fields.schema.ts'

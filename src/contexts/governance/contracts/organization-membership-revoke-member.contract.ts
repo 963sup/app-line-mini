@@ -1,5 +1,5 @@
 import * as v from 'valibot'
-import { membershipRemoved, teamAddress } from './organization-membership-rest.schema.ts'
+import { membershipRemoved, teamAddress } from './organization-membership-rest-fields.schema.ts'
 
 export const revokeMemberContract = {
   operationId: 'organization.membership.revokeMember',

@@ -179,6 +179,11 @@ const applicationFeatures: Record<string, string> = {
   'resource-manage-knowledge-entry.command.ts': 'information',
 }
 export function sourceFeature(file: string) {
+  // These REST projections are owned by the corresponding domain features.
+  if (file === 'src/contexts/governance/contracts/organization-membership-rest.schema.ts')
+    return 'organization/membership'
+  if (file === 'src/contexts/collaboration/contracts/repository-projection.schema.ts')
+    return 'repository/repository'
   const owner = ownerOf(file)
   if (!owner) return
   const name = file.split('/').at(-1)!

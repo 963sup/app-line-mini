@@ -1,4 +1,4 @@
-import { repositoryDetailFields } from './repository-projection.schema.ts'
+import { repositoryDetailFields } from './repository-projection-fields.schema.ts'
 import { utcTimestamp } from './repository-resource-fields.schema.ts'
 import * as v from 'valibot'
 import { listRepositoriesContract } from './repository-list-repositories.contract.ts'

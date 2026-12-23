@@ -1,8 +1,9 @@
-import { publicUser } from '../../governance/contracts/organization-public.api.ts'
+import { membershipSchemas } from '../../governance/contracts/organization-public.api.ts'
 import * as v from 'valibot'
 import { isAsciiResourceId } from '../../../core/resource/resource-input.core.ts'
 import { resourceFieldSchema } from './project-resource-fields.schema.ts'
 
+const { publicUser } = membershipSchemas()
 const positive = v.pipe(v.string(), v.regex(/^[1-9][0-9]*$/), v.transform(Number), v.safeInteger())
 const owner = { login: resourceFieldSchema, expectedSubject: v.optional(resourceFieldSchema) }
 const project = { ...owner, project_number: positive }
