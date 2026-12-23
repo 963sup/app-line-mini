@@ -38,6 +38,10 @@ A direct grant cannot redefine ownership, skip user lookup or overflow a revisio
 
 Only active postbacks become push commands, preserving source order and event IDs until inbox deduplication.
 
+### GRANT-REMOVAL-01
+
+Removal clears both direct access paths atomically, preserves siblings and never revokes ownership.
+
 ## Authority
 
 - reader — Repository direct grant policy and versioned access contract
@@ -74,6 +78,7 @@ Only active postbacks become push commands, preserving source order and event ID
 
 現有五項契約沿用原始 ID。其他授權組合與外部服務故障情境仍在範圍外。
 */
+import * as grants from '../../../src/contexts/collaboration/domain/repository-grants.policy.ts'
 import { selectEvents } from '../../../src/infrastructure/integrations/line/messaging/events/line-events.protocol.ts'
 import { HTTPFetchError } from '@line/bot-sdk'
 import { differs, oracleProperty, pass } from '@tanstack/oracles'
@@ -504,6 +509,70 @@ oracleProperty({
       name: 'lost batch',
       history: { constructed: 'reverse' },
       law: 'admission',
+      corrupt: () => [],
+    },
+  ],
+})
+
+oracleProperty<number, unknown>({
+  id: 'GRANT-REMOVAL-01',
+  law: {
+    statement:
+      'Removal clears both direct access paths atomically, preserves siblings and never revokes ownership.',
+    authority: 'repository-grants.policy public contract',
+    limits: 'Pure inputs and returned values, without storage.',
+  },
+  owns: ['src/contexts/collaboration/domain/repository-grants.policy.ts#changeDirectGrant'],
+  histories: [0],
+  label: () => 'boundary matrix',
+  model: () => [
+    { status: 'invalid' },
+    { status: 'ok' },
+    { status: 'conflict' },
+    {
+      status: 'ok',
+      update: { directReaders: ['s'], directRoles: [{ uid: 's', role: 'read' }], accessVersion: 2 },
+    },
+    { status: 'ok', update: { directReaders: [], directRoles: [], accessVersion: 2 } },
+    { status: 'ok', update: { directReaders: [], directRoles: [], accessVersion: 2 } },
+  ],
+  driver(_history, observe) {
+    try {
+      const api = grants
+
+      const remove = (
+        uid: string,
+        version: number,
+        directReaders?: Array<string>,
+        directRoles?: Array<{ uid: string; role: string }>,
+      ) =>
+        api.changeDirectGrant(
+          { ownerId: 'o', archived: true, accessVersion: version, directReaders, directRoles },
+          { uid, version, action: 'remove-collaborator' },
+          false,
+          false,
+        )
+      const role = { uid: 'u', role: 'write' }
+      observe('matrix', [
+        remove('o', 1),
+        remove('u', 1),
+        remove('u', Number.MAX_SAFE_INTEGER, ['u']),
+        remove('u', 1, ['s', 'u'], [role, { uid: 's', role: 'read' }]),
+        remove('u', 1, ['u']),
+        remove('u', 1, [], [role]),
+      ])
+    } catch (error) {
+      observe('unexpected exception', String(error))
+    }
+  },
+  check: (_, trace, expected) =>
+    differs('matrix', 'GRANT-REMOVAL-01', trace, [{ checkpoint: 'matrix', value: expected }]) ??
+    pass,
+  calibrations: [
+    {
+      name: 'lost decisions',
+      law: 'GRANT-REMOVAL-01',
+      history: { enumerated: 0 },
       corrupt: () => [],
     },
   ],

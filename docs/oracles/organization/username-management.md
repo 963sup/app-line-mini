@@ -18,6 +18,10 @@ managedUsername(actor, target, store, limit) // → no write when the actor is n
 
 個人名稱限仍存在的本人管理。組織名稱限仍存在且同時在直接名冊與直接擁有者名單的主體管理。額外限制只能縮小資格。
 
+### ORG-INITIAL-ADDRESS-01
+
+Initial child names normalize whitespace and bind the exact generation.
+
 ## Authority
 
 [組織名冊與名稱保留](../../../docs/domain/organization.model.md#model) 與 [網址管理條件](../../../docs/domain/organization.model.md#domain-username-cases)。

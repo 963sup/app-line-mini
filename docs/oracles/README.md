@@ -30,7 +30,7 @@
 
 ## integration
 
-- [access-delivery](integration/access-delivery.md) · [Oracle](../../tests/oracles/integration/integration-access-delivery.oracle.test.ts) · reader, delivery, personal-role, grant-boundary, admission
+- [access-delivery](integration/access-delivery.md) · [Oracle](../../tests/oracles/integration/integration-access-delivery.oracle.test.ts) · reader, delivery, personal-role, grant-boundary, admission, GRANT-REMOVAL-01
 - [conversation](integration/conversation.md) · [Oracle](../../tests/oracles/integration/integration-conversation.oracle.test.ts) · CONV-CHECK-01, CONV-SUMMARY-01, CONV-CANDIDATE-01, CONV-MEDIA-01
 - [dispatch](integration/dispatch.md) · [Oracle](../../tests/oracles/integration/integration-dispatch.oracle.test.ts) · MSG-DISPATCH-01
 - [google-calendar](integration/google-calendar.md) · [Oracle](../../tests/oracles/integration/integration-google-calendar.oracle.test.ts) · GOOGLE-CALENDAR-01
@@ -61,7 +61,7 @@
 - [team-membership](organization/team-membership.md) · [Oracle](../../tests/oracles/organization/organization-team-membership.oracle.test.ts) · IAM-MEM-01
 - [team-projection](organization/team-projection.md) · [Oracle](../../tests/oracles/organization/organization-team-projection.oracle.test.ts) · ORG-TEAM-03, ORG-TEAM-04
 - [team](organization/team.md) · [Oracle](../../tests/oracles/organization/organization-team.oracle.test.ts) · ORG-TEAM-01, ORG-TEAM-02
-- [username-management](organization/username-management.md) · [Oracle](../../tests/oracles/organization/organization-username-management.oracle.test.ts) · ORG-NAME-01
+- [username-management](organization/username-management.md) · [Oracle](../../tests/oracles/organization/organization-username-management.oracle.test.ts) · ORG-NAME-01, ORG-INITIAL-ADDRESS-01
 
 ## preference
 
@@ -80,18 +80,18 @@
 
 - [actions](repository/actions.md) · [Oracle](../../tests/oracles/repository/repository-actions.oracle.test.ts) · REPO-ACTIONS-01, REPO-ACTIONS-02
 - [address-number](repository/address-number.md) · [Oracle](../../tests/oracles/repository/repository-address-number.oracle.test.ts) · REPO-NUMBER-01, REPO-REFERENCE-01, REPO-LOCATOR-01, REPO-PATH-01
-- [document](repository/document.md) · [Oracle](../../tests/oracles/repository/repository-document.oracle.test.ts) · REPO-DOCUMENT-01
+- [document](repository/document.md) · [Oracle](../../tests/oracles/repository/repository-document.oracle.test.ts) · REPO-DOCUMENT-01, REPO-DOCUMENT-02
 - [enterprise-team](repository/enterprise-team.md) · [Oracle](../../tests/oracles/repository/repository-enterprise-team.oracle.test.ts) · REPO-ET-01, REPO-ET-02
 - [group-delivery](repository/group-delivery.md) · [Oracle](../../tests/oracles/repository/repository-group-delivery.oracle.test.ts) · REPO-GROUP-01
 - [internal-visibility](repository/internal-visibility.md) · [Oracle](../../tests/oracles/repository/repository-internal-visibility.oracle.test.ts) · REPO-VIS-01, REPO-VIS-02, REPO-VIS-03, REPO-VIS-04, REPO-VIS-05
-- [issue-classification](repository/issue-classification.md) · [Oracle](../../tests/oracles/repository/repository-issue-classification.oracle.test.ts) · REPO-ISSUE-CLASSIFY-01
+- [issue-classification](repository/issue-classification.md) · [Oracle](../../tests/oracles/repository/repository-issue-classification.oracle.test.ts) · REPO-ISSUE-CLASSIFY-01, REPO-ISSUE-EDIT-01
 - [issue-participation](repository/issue-participation.md) · [Oracle](../../tests/oracles/repository/repository-issue-participation.oracle.test.ts) · REPO-ISSUE-ACTORS-01
 - [issue-relations](repository/issue-relations.md) · [Oracle](../../tests/oracles/repository/repository-issue-relations.oracle.test.ts) · REPO-GRAPH-01
 - [order](repository/order.md) · [Oracle](../../tests/oracles/repository/repository-order.oracle.test.ts) · REPO-ORDER-01, REPO-COMMUNITY-01, REPO-FORK-PAGE-01
 - [organization-map](repository/organization-map.md) · [Oracle](../../tests/oracles/repository/repository-organization-map.oracle.test.ts) · ORG-MAP-01
 - [owner-projection](repository/owner-projection.md) · [Oracle](../../tests/oracles/repository/repository-owner-projection.oracle.test.ts) · REPO-OWNER-PROJECTION-01
 - [publication-identity](repository/publication-identity.md) · [Oracle](../../tests/oracles/repository/repository-publication-identity.oracle.test.ts) · REPO-PUBLICATION-IDENTITY-01
-- [publication](repository/publication.md) · [Oracle](../../tests/oracles/repository/repository-publication.oracle.test.ts) · REPO-PUBLICATION-01
+- [publication](repository/publication.md) · [Oracle](../../tests/oracles/repository/repository-publication.oracle.test.ts) · REPO-PUBLICATION-01, REPO-TRANSFER-01
 - [relations](repository/relations.md) · [Oracle](../../tests/oracles/repository/repository-relations.oracle.test.ts) · REPO-RELATION-01
 - [settings](repository/settings.md) · [Oracle](../../tests/oracles/repository/repository-settings.oracle.test.ts) · REPO-SETTINGS-01
 - [status-projection](repository/status-projection.md) · [Oracle](../../tests/oracles/repository/repository-status-projection.oracle.test.ts) · REPO-STATUS-PROJECTION-01

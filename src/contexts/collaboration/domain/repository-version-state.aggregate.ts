@@ -2,7 +2,6 @@ import type { DataFormat } from './repository-version-control-data-document.enti
 import type { Branch } from './repository-version-control-branch.entity.ts'
 import { createCommit, reachableCommits } from './repository-version-control-commit.entity.ts'
 import type { Commit, SnapshotEntry } from './repository-version-control-commit.entity.ts'
-import { push } from './repository-version-control-push.service.ts'
 import type { Fork } from './repository-version-control-fork.service.ts'
 import type { PullRequest } from './repository-review-pull-request.aggregate.ts'
 import type { Tag } from './repository-version-control-tag.entity.ts'
@@ -59,7 +58,7 @@ type InitialHistoryShape = {
 }
 
 function pristineInitialBranch(state: InitialHistoryShape): Branch | undefined {
-  const branch = state.branches.at(0)
+  const [branch] = state.branches
   if (
     state.defaultBranch === 'main' &&
     state.branches.length === 1 &&
@@ -67,7 +66,7 @@ function pristineInitialBranch(state: InitialHistoryShape): Branch | undefined {
     !state.tags?.length &&
     !state.retiredBranches?.length &&
     !state.fork &&
-    branch?.name === 'main' &&
+    branch.name === 'main' &&
     !branch.protected &&
     branch.repositoryId === state.repositoryId &&
     branch.rootRepositoryId === state.repositoryId
@@ -158,9 +157,8 @@ export function commitToBranch(
     parent,
   )
   if (!commit) return { status: 'invalid' }
-  map.set(commit.id, commit)
-  const next = push(branch, expectedHeadCommitId, commit.id, map)
-  if (!next) return { status: 'conflict' }
+  // A freshly constructed child of the verified HEAD is already a fast-forward.
+  const next = Object.freeze({ ...branch, headCommitId: commit.id })
   return {
     status: 'ok',
     commitId: commit.id,

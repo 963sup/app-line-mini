@@ -1,4 +1,7 @@
 [
+  ["grant.removal","repository/repository","authorization",["GRANT-REMOVAL-01"],[],[]],
+  ["repository.transfer-boundary","repository/repository","domain",["REPO-TRANSFER-01"],[],[]],
+  ["issue.content-revision","repository/issue","domain",["REPO-ISSUE-EDIT-01"],[],[]],
   ["workflow.current-attempt", "repository/actions", "domain", ["REPO-ACTIONS-01", "REPO-ACTIONS-02"], ["repository/actionRun/delete", "repository/actions/manual/cancel", "repository/actions/manual/rerun"], ["tests/properties/properties-repository-workflow.test.ts#deletes only completed runs in a writable current owner generation", "tests/properties/properties-repository-workflow.test.ts#never lets a delayed queue item consume a newer retry", "tests/properties/properties-repository-workflow.test.ts#returns the same cancellation receipt, rejects a changed request and fences terminal attempts", "tests/properties/properties-repository-workflow.test.ts#retries only failed jobs with trusted prior results and projects the audit trail"]],
   ["file.authorized-read", "resource/information", "application", ["RES-READ-01"], ["content/file.download", "content/file/read-files/list", "content/file/read-files/history"], ["tests/e2e/e2e-information.spec.ts#lost publication acknowledgement and competing revisions retain only committed objects", "tests/properties/properties-file-query.test.ts#does not expose file titles or fixed versions retained after a rejected refresh", "tests/e2e/e2e-information.spec.ts#the browser refreshes files after losing the upload response and reuses the same intent", "tests/e2e/e2e-information.spec.ts#the same actor and request in two repositories cannot cross-resolve identical filenames"]],
   ["extraction.active-writer", "resource/information", "application", ["RES-EXT-01"], ["content/file/extract-work-items"], []],
@@ -431,7 +434,7 @@
     "repository.publication-version", "repository/repository", "domain", ["REPO-PUBLICATION-01"], ["repository/repository/manage-repository/publish"], ["tests/e2e/e2e-information.spec.ts#named repository addresses share numbers, isolate readers and follow renames"]
   ],
   [
-    "repository.document","repository/repository","domain",["REPO-DOCUMENT-01"],["repository/version-control/put-content","repository/version-control/delete-content"],["tests/e2e/e2e-information.spec.ts#named repository addresses share numbers, isolate readers and follow renames"]
+    "repository.document","repository/repository","domain",["REPO-DOCUMENT-01", "REPO-DOCUMENT-02"],["repository/version-control/put-content","repository/version-control/delete-content"],["tests/e2e/e2e-information.spec.ts#named repository addresses share numbers, isolate readers and follow renames"]
   ],
   [
     "repository.fork-page","repository/version-control","application",["REPO-FORK-PAGE-01"],["repository/version-control/list-forks"],["tests/e2e/e2e-information.spec.ts#named repository addresses share numbers, isolate readers and follow renames"]
@@ -808,7 +811,7 @@
     "organization/username",
     "authorization",
     [
-      "ORG-NAME-01"
+      "ORG-NAME-01", "ORG-INITIAL-ADDRESS-01"
     ],
     [
       "account/read-username",

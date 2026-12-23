@@ -144,14 +144,15 @@ export function editIssueContent(
   if (!canEditIssueContent(current, actorId, canWrite)) return { status: 'forbidden' } as const
   const metadata = issueMetadata(command)
   if (!canWrite && Object.keys(metadata).length) return { status: 'forbidden' } as const
+  const previousFields = current.issueFields ?? []
   const metadataChanged =
     (metadata.workflowStatus !== undefined && metadata.workflowStatus !== current.workflowStatus) ||
     (metadata.issueType !== undefined && metadata.issueType !== current.issueType) ||
     (metadata.issueFields !== undefined &&
-      (metadata.issueFields.length !== (current.issueFields?.length ?? 0) ||
+      (metadata.issueFields.length !== previousFields.length ||
         metadata.issueFields.some(
           (field) =>
-            !current.issueFields?.some(
+            !previousFields.some(
               (old) => old.field_id === field.field_id && old.value === field.value,
             ),
         )))

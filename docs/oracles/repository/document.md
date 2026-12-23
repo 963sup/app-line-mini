@@ -19,6 +19,10 @@ commitToBranch(state, 'main', head, deletion, metadata) // → prior revision re
 
 分支與指定文件版本都須相符，刪除後舊版內容仍可讀取。
 
+### REPO-DOCUMENT-02
+
+A pristine root admits the first commit only once. Existing branches preserve typed snapshots and unrelated heads.
+
 ## Authority
 
 Repository 版本與歷史保留規則。

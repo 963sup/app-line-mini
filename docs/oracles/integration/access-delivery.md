@@ -37,6 +37,10 @@ A direct grant cannot redefine ownership, skip user lookup or overflow a revisio
 
 Only active postbacks become push commands, preserving source order and event IDs until inbox deduplication.
 
+### GRANT-REMOVAL-01
+
+Removal clears both direct access paths atomically, preserves siblings and never revokes ownership.
+
 ## Authority
 
 - reader — Repository direct grant policy and versioned access contract

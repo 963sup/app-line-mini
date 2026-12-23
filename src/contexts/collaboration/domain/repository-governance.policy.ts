@@ -30,7 +30,8 @@ export function changeRepositoryPublication(
   if (change.visible && current.archived) return
   if (
     isImmediateVersionSuccessor(version, change.version) &&
-    current.visibility?.visible === change.visible
+    current.visibility &&
+    current.visibility.visible === change.visible
   )
     return 'replay' as const
   if (version !== change.version || !canAdvanceVersion(version)) return

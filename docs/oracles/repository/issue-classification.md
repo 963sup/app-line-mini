@@ -19,6 +19,10 @@ changeIssue(issue, issue.version, { action: 'classify', ...fields }) // → one 
 
 只有當前版次能接受明確的分類變更。一次變更推進一次版次，保留受派者及結案原因。
 
+### REPO-ISSUE-EDIT-01
+
+Content revisions track actual edits independently of work state and moderator authority.
+
 ## Authority
 
 [Repository](../../domain/repository.model.md)

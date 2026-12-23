@@ -20,6 +20,10 @@ changeRepositoryPublication(archived, { visible: false, version }) // → withdr
 
 只允許依現行公開版本寫入。緊鄰的相同結果可重送。封存後只能收回公開。
 
+### REPO-TRANSFER-01
+
+Transfers reset access and visibility, fence stale receipts and advance each revision exactly once.
+
 ## Authority
 
 [Repository](../../domain/repository.model.md)
@@ -48,6 +52,7 @@ changeRepositoryPublication(archived, { visible: false, version }) // → withdr
 
 內部可見性依企業資格判定，不能以公開旗標表示。
 */
+import * as governance from '../../../src/contexts/collaboration/domain/repository-governance.policy.ts'
 import { differs, oracleProperty, pass } from '@tanstack/oracles'
 import { changeRepositoryPublication } from '../../../src/contexts/collaboration/domain/repository-governance.policy.ts'
 
@@ -118,6 +123,128 @@ oracleProperty<(typeof histories)[number], unknown>({
       law: id,
       history: { enumerated: 6 },
       corrupt: () => [{ checkpoint: 'publication', value: { visible: true, version: 3 } }],
+    },
+  ],
+})
+
+oracleProperty<number, unknown>({
+  id: 'REPO-TRANSFER-01',
+  law: {
+    statement:
+      'Transfers reset access and visibility, fence stale receipts and advance each revision exactly once.',
+    authority: 'repository-governance.policy public contract',
+    limits: 'Pure inputs and returned values, without storage.',
+  },
+  owns: [
+    'src/contexts/collaboration/domain/repository-governance.policy.ts#matchesRepositoryCreation',
+    'src/contexts/collaboration/domain/repository-governance.policy.ts#matchesRepositoryMove',
+    'src/contexts/collaboration/domain/repository-governance.policy.ts#nextGovernanceVersion',
+    'src/contexts/collaboration/domain/repository-governance.policy.ts#transferRepositoryOwnership',
+  ],
+  histories: [0],
+  label: () => 'boundary matrix',
+  model: () => [
+    [true, false, false],
+    [3, undefined, 'replay', 3, undefined],
+    [true, false, false, false, false, false, false, false],
+    [
+      {
+        ownerId: 'b',
+        ownerGeneration: 2,
+        governanceVersion: 3,
+        accessVersion: 4,
+        visibility: { visible: false, version: 5 },
+        teamReads: [],
+        directReaders: [],
+        directRoles: [],
+      },
+      {
+        ownerId: 'b',
+        ownerGeneration: 2,
+        governanceVersion: 3,
+        accessVersion: 4,
+        visibility: { visible: false, version: 1 },
+        teamReads: [],
+        directReaders: [],
+        directRoles: [],
+      },
+      ...Array(8).fill(undefined),
+    ],
+  ],
+  driver(_history, observe) {
+    try {
+      const api = governance
+
+      const max = Number.MAX_SAFE_INTEGER
+      const root = {
+        ownerId: 'a',
+        ownerGeneration: 1,
+        governanceVersion: 2,
+        accessVersion: 3,
+        archived: false,
+        visibility: { visible: true, version: 4 },
+      }
+      const move = { sourceOwnerId: 'a', destinationOwnerId: 'b', expectedVersion: 2 }
+      const receipt = { ...move, destinationGeneration: 1 }
+      const replay = (change: Partial<typeof receipt> = {}, generation = 1, ownerId = 'b') =>
+        api.matchesRepositoryMove({ ...root, ownerGeneration: generation, ownerId }, move, {
+          ...receipt,
+          ...change,
+        })
+      const transfer = (
+        patch: Partial<typeof root>,
+        intent: Parameters<typeof api.transferRepositoryOwnership>[1] = move,
+      ) => api.transferRepositoryOwnership({ ...root, ...patch }, intent)
+      const fresh = { ...root, ownerGeneration: 0 }
+      observe('matrix', [
+        [
+          api.matchesRepositoryCreation(fresh, 'a'),
+          api.matchesRepositoryCreation(fresh, 'b'),
+          api.matchesRepositoryCreation(root, 'a'),
+        ],
+        [
+          api.nextGovernanceVersion(root),
+          api.nextGovernanceVersion({ ...root, archived: true }),
+          api.nextGovernanceVersion(root, false),
+          api.nextGovernanceVersion(root, true),
+          api.nextGovernanceVersion({ ...root, governanceVersion: max }),
+        ],
+        [
+          replay(),
+          replay({ sourceOwnerId: 'x' }),
+          replay({ destinationOwnerId: 'x' }),
+          replay({ expectedVersion: 3 }),
+          replay({ destinationGeneration: 2 }),
+          replay({ destinationGeneration: 0 }, 0),
+          replay({ destinationGeneration: 1.5 }, 1.5),
+          replay({}, 1, 'x'),
+        ],
+        [
+          transfer({}),
+          transfer({ visibility: undefined }, { ...move, expectedVersion: undefined }),
+          transfer({ archived: true }),
+          transfer({ ownerId: 'x' }),
+          transfer({}, { ...move, destinationOwnerId: 'a' }),
+          transfer({ ownerGeneration: max }),
+          transfer({ governanceVersion: max }, { ...move, expectedVersion: max }),
+          transfer({ accessVersion: max }),
+          transfer({ visibility: { visible: false, version: max } }),
+          transfer({}, { ...move, expectedVersion: 0 }),
+        ],
+      ])
+    } catch (error) {
+      observe('unexpected exception', String(error))
+    }
+  },
+  check: (_, trace, expected) =>
+    differs('matrix', 'REPO-TRANSFER-01', trace, [{ checkpoint: 'matrix', value: expected }]) ??
+    pass,
+  calibrations: [
+    {
+      name: 'lost decisions',
+      law: 'REPO-TRANSFER-01',
+      history: { enumerated: 0 },
+      corrupt: () => [],
     },
   ],
 })

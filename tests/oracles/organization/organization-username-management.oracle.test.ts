@@ -19,6 +19,10 @@ managedUsername(actor, target, store, limit) // → no write when the actor is n
 
 個人名稱限仍存在的本人管理。組織名稱限仍存在且同時在直接名冊與直接擁有者名單的主體管理。額外限制只能縮小資格。
 
+### ORG-INITIAL-ADDRESS-01
+
+Initial child names normalize whitespace and bind the exact generation.
+
 ## Authority
 
 [組織名冊與名稱保留](../../../docs/domain/organization.model.md#model) 與 [網址管理條件](../../../docs/domain/organization.model.md#domain-username-cases)。
@@ -47,6 +51,7 @@ managedUsername(actor, target, store, limit) // → no write when the actor is n
 
 本範圍無待決政策。
 */
+import * as addresses from '../../../src/contexts/governance/domain/organization-username-address.vo.ts'
 import { differs, oracleProperty, pass } from '@tanstack/oracles'
 import { managedUsername } from '../../../src/contexts/governance/application/organization-username.service.ts'
 import type { UsernameStore } from '../../../src/contexts/governance/ports/outbound/organization-username-store.out-port.ts'
@@ -150,6 +155,51 @@ oracleProperty<History, unknown>({
       law: id,
       history: { enumerated: 1 },
       corrupt: () => [{ checkpoint: 'management', value: [assigned, false] }],
+    },
+  ],
+})
+
+oracleProperty<number, unknown>({
+  id: 'ORG-INITIAL-ADDRESS-01',
+  law: {
+    statement: 'Initial child names normalize whitespace and bind the exact generation.',
+    authority: 'organization-username-address.vo public contract',
+    limits: 'Pure inputs and returned values, without storage.',
+  },
+  owns: [
+    'src/contexts/governance/domain/organization-username-address.vo.ts#initialAddress',
+    'src/contexts/governance/domain/organization-username-address.vo.ts#slugTarget',
+  ],
+  histories: [0],
+  label: () => 'boundary matrix',
+  model: () => [
+    {
+      name: 'my-team',
+      key: '["Organization","o","Team","my-team"]',
+      target: { kind: 'Team', id: '["Organization","o","Team","t","g"]' },
+    },
+    undefined,
+  ],
+  driver(_history, observe) {
+    const api = addresses
+
+    const scope = { owner: { kind: 'Organization', id: 'o' }, collection: 'Team' } as const
+    const binding = { id: 't', generation: 'g' }
+    observe('matrix', [
+      api.initialAddress(scope, binding, ' My  Team '),
+      api.initialAddress(scope, binding, 'a/b'),
+    ])
+  },
+  check: (_, trace, expected) =>
+    differs('matrix', 'ORG-INITIAL-ADDRESS-01', trace, [
+      { checkpoint: 'matrix', value: expected },
+    ]) ?? pass,
+  calibrations: [
+    {
+      name: 'lost decisions',
+      law: 'ORG-INITIAL-ADDRESS-01',
+      history: { enumerated: 0 },
+      corrupt: () => [],
     },
   ],
 })

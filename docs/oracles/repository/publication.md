@@ -19,6 +19,10 @@ changeRepositoryPublication(archived, { visible: false, version }) // → withdr
 
 只允許依現行公開版本寫入。緊鄰的相同結果可重送。封存後只能收回公開。
 
+### REPO-TRANSFER-01
+
+Transfers reset access and visibility, fence stale receipts and advance each revision exactly once.
+
 ## Authority
 
 [Repository](../../domain/repository.model.md)
