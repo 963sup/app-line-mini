@@ -7,7 +7,7 @@ date_added: '2026-02-27'
 plugin:
   setup:
     type: manual
-    summary: 'Run `npm run setup` in the skill directory before first use to install Playwright and Chromium.'
+    summary: 'Restore the root PNPM workspace, then run `pnpm --dir "$SKILL_DIR" run setup` in the skill directory to install Chromium.'
     docs: 'SKILL.md'
 ---
 
@@ -58,11 +58,10 @@ The executor runs arbitrary Node code with the current account’s filesystem, e
 ## Setup (First Time)
 
 ```bash
-cd "$SKILL_DIR"
-npm run setup
+pnpm --dir "$SKILL_DIR" run setup
 ```
 
-Requires Node 22 or later. Review package installation first: setup downloads dependencies and a browser, and can run package lifecycle code. Repeat browser installation when the installed Playwright version requires it. The executor does not silently install missing packages.
+In this repository, first run `pnpm install --frozen-lockfile` at the workspace root. Requires Node 22 or later and the workspace-pinned pnpm. Setup downloads Chromium only; dependencies are restored by the root workspace install. Repeat browser installation when the installed Playwright version requires it. The executor does not silently install missing packages.
 
 ## Execution Pattern
 
@@ -410,10 +409,10 @@ For comprehensive Playwright API documentation, see [API_REFERENCE.md](API_REFER
 
 ## Troubleshooting
 
-**Playwright not installed:**
+**Playwright or Chromium not installed:**
 
 ```bash
-cd "$SKILL_DIR" && npm run setup
+pnpm --dir "$SKILL_DIR" run setup
 ```
 
 **Module not found:**

@@ -4,7 +4,7 @@
   "type": "module",
   "dependencies": {
     "@tanstack/eslint-plugin-oracles": "0.0.2",
-    "@tanstack/oracles": "0.0.9",
+    "@tanstack/oracles": "0.0.8",
     "@typescript-eslint/parser": "8.76.0",
     "eslint": "10.17.0",
     "fast-check": "4.11.0",

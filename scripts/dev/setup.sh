@@ -65,10 +65,16 @@ if ! toolchain_matches; then
 fi
 node --version
 pnpm --version
-pnpm install --frozen-lockfile
+# An existing metadata cache can hide a release-age violation that a fresh CI runner rejects.
+# Reuse the content-addressable package store, but verify against fresh registry metadata.
+mkdir -p "$cache"
+metadata_cache=$(mktemp -d "$cache/pnpm-metadata.XXXXXXXX")
+trap 'rm -rf -- "$metadata_cache"' EXIT
+pnpm install --frozen-lockfile --cache-dir "$metadata_cache"
+rm -rf -- "$metadata_cache"
+trap - EXIT
 
 if "$oracles"; then
-  npm ci --prefix tooling/oracle-lint --ignore-scripts
   pnpm check:oracles
 fi
 

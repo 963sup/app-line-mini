@@ -177,7 +177,8 @@ lead to the same installed skills in `node_modules/@tanstack/oracles/skills/`. R
 skill in full and follow its required references. The pnpm lockfile is the authority for these
 package-distributed skills; do not fetch independent copies from main. Restore missing
 dependencies with `pnpm install --frozen-lockfile`. Upgrade tools and skills together in a
-reviewed change.
+reviewed change. The current pinned 0.0.8 release provides these five official
+skills; use the installed release rather than instructions introduced in later versions.
 
 <a id="語意路由"></a>
 
@@ -206,7 +207,7 @@ Before probing, apply [product alignment](../foundations/product-alignment.md) a
 
 #### Isolation and verification
 
-Manage tools separately from exploration data. The project pins `@tanstack/oracles`, `fast-check`, and `vitest` in `devDependencies` and the pnpm lockfile. Restore them with `pnpm install --frozen-lockfile` without creating a separate Box tooling project. The package lockfile also pins the official Oracle guidance. Knip tracks the maintained Oracle tests and dedicated Vitest config as entries. See the [IAM invitation commands](pnpm.md#behavioral-oracles) for isolated verification and derived documentation. During exploration, check the matching skill in the installed package first. Use an isolated exploration directory and preserve the relative paths of the pure modules under test. Independent packages use their own node_modules and can share the pnpm store. Avoid linking the entire node_modules directory to the main worktree because pnpm could rewrite its installation metadata.
+Manage tools separately from exploration data. The application pins `@tanstack/oracles`, `fast-check`, and `vitest` in `devDependencies`; the independent Oracle lint workspace pins the matching peers and its own TypeScript parser. Both importers share the root pnpm lockfile, which also pins the official Oracle guidance. Restore all importers with the [environment setup](environment.md#新工作階段的環境準備) or a root frozen install without creating a separate Box tooling project. Knip tracks the maintained Oracle tests and dedicated Vitest config as entries. See the [IAM invitation commands](pnpm.md#behavioral-oracles) for isolated verification and derived documentation. During exploration, check the matching skill in the installed package first. Use an isolated exploration directory and preserve the relative paths of the pure modules under test. Independent packages use their own node_modules and can share the pnpm store. Avoid linking the entire node_modules directory to the main worktree because pnpm could rewrite its installation metadata.
 
 Run exploration files, synthetic data, and mutation checks only in an isolated directory. Derive independent expectations from source contracts and confirm that deliberately incorrect observations are detected. Limit exploratory probes to one boundary. Maintained suites use native discovery in a separate scratch package. Verify the baseline first, then check for surviving mutations with `pnpm exec oracle-gaps --package . --source <source> --seed 42 --contexts 1`. Record the source commit, tool versions, seed, minimal counterexample, and uncovered scope. Run maintained oracles through the gap check, not Vitest alone. Run the official Oracle lint through `pnpm lint:oracles` after editing oracle or owned production files. Avoid rerunning tests already covered by Node or Playwright.
 

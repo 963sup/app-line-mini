@@ -10,7 +10,7 @@
 
 ```mermaid
 flowchart TD
-    A["Compare pnpm --version and node --version with packageManager and engines.node"] --> B["Compare packages and CLIs with the root importer in pnpm-lock.yaml"]
+    A["Compare pnpm --version and node --version with packageManager and engines.node"] --> B["Compare packages and CLIs with their importer in pnpm-lock.yaml"]
     B -->|Multiple versions| C["Check the actual importer and run pnpm why for the package if needed"]
     B -->|Verified| D["pnpm install --frozen-lockfile"]
     C --> D
@@ -18,11 +18,15 @@ flowchart TD
     E -->|Missing tool or version mismatch| F["Check installation and the original error first"]
 ```
 
-CI and deployment each provision the specified versions through their own mechanisms. Tools outside the repository use their own pinned versions. Package declarations can specify ranges. When changing dependencies, check declarations, the lockfile, and callers together. The `pnpm-workspace.yaml` configuration uses an isolated linker, a project virtual store, `verifyDepsBeforeRun: error`, `allowBuilds`, and `overrides`.
+CI and deployment each provision the specified versions through their own mechanisms. Tools outside the repository use their own pinned versions. Package declarations can specify ranges. When changing dependencies, check declarations, the lockfile, and callers together. The `pnpm-workspace.yaml` configuration uses an isolated linker, a project virtual store, `verifyDepsBeforeRun: error`, `allowBuilds`, and `overrides`. It also enforces the 24-hour `minimumReleaseAge: 1440` and `minimumReleaseAgeStrict: true` so resolution cannot silently create a release-age exception.
+
+The application root, `tooling/oracle-lint`, and `.agents/skills/playwright-skill` are separate workspace importers. The root `pnpm-lock.yaml` is the only package dependency lockfile. Restore all importers with one frozen install from the root; do not run npm installs in workspace packages. `skills-lock.json` records skill provenance, not package dependencies. Preserve importer-specific versions and actual peer resolution. Do not add peer or supply-chain exceptions to make installation pass.
 
 [Package versions and scripts](../../../package.json) · [Lockfile](../../../pnpm-lock.yaml) · [Workspace configuration](../../../pnpm-workspace.yaml) · [pnpm settings](https://pnpm.io/settings) · [pnpm exec](https://pnpm.io/cli/exec)
 
 When adding or modifying `allowBuilds` or `overrides` entries, document the rationale next to the setting. Include any related issue or version condition for removing the entry so it can be reviewed during dependency upgrades.
+
+If the policy rejects a stale lockfile entry for a package being replaced, first inspect the affected importers, package metadata and peer snapshots. Remove only the rejected version’s stale entries when a normal targeted resolution cannot proceed, then let pnpm resolve the exact declared replacement with fresh metadata and strict peer checking. Never fabricate integrity values, disable the policy or refresh unrelated ranges to make resolution pass. Review the lockfile diff and verify a fresh frozen install before delivery.
 
 <a id="新工作階段的環境準備"></a>
 
@@ -84,11 +88,11 @@ tooling or otherwise unbounded changes conservatively select the full inventory.
 An empty diff also selects the full inventory. Do not interpret an empty selection as a pass.
 The scoped campaign never replaces the full CI gate. Avoid running a separate Vitest
 baseline immediately before the same mutation campaign unless fast feedback is useful:
-Oracles 0.0.9 runs the owned Oracle files for each source batch. The runner first verifies a seeded native Vitest full baseline on the same isolated snapshot (the CLI full baseline also needs all source ASTs), then validates each batch against its exact catalog owners and unchanged mutation thresholds. Batches start with at most four sources to bound memory; a resource-aborted batch without a report is subdivided, retaining the failed attempt and requiring all child partitions to pass; the upstream uncovered outcome counts as unowned, never a pass. Record actual durations, exit codes and scope.
+Oracles 0.0.8 runs the owned Oracle files for each source batch. The runner first verifies a seeded native Vitest full baseline on the same isolated snapshot (the CLI full baseline also needs all source ASTs), then validates each batch against its exact catalog owners and unchanged mutation thresholds. Batches start with at most four sources to bound memory; a resource-aborted batch without a report is subdivided, retaining the failed attempt and requiring all child partitions to pass; the upstream uncovered outcome counts as unowned, never a pass. Record actual durations, exit codes and scope.
 
 ### Oracle lint
 
-Run `pnpm lint:oracles` with the official recommended and production presets. The separate `tooling/oracle-lint` npm lockfile pins ESLint 10, its TypeScript parser and TypeScript 6 for syntax analysis only, and pins the Oracle plugin 0.0.2 plus matching Oracles 0.0.9, fast-check, Vitest and Vite peers; the application retains its pinned native TypeScript 7 compiler. Prepare that toolchain with the [environment setup](environment.md#新工作階段的環境準備) `bash scripts/dev/setup.sh --oracles`, or restore only the independent npm lockfile with `npm ci --prefix tooling/oracle-lint --ignore-scripts`. Do not force incompatible peers or disable Oracle rules. Exclude the generated TanStack route tree and Paraglide output, which are not maintained source. Ordinary LINE operation integration cases run separately through `tests/properties/vitest.config.ts`; the actor law remains in the Oracle suite.
+Run `pnpm lint:oracles` with the official recommended and production presets. The independent `tooling/oracle-lint` workspace manifest and its root lockfile importer pin ESLint 10, its TypeScript parser and TypeScript 6 for syntax analysis only, and pins the Oracle plugin 0.0.2 plus matching Oracles 0.0.8, fast-check, Vitest and Vite peers; the application retains its pinned native TypeScript 7 compiler. Prepare that toolchain with the [environment setup](environment.md#新工作階段的環境準備) `bash scripts/dev/setup.sh --oracles`, or run `pnpm install --frozen-lockfile` from the root. The environment check compares locked and installed versions and verifies that both the parser and its AST implementation resolve the lint importer’s TypeScript 6, not the application TypeScript 7. Do not force incompatible peers or disable Oracle rules. Exclude the generated TanStack route tree and Paraglide output, which are not maintained source. Ordinary LINE operation integration cases run separately through `tests/properties/vitest.config.ts`; the actor law remains in the Oracle suite.
 
 ### Regression thresholds
 

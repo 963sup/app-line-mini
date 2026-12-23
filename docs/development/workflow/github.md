@@ -22,10 +22,10 @@ In Upstash Box, use the existing Git connection to fetch and push commits. Use a
 
 ## Oracle documentation
 
-The Oracle workflow installs the isolated Oracle ESLint toolchain, enforces its official presets, checks all derived references and runs an isolated full campaign for pull requests, work pushes, manual dispatch and nightly at 19:17 UTC (03:17 Taipei). It uploads summary.md and results.json from the current run for 14 days, or 30 days for scheduled campaigns. Use synthetic inputs only. No release jobs or production credentials. Scheduled execution requires the workflow on the default branch and Actions enabled.
+The Oracle workflow restores the independent Oracle ESLint importer and application from the single root PNPM workspace lockfile, verifies the lockfile against fresh release-age metadata, enforces the official presets, checks all derived references and runs an isolated full campaign for pull requests, work pushes, manual dispatch and nightly at 19:17 UTC (03:17 Taipei). It uploads summary.md and results.json from the current run for 14 days, or 30 days for scheduled campaigns. Use synthetic inputs only. No release jobs or production credentials. Scheduled execution requires the workflow on the default branch and Actions enabled.
 
 ### Oracle review
 
-For a pull request changing Oracle tests, the checker, its command or workflow, the review job compares the base with the proposed head. It requires an approval of that exact head from a human repository owner, member or collaborator other than the author. A later changes-requested or dismissed review invalidates that reviewer's approval. Re-run the job after review. This covers model and check edits as well as ID, prose and file removal. The document check runs independently.
+For a pull request changing Oracle tests, the checker, its command or workflow, the workspace configuration or the shared dependency lockfile, the review job compares the base with the proposed head. It requires an approval of that exact head from a human repository owner, member or collaborator other than the author. A later changes-requested or dismissed review invalidates that reviewer's approval. Re-run the job after review. This covers model and check edits as well as ID, prose and file removal. The document check runs independently.
 
 Direct pushes to work run verification without the PR approval job. Require the review job and pull requests in branch rules to enforce approval before merge. This workflow grants no release authority.

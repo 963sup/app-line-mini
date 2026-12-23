@@ -8,10 +8,12 @@ import {
   mkdtempSync,
   openSync,
   readFileSync,
+  realpathSync,
   rmSync,
   writeFileSync,
 } from 'node:fs'
-import { relative, resolve } from 'node:path'
+import { createRequire } from 'node:module'
+import { basename, relative, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { references } from './verify-oracle-catalog.tool.ts'
 
@@ -167,6 +169,20 @@ export function portableEvidence(
     batches,
   }
 }
+// Workspace importers share the dependency lockfile, not all peer versions.
+export function verifyWorkspaceLockfiles(files: Array<string>) {
+  const lockfiles = files.filter((file) =>
+    /^(pnpm-lock\.yaml|package-lock\.json|npm-shrinkwrap\.json|yarn\.lock|bun\.lockb?)$/.test(
+      basename(file),
+    ),
+  )
+  assert.deepEqual(
+    lockfiles,
+    ['pnpm-lock.yaml'],
+    'Expected a single root package dependency lockfile',
+  )
+}
+
 // The lint parser intentionally uses its own TypeScript version, unlike the application.
 export function verifyOracleLintToolchain(
   root = 'tooling/oracle-lint',
@@ -175,17 +191,23 @@ export function verifyOracleLintToolchain(
   const manifest = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8')) as {
     dependencies: Record<string, string>
   }
-  const lock = JSON.parse(readFileSync(resolve(root, 'package-lock.json'), 'utf8')) as {
-    packages: Record<string, { dependencies?: Record<string, string>; version?: string }>
-  }
-  const restore = 'Run npm ci --prefix tooling/oracle-lint --ignore-scripts'
-  assert.deepEqual(lock.packages[''].dependencies, manifest.dependencies, 'Oracle lint lock drift')
+  const listed = JSON.parse(
+    execFileSync('pnpm', ['--dir', root, 'list', '--lockfile-only', '--json', '--depth=0'], {
+      encoding: 'utf8',
+    }),
+  ) as Array<{ path: string; dependencies?: Record<string, { version: string }> }>
+  const restore = 'Run pnpm install --frozen-lockfile from the workspace root'
+  assert.equal(listed.length, 1, 'Expected one Oracle lint lockfile importer')
+  assert.equal(listed[0]?.path, resolve(root), 'Oracle lint lockfile importer missing')
+  const locked = Object.fromEntries(
+    Object.entries(listed[0]?.dependencies ?? {}).map(([name, entry]) => [name, entry.version]),
+  )
+  assert.deepEqual(locked, manifest.dependencies, 'Oracle lint lock drift')
   for (const [name, version] of Object.entries(sharedVersions ?? {}))
     assert.equal(manifest.dependencies[name], version, name + ' differs between Oracle toolchains')
   for (const [name, version] of Object.entries(manifest.dependencies)) {
     const installed = resolve(root, 'node_modules', name, 'package.json')
     assert(existsSync(installed), name + ' missing from Oracle lint toolchain. ' + restore)
-    assert.equal(lock.packages['node_modules/' + name].version, version, name + ' lock drift')
     assert.equal(
       JSON.parse(readFileSync(installed, 'utf8')).version,
       version,
@@ -196,6 +218,22 @@ export function verifyOracleLintToolchain(
     existsSync(resolve(root, 'node_modules/eslint/bin/eslint.js')),
     'Oracle lint executable missing. ' + restore,
   )
+  if (manifest.dependencies['@typescript-eslint/parser']) {
+    const parser = createRequire(
+      realpathSync(resolve(root, 'node_modules/@typescript-eslint/parser/package.json')),
+    )
+    const estree = createRequire(
+      parser.resolve('@typescript-eslint/typescript-estree/package.json'),
+    )
+    for (const consumer of [parser, estree]) {
+      const peer = JSON.parse(readFileSync(consumer.resolve('typescript/package.json'), 'utf8'))
+      assert.equal(
+        peer.version,
+        manifest.dependencies.typescript,
+        'Oracle lint TypeScript peer drift',
+      )
+    }
+  }
 }
 
 function main() {
@@ -221,20 +259,29 @@ function main() {
   const check = values.check
   const args = values.seed === undefined ? [] : ['--seed', values.seed]
   const pkg = JSON.parse(readFileSync('package.json', 'utf8'))
-  if (check)
+  if (check) {
+    const files = execFileSync(
+      'git',
+      ['ls-files', '--cached', '--others', '--exclude-standard', '-z'],
+      {
+        encoding: 'utf8',
+      },
+    )
+    verifyWorkspaceLockfiles(files.split('\0').filter((file) => file && existsSync(file)))
     verifyOracleLintToolchain('tooling/oracle-lint', {
       '@tanstack/oracles': pkg.devDependencies['@tanstack/oracles'],
       'fast-check': pkg.devDependencies['fast-check'],
       vitest: pkg.devDependencies.vitest,
       vite: pkg.devDependencies.vite ?? pkg.dependencies.vite,
     })
+  }
   assert.equal(process.versions.node, pkg.engines.node, 'Restore pinned Node')
   assert.equal(
     'pnpm@' + execFileSync('pnpm', ['--version'], { encoding: 'utf8' }).trim(),
     pkg.packageManager,
     'Restore pinned pnpm',
   )
-  for (const name of ['@tanstack/oracles', 'fast-check', 'vitest', 'vite']) {
+  for (const name of ['@tanstack/oracles', 'fast-check', 'vitest', 'vite', 'typescript']) {
     const installed = JSON.parse(readFileSync('node_modules/' + name + '/package.json', 'utf8'))
     assert.equal(
       installed.version,
@@ -388,7 +435,7 @@ function main() {
           filter: (path) => !path.split('/').at(-1)?.startsWith('.'),
         })
       }
-      // Oracles 0.0.9 runs only the owners of --source. Verify the entire
+      // Oracles 0.0.8 runs only the owners of --source. Verify the entire
       // immutable snapshot once, then require each batch's exact owning baseline.
       // Separate processes still bound resident ASTs and mutant copies.
       const manifest: Array<CampaignBatch> = [

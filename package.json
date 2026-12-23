@@ -107,7 +107,7 @@
     "@tanstack/cli": "0.72.16",
     "@tanstack/devtools-vite": "0.8.7",
     "@tanstack/intent": "0.5.7",
-    "@tanstack/oracles": "0.0.9",
+    "@tanstack/oracles": "0.0.8",
     "@tanstack/oxfmt-config": "0.1.0",
     "@tanstack/oxlint-config": "0.2.0",
     "@tanstack/react-devtools": "0.10.15",
