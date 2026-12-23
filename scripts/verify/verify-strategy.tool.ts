@@ -26,7 +26,7 @@ const graph: {
     source: string
     dependencies: Array<{ resolved: string; dependencyTypes: Array<string> }>
   }>
-  summary: { error: number }
+  summary: { error: number; violations: Array<unknown> }
 } = JSON.parse(
   execFileSync(
     'node_modules/.bin/depcruise',
@@ -34,7 +34,10 @@ const graph: {
     { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 },
   ),
 )
-assert.equal(graph.summary.error, 0)
+// The JSON reporter may exit successfully on rule violations. Keep stdout machine-readable.
+if (graph.summary.violations.length)
+  console.error(JSON.stringify(graph.summary.violations, null, 2))
+assert.equal(graph.summary.error, 0, 'dependency-cruiser reported architecture errors')
 const valueImports = new Map<string, boolean>()
 const mapping: Record<string, Array<string>> = {}
 for (const { source, dependencies } of graph.modules) {

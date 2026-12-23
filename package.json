@@ -42,7 +42,7 @@
     "analyze:duplication": "jscpd --fail-on-empty",
     "check:domain": "node scripts/check/check-domain.tool.ts",
     "check:greenfield": "node scripts/check/check-greenfield.tool.ts",
-    "check:dependencies": "depcruise --config .dependency-cruiser.mjs src && pnpm check:greenfield && pnpm check:domain && pnpm check:docs && node scripts/verify/verify-strategy.tool.ts",
+    "check:dependencies": "pnpm check:strategy && pnpm check:greenfield && pnpm check:domain && pnpm check:docs",
     "test:e2e": "pnpm i18n:compile && pnpm firebase:exec \"pnpm dev:seed && pnpm exec playwright test\"",
     "lint:oracles": "node tooling/oracle-lint/node_modules/eslint/bin/eslint.js --config tooling/oracle-lint/eslint.config.mjs --no-inline-config tests/oracles src",
     "test:oracles": "node scripts/verify/verify-oracle-run.tool.ts",
