@@ -410,6 +410,12 @@ export function fieldPolicy(field: string) {
   if (gitOnly.has(field)) return 'excluded'
   return Object.hasOwn(adaptations, field) ? 'adapted' : 'direct'
 }
+function eventPayloadMatches(spec: Spec, options: Array<Schema>, kind: Shape | undefined) {
+  if (kind?.type !== 'literal' || typeof kind.literal !== 'string') return
+  return options
+    .map((option) => deref(spec, option))
+    .filter((option) => option.title === kind.literal)
+}
 export function directOutputGap(spec: Spec, expected: Schema, actual: Shape) {
   return outputGap(spec, expected, actual, true)
 }
@@ -541,12 +547,8 @@ export function outputGap(
         name === 'payload' &&
         required.oneOf
       ) {
-        const kind = actual.entries.type
-        if (kind?.type !== 'literal' || typeof kind.literal !== 'string')
-          return 'missing event discriminator'
-        const matches = required.oneOf
-          .map((option) => deref(spec, option))
-          .filter((option) => option.title === kind.literal)
+        const matches = eventPayloadMatches(spec, required.oneOf, actual.entries.type)
+        if (!matches) return 'missing event discriminator'
         if (matches.length !== 1) return 'unknown or ambiguous event discriminator'
         required = matches[0]
       }
@@ -561,7 +563,14 @@ export function outputGap(
         ['integer', 'number'].includes(required.type ?? '') &&
         entry.type === 'string' &&
         entry.pipe?.some((x) => x.type === 'non_empty') &&
-        entry.pipe.some((x) => x.type === 'max_length')
+        entry.pipe.some(
+          (x) =>
+            x.type === 'max_length' &&
+            typeof x.requirement === 'number' &&
+            Number.isSafeInteger(x.requirement) &&
+            x.requirement > 0 &&
+            x.requirement <= 1500,
+        )
       )
         continue
       const gap = outputGap(spec, required, entry, direct)
@@ -761,20 +770,45 @@ export async function auditGitHub(routes: Array<Route>, operations: Array<Contra
               const gap = outputGap(spec, schema, actual)
               if (gap && compareFields) {
                 const inspect = (fragment: Schema, shape: Shape, prefix: string) => {
+                  if ((shape.type === 'union' || shape.type === 'variant') && shape.options) {
+                    for (const [index, branch] of (shape.options as ReadonlyArray<Shape>).entries())
+                      inspect(fragment, branch, prefix + ':' + index)
+                    return
+                  }
                   const expected = deref(spec, fragment)
                   if (expected.items && shape.item)
                     inspect(expected.items, shape.item, prefix + '[]')
                   for (const option of expected.allOf ?? []) inspect(option, shape, prefix)
-                  for (const [index, option] of (expected.oneOf ?? expected.anyOf ?? []).entries())
-                    inspect(option, shape, prefix + '#' + index)
+                  for (const mode of ['oneOf', 'anyOf'] as const) {
+                    const options = expected[mode]
+                    if (!options) continue
+                    // Preserve all alternatives on failure, including ambiguous oneOf responses.
+                    const invalid = directOutputGap(spec, expected, shape)
+                    for (const [index, option] of options.entries()) {
+                      if (invalid || !directOutputGap(spec, deref(spec, option), shape))
+                        inspect(option, shape, prefix + '#' + index)
+                    }
+                  }
                   for (const key of expected.required ?? []) {
                     const member = shape.entries?.[key]
                     const child = expected.properties?.[key]
                     const mismatch =
                       member && child ? outputGap(spec, deref(spec, child), member) : 'missing'
                     if (mismatch) record('response' + prefix, key, mismatch)
-                    if (mismatch && child && member?.entries)
-                      inspect(child, member, prefix + '.' + key)
+                    if (mismatch && child && member?.entries) {
+                      const nested = deref(spec, child)
+                      const eventPayload =
+                        expected === spec.components.schemas.event &&
+                        key === 'payload' &&
+                        nested.oneOf
+                          ? eventPayloadMatches(spec, nested.oneOf, shape.entries?.type)
+                          : undefined
+                      inspect(
+                        eventPayload?.length === 1 ? eventPayload[0] : child,
+                        member,
+                        prefix + '.' + key,
+                      )
+                    }
                   }
                 }
                 inspect(schema, actual, '')

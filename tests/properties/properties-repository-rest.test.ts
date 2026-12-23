@@ -883,6 +883,7 @@ it('uses resource ID representation without accepting loose IDs, string numbers 
   expect(directOutputGap(spec, schema, v.object({ id, number }))).toBeUndefined()
   for (const shape of [
     v.object({ id: v.string(), number }),
+    v.object({ id: v.pipe(v.string(), v.nonEmpty(), v.maxLength(Infinity)), number }),
     v.object({ id, number: id }),
     v.object({ id }),
   ])
@@ -2173,4 +2174,33 @@ it('links published downloads to the authorized release collection without a sha
   const paths = [...readApiRoutes()].map((r) => r.path)
   expect(paths).toContain('/api/repos/$owner/$repo/releases')
   expect(paths).not.toContain('/api/repos/$owner/$repo/downloads')
+})
+
+it('rejects blank and oversized public identifiers without coercing opaque keys', async () => {
+  const v = await import('valibot')
+  const { repositoryProjectionFields, repositoryIdentityFields } =
+    await import('../../src/contexts/collaboration/contracts/repository-projection.schema.ts')
+  const { publicUser, organizationOwner } =
+    await import('../../src/contexts/governance/contracts/organization-membership-rest.schema.ts')
+  for (const [schema, max] of [
+    [repositoryProjectionFields.id, 1500],
+    [repositoryIdentityFields.id, 1500],
+    [publicUser.entries.id, 128],
+    [organizationOwner.entries.id, 128],
+  ] as const) {
+    for (const invalid of ['', '  ', 'x'.repeat(max + 1), 42])
+      expect(v.is(schema, invalid)).toBe(false)
+    expect(v.parse(schema, '0'.repeat(max))).toBe('0'.repeat(max))
+  }
+})
+it('reports event variants and the selected stargazer representation without phantom omissions', async () => {
+  const { auditGitHub } = await import('../../scripts/operation/operation-openapi.tool.ts')
+  const { readApiRoutes, readOperationContracts } =
+    await import('../../scripts/operation/operation-contracts.tool.ts')
+  const { fields } = await auditGitHub([...readApiRoutes()], readOperationContracts())
+  for (const name of ['events', 'stargazers']) {
+    const rows = fields.filter((x) => x.endpoint === 'GET /api/repos/$owner/$repo/' + name)
+    expect(rows.filter((x) => x.gap === 'missing')).toEqual([])
+    expect(rows.some((x) => x.gap.includes('expected integer'))).toBe(true)
+  }
 })

@@ -69,7 +69,8 @@ The request comparison checks declarations. The field report distinguishes rejec
 
 The pinned event payload union includes an unconstrained PublicEvent. Raw comparison retains the overlap. The Firestore projection requires a literal event type and exactly one matching title in the pinned event union, then validates every required payload field. Unknown, mismatched and ambiguous event types fail. Empty attachment and label collections use strict empty tuples. Nonempty tuples cannot use that rule.
 Direct and adapted endpoints share the same field inventory and representation checks. For example, a Firestore fork still needs a public owner and address. Missing Git transport metadata stays visible in the raw inventory.
-Public IDs, including workflow_id and workflow_run_id, remain bounded nonempty strings and resource numbers remain integers.
+Field paths use `:` for a local response variant and `#` for a reference alternative. A valid event discriminator selects its documented payload. An ambiguous or unmatched alternative retains diagnostic evidence. Counts include parent and nested paths and therefore do not count independent defects.
+Public IDs, including workflow_id and workflow_run_id, remain nonempty strings with a positive safe integer length limit of at most 1500 and resource numbers remain integers.
 Enterprise replacements remain blocking until their applicable contracts are verified.
 On known repository representations, absent Git transport metadata is excluded by product scope; any declared transport field is still type-checked.
 The raw field inventory retains excluded fields and their policy for review.
