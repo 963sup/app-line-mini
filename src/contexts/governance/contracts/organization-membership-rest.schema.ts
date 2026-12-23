@@ -34,7 +34,12 @@ export const activeTeamMembership = v.union([
 ])
 const identity = {
   login: name,
-  id: v.pipe(v.string(), v.nonEmpty(), v.maxLength(128)),
+  id: v.pipe(
+    v.string(),
+    v.nonEmpty(),
+    v.maxLength(128),
+    v.check((value) => value.trim().length > 0),
+  ),
   node_id: v.string(),
   url: v.string(),
   repos_url: v.string(),

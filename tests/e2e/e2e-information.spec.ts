@@ -1202,9 +1202,9 @@ test('named repository addresses share numbers, isolate readers and follow renam
     body: { has_downloads: false },
   })
   for (const kind of ['zipball', 'tarball']) {
-    const url = path + '/' + kind + '/' + pushed.body.commitId
+    const archiveUrl = path + '/' + kind + '/' + pushed.body.commitId
     for (const suffix of ['', '?download=1'])
-      expect((await page.request.get(url + suffix, { maxRedirects: 0 })).status()).toBe(403)
+      expect((await page.request.get(archiveUrl + suffix, { maxRedirects: 0 })).status()).toBe(403)
   }
   expect((await changeExport(true, currentVersion)).code).toBe(409)
   expect((await changeExport(true, currentVersion + 1)).code).toBe(200)

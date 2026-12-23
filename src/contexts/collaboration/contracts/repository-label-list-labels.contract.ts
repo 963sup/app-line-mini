@@ -1,9 +1,10 @@
+import { publicResourceId } from './repository-resource-fields.schema.ts'
 import { publicUser } from './repository-projection.schema.ts'
 import { failure, pagination, resource } from './repository-version-resource.schema.ts'
 import * as v from 'valibot'
 
 export const labelResource = v.object({
-  id: v.pipe(v.string(), v.nonEmpty(), v.maxLength(1500)),
+  id: publicResourceId,
   node_id: v.string(),
   url: v.string(),
   description: v.string(),

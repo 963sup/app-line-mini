@@ -1,7 +1,7 @@
+import { publicResourceId } from './repository-resource-fields.schema.ts'
 import { repositoryPaths } from './repository-path.schema.ts'
 
-import { repositoryFeatures } from './repository-features.schema.ts'
-export { featurePatch, repositoryFeatures } from './repository-features.schema.ts'
+import { repositoryFeatureFields, repositoryFeatures } from './repository-features.schema.ts'
 import type { RepositoryFeatures } from '../domain/repository-definition.factory.ts'
 import * as v from 'valibot'
 import {
@@ -13,6 +13,12 @@ import {
 } from '../../governance/contracts/organization-public.api.ts'
 import { repositoryRoles } from './repository-role.schema.ts'
 
+export {
+  featurePatch,
+  repositoryFeatures,
+  repositoryFeatureInput,
+  repositoryFeatureFields,
+} from './repository-features.schema.ts'
 export { repositoryPaths } from './repository-path.schema.ts'
 
 export {
@@ -22,7 +28,7 @@ export {
 
 /** The directory and activity projections disclose only fields present in the authorized source row. */
 export const repositoryProjectionFields = {
-  id: v.string(),
+  id: publicResourceId,
   name: v.string(),
   capabilities: v.optional(
     v.object({
@@ -79,7 +85,7 @@ export const repositoryProjectionFields = {
 }
 
 export const repositoryIdentityFields = {
-  id: v.pipe(v.string(), v.nonEmpty(), v.maxLength(1500)),
+  id: publicResourceId,
   node_id: v.string(),
   name: v.string(),
   owner: v.union([publicUser, organizationOwner]),
@@ -206,20 +212,6 @@ export function directoryIdentity(
   }
 }
 
-const featureFields = {
-  merge_commit_title: v.picklist(['PR_TITLE', 'MERGE_MESSAGE']),
-  merge_commit_message: v.picklist(['PR_BODY', 'PR_TITLE', 'BLANK']),
-  pull_request_creation_policy: v.picklist(['all', 'collaborators_only']),
-  has_downloads: v.boolean(),
-  has_issues: v.boolean(),
-  has_wiki: v.boolean(),
-  has_projects: v.boolean(),
-  has_discussions: v.boolean(),
-  allow_forking: v.boolean(),
-  allow_update_branch: v.boolean(),
-  allow_merge_commit: v.boolean(),
-  has_pull_requests: v.boolean(),
-}
 // Data revisions preserve history and require an explicit, authorized publication.
 const disabled = v.optional(v.literal(false))
 export const publicationPolicy = {
@@ -230,11 +222,6 @@ export const publicationPolicy = {
   use_squash_pr_title_as_default: disabled,
   squash_merge_commit_title: v.optional(v.never('No consolidated revisions')),
   squash_merge_commit_message: v.optional(v.never('No consolidated revisions')),
-}
-export const repositoryFeatureInput = v.partial(v.object(featureFields)).entries
-export const repositoryFeatureFields = {
-  ...featureFields,
-  has_pages: v.boolean(),
 }
 const count = v.pipe(v.number(), v.safeInteger(), v.minValue(0))
 export const repositorySocialFields = {

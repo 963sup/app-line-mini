@@ -1,3 +1,4 @@
+import { publicResourceId } from './repository-resource-fields.schema.ts'
 import { publicUser } from './repository-projection.schema.ts'
 import { issueCloseReasons } from '../domain/repository-issue.aggregate.ts'
 import type { Issue } from '../domain/repository-issue-detail.entity.ts'
@@ -14,7 +15,7 @@ const milestoneFact = {
 }
 /** Issue 讀取與異動共用的相容輸出，歷史留言時間可未知。 */
 const issue = v.object({
-  id: v.pipe(v.string(), v.nonEmpty(), v.maxLength(1500)),
+  id: publicResourceId,
   repositoryId: v.string(),
   number: v.pipe(v.number(), v.safeInteger(), v.minValue(1)),
   workflowStatus: v.optional(v.picklist(['Draft', 'Backlog', 'Todo', 'In progress', 'In review'])),
@@ -129,7 +130,7 @@ export const issueCommentOutput = v.union([
 ])
 
 export const milestoneResource = v.object({
-  id: v.pipe(v.string(), v.nonEmpty(), v.maxLength(1500)),
+  id: publicResourceId,
   node_id: v.string(),
   url: v.string(),
   number: v.pipe(v.number(), v.safeInteger(), v.minValue(1)),
@@ -172,7 +173,7 @@ export const issueResource = v.object({
   locked: v.boolean(),
   labels: v.array(
     v.object({
-      id: v.pipe(v.string(), v.nonEmpty(), v.maxLength(1500)),
+      id: publicResourceId,
       node_id: v.string(),
       url: v.string(),
       name: v.string(),

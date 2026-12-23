@@ -47,14 +47,10 @@ scripts/operation/operation-openapi.tool.ts 的企業治理對照與儲存庫擁
 
 無。
 */
+import * as v from 'valibot'
 import { differs, oracleProperty, pass } from '@tanstack/oracles'
-import { repositoryPatch } from '../../../src/contexts/collaboration/contracts/repository-manage-repository.contract.ts'
-import {
-  featurePatch,
-  repositoryFeatures,
-} from '../../../src/contexts/collaboration/contracts/repository-projection.schema.ts'
-
 import { publicationMessage } from '../../../src/contexts/collaboration/domain/repository-features.policy.ts'
+
 const id = 'REPO-SETTINGS-01'
 const rules = [
   [{}, 'PR_TITLE', 'BLANK', 'all', 'Budget'],
@@ -100,6 +96,10 @@ oracleProperty<string, unknown>({
     limits: 'Wire policy only.',
   },
   owns: [
+    'src/contexts/collaboration/contracts/repository-features.schema.ts#featureFields',
+    'src/contexts/collaboration/contracts/repository-features.schema.ts#repositoryFeatureInput',
+    'src/contexts/collaboration/contracts/repository-features.schema.ts#repositoryFeatureFields',
+
     'src/contexts/collaboration/domain/repository-features.policy.ts#repositoryFeatureEnabled',
     'src/contexts/collaboration/domain/repository-features.policy.ts#publicationMessage',
     'src/contexts/collaboration/contracts/repository-features.schema.ts#featurePatch',
@@ -115,14 +115,18 @@ oracleProperty<string, unknown>({
     rules.map(([, title, body, policy, message]) => [title, body, policy, message]),
     ...[false, true].map((enabled) => [1, keys.map((k) => k !== h || enabled)]),
   ],
-  driver(h, observe) {
-    let rejected = false
+  async driver(h, observe) {
     try {
-      repositoryPatch({ [h]: false })
-    } catch {
-      rejected = true
-    }
-    try {
+      const { featurePatch, repositoryFeatureFields, repositoryFeatureInput, repositoryFeatures } =
+        await import('../../../src/contexts/collaboration/contracts/repository-features.schema.ts')
+      const { repositoryPatch } =
+        await import('../../../src/contexts/collaboration/contracts/repository-manage-repository.contract.ts')
+      let rejected = false
+      try {
+        repositoryPatch({ [h]: false })
+      } catch {
+        rejected = true
+      }
       const states = [false, true].map((enabled) => {
         const raw = { [h]: enabled }
         const patch = featurePatch(raw)
@@ -141,8 +145,8 @@ oracleProperty<string, unknown>({
         repositoryFeatures().has_pages,
         keys.map((k) => repositoryFeatures()[k]),
         rules.map(([fields]) => {
-          const features = featurePatch(fields)
-          const row = repositoryFeatures(features)
+          const features = featurePatch(v.parse(v.strictObject(repositoryFeatureInput), fields))
+          const row = v.parse(v.strictObject(repositoryFeatureFields), repositoryFeatures(features))
           return [
             row.merge_commit_title,
             row.merge_commit_message,

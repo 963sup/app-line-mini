@@ -6,6 +6,12 @@ import {
   tryResourceInput,
 } from '../../../core/resource/resource-input.core.ts'
 
+export const publicResourceId = v.pipe(
+  v.string(),
+  v.nonEmpty(),
+  v.maxLength(1500),
+  v.check((value) => value.trim().length > 0),
+)
 export const resourceFieldSchema = v.custom<string>(isResourceField, missingResourceField)
 export const asciiResourceIdSchema = v.custom<string>(isAsciiResourceId)
 

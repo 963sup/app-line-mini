@@ -26,7 +26,7 @@ const failure = v.object({
 })
 const identity = {
   status: v.literal('ok'),
-  id: v.pipe(v.string(), v.nonEmpty(), v.maxLength(128)),
+  id: organizationSummary.entries.id,
   node_id: v.string(),
   url: v.string(),
   html_url: v.string(),

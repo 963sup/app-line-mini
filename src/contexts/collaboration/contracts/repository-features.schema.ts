@@ -1,7 +1,27 @@
-import type * as v from 'valibot'
-import type { repositoryFeatureInput } from './repository-projection.schema.ts'
+import * as v from 'valibot'
 import type { RepositoryFeatures } from '../domain/repository-definition.factory.ts'
 import { repositoryFeatureEnabled } from '../domain/repository-features.policy.ts'
+
+const featureFields = {
+  merge_commit_title: v.picklist(['PR_TITLE', 'MERGE_MESSAGE']),
+  merge_commit_message: v.picklist(['PR_BODY', 'PR_TITLE', 'BLANK']),
+  pull_request_creation_policy: v.picklist(['all', 'collaborators_only']),
+  has_downloads: v.boolean(),
+  has_issues: v.boolean(),
+  has_wiki: v.boolean(),
+  has_projects: v.boolean(),
+  has_discussions: v.boolean(),
+  allow_forking: v.boolean(),
+  allow_update_branch: v.boolean(),
+  allow_merge_commit: v.boolean(),
+  has_pull_requests: v.boolean(),
+}
+export const repositoryFeatureInput = v.partial(v.object(featureFields)).entries
+export const repositoryFeatureFields = {
+  ...featureFields,
+  has_pages: v.boolean(),
+}
+
 type FeatureInput = {
   [K in keyof typeof repositoryFeatureInput]?: v.InferOutput<(typeof repositoryFeatureInput)[K]>
 }

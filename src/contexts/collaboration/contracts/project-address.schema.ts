@@ -23,7 +23,12 @@ export const projectDirectoryInput = v.pipe(
 export const projectDirectoryOutput = v.union([
   v.array(
     v.object({
-      id: v.pipe(v.string(), v.nonEmpty(), v.maxLength(1500)),
+      id: v.pipe(
+        v.string(),
+        v.nonEmpty(),
+        v.maxLength(1500),
+        v.check((value) => value.trim().length > 0),
+      ),
       node_id: v.string(),
       owner: v.object({
         ...publicUser.entries,

@@ -1,3 +1,4 @@
+import { publicResourceId } from './repository-resource-fields.schema.ts'
 import * as v from 'valibot'
 import { issueResource } from './repository-issue.schema.ts'
 import { publicUser } from './repository-projection.schema.ts'
@@ -5,7 +6,7 @@ import { publicUser } from './repository-projection.schema.ts'
 export { publicationIdentity } from '../domain/repository-publication-identity.vo.ts'
 export { retainedCommit } from '../domain/repository-relation.vo.ts'
 export const text = v.pipe(v.string(), v.trim(), v.nonEmpty(), v.maxLength(4096))
-export const identifier = v.pipe(v.string(), v.nonEmpty(), v.maxLength(1500))
+export const identifier = publicResourceId
 export const requestId = v.pipe(v.string(), v.uuid())
 export const web = v.pipe(
   text,

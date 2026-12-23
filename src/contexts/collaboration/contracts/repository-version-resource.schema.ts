@@ -5,7 +5,7 @@ import {
   repositoryPaths,
 } from './repository-projection.schema.ts'
 import * as v from 'valibot'
-import { resourceFieldSchema } from './repository-resource-fields.schema.ts'
+import { publicResourceId, resourceFieldSchema } from './repository-resource-fields.schema.ts'
 
 import {
   branch,
@@ -132,7 +132,7 @@ export const forkSchema = v.object({
   ...repositoryIdentityFields,
   private: v.boolean(),
   description: v.nullable(v.string()),
-  id: v.pipe(v.string(), v.nonEmpty(), v.maxLength(1500)),
+  id: publicResourceId,
   node_id: v.string(),
   updated_at: v.pipe(v.string(), v.isoTimestamp()),
   fork: v.literal(true),
