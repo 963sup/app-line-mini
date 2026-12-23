@@ -23,7 +23,7 @@ organizationRepositoryIdentity(request, ownerId, login, { id: 'repo', name: 'wor
 ## Authority
 
 [GitHub REST repositories](https://docs.github.com/en/rest/repos/repos)
-與固定 OpenAPI simple-user、organization-simple。
+與本地公開使用者和組織摘要契約。
 
 ## Invariants
 

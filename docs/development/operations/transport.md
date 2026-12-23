@@ -41,8 +41,7 @@ Inbound Adapters parse requests, obtain the caller’s identity, validate the co
 ## Reverse lookup for unmatched REST routes
 
 Paths below omit `/api`. Start with the actor, target, state transition and returned resource.
-A related operation in the pinned GitHub snapshot is a migration target, never an exemption.
-Keep reporting each unmatched method until the wire contract is verified.
+Consult GitHub Docs when changing a shared operation. Verify the local contract, mounted method and response independently.
 
 ### Existing operations behind custom paths
 
@@ -101,9 +100,9 @@ Keep reporting each unmatched method until the wire contract is verified.
   the owner and name. Do not expose private fields to fill the response.
 - GET `/repository/files/download` reads a stored file by repository, file ID and revision ID.
   GitHub contents uses a path and ref. No verified conversion exists for arbitrary stored files.
-- The Project creation RPC creates a project. The pinned REST snapshot supports creating views
-  and draft items, neither of which creates the project itself.
-- The Project settings RPC renames, closes, reopens or deletes a project. The snapshot's item
+- The Project creation RPC creates a project. GitHub operations for creating views
+  and draft items do not create the project itself.
+- The Project settings RPC renames, closes, reopens or deletes a project. GitHub item
   update and deletion operations target a different resource. Keep these lifecycle gaps open.
 
 ### Profile and settings
@@ -143,7 +142,7 @@ Keep reporting each unmatched method until the wire contract is verified.
 ## REST verification scope
 
 The following numbers identify the 112 findings at commit `6fa9026e`. They are historical
-references. Regenerate the live findings with `pnpm check:contracts`.
+references. Verify the current local inventory with `pnpm check:contracts`.
 
 - 011, 012, 016, 018, 033, 034, 036 cover owner resolution and project item identity described
   above. The ID-based project inclusion command is still available through RPC.

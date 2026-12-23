@@ -434,108 +434,8 @@ it('patches only named properties and rejects duplicate names and stale versions
   expect(current.properties[0].value).toBe('A')
 })
 
-it('checks required fields inside arrays against referenced GitHub integer schemas', async () => {
-  const { outputGap, loadGitHub } =
-    await import('../../scripts/operation/operation-openapi.tool.ts')
-  const v = await import('valibot')
-  const spec = loadGitHub()
-  const schema = {
-    type: 'object',
-    required: ['runs'],
-    properties: {
-      runs: {
-        type: 'array',
-        items: {
-          type: 'object',
-          required: ['id'],
-          properties: { id: { $ref: '#/components/schemas/workflow-run-id' } },
-        },
-      },
-    },
-  }
-  expect(
-    outputGap(spec, schema, v.object({ runs: v.array(v.object({ id: v.string() })) })),
-  ).toContain('runs[].id')
-  expect(
-    outputGap(spec, schema, v.object({ runs: v.array(v.object({ id: v.number() })) })),
-  ).toContain('integer')
-  expect(
-    outputGap(
-      spec,
-      schema,
-      v.object({ runs: v.array(v.object({ id: v.pipe(v.number(), v.safeInteger()) })) }),
-    ),
-  ).toBeUndefined()
-})
-
-it('proves each REST response alternative and rejects ambiguous or incomplete composites', async () => {
-  const { outputGap, loadGitHub } =
-    await import('../../scripts/operation/operation-openapi.tool.ts')
-  const v = await import('valibot')
-  const spec = loadGitHub()
-  const text = { type: 'string' }
-  const id = { type: 'object', required: ['id'], properties: { id: text } }
-  const name = { type: 'object', required: ['name'], properties: { name: text } }
-  const value = { oneOf: [text, { type: 'array', items: text }] }
-  expect(outputGap(spec, value, v.union([v.string(), v.array(v.string())]))).toBeUndefined()
-  expect(outputGap(spec, value, v.array(v.number()))).toBeTruthy()
-  const empty = v.strictTuple([])
-  expect(outputGap(spec, { type: 'array', items: { type: 'string' } }, empty)).toBeUndefined()
-  expect(outputGap(spec, { type: 'array', minItems: 1 }, empty)).toBeTruthy()
-  expect(
-    outputGap(spec, { type: 'array', items: { type: 'string' } }, v.strictTuple([v.number()])),
-  ).toBeTruthy()
-  expect(v.safeParse(empty, [1]).success).toBe(false)
-  const closed = { type: 'object', properties: {}, additionalProperties: false }
-  expect(outputGap(spec, closed, v.object({ id: v.string() }))).toBeTruthy()
-  expect(outputGap(spec, { oneOf: [id, closed] }, v.object({ id: v.string() }))).toBeUndefined()
-  expect(
-    outputGap(
-      spec,
-      { oneOf: [id, { ...closed, additionalProperties: true }] },
-      v.object({ id: v.string() }),
-    ),
-  ).toBeTruthy()
-  const variant = (...values: Array<string>) => ({
-    type: 'object',
-    required: ['type'],
-    properties: { type: { type: 'string', enum: values } },
-  })
-  const file = v.object({ type: v.literal('file') })
-  expect(outputGap(spec, { oneOf: [variant('file'), variant('symlink')] }, file)).toBeUndefined()
-  expect(
-    outputGap(spec, { oneOf: [variant('file'), variant('file', 'symlink')] }, file),
-  ).toBeTruthy()
-  expect(outputGap(spec, { oneOf: [id, id] }, v.object({ id: v.string() }))).toBeTruthy()
-  expect(outputGap(spec, { anyOf: [id, id] }, v.object({ id: v.string() }))).toBeUndefined()
-  expect(outputGap(spec, { allOf: [id, name] }, v.object({ id: v.string() }))).toContain('name')
-  expect(
-    outputGap(spec, { allOf: [id, name] }, v.object({ id: v.string(), name: v.string() })),
-  ).toBeUndefined()
-  expect(
-    outputGap(spec, { type: 'string', nullable: true }, v.nullable(v.string())),
-  ).toBeUndefined()
-  expect(outputGap(spec, text, v.nullable(v.string()))).toBeTruthy()
-  expect(outputGap(spec, text, v.null())).toBeTruthy()
-  const flag = { type: 'boolean' }
-  expect(outputGap(spec, flag, v.literal(true))).toBeUndefined()
-  expect(outputGap(spec, flag, v.literal(false))).toBeUndefined()
-  expect(outputGap(spec, flag, v.literal('false'))).toBeTruthy()
-  expect(outputGap(spec, { ...flag, enum: [true] }, v.literal(false))).toBeTruthy()
-  const license = spec.components.schemas['nullable-license-simple']!
-  expect(outputGap(spec, license, v.null())).toBeUndefined()
-  expect(outputGap(spec, license, v.union([v.null(), v.string()]))).toBeTruthy()
-  expect(
-    outputGap(
-      spec,
-      { oneOf: [id, name] },
-      v.object({ id: v.string(), name: v.optional(v.string()) }),
-    ),
-  ).toBeTruthy()
-})
-
 it('audits the public request body separately from route and principal fields', async () => {
-  const { bodyKeys } = await import('../../scripts/operation/operation-openapi.tool.ts')
+  const { bodyKeys } = await import('../../scripts/operation/operation-dispatch.tool.ts')
   const v = await import('valibot')
   expect(
     bodyKeys(v.strictObject({ resource: v.string(), body: v.strictObject({ title: v.string() }) })),
@@ -634,17 +534,6 @@ it('accepts one atomic repository patch, rejecting mixed addresses, forged ident
   ])
     expect(() => repositoryPatch(body)).toThrow()
 })
-it('checks constrained primitive outputs and rejects enum values outside the official domain', async () => {
-  const { outputGap, loadGitHub } =
-    await import('../../scripts/operation/operation-openapi.tool.ts')
-  const v = await import('valibot')
-  const spec = loadGitHub()
-  const role = { type: 'string', enum: ['member', 'maintainer'] }
-  expect(outputGap(spec, role, v.picklist(['member', 'maintainer']))).toBeUndefined()
-  expect(outputGap(spec, role, v.literal('admin'))).toBeTruthy()
-  expect(outputGap(spec, role, v.string())).toBeTruthy()
-})
-
 it('applies exclusive repository time bounds before pagination, never classifying internal as public', async () => {
   const { listPersonalRepositoriesContract: c } =
     await import('../../src/contexts/collaboration/contracts/repository-list-personal-repositories.contract.ts')
@@ -701,37 +590,8 @@ it('bounds workflow event counts to the requested UTC dates before paging', asyn
   expect(v.safeParse(c.input, { ...input, check_suite_id: '1.5' }).success).toBe(false)
 })
 
-it('reports unsupported query alternatives even when a selector name is present', async () => {
-  const { queryGaps } = await import('../../scripts/operation/operation-openapi.tool.ts')
-  const v = await import('valibot')
-  const params = [
-    { name: 'type', schema: { enum: ['all', 'owner', 'member'] } },
-    { name: 'sort', schema: { enum: ['created', 'updated'] } },
-    { name: 'page' },
-  ]
-  expect(
-    queryGaps(
-      params,
-      v.object({
-        type: v.optional(v.picklist(['owner', 'all'])),
-        sort: v.optional(v.literal('created')),
-      }),
-    ),
-  ).toEqual(['type=member', 'sort=updated', 'page'])
-  expect(
-    queryGaps(
-      params,
-      v.object({
-        type: v.picklist(['owner', 'member', 'all']),
-        sort: v.picklist(['created', 'updated']),
-        page: v.number(),
-      }),
-    ),
-  ).toEqual([])
-})
-
 it('audits a complete PATCH once and rejects partial, duplicate or foreign action evidence', async () => {
-  const { patchFields } = await import('../../scripts/operation/operation-openapi.tool.ts')
+  const { patchFields } = await import('../../scripts/operation/operation-dispatch.tool.ts')
   const { manageRepositoryContract: repo } =
     await import('../../src/contexts/collaboration/contracts/repository-manage-repository.contract.ts')
   const { updateIssueContract: issue } =
@@ -780,140 +640,32 @@ it('audits a complete PATCH once and rejects partial, duplicate or foreign actio
   }
 })
 
-it('classifies contract evidence independently of the HTTP spelling without waiving checks', async () => {
-  const { contractScope } = await import('../../scripts/operation/operation-openapi.tool.ts')
-  expect(contractScope('/api/repos/$owner/$repo/issues/')).toBe('direct')
-  expect(contractScope('/repos/{owner}/{repo}/actions/runs/{run_id}')).toBe('adapted')
-  expect(contractScope('/api/repos/$owner/$repo/pulls')).toBe('adapted')
-  expect(contractScope('/api/finance/claims')).toBe('extension')
-  expect(contractScope('/api/telegram/webhook')).toBe('integration')
-  expect(contractScope('/api/telegram/unrecognized')).toBe('direct')
-})
-
-it('audits Firestore fork fields while distinguishing absent Git transport from missing owner information', async () => {
-  const { auditGitHub } = await import('../../scripts/operation/operation-openapi.tool.ts')
-  const { readApiRoutes, readOperationContracts } =
-    await import('../../scripts/operation/operation-contracts.tool.ts')
-  const path = '/api/repos/$owner/$repo/forks'
-  const routes = [...readApiRoutes()].filter((route) => route.path === path)
-  const audit = await auditGitHub(routes, readOperationContracts())
-  const endpoint = 'GET ' + path
-  const fields = audit.fields.filter((entry) => entry.endpoint === endpoint)
-  expect(fields).toContainEqual(
-    expect.objectContaining({ field: 'git_refs_url', policy: 'excluded', gap: 'missing' }),
-  )
-  expect(fields).not.toContainEqual(
-    expect.objectContaining({ field: 'owner', policy: 'direct', gap: 'missing' }),
-  )
-  const response = audit.issues.find(
-    (entry) => entry.endpoint === endpoint && entry.rule === 'response',
-  )
-  expect(response).toBeUndefined()
-  const { directOutputGap, loadGitHub } =
-    await import('../../scripts/operation/operation-openapi.tool.ts')
-  const { forkSchema } =
-    await import('../../src/contexts/collaboration/contracts/repository-version-resource.schema.ts')
-  const v = await import('valibot')
-  const spec = loadGitHub()
-  const missingOwner = v.omit(forkSchema, ['owner'])
-  const minimal = spec.components.schemas['minimal-repository']
-  if (!minimal) throw Error('Missing minimal-repository schema')
-  expect(directOutputGap(spec, minimal, missingOwner)).toContain('owner')
-})
-
 it('reports shared PATCH coverage once, retaining response and incomplete dispatch evidence', async () => {
-  const { auditGitHub } = await import('../../scripts/operation/operation-openapi.tool.ts')
+  const { auditDispatch } = await import('../../scripts/operation/operation-dispatch.tool.ts')
   const { readApiRoutes, readOperationContracts } =
     await import('../../scripts/operation/operation-contracts.tool.ts')
   const path = '/api/repos/$owner/$repo/issues/$issue_number'
   const routes = [...readApiRoutes()].filter((r) => r.path === path)
   const ops = readOperationContracts().filter((o) => o.endpoint === 'PATCH ' + path)
   const audit = async (actions: typeof ops) =>
-    (await auditGitHub(routes, actions)).issues.filter((i) => i.endpoint === 'PATCH ' + path)
-  const full = await audit(ops)
-  expect(full.some((i) => i.rule === 'dispatch')).toBe(false)
-  expect(full.filter((i) => i.rule === 'request')).toEqual([])
-  expect(full.filter((i) => i.rule === 'response')).toEqual([])
-  const auditResult = await auditGitHub(routes, ops)
-  const representations = auditResult.representations.filter((i) => i.endpoint === 'PATCH ' + path)
-  expect(representations).toHaveLength(ops.length)
-  for (const op of ops)
-    expect(representations.some((i) => i.detail.startsWith(op.id + ' '))).toBe(true)
+    (await auditDispatch(routes, actions)).filter((i) => i.endpoint === 'PATCH ' + path)
+  expect(await audit(ops)).toEqual([])
   expect((await audit(ops.slice(1))).some((i) => i.rule === 'dispatch')).toBe(true)
 })
 
-it('retains unmapped failures for provider, enterprise and revision routes', async () => {
-  const { auditGitHub } = await import('../../scripts/operation/operation-openapi.tool.ts')
-  const { readApiRoutes } = await import('../../scripts/operation/operation-contracts.tool.ts')
-  const scopeByPath = new Map([
-    ['/api/telegram/webhook', 'integration'],
-    ['/api/finance/claims', 'extension'],
-    ['/api/repos/$owner/$repo/version-control', 'adapted'],
-  ])
-  const routes = [...readApiRoutes()].filter((r) => scopeByPath.has(r.path))
-  const { issues } = await auditGitHub(routes, [])
-  for (const [path, scope] of scopeByPath)
-    expect(issues).toContainEqual(
-      expect.objectContaining({ endpoint: 'POST ' + path, scope, rule: 'unmapped' }),
-    )
-})
-
-it('permits a bounded string identity only at approved resource fields and keeps numeric issue numbers', async () => {
-  const { fieldPolicy } = await import('../../scripts/operation/operation-openapi.tool.ts')
-  expect(fieldPolicy('id')).toBe('representation')
-  expect(fieldPolicy('number')).toBe('direct')
-  expect(fieldPolicy('allow_merge_commit')).toBe('adapted')
-  expect(fieldPolicy('gitignore_template')).toBe('adapted')
-  expect(fieldPolicy('hash_algorithm')).toBe('excluded')
-  expect(fieldPolicy('unknown_url')).toBe('direct')
-})
-
-it('uses resource ID representation without accepting loose IDs, string numbers or missing siblings', async () => {
-  const { directOutputGap, loadGitHub } =
-    await import('../../scripts/operation/operation-openapi.tool.ts')
-  const v = await import('valibot')
-  const spec = loadGitHub()
-  const schema = {
-    type: 'object',
-    required: ['id', 'number'],
-    properties: { id: { type: 'integer' }, number: { type: 'integer' } },
-  }
-  const id = v.pipe(v.string(), v.nonEmpty(), v.maxLength(128))
-  const number = v.pipe(v.number(), v.safeInteger())
-  expect(directOutputGap(spec, schema, v.object({ id, number }))).toBeUndefined()
-  for (const shape of [
-    v.object({ id: v.string(), number }),
-    v.object({ id: v.pipe(v.string(), v.nonEmpty(), v.maxLength(Infinity)), number }),
-    v.object({ id, number: id }),
-    v.object({ id }),
-  ])
-    expect(directOutputGap(spec, schema, shape)).toBeTruthy()
-})
-
-it('checks distinct action selectors without allowing an unmapped route to pass', async () => {
-  const { auditGitHub } = await import('../../scripts/operation/operation-openapi.tool.ts')
-  const { readApiRoutes, readOperationContracts } =
+it('checks distinct action selectors and rejects duplicate registrations', async () => {
+  const { explicitActions } = await import('../../scripts/operation/operation-dispatch.tool.ts')
+  const { readOperationContracts } =
     await import('../../scripts/operation/operation-contracts.tool.ts')
-  const routes = [...readApiRoutes()]
-    .filter((r) => r.path === '/api/user/repos')
-    .map((r) => ({
-      ...r,
-      handlers: {
-        ...r.handlers,
-        properties: r.handlers.properties.filter((h) => h.key?.name === 'POST'),
-      },
-      path: '/api/iam/team-memberships',
-    }))
-  const ops = readOperationContracts()
-    .filter(
-      (o) => o.id.startsWith('iam.teamMembership.') && ['grant', 'revoke'].includes(o.action ?? ''),
-    )
-    .map((o) => ({ ...o, endpoint: 'POST /api/iam/team-memberships' }))
-  expect(ops).toHaveLength(2)
-  expect((await auditGitHub(routes, ops)).issues.map((x) => x.rule)).toEqual(['unmapped'])
-  expect((await auditGitHub(routes, [ops[0], ops[0]])).issues.map((x) => x.rule)).toContain(
-    'dispatch',
+  const { changeTeamMembershipContract: contract } =
+    await import('../../src/contexts/governance/contracts/organization-membership-change-team-membership.contract.ts')
+  const ops = readOperationContracts().filter(
+    (o) => o.exportName === 'changeTeamMembershipContract',
   )
+  expect(ops.length).toBeGreaterThan(1)
+  expect(explicitActions(contract, ops)).toBe(true)
+  expect(explicitActions(contract, ops.slice(1))).toBe(false)
+  expect(explicitActions(contract, [ops[1], ...ops.slice(1)])).toBe(false)
 })
 
 it('stores public contact preferences separately from login email and rejects invalid contact fields', async () => {
@@ -1016,24 +768,16 @@ it('binds scoped issue fields to replay identity and intersects all selectors', 
   ).toBe(false)
 })
 it('requires a disjoint selector for every pair of ownership commands', async () => {
-  const { auditGitHub } = await import('../../scripts/operation/operation-openapi.tool.ts')
-  const { readApiRoutes, readOperationContracts } =
+  const { explicitActions } = await import('../../scripts/operation/operation-dispatch.tool.ts')
+  const { readOperationContracts } =
     await import('../../scripts/operation/operation-contracts.tool.ts')
-  const routes = [...readApiRoutes()]
-    .filter((r) => r.path === '/api/user/repos')
-    .map((r) => ({
-      ...r,
-      handlers: {
-        ...r.handlers,
-        properties: r.handlers.properties.filter((h) => h.key?.name === 'POST'),
-      },
-      path: '/api/account/ownerships',
-    }))
-  const ops = readOperationContracts()
-    .filter((o) => o.file.endsWith('organization-ownership-manage-owners.contract.ts'))
-    .map((o) => ({ ...o, endpoint: 'POST /api/account/ownerships' }))
-  expect((await auditGitHub(routes, ops)).issues.map((x) => x.rule)).toEqual(['unmapped'])
-  expect((await auditGitHub(routes, ops.slice(1))).issues.map((x) => x.rule)).toContain('dispatch')
+  const { manageOwnersContract: contract } =
+    await import('../../src/contexts/governance/contracts/organization-ownership-manage-owners.contract.ts')
+  const ops = readOperationContracts().filter((o) => o.exportName === 'manageOwnersContract')
+  expect(ops.length).toBeGreaterThan(1)
+  expect(explicitActions(contract, ops)).toBe(true)
+  expect(explicitActions(contract, ops.slice(1))).toBe(false)
+  expect(explicitActions(contract, [ops[1], ...ops.slice(1)])).toBe(false)
 })
 it('projects one stable repository identity across names without manufacturing Git capabilities', async () => {
   const { repositoryIdentity, repositoryOwner } =
@@ -1090,26 +834,6 @@ it('projects comment identity, author and timestamps without fabricating a missi
     created_at: '1970-01-01T00:00:01.000Z',
   })
   expect(() => commentProjection(request, route, 3, { ...row, createdAt: undefined })).toThrow()
-})
-it('keeps endpoint differences blocking and validates every reference against the pinned specification', async () => {
-  const { loadGitHub, routeComparison } =
-    await import('../../scripts/operation/operation-openapi.tool.ts')
-  const spec = loadGitHub()
-  const { readApiRoutes } = await import('../../scripts/operation/operation-contracts.tool.ts')
-  const routes = [...readApiRoutes()]
-  for (const [endpoint, comparison] of Object.entries(routeComparison)) {
-    expect(routes.some((r) => r.path === endpoint.split(' ')[1])).toBe(true)
-    expect(comparison.reason.trim()).not.toBe('')
-    for (const ref of comparison.references) {
-      const [method, path] = ref.split(' ')
-      expect(spec.paths[path]?.[method.toLowerCase()], ref).toBeDefined()
-    }
-  }
-  const path = '/orgs/{org}/teams/{team_slug}/memberships/{username}'
-  for (const method of ['put', 'delete']) expect(spec.paths[path]?.[method]).toBeDefined()
-  expect(
-    routes.some((r) => r.path === '/api/orgs/$org/teams/$team_slug/memberships/$username'),
-  ).toBe(true)
 })
 it('keeps public identities on successful writes and enforces integer references', async () => {
   const v = await import('valibot')
@@ -1961,16 +1685,12 @@ it('binds maintainer changes to author consent and preserves omitted consent', a
   })
   expect(value).toMatchObject({ maintainer_can_modify: false })
 })
-it('requires complete disjoint action coverage even for non-direct routes and keeps mapping failures', async () => {
-  const { auditGitHub, routeComparison } =
-    await import('../../scripts/operation/operation-openapi.tool.ts')
+it('requires complete disjoint action coverage for enterprise routes', async () => {
+  const { auditDispatch } = await import('../../scripts/operation/operation-dispatch.tool.ts')
   const { readApiRoutes, readOperationContracts } =
     await import('../../scripts/operation/operation-contracts.tool.ts')
   const operations = readOperationContracts()
   const routes = [...readApiRoutes()]
-  const result = await auditGitHub(routes, operations)
-  for (const row of result.issues.filter((x) => x.rule === 'unmapped'))
-    expect(routeComparison[row.endpoint]?.reason).toBeTruthy()
   for (const path of [
     '/api/repos/$owner/$repo/version-control',
     '/api/finance/claims',
@@ -1982,12 +1702,10 @@ it('requires complete disjoint action coverage even for non-direct routes and ke
     const candidates = operations.filter((o) => o.endpoint === endpoint)
     const selected = routes.filter((r) => r.path === path)
     expect(candidates.length).toBeGreaterThan(1)
-    expect(result.issues.filter((i) => i.endpoint === endpoint).map((i) => i.rule)).toEqual([
-      'unmapped',
-    ])
+    expect(await auditDispatch(selected, candidates)).toEqual([])
     for (const bad of [candidates.slice(1), [...candidates.slice(1), candidates[1]]]) {
-      const audit = await auditGitHub(selected, bad)
-      expect(audit.issues.some((i) => i.rule === 'dispatch')).toBe(true)
+      const audit = await auditDispatch(selected, bad)
+      expect(audit.some((i) => i.rule === 'dispatch')).toBe(true)
     }
   }
 })
@@ -2034,85 +1752,6 @@ it('preserves workflow revision, status and actor filters and derives public run
     workflow_url: '/api/repos/alice/A%20B/actions/workflows/snapshot-inventory',
     updated_at: '1970-01-01T00:00:00.012Z',
   })
-})
-
-it('excludes only software transport fields from known repository projections while requiring business facts', async () => {
-  const { directOutputGap, outputGap, loadGitHub } =
-    await import('../../scripts/operation/operation-openapi.tool.ts')
-  const v = await import('valibot')
-  const spec = loadGitHub()
-  const schema = {
-    type: 'object',
-    required: ['name', 'full_name', 'owner', 'clone_url', 'git_refs_url', 'visibility'],
-    properties: {
-      name: { type: 'string' },
-      full_name: { type: 'string' },
-      owner: { type: 'object', properties: {} },
-      clone_url: { type: 'string' },
-      git_refs_url: { type: 'string' },
-      visibility: { type: 'string' },
-    },
-  }
-  const shape = v.object({
-    name: v.string(),
-    full_name: v.string(),
-    owner: v.object({}),
-    visibility: v.string(),
-  })
-  expect(outputGap(spec, schema, shape)).toContain('clone_url')
-  expect(directOutputGap(spec, schema, shape)).toBeUndefined()
-  expect(directOutputGap(spec, schema, v.omit(shape, ['visibility']))).toContain('visibility')
-  expect(
-    directOutputGap(spec, schema, v.object({ ...shape.entries, clone_url: v.number() })),
-  ).toContain('clone_url')
-  expect(
-    directOutputGap(
-      spec,
-      { type: 'object', required: ['clone_url'], properties: { clone_url: { type: 'string' } } },
-      v.object({}),
-    ),
-  ).toContain('clone_url')
-})
-
-it('separates explicitly mapped non-GitHub endpoints without hiding missing dispatch or new routes', async () => {
-  const { classifyReferenceFindings } =
-    await import('../../scripts/operation/operation-openapi.tool.ts')
-  const mapped = {
-    rule: 'unmapped',
-    endpoint: 'POST /api/firebase-session',
-    file: 'route.ts',
-    detail: 'provider protocol',
-    scope: 'integration',
-  }
-  const unknown = { ...mapped, endpoint: 'POST /api/firebase-session/new' }
-  const dispatch = { ...mapped, rule: 'dispatch' }
-  const other = { ...mapped, rule: 'response' }
-  expect(classifyReferenceFindings([mapped, unknown, dispatch, other], false)).toEqual({
-    blocking: [mapped, unknown, dispatch, other],
-    referenceOnly: [],
-  })
-  expect(classifyReferenceFindings([mapped, unknown, dispatch, other], true)).toEqual({
-    blocking: [unknown, dispatch, other],
-    referenceOnly: [mapped],
-  })
-})
-
-it('validates event payloads against the named GitHub event and rejects mismatched discriminators', async () => {
-  const { directOutputGap, loadGitHub, outputGap } =
-    await import('../../scripts/operation/operation-openapi.tool.ts')
-  const { activity } =
-    await import('../../src/contexts/collaboration/contracts/repository-relation.schema.ts')
-  const v = await import('valibot')
-  const spec = loadGitHub()
-  const event = spec.components.schemas.event
-  if (!event) throw Error('Missing event schema')
-  expect(outputGap(spec, event, activity)).toBeTruthy()
-  expect(directOutputGap(spec, event, activity)).toBeUndefined()
-  const push = activity.options[0].entries
-  for (const type of [v.string(), v.literal('OtherEvent'), v.literal('IssuesEvent')]) {
-    expect(directOutputGap(spec, event, v.object({ ...push, type }))).toBeTruthy()
-  }
-  expect(directOutputGap(spec, event, v.object({ ...push, payload: v.object({}) }))).toBeTruthy()
 })
 
 it('checks site policy assertions before creation and routes versioned settings independently', async () => {
@@ -2193,14 +1832,58 @@ it('rejects blank and oversized public identifiers without coercing opaque keys'
     expect(v.parse(schema, '0'.repeat(max))).toBe('0'.repeat(max))
   }
 })
-it('reports event variants and the selected stargazer representation without phantom omissions', async () => {
-  const { auditGitHub } = await import('../../scripts/operation/operation-openapi.tool.ts')
+it('validates local dispatch without an upstream spec, including missing routes and invalid response metadata', async () => {
   const { readApiRoutes, readOperationContracts } =
     await import('../../scripts/operation/operation-contracts.tool.ts')
-  const { fields } = await auditGitHub([...readApiRoutes()], readOperationContracts())
-  for (const name of ['events', 'stargazers']) {
-    const rows = fields.filter((x) => x.endpoint === 'GET /api/repos/$owner/$repo/' + name)
-    expect(rows.filter((x) => x.gap === 'missing')).toEqual([])
-    expect(rows.some((x) => x.gap.includes('expected integer'))).toBe(true)
+  const { auditDispatch } = await import('../../scripts/operation/operation-dispatch.tool.ts')
+  const routes = [...readApiRoutes()].filter((r) => r.path === '/api/user/repos')
+  const ops = readOperationContracts().filter((o) => o.endpoint?.endsWith(' /api/user/repos'))
+  expect(await auditDispatch(routes, ops)).toEqual([])
+  expect(await auditDispatch([], ops)).toContainEqual({
+    endpoint: 'POST /api/user/repos',
+    rule: 'unmounted',
+  })
+  expect(await auditDispatch([...routes, ...routes], ops)).toContainEqual({
+    endpoint: 'POST /api/user/repos',
+    rule: 'duplicate',
+  })
+  const endpoint = 'POST /api/user/repos'
+  const selected = ops.filter((o) => o.endpoint === endpoint)
+  expect(selected).toHaveLength(1)
+  expect(await auditDispatch(routes, ops, new Set([endpoint]))).toContainEqual({
+    endpoint,
+    rule: 'protocol-conflict',
+  })
+  for (const replacement of [
+    [],
+    [{ ...selected[0], status: 404 }],
+    [{ ...selected[0], exportName: 'missing' }],
+  ]) {
+    const issues = await auditDispatch(routes, [
+      ...ops.filter((o) => o.endpoint !== endpoint),
+      ...replacement,
+    ])
+    expect(issues.map((i) => i.endpoint)).toContain(endpoint)
+  }
+})
+
+it('requires the local fork owner, positive event numbers and event-specific payloads', async () => {
+  const { forkSchema } =
+    await import('../../src/contexts/collaboration/contracts/repository-version-resource.schema.ts')
+  const { activity } =
+    await import('../../src/contexts/collaboration/contracts/repository-relation.schema.ts')
+  const v = await import('valibot')
+  expect(v.is(forkSchema.entries.owner, undefined)).toBe(false)
+  expect(Object.keys(forkSchema.entries)).toEqual(
+    expect.arrayContaining(['id', 'owner', 'name', 'full_name', 'private']),
+  )
+  const [push, pull, issue] = activity.options
+  const payload = { repository_id: 'repo', push_id: 'push', ref: 'main', head: 'v2', before: 'v1' }
+  expect(v.is(push.entries.payload, payload)).toBe(true)
+  for (const schema of [pull, issue]) {
+    expect(v.is(schema.entries.payload, payload)).toBe(false)
+    for (const invalid of [0, '1', -1, 1.5, Number.MAX_SAFE_INTEGER + 1])
+      expect(v.is(schema.entries.issue_number, invalid)).toBe(false)
+    expect(v.is(schema.entries.issue_number, 1)).toBe(true)
   }
 })

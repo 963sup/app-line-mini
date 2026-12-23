@@ -335,6 +335,7 @@ it.each([true, false])(
                   repositoryName: 'site',
                   number: 1,
                   title: 'Budget',
+                  closeReason: null,
                 },
               ],
             ]),

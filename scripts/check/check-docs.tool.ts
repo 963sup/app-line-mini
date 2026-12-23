@@ -1,5 +1,6 @@
 import { formatMarkdown } from '../verify/verify-markdown.tool.ts'
-import { expandPath, loadGitHub } from '../operation/operation-openapi.tool.ts'
+import { expandPath } from '../operation/operation-dispatch.tool.ts'
+import { readApiRoutes } from '../operation/operation-contracts.tool.ts'
 import { execFileSync, spawnSync } from 'node:child_process'
 import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { posix } from 'node:path'
@@ -229,11 +230,23 @@ export function level(file: string) {
   return 5
 }
 
+function mountedMethods() {
+  const methods = new Map<string, Set<string>>()
+  for (const route of readApiRoutes())
+    for (const path of expandPath(route.path)) {
+      const verbs = methods.get(path) ?? new Set<string>()
+      for (const handler of route.handlers.properties)
+        verbs.add(String(handler.key?.name ?? handler.key?.value))
+      methods.set(path, verbs)
+    }
+  return methods
+}
+
 export function governance(
   files: Map<string, string>,
   edges: Map<string, Set<string>>,
   commands: Set<string>,
-  spec: ReturnType<typeof loadGitHub>,
+  methods: ReadonlyMap<string, ReadonlySet<string>>,
   laws: Set<string>,
 ) {
   const errors: Array<string> = [],
@@ -245,7 +258,6 @@ export function governance(
   const ancestor = (parent: string, child: string) =>
     posix.dirname(parent) !== posix.dirname(child) &&
     (posix.dirname(parent) === '.' || child.startsWith(posix.dirname(parent) + '/'))
-  const paths = Object.keys(spec.paths)
   for (const [file, body] of files) {
     const targets = edges.get(file) ?? new Set<string>()
     const local = new Map<string, string>()
@@ -291,12 +303,12 @@ export function governance(
       /\b(GET|POST|PATCH|PUT|DELETE|HEAD) (\/(?:api\/)?repos\/[\w$./{}-]+)/g,
     )) {
       for (const path of expandPath(url)) {
-        const key = paths.find(
-          (p) => p.replace(/\{[^}]+\}/g, '{}') === path.replace(/\{[^}]+\}/g, '{}'),
-        )
-        if (!key) review.push('api-path ' + file + ' ' + method + ' ' + path)
-        else if (!spec.paths[key][method.toLowerCase()])
-          errors.push('api-method ' + file + ' ' + method + ' ' + key)
+        const verbs = methods.get(path)
+        if (!verbs)
+          (url.startsWith('/api/') ? errors : review).push(
+            'api-path ' + file + ' ' + method + ' ' + path,
+          )
+        else if (!verbs.has(method)) errors.push('api-method ' + file + ' ' + method + ' ' + path)
       }
     }
     for (const [, name] of body.matchAll(
@@ -464,7 +476,7 @@ if (import.meta.main && process.argv.includes('--write')) {
     readFileSync('scripts/verify/invariants.json', 'utf8'),
   )
   const laws = new Set(invariants.flatMap((row) => row[3]))
-  const findings = governance(files, graph.edges, commands, loadGitHub(), laws)
+  const findings = governance(files, graph.edges, commands, mountedMethods(), laws)
   try {
     const { registry } = references()
     for (const id of laws) if (!registry.has(id)) errors.push('uncatalogued ' + id)

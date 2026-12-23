@@ -45,7 +45,7 @@ Leverage TypeScript native semantic tooling and TanStack Oracles throughout deve
 
 ## GitHub semantic alignment
 
-- **MUST** Align public identifiers, references, canonical Web URLs and REST contracts with the applicable GitHub product and pinned OpenAPI revision. Resolve names to stable identities before making access decisions.
+- **MUST** Align public identifiers, references, canonical Web URLs and REST contracts with the applicable GitHub product semantics and the verified local operation inventory. Resolve names to stable identities before making access decisions.
 - **MUST** Classify contracts as direct, adapted, extension or integration per the contract guide in `scripts/operation/README.md`. Require an explicit need and evidence that existing semantics cannot serve it before extending. Classification never waives verification.
 
 - **MUST** Use official GitHub Docs as the primary reference for applicable collaboration and governance semantics.

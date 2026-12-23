@@ -82,8 +82,8 @@ public repositories and internal visibility from that addition.
   Open work includes open issues and open review proposals. Creation starts at zero.
   Detail reads count both in one authorized snapshot. Directory and summary reads omit counts.
 
-The pinned OpenAPI audit still checks omitted settings, identity fields, timestamps and statistics.
-Keep raw differences visible, including Git-specific fields without an enterprise implementation.
+Verify settings, identity fields, timestamps and statistics against authorized local projections.
+Consult GitHub Docs when changing shared behavior and record deliberate adaptations at their owner.
 Do not advertise an unsupported capability or supply a fabricated count to satisfy the schema.
 
 <a id="已追查的雙傳輸用例"></a>

@@ -145,7 +145,7 @@ function inspect(pages: Record<string, string>) {
     files,
     graph.edges,
     new Set(['check:docs']),
-    { paths: { '/repos/{owner}/{repo}': { get: {} } }, components: {} },
+    new Map([['/repos/{owner}/{repo}', new Set(['GET'])]]),
     new Set(['LAW-01']),
   )
 }
@@ -274,4 +274,10 @@ test('recognize the Operations architecture guide without reopening nested conte
   const errors = auditDocs(pages, new Set(pages.keys()))
   expect(errors).not.toContain('retired context path ' + guide)
   expect(errors).toContain('retired context path ' + nested)
+})
+
+test('checks mounted methods and rejects unknown local repository links', () => {
+  expect(
+    inspect({ 'README.md': 'GET /api/repos/$owner/$repo/not-mounted' }).errors.join(),
+  ).toContain('api-path')
 })

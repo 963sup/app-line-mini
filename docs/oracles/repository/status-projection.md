@@ -24,7 +24,7 @@ preserves record identity and creation time.
 ## Authority
 
 [GitHub REST commit statuses](https://docs.github.com/en/rest/commits/statuses)
-and the pinned OpenAPI status schema; Repository publication facts.
+and the local status response contract; Repository publication facts.
 
 ## Invariants
 

@@ -913,17 +913,17 @@ export function inspectOperationWiring(
 }
 
 // Published platform protocols and compatibility adapters are not new business operations.
-const retainedProtocols = new Set([
-  'account/firebase.exchangeToken',
-  'account/session.create',
-  'account/session.end',
-  'app/cron.retry',
-  'app/webhook.receive',
-  'telegram/identity.verify',
-  'content/file.download',
-  'contract/recognizeUpload',
-  'interaction/groupBinding/http',
-  'repository/issueTemplate.recognizeUpload',
+// Limit non-operation HTTP bindings to the reviewed method and address.
+const retainedProtocols = new Map<string, Array<string>>([
+  ['account/firebase.exchangeToken', ['POST /api/firebase-token']],
+  ['account/session.create', ['POST /api/firebase-session']],
+  ['account/session.end', ['DELETE /api/firebase-session']],
+  ['app/cron.retry', ['GET /api/internal/repository-event-retries']],
+  ['app/webhook.receive', ['POST /api/line/webhook', 'POST /api/telegram/webhook']],
+  ['telegram/identity.verify', ['POST /api/telegram/identity']],
+  ['content/file.download', ['GET /api/repository/files/download']],
+  ['interaction/groupBinding/http', ['POST /api/line/group-notifications']],
+  ['repository/issueTemplate.recognizeUpload', ['run']],
 ])
 
 // A trace to an old scenario must never imply current executable coverage.
@@ -1018,6 +1018,7 @@ function checkInventory(
       record(module, symbol, method ? String(method.value) : 'GET')
     }
   }
+  const protocols = new Set<string>()
   const documented = new Set()
   const known = new Map(operations.map((op) => [op.id, op]))
   const boundIds = new Set()
@@ -1037,7 +1038,14 @@ function checkInventory(
       assert.ok(entries.has(key), intent + ' missing entry point ' + key)
       documented.add(key)
       if (kind === 'Command') assert.notEqual(entries.get(key), 'GET', intent + ' command uses GET')
-      if (!id || !contract) continue
+      if (!id || !contract) {
+        assert.ok(
+          retainedProtocols.get(intent)?.includes(name),
+          intent + ' unexpected protocol ' + name,
+        )
+        if (mode === 'HTTP') protocols.add(name)
+        continue
+      }
       boundIds.add(id)
       if (contract.action)
         assert.equal(
@@ -1060,6 +1068,7 @@ function checkInventory(
     [],
     'Unregistered entry points in operation inventory',
   )
+  return protocols
 }
 
 if (import.meta.main && process.argv[2] === '--available') {
@@ -1083,49 +1092,17 @@ if (import.meta.main && process.argv[2] === '--available') {
   }
   for (const operation of operations) inspectOperationWiring(operation, false, routesByPath)
   if (inventory) {
-    checkInventory(process.argv[3], operations, routes)
-    import('./operation-openapi.tool.ts')
-      .then(async ({ auditGitHub, classifyReferenceFindings }) => {
-        const result = await auditGitHub(routes, operations)
-        if (process.env.CONTRACT_FIELDS === '1')
-          for (const field of result.fields) console.log(JSON.stringify(field))
-        for (const evidence of [...result.representations, ...result.exclusions])
-          console.log(JSON.stringify(evidence))
-        // checkInventory and inspectOperationWiring have already validated local bindings.
-        const { blocking, referenceOnly } = classifyReferenceFindings(result.issues, true)
-        for (const evidence of referenceOnly)
-          console.log(JSON.stringify({ ...evidence, disposition: 'reference-only' }))
-        const scopes = { direct: 0, adapted: 0, extension: 0, integration: 0 }
-        for (const issue of result.issues) {
-          scopes[issue.scope]++
-          if (blocking.includes(issue)) console.error(JSON.stringify(issue))
-        }
-        console.log(
-          JSON.stringify({
-            revision: result.revision,
-            checked: result.checked,
-            matched: result.matched,
-            findings: result.issues.length,
-            blocking: blocking.length,
-            referenceOnly: referenceOnly.length,
-            excludedResponses: result.exclusions.length,
-            representations: result.representations.length,
-            fieldDifferences: result.fields.length,
-            rejectedRequestFields: result.fields.filter(
-              (f) => f.part === 'request' && f.gap === 'rejected',
-            ).length,
-            fixedRequestFields: result.fields.filter(
-              (f) => f.part === 'request' && f.gap.startsWith('fixed to '),
-            ).length,
-            scopes,
-          }),
-        )
-        if (blocking.length) process.exitCode = 1
-      })
-      .catch((error) => {
-        console.error(error)
-        process.exitCode = 1
-      })
+    const protocols = checkInventory(process.argv[3], operations, routes)
+    const { auditDispatch } = await import('./operation-dispatch.tool.ts')
+    const issues = await auditDispatch(routes, operations, protocols)
+    assert.deepEqual(issues, [], 'Local HTTP dispatch and response contracts')
+    console.log({
+      operations: operations.length,
+      routes: routes.length,
+      httpEndpoints: new Set(operations.map((o) => o.endpoint).filter(Boolean)).size,
+      protocols: protocols.size,
+      blocking: issues.length,
+    })
   }
 }
 

@@ -21,7 +21,7 @@ repositoryPatch({ ...changes, expectedVersion: 0 }) // → specified settings ar
 
 ## Authority
 
-scripts/operation/operation-openapi.tool.ts 的企業治理對照與儲存庫擁有者設定規則。
+docs/domain/repository.model.md 的發布政策與儲存庫擁有者設定規則。
 
 ## Invariants
 
