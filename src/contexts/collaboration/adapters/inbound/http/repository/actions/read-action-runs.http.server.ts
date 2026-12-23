@@ -1,4 +1,5 @@
 import { resolveUsernameForActor } from '../../../../../../../bootstrap/operations/account/account-public.server.ts'
+import { runDetails } from './action-run-relations.http.server.ts'
 import { runProjection } from '../../../../../contracts/repository-action-run.schema.ts'
 import { resolveRepositoryRoute } from '../repository/resolve-repository.http.server.ts'
 import type { RepositoryRoute } from '../repository/resolve-repository.http.server.ts'
@@ -41,12 +42,15 @@ export async function readActionRuns({
               : null
           const result = await readRepositoryActionRuns(subject, { ...query, actorId })
           if (result.status !== 'ok') return result
+          const detail = await runDetails(principal, query, request, route)
+          if (!detail) return { status: 'not-found' as const }
           return {
             status: 'ok' as const,
             total_count: result.total,
             workflow_runs: result.runs.map((run) => ({
               ...run,
               ...runProjection(route, run),
+              ...detail(run.trigger.commitId),
               status: run.attempts.at(-1)!.status,
             })),
           }

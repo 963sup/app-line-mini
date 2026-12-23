@@ -1,6 +1,7 @@
 import { validHomepage } from '../domain/repository-definition.factory.ts'
 import {
   featurePatch,
+  publicationPolicy,
   repositoryDetailFields,
   repositoryFeatureInput,
   repositoryIdentityFields,
@@ -34,7 +35,20 @@ const metadata = {
   homepage: v.optional(v.nullable(v.pipe(v.string(), v.trim(), v.check(validHomepage)))),
 }
 const updates = { ...metadata, archived: v.optional(v.boolean()) }
+const revisionPolicy = {
+  ...publicationPolicy,
+  web_commit_signoff_required: v.optional(v.literal(false)),
+  security_and_analysis: v.optional(v.strictObject({})),
+  pull_request_creation_policy: v.optional(
+    v.never('Eligibility depends on the current grant on both sites'),
+  ),
+  default_branch: v.optional(v.pipe(v.string(), v.trim(), v.nonEmpty(), v.maxLength(128))),
+  is_template: v.optional(v.boolean()),
+  requestId: v.optional(v.pipe(v.string(), v.uuid())),
+  expectedHeadCommitId: v.optional(resourceFieldSchema),
+}
 const settings = v.strictObject({
+  ...revisionPolicy,
   ...repositoryFeatureInput,
   name: v.optional(resourceFieldSchema),
   ...updates,
@@ -73,6 +87,22 @@ export function repositoryPatch(body: unknown) {
   )
     return { ...body, action: 'set-address' as const }
   const parsed = v.parse(settings, body)
+  if (parsed.default_branch !== undefined || parsed.is_template !== undefined) {
+    const branch = parsed.default_branch !== undefined
+    const keys = branch
+      ? ['default_branch', 'expectedHeadCommitId', 'requestId']
+      : ['is_template', 'expectedVersion', 'requestId']
+    if (
+      !parsed.requestId ||
+      Object.keys(parsed).some((k) => !keys.includes(k)) ||
+      keys.some((k) => !Object.hasOwn(parsed, k))
+    )
+      throw Error('Expected one versioned revision operation')
+    return { ...parsed, action: 'update-settings' as const }
+  }
+  if (parsed.requestId !== undefined || parsed.expectedHeadCommitId !== undefined)
+    throw Error('Unexpected revision identity')
+
   if (featurePatch(parsed)) {
     if (
       parsed.expectedVersion === undefined ||
@@ -110,6 +140,24 @@ function parseRepositoryManagement(value: unknown) {
       ...v.parse(v.object(metadata), value),
     } as const
   if (action === 'update-settings') {
+    const revision = v.parse(v.object(revisionPolicy), value)
+    if (revision.requestId) {
+      if (revision.default_branch !== undefined && revision.expectedHeadCommitId)
+        return {
+          action: 'set-default-branch',
+          branch: revision.default_branch,
+          expectedHeadCommitId: revision.expectedHeadCommitId,
+          requestId: revision.requestId,
+        } as const
+      if (revision.is_template !== undefined && expectedVersion !== undefined)
+        return {
+          action: 'set-template',
+          enabled: revision.is_template,
+          expectedVersion,
+          requestId: revision.requestId,
+        } as const
+      throw Error('Missing revision precondition')
+    }
     const patch = v.parse(v.object({ ...metadata, ...repositoryFeatureInput }), value)
     const features = featurePatch(patch)
     if (features) {
@@ -141,7 +189,14 @@ export const managementOutput = v.union([
   v.object({ status: v.literal('ok') }),
   v.object({
     message: v.string(),
-    status: v.picklist(['invalid', 'forbidden', 'conflict', 'unauthenticated', 'not-found']),
+    status: v.picklist([
+      'invalid',
+      'forbidden',
+      'conflict',
+      'unauthenticated',
+      'not-found',
+      'limit',
+    ]),
   }),
 ])
 const inputSchema = resourceInputSchema(parseRepositoryManagement)
@@ -185,6 +240,7 @@ const actions = {
       ...managementTarget,
       action: v.literal('update-settings'),
       ...repositoryFeatureInput,
+      ...revisionPolicy,
       ...metadata,
     }),
   },

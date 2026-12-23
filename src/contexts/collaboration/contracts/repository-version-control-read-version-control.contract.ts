@@ -142,6 +142,8 @@ export const readVersionControlContract = {
       commits: v.array(commit),
       pulls: v.array(
         v.object({
+          headOwnerId: resourceFieldSchema,
+          commitCount: v.pipe(v.number(), v.safeInteger(), v.minValue(0)),
           request,
           changes: v.array(change),
           mergeable: v.boolean(),

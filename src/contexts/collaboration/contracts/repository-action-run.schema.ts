@@ -1,6 +1,6 @@
 import { jobResults, validJobHistory } from '../domain/repository-actions-jobs.service.ts'
 import { conclusions, runStatuses, validRunHistory } from '../domain/repository-actions-run.vo.ts'
-import { repositoryPaths } from './repository-projection.schema.ts'
+import { minimalRepository, repositoryPaths } from './repository-projection.schema.ts'
 import { calendarDayTimestamp, utcDayMs } from '../../../core/time/time-calendar-day.core.ts'
 import { pagination } from './repository-version-resource.schema.ts'
 import * as v from 'valibot'
@@ -156,13 +156,36 @@ export const manualRun = v.object({
   ),
   conclusion: v.nullable(v.picklist(conclusions)),
 })
+export const runRelations = {
+  repository: minimalRepository,
+  head_repository: minimalRepository,
+  pull_requests: v.null(),
+  head_commit: v.nullable(
+    v.object({
+      id: v.string(),
+      tree_id: v.string(),
+      message: v.string(),
+      timestamp: v.string(),
+      author: v.null(),
+      committer: v.null(),
+    }),
+  ),
+}
 export const runFields = {
-  id: resourceFieldSchema,
+  id: v.pipe(v.string(), v.nonEmpty(), v.maxLength(128)),
+  path: v.string(),
+  html_url: v.string(),
+  jobs_url: v.string(),
+  logs_url: v.string(),
+  check_suite_url: v.string(),
+  cancel_url: v.string(),
+  rerun_url: v.string(),
+  artifacts_url: v.string(),
   node_id: v.string(),
   run_number: v.pipe(v.number(), v.safeInteger()),
   head_branch: v.string(),
   head_sha: v.string(),
-  workflow_id: resourceFieldSchema,
+  workflow_id: v.pipe(v.string(), v.nonEmpty(), v.maxLength(128)),
   display_title: v.string(),
   event: v.string(),
   url: v.string(),
@@ -189,7 +212,9 @@ export function runProjection(
   const last = run.attempts.at(-1)
   const definition = findWorkflow(workflow)
   if (!last || !definition) throw Error('Missing workflow or attempt')
-  const root = repositoryPaths(route.owner, route.repo).url + '/actions/'
+  const paths = repositoryPaths(route.owner, route.repo)
+  const root = paths.url + '/actions/'
+  const url = root + 'runs/' + encodeURIComponent(trigger.id)
   return {
     id: trigger.id,
     node_id: 'WorkflowRun:' + trigger.id,
@@ -200,7 +225,15 @@ export function runProjection(
     workflow_id: workflow,
     display_title: definition.name,
     event: trigger.type === 'issue.closed' ? 'issues' : trigger.type,
-    url: root + 'runs/' + encodeURIComponent(trigger.id),
+    url,
+    path: 'actions/workflows/' + encodeURIComponent(workflow),
+    html_url: paths.html_url + '/actions/runs/' + encodeURIComponent(trigger.id),
+    jobs_url: url + '/jobs',
+    logs_url: url + '/logs',
+    check_suite_url: url + '#checks',
+    cancel_url: url + '/cancel',
+    rerun_url: url + '/rerun',
+    artifacts_url: url + '/artifacts',
     workflow_url: root + 'workflows/' + encodeURIComponent(workflow),
     created_at: new Date(trigger.occurredAt).toISOString(),
     updated_at: new Date(last.completedAt ?? last.startedAt ?? last.queuedAt).toISOString(),

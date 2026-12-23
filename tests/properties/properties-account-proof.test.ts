@@ -36,7 +36,11 @@ function fixture(account: GovernedAccount) {
     return Promise.resolve(true)
   })
   const save = vi.fn(
-    (id: string, version: number, patch: { name: string } | { visible: boolean }) => {
+    (
+      id: string,
+      version: number,
+      patch: Parameters<Parameters<typeof ownershipServices>[0]['save']>[2],
+    ) => {
       if (!state || state.id !== id || state.version !== version) return Promise.resolve(false)
       state = { ...state, ...patch, version: version + 1 }
       return Promise.resolve(true)
@@ -265,4 +269,25 @@ it('public repository summaries follow current ownership and generation', async 
     sources.repository.mockResolvedValue({ ...repo, ...delta })
     expect(await readAddressSummary(query, sources)).toEqual(missing)
   }
+})
+
+it('merges company contacts only for a current owner at the observed company version', async () => {
+  const { call, read, save } = fixture(roots[0])
+  const input = {
+    action: 'company-profile' as const,
+    accountId: org,
+    expectedVersion: 4,
+    profile: { location: 'Taipei' },
+  }
+  expect(await call(input, 'member')).toEqual(forbidden)
+  expect(await call({ ...input, expectedVersion: 3 })).toEqual(conflict)
+  expect(save).not.toHaveBeenCalled()
+  expect(await call(input)).toEqual({ status: 'ok', version: 5 })
+  expect(await call(input)).toEqual(conflict)
+  expect(await call({ ...input, profile: { company: 'Acme' }, expectedVersion: 5 })).toEqual({
+    status: 'ok',
+    version: 6,
+  })
+  expect(await read()).toMatchObject({ companyProfile: { location: 'Taipei', company: 'Acme' } })
+  expect(await fixture(roots[1]).call({ ...input, accountId: enterprise })).toEqual(forbidden)
 })

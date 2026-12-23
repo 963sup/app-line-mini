@@ -1,5 +1,17 @@
+import {
+  listAddressesForActor,
+  readManagedUsername,
+  readPublicProfileForActor,
+  resolveUsernameForActor,
+} from '../../../../../../../bootstrap/operations/account/account-public.server.ts'
+import {
+  repositoryIdentity,
+  repositoryOwner,
+} from '../../../../../contracts/repository-projection.schema.ts'
+import { repositoryPaths } from '../../../../../contracts/repository-path.schema.ts'
+import { pullDetail, pullPage } from './pull-projection.http.server.ts'
+import { revisionPage } from './revision-projection.http.server.ts'
 import { collectionQuery, pageOf } from '../repository/collection-query.http.server.ts'
-import { resolveUsernameForActor } from '../../../../../../../bootstrap/operations/account/account-public.server.ts'
 import { createForkContract } from '../../../../../contracts/repository-version-control-create-fork.contract.ts'
 import { createPullContract } from '../../../../../contracts/repository-version-control-create-pull.contract.ts'
 import { updatePullContract } from '../../../../../contracts/repository-version-control-update-pull.contract.ts'
@@ -15,7 +27,9 @@ import {
   httpResult,
 } from '../../../../../../../infrastructure/http/response/http-json-endpoint.server.ts'
 import {
+  listIssuesForActor,
   manageVersionControlForActor,
+  readAddressForActor,
   readVersionResourceForActor,
 } from '../../../../../../../bootstrap/operations/repository/repository-public.server.ts'
 import { manageVersionControlContract } from '../../../../../contracts/repository-version-control-manage-version-control.contract.ts'
@@ -128,15 +142,34 @@ export async function readBranch({
   return contractJsonEndpoint(
     request,
     readBranchContract,
-    async (input) =>
-      v.parse(
-        readBranchContract.output,
-        await httpResult(
-          withPrincipal(request, input, (actor, fields) =>
-            readVersionResourceForActor(actor, fields, { ...fields, kind: 'branch' }),
-          ),
-        ),
-      ),
+    async (input) => {
+      const response = await withPrincipal(request, input, async (actor, fields) => {
+        const value = await readVersionResourceForActor(actor, fields, {
+          ...fields,
+          kind: 'branch',
+        })
+        if (value.status !== 'ok') return value
+        if (!value.head || !value.branch) throw Error('Missing branch head')
+        const page = await revisionPage(actor, params, request, route, [value.head])
+        if (page.status !== 'ok') return page
+        const paths = repositoryPaths(route.owner, route.repo)
+        const name = value.branch.name,
+          encoded = encodeURIComponent(name)
+        const self = paths.url + '/branches/' + encoded
+        const enabled = value.branch.protected === true
+        return {
+          status: 'ok' as const,
+          branch: value.branch,
+          name,
+          protected: enabled,
+          commit: page.items[0],
+          protection_url: self + '/protection',
+          protection: { enabled, url: self + '/protection' },
+          _links: { self, html: paths.html_url + '/tree/' + encoded },
+        }
+      })
+      return v.parse(readBranchContract.output, { message: 'Request failed', ...response })
+    },
     {},
     () => ({ ...params }),
   )
@@ -162,7 +195,20 @@ export async function listTags({
       )
       if (value.status !== 'ok') return value
       if (!value.tags) throw Error('Unexpected version resource')
-      return v.parse(listTagsContract.output, pageOf(value.tags, input))
+      const url = repositoryPaths(route.owner, route.repo).url
+      return v.parse(
+        listTagsContract.output,
+        pageOf(value.tags, input).map((t) => {
+          const id = encodeURIComponent(t.commitId)
+          return {
+            ...t,
+            node_id: 'Tag:' + params.repositoryId + ':' + t.name,
+            commit: { sha: t.commitId, url: url + '/commits/' + id },
+            zipball_url: url + '/zipball/' + id,
+            tarball_url: url + '/tarball/' + id,
+          }
+        }),
+      )
     },
     {},
     () => collectionQuery(request, params),
@@ -197,7 +243,7 @@ export async function listCommits({
           const authorId = await resolveUser(input.author)
           const committerId =
             input.committer === input.author ? authorId : await resolveUser(input.committer)
-          return readVersionResourceForActor(actor, params, {
+          const response = await readVersionResourceForActor(actor, params, {
             ...params,
             kind: 'commits',
             ref: input.sha,
@@ -207,11 +253,13 @@ export async function listCommits({
             authorId,
             committerId,
           })
+          if (response.status !== 'ok') return response
+          if (!response.commits) throw Error('Missing commits')
+          return revisionPage(actor, params, request, route, pageOf(response.commits, input))
         }),
       )
       if (value.status !== 'ok') return value
-      if (!value.commits) throw Error('Unexpected version resource')
-      return v.parse(listCommitsContract.output, pageOf(value.commits, input))
+      return v.parse(listCommitsContract.output, value.items)
     },
     {},
     () => collectionQuery(request, params),
@@ -230,15 +278,26 @@ export async function readCommit({
   return contractJsonEndpoint(
     request,
     readCommitContract,
-    async (input) =>
-      v.parse(
-        readCommitContract.output,
-        await httpResult(
-          withPrincipal(request, input, (actor, fields) =>
-            readVersionResourceForActor(actor, fields, { ...fields, kind: 'commit' }),
-          ),
-        ),
-      ),
+    async (input) => {
+      const response = await withPrincipal(request, input, async (actor, fields) => {
+        const value = await readVersionResourceForActor(actor, fields, {
+          ...fields,
+          kind: 'commit',
+        })
+        if (value.status !== 'ok') return value
+        if (!value.commit) throw Error('Missing revision')
+        const page = await revisionPage(actor, params, request, route, [value.commit])
+        if (page.status !== 'ok') return page
+        const row = page.items[0]
+        return {
+          ...row,
+          status: 'ok' as const,
+          files: value.files,
+          commit: { ...value.commit, ...row.commit },
+        }
+      })
+      return v.parse(readCommitContract.output, { message: 'Request failed', ...response })
+    },
     {},
     () => collectionQuery(request, params),
   )
@@ -256,19 +315,54 @@ export async function compareCommits({
   return contractJsonEndpoint(
     request,
     compareCommitsContract,
-    async (input) =>
-      v.parse(
-        compareCommitsContract.output,
-        await httpResult(
-          withPrincipal(request, input, (actor, fields) =>
-            readVersionResourceForActor(actor, fields, {
-              ...fields,
-              kind: 'compare',
-              paged: ['page', 'per_page'].some((key) => new URL(request.url).searchParams.has(key)),
-            }),
-          ),
-        ),
-      ),
+    async (input) => {
+      const response = await withPrincipal(request, input, async (actor, fields) => {
+        const value = await readVersionResourceForActor(actor, fields, {
+          ...fields,
+          kind: 'compare',
+          paged: ['page', 'per_page'].some((key) => new URL(request.url).searchParams.has(key)),
+        })
+        if (value.status !== 'ok') return value
+        if (!('base' in value) || !('common' in value)) throw Error('Missing comparison')
+        const page = await revisionPage(actor, params, request, route, [
+          value.base,
+          value.common,
+          ...value.commits,
+        ])
+        if (page.status !== 'ok') return page
+        const [base_commit, merge_base_commit, ...commits] = page.items
+        const paths = repositoryPaths(route.owner, route.repo)
+        const suffix =
+          '/compare/' +
+          encodeURIComponent(value.base.id) +
+          '...' +
+          encodeURIComponent(value.head.id)
+        const url = paths.url + suffix
+        const ahead = value.total_commits
+        return {
+          status: ahead
+            ? value.behind
+              ? 'diverged'
+              : 'ahead'
+            : value.behind
+              ? 'behind'
+              : 'identical',
+          base_commit,
+          merge_base_commit,
+          commits,
+          files: value.files,
+          total_commits: ahead,
+          ahead_by: ahead,
+          behind_by: value.behind,
+          url,
+          html_url: paths.html_url + suffix,
+          permalink_url: paths.html_url + suffix,
+          diff_url: url + '#files',
+          patch_url: url + '#commits',
+        }
+      })
+      return v.parse(compareCommitsContract.output, { message: 'Request failed', ...response })
+    },
     {},
     () => collectionQuery(request, params),
   )
@@ -287,33 +381,90 @@ export async function listForks({
     request,
     listForksContract,
     async (input) => {
-      const value = await httpResult(
-        withPrincipal(request, input, (actor) =>
+      const projected = await withPrincipal(request, input, async (actor) => {
+        const value = await httpResult(
           readVersionResourceForActor(actor, params, {
-            ...params,
             kind: 'forks',
             ranked: input.sort === 'watchers' || input.sort === 'stargazers',
           }),
-        ),
-      )
-      if (value.status !== 'ok') return value
-      if (!value.forks) throw Error('Unexpected version resource')
-      const page = pageOf(orderedForks(value.forks, input.sort), input)
-      return v.parse(
-        listForksContract.output,
-        page.map((fork) => ({
-          ...fork,
-          id: fork.repositoryId,
-          fork: true,
-          created_at: new Date(fork.createdAt).toISOString(),
-        })),
-      )
+        )
+        if (value.status !== 'ok') return value
+        if (!value.forks) throw Error('Unexpected version resource')
+        const sorted = orderedForks(value.forks, input.sort)
+        const rows = []
+        // Resolve addresses before paging, so unavailable owners do not leave holes.
+        for (
+          let offset = 0;
+          offset < sorted.length && rows.length < input.page * input.per_page;
+          offset += 16
+        ) {
+          const batch = sorted.slice(offset, offset + 16)
+          const resolved = await listAddressesForActor(actor, {
+            subject: actor.subject,
+            targets: batch.map((f) => ({
+              kind: 'Repository' as const,
+              id: f.repositoryId,
+              ownerId: f.ownerId,
+            })),
+          })
+          if (resolved.status !== 'ok')
+            return { status: 'forbidden' as const, message: 'Forbidden' }
+          for (const [index, fork] of batch.entries()) {
+            const address = resolved.addresses[index]
+            if (!address || address.slug !== fork.name) continue
+            rows.push({
+              ...fork,
+              ...repositoryIdentity(
+                fork.repositoryId,
+                repositoryOwner(request, fork.ownerId, address.username),
+                fork.name,
+              ),
+              updated_at: new Date(fork.updatedAt).toISOString(),
+              fork: true as const,
+              created_at: new Date(fork.createdAt).toISOString(),
+            })
+          }
+        }
+        return v.parse(listForksContract.output, pageOf(rows, input))
+      })
+      return Array.isArray(projected)
+        ? projected
+        : {
+            ...projected,
+            message: 'message' in projected ? projected.message : 'Authentication failed',
+          }
     },
     {},
     () => collectionQuery(request, params),
   )
 }
 
+type Attribution = { name: string; email: string }
+// Supplied attribution is a precondition, never a replacement for the authenticated author.
+export async function pushContent(
+  actor: Parameters<typeof manageVersionControlForActor>[0],
+  command: Extract<Parameters<typeof manageVersionControlForActor>[1], { action: 'push' }> & {
+    author?: Attribution
+    committer?: Attribution
+  },
+) {
+  const { author, committer, ...fields } = command
+  if (author || committer) {
+    const profile = await readPublicProfileForActor(actor, {
+      subject: actor.subject,
+      profileId: actor.subject,
+    })
+    if (
+      profile.status !== 'ok' ||
+      [author, committer].some(
+        (a) =>
+          a && (a.name !== profile.profile.displayName || a.email !== profile.profile.publicEmail),
+      )
+    )
+      return { status: 'forbidden' } as const
+  }
+  return manageVersionControlForActor(actor, fields)
+}
 export async function listPulls({
   request,
   params: route,
@@ -327,30 +478,33 @@ export async function listPulls({
     request,
     listPullsContract,
     async (input) => {
-      const value = await httpResult(
-        withPrincipal(request, input, (actor) =>
-          readVersionResourceForActor(actor, params, { ...params, kind: 'pulls' }),
-        ),
-      )
-      if (value.status !== 'ok') return value
-      if (!value.pulls) throw Error('Unexpected version resource')
-      return v.parse(
-        listPullsContract.output,
-        pageOf(
-          orderedPulls(
-            value.pulls.filter(
-              ({ request: r }) =>
-                (input.state === 'all' ||
-                  (input.state === 'closed' ? r.state !== 'open' : r.state === 'open')) &&
-                (!input.base || input.base === r.base.name) &&
-                (!input.head || input.head === r.head.name),
+      const result = await httpResult(
+        withPrincipal(request, input, async (actor) => {
+          const value = await readVersionResourceForActor(actor, params, { kind: 'pulls' })
+          if (value.status !== 'ok') return value
+          if (!value.pulls) throw Error('Unexpected version resource')
+          return pullPage(
+            actor,
+            params,
+            request,
+            pageOf(
+              orderedPulls(
+                value.pulls.filter(
+                  ({ request: r }) =>
+                    (input.state === 'all' ||
+                      (input.state === 'closed' ? r.state !== 'open' : r.state === 'open')) &&
+                    (!input.base || input.base === r.base.name) &&
+                    (!input.head || input.head === r.head.name),
+                ),
+                input,
+                Date.now(),
+              ),
+              input,
             ),
-            input,
-            Date.now(),
-          ),
-          input,
-        ),
+          )
+        }),
       )
+      return v.parse(listPullsContract.output, result.status === 'ok' ? result.items : result)
     },
     {},
     () => collectionQuery(request, params),
@@ -378,7 +532,7 @@ export async function readPull({
         readPullContract.output,
         await httpResult(
           withPrincipal(request, input, (actor, fields) =>
-            readVersionResourceForActor(actor, fields, { ...fields, kind: 'pull' }),
+            pullDetail(actor, fields, request, Number(fields.pullNumber)),
           ),
         ),
       ),
@@ -403,15 +557,49 @@ export async function readContent({
   return contractJsonEndpoint(
     request,
     readContentContract,
-    async (input) =>
-      v.parse(
-        readContentContract.output,
-        await httpResult(
-          withPrincipal(request, input, (actor, fields) =>
-            readVersionResourceForActor(actor, fields, { ...fields, kind: 'content' }),
-          ),
+    async (input) => {
+      const value = await httpResult(
+        withPrincipal(request, input, (actor, fields) =>
+          readVersionResourceForActor(actor, fields, { ...fields, kind: 'content' }),
         ),
-      ),
+      )
+      if (value.status !== 'ok') return value
+      if (!value.entry || !value.commitId) throw Error('Unexpected content resource')
+      const { entry, commitId } = value
+      // External resources are immutable references, never a grant to fetch their bytes.
+      const data =
+        entry.kind === 'data'
+          ? entry.content
+          : JSON.stringify({
+              kind: entry.kind,
+              resourceId: entry.resourceId,
+              sourceRepositoryId: entry.sourceRepositoryId,
+              revisionId: entry.revisionId,
+            })
+      const bytes = Buffer.from(data, 'utf8')
+      const url =
+        repositoryPaths(route.owner, route.repo).url +
+        '/contents/' +
+        encodeURIComponent(entry.resourceId) +
+        '?ref=' +
+        encodeURIComponent(commitId)
+      return v.parse(readContentContract.output, {
+        status: 'ok',
+        entry,
+        type: 'file',
+        name: entry.resourceId,
+        path: entry.resourceId,
+        sha: commitId,
+        size: bytes.length,
+        url,
+        html_url: null,
+        git_url: null,
+        download_url: null,
+        encoding: 'base64',
+        content: bytes.toString('base64'),
+        _links: { self: url, html: null, git: null },
+      })
+    },
     {},
     (query) => ({
       ...params,
@@ -562,17 +750,56 @@ export async function createFork({ request, params: route }: RepositoryWriteRequ
     request,
     createForkContract,
     async (input) => {
-      const { default_branch_only, ...fields } = input
+      const { default_branch_only, organization, ...fields } = input
       const result = await httpResult(
-        withPrincipal(
-          request,
-          {
+        withPrincipal(request, input, async (actor) => {
+          let ownerId = actor.subject
+          let login: string
+          if (organization !== undefined) {
+            const account = await resolveUsernameForActor(actor, {
+              subject: actor.subject,
+              username: organization,
+            })
+            if (account.status !== 'current' || account.target.kind !== 'Organization')
+              return { status: 'not-found' as const }
+            ownerId = account.target.id
+            login = organization
+          } else {
+            const account = await readManagedUsername(actor, {
+              subject: actor.subject,
+              target: { kind: 'User', id: actor.subject },
+            })
+            if (account.status !== 'current') return { status: 'conflict' as const }
+            login = account.username
+          }
+          const created = await manageVersionControlForActor(actor, {
             ...fields,
             ...(default_branch_only && { defaultBranchOnly: default_branch_only }),
-            action: 'fork' as const,
-          },
-          manageVersionControlForActor,
-        ),
+            ...(organization !== undefined && { destinationOrganizationId: ownerId }),
+            action: 'fork',
+          })
+          if (created.status !== 'ok') return created
+          const detail = await readAddressForActor(actor, {
+            owner: login,
+            repo: fields.name.trim(),
+          })
+          if (
+            detail.status !== 'ok' ||
+            detail.id !== created.repositoryId ||
+            detail.owner.id !== ownerId ||
+            !detail.fork
+          )
+            return { status: 'conflict' as const }
+          return {
+            ...detail,
+            ...repositoryIdentity(
+              detail.id,
+              repositoryOwner(request, ownerId, detail.owner.login),
+              detail.name,
+            ),
+            repositoryId: detail.id,
+          }
+        }),
       )
       return v.parse(createForkContract.output, result)
     },
@@ -610,7 +837,24 @@ export async function createPull({ request, params: route }: RepositoryWriteRequ
         headRepositoryId: source.repositoryId,
         headOwnerId: source.ownerId,
       }
-      const result = await httpResult(withPrincipal(request, command, manageVersionControlForActor))
+      const result = await httpResult(
+        withPrincipal(request, command, async (actor, cmd) => {
+          const { issue, title, ...proposal } = cmd
+          let subject = title
+          if (issue !== undefined) {
+            const selection = await listIssuesForActor(actor, { ...params, detailNumber: issue })
+            if (selection.status !== 'ok') return selection
+            const row = selection.issues.find((item) => item.number === issue)
+            if (!row) return { status: 'not-found' } as const
+            subject = '#' + issue + ' ' + row.title
+          }
+          if (!subject || subject.length > 200) return { status: 'invalid' } as const
+          const saved = await manageVersionControlForActor(actor, { ...proposal, title: subject })
+          if (saved.status !== 'ok') return saved
+          if (!saved.number) return { status: 'not-found' } as const
+          return pullDetail(actor, params, request, saved.number)
+        }),
+      )
       return v.parse(createPullContract.output, result)
     },
     { limit: 422 },
@@ -640,7 +884,29 @@ export async function updatePull({
         withPrincipal(
           request,
           { ...fields, action: 'update-pull' as const, number: pull_number },
-          manageVersionControlForActor,
+          async (actor, cmd) => {
+            const { base, state, expectedBaseCommitId, expectedHeadCommitId, ...edit } = cmd
+            if (base !== undefined) {
+              const current = await readVersionResourceForActor(actor, params, {
+                kind: 'pull',
+                pullNumber: String(pull_number),
+              })
+              if (current.status !== 'ok') return current
+              if (current.pull?.request.base.name !== base) return { status: 'conflict' } as const
+            }
+            const saved =
+              state === 'closed'
+                ? await manageVersionControlForActor(actor, { ...edit, action: 'close-pull' })
+                : state === 'open' && expectedBaseCommitId && expectedHeadCommitId
+                  ? await manageVersionControlForActor(actor, {
+                      ...edit,
+                      action: 'reopen-pull',
+                      expectedBaseCommitId,
+                      expectedHeadCommitId,
+                    })
+                  : await manageVersionControlForActor(actor, edit)
+            return saved.status === 'ok' ? pullDetail(actor, params, request, pull_number) : saved
+          },
         ),
       )
       return v.parse(updatePullContract.output, result)

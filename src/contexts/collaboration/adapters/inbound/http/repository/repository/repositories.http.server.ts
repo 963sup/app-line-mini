@@ -20,6 +20,7 @@ import {
 import {
   createRepository,
   listRepositoriesForActor,
+  readAddressForActor,
 } from '../../../../../../../bootstrap/operations/repository/repository-public.server.ts'
 
 import {
@@ -53,14 +54,19 @@ function userDirectory(
 ) {
   if (result.status !== 'ok') return directoryError(result.status)
   const items = []
-  for (const row of directoryPage(result.repositories, input)) {
+  for (const row of directoryPage(
+    result.repositories.filter((candidate) => !candidate.summaryOnly),
+    input,
+  )) {
+    if (!('fork' in row) || typeof row.fork !== 'boolean') throw Error('Missing repository lineage')
     const username = input.type === 'member' ? result.memberLogins.get(row.id) : login
     const ownerId = input.type === 'member' ? row.directoryOwnerId : input.ownerId
     if (!username || !ownerId) return directoryError('forbidden')
     const identity = repositoryOwner(request, ownerId, username)
     items.push({
       ...row,
-      ...repositoryState(row),
+      ...repositoryState({ ...row, fork: row.fork }),
+      fork: row.fork,
       ...repositoryIdentity(row.id, identity, row.name),
     })
   }
@@ -128,11 +134,19 @@ export async function listOrganizationRepositories({ request, params }: Organiza
     () => directoryQuery(request, ownerId),
     (result, data) => {
       return result.status === 'ok'
-        ? directoryPage(result.repositories, data).map((row) => ({
-            ...row,
-            ...repositoryState(row),
-            ...organizationRepositoryIdentity(request, ownerId, params.org, row),
-          }))
+        ? directoryPage(
+            result.repositories.filter((candidate) => !candidate.summaryOnly),
+            data,
+          ).map((row) => {
+            if (!('fork' in row) || typeof row.fork !== 'boolean')
+              throw Error('Missing repository lineage')
+            return {
+              ...row,
+              ...repositoryState({ ...row, fork: row.fork }),
+              ...organizationRepositoryIdentity(request, ownerId, params.org, row),
+              fork: row.fork,
+            }
+          })
         : directoryError(result.status)
     },
   )
@@ -152,10 +166,40 @@ export async function listPersonalRepositories({ request }: { request: Request }
   return contractJsonEndpoint(
     request,
     listPersonalRepositoriesContract,
-    (data) => withPrincipal(request, data, listRepositoriesForActor),
+    async (data) => {
+      const page = userDirectory(
+        request,
+        await withPrincipal(request, data, listRepositoriesForActor),
+        data,
+        login,
+      )
+      if (!Array.isArray(page)) return page
+      // Only hydrate the selected page. Recheck names and access after pagination.
+      const rows = []
+      for (let offset = 0; offset < page.length; offset += 8) {
+        const batch = await Promise.all(
+          page.slice(offset, offset + 8).map(async (row) => {
+            const current = await readAddressForActor(actor, {
+              owner: row.owner.login,
+              repo: row.name,
+            })
+            if (
+              current.status !== 'ok' ||
+              current.id !== row.id ||
+              current.owner.id !== row.owner.id ||
+              current.name !== row.name ||
+              current.owner.login !== row.owner.login
+            )
+              return
+            return { ...row, ...current, owner: row.owner, has_downloads: true }
+          }),
+        )
+        for (const row of batch) if (row) rows.push(row)
+      }
+      return rows
+    },
     {},
     () => directoryQuery(request, actor.subject, true),
-    (result, data) => userDirectory(request, result, data, login),
   )
 }
 function initialState(
@@ -168,8 +212,11 @@ function initialState(
   return {
     ...repositoryFeatures(features),
     mirror_url: null,
+    language: null,
+    license: null,
+    disabled: false,
     size: 0,
-    ...repositorySocialCounts(0, 0, 0),
+    ...repositorySocialCounts(0, 0, 0, 0),
     governanceVersion: 0 as const,
     open_issues: 0,
     open_issues_count: 0,
@@ -177,7 +224,8 @@ function initialState(
     private: true,
     archived: false,
     fork: false,
-    pushed_at: null,
+    pushed_at: at,
+    last_snapshot_at: null,
     created_at: at,
     updated_at: at,
     default_branch: repository.defaultBranch,

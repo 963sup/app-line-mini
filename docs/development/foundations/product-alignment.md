@@ -12,7 +12,16 @@ Align with the collaboration model, not GitHub's implementation or entire featur
 
 Start from the purpose and observable guarantees of the reference concept. Prefer direct semantic reuse; when a concept is only partly applicable, adapt the minimum necessary semantics, resource type or mechanism to serve the enterprise outcome. Exclude a capability only when it has no applicable business purpose or is outside product scope. Do not substitute an already suitable resource, rename a valid concept or introduce technical abstractions merely to make it look enterprise-specific.
 
-The following examples illustrate existing domain semantics and interpretation, not new canonical names or implementation requirements. Verify actual delivery in the owning Context.
+The public collaboration model maps Enterprise to 集團, Organization to 公司, Team to 部門, User to 用戶, and Repository to 工作場所／案場. A fork creates an independent workplace from authorized Firestore data revisions.
+
+| Resource             | Business scope           |
+| -------------------- | ------------------------ |
+| Workforce 人力資源   | 人員、勞動力、技能、工時 |
+| Finance 財務資源     | 資金、預算、成本、收支   |
+| Physical 實體資源    | 土地、設備、材料、設施   |
+| Information 資訊資源 | 資料、文件、紀錄、知識   |
+
+See the [Resource model](../../domain/resource.model.md#scope) for the current owners, capability names and implementation status. Live resource balances, grants and attendance stay with their respective owners.
 
 | GitHub reference                | Enterprise interpretation                                                             |
 | ------------------------------- | ------------------------------------------------------------------------------------- |

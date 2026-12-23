@@ -105,6 +105,31 @@ test('private repository access follows the active grant', async ({
     await expect(notice).toHaveCount(1)
     await b.reload()
     await expect(notice).toBeVisible()
+    const inbox = '/api/repos/' + loginName + '/' + name + '/notifications'
+    const headers = { origin: 'http://127.0.0.1:15873' }
+    const unread = async () => (await api(b, inbox)).body
+    const assignedNotice = expect.objectContaining({
+      subject: expect.objectContaining({ title }),
+      unread: true,
+    })
+    expect(await unread()).toContainEqual(assignedNotice)
+    expect((await a.request.put(inbox, { headers })).status()).toBe(205)
+    expect(
+      (
+        await b.request.put(inbox, { headers, data: { last_read_at: '2000-01-01T00:00:00Z' } })
+      ).status(),
+    ).toBe(205)
+    expect(await unread()).toContainEqual(assignedNotice)
+    expect((await b.request.put(inbox, { headers })).status()).toBe(205)
+    expect(await unread()).not.toContainEqual(assignedNotice)
+    expect((await api(b, inbox + '?all=true')).body).toContainEqual(
+      expect.objectContaining({
+        subject: expect.objectContaining({ title }),
+        unread: false,
+        last_read_at: expect.any(String),
+        repository: expect.objectContaining({ name }),
+      }),
+    )
     const heading = b.getByRole('heading', { name, exact: true })
     await b.goto(path)
     await expect(heading).toBeVisible()

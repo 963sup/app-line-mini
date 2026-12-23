@@ -93,8 +93,13 @@ export function isValidRepositoryCreation({ repository, version }: RepositoryCre
   )
     return false
   if (branch.headCommitId === null) return isUnbornVersionHistory(version)
-  // Derived repositories belong to the initiating User, never an Organization.
-  if (repository.owner.kind !== 'User' || repository.owner.id !== branch.createdBy) return false
+  // Only a fork can cross into a company. The transaction verifies its current administrator.
+  if (
+    repository.owner.kind === 'Organization'
+      ? !version.fork || !repository.owner.id.startsWith('organization:')
+      : repository.owner.id !== branch.createdBy
+  )
+    return false
   const commits = new Map(version.commits.map((commit) => [commit.id, commit]))
   if (commits.size !== version.commits.length) return false
   const history = reachableCommits(commits, branch.rootRepositoryId, branch.headCommitId)

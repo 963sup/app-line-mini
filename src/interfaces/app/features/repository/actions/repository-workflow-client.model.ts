@@ -34,6 +34,17 @@ export async function manageWorkflow({ data }: { data: WorkflowCommand }): Promi
   if (response.status === 204 && (data.action === 'enable' || data.action === 'disable'))
     return { status: 'ok' }
   const result = (await response.json()) as Result | null
+  if (data.action === 'rerun' || data.action === 'cancel') {
+    if (
+      response.status === (data.action === 'rerun' ? 201 : 202) &&
+      result &&
+      typeof result === 'object' &&
+      !Array.isArray(result) &&
+      !Object.keys(result).length
+    )
+      return { status: 'ok', runId: data.runId }
+    if (response.ok) throw Error('Unexpected workflow acknowledgement')
+  }
   if (!result || typeof result.status !== 'string' || (result.status === 'ok' && !response.ok))
     throw Error('Workflow response not confirmed')
   if (data.action === 'dispatch' && result.status === 'ok') {

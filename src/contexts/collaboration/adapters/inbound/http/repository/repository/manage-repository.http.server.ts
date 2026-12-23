@@ -14,6 +14,7 @@ import {
 } from '../../../../../../../infrastructure/http/response/http-json-endpoint.server.ts'
 import {
   manageRepositoryForActor,
+  manageVersionControlForActor,
   readAddressForActor,
 } from '../../../../../../../bootstrap/operations/repository/repository-public.server.ts'
 
@@ -32,7 +33,14 @@ export async function PATCH({ request, params }: RouteRequest) {
     async (data) => {
       return httpResult(
         withPrincipal(request, data, async (actor, command) => {
-          const result = await manageRepositoryForActor(actor, command)
+          const result =
+            command.action === 'set-template' || command.action === 'set-default-branch'
+              ? await manageVersionControlForActor(actor, {
+                  ...command,
+                  ...resource,
+                  subject: actor.subject,
+                })
+              : await manageRepositoryForActor(actor, command)
           if (result.status !== 'ok') return result
           const snapshot = await readAddressForActor(actor, {
             owner: params.owner,
@@ -51,7 +59,7 @@ export async function PATCH({ request, params }: RouteRequest) {
         }),
       )
     },
-    {},
+    { limit: 422 },
     (body) => ({ ...repositoryPatch(body), ...repositoryTarget(resource) }),
   )
 }

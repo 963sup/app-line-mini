@@ -55,28 +55,30 @@ async function currentProfile(request: Request, actor: Principal) {
     user.followingCount === undefined
   )
     return { status: 'not-found' } as const
+  const self = new URL('/api/user', request.url).href
   const profile = user.profile
   return {
     status: 'ok',
+    login_assigned: login.status === 'current',
     ...(login.status === 'current'
       ? publicUserIdentity(request, login.username, profile.id)
       : {
           id: profile.id,
           node_id: 'User:' + profile.id,
-          url: new URL('/api/user', request.url).href,
-          repos_url: new URL('/api/user/repos', request.url).href,
-          login: null,
-          html_url: null,
+          url: self,
+          repos_url: self + '/repos',
+          login: '',
+          html_url: new URL('/profile', request.url).href,
           gravatar_id: null,
           site_admin: false,
-          events_url: null,
-          followers_url: null,
-          following_url: null,
-          gists_url: null,
-          starred_url: null,
-          subscriptions_url: null,
-          organizations_url: null,
-          received_events_url: null,
+          events_url: self + '/events{/privacy}',
+          followers_url: self + '/followers',
+          following_url: self + '/following{/other_user}',
+          gists_url: self + '/gists{/gist_id}',
+          starred_url: self + '/starred{/owner}{/repo}',
+          subscriptions_url: self + '/subscriptions',
+          organizations_url: self + '/orgs',
+          received_events_url: self + '/received_events',
         }),
     ...counts,
     updated_at: user.updatedAt,

@@ -11,6 +11,8 @@ export const createPullContract = {
     v.strictObject({
       ...versionWrite,
       ...pullEdit,
+      title: v.optional(pullEdit.title),
+      issue: v.optional(v.pipe(v.number(), v.safeInteger(), v.minValue(1))),
       base: v.pipe(v.string(), v.check(isValidBranchName)),
       expectedBaseCommitId: resourceFieldSchema,
       head: v.pipe(
@@ -32,6 +34,9 @@ export const createPullContract = {
       head_repo: v.optional(v.pipe(v.string(), v.minLength(1), v.maxLength(100))),
       expectedHeadCommitId: resourceFieldSchema,
     }),
+    v.check((x) =>
+      x.issue === undefined ? x.title !== undefined : x.title === undefined && x.body === undefined,
+    ),
     v.check((x) => x.head_repo === undefined || x.head.owner !== undefined),
   ),
   output: pullReceipt,

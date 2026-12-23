@@ -1,7 +1,10 @@
 import { createHash } from 'node:crypto'
 import { stableTupleKey } from '../../../../infrastructure/persistence/firestore/firestore-stable-tuple-key.server.ts'
 import type { Principal } from '../../../../core/identity/identity-principal.core.ts'
-import { submitManualWorkflow } from '../../../../contexts/collaboration/contracts/repository-application.api.ts'
+import {
+  deleteActionRun,
+  submitManualWorkflow,
+} from '../../../../contexts/collaboration/contracts/repository-application.api.ts'
 import type {
   VersionScope,
   WorkflowCommand,
@@ -25,6 +28,19 @@ export function manageManualWorkflowForActor(actor: Principal, input: WorkflowCo
       fingerprint: createHash('sha256').update(JSON.stringify(input)).digest('hex'),
     },
     (error) => console.error('Workflow remains queued for retry', error),
+  )
+}
+/** Bind deletion to the same repository transaction used by dispatch and rerun. */
+export function deleteActionRunForActor(
+  actor: Principal,
+  scope: Omit<VersionScope, 'subject'>,
+  runId: string,
+) {
+  return deleteActionRun(
+    actor.subject,
+    scope,
+    runId,
+    firestoreManualWorkflow(adminFirestore(), scope.repositoryId),
   )
 }
 export function readManualWorkflowForActor(

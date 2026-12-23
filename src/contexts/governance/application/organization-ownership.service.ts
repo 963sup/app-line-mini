@@ -53,7 +53,10 @@ type OwnershipStore = {
   save: (
     id: string,
     version: number,
-    patch: { name: string } | { visible: boolean },
+    patch:
+      | { name: string }
+      | { visible: boolean }
+      | { companyProfile: NonNullable<Organization['companyProfile']> },
   ) => Promise<boolean>
   remove: (id: string, version: number) => Promise<boolean>
   replace: (
@@ -139,6 +142,20 @@ export function ownershipServices(
         ? success
         : { status: 'conflict' }
     },
+    async updateProfile(subject, id, version, profile) {
+      const current = await store.read(id)
+      if (!canManageAccount(subject, id, current, restrict) || current.kind !== 'Organization')
+        return { status: 'forbidden' }
+      if (
+        current.version !== version ||
+        !canAdvanceVersion(version) ||
+        !(await store.save(id, version, {
+          companyProfile: { ...current.companyProfile, ...profile },
+        }))
+      )
+        return { status: 'conflict' }
+      return { status: 'ok', version: version + 1 }
+    },
     setVisibility: (subject, id, version, visible) =>
       mutate(subject, id, version, () => store.save(id, version, { visible })),
     rename: (subject, id, version, name) =>
@@ -162,6 +179,8 @@ export function ownershipServices(
       return {
         status: 'ok',
         ownership: {
+          ...(ownership.kind === 'Organization' &&
+            ownership.companyProfile && { companyProfile: ownership.companyProfile }),
           ...(affiliations.length && { affiliations }),
           version,
           name,

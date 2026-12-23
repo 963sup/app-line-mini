@@ -1,3 +1,4 @@
+import { repositoryDetailFields } from './repository-projection.schema.ts'
 import { utcTimestamp } from './repository-resource-fields.schema.ts'
 import * as v from 'valibot'
 import { listRepositoriesContract } from './repository-list-repositories.contract.ts'
@@ -17,5 +18,17 @@ export const listPersonalRepositoriesContract = {
     }),
     v.check((x) => !x.type || (!x.visibility && !x.affiliation)),
   ),
-  output: listRepositoriesContract.output,
+  output: v.union([
+    v.array(
+      v.pipe(
+        v.object({
+          ...listRepositoriesContract.output.options[0].item.entries,
+          ...repositoryDetailFields,
+          has_downloads: v.boolean(),
+        }),
+        v.check((row) => !row.summaryOnly),
+      ),
+    ),
+    listRepositoriesContract.output.options[1],
+  ]),
 } as const

@@ -1,5 +1,12 @@
 export type Publication = Readonly<
-  | { kind: 'comments'; body: string; commit_id: string }
+  | {
+      kind: 'comments'
+      body: string
+      commit_id: string
+      path?: string
+      line?: number
+      position?: number
+    }
   | {
       kind: 'statuses'
       sha: string
@@ -14,6 +21,10 @@ export type Publication = Readonly<
       environment: string
       description: string | null
       task: string
+      required_contexts?: ReadonlyArray<string>
+      payload?: string
+      production_environment?: boolean
+      transient_environment?: boolean
     }
   | {
       kind: 'releases'
@@ -22,6 +33,9 @@ export type Publication = Readonly<
       name: string
       body: string
       prerelease: boolean
+      generate_release_notes?: true
+      make_latest?: 'true' | 'false' | 'legacy'
+      discussion_category_name?: string
     }
   | {
       kind: 'hooks'
@@ -37,6 +51,8 @@ export type PublicationRecord = Publication &
     created_at: string
     actor: string
     generation: number
+    releaseNotes?: string
+    association?: 'OWNER' | 'COLLABORATOR'
     commit: string | null
   }>
 export function retainedCommit(

@@ -41,6 +41,7 @@ type InboxPage = CursorContinuation<InboxCursor> & {
 
 export type AssignmentNotice = RepositoryItemLocation & {
   threadId: string
+  lastReadAt?: number
   issueId?: string
   resourceKind?: 'pull' | 'discussion'
   resourceId?: string

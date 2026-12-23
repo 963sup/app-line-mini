@@ -11,7 +11,7 @@ export const run = createServerFn({ method: 'POST' })
   .validator(v.parser(readManualWorkflowContract.input))
   .handler(async ({ data }) =>
     v.parse(
-      readManualWorkflowContract.output,
+      readManualWorkflowContract.rpcOutput,
       await withPrincipal(getRequest(), data, readManualWorkflowForActor),
     ),
   )

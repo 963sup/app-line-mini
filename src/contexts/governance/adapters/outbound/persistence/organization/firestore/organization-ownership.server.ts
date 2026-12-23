@@ -49,6 +49,7 @@ type AccountDocument = GovernanceState &
     | 'teamLinkVersions'
     | 'membersCanCreateTeams'
     | 'repositoryBasePermission'
+    | 'companyProfile'
     | 'publicMembers'
   >
 
@@ -86,6 +87,7 @@ function mapGovernedAccount(id: string, data: AccountDocument): GovernedAccount 
   const { enterpriseId, enterpriseAffiliationVersion, linkedTeams, repositoryBasePermission } = data
   return {
     ...governance,
+    ...(data.companyProfile && { companyProfile: data.companyProfile }),
     ...(data.invitations && { invitations: data.invitations }),
     ...(teams && { teams }),
     ...(data.membersCanCreateTeams !== undefined && {

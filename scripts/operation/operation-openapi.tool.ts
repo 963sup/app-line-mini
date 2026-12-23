@@ -8,8 +8,10 @@ import type { ContractMetadata, readApiRoutes } from './operation-contracts.tool
 const revision = '969698b2f8d0d511d3ed208a3868d0772d4f5df6'
 const digest = '4dce9e1717057156657c7206ad42bff60f6ca1e6982a4525d75ad5fcc2f1ceb3'
 interface Schema {
+  title?: string
   enum?: Array<unknown>
   nullable?: boolean
+  additionalProperties?: boolean | Schema
   oneOf?: Array<Schema>
   anyOf?: Array<Schema>
   allOf?: Array<Schema>
@@ -17,6 +19,7 @@ interface Schema {
   type?: string
   required?: Array<string>
   properties?: Record<string, Schema>
+  minItems?: number
   items?: Schema
   content?: Record<string, { schema: Schema }>
   schema?: Schema
@@ -25,6 +28,7 @@ interface Schema {
   parameters?: Array<Schema>
   requestBody?: Schema
   responses?: Record<string, Schema>
+  headers?: Partial<Record<string, Schema>>
 }
 interface Spec {
   paths: Record<string, Partial<Record<string, Schema>>>
@@ -36,10 +40,12 @@ type Shape = {
   options?: ReadonlyArray<unknown>
   pipe?: ReadonlyArray<{ type: string; requirement?: unknown }>
   wrapped?: Shape
+  items?: ReadonlyArray<Shape>
   item?: Shape
   literal?: unknown
 }
 type Contract = {
+  emptySuccessObject?: true
   input: Shape
   output?: Shape
   patchFields?: ReadonlyArray<string>
@@ -312,6 +318,32 @@ export function patchFields(contract: Contract, ops: Array<Candidate>) {
 function disjoint(schema: Schema, shape: Shape) {
   const type = schema.type
   if (!type || shape.type === 'unknown' || shape.type === 'any') return false
+  if (
+    schema.additionalProperties === false &&
+    shape.entries &&
+    Object.entries(shape.entries).some(
+      ([key, entry]) =>
+        entry &&
+        !['optional', 'exact_optional', 'nullish', 'undefined'].includes(entry.type) &&
+        !Object.hasOwn(schema.properties ?? {}, key),
+    )
+  )
+    return true
+  // A mandatory literal outside the other object's enum rules that branch out.
+  if (
+    type === 'object' &&
+    shape.entries &&
+    Object.entries(shape.entries).some(([key, entry]) => {
+      const values = schema.properties?.[key]?.enum
+      return (
+        entry?.type === 'literal' &&
+        typeof entry.literal === 'string' &&
+        values !== undefined &&
+        !values.includes(entry.literal)
+      )
+    })
+  )
+    return true
   const kind = shape.entries
     ? 'object'
     : shape.type === 'literal'
@@ -371,7 +403,14 @@ const gitOnly = new Set([
   'keys_url',
 ])
 export function fieldPolicy(field: string) {
-  if (field === 'id') return 'representation'
+  if (
+    field === 'push_id' ||
+    field === 'repository_id' ||
+    field === 'id' ||
+    field === 'workflow_id' ||
+    field === 'workflow_run_id'
+  )
+    return 'representation'
   if (gitOnly.has(field)) return 'excluded'
   return Object.hasOwn(adaptations, field) ? 'adapted' : 'direct'
 }
@@ -391,6 +430,16 @@ export function outputGap(
     }
     return
   }
+  if (
+    actual.type === 'null' &&
+    expected.nullable &&
+    expected.type &&
+    !expected.enum &&
+    !expected.oneOf &&
+    !expected.anyOf &&
+    !expected.allOf
+  )
+    return
   if (actual.type === 'nullable' && actual.wrapped) {
     if (!expected.nullable) return 'unexpected nullable response'
     return outputGap(spec, expected, actual.wrapped, direct)
@@ -418,6 +467,14 @@ export function outputGap(
     (expected.allOf?.length || expected.oneOf?.length || expected.anyOf?.length)
   )
     return
+  if (
+    expected.type === 'boolean' &&
+    actual.type === 'literal' &&
+    typeof actual.literal === 'boolean'
+  ) {
+    if (!expected.enum || expected.enum.includes(actual.literal)) return
+    return 'unexpected boolean literal'
+  }
   if (expected.type === 'string') {
     const values =
       actual.type === 'literal'
@@ -439,6 +496,9 @@ export function outputGap(
   )
     return
   if (expected.type === 'array') {
+    // A strict empty tuple accepts exactly []. There are no element values to check.
+    if (actual.type === 'strict_tuple' && actual.items?.length === 0)
+      return (expected.minItems ?? 0) > 0 ? 'array requires elements' : undefined
     if (actual.type !== 'array' || !actual.item) return 'expected array, found ' + actual.type
     if (!expected.items) return
     const gap = outputGap(spec, deref(spec, expected.items), actual.item, direct)
@@ -448,6 +508,11 @@ export function outputGap(
     if (!actual.entries) return 'expected object, found ' + actual.type
     // Only absent Git transport metadata on a repository representation is excluded.
     // If an implementation declares one of these fields it still has to verify its shape.
+    if (
+      expected.additionalProperties === false &&
+      Object.keys(actual.entries).some((key) => !Object.hasOwn(expected.properties ?? {}, key))
+    )
+      return 'unexpected field on closed object'
     const requiredFields = (expected.required ?? []).filter(
       (key) =>
         !(
@@ -470,10 +535,33 @@ export function outputGap(
       const child = expected.properties?.[name]
       const entry = actual.entries[name]
       if (!child || !entry) return 'unverified field ' + name
-      const required = deref(spec, child)
+      let required = deref(spec, child)
+      // GitHub's PublicEvent is an unconstrained object, so payload alone cannot
+      // distinguish events. In the adapted projection require the documented
+      // envelope discriminator AND validate the entire matching payload.
       if (
         direct &&
-        name === 'id' &&
+        expected === spec.components.schemas.event &&
+        name === 'payload' &&
+        required.oneOf
+      ) {
+        const kind = actual.entries.type
+        if (kind?.type !== 'literal' || typeof kind.literal !== 'string')
+          return 'missing event discriminator'
+        const matches = required.oneOf
+          .map((option) => deref(spec, option))
+          .filter((option) => option.title === kind.literal)
+        if (matches.length !== 1) return 'unknown or ambiguous event discriminator'
+        required = matches[0]
+      }
+      if (
+        direct &&
+        (name === 'id' ||
+          name === 'workflow_id' ||
+          name === 'workflow_run_id' ||
+          (required.type === 'integer' &&
+            expected === spec.components.schemas['push-event'] &&
+            (name === 'push_id' || name === 'repository_id'))) &&
         ['integer', 'number'].includes(required.type ?? '') &&
         entry.type === 'string' &&
         entry.pipe?.some((x) => x.type === 'non_empty') &&
@@ -512,6 +600,8 @@ export async function auditGitHub(routes: Array<Route>, operations: Array<Contra
     for (const handler of route.handlers.properties) {
       const method = String(handler.key?.name ?? handler.key?.value).toLowerCase()
       const endpoint = method.toUpperCase() + ' ' + route.path
+      const scope = contractScope(route.path)
+      const compareFields = scope === 'direct' || scope === 'adapted'
       const candidates = operations.filter((o) => o.endpoint === endpoint)
       const report = (rule: string, detail: string, file = route.file) => {
         issues.push({ rule, endpoint, file, detail })
@@ -524,7 +614,7 @@ export async function auditGitHub(routes: Array<Route>, operations: Array<Contra
         const exports = await import(pathToFileURL(resolve(first.file)).href)
         const source: Contract = exports[first.exportName]
         explicit = explicitActions(source, candidates)
-        if (contractScope(route.path) === 'direct') shared = patchFields(source, candidates)
+        if (scope === 'direct') shared = patchFields(source, candidates)
       }
       if (dispatched && !shared && !explicit)
         report('dispatch', candidates.map((o) => o.id).join(', '))
@@ -582,7 +672,9 @@ export async function auditGitHub(routes: Array<Route>, operations: Array<Contra
         const errors = Object.entries(target.responses ?? {})
           .filter(([code]) => code.startsWith('4'))
           .filter(([, value]) => json(spec, value)?.properties?.message)
-        const success = Object.keys(target.responses ?? {}).filter((s) => /^2\d\d$/.test(s))
+        const success = Object.keys(target.responses ?? {}).filter(
+          (s) => /^2\d\d$/.test(s) || s === '302',
+        )
         const query = (target.parameters ?? [])
           .map((p) => deref(spec, p))
           .filter((p) => p.in === 'query')
@@ -594,9 +686,8 @@ export async function auditGitHub(routes: Array<Route>, operations: Array<Contra
           const action = op.action ? contract.actions?.[op.action] : undefined
           const input = action?.input ?? contract.input
           const output = action?.output ?? contract.output
-          const direct = contractScope(route.path) === 'direct'
           const record = (part: string, field: string, gap: string) => {
-            if (!direct) return
+            if (!compareFields) return
             fields.push({
               endpoint,
               operation: op.id,
@@ -613,6 +704,21 @@ export async function auditGitHub(routes: Array<Route>, operations: Array<Contra
           if (body) {
             const bodyNames = Object.keys(body.properties ?? {})
             const wire = shared ?? bodyKeys(input)
+            // An explicit refusal is a boundary decision, never evidence that the
+            // capability exists. Preserve it in the detailed request inventory.
+            for (const key of bodyNames) {
+              const member = input.entries?.[key]
+              const field = member?.type === 'optional' ? member.wrapped : member
+              if (field?.type === 'never') record('request', key, 'rejected')
+              if (field?.type === 'literal')
+                record('request', key, 'fixed to ' + JSON.stringify(field.literal))
+              if (
+                field?.type === 'strict_object' &&
+                field.entries &&
+                !Object.keys(field.entries).length
+              )
+                record('request', key, 'fixed to {}')
+            }
             const absent = bodyNames.filter((k) => !wire.includes(k))
             if (
               !bodyNames.length ||
@@ -636,12 +742,28 @@ export async function auditGitHub(routes: Array<Route>, operations: Array<Contra
             continue
           }
           const shapes = variants(output)
-          const ok = shapes.filter((x) => !x.entries?.status || x.entries.status.literal === 'ok')
+          const statuses =
+            schema?.properties && Object.hasOwn(schema.properties, 'status')
+              ? schema.properties.status.enum
+              : undefined
+          const ok = shapes.filter((x) => {
+            const status = x.entries?.status
+            return (
+              !status ||
+              status.literal === 'ok' ||
+              (status.type === 'picklist' &&
+                !!status.options?.length &&
+                status.options.every((value) => statuses?.includes(value)))
+            )
+          })
           if (schema) {
             if (!ok.length) add('unverified', 'cannot identify success shape')
-            for (const actual of ok) {
+            for (const successShape of ok) {
+              const actual: Shape = contract.emptySuccessObject
+                ? { type: 'strict_object', entries: {} }
+                : successShape
               const gap = outputGap(spec, schema, actual)
-              if (gap && direct) {
+              if (gap && compareFields) {
                 const inspect = (fragment: Schema, shape: Shape, prefix: string) => {
                   const expected = deref(spec, fragment)
                   if (expected.items && shape.item)
@@ -678,7 +800,19 @@ export async function auditGitHub(routes: Array<Route>, operations: Array<Contra
                 } else add('response', remaining)
               } else if (gap) add('response', gap)
             }
-          } else if (op.status !== 204) add('unverified', 'no JSON success schema')
+          } else if (op.status === 302) {
+            const location = response?.headers?.Location?.schema
+            if (
+              !location ||
+              !ok.some(
+                (shape) =>
+                  shape.entries?.location?.type === 'string' &&
+                  !outputGap(spec, location, shape.entries.location),
+              )
+            )
+              add('unverified', 'missing redirect Location')
+          } else if (op.status !== 204 && op.status !== 205)
+            add('unverified', 'no JSON success schema')
           if (errors.length && !shapes.some((x) => x.entries?.message?.type === 'string'))
             add(
               'error-envelope',

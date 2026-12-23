@@ -49,14 +49,31 @@ Each finding carries a scope. Counts describe findings, not endpoints. Compare t
 
 For PATCH, compare public field coverage once only when every declared action is present in one input union and backed by its own operation ID. Check each output separately. Field coverage does not establish that arbitrary combinations are valid. Keep action selectors and route identities private.
 
+### Non-JSON successes
+
+Validate an archive redirect against the pinned 302 and its required local Location projection. The authenticated download target rechecks the same repository and retained revision. Empty 204 and 205 successes carry no JSON. Cancel and rerun commands retain internal receipts but the HTTP serializer emits a closed empty object for 202 and 201 respectively. All other successes require a declared representation.
+
+### Observable response alternatives
+
+For a closed object, a required output property outside its declared keys proves disjointness. An object with extra declared properties cannot satisfy a closed empty object. For operations whose success status is itself a business value, compare a nonempty picklist against the pinned response status enum before treating it as a successful variant. Overlapping and unknown variants remain blocking.
+
 ### Field comparison
 
 Run `CONTRACT_FIELDS=1 pnpm check:contracts` for field-level evidence.
 Repeated fields across actions do not count as separate endpoint findings.
-Public IDs remain bounded nonempty strings and resource numbers remain integers.
+The request comparison checks declarations. The field report distinguishes rejected options from fixed values. A rejection requires the option to be absent. A fixed value is a precondition on a supported write. Neither indicates a configurable feature. The counts include each applicable operation separately.
+
+- Site creation starts with an empty revision line. Apply department grants, metadata and template changes through versioned operations. Git hash selection, ignore templates and license generation are unavailable.
+- Site updates can change the published line with an observed head, or the template setting with a metadata version. Each requires its own request ID. Consolidation, replay and automatic publication are disabled.
+- Company contact information belongs to the owner-controlled profile. Billing, private fork authorization and code scanning links cannot be written through the contact endpoint.
+
+The pinned event payload union includes an unconstrained PublicEvent. Raw comparison retains the overlap. The Firestore projection requires a literal event type and exactly one matching title in the pinned event union, then validates every required payload field. Unknown, mismatched and ambiguous event types fail. Empty attachment and label collections use strict empty tuples. Nonempty tuples cannot use that rule.
+Direct and adapted endpoints share the same field inventory and representation checks. For example, a Firestore fork still needs a public owner and address. Missing Git transport metadata stays visible in the raw inventory.
+Public IDs, including workflow_id and workflow_run_id, remain bounded nonempty strings and resource numbers remain integers.
 Enterprise replacements remain blocking until their applicable contracts are verified.
 On known repository representations, absent Git transport metadata is excluded by product scope; any declared transport field is still type-checked.
 The raw field inventory retains excluded fields and their policy for review.
+Boolean literals satisfy boolean response fields when the declared enum permits their value. A null-only response field satisfies a nullable scalar or object schema. Required non-null fields and incompatible non-null union members still fail.
 
 Project item queries support title matching and selected status filters.
 They do not implement the complete GitHub search language.

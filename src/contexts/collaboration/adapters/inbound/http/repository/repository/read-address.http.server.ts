@@ -10,6 +10,32 @@ import {
 import { readAddressForActor } from '../../../../../../../bootstrap/operations/repository/repository-public.server.ts'
 import { readAddressContract } from '../../../../../contracts/repository-read-address.contract.ts'
 
+/** Recheck a resolved repository ID and owner before nesting it in another HTTP resource. */
+export async function relatedRepository(
+  actor: Parameters<typeof readAddressForActor>[0],
+  scope: { ownerId: string; repositoryId: string },
+  request: Request,
+  route: { owner: string; repo: string },
+) {
+  const current = await readAddressForActor(actor, { owner: route.owner, repo: route.repo })
+  if (
+    current.status !== 'ok' ||
+    current.id !== scope.repositoryId ||
+    current.owner.id !== scope.ownerId
+  )
+    return
+  return {
+    ...repositoryIdentity(
+      current.id,
+      repositoryOwner(request, current.owner.id, current.owner.login),
+      current.name,
+    ),
+    description: current.description,
+    private: current.private,
+    fork: current.fork,
+  }
+}
+
 export function readAddress({
   request,
   params,

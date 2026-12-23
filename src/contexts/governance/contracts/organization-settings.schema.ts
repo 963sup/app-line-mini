@@ -46,9 +46,31 @@ const publication = {
   has_organization_projects: v.boolean(),
   has_repository_projects: v.boolean(),
 }
+const profileText = v.optional(v.nullable(v.pipe(v.string(), v.trim(), v.maxLength(256))))
+export const companyProfile = v.object({
+  company: profileText,
+  location: profileText,
+  description: v.optional(v.nullable(v.pipe(v.string(), v.trim(), v.maxLength(512)))),
+  email: v.optional(v.nullable(v.pipe(v.string(), v.maxLength(254), v.email()))),
+  twitter_username: v.optional(v.nullable(v.pipe(v.string(), v.regex(/^[a-zA-Z0-9_]{1,15}$/)))),
+  blog: v.optional(
+    v.nullable(
+      v.pipe(
+        v.string(),
+        v.maxLength(2048),
+        v.url(),
+        v.check((value) => {
+          const u = new URL(value)
+          return ['https:', 'http:'].includes(u.protocol) && !u.username && !u.password
+        }),
+      ),
+    ),
+  ),
+})
 export const organizationSettings = v.union([
   v.object({
     ...identity,
+    ...companyProfile.entries,
     ...organizationSummary.entries,
     version: v.number(),
     ...publication,
@@ -70,6 +92,7 @@ export const teamSettings = v.union([
     ...identity,
     name: v.string(),
     organization: v.object({
+      ...companyProfile.entries,
       ...organizationSummary.entries,
       html_url: v.string(),
       type: v.literal('Organization'),

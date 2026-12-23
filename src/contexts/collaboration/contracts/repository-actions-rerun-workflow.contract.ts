@@ -9,5 +9,6 @@ export const rerunWorkflowContract = {
     status: 201,
   },
   input: workflowActions.rerun.input,
+  emptySuccessObject: true,
   output: workflowHttpOutput,
 } as const

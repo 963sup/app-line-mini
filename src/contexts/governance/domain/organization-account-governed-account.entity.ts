@@ -46,6 +46,7 @@ export function permitsGovernancePatch(account: GovernedAccount, patch: object):
       'membersCanCreateTeams',
       'publicMembers',
       'repositoryBasePermission',
+      'companyProfile',
     ].some((field) => Object.hasOwn(patch, field))
   )
 }

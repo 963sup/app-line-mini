@@ -146,7 +146,7 @@ export const milestoneResource = v.object({
   closed_issues: v.pipe(v.number(), v.safeInteger(), v.minValue(0)),
   due_on: v.nullable(v.string()),
 })
-const issueResource = v.object({
+export const issueResource = v.object({
   ...v.omit(issue, ['comments', 'workflowStatus', 'duplicateIssueId']).entries,
   duplicate_issue_id: v.optional(v.nullable(v.string())),
   workflow_status: v.optional(v.string()),

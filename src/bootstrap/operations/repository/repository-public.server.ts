@@ -3,6 +3,7 @@ export { manageAccessForActor } from './access/repository-manage-access.server.t
 
 export { readRepositoryActionRuns } from './actions/repository-action-runs.server.ts'
 export {
+  deleteActionRunForActor,
   manageManualWorkflowForActor,
   readManualWorkflowForActor,
 } from './actions/repository-manual-workflow.server.ts'
@@ -63,7 +64,11 @@ export {
 
 export { browseResourcesForActor } from './browse/repository-browse-resources.server.ts'
 
-export { readInboxForActor, setNoticeStateForActor } from './inbox/repository-inbox.server.ts'
+export {
+  markNotificationsReadForActor,
+  readInboxForActor,
+  setNoticeStateForActor,
+} from './inbox/repository-inbox.server.ts'
 
 export { repositorySubscriptionForActor } from './subscription/repository-subscription.server.ts'
 export { suggestStepsForActor } from './version-control/repository-suggest-steps.server.ts'

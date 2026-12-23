@@ -652,9 +652,39 @@ Repository 群組操作沿用當前歸屬世代、活動授權及通知政策；
 
 #### 提交譜系與交易
 
+[案場 REST 回應](https://docs.github.com/en/rest/repos/repos)中的 pushed_at 表示案場版本資料的發布時間。空案場取建立交易實際寫入的初始分支時間，已有快照時取最後提交時間。last_snapshot_at 在第一份快照前為 null。缺少初始化紀錄時不可用查詢時間補值。摘要授權透過既有 RPC 提供，REST 清單在分頁前排除無法讀取版本關係的摘要，避免將未知衍生關係標示為 false。
+
+[建立衍生案場](https://docs.github.com/en/rest/repos/forks#create-a-fork)可指定公司公開名稱。來源案場仍要求管理與寫入權，目的公司另要求現任管理權，在建立交易內核對公司版本。只複製選定分支的可達 Firestore 版本，不複製即時資源或來源授權。相同請求重送必須仍有兩端權限，目標不得已移轉。回應使用目的案場當前可讀資料，清單在分頁前查驗目的名稱。
+
+[版本查詢](https://docs.github.com/en/rest/commits/commits)以保留的 Firestore 快照識別碼表示 sha 與 tree.sha。使用原始父版本順序，僅公開可驗證的用戶名稱。比較的 ahead_by 與 behind_by 按兩側可達版本的差集計算，不受分頁影響。尚無快照的分支不出現在版本分支清單，單筆查詢也回傳 404。取消有效訂閱會回傳原始建立時間，沒有有效訂閱時回傳 404。
+
+[版本留言](https://docs.github.com/en/rest/commits/comments)以保留的版本識別碼篩選後分頁。文件路徑須存在於該版本的 Data 快照，行號從 1 開始。整份文件或整個版本也能留言。重送沿用原始位置，變更位置視為不同請求。
+
+[讀取案場內容](https://docs.github.com/en/rest/repos/contents#get-repository-content)以保留的快照識別碼固定連結。Data 文件的 content 為 UTF-8 位元組的 Base64，size 為編碼前的位元組數。外部檔案及 Wiki 在快照內只保存版本參照，回傳該參照的 JSON，保留原本的 entry，沒有額外的來源讀取權。同名時選取 Data，若只有多個無法區別的外部參照則拒絕。
+
+[部署](https://docs.github.com/en/rest/deployments/deployments)記錄案場版本、環境分類與字串 payload。指定 required_contexts 時，交易逐項核對同一版本的最新狀態，缺少或未通過即回傳 409。停用的 Webhook 未傳送事件，last_response 的三個欄位皆為 null。
+
+[下載案場快照](https://docs.github.com/en/rest/repos/contents#download-a-repository-archive-zip)先回傳 302，指向同一案場、固定版本的下載網址。ZIP 與 TAR.GZ 下載時重新查核權限，只封裝 Data 文件。TAR.GZ 使用 USTAR，無法完整保留的路徑會回傳衝突。
+
+[發布](https://docs.github.com/en/rest/releases/releases)以原交易的快照訊息和資源筆數產生選用說明。清單優先顯示最新可列為正式版本的紀錄，排除預覽版及明確停用的紀錄。legacy 沿用建立時間。討論分類須在同一案場存在，只提供分類連結，不另發文。附件清單固定為空。
+
+[資料合併提案](https://docs.github.com/en/rest/pulls/pulls)會驗證兩端案場與目前用戶名稱，使用原始基準與提案快照計算差異。commits 計算提案端獨有的可達版本，增刪行數只計 Data 文字。issue 以可讀事項的編號和標題建立獨立提案，保留原事項。更新時 base 是原分支名稱的前置條件，關閉與重開各自獨立，重開還須核對兩端版本。
+
+[事件](https://docs.github.com/en/rest/using-the-rest-api/github-event-types)只顯示可解析用戶名稱的紀錄。PushEvent 的 ref 與 head 指向同一份快照。通知的 latest_comment_url 指向事項的最新留言錨點。尚未設定公開名稱的用戶在自己的 REST 資料中會看到空字串 login、login_assigned 為 false 及個人路徑。
+
+[公司資料](https://docs.github.com/en/rest/orgs/orgs#update-an-organization)沿用現任管理權與 If-Match 版本。可一次調整聯絡資料，變更名稱或預設權限須分別提出。內容寫入指定的 author 與 committer 必須符合登入用戶的顯示名稱及公開信箱，快照仍以登入用戶為作者。
+
+[標記通知已讀](https://docs.github.com/en/rest/activity/notifications#mark-repository-notifications-as-read)以收件者、案場及截止時間為界，同一交易核對可讀來源與更新未讀通知。單次超過 500 筆候選時拒絕整批操作。
+
+[盤點流程](https://docs.github.com/en/rest/actions/workflows)隨案場建立，啟停與觸發設定記錄更新時間。流程與執行紀錄使用本地識別碼及案場網址。查詢執行紀錄重新核對案場與快照，保留沒有 Git 電子郵件的空署名。取消與重跑成功分別回傳 202、201 及空物件，詳細收據由交易保存。
+
+[刪除執行紀錄](https://docs.github.com/en/rest/actions/workflow-runs#delete-a-workflow-run)要求目前寫入權、有效歸屬世代及已完成的案場流程。移除執行內容及佇列項，保留執行識別佔位和命令收據以防重複觸發。內部事件收據不開放此操作。
+
 同一譜系的初始 Commit 由根庫建立。新增 Branch 與 Fork 均引用已有 Commit；不同 Fork 可新增各自的 Commit，但沿用根庫識別。舊單父 Commit 不遷移。
 
-[Fork 清單 REST 入口](https://docs.github.com/en/rest/repos/forks#list-forks)沿用 GitHub 的集合、排序與分頁介面。清單僅顯示查閱者有權讀取的 Firestore 衍生庫，並以衍生庫識別碼提供 `id`、以父庫關係提供 `fork: true`、以譜系記錄的建立時間提供 `created_at`。
+[Fork 清單 REST 入口](https://docs.github.com/en/rest/repos/forks#list-forks)沿用 GitHub 的集合、排序與分頁介面。清單僅顯示查閱者有權讀取的 Firestore 衍生庫，並以衍生庫識別碼提供 `id`、以父庫關係提供 `fork: true`、以譜系記錄的建立時間提供 `created_at`，以版本狀態的更新時間提供 `updated_at`。建立回應依成功收據提供新案場的 `id`、`node_id` 與 `repositoryId`，並回傳建立時的名稱、私人可見性及所選分支。
+
+[案場詳情](https://docs.github.com/en/rest/repos/repos#get-a-repository)的 `forks_count` 和 `forks` 計算可讀的直接衍生案場。`network_count` 計算[同一譜系](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/working-with-forks/about-forks)中可讀的所有衍生案場，包含多層衍生與目前查閱的衍生案場，排除根案場。摘要省略這些統計。`language` 沿用預設分支 Data 文件的 UTF-8 位元組統計，取總量最多的格式，同量時依名稱排序，空白案場為 null。案場未提供軟體授權或停用機制，`license` 為 null，`disabled` 為 false，封存狀態另由 `archived` 提供。
 
 Pull Request 可提出分歧版本。下圖比較同一組分歧 HEAD 的兩種操作，擇一執行。箭頭從父提交指向新提交，第一父提交屬於要更新的分支。
 

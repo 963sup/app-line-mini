@@ -251,6 +251,8 @@ it('keeps creation authority on the directory RPC and exposes repository arrays 
     has_discussions: true,
     has_pages: false,
     mirror_url: null,
+    license: null,
+    disabled: false,
     has_pull_requests: true,
     allow_merge_commit: true,
     allow_update_branch: true,
@@ -263,7 +265,13 @@ it('keeps creation authority on the directory RPC and exposes repository arrays 
   }))
   expect(safeParse(c.output, rows).success).toBe(false)
   const summary = { ...rows[0], summaryOnly: true }
-  expect(parse(c.output, [summary])).toEqual([summary])
+  expect(safeParse(c.output, [summary]).success).toBe(false)
+  expect(
+    parse(c.rpcOutput, {
+      ...directory,
+      repositories: [{ ...directory.repositories[0], summaryOnly: true }],
+    }),
+  ).toMatchObject({ repositories: [{ summaryOnly: true }] })
   for (const fork of [true, false]) {
     const full = { ...rows[0], fork }
     expect(parse(c.output, [full])).toEqual([full])
@@ -466,6 +474,33 @@ it('proves each REST response alternative and rejects ambiguous or incomplete co
   const value = { oneOf: [text, { type: 'array', items: text }] }
   expect(outputGap(spec, value, v.union([v.string(), v.array(v.string())]))).toBeUndefined()
   expect(outputGap(spec, value, v.array(v.number()))).toBeTruthy()
+  const empty = v.strictTuple([])
+  expect(outputGap(spec, { type: 'array', items: { type: 'string' } }, empty)).toBeUndefined()
+  expect(outputGap(spec, { type: 'array', minItems: 1 }, empty)).toBeTruthy()
+  expect(
+    outputGap(spec, { type: 'array', items: { type: 'string' } }, v.strictTuple([v.number()])),
+  ).toBeTruthy()
+  expect(v.safeParse(empty, [1]).success).toBe(false)
+  const closed = { type: 'object', properties: {}, additionalProperties: false }
+  expect(outputGap(spec, closed, v.object({ id: v.string() }))).toBeTruthy()
+  expect(outputGap(spec, { oneOf: [id, closed] }, v.object({ id: v.string() }))).toBeUndefined()
+  expect(
+    outputGap(
+      spec,
+      { oneOf: [id, { ...closed, additionalProperties: true }] },
+      v.object({ id: v.string() }),
+    ),
+  ).toBeTruthy()
+  const variant = (...values: Array<string>) => ({
+    type: 'object',
+    required: ['type'],
+    properties: { type: { type: 'string', enum: values } },
+  })
+  const file = v.object({ type: v.literal('file') })
+  expect(outputGap(spec, { oneOf: [variant('file'), variant('symlink')] }, file)).toBeUndefined()
+  expect(
+    outputGap(spec, { oneOf: [variant('file'), variant('file', 'symlink')] }, file),
+  ).toBeTruthy()
   expect(outputGap(spec, { oneOf: [id, id] }, v.object({ id: v.string() }))).toBeTruthy()
   expect(outputGap(spec, { anyOf: [id, id] }, v.object({ id: v.string() }))).toBeUndefined()
   expect(outputGap(spec, { allOf: [id, name] }, v.object({ id: v.string() }))).toContain('name')
@@ -476,6 +511,15 @@ it('proves each REST response alternative and rejects ambiguous or incomplete co
     outputGap(spec, { type: 'string', nullable: true }, v.nullable(v.string())),
   ).toBeUndefined()
   expect(outputGap(spec, text, v.nullable(v.string()))).toBeTruthy()
+  expect(outputGap(spec, text, v.null())).toBeTruthy()
+  const flag = { type: 'boolean' }
+  expect(outputGap(spec, flag, v.literal(true))).toBeUndefined()
+  expect(outputGap(spec, flag, v.literal(false))).toBeUndefined()
+  expect(outputGap(spec, flag, v.literal('false'))).toBeTruthy()
+  expect(outputGap(spec, { ...flag, enum: [true] }, v.literal(false))).toBeTruthy()
+  const license = spec.components.schemas['nullable-license-simple']!
+  expect(outputGap(spec, license, v.null())).toBeUndefined()
+  expect(outputGap(spec, license, v.union([v.null(), v.string()]))).toBeTruthy()
   expect(
     outputGap(
       spec,
@@ -739,6 +783,37 @@ it('classifies contract evidence independently of the HTTP spelling without waiv
   expect(contractScope('/api/finance/claims')).toBe('extension')
   expect(contractScope('/api/telegram/webhook')).toBe('integration')
   expect(contractScope('/api/telegram/unrecognized')).toBe('direct')
+})
+
+it('audits Firestore fork fields while distinguishing absent Git transport from missing owner information', async () => {
+  const { auditGitHub } = await import('../../scripts/operation/operation-openapi.tool.ts')
+  const { readApiRoutes, readOperationContracts } =
+    await import('../../scripts/operation/operation-contracts.tool.ts')
+  const path = '/api/repos/$owner/$repo/forks'
+  const routes = [...readApiRoutes()].filter((route) => route.path === path)
+  const audit = await auditGitHub(routes, readOperationContracts())
+  const endpoint = 'GET ' + path
+  const fields = audit.fields.filter((entry) => entry.endpoint === endpoint)
+  expect(fields).toContainEqual(
+    expect.objectContaining({ field: 'git_refs_url', policy: 'excluded', gap: 'missing' }),
+  )
+  expect(fields).not.toContainEqual(
+    expect.objectContaining({ field: 'owner', policy: 'direct', gap: 'missing' }),
+  )
+  const response = audit.issues.find(
+    (entry) => entry.endpoint === endpoint && entry.rule === 'response',
+  )
+  expect(response).toBeUndefined()
+  const { directOutputGap, loadGitHub } =
+    await import('../../scripts/operation/operation-openapi.tool.ts')
+  const { forkSchema } =
+    await import('../../src/contexts/collaboration/contracts/repository-version-resource.schema.ts')
+  const v = await import('valibot')
+  const spec = loadGitHub()
+  const missingOwner = v.omit(forkSchema, ['owner'])
+  const minimal = spec.components.schemas['minimal-repository']
+  if (!minimal) throw Error('Missing minimal-repository schema')
+  expect(directOutputGap(spec, minimal, missingOwner)).toContain('owner')
 })
 
 it('reports shared PATCH coverage once, retaining response and incomplete dispatch evidence', async () => {
@@ -1056,7 +1131,8 @@ it('keeps public identities on successful writes and enforces integer references
       homepage: null,
       description: null,
       visibility: 'private',
-      pushed_at: null,
+      pushed_at: '2026-01-01T00:00:00.000Z',
+      last_snapshot_at: null,
       has_issues: true,
       has_wiki: true,
       has_projects: true,
@@ -1072,6 +1148,10 @@ it('keeps public identities on successful writes and enforces integer references
       open_issues_count: 0,
       forks: 0,
       forks_count: 0,
+      network_count: 0,
+      disabled: false,
+      license: null,
+      language: null,
       watchers: 0,
       watchers_count: 0,
       stargazers_count: 0,
@@ -1503,6 +1583,8 @@ it('uses the authorized document branch in directory and detail without exposing
       has_discussions: true,
       has_pages: false,
       mirror_url: null,
+      license: null,
+      disabled: false,
       has_pull_requests: true,
       allow_merge_commit: true,
       allow_update_branch: true,
@@ -1593,6 +1675,10 @@ it('requires an organization address on creation and on every organization direc
     open_issues_count: 0,
     forks: 0,
     forks_count: 0,
+    network_count: 0,
+    disabled: false,
+    license: null,
+    language: null,
     watchers: 0,
     watchers_count: 0,
     stargazers_count: 0,
@@ -1605,7 +1691,8 @@ it('requires an organization address on creation and on every organization direc
     homepage: null,
     created_at: '2026-01-01T00:00:00.000Z',
     updated_at: '2026-01-01T00:00:00.000Z',
-    pushed_at: null,
+    pushed_at: '2026-01-01T00:00:00.000Z',
+    last_snapshot_at: null,
     default_branch: 'main',
   }
   const { organizationOwnerIdentity } =
@@ -1698,11 +1785,14 @@ it('requires authorized history for detail and mutation rereads while preserving
     createdAt: 0,
     modifiedAt: 1,
     historyLoaded: true,
+    versionStartedAt: 0,
     retainedBytes: 1025,
     defaultBranch: 'main',
     fork: false,
     openWork: 0,
     forkCount: 3,
+    networkCount: 5,
+    language: 'JSON',
     stars: 0,
     subscribers: 0,
   }
@@ -1729,11 +1819,30 @@ it('requires authorized history for detail and mutation rereads while preserving
       'pushed_at',
       'open_issues',
       'open_issues_count',
+      'network_count',
+      'language',
+      'license',
+      'disabled',
       'size',
     ])
       expect(safeParse(contract.output, { ...full, [key]: undefined }).success).toBe(false)
   }
 })
+it('measures UTF-8 data bytes without counting external references or inherited object names', async () => {
+  const { snapshotLanguages } =
+    await import('../../src/contexts/collaboration/contracts/repository-projection.schema.ts')
+  expect(
+    snapshotLanguages([
+      { kind: 'file' },
+      { kind: 'wiki' },
+      { kind: 'data', resourceId: 'plan.md', content: '案場' },
+      { kind: 'data', resourceId: 'costs', format: 'object', content: '{}' },
+      { kind: 'data', resourceId: 'old.JSON', content: '[]' },
+      { kind: 'data', resourceId: 'record.__proto__', content: 'a' },
+    ]),
+  ).toEqual({ Markdown: 6, JSON: 4, Text: 1 })
+})
+
 it('distinguishes stars from eligible subscriptions and withholds both on summaries', async () => {
   const { repositoryDetail, repositoryState } =
     await import('../../src/contexts/collaboration/contracts/repository-projection.schema.ts')
@@ -1741,30 +1850,46 @@ it('distinguishes stars from eligible subscriptions and withholds both on summar
     createdAt: 0,
     modifiedAt: 1,
     historyLoaded: true,
+    versionStartedAt: 0,
     retainedBytes: 1025,
     defaultBranch: 'main',
     fork: false,
     openWork: 0,
     forkCount: 3,
+    networkCount: 5,
+    language: 'JSON',
     stars: 7,
     subscribers: 2,
   }
   expect(repositoryDetail(row)).toMatchObject({
+    pushed_at: '1970-01-01T00:00:00.000Z',
+    last_snapshot_at: null,
     size: 2,
     watchers: 7,
     watchers_count: 7,
     forks: 3,
     forks_count: 3,
+    network_count: 5,
+    language: 'JSON',
+    license: null,
+    disabled: false,
     stargazers_count: 7,
     subscribers_count: 2,
   })
   expect(repositoryDetail({ ...row, summaryOnly: true })).toBeUndefined()
+  expect(repositoryDetail({ ...row, versionStartedAt: undefined })).toBeUndefined()
+  expect(repositoryDetail({ ...row, pushedAt: 5000 })).toMatchObject({
+    pushed_at: '1970-01-01T00:00:05.000Z',
+    last_snapshot_at: '1970-01-01T00:00:05.000Z',
+  })
   expect(repositoryDetail({ ...row, historyLoaded: false })).toBeUndefined()
   for (const field of [
     'watchers',
     'watchers_count',
     'stargazers_count',
     'subscribers_count',
+    'network_count',
+    'language',
     'size',
   ])
     expect(repositoryState({ ...row, summaryOnly: true })).not.toHaveProperty(field)
@@ -1949,4 +2074,67 @@ it('separates explicitly mapped non-GitHub endpoints without hiding missing disp
     blocking: [unknown, dispatch, other],
     referenceOnly: [mapped],
   })
+})
+
+it('validates event payloads against the named GitHub event and rejects mismatched discriminators', async () => {
+  const { directOutputGap, loadGitHub, outputGap } =
+    await import('../../scripts/operation/operation-openapi.tool.ts')
+  const { activity } =
+    await import('../../src/contexts/collaboration/contracts/repository-relation.schema.ts')
+  const v = await import('valibot')
+  const spec = loadGitHub()
+  const event = spec.components.schemas.event
+  if (!event) throw Error('Missing event schema')
+  expect(outputGap(spec, event, activity)).toBeTruthy()
+  expect(directOutputGap(spec, event, activity)).toBeUndefined()
+  const push = activity.options[0].entries
+  for (const type of [v.string(), v.literal('OtherEvent'), v.literal('IssuesEvent')]) {
+    expect(directOutputGap(spec, event, v.object({ ...push, type }))).toBeTruthy()
+  }
+  expect(directOutputGap(spec, event, v.object({ ...push, payload: v.object({}) }))).toBeTruthy()
+})
+
+it('checks site policy assertions before creation and routes versioned settings independently', async () => {
+  const { createRepositoryContract } =
+    await import('../../src/contexts/collaboration/contracts/repository-create-repository.contract.ts')
+  const { repositoryPatch, manageRepositoryContract } =
+    await import('../../src/contexts/collaboration/contracts/repository-manage-repository.contract.ts')
+  const v = await import('valibot')
+  const name = 'Site'
+  expect(
+    v.safeParse(createRepositoryContract.input, {
+      name,
+      auto_init: false,
+      has_downloads: true,
+      allow_auto_merge: false,
+    }).success,
+  ).toBe(true)
+  for (const field of [
+    { team_id: 1 },
+    { hash_algorithm: 'sha256' },
+    { gitignore_template: 'Node' },
+    { allow_auto_merge: true },
+    { has_downloads: false },
+    { auto_init: true },
+  ]) {
+    expect(v.safeParse(createRepositoryContract.input, { name, ...field }).success).toBe(false)
+  }
+  const requestId = 'ccceef41-4b32-49a2-a93a-950333e27aa7'
+  const read = (body: object) =>
+    v.parse(manageRepositoryContract.input, {
+      ...repositoryPatch({ ...body, requestId }),
+      id: 'site',
+    })
+  expect(read({ is_template: true, expectedVersion: 1 })).toMatchObject({
+    action: 'set-template',
+    enabled: true,
+  })
+  expect(read({ default_branch: 'draft', expectedHeadCommitId: 'a' })).toMatchObject({
+    action: 'set-default-branch',
+    branch: 'draft',
+  })
+  expect(() =>
+    read({ is_template: true, expectedVersion: 1, description: 'also changing metadata' }),
+  ).toThrow()
+  expect(() => read({ default_branch: 'draft' })).toThrow()
 })

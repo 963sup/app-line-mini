@@ -7,10 +7,17 @@ type OrganizationDefault = 'none' | 'read' | 'triage' | 'write' | 'maintain' | '
  * Organization is an independent governance root. Affiliation and links are
  * source facts of this Organization, not ownership by the Enterprise.
  */
+export type CompanyProfile = Partial<
+  Record<
+    'company' | 'email' | 'twitter_username' | 'location' | 'description' | 'blog',
+    string | null
+  >
+>
 export type Organization = GovernanceState &
   EnterpriseAffiliation &
   Readonly<{
     kind: 'Organization'
+    companyProfile?: CompanyProfile
     id: string
     invitations?: Array<{ enterpriseId: string; approvedBy?: string; delivery: number }>
     membersCanCreateTeams?: boolean

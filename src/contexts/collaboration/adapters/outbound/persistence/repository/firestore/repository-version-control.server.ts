@@ -40,6 +40,7 @@ export function firestoreVersionControl(
         let event: CollaborationEvent | undefined
         const result = await work({
           ...versionReader(db, repositories, tx, known),
+          forkOwnerVersion: (id) => repositories.forkOwnerVersion(tx, id, scope.subject),
           lastWorkNumber: async () => {
             const row = await tx.get(counter)
             return row.exists ? row.get('last') : 0
@@ -49,13 +50,27 @@ export function firestoreVersionControl(
             if (plan.newRepository) {
               const { repository, version } = plan.newRepository
               if (
-                repository.owner.kind !== 'User' ||
-                repository.owner.id !== scope.subject ||
+                (repository.owner.kind === 'User'
+                  ? repository.owner.id !== scope.subject
+                  : !version.fork ||
+                    plan.destinationVersion === undefined ||
+                    (await repositories.forkOwnerVersion(
+                      tx,
+                      repository.owner.id,
+                      scope.subject,
+                    )) !== plan.destinationVersion) ||
                 plan.states.some((state) => state.repositoryId === repository.id) ||
                 version.branches[0]?.createdBy !== scope.subject
               )
                 return false
-              if (!(await repositories.createInTransaction(tx, plan.newRepository))) return false
+              if (
+                !(await repositories.createInTransaction(
+                  tx,
+                  plan.newRepository,
+                  plan.destinationVersion,
+                ))
+              )
+                return false
             }
             if (plan.metadata)
               tx.update(db.collection('repositories').doc(scope.repositoryId), {

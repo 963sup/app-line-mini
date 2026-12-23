@@ -24,6 +24,32 @@ import type {
 import type { VersionScope } from '../ports/outbound/repository-store.out-port.ts'
 import { branchAt, branchOf } from '../domain/repository-version-control-history.service.ts'
 
+/** Remove a completed public execution in its current owner generation. */
+export function deleteActionRun(
+  subject: string,
+  scope: Omit<VersionScope, 'subject'>,
+  runId: string,
+  store: WorkflowStore,
+) {
+  return store.transact<WorkflowResult>(async (tx) => {
+    const access = await tx.access(subject)
+    if (!access?.canRead || access.ownerId !== scope.ownerId) return { status: 'not-found' }
+    if (!access.canWrite || access.archived) return { status: 'forbidden' }
+    const run = await tx.run(runId)
+    if (
+      !run ||
+      run.trigger.id !== runId ||
+      run.trigger.repositoryId !== scope.repositoryId ||
+      !matchesWorkflowOwner(run, access)
+    )
+      return { status: 'not-found' }
+    if (run.attempts.at(-1)?.status !== 'completed' || !run.conclusion)
+      return { status: 'conflict' }
+    tx.save({ deleteRunId: runId })
+    return { status: 'ok' }
+  })
+}
+
 export async function manageManualWorkflow(
   subject: string,
   input: WorkflowCommand,
@@ -103,7 +129,7 @@ export async function manageManualWorkflow(
       const state = await tx.state()
       const branch = branchAt(state, input.branch, input.expectedHeadCommitId)
       if (!branch) return { status: 'conflict' }
-      if (await tx.run(facts.id)) return { status: 'conflict' }
+      if (await tx.hasRun(facts.id)) return { status: 'conflict' }
       run = queueRun({
         runNumber: nextRunNumber(await tx.lastRunNumber(snapshotWorkflow)),
         id: facts.id,
@@ -232,6 +258,7 @@ export async function readManualWorkflow(subject: string, ownerId: string, store
     const current = config !== undefined && matchesWorkflowOwner(config, access)
     return {
       status: 'ok',
+      ...(await tx.timestamps()),
       triggers: {
         version: config?.version ?? 0,
         daily: current && config.daily,
@@ -357,7 +384,7 @@ export async function triggerAutomaticWorkflow(
         ? 'schedule:' + automatic.occurredAt
         : 'issue.closed:' + automatic.sourceEventId,
     )
-    if (await tx.run(id)) {
+    if (await tx.hasRun(id)) {
       if (advance) tx.save({ configuration: advance })
       return false
     }

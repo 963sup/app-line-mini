@@ -73,6 +73,10 @@ export async function manageVersionControl(
       !access.owner
     )
       return { status: 'forbidden' }
+    const destination = input.action === 'fork' ? input.destinationOrganizationId : undefined
+    const destinationVersion = destination ? await tx.forkOwnerVersion?.(destination) : undefined
+    if (destination !== undefined && destinationVersion === undefined)
+      return { status: 'forbidden' }
     const state = await tx.state(input.repositoryId)
 
     // Authorize both endpoints before receipt replay. No lineage identifier grants access.
@@ -110,12 +114,17 @@ export async function manageVersionControl(
         receipt.ownerGeneration !== access.ownerGeneration
       )
         return { status: 'conflict' }
-      if (
-        (input.action === 'fork' || input.action === 'generate-template') &&
-        (!receipt.result.repositoryId ||
-          !(await tx.access(receipt.result.repositoryId, subject))?.owner)
-      )
-        return { status: 'forbidden' }
+      if (input.action === 'fork' || input.action === 'generate-template') {
+        const target = receipt.result.repositoryId
+          ? await tx.access(receipt.result.repositoryId, subject)
+          : undefined
+        if (
+          !target?.owner ||
+          target.ownerId !== (destination ?? subject) ||
+          (input.action === 'fork' && target.ownerGeneration !== 0)
+        )
+          return { status: 'forbidden' }
+      }
       return receipt.result
     }
 
@@ -210,6 +219,7 @@ export async function manageVersionControl(
           result,
         },
         ...(newRepository ? { newRepository } : {}),
+        ...(destinationVersion !== undefined && { destinationVersion }),
       })
       return ok ? result : { status: 'conflict' }
     }
@@ -400,7 +410,7 @@ export async function manageVersionControl(
         head,
       )
       if (!created) return { status: 'invalid' }
-      // Explicit copy of the chosen branch history into the actor's personal repository; no borrowed read rights.
+      // Copy only the selected retained history. The destination establishes its own grants.
       const forkState: VersionState = {
         repositoryId: facts.id,
         defaultBranch: created.branch.name,
@@ -410,7 +420,11 @@ export async function manageVersionControl(
         pulls: [],
       }
       const creation = repositoryCreation(
-        repositoryReference(facts.id, forkName, { id: subject, kind: 'User' }),
+        repositoryReference(
+          facts.id,
+          forkName,
+          destination ? { id: destination, kind: 'Organization' } : { id: subject, kind: 'User' },
+        ),
         forkState,
       )
       return creation

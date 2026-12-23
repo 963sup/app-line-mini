@@ -14,7 +14,7 @@ import {
   queryDocuments,
   readSnapshots,
 } from '../../../../../../../infrastructure/integrations/firebase-admin/firestore/firebase-admin-query-documents.server.ts'
-import { storeHistory } from './repository-version-bodies.server.ts'
+import { primaryDocumentLanguage, storeHistory } from './repository-version-bodies.server.ts'
 import { stableTupleKey } from '../../../../../../../infrastructure/persistence/firestore/firestore-stable-tuple-key.server.ts'
 import { runFirestoreTransaction } from '../../../../../../../infrastructure/integrations/firebase-admin/firestore/firebase-admin-native-transaction.server.ts'
 import type { AccountOwnershipFacts } from '../../../../../../governance/contracts/organization-public.api.ts'
@@ -249,10 +249,20 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
     return result
   }
   async function visibleForks(tx: Transaction, id: string, subject: string, preview = false) {
+    return (await readForks(tx, id, subject, preview)).rows
+  }
+  async function readForks(
+    tx: Transaction,
+    id: string,
+    subject: string,
+    preview: boolean,
+    rootId?: string,
+  ) {
     const query = db
       .collection('repositoryVersionControls')
-      .where('fork.parentRepositoryId', '==', id)
-      .select('fork.createdAt')
+      .where(rootId ? 'fork.rootRepositoryId' : 'fork.parentRepositoryId', '==', rootId ?? id)
+      .select('fork.createdAt', 'fork.parentRepositoryId')
+    let networkCount = 0
     const result = await tx.get(preview ? query.limit(32) : query)
     const rows = []
     for (let offset = 0; offset < result.docs.length; offset += 32) {
@@ -262,19 +272,23 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
         subject,
         tx,
       )
+      networkCount += authorized.size
       for (const doc of batch) {
+        if (doc.get('fork.parentRepositoryId') !== id) continue
         const repo = authorized.get(doc.id)
         if (repo)
           rows.push({
             repositoryId: doc.id,
             ownerId: repo.ownerId,
             name: repo.name,
+            description: repo.description ?? null,
+            private: repo.visibility?.visible !== true,
             createdAt: doc.get('fork.createdAt') as number,
             updatedAt: doc.updateTime.toMillis(),
           })
       }
     }
-    return rows
+    return { rows, networkCount }
   }
   async function directAccessDocuments(transaction: Transaction, subject: string) {
     const groups = await Promise.all([
@@ -440,11 +454,14 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
       string,
       {
         forkCount?: number
+        networkCount?: number
+        language?: string | null
         stars?: number
         subscribers?: number
         openWork?: number
         fork: boolean
         pushedAt?: number
+        versionStartedAt?: number
         defaultBranch?: string
         retainedBytes?: number
         historyLoaded: boolean
@@ -460,12 +477,15 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
                 'defaultBranch',
                 'retainedBytes',
                 'commits',
+                'branches',
                 ...(repositoryId ? ['pulls'] : []),
               ]
             : ['fork', 'defaultBranch'],
       })) {
         if (!doc.exists) continue
         const commits = doc.get('commits') as Array<{ committedAt: number }> | undefined
+        const branches = doc.get('branches') as VersionState['branches'] | undefined
+        const start = branches?.find((row) => row.name === doc.get('defaultBranch'))?.createdAt
         const latest = commits?.reduce((t, x) => Math.max(t, x.committedAt), 0)
         const branch: unknown = doc.get('defaultBranch')
         // Only the authorized detail path loads proposal history. Directory pages avoid per-row queries.
@@ -476,8 +496,14 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
           const current = documents.find((candidate) => candidate.id === doc.id)
           if (!current) continue
           const repository = storedRepository(current.data())
-          const [forks, issues, stars, watchers] = await Promise.all([
-            visibleForks(transaction, doc.id, subject),
+          const fork = doc.get('fork') as VersionState['fork']
+          const [forks, language, issues, stars, watchers] = await Promise.all([
+            readForks(transaction, doc.id, subject, false, fork?.rootRepositoryId ?? doc.id),
+            primaryDocumentLanguage(transaction, doc.ref, {
+              defaultBranch: doc.get('defaultBranch'),
+              branches: doc.get('branches'),
+              commits: doc.get('commits'),
+            }),
             transaction.get(
               db
                 .collection('issues')
@@ -493,7 +519,9 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
             ),
           ])
           social = {
-            forkCount: forks.length,
+            forkCount: forks.rows.length,
+            networkCount: forks.networkCount,
+            language,
             stars: stars.data().count,
             subscribers: eligibleWatchers(repository, account, watchers).length,
           }
@@ -510,6 +538,7 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
           fork: Boolean(doc.get('fork')),
           historyLoaded: directoryFacts.sort === 'pushed',
           ...(typeof branch === 'string' && { defaultBranch: branch }),
+          ...(start !== undefined && { versionStartedAt: start }),
           ...(commits?.length && latest !== undefined && { pushedAt: latest }),
         })
       }
@@ -692,6 +721,14 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
       const result = await authorization(tx, id, subject)
       if (!result?.access.canRead || result.repository.ownerId !== ownerId) return
       return (uid: string) => canReadRepository(result.repository, uid, result.account)
+    },
+    async forkOwnerVersion(tx: Transaction, organizationId: string, subject: string) {
+      if (!organizationId.startsWith('organization:')) return
+      const account = await withFirestoreTransactionScope(db, tx, (scope) =>
+        readAccountOwnership(organizationId, scope),
+      )
+      const access = evaluateResourceOwnerAccess(subject, organizationId, account)
+      if (access?.canManage && access.ownerVersion !== null) return access.ownerVersion
     },
     async readableScope(tx: Transaction, id: string, subject: string) {
       const result = await authorization(tx, id, subject)

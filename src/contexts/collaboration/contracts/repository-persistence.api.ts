@@ -127,7 +127,10 @@ export { collaborationEvent } from '../domain/repository-collaboration-event.eve
 
 export type { FollowUpStore } from '../ports/outbound/repository-follow-up-store.out-port.ts'
 export type { FollowUpRun } from '../domain/repository-issue-follow-up.service.ts'
-export { inlineVersionUnits } from '../domain/repository-version-control-data-document.entity.ts'
+export {
+  inlineVersionUnits,
+  snapshotLanguages,
+} from '../domain/repository-version-control-data-document.entity.ts'
 export type { AdditionalSite } from '../domain/repository-location-address.vo.ts'
 export { sitePoint, distanceInKm } from '../domain/repository-location.vo.ts'
 export type { ContentBlock } from '../domain/repository-version-control-blocks.vo.ts'

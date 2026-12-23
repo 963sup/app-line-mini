@@ -17,7 +17,10 @@ import { enableWorkflowContract } from '../../../../../contracts/repository-acti
 import { disableWorkflowContract } from '../../../../../contracts/repository-actions-disable-workflow.contract.ts'
 import { cancelWorkflowContract } from '../../../../../contracts/repository-actions-cancel-workflow.contract.ts'
 import { rerunWorkflowContract } from '../../../../../contracts/repository-actions-rerun-workflow.contract.ts'
-import { readManualWorkflowContract } from '../../../../../contracts/repository-actions-read-manual-workflow.contract.ts'
+import {
+  readManualWorkflowContract,
+  workflowProjection,
+} from '../../../../../contracts/repository-actions-read-manual-workflow.contract.ts'
 
 type Resource = { ownerId: string; repositoryId: string }
 function bind(body: unknown, params: Resource & { runId?: string }, action: string) {
@@ -171,6 +174,36 @@ export async function readWorkflow({
     readManualWorkflowContract,
     (input) => withPrincipal(request, input, readManualWorkflowForActor),
     {},
-    () => params,
+    () => {
+      const query = new URL(request.url).searchParams
+      if (query.size && (query.size !== 1 || query.get('badge') !== '1'))
+        throw Error('Invalid workflow query')
+      return params
+    },
+    (result) =>
+      result.status === 'ok'
+        ? { ...result, ...workflowProjection(route, params.repositoryId, result) }
+        : result,
+    undefined,
+    new URL(request.url).searchParams.get('badge') === '1'
+      ? (value) => {
+          if (!isInputRecord(value)) throw Error('Missing workflow')
+          const active = value.state === 'active'
+          return new Response(
+            '<svg xmlns="http://www.w3.org/2000/svg" width="184" height="24" role="img"><rect width="184" height="24" rx="4" fill="' +
+              (active ? '#176b43' : '#565e69') +
+              '"/><text x="92" y="16" text-anchor="middle" fill="white" font-family="sans-serif" font-size="12">Snapshot inventory · ' +
+              (active ? 'active' : 'disabled') +
+              '</text></svg>',
+            {
+              headers: {
+                'content-type': 'image/svg+xml',
+                'cache-control': 'private, no-store',
+                'content-security-policy': "default-src 'none'",
+              },
+            },
+          )
+        }
+      : undefined,
   )
 }

@@ -13,6 +13,11 @@ export function manageOwners(
   if (input.action === 'inspect') return services.inspect(input.accountId, subject)
   if (input.action === 'create')
     return services.create(input.accountId, subject, input.name, input.organizationId)
+  if (input.action === 'company-profile')
+    return (
+      services.updateProfile?.(subject, input.accountId, input.expectedVersion, input.profile) ??
+      Promise.resolve({ status: 'forbidden' } as const)
+    )
   if (input.action === 'visibility')
     return services.setVisibility(subject, input.accountId, input.expectedVersion, input.visible)
   if (input.action === 'rename')

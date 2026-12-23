@@ -1,3 +1,4 @@
+import type { CompanyProfile } from '../../domain/organization-account-organization.entity.ts'
 import type {
   Admission,
   AffiliationRow,
@@ -28,6 +29,7 @@ export type OwnershipServices = {
     | {
         status: 'ok'
         ownership: OwnershipRecord & {
+          companyProfile?: CompanyProfile
           name?: string
           visible: boolean
           affiliations?: Array<AffiliationRow>
@@ -35,6 +37,12 @@ export type OwnershipServices = {
       }
     | { status: 'forbidden' }
   >
+  updateProfile?: (
+    subject: string,
+    id: string,
+    version: number,
+    profile: CompanyProfile,
+  ) => Promise<ChangeResult>
   setVisibility: (
     subject: string,
     accountId: string,

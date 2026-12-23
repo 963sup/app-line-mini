@@ -18,6 +18,19 @@ export async function readInboxForActor(
   return readInbox(firestoreInbox(adminFirestore(), actor.subject).read, intent)
 }
 
+/** Use the current principal's inbox and a fixed cutoff across transaction retries. */
+export function markNotificationsReadForActor(
+  actor: Principal,
+  scope: { ownerId: string; repositoryId: string },
+  through: number,
+) {
+  return firestoreInbox(adminFirestore(), actor.subject).markRead(
+    scope.ownerId,
+    scope.repositoryId,
+    through,
+  )
+}
+
 export async function setNoticeStateForActor(
   actor: Principal,
   intent: { subject: string } & NoticeState,

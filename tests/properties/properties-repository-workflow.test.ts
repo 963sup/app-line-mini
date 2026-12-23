@@ -16,6 +16,7 @@ import {
   transitionRun,
 } from '../../src/contexts/collaboration/domain/repository-actions-manual-workflow.policy.ts'
 import {
+  deleteActionRun,
   manageManualWorkflow,
   retryManualWorkflows,
   triggerAutomaticWorkflow,
@@ -55,8 +56,10 @@ function worker() {
         enabled: true,
         owner: true,
       }),
+    timestamps: () => Promise.resolve({ createdAt: 1, updatedAt: 1 }),
     configuration: () => Promise.resolve(undefined),
     state: () => Promise.resolve(undefined),
+    hasRun: async (id) => !!(await tx.run(id)),
     lastRunNumber: () => Promise.resolve(7),
     receipt: () => Promise.resolve(undefined),
     run: () => Promise.resolve(run),
@@ -73,6 +76,24 @@ function worker() {
     )
   return { writes, deliver, tx, store }
 }
+it('deletes only completed runs in a writable current owner generation', async () => {
+  const w = worker()
+  const remove = () => deleteActionRun('worker', scope, 'run', w.store)
+  expect(await remove()).toEqual({ status: 'conflict' })
+  const completed = finishRun(fixture(), 2, 4, { conclusion: 'cancelled', log: 'stop' })
+  if (!completed) throw Error('missing completion')
+  w.tx.run = () => Promise.resolve(completed)
+  const access = await w.tx.access('worker')
+  if (!access) throw Error('missing access')
+  w.tx.access = () => Promise.resolve({ ...access, canWrite: false })
+  expect(await remove()).toEqual({ status: 'forbidden' })
+  w.tx.access = () => Promise.resolve({ ...access, ownerGeneration: 2 })
+  expect(await remove()).toEqual({ status: 'not-found' })
+  expect(w.writes).toEqual([])
+  w.tx.access = () => Promise.resolve(access)
+  expect(await remove()).toEqual({ status: 'ok' })
+  expect(w.writes).toEqual([{ deleteRunId: 'run' }])
+})
 it('never lets a delayed queue item consume a newer retry', async () => {
   const w = worker()
   w.tx.access = () => Promise.reject(Error('stale deliveries must stop before access resolution'))
@@ -357,7 +378,26 @@ it('retries only failed jobs with trusted prior results and projects the audit t
     () => Promise.resolve({ runs: [run], total: 1 }),
   )
   if (loaded.status !== 'ok') throw Error('missing result')
-  const payload = { ...loaded.runs[0], ...runProjection({ owner: 'owner', repo: 'repo' }, run) }
+  const { repositoryIdentity, repositoryOwner } =
+    await import('../../src/contexts/collaboration/contracts/repository-projection.schema.ts')
+  const repository = {
+    ...repositoryIdentity(
+      'repo',
+      repositoryOwner(new Request('https://example.org'), 'owner', 'owner'),
+      'repo',
+    ),
+    fork: false,
+    description: null,
+    private: true,
+  }
+  const payload = {
+    repository,
+    head_repository: repository,
+    head_commit: null,
+    pull_requests: null,
+    ...loaded.runs[0],
+    ...runProjection({ owner: 'owner', repo: 'repo' }, run),
+  }
   expect(safeParse(checkedRun, { ...payload, status: 'completed' }).success).toBe(true)
   expect(safeParse(readActionRunContract.output, { ...payload, status: 'ok' }).success).toBe(true)
   const copied = structuredClone(payload)

@@ -1,4 +1,6 @@
 import { manageAccessForActor } from '../../../../../../../bootstrap/operations/repository/repository-public.server.ts'
+import { parse } from 'valibot'
+import { companyProfile } from '../../../../../contracts/organization-settings.schema.ts'
 import type { InferOutput } from 'valibot'
 import { organizationIdentity } from '../../../../../contracts/organization-membership-rest.schema.ts'
 import { updateTeamContract } from '../../../../../contracts/organization-team-update-team.contract.ts'
@@ -28,12 +30,8 @@ type Org = { org: string }
 type Team = Org & { team_slug: string }
 type OrganizationUpdate = InferOutput<typeof updateOrganizationContract.input>
 function organizationUpdate(request: Request, body: unknown) {
-  if (
-    !isInputRecord(body) ||
-    Object.keys(body).length !== 1 ||
-    !('name' in body || 'default_repository_permission' in body)
-  )
-    throw Error('Expected one organization setting')
+  if (!isInputRecord(body) || 'org' in body || 'expectedVersion' in body)
+    throw Error('Unexpected organization identity')
   return { ...body, expectedVersion: removalPrecondition(request, {}) }
 }
 async function organization(actor: Principal, org: string) {
@@ -67,6 +65,14 @@ async function orgSettings(
       expectedVersion: change.expectedVersion,
     })
     if (updated.status !== 'ok') return updated
+  } else if (change) {
+    const updated = await manageOwnersForActor(actor, {
+      action: 'company-profile',
+      accountId,
+      expectedVersion: change.expectedVersion,
+      profile: parse(companyProfile, change),
+    })
+    if (updated.status !== 'ok') return updated
   }
   const current = await manageOwnersForActor(actor, { action: 'inspect', accountId })
   if (!('ownership' in current)) return { status: 'forbidden' } as const
@@ -76,6 +82,7 @@ async function orgSettings(
     status: 'ok',
     ...organizationIdentity(request, org, accountId),
     type: 'Organization',
+    ...current.ownership.companyProfile,
     name: current.ownership.name ?? null,
     version: current.ownership.version,
     ...publication,

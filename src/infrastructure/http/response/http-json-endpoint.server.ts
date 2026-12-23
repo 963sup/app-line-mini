@@ -16,6 +16,7 @@ export async function jsonEndpoint<TInput, TOutput extends { status: string } | 
   successStatus: number | ((input: TInput) => number) = 200,
   describeFailure = false,
   renderSuccess?: (value: unknown) => Response,
+  allowEmptyBody = false,
 ) {
   let input: TInput
   try {
@@ -29,7 +30,7 @@ export async function jsonEndpoint<TInput, TOutput extends { status: string } | 
           413,
         )
       input = parse(
-        request.method === 'DELETE' && bytes.length === 0
+        (request.method === 'DELETE' || allowEmptyBody) && bytes.length === 0
           ? {}
           : JSON.parse(new TextDecoder().decode(bytes)),
       )
@@ -68,6 +69,8 @@ export async function contractJsonEndpoint<
 >(
   request: Request,
   contract: (Pick<OperationContract, 'authentication' | 'operationId'> | OperationDispatch) & {
+    allowEmptyBody?: boolean
+    emptySuccessObject?: true
     input: TInput
     http: NonNullable<OperationContract['http']>
     successStatusFor?: (input: v.InferOutput<TInput>) => number
@@ -100,7 +103,8 @@ export async function contractJsonEndpoint<
     errors,
     contract.successStatusFor ?? contract.http.status,
     true,
-    projection[2],
+    contract.emptySuccessObject ? () => privateJson({}, contract.http.status) : projection[2],
+    contract.allowEmptyBody,
   )
   if (response.ok) projection[1]?.forEach((value, key) => response.headers.set(key, value))
   return response

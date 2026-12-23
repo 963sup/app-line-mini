@@ -13,6 +13,7 @@ export function directoryPage<
     name: string
     createdAt?: number
     pushedAt?: number
+    versionStartedAt?: number
     fork?: boolean
     member?: boolean
     modifiedAt?: number
@@ -55,7 +56,11 @@ export function directoryPage<
   const direction = input.direction ?? (sort === 'full_name' ? 'asc' : 'desc')
   const sign = direction === 'asc' ? 1 : -1
   const timestamp = (row: T) =>
-    sort === 'created' ? row.createdAt : sort === 'pushed' ? row.pushedAt : row.modifiedAt
+    sort === 'created'
+      ? row.createdAt
+      : sort === 'pushed'
+        ? (row.pushedAt ?? row.versionStartedAt)
+        : row.modifiedAt
   items.sort((a, b) => {
     const name = a.name.toLowerCase().localeCompare(b.name.toLowerCase())
     if (sort === 'full_name') return sign * name
@@ -70,7 +75,7 @@ export function directoryPage<
 }
 
 export function hasDirectoryForkDisclosure(row: { summaryOnly?: boolean; fork?: boolean }) {
-  return row.summaryOnly ? row.fork === undefined : row.fork !== undefined
+  return !row.summaryOnly && row.fork !== undefined
 }
 
 export const listRepositoriesContract = {
@@ -99,6 +104,7 @@ export const listRepositoriesContract = {
           ...repositoryProjectionFields,
           ...repositoryIdentityFields,
           ...repositoryStateFields,
+          fork: v.boolean(),
         }),
         v.check((row) => hasDirectoryForkDisclosure(row)),
       ),

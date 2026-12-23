@@ -1,6 +1,7 @@
 import { repositoryFeatureEnabled } from '../domain/repository-definition.factory.ts'
 import { branchOf, combineHistory } from '../domain/repository-version-control-history.service.ts'
 import { emptyMetadata } from '../domain/repository-metadata.vo.ts'
+import { reachableVersionHistory } from '../domain/repository-version-control-version-insights.service.ts'
 import { compareCommits } from '../domain/repository-version-control-commit.entity.ts'
 import { previewMerge } from '../domain/repository-version-control-merge.service.ts'
 import { permitsProtectedPull, pullSource } from './repository-pull-access.service.ts'
@@ -42,7 +43,13 @@ export async function readVersionControl(
         const baseBranch = branchOf(state, request.base.name),
           headBranch = branchOf(source.state, request.head.name)
         const permitted = !baseBranch?.protected || (await permitsProtectedPull(tx, request))
+        const left = reachableVersionHistory(state.commits, base.id),
+          right = reachableVersionHistory(source.state.commits, head.id)
+        if (!left || !right) continue
+        const existing = new Set(left.map((item) => item.id))
         pulls.push({
+          headOwnerId: stored.headOwnerId,
+          commitCount: right.filter((item) => !existing.has(item.id)).length,
           ...(baseBranch?.headCommitId ? { currentBaseCommitId: baseBranch.headCommitId } : {}),
           ...(headBranch?.headCommitId ? { currentHeadCommitId: headBranch.headCommitId } : {}),
           request,

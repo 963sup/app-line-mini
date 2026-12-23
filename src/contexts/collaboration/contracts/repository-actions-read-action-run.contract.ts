@@ -4,6 +4,7 @@ import {
   runFailure,
   runFields,
   runInput,
+  runRelations,
   validSnapshotRun,
 } from './repository-action-run.schema.ts'
 
@@ -14,7 +15,7 @@ export const readActionRunContract = {
   input: runInput(true),
   output: v.union([
     v.pipe(
-      v.object({ status: v.literal('ok'), ...manualRun.entries, ...runFields }),
+      v.object({ status: v.literal('ok'), ...manualRun.entries, ...runFields, ...runRelations }),
       v.check((run) => validSnapshotRun(run)),
     ),
     runFailure,

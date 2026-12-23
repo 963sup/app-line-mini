@@ -1,3 +1,4 @@
+import { transactionScopeBrand } from '../../src/core/transaction/transaction-scope.core.ts'
 import { beforeEach, expect, it, vi } from 'vitest'
 import {
   DELETE,
@@ -16,6 +17,13 @@ vi.mock('../../src/bootstrap/bootstrap-public.server.ts', () => ({
   ) => invoke({ subject: 'me' }, input),
 }))
 vi.mock('../../src/bootstrap/operations/account/account-public.server.ts', () => ({
+  listAddressesForActor: () => ({
+    status: 'ok',
+    addresses: [
+      { username: 'alice', slug: 'copy' },
+      { username: 'alice', slug: 'copy' },
+    ],
+  }),
   slugsForActor: () => ({
     status: 'ok',
     username: 'alice',
@@ -53,11 +61,16 @@ vi.mock('../../src/bootstrap/operations/repository/repository-public.server.ts',
     updated_at: new Date(1).toISOString(),
     default_branch: 'main',
     fork: false,
-    pushed_at: null,
+    pushed_at: new Date(0).toISOString(),
+    last_snapshot_at: null,
     open_issues: 0,
     open_issues_count: 0,
     forks: 0,
     forks_count: 0,
+    network_count: 0,
+    language: null,
+    license: null,
+    disabled: false,
     watchers: 0,
     watchers_count: 0,
     stargazers_count: 0,
@@ -72,6 +85,8 @@ it('projects readable Firestore forks after sorting and pagination', async () =>
     await import('../../src/contexts/collaboration/adapters/inbound/http/repository/version-control/version-control.http.server.ts')
   const fork = {
     repositoryId: 'fork-id',
+    description: null,
+    private: true,
     ownerId: 'me',
     name: 'copy',
     createdAt: 1000,
@@ -89,8 +104,17 @@ it('projects readable Firestore forks after sorting and pagination', async () =>
   addressedRepositoryId.mockReturnValueOnce('616331d4-2df7-41d7-934e-5c64dc59bdb9')
   const response = await callForks()
   expect(response.status).toBe(200)
-  expect(await response.json()).toEqual([
-    { ...fork, id: 'fork-id', fork: true, created_at: '1970-01-01T00:00:01.000Z' },
+  expect(await response.json()).toMatchObject([
+    {
+      ...fork,
+      full_name: 'alice/copy',
+      owner: { login: 'alice', id: 'me' },
+      id: 'fork-id',
+      node_id: 'Repository:fork-id',
+      fork: true,
+      created_at: '1970-01-01T00:00:01.000Z',
+      updated_at: '1970-01-01T00:00:02.000Z',
+    },
   ])
 
   versionResource.mockResolvedValueOnce({ status: 'forbidden' })
@@ -173,8 +197,6 @@ it('returns the authorized subscription window, including on replay, and hides a
     await import('../../src/contexts/collaboration/adapters/inbound/http/repository/repository/relations.http.server.ts')
   const { manageWatch } =
     await import('../../src/contexts/communication/application/notification-manage-watch.command.ts')
-  const { transactionScopeBrand } =
-    await import('../../src/core/transaction/transaction-scope.core.ts')
   type Watch = Awaited<ReturnType<Parameters<typeof manageWatch>[0]['read']>>
   let current: Watch
   let readable = true
@@ -226,7 +248,11 @@ it('returns the authorized subscription window, including on replay, and hides a
   expect((await set(false)).status).toBe(404)
   expect(save).toHaveBeenCalledTimes(1)
   readable = true
-  expect(await (await set(false)).json()).toMatchObject({ subscribed: false })
+  expect(await (await set(false)).json()).toMatchObject({
+    subscribed: false,
+    created_at: body.created_at,
+  })
+  expect((await set(false)).status).toBe(404)
   expect((await read()).status).toBe(404)
   expect(await (await set(true)).json()).toMatchObject({ created_at: '1970-01-01T00:00:02.000Z' })
   const removed = await deleteSubscription({

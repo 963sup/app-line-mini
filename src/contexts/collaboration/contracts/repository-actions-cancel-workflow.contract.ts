@@ -9,5 +9,6 @@ export const cancelWorkflowContract = {
     status: 202,
   },
   input: workflowActions.cancel.input,
+  emptySuccessObject: true,
   output: workflowHttpOutput,
 } as const

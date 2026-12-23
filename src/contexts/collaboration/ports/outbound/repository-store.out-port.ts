@@ -69,6 +69,7 @@ export type VersionCommand = VersionScope & { requestId: string } & (
       }
     | {
         action: 'fork'
+        destinationOrganizationId?: string
         defaultBranchOnly?: true
         branch: string
         expectedHeadCommitId: string
@@ -116,6 +117,8 @@ export type VersionReceipt = {
   result: VersionSuccess
 }
 type VersionForkSummary = {
+  private?: boolean
+  description?: string | null
   stars?: number
   repositoryId: string
   ownerId: string
@@ -124,6 +127,8 @@ type VersionForkSummary = {
   updatedAt: number
 }
 export type PullView = {
+  headOwnerId: string
+  commitCount: number
   request: PullRequest
   changes: Array<SnapshotChange>
   mergeable: boolean
@@ -166,8 +171,10 @@ type VersionWrite = {
   metadata?: RepositoryMetadata
   receipt: VersionReceipt
   newRepository?: RepositoryCreation
+  destinationVersion?: number
 }
 type VersionTransaction = VersionReader & {
+  forkOwnerVersion?: (organizationId: string) => Promise<number | undefined>
   lastWorkNumber: () => Promise<unknown>
   receipt: () => Promise<VersionReceipt | undefined>
   save: (plan: VersionWrite) => Promise<boolean>

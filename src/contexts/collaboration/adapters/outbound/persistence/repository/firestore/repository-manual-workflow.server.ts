@@ -1,3 +1,4 @@
+import { FieldValue } from 'firebase-admin/firestore'
 import { loadHistory } from './repository-version-bodies.server.ts'
 import { stableTupleKey } from '../../../../../../../infrastructure/persistence/firestore/firestore-stable-tuple-key.server.ts'
 import { runFirestoreTransaction } from '../../../../../../../infrastructure/integrations/firebase-admin/firestore/firebase-admin-native-transaction.server.ts'
@@ -50,12 +51,23 @@ export function firestoreManualWorkflow(
               enabled: scope.repository.snapshotWorkflowEnabled !== false,
             }
           },
+          timestamps: async () => {
+            const doc = await tx.get(repo)
+            if (!doc.createTime) throw Error('Missing repository')
+            const createdAt = doc.createTime.toMillis()
+            const updatedAt =
+              doc.get('snapshotWorkflowUpdatedAt')?.toMillis() ??
+              doc.get('snapshotWorkflowTriggers.configuredAt') ??
+              createdAt
+            return { createdAt, updatedAt: Math.max(createdAt, updatedAt) }
+          },
           configuration: async () =>
             (await tx.get(repo)).get('snapshotWorkflowTriggers') as
               | WorkflowTriggerConfiguration
               | undefined,
           state: () =>
             loadHistory(tx, db.collection('repositoryVersionControls').doc(repositoryId)),
+          hasRun: async (id) => (await tx.get(runs.doc(id))).exists,
           run: async (id) => {
             const data = (await tx.get(runs.doc(id))).data()
             return matchesSnapshotTrigger(data?.workflow, data?.trigger?.type)
@@ -64,6 +76,13 @@ export function firestoreManualWorkflow(
           },
           receipt: async () => (await tx.get(receipt)).data() as WorkflowReceipt | undefined,
           save: (plan) => {
+            if (plan.deleteRunId) {
+              // Keep the occurrence key reserved across automatic redeliveries.
+              tx.set(runs.doc(plan.deleteRunId), { deleted: true })
+              tx.delete(queue.doc(plan.deleteRunId))
+            }
+            if (plan.enabled !== undefined || plan.configuration)
+              tx.update(repo, { snapshotWorkflowUpdatedAt: FieldValue.serverTimestamp() })
             if (plan.enabled !== undefined)
               tx.update(repo, { snapshotWorkflowEnabled: plan.enabled })
             if (plan.configuration)

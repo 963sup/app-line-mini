@@ -1,4 +1,5 @@
 import * as v from 'valibot'
+import { minimalRepository } from './repository-projection.schema.ts'
 import { failure, pagination } from './repository-version-resource.schema.ts'
 import { date, flag, text } from './repository-relation.schema.ts'
 
@@ -18,10 +19,14 @@ export const listNotificationsContract = {
     v.array(
       v.object({
         id: text,
+        repository: minimalRepository,
+        url: text,
+        subscription_url: text,
+        last_read_at: v.nullable(v.pipe(v.string(), v.isoTimestamp())),
         unread: v.boolean(),
         reason: v.string(),
         updated_at: text,
-        subject: v.object({ title: v.string(), type: text }),
+        subject: v.object({ title: v.string(), type: text, url: text, latest_comment_url: text }),
       }),
     ),
     failure,

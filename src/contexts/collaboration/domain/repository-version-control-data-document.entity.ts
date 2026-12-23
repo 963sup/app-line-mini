@@ -22,3 +22,41 @@ export function isValidDataSource(content: string, format: DataFormat = 'text'):
     return false
   }
 }
+
+const documentTypes: Record<string, string> = {
+  ts: 'TypeScript',
+  tsx: 'TypeScript',
+  js: 'JavaScript',
+  py: 'Python',
+  go: 'Go',
+  json: 'JSON',
+  md: 'Markdown',
+  css: 'CSS',
+  html: 'HTML',
+  sql: 'SQL',
+  java: 'Java',
+  rs: 'Rust',
+}
+
+/** Sum UTF-8 bytes of data documents in one authorized snapshot, ignoring external references. */
+export function snapshotLanguages(
+  snapshot: ReadonlyArray<
+    | { kind: 'file' | 'wiki' }
+    | { kind: 'data'; resourceId: string; format?: string; content: string }
+  >,
+) {
+  const languages: Record<string, number> = {}
+  const encoder = new TextEncoder()
+  for (const entry of snapshot) {
+    if (entry.kind !== 'data') continue
+    const ext = entry.resourceId.split('.').at(-1)?.toLowerCase()
+    const key =
+      ext && entry.resourceId.includes('.') && Object.hasOwn(documentTypes, ext)
+        ? documentTypes[ext]
+        : entry.format && entry.format !== 'text'
+          ? 'JSON'
+          : 'Text'
+    languages[key] = (languages[key] ?? 0) + encoder.encode(entry.content).length
+  }
+  return languages
+}

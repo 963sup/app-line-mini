@@ -51,6 +51,7 @@ export { readSourceInsights } from '../application/repository-read-insights.quer
 export { observeVisit } from '../application/repository-observe-visit.command.ts'
 export {
   triggerAutomaticWorkflow,
+  deleteActionRun,
   readManualWorkflow,
   retryManualWorkflows,
   submitManualWorkflow,

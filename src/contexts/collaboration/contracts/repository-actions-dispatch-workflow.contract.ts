@@ -22,7 +22,7 @@ export const dispatchWorkflowContract = {
   output: v.union([
     v.object({
       status: v.literal('ok'),
-      workflow_run_id: v.pipe(v.string(), v.regex(/^[a-f0-9]{64}$/)),
+      workflow_run_id: v.pipe(v.string(), v.nonEmpty(), v.maxLength(64), v.regex(/^[a-f0-9]{64}$/)),
       run_url: v.pipe(v.string(), v.url()),
       html_url: v.pipe(v.string(), v.url()),
     }),

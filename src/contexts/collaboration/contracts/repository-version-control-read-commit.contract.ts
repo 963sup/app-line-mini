@@ -1,11 +1,12 @@
 import * as v from 'valibot'
 import {
   changeSchema,
-  commitSchema,
+  commitDetail,
   failure,
   pagination,
   ref,
   resource,
+  revisionFields,
 } from './repository-version-resource.schema.ts'
 
 export const readCommitContract = {
@@ -18,7 +19,12 @@ export const readCommitContract = {
   },
   input: v.strictObject({ ...resource, ...pagination, ref }),
   output: v.union([
-    v.object({ status: v.literal('ok'), commit: commitSchema, files: v.array(changeSchema) }),
+    v.object({
+      status: v.literal('ok'),
+      ...revisionFields,
+      commit: commitDetail,
+      files: v.array(changeSchema),
+    }),
     failure,
   ]),
 } as const

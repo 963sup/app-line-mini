@@ -242,6 +242,7 @@ export function firestoreInbox(
           resourceSubscribed: doc.get('resourceSubscribed') === true,
           ...(doc.get('reason') && { reason: doc.get('reason') }),
           threadId: doc.id,
+          ...(Number.isSafeInteger(doc.get('lastReadAt')) && { lastReadAt: doc.get('lastReadAt') }),
           ...(doc.get('resourceKind')
             ? { resourceKind: doc.get('resourceKind'), resourceId: doc.get('resourceId') }
             : { issueId }),
@@ -273,16 +274,39 @@ export function firestoreInbox(
       const visible = await sources(scope, docs)
       if (docs.some((doc) => !visible.has(doc.id))) return false
       for (const doc of docs)
-        tx.update(
-          doc.ref,
-          changeThreadFlags(
+        tx.update(doc.ref, {
+          ...(intent.field === 'read' && intent.value && { lastReadAt: Date.now() }),
+          ...changeThreadFlags(
             doc.get('subscribed'),
             intent,
             Date.now(),
             doc.get('resourceSubscribed'),
           ),
-        )
+        })
       return true
     })
-  return { read, set }
+  async function markRead(ownerId: string, repositoryId: string, through: number) {
+    return runFirestoreTransaction(db, async (tx, scope) => {
+      const repository = await readRepositorySummary(scope, repositoryId, subject)
+      if (repository?.ownerId !== ownerId) return { status: 'not-found' } as const
+      const page = await tx.get(
+        threads
+          .where('recipientId', '==', subject)
+          .where('repositoryId', '==', repositoryId)
+          .where('read', '==', false)
+          .limit(501),
+      )
+      if (page.size > 500) return { status: 'limit' } as const
+      const candidates = page.docs.filter(
+        (doc) => Number.isSafeInteger(doc.get('occurredAt')) && doc.get('occurredAt') <= through,
+      )
+      const visible = await sources(scope, candidates)
+      for (const doc of candidates) {
+        if (visible.get(doc.id)?.ownerId === ownerId)
+          tx.update(doc.ref, { read: true, lastReadAt: Date.now() })
+      }
+      return { status: 'ok' } as const
+    })
+  }
+  return { read, set, markRead }
 }

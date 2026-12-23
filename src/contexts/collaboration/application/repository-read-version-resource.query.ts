@@ -40,7 +40,8 @@ function projectVersionResource(view: VersionView, query: VersionResource) {
       return { status: 'ok', branches: view.branches } as const
     case 'branch': {
       const branch = view.branches.find((b) => b.name === query.branch)
-      return branch ? ({ status: 'ok', branch } as const) : missing
+      const head = branch && view.commits.find((row) => row.id === branch.headCommitId)
+      return branch && head ? ({ status: 'ok', branch, head } as const) : missing
     }
     case 'tags':
       return { status: 'ok', tags: view.tags } as const
@@ -103,6 +104,7 @@ function projectVersionResource(view: VersionView, query: VersionResource) {
       if (!left || !right) return missing
       const common = findMergeBase(new Map(view.commits.map((c) => [c.id, c])), base, head)
       if (!common) return missing
+      const headIds = new Set(right.map((c) => c.id))
       const baseIds = new Set(left.map((c) => c.id))
       const all = right
         .filter((c) => !baseIds.has(c.id))
@@ -113,6 +115,10 @@ function projectVersionResource(view: VersionView, query: VersionResource) {
       return {
         status: 'ok',
         commits,
+        base,
+        common,
+        head,
+        behind: left.filter((c) => !headIds.has(c.id)).length,
         total_commits: all.length,
         ...(files ? { files } : {}),
       } as const
@@ -127,8 +133,11 @@ function projectVersionResource(view: VersionView, query: VersionResource) {
     }
     case 'content': {
       const commit = resolve(query.ref ?? view.defaultBranch ?? '')
-      const entry = commit?.snapshot.find((e) => e.resourceId === query.resourceId)
-      return entry ? ({ status: 'ok', entry } as const) : missing
+      if (!commit) return missing
+      const matches = commit.snapshot.filter((e) => e.resourceId === query.resourceId)
+      const entry =
+        matches.find((e) => e.kind === 'data') ?? (matches.length === 1 ? matches[0] : undefined)
+      return entry ? ({ status: 'ok', entry, commitId: commit.id } as const) : missing
     }
     case 'topics':
       return { status: 'ok', topics: view.metadata.topics, version: view.metadata.version } as const

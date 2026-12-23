@@ -124,7 +124,10 @@ export async function listRepositoriesForActor(
 }
 
 type Management =
-  | v.InferOutput<typeof manageRepositoryContract.input>
+  | Exclude<
+      v.InferOutput<typeof manageRepositoryContract.input>,
+      { action: 'set-template' | 'set-default-branch' }
+    >
   | v.InferOutput<typeof deleteRepositoryContract.input>
 
 /** Supply owner resolution and the source store. */

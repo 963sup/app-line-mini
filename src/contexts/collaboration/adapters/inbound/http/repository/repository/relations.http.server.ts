@@ -4,12 +4,14 @@ import { listEventsContract } from '../../../../../contracts/repository-relation
 import { listIssueEventsContract } from '../../../../../contracts/repository-relation-list-issue-events.contract.ts'
 import { readLanguagesContract } from '../../../../../contracts/repository-relation-read-languages.contract.ts'
 import { readArchiveContract } from '../../../../../contracts/repository-relation-read-archive.contract.ts'
+import { readTarArchiveContract } from '../../../../../contracts/repository-relation-read-tar-archive.contract.ts'
 import { mergeBranchesContract } from '../../../../../contracts/repository-relation-merge-branches.contract.ts'
 import { listNotificationsContract } from '../../../../../contracts/repository-relation-list-notifications.contract.ts'
 import { readSubscriptionContract } from '../../../../../contracts/repository-relation-read-subscription.contract.ts'
 import { updateSubscriptionContract } from '../../../../../contracts/repository-relation-update-subscription.contract.ts'
 import { deleteSubscriptionContract } from '../../../../../contracts/repository-relation-delete-subscription.contract.ts'
 import { listDownloadsContract } from '../../../../../contracts/repository-relation-list-downloads.contract.ts'
+import { listRevisionCommentsContract } from '../../../../../contracts/repository-relation-list-revision-comments.contract.ts'
 import { listCommitCommentsContract } from '../../../../../contracts/repository-relation-list-commit-comments.contract.ts'
 import { createCommitCommentContract } from '../../../../../contracts/repository-relation-create-commit-comment.contract.ts'
 import { listStatusesContract } from '../../../../../contracts/repository-relation-list-statuses.contract.ts'
@@ -22,7 +24,11 @@ import { listReleasesContract } from '../../../../../contracts/repository-relati
 import { createReleaseContract } from '../../../../../contracts/repository-relation-create-release.contract.ts'
 import * as v from 'valibot'
 import { withPrincipal } from '../../../../../../../bootstrap/bootstrap-public.server.ts'
-import { publicationsForActor } from '../../../../../../../bootstrap/operations/repository/repository-public.server.ts'
+import { markNotificationsReadContract } from '../../../../../contracts/repository-relation-mark-notifications-read.contract.ts'
+import {
+  markNotificationsReadForActor,
+  publicationsForActor,
+} from '../../../../../../../bootstrap/operations/repository/repository-public.server.ts'
 import {
   contractJsonEndpoint,
   httpResult,
@@ -45,6 +51,7 @@ import {
   listIssueEventsResult,
   listNotificationsResult,
   listReleasesResult,
+  listRevisionCommentsResult,
   listStatusesResult,
   listTeamsResult,
   mergeBranchesResult,
@@ -236,6 +243,38 @@ export async function readArchive({
   )
 }
 
+export async function readTarArchive({
+  request,
+  params: route,
+}: {
+  request: Request
+  params: RepositoryRoute & { ref: string }
+}) {
+  const result = await resolveRepositoryAddress(request, route)
+  if (result instanceof Response) return result
+  const scope = { ownerId: result.scope.ownerId, repositoryId: result.scope.repositoryId }
+  return contractJsonEndpoint(
+    request,
+    readTarArchiveContract,
+    async (input) => {
+      const value = await httpResult(
+        withPrincipal(request, input, async (actor) => {
+          const gate = await publicationsForActor(actor, scope, 'scope')
+          if (gate.status !== 'ok') return gate
+          return readArchiveResult(actor, scope, input, request, result.address, 'tarball')
+        }),
+      )
+      if (value.status !== 'ok') return value
+      return v.parse(readTarArchiveContract.output, value.data)
+    },
+    { limit: 422 },
+    (body) => relationInput(request, body, { ref: route.ref }),
+    undefined,
+    undefined,
+    renderRelation,
+  )
+}
+
 export async function mergeBranches({
   request,
   params: route,
@@ -260,6 +299,35 @@ export async function mergeBranches({
       if (value.status !== 'ok') return value
       return v.parse(mergeBranchesContract.output, value.data)
     },
+    { limit: 422 },
+    (body) => relationInput(request, body, {}),
+  )
+}
+
+/** Mark this recipient's visible notices through the requested timestamp. */
+export async function markNotificationsRead({
+  request,
+  params: route,
+}: {
+  request: Request
+  params: RepositoryRoute
+}) {
+  const result = await resolveRepositoryAddress(request, route)
+  if (result instanceof Response) return result
+  const now = Date.now()
+  return contractJsonEndpoint(
+    request,
+    markNotificationsReadContract,
+    (input) =>
+      httpResult(
+        withPrincipal(request, input, (actor) =>
+          markNotificationsReadForActor(
+            actor,
+            result.scope,
+            input.last_read_at ? Math.min(now, Date.parse(input.last_read_at)) : now,
+          ),
+        ),
+      ),
     { limit: 422 },
     (body) => relationInput(request, body, {}),
   )
@@ -436,6 +504,35 @@ export async function listCommitComments({
     },
     { limit: 422 },
     (body) => relationInput(request, body, {}),
+  )
+}
+
+export async function listRevisionComments({
+  request,
+  params: route,
+}: {
+  request: Request
+  params: RepositoryRoute & { commit_sha: string }
+}) {
+  const result = await resolveRepositoryAddress(request, route)
+  if (result instanceof Response) return result
+  const scope = { ownerId: result.scope.ownerId, repositoryId: result.scope.repositoryId }
+  return contractJsonEndpoint(
+    request,
+    listRevisionCommentsContract,
+    async (input) => {
+      const value = await httpResult(
+        withPrincipal(request, input, async (actor) => {
+          const gate = await publicationsForActor(actor, scope, 'scope')
+          if (gate.status !== 'ok') return gate
+          return listRevisionCommentsResult(actor, scope, input, request, result.address)
+        }),
+      )
+      if (value.status !== 'ok') return value
+      return v.parse(listRevisionCommentsContract.output, value.data)
+    },
+    { limit: 422 },
+    (body) => relationInput(request, body, { commit_sha: route.commit_sha }),
   )
 }
 

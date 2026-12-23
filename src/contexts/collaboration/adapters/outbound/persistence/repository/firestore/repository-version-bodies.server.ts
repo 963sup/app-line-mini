@@ -1,6 +1,9 @@
 import type { DocumentReference, Transaction } from 'firebase-admin/firestore'
 import { stableTupleKey } from '../../../../../../../infrastructure/persistence/firestore/firestore-stable-tuple-key.server.ts'
-import { inlineVersionUnits } from '../../../../../contracts/repository-persistence.api.ts'
+import {
+  inlineVersionUnits,
+  snapshotLanguages,
+} from '../../../../../contracts/repository-persistence.api.ts'
 import type { VersionState } from '../../../../../contracts/repository-persistence.api.ts'
 
 const partSize = 512 * 1024
@@ -83,6 +86,35 @@ export async function loadHistory(
   const { retainedBytes, ...state } = stored
   if (retainedBytes !== undefined && (!Number.isSafeInteger(retainedBytes) || retainedBytes < 0))
     throw Error('Invalid retained bytes')
+  return { ...state, commits: await hydrateCommits(tx, root, state.commits, known) }
+}
+
+/** Read only the default head's data bodies for an authorized detail projection. */
+export async function primaryDocumentLanguage(
+  tx: Transaction,
+  root: DocumentReference,
+  history: Pick<History, 'branches' | 'defaultBranch' | 'commits'>,
+) {
+  const head = history.branches.find(
+    (branch) => branch.name === history.defaultBranch,
+  )?.headCommitId
+  if (head === null) return null
+  const commit = history.commits.find((item) => item.id === head)
+  if (!head || !commit) throw Error('Invalid default branch head')
+  const [current] = await hydrateCommits(tx, root, [commit])
+  const languages = snapshotLanguages(current.snapshot)
+  return (
+    Object.keys(languages).sort((a, b) => languages[b] - languages[a] || a.localeCompare(b))[0] ??
+    null
+  )
+}
+
+async function hydrateCommits(
+  tx: Transaction,
+  root: DocumentReference,
+  stored: History['commits'],
+  known?: Set<string>,
+) {
   const bodies = new Map<string, Promise<string>>()
   async function readVerifiedHistoryBody({ hash, parts }: Body) {
     if (!/^[a-f0-9]{64}$/.test(hash) || !Number.isSafeInteger(parts) || parts < 1 || parts > 8)
@@ -102,8 +134,8 @@ export async function loadHistory(
     known?.add(hash)
     return source
   }
-  const commits = await Promise.all(
-    state.commits.map(async (commit) => ({
+  return Promise.all(
+    stored.map(async (commit) => ({
       ...commit,
       snapshot: await Promise.all(
         commit.snapshot.map(async (entry) => {
@@ -116,5 +148,4 @@ export async function loadHistory(
       ),
     })),
   )
-  return { ...state, commits }
 }

@@ -30,10 +30,13 @@ export type WorkflowTransaction = {
   lastRunNumber: (workflow: ManualRun['workflow']) => Promise<unknown>
   access: (subject: string) => Promise<(VersionAccess & { enabled: boolean }) | undefined>
   state: () => Promise<VersionState | undefined>
+  timestamps: () => Promise<{ createdAt: number; updatedAt: number }>
   configuration: () => Promise<WorkflowTriggerConfiguration | undefined>
+  hasRun: (id: string) => Promise<boolean>
   run: (id: string) => Promise<ManualRun | undefined>
   receipt: () => Promise<WorkflowReceipt | undefined>
   save: (plan: {
+    deleteRunId?: string
     run?: ManualRun
     newRun?: boolean
     enabled?: boolean

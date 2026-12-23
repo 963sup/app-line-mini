@@ -6,7 +6,10 @@ export const createOrganizationRepositoryContract = {
   operationId: 'repository.repository.createOrganizationRepository',
   authentication: 'required',
   http: { method: 'POST', path: '/api/orgs/$org/repos', status: 201 },
-  input: createRepositoryContract.input,
+  input: v.strictObject({
+    ...createRepositoryContract.input.entries,
+    custom_properties: v.optional(v.strictObject({})),
+  }),
   output: v.union([
     v.object({
       ...createRepositoryContract.output.options[0].entries,

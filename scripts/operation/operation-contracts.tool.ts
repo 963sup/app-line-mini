@@ -503,7 +503,7 @@ export function readOperationContracts(): Array<ContractMetadata> {
           typeof httpStatus === 'number' &&
           Number.isInteger(httpStatus) &&
           httpStatus >= 200 &&
-          httpStatus < 300,
+          (httpStatus < 300 || (method === 'GET' && httpStatus === 302)),
         file + ' invalid HTTP metadata',
       )
       endpoint = method + ' ' + path
@@ -1111,6 +1111,12 @@ if (import.meta.main && process.argv[2] === '--available') {
             excludedResponses: result.exclusions.length,
             representations: result.representations.length,
             fieldDifferences: result.fields.length,
+            rejectedRequestFields: result.fields.filter(
+              (f) => f.part === 'request' && f.gap === 'rejected',
+            ).length,
+            fixedRequestFields: result.fields.filter(
+              (f) => f.part === 'request' && f.gap.startsWith('fixed to '),
+            ).length,
             scopes,
           }),
         )

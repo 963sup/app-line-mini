@@ -150,6 +150,7 @@ import { Route as ApiReposOwnerRepoIssuesEventsRouteRouteImport } from './interf
 import { Route as ApiReposOwnerRepoPropertiesValuesRouteRouteImport } from './interfaces/routes/api/repos/$owner/$repo/properties/values/route'
 import { Route as ApiReposOwnerRepoPullsPull_numberRouteRouteImport } from './interfaces/routes/api/repos/$owner/$repo/pulls/$pull_number/route'
 import { Route as ApiReposOwnerRepoStatusesShaRouteRouteImport } from './interfaces/routes/api/repos/$owner/$repo/statuses/$sha/route'
+import { Route as ApiReposOwnerRepoTarballRefRouteRouteImport } from './interfaces/routes/api/repos/$owner/$repo/tarball/$ref/route'
 import { Route as ApiReposOwnerRepoZipballRefRouteRouteImport } from './interfaces/routes/api/repos/$owner/$repo/zipball/$ref/route'
 import { Route as ApiUsersUsernameProjectsV2Project_numberItemsRouteRouteImport } from './interfaces/routes/api/users/$username/projectsV2/$project_number/items/route'
 import { Route as appPagesRepositoryActionsRepositoryActionRunDotrouteRouteImport } from './interfaces/app/pages/repository/actions/repository-action-run.route'
@@ -1015,6 +1016,12 @@ const ApiReposOwnerRepoStatusesShaRouteRoute =
     path: '/api/repos/$owner/$repo/statuses/$sha',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiReposOwnerRepoTarballRefRouteRoute =
+  ApiReposOwnerRepoTarballRefRouteRouteImport.update({
+    id: '/api/repos/$owner/$repo/tarball/$ref',
+    path: '/api/repos/$owner/$repo/tarball/$ref',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiReposOwnerRepoZipballRefRouteRoute =
   ApiReposOwnerRepoZipballRefRouteRouteImport.update({
     id: '/api/repos/$owner/$repo/zipball/$ref',
@@ -1276,6 +1283,7 @@ export interface FileRoutesByFullPath {
   '/api/repos/$owner/$repo/properties/values': typeof ApiReposOwnerRepoPropertiesValuesRouteRoute
   '/api/repos/$owner/$repo/pulls/$pull_number': typeof ApiReposOwnerRepoPullsPull_numberRouteRoute
   '/api/repos/$owner/$repo/statuses/$sha': typeof ApiReposOwnerRepoStatusesShaRouteRoute
+  '/api/repos/$owner/$repo/tarball/$ref': typeof ApiReposOwnerRepoTarballRefRouteRoute
   '/api/repos/$owner/$repo/zipball/$ref': typeof ApiReposOwnerRepoZipballRefRouteRoute
   '/api/users/$username/projectsV2/$project_number/items': typeof ApiUsersUsernameProjectsV2Project_numberItemsRouteRouteWithChildren
   '/api/repos/$owner/$repo/issues/': typeof ApiReposOwnerRepoIssuesIndexRoute
@@ -1430,6 +1438,7 @@ export interface FileRoutesByTo {
   '/api/repos/$owner/$repo/properties/values': typeof ApiReposOwnerRepoPropertiesValuesRouteRoute
   '/api/repos/$owner/$repo/pulls/$pull_number': typeof ApiReposOwnerRepoPullsPull_numberRouteRoute
   '/api/repos/$owner/$repo/statuses/$sha': typeof ApiReposOwnerRepoStatusesShaRouteRoute
+  '/api/repos/$owner/$repo/tarball/$ref': typeof ApiReposOwnerRepoTarballRefRouteRoute
   '/api/repos/$owner/$repo/zipball/$ref': typeof ApiReposOwnerRepoZipballRefRouteRoute
   '/api/users/$username/projectsV2/$project_number/items': typeof ApiUsersUsernameProjectsV2Project_numberItemsRouteRouteWithChildren
   '/api/repos/$owner/$repo/issues': typeof ApiReposOwnerRepoIssuesIndexRoute
@@ -1593,6 +1602,7 @@ export interface FileRoutesById {
   '/api/repos/$owner/$repo/properties/values': typeof ApiReposOwnerRepoPropertiesValuesRouteRoute
   '/api/repos/$owner/$repo/pulls/$pull_number': typeof ApiReposOwnerRepoPullsPull_numberRouteRoute
   '/api/repos/$owner/$repo/statuses/$sha': typeof ApiReposOwnerRepoStatusesShaRouteRoute
+  '/api/repos/$owner/$repo/tarball/$ref': typeof ApiReposOwnerRepoTarballRefRouteRoute
   '/api/repos/$owner/$repo/zipball/$ref': typeof ApiReposOwnerRepoZipballRefRouteRoute
   '/api/users/$username/projectsV2/$project_number/items': typeof ApiUsersUsernameProjectsV2Project_numberItemsRouteRouteWithChildren
   '/api/repos/$owner/$repo/issues/': typeof ApiReposOwnerRepoIssuesIndexRoute
@@ -1756,6 +1766,7 @@ export interface FileRouteTypes {
     | '/api/repos/$owner/$repo/properties/values'
     | '/api/repos/$owner/$repo/pulls/$pull_number'
     | '/api/repos/$owner/$repo/statuses/$sha'
+    | '/api/repos/$owner/$repo/tarball/$ref'
     | '/api/repos/$owner/$repo/zipball/$ref'
     | '/api/users/$username/projectsV2/$project_number/items'
     | '/api/repos/$owner/$repo/issues/'
@@ -1910,6 +1921,7 @@ export interface FileRouteTypes {
     | '/api/repos/$owner/$repo/properties/values'
     | '/api/repos/$owner/$repo/pulls/$pull_number'
     | '/api/repos/$owner/$repo/statuses/$sha'
+    | '/api/repos/$owner/$repo/tarball/$ref'
     | '/api/repos/$owner/$repo/zipball/$ref'
     | '/api/users/$username/projectsV2/$project_number/items'
     | '/api/repos/$owner/$repo/issues'
@@ -2072,6 +2084,7 @@ export interface FileRouteTypes {
     | '/api/repos/$owner/$repo/properties/values'
     | '/api/repos/$owner/$repo/pulls/$pull_number'
     | '/api/repos/$owner/$repo/statuses/$sha'
+    | '/api/repos/$owner/$repo/tarball/$ref'
     | '/api/repos/$owner/$repo/zipball/$ref'
     | '/api/users/$username/projectsV2/$project_number/items'
     | '/api/repos/$owner/$repo/issues/'
@@ -2145,6 +2158,7 @@ export interface RootRouteChildren {
   ApiReposOwnerRepoIssuesEventsRouteRoute: typeof ApiReposOwnerRepoIssuesEventsRouteRoute
   ApiReposOwnerRepoPropertiesValuesRouteRoute: typeof ApiReposOwnerRepoPropertiesValuesRouteRoute
   ApiReposOwnerRepoStatusesShaRouteRoute: typeof ApiReposOwnerRepoStatusesShaRouteRoute
+  ApiReposOwnerRepoTarballRefRouteRoute: typeof ApiReposOwnerRepoTarballRefRouteRoute
   ApiReposOwnerRepoZipballRefRouteRoute: typeof ApiReposOwnerRepoZipballRefRouteRoute
   ApiReposOwnerRepoIssuesIndexRoute: typeof ApiReposOwnerRepoIssuesIndexRoute
   ApiReposOwnerRepoActionsRunsRun_idRouteRoute: typeof ApiReposOwnerRepoActionsRunsRun_idRouteRouteWithChildren
@@ -3141,6 +3155,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiReposOwnerRepoStatusesShaRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/repos/$owner/$repo/tarball/$ref': {
+      id: '/api/repos/$owner/$repo/tarball/$ref'
+      path: '/api/repos/$owner/$repo/tarball/$ref'
+      fullPath: '/api/repos/$owner/$repo/tarball/$ref'
+      preLoaderRoute: typeof ApiReposOwnerRepoTarballRefRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/repos/$owner/$repo/zipball/$ref': {
       id: '/api/repos/$owner/$repo/zipball/$ref'
       path: '/api/repos/$owner/$repo/zipball/$ref'
@@ -3909,6 +3930,7 @@ const rootRouteChildren: RootRouteChildren = {
     ApiReposOwnerRepoPropertiesValuesRouteRoute,
   ApiReposOwnerRepoStatusesShaRouteRoute:
     ApiReposOwnerRepoStatusesShaRouteRoute,
+  ApiReposOwnerRepoTarballRefRouteRoute: ApiReposOwnerRepoTarballRefRouteRoute,
   ApiReposOwnerRepoZipballRefRouteRoute: ApiReposOwnerRepoZipballRefRouteRoute,
   ApiReposOwnerRepoIssuesIndexRoute: ApiReposOwnerRepoIssuesIndexRoute,
   ApiReposOwnerRepoActionsRunsRun_idRouteRoute:
