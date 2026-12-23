@@ -8,7 +8,8 @@
         "tests/rich-menu-native.test.ts",
         "src/infrastructure/integrations/openai/*/*.test.ts",
         "vitest.oracles.config.ts",
-        "scripts/check/check-firebase.tool.ts",
+        "tests/contracts/firebase/firebase-hub.test.ts",
+        "scripts/check/check-enterprise-teams-emulator.tool.ts",
         "scripts/verify/verify-oracle-catalog.tool.ts",
         "scripts/verify/verify-oracle-run.tool.ts",
         "src/bootstrap/operations/line-messaging/line-messaging-line-worker-entry.server.ts!",
@@ -17,7 +18,7 @@
         "src/{router.tsx,start.ts,server.ts}!",
         "playwright.config.ts",
         "mocks/line/line-start-simulator.mock.ts",
-        "scripts/check/check-enterprise-teams-emulator.tool.ts"
+        "tests/contracts/firebase/firebase-enterprise-teams.test.ts"
       ],
       "project": [
         "src/**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs,css}",
