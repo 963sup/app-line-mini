@@ -10,8 +10,8 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: verification-${{ github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'push' || github.event_name == 'pull_request' }}
 jobs:
   regression:
     runs-on: ubuntu-24.04
@@ -41,29 +41,31 @@ jobs:
           VERIFY_FORMAT_BASE="$BASE" pnpm format:check
       - run: pnpm check:disk
       - run: pnpm i18n:compile
+        if: &prepared ${{ !cancelled() && steps.setup.conclusion == 'success' }}
       - run: pnpm exec tsc
+        if: *prepared
       - run: pnpm lint:prepared
-        if: ${{ !cancelled() && steps.setup.conclusion == 'success' }}
+        if: *prepared
       - run: pnpm check:contracts
-        if: ${{ !cancelled() && steps.setup.conclusion == 'success' }}
+        if: *prepared
       - run: pnpm check:docs
-        if: ${{ !cancelled() && steps.setup.conclusion == 'success' }}
+        if: *prepared
       - run: pnpm check:architecture
-        if: ${{ !cancelled() && steps.setup.conclusion == 'success' }}
+        if: *prepared
       - run: pnpm exec tsc -p tests/properties
-        if: ${{ !cancelled() && steps.setup.conclusion == 'success' }}
+        if: *prepared
       - run: pnpm exec vitest run --config tests/properties/vitest.config.ts
-        if: ${{ !cancelled() && steps.setup.conclusion == 'success' }}
+        if: *prepared
       - run: pnpm exec playwright install --with-deps chromium --only-shell
         id: chromium
-        if: ${{ !cancelled() && steps.setup.conclusion == 'success' }}
+        if: *prepared
       - run: pnpm firebase:exec "node --test tests/contracts/firebase/*.test.ts"
         id: emulator
-        if: ${{ !cancelled() && steps.setup.conclusion == 'success' }}
+        if: *prepared
       - run: pnpm test:e2e:prepared
         if: ${{ !cancelled() && steps.setup.conclusion == 'success' && steps.chromium.conclusion == 'success' && steps.emulator.conclusion == 'success' }}
       - run: pnpm exec knip --no-progress
-        if: ${{ !cancelled() && steps.setup.conclusion == 'success' }}
+        if: *prepared
       # The dedicated Oracle workflow runs the isolated mutation campaign.
       - uses: actions/upload-artifact@v4
         if: failure() && github.event_name != 'pull_request'

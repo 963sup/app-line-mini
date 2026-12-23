@@ -3,18 +3,24 @@ on:
   push:
     branches: [work]
     paths:
-      - 'src/infrastructure/integrations/line/messaging/actions/line-rich-menu-switch.protocol.ts'
-      - 'src/infrastructure/integrations/line/messaging/rich-menu/**/*.ts'
-      - 'src/infrastructure/integrations/line/messaging/rich-menu/**/*.json'
-      - 'src/infrastructure/integrations/line/mini-app/line-url.protocol.ts'
-      - '.github/workflows/rich-menu.yml'
+      - 'src/infrastructure/integrations/line/**'
+      - 'src/environments/environment-*.ts'
+      - 'src/interfaces/app/i18n/**'
+      - 'src/interfaces/app/layouts/mini-app/**'
+      - 'src/interfaces/app/styles/**'
+      - 'src/interfaces/shadcn/**'
+      - 'src/interfaces/routes/__root.tsx'
+      - 'src/server.ts'
+      - 'src/start.ts'
+      - 'messages/**'
+      - 'project.inlang/**'
+      - 'scripts/line/**'
       - 'tests/rich-menu-native.test.ts'
-      - 'scripts/line/line-rich-menu.tool.ts'
-      - 'scripts/line/line-rich-menu-release-inputs.tool.mjs'
-      - 'src/environments/environment-line.config.ts'
+      - '.github/workflows/rich-menu.yml'
       - 'package.json'
-      - 'pnpm-lock.yaml'
-      - 'pnpm-workspace.yaml'
+      - 'pnpm-*.yaml'
+      - 'vite.config.ts'
+      - 'tsconfig.json'
   workflow_dispatch:
     inputs:
       publish:
@@ -40,14 +46,16 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.sha }}
-          fetch-depth: 0
-      - uses: actions/setup-node@v4
+          fetch-depth: ${{ inputs.publish && '0' || '1' }}
+          persist-credentials: ${{ github.event_name == 'workflow_dispatch' && inputs.publish }}
+      - &node
+        uses: actions/setup-node@v4
         with:
           node-version-file: package.json
       - name: Detect unpublished native release inputs
         id: inputs
+        if: github.event_name == 'workflow_dispatch' && inputs.publish == true
         env:
-          BEFORE_SHA: ${{ github.event.before || github.sha }}
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
@@ -59,10 +67,12 @@ jobs:
             successful=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/jobs?per_page=100" --jq '[.jobs[] | select(.name == "publish" and .conclusion == "success")] | length')
             if [[ "$successful" == 1 ]]; then published="$sha"; break; fi
           done <<< "$history"
-          node scripts/line/line-rich-menu-release-inputs.tool.mjs "$BEFORE_SHA" "$GITHUB_SHA" "$published" >> "$GITHUB_OUTPUT"
+          node scripts/line/line-rich-menu-release-inputs.tool.mjs "$GITHUB_SHA" "$GITHUB_SHA" "$published" >> "$GITHUB_OUTPUT"
       - uses: pnpm/action-setup@v4
-      - run: pnpm install --frozen-lockfile
-      - name: Verify native artifacts and simulated publication
+      - &install
+        run: pnpm install --frozen-lockfile
+      - &verify
+        name: Verify native artifacts and simulated publication
         run: pnpm check:rich-menu
   publish:
     needs: render
@@ -82,13 +92,11 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.sha }}
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: package.json
+          persist-credentials: false
+      - *node
       - uses: pnpm/action-setup@v4
-      - run: pnpm install --frozen-lockfile
-      - name: Verify the exact artifacts to publish
-        run: pnpm check:rich-menu
+      - *install
+      - *verify
       - name: Wait for matching Web deployment
         env:
           GH_TOKEN: ${{ github.token }}

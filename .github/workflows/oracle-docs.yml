@@ -8,6 +8,9 @@ on:
     branches: [work]
 permissions:
   contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'push' || github.event_name == 'pull_request' }}
 jobs:
   compare:
     timeout-minutes: 35
@@ -23,12 +26,11 @@ jobs:
       - run: pnpm install --frozen-lockfile --ignore-scripts --cache-dir "$RUNNER_TEMP/pnpm-metadata"
       - run: pnpm check:oracles
       - run: pnpm lint:oracles
-      - run: pnpm check:oracle-docs
       - run: pnpm exec tsc --ignoreConfig --strict --skipLibCheck --noEmit --target es2022 --module esnext --moduleResolution bundler --allowImportingTsExtensions scripts/verify/verify-oracle-*.tool.ts tests/oracles/*/*.oracle.test.ts vitest.oracles.config.ts
       - name: Run isolated mutation campaign
         run: pnpm test:oracles --seed 42
       - name: Collect portable reports
-        if: always()
+        if: ${{ !cancelled() }}
         shell: bash
         run: |
           set -euo pipefail
@@ -37,7 +39,7 @@ jobs:
             if [[ -f "$report" && ! -L "$report" ]]; then cp "$report" oracle-evidence/; fi
           done
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: ${{ !cancelled() }}
         with:
           name: oracles-${{ github.sha }}-${{ github.run_attempt }}
           path: oracle-evidence/
@@ -65,7 +67,7 @@ jobs:
         run: |
           set -euo pipefail
           base=$(git merge-base "$BASE" "$HEAD_SHA")
-          changes=$(git diff --name-status "$base" "$HEAD_SHA" -- tests/oracles/ tests/properties/ tooling/oracle-lint/ pnpm-workspace.yaml pnpm-lock.yaml scripts/verify/verify-oracle-catalog.tool.ts scripts/verify/verify-oracle-run.tool.ts scripts/operation/operation-contracts.tool.ts .github/workflows/oracle-docs.yml vitest.oracles.config.ts)
+          changes=$(git diff --name-status "$base" "$HEAD_SHA" -- tests/oracles/ tests/properties/ tooling/oracle-lint/ pnpm-workspace.yaml pnpm-lock.yaml 'scripts/verify/verify-oracle-*.tool.ts' scripts/operation/operation-contracts.tool.ts scripts/operation/operation-context-path.tool.ts .github/workflows/oracle-docs.yml vitest.oracles.config.ts)
           commands() {
             git show "$1:package.json" | jq -cS '.scripts | with_entries(select(.key | contains("oracle")))'
           }
