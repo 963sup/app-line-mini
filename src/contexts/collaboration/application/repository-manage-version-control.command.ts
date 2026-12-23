@@ -3,7 +3,10 @@ import {
   repositoryName,
   repositoryReference,
 } from '../domain/repository-definition.factory.ts'
-import { repositoryFeatureEnabled } from '../domain/repository-features.policy.ts'
+import {
+  publicationMessage,
+  repositoryFeatureEnabled,
+} from '../domain/repository-features.policy.ts'
 import { nextWorkNumber } from '../domain/repository-work-number.vo.ts'
 import { permitsProtectedPull, pullSource } from './repository-pull-access.service.ts'
 import { withinVersionLimits } from '../domain/repository-version-control-limits.specification.ts'
@@ -132,7 +135,9 @@ export async function manageVersionControl(
     if (
       (input.action === 'fork' && !repositoryFeatureEnabled(access.features, 'forking')) ||
       (input.action === 'create-pull' &&
-        !repositoryFeatureEnabled(access.features, 'pullRequests')) ||
+        (!repositoryFeatureEnabled(access.features, 'pullRequests') ||
+          (!repositoryFeatureEnabled(access.features, 'externalProposals') &&
+            !access.collaborator))) ||
       (input.action === 'merge-pull' &&
         !repositoryFeatureEnabled(access.features, 'mergeCommit')) ||
       (input.action === 'update-pull-branch' &&
@@ -626,7 +631,7 @@ export async function manageVersionControl(
       subject,
       facts.at,
       new Map(commits.map((item) => [item.id, item])),
-      { id: facts.id, message: request.title },
+      { id: facts.id, message: publicationMessage(access.features, request) },
     )
     if (!merged) return { status: 'conflict' }
     return save(

@@ -83,6 +83,7 @@ const fork: VersionState = {
 function attempt(ownsBoth = false, baseState = current) {
   const facts = {
     features: {} as Record<string, boolean>,
+    collaborator: false,
     canWriteBase: true,
     canReadHead: true,
     authorOwns: true,
@@ -91,6 +92,7 @@ function attempt(ownsBoth = false, baseState = current) {
   const reader: VersionReader = {
     access: (id, actor) =>
       Promise.resolve({
+        collaborator: facts.collaborator,
         features: id === 'base' ? facts.features : {},
         ownerId: id === 'base' ? 'base-owner' : 'author',
         ownerGeneration: id === 'base' ? 2 : facts.generation,
@@ -250,6 +252,10 @@ it('reserves the next shared number with the pull and receipt and does not advan
   expect(await mutate(command)).toEqual({ status: 'forbidden' })
   expect(save).not.toHaveBeenCalled()
   facts.features.pullRequests = true
+  facts.features.externalProposals = false
+  expect(await mutate(command)).toEqual({ status: 'forbidden' })
+  expect(save).not.toHaveBeenCalled()
+  facts.collaborator = true
   expect(await mutate(command)).toEqual(result)
   expect(save).toHaveBeenCalledWith(expect.objectContaining({ allocatedNumber: 8, receipt }))
   expect(await mutate(command, receipt)).toEqual(result)

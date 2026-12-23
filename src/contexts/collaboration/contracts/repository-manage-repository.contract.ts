@@ -39,9 +39,6 @@ const revisionPolicy = {
   ...publicationPolicy,
   web_commit_signoff_required: v.optional(v.literal(false)),
   security_and_analysis: v.optional(v.strictObject({})),
-  pull_request_creation_policy: v.optional(
-    v.never('Eligibility depends on the current grant on both sites'),
-  ),
   default_branch: v.optional(v.pipe(v.string(), v.trim(), v.nonEmpty(), v.maxLength(128))),
   is_template: v.optional(v.boolean()),
   requestId: v.optional(v.pipe(v.string(), v.uuid())),

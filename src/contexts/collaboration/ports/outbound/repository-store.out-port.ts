@@ -17,6 +17,7 @@ import type { PullRequest } from '../../domain/repository-review-pull-request.ag
 
 /** Repository ownership and IAM decisions from the same current transaction. */
 export type VersionAccess = {
+  collaborator?: boolean
   features?: RepositoryFeatures
   ownerId: string
   ownerGeneration: number

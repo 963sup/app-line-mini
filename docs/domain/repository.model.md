@@ -684,6 +684,8 @@ Repository 群組操作沿用當前歸屬世代、活動授權及通知政策；
 
 [發布清單](https://docs.github.com/en/rest/releases/releases#list-releases)是已發布文件下載的唯一清單。`downloads_url` 指向同一個 `/releases` 集合，沿用授權、分頁與固定版次的 ZIP、TAR 連結。停用 `has_downloads` 後，清單與歷史仍可讀，封存檔重導與實際下載均回應 403。已取得的連結不可繞過目前政策。此設定不取代個別文件的讀取權限。
 
+`pull_request_creation_policy` 預設為 `all`，仍需通過來源與目標的存取檢查。`collaborators_only` 要求目標有內部可見性以外的授權來源。建立提案時在交易內檢查，已成功的請求重送仍須具備讀取權限。三方合併建立新版次時，`merge_commit_title` 預設沿用提案標題，也可選擇合併編號。`merge_commit_message` 預設留空，可選擇提案標題或內文。快轉保留原版次訊息。
+
 個人與組織可在建立時設定 `is_template`，初始中繼資料版本為 0。建立收據綁定範本與匯出選項，同鍵不同設定回應 409。後續變更範本必須核對中繼資料版本，下載政策則核對治理版本。
 
 [Fork 清單 REST 入口](https://docs.github.com/en/rest/repos/forks#list-forks)沿用 GitHub 的集合、排序與分頁介面。清單僅顯示查閱者有權讀取的 Firestore 衍生庫，並以衍生庫識別碼提供 `id`、以父庫關係提供 `fork: true`、以譜系記錄的建立時間提供 `created_at`，以版本狀態的更新時間提供 `updated_at`。清單分頁前排除無法解析或名稱不符的公開地址。Internal 即使帶有舊的公開旗標，仍回傳 `private: true`。建立回應依成功收據提供新案場的 `id`、`node_id` 與 `repositoryId`，並回傳建立時的名稱、私人可見性及所選分支。

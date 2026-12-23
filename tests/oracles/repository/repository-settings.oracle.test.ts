@@ -25,7 +25,7 @@ scripts/operation/operation-openapi.tool.ts 的企業治理對照與儲存庫擁
 
 ## Invariants
 
-明確的 false 不能因轉換而消失。
+明確的 false 不能因轉換而消失。合併標題、摘要與提案資格必須保留設定，未指定時沿用原提案標題與空摘要。
 
 ## State Transitions
 
@@ -54,7 +54,33 @@ import {
   repositoryFeatures,
 } from '../../../src/contexts/collaboration/contracts/repository-projection.schema.ts'
 
+import { publicationMessage } from '../../../src/contexts/collaboration/domain/repository-features.policy.ts'
 const id = 'REPO-SETTINGS-01'
+const rules = [
+  [{}, 'PR_TITLE', 'BLANK', 'all', 'Budget'],
+  [
+    {
+      merge_commit_title: 'MERGE_MESSAGE',
+      merge_commit_message: 'PR_TITLE',
+      pull_request_creation_policy: 'collaborators_only',
+    },
+    'MERGE_MESSAGE',
+    'PR_TITLE',
+    'collaborators_only',
+    'Merge #7\n\nBudget',
+  ],
+  [
+    {
+      merge_commit_title: 'PR_TITLE',
+      merge_commit_message: 'PR_BODY',
+      pull_request_creation_policy: 'all',
+    },
+    'PR_TITLE',
+    'PR_BODY',
+    'all',
+    'Budget\n\nApproved',
+  ],
+] as const
 const keys = [
   'has_issues',
   'has_wiki',
@@ -75,6 +101,7 @@ oracleProperty<string, unknown>({
   },
   owns: [
     'src/contexts/collaboration/domain/repository-features.policy.ts#repositoryFeatureEnabled',
+    'src/contexts/collaboration/domain/repository-features.policy.ts#publicationMessage',
     'src/contexts/collaboration/contracts/repository-features.schema.ts#featurePatch',
     'src/contexts/collaboration/contracts/repository-features.schema.ts#repositoryFeatures',
   ],
@@ -85,6 +112,7 @@ oracleProperty<string, unknown>({
     null,
     false,
     keys.map(() => true),
+    rules.map(([, title, body, policy, message]) => [title, body, policy, message]),
     ...[false, true].map((enabled) => [1, keys.map((k) => k !== h || enabled)]),
   ],
   driver(h, observe) {
@@ -112,6 +140,16 @@ oracleProperty<string, unknown>({
         featurePatch({}) ?? null,
         repositoryFeatures().has_pages,
         keys.map((k) => repositoryFeatures()[k]),
+        rules.map(([fields]) => {
+          const features = featurePatch(fields)
+          const row = repositoryFeatures(features)
+          return [
+            row.merge_commit_title,
+            row.merge_commit_message,
+            row.pull_request_creation_policy,
+            publicationMessage(features, { number: 7, title: 'Budget', body: 'Approved' }),
+          ]
+        }),
         ...states,
       ])
     } catch (error) {

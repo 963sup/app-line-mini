@@ -739,6 +739,7 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
       return {
         repository,
         canWrite: access.canWrite,
+        collaborator: access.sources.some(({ source }) => source !== 'internal'),
         ownerAccess: evaluateResourceOwnerAccess(subject, repository.ownerId, account),
       }
     },

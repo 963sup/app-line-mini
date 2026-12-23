@@ -24,7 +24,7 @@ scripts/operation/operation-openapi.tool.ts 的企業治理對照與儲存庫擁
 
 ## Invariants
 
-明確的 false 不能因轉換而消失。
+明確的 false 不能因轉換而消失。合併標題、摘要與提案資格必須保留設定，未指定時沿用原提案標題與空摘要。
 
 ## State Transitions
 

@@ -1213,6 +1213,8 @@ test('named repository addresses share numbers, isolate readers and follow renam
   const policyName = 'policy-' + name
   const policyIntent = {
     name: policyName,
+    merge_commit_title: 'MERGE_MESSAGE',
+    merge_commit_message: 'PR_BODY',
     is_template: true,
     has_downloads: false,
     has_issues: false,
@@ -1251,7 +1253,12 @@ test('named repository addresses share numbers, isolate readers and follow renam
     await api(
       page,
       policyPath,
-      { has_issues: true, allow_forking: true, expectedVersion: 0 },
+      {
+        has_issues: true,
+        allow_forking: true,
+        pull_request_creation_policy: 'collaborators_only',
+        expectedVersion: 0,
+      },
       'PATCH',
     ),
   ).toMatchObject({
@@ -1263,6 +1270,9 @@ test('named repository addresses share numbers, isolate readers and follow renam
       has_pull_requests: false,
       allow_merge_commit: false,
       allow_update_branch: false,
+      merge_commit_title: 'MERGE_MESSAGE',
+      merge_commit_message: 'PR_BODY',
+      pull_request_creation_policy: 'collaborators_only',
       governanceVersion: 1,
     },
   })

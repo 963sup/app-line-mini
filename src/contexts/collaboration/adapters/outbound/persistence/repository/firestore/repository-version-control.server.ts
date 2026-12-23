@@ -124,6 +124,7 @@ export function versionReader(
         ownerGeneration: scope.repository.ownerGeneration,
         canRead: true,
         canWrite: scope.canWrite,
+        collaborator: scope.collaborator,
         owner: scope.ownerAccess?.canManage === true,
         archived: scope.repository.archived === true,
       }

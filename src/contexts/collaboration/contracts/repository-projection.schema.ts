@@ -53,6 +53,9 @@ export const repositoryProjectionFields = {
   isTemplate: v.optional(v.boolean()),
   features: v.optional(
     v.object({
+      mergeTitle: v.optional(v.picklist(['PR_TITLE', 'MERGE_MESSAGE'])),
+      mergeMessage: v.optional(v.picklist(['PR_BODY', 'PR_TITLE', 'BLANK'])),
+      externalProposals: v.optional(v.boolean()),
       downloads: v.optional(v.boolean()),
       issues: v.optional(v.boolean()),
       projects: v.optional(v.boolean()),
@@ -204,6 +207,9 @@ export function directoryIdentity(
 }
 
 const featureFields = {
+  merge_commit_title: v.picklist(['PR_TITLE', 'MERGE_MESSAGE']),
+  merge_commit_message: v.picklist(['PR_BODY', 'PR_TITLE', 'BLANK']),
+  pull_request_creation_policy: v.picklist(['all', 'collaborators_only']),
   has_downloads: v.boolean(),
   has_issues: v.boolean(),
   has_wiki: v.boolean(),
@@ -224,8 +230,6 @@ export const publicationPolicy = {
   use_squash_pr_title_as_default: disabled,
   squash_merge_commit_title: v.optional(v.never('No consolidated revisions')),
   squash_merge_commit_message: v.optional(v.never('No consolidated revisions')),
-  merge_commit_title: v.optional(v.literal('PR_TITLE')),
-  merge_commit_message: v.optional(v.literal('BLANK')),
 }
 export const repositoryFeatureInput = v.partial(v.object(featureFields)).entries
 export const repositoryFeatureFields = {

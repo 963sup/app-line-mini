@@ -14,6 +14,9 @@ function isRepositoryOwnerKind(kind: unknown) {
 }
 
 export type RepositoryFeatures = Readonly<{
+  mergeTitle?: 'PR_TITLE' | 'MERGE_MESSAGE'
+  mergeMessage?: 'PR_BODY' | 'PR_TITLE' | 'BLANK'
+  externalProposals?: boolean
   downloads?: boolean
   issues?: boolean
   projects?: boolean
