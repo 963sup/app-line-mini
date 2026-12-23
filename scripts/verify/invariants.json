@@ -622,6 +622,14 @@
     ]
   ],
   [
+    "subscription.repository-watch-window",
+    "notification/subscription",
+    "domain",
+    ["NTF-WATCH-01"],
+    [],
+    []
+  ],
+  [
     "subscription.private-delivery",
     "notification/subscription",
     "domain",

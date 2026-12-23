@@ -1,5 +1,6 @@
 {
   "facts": [
+    ["repository-watch", "notification/subscription", "訂閱對象、有效政策及目前起點", "repositorySubscriptions", "src/contexts/communication/adapters/outbound/persistence/notification/firestore/notification-subscription.server.ts#readWatch"],
     ["workflow-attempt", "repository/actions", "庫內流程的固定版本、執行紀錄與當前嘗試", "repositories", "src/contexts/collaboration/adapters/outbound/persistence/repository/firestore/repository-manual-workflow.server.ts#firestoreManualWorkflow"],
     ["file-head", "resource/information", "同一檔案的當前版次和標題", "files", "src/contexts/operations/adapters/outbound/persistence/resource/firestore/resource-files.server.ts#firestoreFiles"],
     ["file-revision", "resource/information", "不可變版次、原始物件及請求收據", "fileRevisions", "src/contexts/operations/adapters/outbound/persistence/resource/firestore/resource-files.server.ts#firestoreFiles"],
@@ -146,6 +147,7 @@
     ["publish-repository", "擁有者可否依觀察到的公開版本異動此儲存庫？", "commit", ["principal", "repository", "owner"], ["repository.publication-version"]],
     ["resolve-work-reference", "目前使用者能否透過名稱與編號唯一定位工作？", "read", ["principal", "username", "repository-name", "repository", "issue", "pull-history"], ["repository.work-reference"]],
     ["project-repository-owner", "已核准的擁有者現名應提供哪些公開帳號關係？", "compute", ["username", "account", "repository"], ["repository.owner-projection"]],
+    ["decide-watch-window", "政策異動或重送後何時開始及結束活動訂閱？", "policy", ["repository-watch"], ["subscription.repository-watch-window"]],
     ["project-publication-identity","如何衍生不可變出版紀錄的公開身份與時間？","compute",["repository","document-history"],["repository.publication-identity"]],
     ["access-repository-relations","目前擁有者與讀寫權是否允許存取此關係？","policy",["principal","owner","repository"],["repository.relation-access"]],
     ["page-community","誰的公開身分可以進入已授權的社群名單？","read",["principal","repository","username"],["repository.community-page"]],

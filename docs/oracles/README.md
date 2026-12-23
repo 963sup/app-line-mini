@@ -43,6 +43,7 @@
 
 - [notice](notification/notice.md) · [Oracle](../../tests/oracles/notification/notification-notice.oracle.test.ts) · NTF-01
 - [private-delivery](notification/private-delivery.md) · [Oracle](../../tests/oracles/notification/notification-private-delivery.oracle.test.ts) · NOTIFY-CONSENT-01
+- [repository-watch](notification/repository-watch.md) · [Oracle](../../tests/oracles/notification/notification-repository-watch.oracle.test.ts) · NTF-WATCH-01
 
 ## organization
 
