@@ -1,3 +1,4 @@
+import { statusProjection } from '../../../../../contracts/repository-status-projection.schema.ts'
 import type { listAssigneesContract } from '../../../../../contracts/repository-relation-list-assignees.contract.ts'
 import type { listTeamsContract } from '../../../../../contracts/repository-relation-list-teams.contract.ts'
 import type { listEventsContract } from '../../../../../contracts/repository-relation-list-events.contract.ts'
@@ -700,7 +701,7 @@ async function projectStatuses(
     actor,
     rows.map((row) => row.actor),
   )
-  const creators = new Map(
+  const profiles = new Map(
     await Promise.all(
       [...names].map(async ([id, login]) => {
         const profile = await readPublicProfileForActor(actor, {
@@ -708,30 +709,11 @@ async function projectStatuses(
           profileId: id,
         })
         if (profile.status !== 'ok') return [id, null] as const
-        const identity = publicUserIdentity(request, login, id)
-        return [
-          id,
-          { ...identity, avatar_url: profile.profile.avatarUrl ?? identity.avatar_url },
-        ] as const
+        return [id, { login, avatarUrl: profile.profile.avatarUrl }] as const
       }),
     ),
   )
-  return rows.map((row) => {
-    const creator = creators.get(row.actor) ?? null
-    const sha = row.commit
-    if (sha === null) throw Error('Status is missing its retained revision')
-    return {
-      ...publicationIdentity(repositoryId, row),
-      url: new URL(root(route) + '/statuses/' + encodeURIComponent(sha), request.url).href,
-      avatar_url: creator?.avatar_url ?? null,
-      creator,
-      state: row.state,
-      context: row.context,
-      description: row.description,
-      target_url: row.target_url,
-      sha,
-    }
-  })
+  return rows.map((row) => statusProjection(row, repositoryId, root(route), request, profiles))
 }
 
 export const createStatusResult: Result<CreateStatus> = async (actor, scope, x, request, route) => {

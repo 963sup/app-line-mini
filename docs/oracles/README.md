@@ -94,6 +94,7 @@
 - [publication](repository/publication.md) · [Oracle](../../tests/oracles/repository/repository-publication.oracle.test.ts) · REPO-PUBLICATION-01
 - [relations](repository/relations.md) · [Oracle](../../tests/oracles/repository/repository-relations.oracle.test.ts) · REPO-RELATION-01
 - [settings](repository/settings.md) · [Oracle](../../tests/oracles/repository/repository-settings.oracle.test.ts) · REPO-SETTINGS-01
+- [status-projection](repository/status-projection.md) · [Oracle](../../tests/oracles/repository/repository-status-projection.oracle.test.ts) · REPO-STATUS-PROJECTION-01
 - [team-grants](repository/team-grants.md) · [Oracle](../../tests/oracles/repository/repository-team-grants.oracle.test.ts) · REPO-TEAM-01
 
 ## resource
