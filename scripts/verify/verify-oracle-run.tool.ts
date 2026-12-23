@@ -23,7 +23,7 @@ type Report = {
   provisional: boolean
   nondeterministic: Array<unknown>
   baseline: Array<{ file: string; passed: number; skipped: number; failed: number }>
-  results: Array<{ id: string; source: string; outcome: string }>
+  results: Array<{ id: string; source: string; outcome: string; oracleFiles?: Array<string> }>
 }
 
 type NativeBaseline = {
@@ -63,6 +63,8 @@ export function verifyBatch(
   files: Array<string>,
   batch: Array<string>,
   baseline: Baseline,
+  inventory = files,
+  snapshot?: string,
 ) {
   assert.equal(report.provisional, false, 'Provisional result')
   assert.deepEqual(report.nondeterministic, [])
@@ -75,7 +77,22 @@ export function verifyBatch(
     )
     verified.add(row.file)
   }
-  assert.deepEqual(verified, new Set(files), 'Missing Oracle baseline')
+  // Require the exact union of declared owners and catalogued mutation witnesses.
+  const required = new Set(files)
+  if (snapshot) {
+    for (const mutant of report.results) {
+      for (const path of mutant.oracleFiles ?? []) {
+        const file = relative(snapshot, path)
+        assert(inventory.includes(file), 'Unknown Oracle baseline: ' + file)
+        required.add(file)
+      }
+    }
+  }
+  for (const file of required) assert(verified.has(file), 'Missing Oracle baseline: ' + file)
+  for (const file of verified) {
+    assert(inventory.includes(file), 'Unknown Oracle baseline: ' + file)
+    assert(required.has(file), 'Unrelated Oracle baseline: ' + file)
+  }
   const totals = new Map<string, { killed: number; gaps: number; unowned: number }>()
   const mutants = new Set<string>()
   const failures: Array<string> = []
@@ -433,8 +450,7 @@ function main() {
           filter: (path) => !path.split('/').at(-1)?.startsWith('.'),
         })
       }
-      // Oracles 0.0.8 runs only the owners of --source. Verify the entire
-      // immutable snapshot once, then require each batch's exact owning baseline.
+      // Check the full snapshot once, then each batch’s declared owners and mutation witnesses.
       // Separate processes still bound resident ASTs and mutant copies.
       const manifest: Array<CampaignBatch> = [
         { directory: 'full-baseline', sources: [], status: 'pending', error: '' },
@@ -566,7 +582,7 @@ function main() {
                     .map((row) => row.file),
                 ),
               ].sort()
-          verifyBatch(report, expectedFiles, entry.sources, baseline)
+          verifyBatch(report, expectedFiles, entry.sources, baseline, files, dir)
           entry.status = 'passed'
         } catch (error) {
           entry.error = String(error)

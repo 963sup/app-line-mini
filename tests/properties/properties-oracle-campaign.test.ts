@@ -32,6 +32,51 @@ it('rejects incomplete, provisional, nondeterministic and below-baseline batch e
   expect(() => verify(report)).not.toThrow()
   expect(() => verify(report, ['a', 'b'])).toThrow()
   expect(() => verify(report, ['b'])).toThrow()
+  const reached = { ...report.baseline[0], file: 'indirect' }
+  const expanded = {
+    ...report,
+    baseline: [...report.baseline, reached],
+    results: report.results.map((row) => ({ ...row, oracleFiles: ['/snapshot/indirect'] })),
+  }
+  const catalog = ['test', 'indirect']
+  expect(() => verifyBatch(expanded, ['test'], ['a'], baseline, catalog, '/snapshot')).not.toThrow()
+  for (const invalid of [{ skipped: 1 }, { failed: 1 }, { passed: 0 }]) {
+    const bad = { ...expanded, baseline: [...report.baseline, { ...reached, ...invalid }] }
+    expect(() => verifyBatch(bad, ['test'], ['a'], baseline, catalog, '/snapshot')).toThrow(
+      'indirect',
+    )
+  }
+  expect(() =>
+    verifyBatch(
+      { ...expanded, results: report.results },
+      ['test'],
+      ['a'],
+      baseline,
+      catalog,
+      '/snapshot',
+    ),
+  ).toThrow('Unrelated Oracle baseline')
+  expect(() =>
+    verifyBatch(
+      { ...expanded, baseline: report.baseline },
+      ['test'],
+      ['a'],
+      baseline,
+      catalog,
+      '/snapshot',
+    ),
+  ).toThrow('Missing Oracle baseline')
+  expect(() => verify(expanded)).toThrow('Unknown Oracle baseline')
+  expect(() =>
+    verifyBatch(
+      { ...report, baseline: [reached] },
+      ['test'],
+      ['a'],
+      baseline,
+      catalog,
+      '/snapshot',
+    ),
+  ).toThrow('Missing Oracle baseline')
   expect(() => verify({ ...report, provisional: true })).toThrow()
   expect(() => verify({ ...report, baseline: [] })).toThrow()
   expect(() => verify({ ...report, nondeterministic: ['a:1'] })).toThrow()
