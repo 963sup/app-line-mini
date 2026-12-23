@@ -4,8 +4,6 @@ import { activeOwners, layerRoot, ownerOf } from '../operation/operation-context
 // Tool entry points, generated code and imported skill assets have fixed paths.
 const reserved = new Set([
   'project.inlang/paraglide.config.ts',
-  '.agents/skills/playwright-skill/lib/helpers.js',
-  '.agents/skills/playwright-skill/run.js',
   'src/routeTree.gen.ts',
   'src/router.tsx',
   'src/server.ts',

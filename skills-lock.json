@@ -1,19 +1,5 @@
 {
   "skills": {
-    "agent-creator": {
-      "commit": "13e67550c81d8cfe1c0efb678570a48eec667562",
-      "computedHash": "da4e3a480178375558076ad9f7cc4aaadc40fcb03fb412320e5131475261c849",
-      "skillPath": "skills/agent-creator/SKILL.md",
-      "source": "sickn33/agentic-awesome-skills",
-      "sourceType": "github"
-    },
-    "api-contract-testing": {
-      "commit": "13e67550c81d8cfe1c0efb678570a48eec667562",
-      "computedHash": "6f62336ec881f7338b8024c04466a0f5f4a8a1752771e6c5f3a8338158e9b0fd",
-      "skillPath": "skills/api-contract-testing/SKILL.md",
-      "source": "sickn33/agentic-awesome-skills",
-      "sourceType": "github"
-    },
     "context7-cli": {
       "commit": "58bb4de44aec073579d43dbc54b71dc652155c15",
       "computedHash": "a99fb832b805a9006b039e56a7c5624f9eba7b87f61b7bd53fdc5f0ecb115f39",
@@ -28,27 +14,6 @@
       "installMode": "copy",
       "skillPath": "skills/context7-mcp/SKILL.md",
       "source": "upstash/context7",
-      "sourceType": "github"
-    },
-    "ddd-context-mapping": {
-      "commit": "13e67550c81d8cfe1c0efb678570a48eec667562",
-      "computedHash": "1ad48b50e5be76003c78e954bd50b689da543fe3e624a0cafec60ff59ad88766",
-      "skillPath": "skills/ddd-context-mapping/SKILL.md",
-      "source": "sickn33/agentic-awesome-skills",
-      "sourceType": "github"
-    },
-    "ddd-tactical-patterns": {
-      "commit": "13e67550c81d8cfe1c0efb678570a48eec667562",
-      "computedHash": "f1eb7f52e65ba3e0f7938f4be17bef7fe1ea95b5a75ebf8865198ea038dbc274",
-      "skillPath": "skills/ddd-tactical-patterns/SKILL.md",
-      "source": "sickn33/agentic-awesome-skills",
-      "sourceType": "github"
-    },
-    "doc-coauthoring": {
-      "commit": "13e67550c81d8cfe1c0efb678570a48eec667562",
-      "computedHash": "21f06fe9f7f38bf799b80ec2e1be3983382a46e981be06cb8200a021556cfa27",
-      "skillPath": "skills/doc-coauthoring/SKILL.md",
-      "source": "sickn33/agentic-awesome-skills",
       "sourceType": "github"
     },
     "domain-discovery": {
@@ -139,26 +104,12 @@
       "source": "Graphify-Labs/graphify",
       "sourceType": "github"
     },
-    "instructree": {
-      "commit": "13e67550c81d8cfe1c0efb678570a48eec667562",
-      "computedHash": "68e418cfd129da04dad1869ce8fc4bdb864efcc30f758d3d49141e0d0acad83f",
-      "skillPath": "skills/instructree/SKILL.md",
-      "source": "sickn33/agentic-awesome-skills",
-      "sourceType": "github"
-    },
     "jscpd": {
       "commit": "bc8f3cbc3c523ebf6ef8225ad4b4c3b77d06917b",
       "computedHash": "46dbc92df0df5530300cc2cb0cfc17aa94aea4d1f1a287d1b4db43909817a913",
       "installMode": "copy",
       "skillPath": "skills/jscpd/SKILL.md",
       "source": "kucherenko/jscpd",
-      "sourceType": "github"
-    },
-    "lintlang-audit": {
-      "commit": "13e67550c81d8cfe1c0efb678570a48eec667562",
-      "computedHash": "08918d5a9f8364744bfd22c549305c3c62ca6a52a0d179fb1f51e18aa7d7bf0b",
-      "skillPath": "skills/lintlang-audit/SKILL.md",
-      "source": "sickn33/agentic-awesome-skills",
       "sourceType": "github"
     },
     "migrate-oxfmt": {
@@ -175,13 +126,6 @@
       "installMode": "copy",
       "skillPath": ".agents/skills/migrate-oxlint/SKILL.md",
       "source": "oxc-project/oxc",
-      "sourceType": "github"
-    },
-    "obsidian-markdown": {
-      "commit": "13e67550c81d8cfe1c0efb678570a48eec667562",
-      "computedHash": "c947ca2f6c22b7b58f98110b266f088e344e4546974b8ef71e74988446ae2821",
-      "skillPath": "skills/obsidian-markdown/SKILL.md",
-      "source": "sickn33/agentic-awesome-skills",
       "sourceType": "github"
     },
     "playwright-cli": {
@@ -201,13 +145,6 @@
       "source": "microsoft/playwright",
       "sourceType": "github"
     },
-    "playwright-skill": {
-      "commit": "13e67550c81d8cfe1c0efb678570a48eec667562",
-      "computedHash": "7b831710cb9f31f58b4bec9c7fd5661c1ee05e04ac1ad9345e64357f5301637a",
-      "skillPath": "skills/playwright-skill/SKILL.md",
-      "source": "sickn33/agentic-awesome-skills",
-      "sourceType": "github"
-    },
     "playwright-trace": {
       "commit": "fc76d166768430e7303e7580ba1dfdf9b0fb06a0",
       "computedHash": "210d363420d7215e7e54bfdd236fbac85e0945d40176c06c8ba32a42b9e4c1d6",
@@ -215,13 +152,6 @@
       "ref": "main",
       "skillPath": "packages/playwright-core/src/tools/skills/playwright-trace/SKILL.md",
       "source": "microsoft/playwright",
-      "sourceType": "github"
-    },
-    "readme": {
-      "commit": "13e67550c81d8cfe1c0efb678570a48eec667562",
-      "computedHash": "fec97df1ac14f24f5f6ca108453d73659d4109d2e1ddf488efd78b99089a7464",
-      "skillPath": "skills/readme/SKILL.md",
-      "source": "sickn33/agentic-awesome-skills",
       "sourceType": "github"
     },
     "repomix-explorer": {
@@ -260,13 +190,6 @@
       "installMode": "copy",
       "skillPath": "packages/intent/meta/tree-generator/SKILL.md",
       "source": "TanStack/intent",
-      "sourceType": "github"
-    },
-    "vitest-skill": {
-      "commit": "13e67550c81d8cfe1c0efb678570a48eec667562",
-      "computedHash": "3a027cb461ed51d993dff9145169a7c1f3ebb7efed46eb7d2aa2db67c4dae95b",
-      "skillPath": "skills/vitest-skill/SKILL.md",
-      "source": "sickn33/agentic-awesome-skills",
       "sourceType": "github"
     }
   },

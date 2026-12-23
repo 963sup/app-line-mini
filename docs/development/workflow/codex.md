@@ -58,9 +58,7 @@ Start with the requested outcome and the consequence of a wrong decision. For do
 alone, check instructions, links and executable examples. For a failing check, trace the
 reported symbol or dependency to its consumers before choosing a fix.
 
-- For unclear ownership, use `ddd-context-mapping` to identify who owns the fact, who may refuse the operation and what
-  must change atomically. Use `ddd-tactical-patterns` within that boundary when an invariant
-  needs a model.
+- For unclear ownership, identify who owns the fact, who may refuse the operation and what must change atomically. Model the invariant within that boundary.
 - For uncertain dependencies, follow the Graphify route below. Use Repomix Explorer when
   available or the pinned CLI to bundle only the relevant contracts, callers and tests. Confirm
   candidate edges with TypeScript definitions and references, then check runtime wiring. A graph

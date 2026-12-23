@@ -449,12 +449,6 @@ importers:
         specifier: 5.1.2
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(vite@8.4.1(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
 
-  .agents/skills/playwright-skill:
-    dependencies:
-      playwright:
-        specifier: ^1.57.0
-        version: 1.66.1
-
   tooling/oracle-lint:
     dependencies:
       '@tanstack/eslint-plugin-oracles':

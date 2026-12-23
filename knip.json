@@ -33,11 +33,6 @@
     },
     "tooling/oracle-lint": {
       "project": ["**/*.mjs"]
-    },
-    ".agents/skills/playwright-skill": {
-      "entry": ["lib/helpers.js"],
-      "project": ["**/*.js"],
-      "includeEntryExports": false
     }
   },
   "ignoreBinaries": ["cloudflared"],

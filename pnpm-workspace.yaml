@@ -1,6 +1,5 @@
 packages:
   - tooling/oracle-lint
-  - .agents/skills/playwright-skill
 nodeLinker: isolated
 virtualStoreType: project
 verifyDepsBeforeRun: error
