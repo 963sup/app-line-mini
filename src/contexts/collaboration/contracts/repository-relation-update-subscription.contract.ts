@@ -6,6 +6,9 @@ export const updateSubscriptionContract = {
   operationId: 'repository.relation.updateSubscription',
   authentication: 'required',
   http: { method: 'PUT', path: '/api/repos/$owner/$repo/subscription', status: 200 },
-  input: v.strictObject({ subscribed: v.boolean(), ignored: v.optional(v.literal(false)) }),
+  input: v.pipe(
+    v.strictObject({ subscribed: v.boolean(), ignored: v.optional(v.boolean()) }),
+    v.check((x) => !(x.subscribed && x.ignored)),
+  ),
   output: v.union([subscription, inactiveSubscription, failure]),
 } as const

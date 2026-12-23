@@ -2,6 +2,7 @@ export const watchKinds = ['issue', 'pull', 'discussion'] as const
 export type WatchKind = (typeof watchKinds)[number]
 export type WatchPolicy =
   | Readonly<{ mode: 'participating' }>
+  | Readonly<{ mode: 'ignored' }>
   | Readonly<{ mode: 'all' }>
   | Readonly<{ mode: 'custom'; kinds: Array<WatchKind> }>
 export type ActiveWatch = Readonly<{
@@ -40,6 +41,7 @@ export function watchesActivity(
   return (
     !!watch &&
     watch.since <= occurredAt &&
-    (watch.policy.mode === 'all' || watch.policy.kinds.includes(kind))
+    (watch.policy.mode === 'all' ||
+      (watch.policy.mode === 'custom' && watch.policy.kinds.includes(kind)))
   )
 }

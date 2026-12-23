@@ -1,3 +1,4 @@
+import type { ActiveWatch } from '../../domain/notification-subscription-repository-watch.aggregate.ts'
 import type { TransactionScope } from '../../../../core/transaction/transaction-scope.core.ts'
 import type {
   ThreadAssignment,
@@ -6,6 +7,11 @@ import type {
 
 /** The assignment fact, current eligibility and personal thread must share the consumer attempt. */
 export interface IssueAssignmentDependencies {
+  readWatch: (
+    scope: TransactionScope,
+    subject: string,
+    repositoryId: string,
+  ) => Promise<ActiveWatch | undefined>
   findIssueAssignment: (
     scope: TransactionScope,
     issueId: string,

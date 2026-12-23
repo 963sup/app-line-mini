@@ -6,7 +6,10 @@ import {
   saveNotificationThread,
   subscribedCandidatePage,
 } from '../../../contexts/communication/adapters/outbound/persistence/notification/firestore/notification-thread.server.ts'
-import { watchCandidatePage } from '../../../contexts/communication/adapters/outbound/persistence/notification/firestore/notification-subscription.server.ts'
+import {
+  readWatch,
+  watchCandidatePage,
+} from '../../../contexts/communication/adapters/outbound/persistence/notification/firestore/notification-subscription.server.ts'
 import {
   readCollaborationParticipantPage,
   readVisibleCollaborationSource,
@@ -23,6 +26,7 @@ export function receiveRepositoryCollaboration(
     event,
     {
       exists: accountUserExists,
+      readWatch,
       visible: (unit, source, recipientId) =>
         readVisibleCollaborationSource(
           unit,

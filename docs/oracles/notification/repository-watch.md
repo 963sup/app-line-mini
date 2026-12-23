@@ -21,7 +21,7 @@ Pure subscription policy changes and activity eligibility.
 
 Every legal change returns a decision without throwing. A first watch or changed policy starts a new window; reading and replaying the
 same effective policy preserve the window. Ending a watch closes the window.
-Only selected activity at or after the current window is eligible.
+Only selected activity at or after the current window is eligible. Ignoring retains a policy with no eligible activity.
 
 ## Authority
 

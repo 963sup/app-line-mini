@@ -231,9 +231,9 @@ it('returns the authorized subscription window, including on replay, and hides a
   const url = 'https://example.org/api/repos/alice/demo/subscription'
   const params = { owner: 'alice', repo: 'demo' }
   const read = () => readSubscription({ request: new Request(url), params })
-  const set = (subscribed: boolean) =>
+  const set = (subscribed: boolean, ignored = false) =>
     updateSubscription({
-      request: new Request(url, { method: 'PUT', body: JSON.stringify({ subscribed }) }),
+      request: new Request(url, { method: 'PUT', body: JSON.stringify({ subscribed, ignored }) }),
       params,
     })
   expect((await read()).status).toBe(404)
@@ -264,6 +264,19 @@ it('returns the authorized subscription window, including on replay, and hides a
   expect((await set(false)).status).toBe(404)
   expect((await read()).status).toBe(404)
   expect(await (await set(true)).json()).toMatchObject({ created_at: '1970-01-01T00:00:02.000Z' })
+  const before = save.mock.calls.length
+  expect((await set(true, true)).status).toBe(400)
+  expect(save).toHaveBeenCalledTimes(before)
+  const muted = await (await set(false, true)).json()
+  expect(muted).toMatchObject({ subscribed: false, ignored: true })
+  now = 3000
+  expect(await (await read()).json()).toEqual(muted)
+  expect(await (await set(false, true)).json()).toEqual(muted)
+  expect(save).toHaveBeenCalledTimes(before + 1)
+  readable = false
+  expect((await set(true)).status).toBe(404)
+  readable = true
+  expect(await (await read()).json()).toEqual(muted)
   const removed = await deleteSubscription({
     request: new Request(url, { method: 'DELETE' }),
     params,
@@ -272,3 +285,92 @@ it('returns the authorized subscription window, including on replay, and hides a
   expect(removed.body).toBeNull()
   expect((await read()).status).toBe(404)
 })
+
+it.each([true, false])(
+  'checks repository ignore in all inbox consumers (ignored=%s)',
+  async (ignored) => {
+    const { receiveIssueAssignment } =
+      await import('../../src/contexts/communication/application/notification-receive-issue-assignment.handler.ts')
+    const { receiveIssueMention } =
+      await import('../../src/contexts/communication/application/notification-receive-issue-mention.handler.ts')
+    const { receiveCollaborationEvent } =
+      await import('../../src/contexts/communication/application/notification-receive-collaboration.handler.ts')
+    const scope = { [transactionScopeBrand]: true } as const
+    const event = {
+      repositoryId: 'repo',
+      issueId: 'issue',
+      recipientId: 'me',
+      occurredAt: 20,
+      version: 1,
+    }
+    const readWatch = vi.fn(() =>
+      Promise.resolve(ignored ? { since: 10, policy: { mode: 'ignored' as const } } : undefined),
+    )
+    const saveThread = vi.fn()
+    const readThread = vi.fn(() => Promise.resolve(undefined))
+    const ports = {
+      readWatch,
+      readThread,
+      saveThread,
+      accountUserExists: () => Promise.resolve(true),
+    }
+    await receiveIssueAssignment(scope, event, {
+      ...ports,
+      findIssueAssignment: () => Promise.resolve(event),
+      readVisibleIssueSource: () => Promise.resolve(event),
+    })
+    await receiveIssueMention(
+      scope,
+      { ...event, actorId: 'other', newMentionedUserIds: ['me'], contentRevision: 1 },
+      {
+        ...ports,
+        readVisibleIssueSources: () =>
+          Promise.resolve(
+            new Map([
+              [
+                'issue',
+                {
+                  repositoryId: 'repo',
+                  ownerId: 'org',
+                  repositoryName: 'site',
+                  number: 1,
+                  title: 'Budget',
+                },
+              ],
+            ]),
+          ),
+      },
+    )
+    const empty = () => Promise.resolve({ candidates: [] })
+    await receiveCollaborationEvent(
+      scope,
+      {
+        id: 'comment',
+        type: 'issue.commented',
+        resourceId: 'issue',
+        resourceKind: 'issue',
+        number: 1,
+        actorId: 'other',
+        participantIds: ['me'],
+        mentionedUserIds: [],
+        repositoryId: 'repo',
+        occurredAt: 20,
+        collaborationRevision: 1,
+      },
+      {
+        exists: () => Promise.resolve(true),
+        visible: () => Promise.resolve(true),
+        readWatch,
+        read: readThread,
+        save: saveThread,
+        participants: () => Promise.resolve({ recipients: [] }),
+        subscribed: empty,
+        watchers: empty,
+      },
+    )
+    expect(readWatch).toHaveBeenCalledTimes(3)
+    expect(readWatch).toHaveBeenCalledWith(scope, 'me', 'repo')
+    expect(readThread).toHaveBeenCalledTimes(ignored ? 0 : 3)
+    expect(saveThread).toHaveBeenCalledTimes(ignored ? 0 : 3)
+  },
+)

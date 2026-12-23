@@ -3,6 +3,7 @@ import { watchKinds } from './notification-public.api.ts'
 
 export const watchPolicy = v.variant('mode', [
   v.object({ mode: v.literal('participating') }),
+  v.object({ mode: v.literal('ignored') }),
   v.object({ mode: v.literal('all') }),
   v.object({
     mode: v.literal('custom'),

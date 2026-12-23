@@ -836,6 +836,13 @@ test('named repository addresses share numbers, isolate readers and follow renam
     created_at: expect.any(String),
   })
   expect(
+    (await api(page, path + '/subscription', { subscribed: false, ignored: true }, 'PUT')).body,
+  ).toMatchObject({ subscribed: false, ignored: true })
+  expect((await api(page, path + '/subscription')).body).toMatchObject({
+    subscribed: false,
+    ignored: true,
+  })
+  expect(
     (await api(page, path + '/subscription', { subscribed: false }, 'PUT')).body.subscribed,
   ).toBe(false)
   expect(

@@ -33,7 +33,7 @@ export function manageWatch(
     if (next !== current) await deps.save(scope, subject, repositoryId, next)
     return {
       status: 'ok',
-      watching: !!next,
+      watching: !!next && next.policy.mode !== 'ignored',
       since: next?.since ?? current?.since,
       policy: next?.policy ?? { mode: 'participating' as const },
     } as const

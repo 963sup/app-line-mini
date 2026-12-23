@@ -507,6 +507,7 @@
   "all_repositories_zh": "全部儲存庫",
   "delete_repository": "刪除儲存庫",
   "radius_meters": "半徑（公尺）",
+  "ignore_repository_notifications": "忽略儲存庫通知",
   "participation_notifications": "參與、提及及個別訂閱的活動",
   "unwatch": "取消關注",
   "unread_only": "只顯示未讀",

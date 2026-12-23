@@ -1118,7 +1118,7 @@
     {
       "file": "tests/e2e/e2e-information.spec.ts",
       "title": "named repository addresses share numbers, isolate readers and follow renames",
-      "digest": "ab0606742d1e63ae358f6c43ec202d98b7a3099d3633f8c91479bc5fb7f1f76c",
+      "digest": "c23b97e9a10451e29dad24f0e3012d490b99dc345c50c54fc545a7a5804dae38",
       "observations": {
         "repository/actionRun/delete": "擁有者刪除已完成執行後回傳 204，再次讀取與刪除均回傳 404。",
         "repository/read-tar-archive": "未授權讀取回傳 404，擁有者可從發行版本讀取封存快照。",

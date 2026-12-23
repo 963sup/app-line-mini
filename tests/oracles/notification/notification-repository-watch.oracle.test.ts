@@ -22,7 +22,7 @@ Pure subscription policy changes and activity eligibility.
 
 Every legal change returns a decision without throwing. A first watch or changed policy starts a new window; reading and replaying the
 same effective policy preserve the window. Ending a watch closes the window.
-Only selected activity at or after the current window is eligible.
+Only selected activity at or after the current window is eligible. Ignoring retains a policy with no eligible activity.
 
 ## Authority
 
@@ -75,6 +75,7 @@ const policies: Array<WatchChange | undefined> = [
   undefined,
   { mode: 'participating' },
   { mode: 'all' },
+  { mode: 'ignored' },
   ...Array.from({ length: 8 }, (_, mask): WatchChange => ({
     mode: 'custom',
     kinds: kinds.filter((_kind, index) => !!(mask & (1 << index))),
@@ -106,7 +107,7 @@ oracleProperty<Array<number>, unknown>({
   // Set equality, not production policy normalization or array comparison.
   model(h) {
     let start: number | null = null
-    let mode: 'all' | 'custom' | null = null
+    let mode: 'all' | 'custom' | 'ignored' | null = null
     let selected = new Set<WatchKind>()
     return h.map((index, step) => {
       const intent = policies[index]
@@ -114,7 +115,7 @@ oracleProperty<Array<number>, unknown>({
         const requested = new Set(
           intent.mode === 'all' ? kinds : intent.mode === 'custom' ? intent.kinds : [],
         )
-        if (!requested.size || intent.mode === 'participating') {
+        if ((!requested.size && intent.mode !== 'ignored') || intent.mode === 'participating') {
           start = null
           mode = null
         } else if (
@@ -150,7 +151,9 @@ oracleProperty<Array<number>, unknown>({
             current?.policy.mode ?? null,
             kinds.filter(
               (kind) =>
-                !!current && (current.policy.mode === 'all' || current.policy.kinds.includes(kind)),
+                !!current &&
+                (current.policy.mode === 'all' ||
+                  (current.policy.mode === 'custom' && current.policy.kinds.includes(kind))),
             ),
             probes.flatMap((time) => kinds.map((kind) => watchesActivity(current, kind, time))),
           ]

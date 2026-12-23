@@ -114,6 +114,7 @@ export function firestoreInbox(
           const results = await Promise.all(
             page.docs.slice(offset, offset + 20).map(async (doc) => {
               const repositoryId = doc.get('repositoryId')
+              if (doc.get('policy.mode') === 'ignored') return
               const since = doc.get('since')
               if (
                 !isValidInboxSourceId(repositoryId) ||

@@ -65,6 +65,11 @@ export async function receiveCollaborationEvent(
           !(await dependencies.visible(scope, fact, candidate.recipientId))
         )
           return
+        if (
+          (await dependencies.readWatch(scope, candidate.recipientId, fact.repositoryId))?.policy
+            .mode === 'ignored'
+        )
+          return
         const current = await dependencies.read(scope, fact, candidate.recipientId)
         const state = applyThreadOccurrence(current, {
           stream: 'collaborationRevision',

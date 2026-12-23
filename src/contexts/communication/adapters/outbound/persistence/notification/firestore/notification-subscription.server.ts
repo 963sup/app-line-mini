@@ -27,7 +27,8 @@ function decodeActiveWatch(since: unknown, policy: unknown): ActiveWatch | undef
   if (typeof since !== 'number' || !Number.isFinite(since)) return
   if (!policy || typeof policy !== 'object' || !('mode' in policy))
     throw Error('Invalid Watch policy')
-  if (policy.mode === 'all') return { since, policy: { mode: policy.mode } }
+  if (policy.mode === 'all' || policy.mode === 'ignored')
+    return { since, policy: { mode: policy.mode } }
   if (
     policy.mode === 'custom' &&
     'kinds' in policy &&
@@ -92,7 +93,8 @@ export async function readActiveWatchSubjects(scope: TransactionScope, repositor
         .where('repositoryId', '==', repositoryId)
         .select('subject', 'since', 'policy'),
     )
-  ).docs.flatMap((doc) =>
-    decodeActiveWatch(doc.get('since'), doc.get('policy')) ? [doc.get('subject') as unknown] : [],
-  )
+  ).docs.flatMap((doc) => {
+    const watch = decodeActiveWatch(doc.get('since'), doc.get('policy'))
+    return watch && watch.policy.mode !== 'ignored' ? [doc.get('subject') as unknown] : []
+  })
 }

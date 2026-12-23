@@ -56,18 +56,19 @@ export const activity = v.variant('type', [
 ])
 const subscriptionFields = {
   status: v.literal('ok'),
-  ignored: v.pipe(v.boolean(), v.value(false)),
   reason: v.nullable(v.string()),
   url: v.pipe(text, v.url()),
   repository_url: v.pipe(text, v.url()),
 }
 export const subscription = v.object({
   ...subscriptionFields,
+  ignored: v.pipe(v.boolean(), v.value(false)),
   subscribed: v.pipe(v.boolean(), v.value(true)),
   created_at: v.pipe(v.string(), v.isoTimestamp()),
 })
 export const inactiveSubscription = v.object({
   ...subscriptionFields,
+  ignored: v.boolean(),
   subscribed: v.pipe(v.boolean(), v.value(false)),
   created_at: v.pipe(v.string(), v.isoTimestamp()),
 })

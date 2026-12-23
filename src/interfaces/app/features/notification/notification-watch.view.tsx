@@ -58,7 +58,11 @@ export function RepositoryWatch({
         >
           <Eye aria-hidden="true" />{' '}
           <span className="sr-only sm:not-sr-only">
-            {watching ? m.watching_nav() : m.tool_watch()}
+            {policy.mode === 'ignored'
+              ? m.ignore_repository_notifications()
+              : watching
+                ? m.watching_nav()
+                : m.tool_watch()}
           </span>{' '}
           <ChevronDown className="hidden sm:block" aria-hidden="true" data-icon="inline-end" />
         </DropdownMenuTrigger>
@@ -66,7 +70,7 @@ export function RepositoryWatch({
           <DropdownMenuRadioGroup
             value={policy.mode}
             onValueChange={(value) => {
-              if (value === 'participating' || value === 'all')
+              if (value === 'participating' || value === 'all' || value === 'ignored')
                 change.mutate({ repositoryId: scope.repositoryId, policy: { mode: value } })
             }}
           >
@@ -85,6 +89,9 @@ export function RepositoryWatch({
                   {m.all_connected_notification_activity()}
                 </span>
               </span>
+            </DropdownMenuRadioItem>
+            <DropdownMenuRadioItem value="ignored" closeOnClick>
+              {m.ignore_repository_notifications()}
             </DropdownMenuRadioItem>
           </DropdownMenuRadioGroup>
           <DropdownMenuSeparator />

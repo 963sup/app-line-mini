@@ -464,12 +464,12 @@ async function watch(
   scope: Scope,
   route: RepositoryRoute,
   request: Request,
-  subscribed?: boolean,
+  policy?: { mode: 'all' | 'ignored' | 'participating' },
 ) {
   const result = await repositorySubscriptionForActor(actor, {
     ...scope,
     subject: actor.subject,
-    policy: subscribed === undefined ? undefined : { mode: subscribed ? 'all' : 'participating' },
+    policy,
   })
   if (result.status !== 'ok') return result
   if (request.method === 'DELETE') return ok({ status: 'ok' })
@@ -478,7 +478,7 @@ async function watch(
   return ok({
     status: 'ok',
     subscribed: result.watching,
-    ignored: false,
+    ignored: result.policy.mode === 'ignored',
     reason: null,
     created_at: iso(result.since),
     url: repositoryUrl + '/subscription',
@@ -498,14 +498,17 @@ export const updateSubscriptionResult: Result<UpdateSubscription> = (
   input,
   request,
   route,
-) => watch(actor, scope, route, request, input.subscribed)
+) =>
+  watch(actor, scope, route, request, {
+    mode: input.ignored ? 'ignored' : input.subscribed ? 'all' : 'participating',
+  })
 export const deleteSubscriptionResult: Result<DeleteSubscription> = (
   actor,
   scope,
   _input,
   request,
   route,
-) => watch(actor, scope, route, request, false)
+) => watch(actor, scope, route, request, { mode: 'participating' })
 export const mergeBranchesResult: Result<MergeBranches> = async (
   actor,
   scope,

@@ -3,7 +3,10 @@ import type {
   CollaborationReason,
   ThreadState,
 } from '../../domain/notification-inbox-thread.aggregate.ts'
-import type { WatchKind } from '../../domain/notification-subscription-repository-watch.aggregate.ts'
+import type {
+  ActiveWatch,
+  WatchKind,
+} from '../../domain/notification-subscription-repository-watch.aggregate.ts'
 
 export type CollaborationFact = {
   type: string
@@ -24,6 +27,11 @@ export type CandidatePage = { candidates: Array<CollaborationCandidate>; next?: 
 
 /** Consumer chooses reasons; each source supplies current access and a bounded candidate page. */
 export interface CollaborationDependencies {
+  readWatch: (
+    scope: TransactionScope,
+    subject: string,
+    repositoryId: string,
+  ) => Promise<ActiveWatch | undefined>
   participants: (
     scope: TransactionScope,
     fact: CollaborationFact,

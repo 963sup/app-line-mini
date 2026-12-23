@@ -21,6 +21,7 @@ export async function receiveIssueAssignment(
   if (!(await ports.accountUserExists(scope, recipientId))) return
   const source = await ports.readVisibleIssueSource(scope, issueId, recipientId)
   if (source?.repositoryId !== repositoryId) return
+  if ((await ports.readWatch(scope, recipientId, repositoryId))?.policy.mode === 'ignored') return
   const current = await ports.readThread(scope, event, recipientId)
   const next = applyThreadOccurrence(current, { stream: 'version', revision: version, occurredAt })
   if (next && next !== current) await ports.saveThread(scope, event, recipientId, next)

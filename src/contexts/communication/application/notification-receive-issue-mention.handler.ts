@@ -21,6 +21,11 @@ export async function receiveIssueMention(
         recipientId,
       )
       if (sources.get(event.issueId)?.repositoryId !== event.repositoryId) return
+      if (
+        (await dependencies.readWatch(scope, recipientId, event.repositoryId))?.policy.mode ===
+        'ignored'
+      )
+        return
       const current = await dependencies.readThread(scope, event, recipientId)
       const state = applyThreadOccurrence(current, {
         stream: 'mentionRevision',

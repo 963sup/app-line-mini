@@ -768,6 +768,8 @@ Follow-up Run 是一次成功的業務執行。其識別以原 Owner、來源 Re
 
 Repository Subscription 的鍵是 UID 與 Repository ID；首次關注或改變政策記錄 since，重送相同政策保留起點。政策由 [Watch](../../src/contexts/communication/domain/notification-subscription-repository-watch.aggregate.ts) 判定，舊資料維持關閉範圍。取消 Watch 不會取消來源指派或改動另一人的 Thread。清理跨域時由 Repository Adapter 在傳入的同一交易刪除自己的資料。[Watch](../../src/bootstrap/dependencies/repository/firestore/repository-subscription.server.ts) · [清理](../../src/contexts/communication/adapters/outbound/persistence/notification/firestore/notification-inbox-cleanup.server.ts)
 
+「忽略儲存庫通知」保留個人偏好，不列入關注人數或關注清單。收件匣在消費事件的交易內重新檢查此偏好，略過指派、提及與協作通知。既有討論串和業務指派不變。恢復參與模式會移除忽略設定；選擇重新關注則開始新的通知窗口。
+
 ### 群組交付
 
 [群組通知](#scope-34)只消費已成立的 IssueClosed。Repository 依[來源庫條件](../../src/contexts/collaboration/domain/repository-delivery-group-delivery.policy.ts)、綁定版本、在席與能力生效時間挑選群組；排入工作後，執行時重驗。綁定由 Account 提供，LINE 回應由技術 Adapter 處理。收件匣旗標與供應商接受訊息是不同狀態。[派送政策](../../src/contexts/communication/application/notification-line-group-issue-closed.handler.ts)

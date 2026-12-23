@@ -507,6 +507,7 @@
   "all_repositories_zh": "All repositories",
   "delete_repository": "Delete repository",
   "radius_meters": "Radius (m)",
+  "ignore_repository_notifications": "Ignore repository notifications",
   "participation_notifications": "Activity you participate in, mentions and individual subscriptions",
   "unwatch": "Unwatch",
   "unread_only": "Unread only",
