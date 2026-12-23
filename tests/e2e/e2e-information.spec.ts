@@ -1,3 +1,4 @@
+import { FieldValue } from 'firebase-admin/firestore'
 import { register } from './e2e-registration.fixture'
 import { gunzipSync } from 'node:zlib'
 import { randomUUID } from 'node:crypto'
@@ -682,6 +683,16 @@ test('named repository addresses share numbers, isolate readers and follow renam
     expect(await api(page, path + '/' + resource, body)).toEqual(saved)
     if (collection !== 'hooks') expect(saved.body.node_id).toEqual(expect.any(String))
     if (collection !== 'releases') expect(saved.body.updated_at).toBe(saved.body.created_at)
+    if (collection === 'commits/feature/statuses') {
+      expect(saved.body).toMatchObject({
+        url: new URL(canonical + '/statuses/' + pushed.body.commitId, 'http://127.0.0.1:15873')
+          .href,
+        creator: { id: subject, login: username },
+        avatar_url: expect.any(String),
+        sha: pushed.body.commitId,
+      })
+      expect(saved.body.avatar_url).toBe(saved.body.creator.avatar_url)
+    }
     if (collection === 'deployments') expect(saved.body.repository_url).toBe(canonical)
     if (collection === 'releases') {
       expect(saved.body.zipball_url).toBe(canonical + '/zipball/' + pushed.body.commitId)
@@ -1049,6 +1060,18 @@ test('named repository addresses share numbers, isolate readers and follow renam
     expect((await api(viewer, childPath + '/forks')).body).toEqual([])
   } finally {
     await viewer.close()
+  }
+  // A legacy public flag must never make an internal fork appear public.
+  const forkDocument = adminFirestore().collection('repositories').doc(copy.body.repositoryId)
+  const originalVisibility = (await forkDocument.get()).get('visibility')
+  try {
+    await forkDocument.update({ visibility: { visible: true, kind: 'internal', version: 1 } })
+    expect((await api(page, path + '/forks')).body[0]).toMatchObject({
+      repositoryId: copy.body.repositoryId,
+      private: true,
+    })
+  } finally {
+    await forkDocument.update({ visibility: originalVisibility ?? FieldValue.delete() })
   }
   for (const sort of ['stargazers', 'watchers'])
     expect((await api(page, path + '/forks?sort=' + sort)).body[0].repositoryId).toBe(

@@ -282,7 +282,7 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
             ownerId: repo.ownerId,
             name: repo.name,
             description: repo.description ?? null,
-            private: repo.visibility?.visible !== true,
+            private: !canReadPublicRepositorySummary(repo),
             createdAt: doc.get('fork.createdAt') as number,
             updatedAt: doc.updateTime.toMillis(),
           })

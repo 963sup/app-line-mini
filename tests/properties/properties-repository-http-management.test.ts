@@ -111,6 +111,7 @@ it('projects readable Firestore forks after sorting and pagination', async () =>
     {
       ...fork,
       full_name: 'alice/copy',
+      url: '/api/repos/alice/copy',
       owner: { login: 'alice', id: 'me' },
       id: 'fork-id',
       node_id: 'Repository:fork-id',
