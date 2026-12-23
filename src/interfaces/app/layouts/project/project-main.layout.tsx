@@ -17,7 +17,7 @@ interface ProjectFrameProps {
   backLink: ReactNode
   onViewSaved: (id: string) => void
   renderNavigation: (
-    views: ReadonlyArray<{ id: string; name: string }> | undefined,
+    views: ReadonlyArray<{ id: string; name: string; layout: string }> | undefined,
     manage: boolean,
     newView: ReactNode,
   ) => ReactNode

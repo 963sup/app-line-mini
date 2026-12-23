@@ -20,6 +20,13 @@ export async function issuePath(
   return number === undefined ? path : `${path}/${number}`
 }
 
+export type IssueDisplay = Issue & {
+  labels?: Array<{ id: string; name: string }>
+  milestone?: { number: number; title: string } | null
+  assignee?: { login: string } | null
+  user?: { login: string } | null
+}
+
 export function issueListOptions(
   subject: string,
   ownerId: string,
@@ -31,7 +38,7 @@ export function issueListOptions(
     queryFn: async ({ signal }) => {
       const path = await issuePath(subject, ownerId, repositoryId, detailNumber)
       const query = new URLSearchParams({ expectedSubject: subject })
-      const issues: Array<Issue> = []
+      const issues: Array<IssueDisplay> = []
       let canManage = true
       for (let page = 1; ; page++) {
         if (detailNumber === undefined) {
@@ -41,13 +48,14 @@ export function issueListOptions(
         }
         const response = await requestOk(path + '?' + query.toString(), { signal })
         canManage &&= response.headers.get('x-can-manage-issues') === 'true'
-        type Resource = Omit<Issue, 'comments'> & {
+        type Resource = Omit<IssueDisplay, 'comments'> & {
           comments?: number
           discussion?: Issue['comments']
         }
         const body = await response.json()
         const rows: Array<Resource> = detailNumber === undefined ? body : [body]
-        for (const { discussion, ...row } of rows) issues.push({ ...row, comments: discussion })
+        for (const { discussion, comments, ...row } of rows)
+          issues.push({ ...row, commentCount: comments, comments: discussion })
         if (detailNumber !== undefined || rows.length < 100) break
       }
       return {

@@ -63,3 +63,144 @@
 .mini-app-content {
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
+
+/* Shared repository navigation and list treatment across host shells. */
+.repo-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.125rem;
+  min-width: 0;
+  border-bottom: 1px solid var(--border);
+}
+.repo-nav :is(a, summary) {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2.75rem;
+  padding: 0.375rem 0.625rem;
+  font-size: 0.875rem;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+}
+.repo-nav svg {
+  width: 1rem;
+  height: 1rem;
+  color: var(--muted-foreground);
+}
+.repo-nav :is(a, summary):hover,
+.repository-content .resource-list-row:hover {
+  background: color-mix(in oklab, var(--muted) 55%, transparent);
+}
+.repo-nav a:is([aria-current='page'], [aria-current='true']) {
+  border-color: #f78166;
+  font-weight: 600;
+}
+.repo-more {
+  display: none;
+}
+.repo-split > .repository-content {
+  align-content: start;
+}
+.repository-content {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.repository-content .resource-list-row {
+  transition: background-color 0.12s;
+}
+.repository-content .resource-list-row a:hover {
+  text-decoration: underline;
+}
+.repository-content .resource-list-toolbar {
+  background: var(--muted);
+}
+.repository-content :is(form, fieldset, section, article) {
+  min-width: 0;
+}
+.repository-content :is(input, textarea, select, [data-slot='native-select-wrapper']) {
+  max-width: 100%;
+}
+.repo-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  min-width: 0;
+}
+.repo-toolbar > * {
+  max-width: 100%;
+}
+.repo-toolbar select {
+  max-width: min(16rem, 100%);
+}
+.repo-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.375rem 0.75rem;
+  font-size: 0.75rem;
+  color: var(--muted-foreground);
+}
+.repo-meta svg {
+  display: inline-block;
+  width: 0.875rem;
+  height: 0.875rem;
+  vertical-align: text-bottom;
+}
+@media (width < 48rem) {
+  .repo-nav > a:nth-of-type(n + 3):not([aria-current='page'], [aria-current='true']) {
+    display: none;
+  }
+  .repo-nav > a:nth-of-type(n + 3) {
+    order: 2;
+    flex-basis: 100%;
+  }
+  .repo-more {
+    display: block;
+    margin-inline-start: auto;
+  }
+  .repo-nav:has(.repo-more[open]) > a:nth-of-type(n + 3) {
+    display: none;
+  }
+  .repo-more[open] {
+    flex-basis: 100%;
+  }
+  .repo-more > div {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 0.25rem;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+  }
+  .repo-nav :is(a, summary) {
+    padding-inline: 0.375rem;
+  }
+  .repo-split > .page-subnav {
+    max-width: 100%;
+  }
+  .repository-content .resource-list-row {
+    padding-inline: 0.75rem;
+  }
+}
+@media (width >= 64rem) {
+  .repo-split:has(> nav) {
+    grid-template-columns: minmax(11rem, 15rem) minmax(0, 1fr);
+    align-items: start;
+    gap: 1.5rem;
+  }
+  .repo-split > nav.page-subnav {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    border: none;
+    overflow: visible;
+  }
+  .repo-split > nav.page-subnav > a {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    border-inline-start: 3px solid transparent;
+  }
+  .repo-split > nav.page-subnav > a[aria-current='page'] {
+    border-inline-start-color: #388bfd;
+  }
+}

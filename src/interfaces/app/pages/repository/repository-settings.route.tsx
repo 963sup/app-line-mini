@@ -61,7 +61,7 @@ function RoutePage() {
     advanced: { label: m.repository_advanced_nav, help: m.settings_advanced_help },
   }
   return (
-    <div className="page-split">
+    <div className="page-split repo-split">
       {allowed.length > 0 && (
         <nav
           aria-label={m.repository_settings_nav()}
@@ -88,7 +88,10 @@ function RoutePage() {
           {!panel ? (
             <p role="status">{m.cannot_manage_repository()}</p>
           ) : (
-            <p className="max-w-2xl text-sm text-muted-foreground">{panels[panel].help()}</p>
+            <header className="grid gap-1 border-b pb-3">
+              <h2 className="text-lg font-semibold">{panels[panel].label()}</h2>
+              <p className="max-w-2xl text-sm text-muted-foreground">{panels[panel].help()}</p>
+            </header>
           )}
           {panel === 'general' && (
             <>
@@ -143,21 +146,24 @@ function RoutePage() {
             />
           )}
           {panel === 'advanced' && (
-            <RepositoryAdvancedSettings
-              target={repo}
-              onTransfer={async (destination) => {
-                await repo.refreshAfterTransfer()
-                await navigate({
-                  to: '/repositories/$ownerId/$repositoryId/settings',
-                  params: { ownerId: destination, repositoryId },
-                  replace: true,
-                })
-              }}
-              onDelete={async () => {
-                await navigate({ to: '/home', replace: true })
-                await repo.refreshProjects()
-              }}
-            />
+            <section className="grid min-w-0 gap-4 rounded-lg border border-destructive/60 p-4">
+              <h3 className="font-semibold text-destructive">{m.repo_danger()}</h3>
+              <RepositoryAdvancedSettings
+                target={repo}
+                onTransfer={async (destination) => {
+                  await repo.refreshAfterTransfer()
+                  await navigate({
+                    to: '/repositories/$ownerId/$repositoryId/settings',
+                    params: { ownerId: destination, repositoryId },
+                    replace: true,
+                  })
+                }}
+                onDelete={async () => {
+                  await navigate({ to: '/home', replace: true })
+                  await repo.refreshProjects()
+                }}
+              />
+            </section>
           )}
         </Suspense>
       </div>

@@ -52,6 +52,16 @@ test('existing deep links render their source pages after interface module renam
   })
   await test.step('repository features retain their original nested routes', async () => {
     await open(repoPath + '/projects', /^(Projects|專案)$/)
+    // Hidden or duplicate links only surface once the responsive shell and router are composed.
+    const navigation = page.getByRole('navigation', { name: /^(Repository|儲存庫)$/ })
+    await navigation.locator('summary').click()
+    await navigation.getByRole('link', { name: /^(Discussions|討論)$/ }).click()
+    await expect(page.getByRole('heading', { name: /^(Discussions|討論)$/ })).toBeVisible()
+    await expect(navigation.locator('details')).not.toHaveAttribute('open')
+    await page.setViewportSize({ width: 1366, height: 850 })
+    await expect(navigation.locator('summary')).toBeHidden()
+    await expect(navigation.getByRole('link', { name: /^(Discussions|討論)$/ })).toBeVisible()
+    await page.setViewportSize({ width: 390, height: 844 })
     await open(repoPath + '/views', /^(Views|視圖)$/)
     await open(repoPath + '/pulse', /^(Pulse|活動)$/)
     await open(repoPath + '/content/files', /^(Files|檔案)$/)

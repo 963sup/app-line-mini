@@ -117,12 +117,12 @@ export function ViewForm({
                 field.handleChange(v.is(viewFormSchema.entries.layout, value) ? value : 'table')
               }}
             >
-              <NativeSelectOption value="table">Table</NativeSelectOption>
+              <NativeSelectOption value="table">{m.table_nav()}</NativeSelectOption>
               <NativeSelectOption value="board" disabled={!groupFields.length}>
-                Board
+                {m.repo_board()}
               </NativeSelectOption>
               <NativeSelectOption value="matrix">{m.work_matrix()}</NativeSelectOption>
-              <NativeSelectOption value="roadmap">Roadmap</NativeSelectOption>
+              <NativeSelectOption value="roadmap">{m.repo_roadmap()}</NativeSelectOption>
             </NativeSelect>
           </label>
         )}

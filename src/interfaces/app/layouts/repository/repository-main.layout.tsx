@@ -4,7 +4,8 @@ import { CheckoutUpdates } from '../../features/finance/disbursement/finance-dis
 import { isOrganizationId } from '../../../../contexts/governance/contracts/organization-client.api'
 
 import { settingsPanels } from './repository-settings-panels.model'
-import { GitBranch, History } from 'lucide-react'
+import { Badge } from '@/interfaces/shadcn/components/ui/badge'
+import { BookMarked, GitBranch, History } from 'lucide-react'
 import { useNavigate } from '@tanstack/react-router'
 import {
   RepositoryProvider,
@@ -17,11 +18,12 @@ import {
 import {
   RepositoryAddress,
   RepositoryNavLink,
+  RepositoryNavigation,
   useRepositoryNavigate,
 } from './repository-navigation-entry.view'
 import * as m from '@/interfaces/app/i18n/generated/messages.js'
 import { Alert, AlertDescription } from '@/interfaces/shadcn/components/ui/alert'
-import { Suspense, useState } from 'react'
+import { Suspense, useContext, useState } from 'react'
 import type { ReactNode } from 'react'
 import { failureText } from '@/interfaces/app/feedback/feedback-failure-text.model'
 import { useMiniAppContext } from '../mini-app/mini-app-context.model'
@@ -80,6 +82,8 @@ function RepositoryShell({
   const navigate = useRepositoryNavigate(useNavigate())
   const { refreshProjects, refreshAfterTransfer } = useRepositoryChangeRefresh(subject)
   const refreshContributors = useRefreshWatchContributors(subject)
+  const address = useContext(RepositoryNavigation)
+  const ownerName = address?.username ?? owners.find((o) => o.id === ownerId)?.name
   const query = useRepositoryList(subject, ownerId, undefined, repositoryId)
   const entry = query.data?.repositories.find((repository) => repository.id === repositoryId)
 
@@ -128,12 +132,23 @@ function RepositoryShell({
           />
         </Suspense>
       )}
-      <header className="grid gap-2">
+      <header className="grid min-w-0 gap-3">
         {backLink}
-        <div className="grid min-w-0 grid-cols-[minmax(0,auto)_auto_minmax(max-content,1fr)] items-center gap-1 sm:gap-2 [&>p]:order-last [&>p]:col-span-full max-sm:[&>[role=group]_svg]:hidden">
-          <h1 className="min-w-0 flex-1 truncate" title={entry.name}>
-            {entry.name}
-          </h1>
+        <div className="flex min-w-0 flex-wrap items-center gap-2 [&>p]:order-last [&>p]:basis-full">
+          <div className="flex min-w-0 flex-1 basis-full items-center gap-2 sm:basis-64">
+            <BookMarked aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+            <div className="min-w-0 wrap-anywhere text-base">
+              {ownerName && <span className="text-muted-foreground">{ownerName} / </span>}
+              <h1 className="inline font-semibold">{entry.name}</h1>
+            </div>
+            <Badge variant="outline">
+              {entry.visibility?.kind === 'internal'
+                ? m.repo_internal()
+                : entry.visibility?.visible
+                  ? m.visibility_public()
+                  : m.visibility_private()}
+            </Badge>
+          </div>
           <RepositoryCheckInButtons
             renderCheckout={
               isOrganizationId(ownerId)
@@ -159,7 +174,7 @@ function RepositoryShell({
             repositoryId={repositoryId}
             archived={entry.archived === true}
           />
-          <div className="flex items-center justify-end gap-1 max-sm:min-w-29 sm:gap-2">
+          <div className="ms-auto flex min-w-0 flex-wrap items-center justify-end gap-1 sm:gap-2">
             <RepositoryRefresh directoryReadAt={query.dataUpdatedAt} />
             <RepositoryStar subject={subject} repositoryId={repositoryId} />
             <Suspense fallback={null}>

@@ -8,7 +8,7 @@ export function RepositorySectionLayout({
   children: ReactNode
 }) {
   return (
-    <div className="page-split">
+    <div className="page-split repo-split">
       {navigation}
       <div className="repository-content grid min-w-0 gap-4">{children}</div>
     </div>

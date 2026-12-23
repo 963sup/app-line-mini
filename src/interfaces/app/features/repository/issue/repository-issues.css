@@ -41,18 +41,8 @@
   text-align: start;
   cursor: pointer;
 }
-.issue-state-icon {
-  width: 1rem;
-  height: 1rem;
-}
-.issue-row-toggle .issue-state-icon {
+.issue-row-toggle > svg {
   margin-block-start: 0.125rem;
-}
-.issue-state-icon[data-state='open'] {
-  color: oklch(0.54 0.15 155);
-}
-.issue-state-icon[data-state='completed'] {
-  color: oklch(0.55 0.19 292);
 }
 .issue-row-text {
   min-width: 0;

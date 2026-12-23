@@ -5,6 +5,7 @@ import { ReadFailure } from '@/interfaces/app/feedback/feedback-read-failure.vie
 import { refreshFamilies } from '../../../query/query-refresh.model'
 import { useRepository } from '../repository-use-repository.model'
 import { formText } from '@/interfaces/shadcn/lib/form-text'
+import { Badge } from '@/interfaces/shadcn/components/ui/badge'
 import { formatDateTime } from '@/interfaces/app/i18n/i18n-formatting.model'
 import * as m from '@/interfaces/app/i18n/generated/messages.js'
 import { Empty, EmptyHeader, EmptyTitle } from '@/interfaces/shadcn/components/ui/empty'
@@ -19,7 +20,7 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from '@/interfaces/shadcn/components/ui/collapsible'
-import { ChevronDownIcon, Search } from 'lucide-react'
+import { ChevronDownIcon, MessagesSquare, Pin, PinOff, Search } from 'lucide-react'
 import { MarkdownField } from '../repository-markdown-field.view'
 import { RepositoryMarkdown } from '../repository-markdown.view'
 import { CommentContent } from '../repository-comment-controls.view'
@@ -150,6 +151,7 @@ export function RepositoryDiscussions({
     },
   })
   const cache = useQueryClient()
+  const [pinned, setPinned] = useState<Set<string>>(() => new Set())
   const searchId = useId()
   const formId = useId()
   const last = useRef<{ payload: string; id: string } | null>(null)
@@ -281,6 +283,7 @@ export function RepositoryDiscussions({
       (discussion.title.toLowerCase().includes(term) || (term && '#' + discussion.number === term)),
   )
   if (browse?.sort === 'newest') shown.sort((a, b) => b.number - a.number)
+  shown.sort((a, b) => Number(pinned.has(b.id)) - Number(pinned.has(a.id)))
   return (
     <div
       role="region"
@@ -292,6 +295,13 @@ export function RepositoryDiscussions({
           <h2>
             #{detail.number} {detail.title}
           </h2>
+          <div className="repo-toolbar">
+            <Badge variant="outline">{detail.closed ? m.closed() : m.open()}</Badge>
+            {detail.answerId && <Badge variant="secondary">{m.repo_answered()}</Badge>}
+            <span>
+              {m.repo_replies()} · {comments.filter((c) => !c.deleted && !c.moderated).length}
+            </span>
+          </div>
           <Participants author={detail.authorId} actors={comments.map((c) => c.authorId)} />
           <RepositoryMarkdown label={m.discussion_body()} content={detail.body} />
           {detail.announcement && (
@@ -512,7 +522,7 @@ export function RepositoryDiscussions({
         </>
       ) : (
         <>
-          <div className="page-split">
+          <div className="page-split repo-split">
             <nav aria-label={m.discussion_category()} className="page-subnav">
               <button
                 type="button"
@@ -612,7 +622,7 @@ export function RepositoryDiscussions({
                 </div>
               )}
               {canManage && (
-                <DiscussionFormPanel label="New category">
+                <DiscussionFormPanel label={m.repo_add_category()}>
                   {(close) => (
                     <form
                       onSubmit={(e) =>
@@ -668,7 +678,7 @@ export function RepositoryDiscussions({
               )}
               {categories.some((c) => canPublishAnnouncement || c.format !== 'announcement') ? (
                 !archived && (
-                  <DiscussionFormPanel label="New discussion">
+                  <DiscussionFormPanel label={m.repo_add_thread()}>
                     {(close) => (
                       <form
                         className="grid max-w-lg gap-2"
@@ -749,10 +759,40 @@ export function RepositoryDiscussions({
                 <ul className="resource-list">
                   {shown.map((discussion) => (
                     <li key={discussion.id} className="resource-list-row grid gap-1">
-                      <div className="font-semibold break-words">
-                        {renderThread?.(discussion.number, discussion.title)}
+                      <div className="flex min-w-0 items-start gap-2 font-semibold">
+                        <MessagesSquare
+                          aria-hidden
+                          className="mt-1 size-4 shrink-0 text-muted-foreground"
+                        />
+                        <span className="text-sm font-normal text-muted-foreground">
+                          #{discussion.number}
+                        </span>
+                        <div className="min-w-0 wrap-anywhere">
+                          {renderThread?.(discussion.number, discussion.title)}
+                        </div>{' '}
+                        <Button
+                          size="icon-sm"
+                          variant="ghost"
+                          className="ms-auto"
+                          aria-pressed={pinned.has(discussion.id)}
+                          title={pinned.has(discussion.id) ? m.repo_unpin() : m.repo_pin()}
+                          aria-label={
+                            (pinned.has(discussion.id) ? m.repo_unpin() : m.repo_pin()) +
+                            ' #' +
+                            discussion.number
+                          }
+                          onClick={() =>
+                            setPinned((previous) => {
+                              const next = new Set(previous)
+                              if (!next.delete(discussion.id)) next.add(discussion.id)
+                              return next
+                            })
+                          }
+                        >
+                          {pinned.has(discussion.id) ? <PinOff /> : <Pin />}
+                        </Button>
                       </div>
-                      <p className="flex flex-wrap gap-x-2 text-xs text-muted-foreground">
+                      <p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                         <span>
                           {
                             categories.find((category) => category.id === discussion.categoryId)
@@ -761,7 +801,15 @@ export function RepositoryDiscussions({
                         </span>
                         {categories.find((c) => c.id === discussion.categoryId)?.format ===
                           'announcement' && <span>{m.announcements()}</span>}
-                        <span>{discussion.closed ? m.closed() : m.open()}</span>
+                        <Badge variant="outline">{discussion.closed ? m.closed() : m.open()}</Badge>
+                        {discussion.lastActivityAt !== undefined && (
+                          <time
+                            className="ms-auto"
+                            dateTime={new Date(discussion.lastActivityAt).toISOString()}
+                          >
+                            {formatDateTime(discussion.lastActivityAt)}
+                          </time>
+                        )}
                       </p>
                     </li>
                   ))}

@@ -1,19 +1,11 @@
+import { IssueStateIcon, issueStateLabel } from '../issue/repository-issue-state.view'
 import { IssueCreateForm } from '../issue/repository-issue-create-form.view'
 import { Checkbox } from '@/interfaces/shadcn/components/ui/checkbox'
 import { Badge } from '@/interfaces/shadcn/components/ui/badge'
 import { insertMention, mentionAt } from './repository-block-mention.model.ts'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import {
-  ArrowDown,
-  ArrowUp,
-  CircleCheck,
-  CircleDot,
-  CircleSlash,
-  GripVertical,
-  Plus,
-  X,
-} from 'lucide-react'
+import { ArrowDown, ArrowUp, GripVertical, Plus, X } from 'lucide-react'
 import * as m from '@/interfaces/app/i18n/generated/messages.js'
 import { Button } from '@/interfaces/shadcn/components/ui/button'
 import { Input } from '@/interfaces/shadcn/components/ui/input'
@@ -142,27 +134,10 @@ function reference(value: BlockReference, index: BlockIndex, slots: BlockSlots, 
 
 function IssueCaption({ issue }: { issue: Issue }) {
   const reason = issue.closeReason
-  const Icon = !reason ? CircleDot : reason === 'completed' ? CircleCheck : CircleSlash
-  const status = !reason
-    ? m.open()
-    : reason === 'completed'
-      ? m.issue_completed()
-      : reason === 'duplicate'
-        ? m.duplicate()
-        : m.issue_not_planned()
   return (
     <span className="flex min-h-11 min-w-0 items-center gap-2 py-2">
-      <Icon
-        aria-hidden="true"
-        className={
-          !reason
-            ? 'size-4 shrink-0 text-green-700 dark:text-green-400'
-            : reason === 'completed'
-              ? 'size-4 shrink-0 text-purple-600 dark:text-purple-400'
-              : 'size-4 shrink-0 text-muted-foreground'
-        }
-      />
-      <span className="sr-only">{status} </span>
+      <IssueStateIcon reason={reason} />
+      <span className="sr-only">{issueStateLabel(reason)} </span>
       <span className="shrink-0 text-xs text-muted-foreground tabular-nums">#{issue.number}</span>
       <span className="truncate font-medium hover:underline" title={issue.title}>
         {issue.title}

@@ -1,21 +1,15 @@
+import { IssueStateIcon, issueStateLabel } from './repository-issue-state.view'
 import * as msg from '@/interfaces/app/i18n/generated/messages.js'
 import { formatDateTime } from '@/interfaces/app/i18n/i18n-formatting.model'
-import { CircleCheck, CircleDot, CircleSlash } from 'lucide-react'
+import type { IssueDisplay } from '../sources/repository-issue-requests.model'
+import { Badge } from '@/interfaces/shadcn/components/ui/badge'
+import { MessageSquare, Milestone } from 'lucide-react'
 import { useCallback, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import { Button } from '@/interfaces/shadcn/components/ui/button'
 import { failureText } from '@/interfaces/app/feedback/feedback-failure-text.model'
-import type {
-  CloseReason,
-  Issue,
-} from '../../../../../contexts/collaboration/contracts/repository-client.api'
-
-export const issueCloseLabels = {
-  completed: msg.issue_completed,
-  not_planned: msg.issue_not_planned,
-  duplicate: msg.duplicate,
-} satisfies Record<CloseReason, () => string>
+import type { Issue } from '../../../../../contexts/collaboration/contracts/repository-client.api'
 
 const activityDate = (value: number) =>
   formatDateTime(value, { dateStyle: 'medium', timeStyle: 'short' })
@@ -29,7 +23,7 @@ export function IssueRows({
   isError,
   error,
 }: {
-  issues: Array<Issue>
+  issues: Array<IssueDisplay>
   showActivityDate: boolean
   renderIssueLink?: (number: number) => ReactNode
   actions: (issue: Issue) => ReactNode
@@ -71,12 +65,7 @@ export function IssueRows({
             const index = item?.index ?? position
             const issue = issues[index]
             const expanded = issue.id === expandedIssueId
-            const status = issue.closeReason ? issueCloseLabels[issue.closeReason]() : msg.open()
-            const StatusIcon = !issue.closeReason
-              ? CircleDot
-              : issue.closeReason === 'completed'
-                ? CircleCheck
-                : CircleSlash
+            const status = issueStateLabel(issue.closeReason)
             return (
               <li
                 key={issue.id}
@@ -108,17 +97,32 @@ export function IssueRows({
                       resetChange()
                     }}
                   >
-                    <StatusIcon
-                      aria-hidden="true"
-                      className="issue-state-icon"
-                      data-state={issue.closeReason ?? 'open'}
-                    />
+                    <IssueStateIcon reason={issue.closeReason} />
                     <span className="issue-row-text">
                       <span className="issue-row-title">{issue.title}</span>
                       <span className="issue-row-meta">
                         <span>
                           #{issue.number} · {status}
                         </span>
+                        {issue.user && <span>@{issue.user.login}</span>}
+                        {issue.labels?.map((tag) => (
+                          <Badge key={tag.id} variant="secondary">
+                            {tag.name}
+                          </Badge>
+                        ))}
+                        {issue.milestone && (
+                          <span>
+                            <Milestone className="inline size-3" aria-hidden />{' '}
+                            {issue.milestone.title}
+                          </span>
+                        )}
+                        {issue.assignee && <span>@{issue.assignee.login}</span>}
+                        {!!issue.commentCount && (
+                          <span aria-label={msg.issue_comment()}>
+                            <MessageSquare className="inline size-3" aria-hidden />{' '}
+                            {issue.commentCount}
+                          </span>
+                        )}
                         {showActivityDate && issue.updatedAt !== undefined && (
                           <time dateTime={new Date(issue.updatedAt).toISOString()}>
                             {msg.updated_at({ date: activityDate(issue.updatedAt) })}

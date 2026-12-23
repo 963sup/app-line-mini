@@ -4,6 +4,7 @@ import { Search } from 'lucide-react'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { failureText } from '@/interfaces/app/feedback/feedback-failure-text.model'
+import { Badge } from '@/interfaces/shadcn/components/ui/badge'
 import { Avatar, AvatarFallback, AvatarImage } from '@/interfaces/shadcn/components/ui/avatar'
 import { Button } from '@/interfaces/shadcn/components/ui/button'
 import { Input } from '@/interfaces/shadcn/components/ui/input'
@@ -47,7 +48,7 @@ export function RepositoryPeopleList({
     direct: navMsg.repo_direct_source(),
     base: navMsg.repo_base_source(),
     team: navMsg.teams_nav(),
-    internal: 'Internal',
+    internal: navMsg.repo_internal(),
   }
   const roles = repositoryRoleLabels()
   const needle = search.trim().toLowerCase()
@@ -127,6 +128,7 @@ export function RepositoryPeopleList({
                           {navMsg.repo_outside_collaborator()}
                         </span>
                       )}
+                      <span>{navMsg.repo_sources()} · </span>
                       {sources
                         .map((source) =>
                           source.teamId
@@ -137,7 +139,7 @@ export function RepositoryPeopleList({
                         .join('、')}
                     </p>
                   </div>
-                  <span className="text-sm text-muted-foreground capitalize">{roles[role]}</span>
+                  <Badge variant="secondary">{roles[role]}</Badge>
                   {renderAction?.(uid)}
                 </li>
               )

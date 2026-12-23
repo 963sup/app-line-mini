@@ -14,6 +14,7 @@ function RoutePage() {
   const { pathname, search } = useLocation()
   const currentView = issueViews.find((id) => id === search.view) ?? 'all'
   const list = pathname.replace(/\/$/, '').endsWith('/issues')
+  if (!list) return <Outlet />
   return (
     <RepositorySectionLayout
       navigation={
@@ -30,7 +31,7 @@ function RoutePage() {
                 q: undefined,
               })}
               activeOptions={{ exact: true, explicitUndefined: true }}
-              aria-current={list && id === currentView ? 'page' : undefined}
+              aria-current={id === currentView ? 'page' : undefined}
             >
               {issueLabels[id]()}
             </RepositoryNavLink>

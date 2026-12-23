@@ -434,7 +434,7 @@ function VersionWorkspace({
   const navigation = blocks ? (
     <>
       <div className="flex flex-wrap items-center gap-2">
-        <h2 className="mr-auto text-lg font-semibold">{heading}</h2>
+        <h2 className="mr-auto text-lg font-semibold max-sm:basis-full">{heading}</h2>
         {labels.isError && <p role="alert">{failureText(labels.error)}</p>}
         {head && issues.isError && <p role="alert">{failureText(issues.error)}</p>}
         {!!labels.data?.length && (
@@ -571,6 +571,18 @@ function VersionWorkspace({
           aria-label="Data files"
           className="resource-list grid min-w-0 divide-y overflow-hidden"
         >
+          <div className="flex items-center gap-2 bg-muted/60 border-b px-4 py-2 text-xs text-muted-foreground">
+            <History className="size-3.5 shrink-0" />
+            <strong className="shrink-0">{m.repo_latest()}</strong>
+            <span className="truncate">{head.message}</span>
+            <time
+              className="ms-auto shrink-0 max-sm:hidden"
+              dateTime={new Date(head.committedAt).toISOString()}
+            >
+              {formatDateTime(head.committedAt)}
+            </time>
+            <code>{head.id.slice(0, 8)}</code>
+          </div>
           {head.snapshot.length ? (
             <ul className="divide-y">
               {head.snapshot.map((entry) => {
@@ -717,10 +729,6 @@ function VersionWorkspace({
           ) : (
             <p className="p-4 text-sm text-muted-foreground">{m.no_data_documents()}</p>
           )}
-          <div className="flex items-center gap-2 bg-muted/30 px-4 py-2 text-xs text-muted-foreground">
-            <History className="size-3.5 shrink-0" />
-            <span className="truncate">{head.message}</span>
-          </div>
         </article>
       )}
       {section === 'branches' && (

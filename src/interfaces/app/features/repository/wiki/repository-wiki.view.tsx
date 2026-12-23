@@ -7,6 +7,7 @@ import { Textarea } from '@/interfaces/shadcn/components/ui/textarea'
 import { failureText } from '@/interfaces/app/feedback/feedback-failure-text.model'
 import { RepositoryMarkdown } from '../repository-markdown.view'
 import { useQueryClient } from '@tanstack/react-query'
+import { FileText } from 'lucide-react'
 import { useState } from 'react'
 import type { ReactNode, SubmitEvent } from 'react'
 import { Button } from '../../../../shadcn/components/ui/button'
@@ -21,6 +22,55 @@ type Scope = { subject: string; repositoryId: string }
 const wikiKey = ({ subject, repositoryId }: Scope) =>
   ['repository.wiki', subject, repositoryId] as const
 
+function useWiki(scope: Scope, slug?: string, version?: number) {
+  return useRepository().useView('wiki', {
+    queryKey: [...wikiKey(scope), slug ?? null, version ?? null],
+    queryFn: async ({ signal }) => {
+      const result = await readWiki({ data: { ...scope, slug, version }, signal })
+      if (result.status === 'not-found') return null
+      if (result.status !== 'ok') throw result
+      return result
+    },
+  })
+}
+
+function PageDirectory({
+  scope,
+  renderPage,
+}: Pick<Parameters<typeof RepositoryWiki>[0], 'scope' | 'renderPage'>) {
+  const query = useWiki(scope)
+  const [term, setTerm] = useState('')
+  if (query.isError)
+    return <ReadFailure message={failureText(query.error)} onRetry={() => void query.refetch()} />
+  if (!query.data?.pages) return null
+  const pages = query.data.pages.filter((page) =>
+    page.slug.toLowerCase().includes(term.trim().toLowerCase()),
+  )
+  return (
+    <aside className="grid min-w-0 content-start gap-2">
+      <h3 className="font-semibold">{m.wiki_list()}</h3>
+      <Input
+        type="search"
+        aria-label={m.repo_search_pages()}
+        placeholder={m.repo_search_pages()}
+        value={term}
+        onChange={(e) => setTerm(e.target.value)}
+      />
+      <nav
+        aria-label={m.wiki_list()}
+        className="grid min-w-0 gap-1 text-sm [&_a]:rounded-md [&_a]:p-2 [&_a:hover]:bg-muted [&_a[aria-current]]:bg-muted"
+      >
+        {pages.map((page) => (
+          <div className="grid min-w-0 wrap-anywhere" key={page.slug}>
+            {renderPage(page.slug, page.slug)}
+          </div>
+        ))}
+        {!pages.length && <p>{m.repo_no_matches()}</p>}
+      </nav>
+    </aside>
+  )
+}
+
 export function RepositoryWiki({
   scope,
   slug,
@@ -34,66 +84,84 @@ export function RepositoryWiki({
   canWrite: boolean
   renderPage: (slug: string, label: string, version?: number) => ReactNode
 }) {
-  const query = useRepository().useView('wiki', {
-    queryKey: [...wikiKey(scope), slug ?? null, version ?? null],
-    queryFn: async ({ signal }) => {
-      const result = await readWiki({ data: { ...scope, slug, version }, signal })
-      if (result.status === 'not-found') return null
-      if (result.status !== 'ok') throw result
-      return result
-    },
-  })
+  const query = useWiki(scope, slug, version)
+  const [term, setTerm] = useState('')
   if (query.isPending) return <p role="status">{m.loading_wiki()}</p>
   if (query.isError)
     return <ReadFailure message={failureText(query.error)} onRetry={() => void query.refetch()} />
   if (!query.data) return <p role="status">{m.wiki_unavailable()}</p>
-  if (query.data.pages)
+  if (query.data.pages) {
+    const pages = query.data.pages.filter((p) =>
+      p.slug.toLowerCase().includes(term.trim().toLowerCase()),
+    )
     return (
       <section className="grid gap-4">
         <h2>{m.wiki_nav()}</h2>
-        {query.data.pages.length ? (
+        <Input
+          type="search"
+          aria-label={m.repo_search_pages()}
+          placeholder={m.repo_search_pages()}
+          value={term}
+          onChange={(e) => setTerm(e.target.value)}
+        />
+        {pages.length ? (
           <ul className="resource-list">
-            {query.data.pages.map((p) => (
-              <li key={p.slug} className="resource-list-row break-words">
-                {renderPage(p.slug, p.slug)}
-                {m.version_suffix({ version: p.version })}
+            {pages.map((p) => (
+              <li key={p.slug} className="resource-list-row flex min-w-0 items-center gap-2">
+                <FileText aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+                <span className="min-w-0 flex-1 font-medium wrap-anywhere">
+                  {renderPage(p.slug, p.slug)}
+                </span>
+                <span className="text-xs text-muted-foreground">
+                  {m.version_suffix({ version: p.version })}
+                </span>
               </li>
             ))}
           </ul>
         ) : (
           <p className="resource-list-empty" role="status">
-            {m.no_wiki_pages()}
+            {term ? m.repo_no_matches() : m.no_wiki_pages()}
           </p>
         )}
-        {canWrite && <WikiForm scope={scope} />}
+        {canWrite && (
+          <details className="ui-panel">
+            <summary className="cursor-pointer font-medium">{m.create_wiki_page()}</summary>
+            <WikiForm scope={scope} />
+          </details>
+        )}
       </section>
     )
+  }
   const current = query.data.revision
   return (
-    <section className="grid gap-4">
-      <h2>{current.slug}</h2>
-      <p>
-        {m.version()} {current.version}
-      </p>
-      <RepositoryMarkdown content={current.content} label={m.wiki_content()} />
-      <nav aria-label={m.wiki_version()} className="resource-tabs repository-tabs">
-        {current.version > 1 && renderPage(current.slug, '上一版本', current.version - 1)}
-        {version
-          ? renderPage(current.slug, '最新版本')
-          : renderPage(current.slug, '此版本的固定連結', current.version)}
-      </nav>
-      {canWrite && !version && (
-        <>
-          <WikiForm key={current.slug + current.version} scope={scope} current={current} />
-          <RenameWiki
-            key={current.pathVersion}
-            scope={scope}
-            slug={current.slug}
-            pathVersion={current.pathVersion}
-          />
-        </>
-      )}
-    </section>
+    <div className="grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_14rem]">
+      <section className="grid min-w-0 gap-4">
+        <h2 className="text-xl font-semibold">{current.slug}</h2>
+        <p>
+          {m.version()} {current.version}
+        </p>
+        <RepositoryMarkdown content={current.content} label={m.wiki_content()} />
+        <nav aria-label={m.wiki_version()} className="resource-tabs repository-tabs">
+          {current.version > 1 && renderPage(current.slug, m.repo_previous(), current.version - 1)}
+          {version
+            ? renderPage(current.slug, m.repo_latest_version())
+            : renderPage(current.slug, m.repo_permalink(), current.version)}
+        </nav>
+        {canWrite && !version && (
+          <details className="ui-panel" key={current.slug}>
+            <summary className="cursor-pointer font-medium">{m.repo_edit_page()}</summary>
+            <WikiForm key={current.slug + current.version} scope={scope} current={current} />
+            <RenameWiki
+              key={current.pathVersion}
+              scope={scope}
+              slug={current.slug}
+              pathVersion={current.pathVersion}
+            />
+          </details>
+        )}
+      </section>
+      <PageDirectory scope={scope} renderPage={renderPage} />
+    </div>
   )
 }
 /** Uses the shared textarea treatment with the larger document-editing minimum height. */

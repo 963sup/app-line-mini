@@ -3,7 +3,20 @@ import { repositoryTabs } from './repository-path.model'
 import * as m from '@/interfaces/app/i18n/generated/messages.js'
 import { trafficSections } from '../../../../contexts/collaboration/contracts/repository-client.api.ts'
 import type { TrafficSection } from '../../../../contexts/collaboration/contracts/repository-client.api.ts'
-import { GitFork } from 'lucide-react'
+import {
+  BookOpen,
+  ChartNoAxesCombined,
+  ChevronDown,
+  CircleDot,
+  CirclePlay,
+  FolderOpen,
+  GitFork,
+  GitPullRequest,
+  MessagesSquare,
+  PanelsTopLeft,
+  Settings,
+  ShieldCheck,
+} from 'lucide-react'
 import { buttonVariants } from '@/interfaces/shadcn/components/ui/button'
 import { insightSections, isInsightSection } from './repository-insight-sections.model'
 import { insightLabels } from './repository-insight-labels.model'
@@ -36,15 +49,15 @@ export const Route = createFileRoute('/_mini-app/repositories/$ownerId/$reposito
 })
 
 const tabs = [
-  [m.content, repositoryTabs.documents],
-  [m.issues_nav, repositoryTabs.issues],
-  [m.pull_requests_nav, repositoryTabs.pulls],
-  [m.discussions, repositoryTabs.discussions],
-  [m.actions_nav, repositoryTabs.actions],
-  [m.projects_nav, repositoryTabs.projects],
-  [m.wiki_nav, repositoryTabs.wiki],
-  [m.insights_nav, repositoryTabs.pulse],
-  [m.security_nav, repositoryTabs.security],
+  [m.content, repositoryTabs.documents, FolderOpen],
+  [m.issues_nav, repositoryTabs.issues, CircleDot],
+  [m.pull_requests_nav, repositoryTabs.pulls, GitPullRequest],
+  [m.discussions, repositoryTabs.discussions, MessagesSquare],
+  [m.actions_nav, repositoryTabs.actions, CirclePlay],
+  [m.projects_nav, repositoryTabs.projects, PanelsTopLeft],
+  [m.wiki_nav, repositoryTabs.wiki, BookOpen],
+  [m.insights_nav, repositoryTabs.pulse, ChartNoAxesCombined],
+  [m.security_nav, repositoryTabs.security, ShieldCheck],
 ] as const
 
 const projectTools = [
@@ -135,8 +148,8 @@ function RoutePage() {
       }
       sectionNavigation={sectionNavigation}
       renderNavigation={(showSettings) => (
-        <nav aria-label={m.repository()} className="page-subnav">
-          {tabs.map(([label, to]) => (
+        <nav key={path} aria-label={m.repository()} className="repo-nav">
+          {tabs.map(([label, to, Icon]) => (
             <RepositoryNavLink
               aria-current={
                 (to === repositoryTabs.documents && part === 'content') ||
@@ -151,14 +164,35 @@ function RoutePage() {
               to={to}
               params={params}
             >
+              <Icon aria-hidden />
               {label()}
             </RepositoryNavLink>
           ))}
           {showSettings && (
             <RepositoryNavLink to="/repositories/$ownerId/$repositoryId/settings" params={params}>
+              <Settings aria-hidden />
               {m.settings()}
             </RepositoryNavLink>
           )}
+          <details className="repo-more">
+            <summary>
+              {m.repo_more()} <ChevronDown aria-hidden />
+            </summary>
+            <div>
+              {tabs.slice(2).map(([label, to, Icon]) => (
+                <RepositoryNavLink key={to} to={to} params={params}>
+                  <Icon aria-hidden />
+                  {label()}
+                </RepositoryNavLink>
+              ))}
+              {showSettings && (
+                <RepositoryNavLink to={repositoryTabs.settings} params={params}>
+                  <Settings aria-hidden />
+                  {m.settings()}
+                </RepositoryNavLink>
+              )}
+            </div>
+          </details>
         </nav>
       )}
     >

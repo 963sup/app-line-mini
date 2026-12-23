@@ -5,6 +5,8 @@ import { formatDateTime } from '@/interfaces/app/i18n/i18n-formatting.model'
 import { download } from '@/interfaces/shadcn/lib/download'
 import * as m from '@/interfaces/app/i18n/generated/messages.js'
 import { NativeSelect, NativeSelectOption } from '@/interfaces/shadcn/components/ui/native-select'
+import { Badge } from '@/interfaces/shadcn/components/ui/badge'
+import { CircleCheck, CircleSlash, CircleX, Clock } from 'lucide-react'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
@@ -78,6 +80,11 @@ function WorkflowActions({
     failure: m.workflow_failed(),
     cancelled: m.workflow_cancelled(),
   }
+  const [filter, setFilter] = useState('')
+  const runs = query.data?.filter(
+    (run) =>
+      runId || !filter || (run.conclusion ?? run.attempts.at(-1)?.status ?? 'queued') === filter,
+  )
   const showWorkflow = !runId && workflow === snapshotWorkflow
   const needsSettings = showWorkflow || !!runId
   const settings = useView('workflow', {
@@ -199,121 +206,198 @@ function WorkflowActions({
           )}
         </article>
       )}
+      {!runId && (
+        <div className="repo-toolbar resource-list-toolbar">
+          <strong>{m.filter_status()}</strong>
+          <Badge variant="secondary">{runs?.length ?? 0}</Badge>
+          <NativeSelect
+            className="ms-auto"
+            aria-label={m.filter_status()}
+            value={filter}
+            onChange={(e) => setFilter(e.target.value)}
+          >
+            <NativeSelectOption value="">{m.repo_all_states()}</NativeSelectOption>
+            {Object.entries(stateLabels)
+              .filter(([key]) => key !== 'skipped')
+              .map(([key, name]) => (
+                <NativeSelectOption key={key} value={key}>
+                  {name}
+                </NativeSelectOption>
+              ))}
+          </NativeSelect>
+        </div>
+      )}
       {query.isError ? (
         <p role="alert">{failureText(query.error)}</p>
       ) : !query.data ? (
         <p role="status">{m.loading()}</p>
-      ) : !query.data.length ? (
+      ) : !runs?.length ? (
         <p role="status" className="text-sm text-muted-foreground">
-          {m.no_runs()}
+          {filter ? m.repo_no_matches() : m.no_runs()}
         </p>
       ) : (
         <div className={runId ? 'grid gap-2' : 'resource-list'}>
-          {query.data.map((run) => (
-            <article
-              key={run.trigger.id}
-              className={runId ? 'grid gap-2 ui-panel' : 'grid gap-2 resource-list-row'}
-            >
-              <h3 className="font-medium">
-                {m.snapshot_inventory_nav()} · v{run.workflowVersion}
-              </h3>
-              {!runId &&
-                renderRun?.(
-                  run.trigger.id,
-                  formatDateTime(run.trigger.occurredAt) +
-                    ' · ' +
-                    stateLabels[run.conclusion ?? run.attempts.at(-1)?.status ?? 'queued'],
+          {runs.map((run) => {
+            const state = run.conclusion ?? run.attempts.at(-1)?.status ?? 'queued'
+            const Icon =
+              state === 'success'
+                ? CircleCheck
+                : state === 'failure'
+                  ? CircleX
+                  : state === 'cancelled'
+                    ? CircleSlash
+                    : Clock
+            return (
+              <article
+                key={run.trigger.id}
+                className={runId ? 'grid gap-2 ui-panel' : 'grid gap-2 resource-list-row'}
+              >
+                <h3 className="repo-toolbar font-medium">
+                  <Icon
+                    aria-hidden
+                    className={
+                      state === 'success'
+                        ? 'size-4 text-green-600'
+                        : state === 'failure'
+                          ? 'size-4 text-destructive'
+                          : 'size-4 text-muted-foreground'
+                    }
+                  />
+                  {m.snapshot_inventory_nav()} · v{run.workflowVersion}
+                  <Badge variant="outline">{stateLabels[state]}</Badge>
+                </h3>
+                {!runId && (
+                  <p className="repo-meta">
+                    <span>{run.trigger.type}</span>
+                    <code>{run.trigger.ref}</code>
+                    <code>{run.trigger.commitId.slice(0, 8)}</code>
+                  </p>
                 )}
-              {runId && (
-                <>
-                  <p>
-                    {m.trigger_event()}
-                    {run.trigger.type}
-                  </p>
-                  <p>
-                    {formatDateTime(run.trigger.occurredAt)} ·{' '}
-                    {stateLabels[run.conclusion ?? run.attempts.at(-1)?.status ?? 'queued']}
-                  </p>
+                {!runId && renderRun?.(run.trigger.id, formatDateTime(run.trigger.occurredAt))}
+                {runId && (
+                  <>
+                    <p>
+                      {m.trigger_event()}
+                      {run.trigger.type}
+                    </p>
+                    <p>
+                      {formatDateTime(run.trigger.occurredAt)} ·{' '}
+                      {stateLabels[run.conclusion ?? run.attempts.at(-1)?.status ?? 'queued']}
+                    </p>
 
-                  <p className="break-all text-sm">
-                    {run.trigger.ref} · {run.trigger.commitId}
-                  </p>
-                  <h4 className="font-semibold">{m.workflow_attempts()}</h4>
-                  <ol className="grid gap-2">
-                    {[...run.attempts].reverse().map((attempt) => {
-                      const elapsed = attemptTiming(
-                        attempt.queuedAt,
-                        attempt.startedAt,
-                        attempt.completedAt,
-                      )?.processingMs
-                      return (
-                        <li key={attempt.number} className="ui-panel grid gap-1 text-sm">
-                          <strong>
-                            {m.workflow_attempt_label({ n: attempt.number })} ·{' '}
-                            {stateLabels[attempt.conclusion ?? attempt.status]}
-                          </strong>
-                          {isAttemptTime(attempt.queuedAt) && (
-                            <time dateTime={new Date(attempt.queuedAt).toISOString()}>
-                              {formatDateTime(attempt.queuedAt)}
-                            </time>
+                    <p className="break-all text-sm">
+                      {run.trigger.ref} · {run.trigger.commitId}
+                    </p>
+                    <h4 className="font-semibold">{m.workflow_attempts()}</h4>
+                    <ol className="grid gap-2">
+                      {[...run.attempts].reverse().map((attempt) => {
+                        const elapsed = attemptTiming(
+                          attempt.queuedAt,
+                          attempt.startedAt,
+                          attempt.completedAt,
+                        )?.processingMs
+                        return (
+                          <li key={attempt.number} className="ui-panel grid gap-1 text-sm">
+                            <strong>
+                              {m.workflow_attempt_label({ n: attempt.number })} ·{' '}
+                              {stateLabels[attempt.conclusion ?? attempt.status]}
+                            </strong>
+                            {isAttemptTime(attempt.queuedAt) && (
+                              <time dateTime={new Date(attempt.queuedAt).toISOString()}>
+                                {formatDateTime(attempt.queuedAt)}
+                              </time>
+                            )}
+                            {elapsed !== undefined && <p>{elapsed} ms</p>}
+                            {attempt.jobs?.map((job) => (
+                              <details key={job.id} open={job.conclusion === 'failure'}>
+                                <summary className="cursor-pointer">
+                                  {job.number}. {job.id} · {stateLabels[job.conclusion]}{' '}
+                                  {job.reusedFrom !== undefined &&
+                                    m.workflow_reused({ n: job.reusedFrom })}
+                                </summary>
+                                {job.needs.length > 0 && (
+                                  <p>
+                                    {m.workflow_needs()} · {job.needs.join(', ')}
+                                  </p>
+                                )}
+                                <ol className="pl-4">
+                                  {job.steps.map((step) => (
+                                    <li key={step.id}>
+                                      {step.number}. {step.id} · {stateLabels[step.conclusion]}
+                                    </li>
+                                  ))}
+                                </ol>
+                              </details>
+                            ))}
+                            {attempt.log && (
+                              <p>
+                                {m.workflow_log()} · {attempt.log}
+                              </p>
+                            )}
+                            {attempt.artifact && (
+                              <details>
+                                <summary>{m.workflow_artifact()} · inventory.json</summary>
+                                <pre className="whitespace-pre-wrap break-all">
+                                  {JSON.stringify(attempt.artifact, null, 2)}
+                                </pre>
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={() => {
+                                    download(
+                                      'inventory.json',
+                                      new Blob([JSON.stringify(attempt.artifact, null, 2)], {
+                                        type: 'application/json',
+                                      }),
+                                    )
+                                  }}
+                                >
+                                  {m.workflow_download()}
+                                </Button>
+                              </details>
+                            )}
+                          </li>
+                        )
+                      })}
+                    </ol>
+                    {settings.data?.canRun && run.attempts.length > 0 && (
+                      <div className="flex flex-wrap gap-2">
+                        {run.conclusion === 'failure' &&
+                          run.attempts
+                            .at(-1)
+                            ?.jobs?.some((job) => job.conclusion === 'failure') && (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              disabled={busy || !settings.data.enabled || run.attempts.length >= 10}
+                              onClick={() =>
+                                send({
+                                  action: 'rerun',
+                                  failed_only: true,
+                                  runId: run.trigger.id,
+                                  expectedAttempt: run.attempts.length,
+                                })
+                              }
+                            >
+                              {m.workflow_retry_failed()}
+                            </Button>
                           )}
-                          {elapsed !== undefined && <p>{elapsed} ms</p>}
-                          {attempt.jobs?.map((job) => (
-                            <details key={job.id} open={job.conclusion === 'failure'}>
-                              <summary className="cursor-pointer">
-                                {job.number}. {job.id} · {stateLabels[job.conclusion]}{' '}
-                                {job.reusedFrom !== undefined &&
-                                  m.workflow_reused({ n: job.reusedFrom })}
-                              </summary>
-                              {job.needs.length > 0 && (
-                                <p>
-                                  {m.workflow_needs()} · {job.needs.join(', ')}
-                                </p>
-                              )}
-                              <ol className="pl-4">
-                                {job.steps.map((step) => (
-                                  <li key={step.id}>
-                                    {step.number}. {step.id} · {stateLabels[step.conclusion]}
-                                  </li>
-                                ))}
-                              </ol>
-                            </details>
-                          ))}
-                          {attempt.log && (
-                            <p>
-                              {m.workflow_log()} · {attempt.log}
-                            </p>
-                          )}
-                          {attempt.artifact && (
-                            <details>
-                              <summary>{m.workflow_artifact()} · inventory.json</summary>
-                              <pre className="whitespace-pre-wrap break-all">
-                                {JSON.stringify(attempt.artifact, null, 2)}
-                              </pre>
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                onClick={() => {
-                                  download(
-                                    'inventory.json',
-                                    new Blob([JSON.stringify(attempt.artifact, null, 2)], {
-                                      type: 'application/json',
-                                    }),
-                                  )
-                                }}
-                              >
-                                {m.workflow_download()}
-                              </Button>
-                            </details>
-                          )}
-                        </li>
-                      )
-                    })}
-                  </ol>
-                  {settings.data?.canRun && run.attempts.length > 0 && (
-                    <div className="flex flex-wrap gap-2">
-                      {run.conclusion === 'failure' &&
-                        run.attempts.at(-1)?.jobs?.some((job) => job.conclusion === 'failure') && (
+                        {run.conclusion === null ? (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            disabled={busy}
+                            onClick={() =>
+                              send({
+                                action: 'cancel',
+                                runId: run.trigger.id,
+                                expectedAttempt: run.attempts.at(-1)!.number,
+                              })
+                            }
+                          >
+                            {m.workflow_cancel_btn()}
+                          </Button>
+                        ) : (
                           <Button
                             size="sm"
                             variant="outline"
@@ -321,52 +405,21 @@ function WorkflowActions({
                             onClick={() =>
                               send({
                                 action: 'rerun',
-                                failed_only: true,
                                 runId: run.trigger.id,
-                                expectedAttempt: run.attempts.length,
+                                expectedAttempt: run.attempts.at(-1)!.number,
                               })
                             }
                           >
-                            {m.workflow_retry_failed()}
+                            {m.workflow_rerun_btn()}
                           </Button>
                         )}
-                      {run.conclusion === null ? (
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          disabled={busy}
-                          onClick={() =>
-                            send({
-                              action: 'cancel',
-                              runId: run.trigger.id,
-                              expectedAttempt: run.attempts.at(-1)!.number,
-                            })
-                          }
-                        >
-                          {m.workflow_cancel_btn()}
-                        </Button>
-                      ) : (
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          disabled={busy || !settings.data.enabled || run.attempts.length >= 10}
-                          onClick={() =>
-                            send({
-                              action: 'rerun',
-                              runId: run.trigger.id,
-                              expectedAttempt: run.attempts.at(-1)!.number,
-                            })
-                          }
-                        >
-                          {m.workflow_rerun_btn()}
-                        </Button>
-                      )}
-                    </div>
-                  )}
-                </>
-              )}
-            </article>
-          ))}
+                      </div>
+                    )}
+                  </>
+                )}
+              </article>
+            )
+          })}
         </div>
       )}
       <Button className="w-fit" variant="outline" size="sm" onClick={() => void query.refetch()}>

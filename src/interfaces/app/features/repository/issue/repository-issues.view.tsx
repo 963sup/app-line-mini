@@ -15,7 +15,7 @@ import { NativeSelect, NativeSelectOption } from '@/interfaces/shadcn/components
 import { MarkdownField } from '../repository-markdown-field.view'
 import { RepositoryMarkdown } from '../repository-markdown.view'
 import { CommentContent } from '../repository-comment-controls.view'
-import { CircleCheck, CircleDot, CircleSlash, Pencil, Search } from 'lucide-react'
+import { Pencil, Search } from 'lucide-react'
 import { Input } from '@/interfaces/shadcn/components/ui/input'
 import { useForm, useSelector } from '@tanstack/react-form'
 import './repository-issues.css'
@@ -24,6 +24,7 @@ import { ReadFailure } from '@/interfaces/app/feedback/feedback-read-failure.vie
 import { useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import { issueListOptions } from '../sources/repository-issue-requests.model'
+import type { IssueDisplay } from '../sources/repository-issue-requests.model'
 import type { IssueCommand } from '../commands/repository-write-issue.model'
 
 import { RepositoryMilestones } from '../milestone/repository-milestones.view'
@@ -45,7 +46,8 @@ import { IssueEvidenceReferences } from './repository-issue-evidence.view'
 
 import { IssueCreateForm } from './repository-issue-create-form.view'
 
-import { IssueRows, issueCloseLabels } from './repository-issue-rows.view'
+import { IssueStateIcon, issueCloseLabels, issueStateLabel } from './repository-issue-state.view'
+import { IssueRows } from './repository-issue-rows.view'
 
 type IssueProps = {
   canWrite: boolean
@@ -191,6 +193,7 @@ export function RepositoryIssues({
   }
   return (
     <IssueList
+      key={JSON.stringify([subject, ownerId, repositoryId])}
       subject={subject}
       ownerId={ownerId}
       repositoryId={repositoryId}
@@ -243,7 +246,7 @@ function IssueList({
   | 'renderIssueLink'
   | 'renderMentionPicker'
 > & {
-  source: Array<Issue>
+  source: Array<IssueDisplay>
   actions: (issue: Issue) => ReactNode
   change: ReturnType<typeof useIssueChange>
 }) {
@@ -251,10 +254,40 @@ function IssueList({
   const term = list?.term ?? ''
   const closed = list?.closed ?? false
   const now = view === 'recent' ? Date.now() : 0
-  const { issues, openCount, closedCount } = useMemo(
-    () => selectIssueView(source, subject, { view, term, closed }, now),
-    [source, subject, view, term, closed, now],
-  )
+  const [label, setLabel] = useState('')
+  const [milestone, setMilestone] = useState('')
+  const [person, setPerson] = useState('')
+  const [order, setOrder] = useState('')
+  const {
+    issues,
+    openCount,
+    closedCount,
+    labels: labelOptions,
+    milestones: milestoneOptions,
+    people: assigneeOptions,
+  } = useMemo(() => {
+    const labels = new Map<string, string>()
+    const milestones = new Map<string, string>()
+    const people = new Set<string>()
+    for (const row of source) {
+      for (const tag of row.labels ?? []) labels.set(String(tag.id), tag.name)
+      if (row.milestone) milestones.set(String(row.milestone.number), row.milestone.title)
+      if (row.assignee?.login) people.add(row.assignee.login)
+    }
+    const filtered = source.filter(
+      (row) =>
+        (!label || row.labels?.some((tag) => String(tag.id) === label)) &&
+        (!milestone || String(row.milestone?.number) === milestone) &&
+        (!person || (person === ':none' ? !row.assigneeId : row.assignee?.login === person)),
+    )
+    const result = selectIssueView(filtered, subject, { view, term, closed }, now)
+    const ordered = [...result.issues]
+    if (order === 'oldest') ordered.sort((a, b) => a.number - b.number)
+    if (order === 'newest') ordered.sort((a, b) => b.number - a.number)
+    if (order === 'comments')
+      ordered.sort((a, b) => (b.commentCount ?? 0) - (a.commentCount ?? 0) || b.number - a.number)
+    return { ...result, issues: ordered, labels, milestones, people }
+  }, [source, subject, view, term, closed, now, label, milestone, person, order])
   return (
     <section
       aria-label="Repository Issues"
@@ -297,7 +330,7 @@ function IssueList({
               {m.search_button()}
             </Button>
           </form>
-          <div className="flex min-w-0 items-center">
+          <div className="repo-toolbar resource-list-toolbar">
             {list.view === 'recent' ? (
               <p className="px-2 text-sm">{m.recent_issue_count({ count: issues.length })}</p>
             ) : (
@@ -322,6 +355,55 @@ function IssueList({
                 </Button>
               </ButtonGroup>
             )}
+            <div className="repo-toolbar ms-auto">
+              <NativeSelect
+                aria-label={m.labels_nav()}
+                value={label}
+                onChange={(e) => setLabel(e.target.value)}
+              >
+                <NativeSelectOption value="">{m.repo_filter_label()}</NativeSelectOption>
+                {[...labelOptions].map(([id, name]) => (
+                  <NativeSelectOption key={id} value={id}>
+                    {name}
+                  </NativeSelectOption>
+                ))}
+              </NativeSelect>
+              <NativeSelect
+                aria-label={m.milestones_nav()}
+                value={milestone}
+                onChange={(e) => setMilestone(e.target.value)}
+              >
+                <NativeSelectOption value="">{m.repo_filter_milestone()}</NativeSelectOption>
+                {[...milestoneOptions].map(([id, name]) => (
+                  <NativeSelectOption key={id} value={id}>
+                    {name}
+                  </NativeSelectOption>
+                ))}
+              </NativeSelect>
+              <NativeSelect
+                aria-label={m.repo_all_people()}
+                value={person}
+                onChange={(e) => setPerson(e.target.value)}
+              >
+                <NativeSelectOption value="">{m.repo_all_people()}</NativeSelectOption>
+                <NativeSelectOption value=":none">{m.unassigned()}</NativeSelectOption>
+                {[...assigneeOptions].map((login) => (
+                  <NativeSelectOption key={login} value={login}>
+                    @{login}
+                  </NativeSelectOption>
+                ))}
+              </NativeSelect>
+              <NativeSelect
+                aria-label={m.sort()}
+                value={order}
+                onChange={(e) => setOrder(e.target.value)}
+              >
+                <NativeSelectOption value="">{m.repo_order()}</NativeSelectOption>
+                <NativeSelectOption value="newest">{m.repo_newest()}</NativeSelectOption>
+                <NativeSelectOption value="oldest">{m.repo_oldest()}</NativeSelectOption>
+                <NativeSelectOption value="comments">{m.repo_most_comments()}</NativeSelectOption>
+              </NativeSelect>
+            </div>
           </div>
         </>
       )}
@@ -395,7 +477,7 @@ function IssueDetail({
   | 'evidencePicker'
   | 'renderMentionPicker'
 > & {
-  issue: Issue & { timeline: ReturnType<typeof timelineRows> }
+  issue: IssueDisplay & { timeline: ReturnType<typeof timelineRows> }
   canTriage: boolean
   canWrite: boolean
   actions: ReactNode
@@ -428,11 +510,6 @@ function IssueDetail({
     },
   })
   const comment = useSelector(reply.store, (state) => state.values.comment)
-  const StateIcon = !issue.closeReason
-    ? CircleDot
-    : issue.closeReason === 'completed'
-      ? CircleCheck
-      : CircleSlash
   const timeline = issue.timeline
   return (
     <section
@@ -444,12 +521,8 @@ function IssueDetail({
           {issue.title} <span className="font-normal text-muted-foreground">#{issue.number}</span>
         </h2>
         <span className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium">
-          <StateIcon
-            aria-hidden="true"
-            className="issue-state-icon"
-            data-state={issue.closeReason ?? 'open'}
-          />
-          {issue.closeReason ? issueCloseLabels[issue.closeReason]() : m.open()}
+          <IssueStateIcon reason={issue.closeReason} />
+          {issueStateLabel(issue.closeReason)}
         </span>
       </header>
       <div className="issue-layout">
@@ -556,7 +629,11 @@ function IssueDetail({
             </details>
           )}
           <section className="issue-conversation" aria-label={m.issue_comment()}>
-            <Participants author={issue.createdBy} actors={issue.participants ?? []} />
+            <Participants
+              authorName={issue.user?.login}
+              author={issue.createdBy}
+              actors={issue.participants ?? []}
+            />
             <ol aria-label={m.issue_timeline()} className="grid gap-2 border-s ps-3 empty:hidden">
               {timeline.map((entry) => {
                 const c = entry.kind === 'comment' ? entry.comment : undefined
