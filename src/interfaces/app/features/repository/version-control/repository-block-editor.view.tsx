@@ -160,14 +160,13 @@ export function BlockList({
           !labelIds?.includes(slots.filterId)
         )
           return null
-        const created = slots.origins
-          ?.get(resourceId + ':' + id)
-          ?.filter(
-            (issue) =>
-              !issues?.some(
-                (ref) => ref.repositoryId === scope.repositoryId && ref.id === String(issue.number),
-              ),
-          )
+        const links = new Map<string, BlockReference>()
+        for (const issue of slots.origins?.get(resourceId + ':' + id) ?? []) {
+          const ref = { kind: 'issue', repositoryId: scope.repositoryId, id: String(issue.number) }
+          links.set(referenceKey(ref), ref)
+        }
+        for (const ref of issues ?? []) links.set(referenceKey(ref), ref)
+        const orderedIssues = [...links.values()].sort((a, b) => Number(a.id) - Number(b.id))
         const hash = 'block.' + resourceId + '.' + id
         const mentions =
           typeof value === 'string' ? undefined : index.incoming.get(referenceKey(value))
@@ -196,13 +195,18 @@ export function BlockList({
                 </span>
               )}
               <BlockLabels labels={slots.labels} ids={labelIds} />
-              {created?.map((issue) => (
-                <span key={issue.id} className="rounded-md bg-muted px-2 py-1 text-xs font-medium">
-                  {reference(
-                    { kind: 'issue', repositoryId: scope.repositoryId, id: String(issue.number) },
-                    index,
-                    slots,
-                    branch,
+              {orderedIssues.map((ref) => (
+                <span
+                  key={referenceKey(ref)}
+                  className="inline-flex items-center gap-1 rounded-md bg-muted px-2 py-1 text-xs font-medium"
+                >
+                  {reference(ref, index, slots, branch)}
+                  {(index.incoming.get(referenceKey(ref))?.length ?? 0) > 1 && (
+                    <Sources
+                      slots={slots}
+                      branch={branch}
+                      sources={index.incoming.get(referenceKey(ref))}
+                    />
                   )}
                 </span>
               ))}
@@ -220,21 +224,6 @@ export function BlockList({
                   sourceBlock={{ branch, commitId, documentId: resourceId, blockId: id }}
                 />
               )}
-              {issues?.map((ref) => (
-                <span
-                  key={referenceKey(ref)}
-                  className="inline-flex items-center gap-1 rounded-md bg-muted px-2 py-1 text-xs font-medium"
-                >
-                  {reference(ref, index, slots, branch)}
-                  {(index.incoming.get(referenceKey(ref))?.length ?? 0) > 1 && (
-                    <Sources
-                      slots={slots}
-                      branch={branch}
-                      sources={index.incoming.get(referenceKey(ref))}
-                    />
-                  )}
-                </span>
-              ))}
               {mentions && mentions.length > 1 && (
                 <Sources slots={slots} branch={branch} sources={mentions} />
               )}
