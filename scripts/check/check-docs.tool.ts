@@ -191,8 +191,7 @@ export function auditDocs(
       !lineDocuments.has(file) &&
       !/^(?:[a-z0-9]+(?:[.-][a-z0-9]+)*|AGENTS(?:\.override)?|README|ARCHITECTURE|TODO|PLAN|SPEC|DESIGN|PRD|GLOSSARY|INVARIANTS|TRACEABILITY|COMPONENTS|CLAUDE|SKILL)\.md$/.test(
         name,
-      ) &&
-      !/^\.agents\/skills\/.+\/(?:API_REFERENCE|CALLOUTS|EMBEDS|PROPERTIES)\.md$/.test(file)
+      )
     )
       errors.push('invalid name ' + file)
     if (['PLAN.md', 'TODO.md', 'DESIGN.md', 'docs/design/line/rich-menu.md'].includes(file))
@@ -447,7 +446,10 @@ if (import.meta.main && process.argv.includes('--write')) {
     .split('\0')
     .filter((p) => p && existsSync(p) && statSync(p).isFile())
   const files = new Map(
-    paths.filter((p) => /\.(?:md|markdown)$/i.test(p)).map((p) => [p, readFileSync(p, 'utf8')]),
+    // Upstream skill manuals have their own navigation and formatting conventions.
+    paths
+      .filter((p) => !p.startsWith('.agents/skills/') && /\.(?:md|markdown)$/i.test(p))
+      .map((p) => [p, readFileSync(p, 'utf8')]),
   )
   const oracles = new Map(
     paths
