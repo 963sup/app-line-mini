@@ -33,7 +33,7 @@ export function IssueCreateForm(props: CreateProps) {
   const [mounted, setMounted] = useState(!props.sourceBlock)
   if (!mounted)
     return (
-      <Button type="button" size="sm" variant="ghost" onClick={() => setMounted(true)}>
+      <Button type="button" size="sm" variant="outline" onClick={() => setMounted(true)}>
         {m.create_issue()}
       </Button>
     )
@@ -89,13 +89,17 @@ function CreateDraft({
     draft.setFieldValue(field, value)
   }
   return (
-    <Collapsible open={createOpen} onOpenChange={setCreateOpen} className="issue-create">
+    <Collapsible
+      open={createOpen}
+      onOpenChange={setCreateOpen}
+      className="issue-create min-w-0 data-open:basis-full"
+    >
       <CollapsibleTrigger
         render={
           <Button size="sm" variant="outline" ref={createTrigger} className="ms-auto flex w-fit" />
         }
       >
-        {sourceBlock ? m.create_issue() : 'New issue'}
+        {m.create_issue()}
       </CollapsibleTrigger>
       <CollapsibleContent keepMounted className="mt-3">
         <form

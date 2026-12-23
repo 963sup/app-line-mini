@@ -117,6 +117,7 @@
   "extraction_output": "The result is incomplete or invalid. Extract fewer pages at a time. No document was saved.",
   "extraction_limit": "The result exceeds 200 items per PDF. Split the PDF into smaller files.",
   "extraction_access": "Repository permissions could not be verified. Try again later.",
+  "extraction_document": "Work items",
   "extraction_preview": "Review work items",
   "extraction_name": "Work item",
   "extraction_quantity": "Quantity",

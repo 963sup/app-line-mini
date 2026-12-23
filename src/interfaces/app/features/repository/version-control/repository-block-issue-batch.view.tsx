@@ -74,7 +74,10 @@ export function BlockIssueBatch({
   })
   if (!choices.length && !progress) return null
   return (
-    <details className="p-3 text-sm" onToggle={(e) => setOpen(e.currentTarget.open)}>
+    <details
+      className="mx-4 my-2 rounded-md bg-muted/50 px-3 py-2 text-sm font-medium"
+      onToggle={(e) => setOpen(e.currentTarget.open)}
+    >
       <summary className="cursor-pointer">{m.block_batch()}</summary>
       {open && (
         <div className="grid gap-2 py-2">

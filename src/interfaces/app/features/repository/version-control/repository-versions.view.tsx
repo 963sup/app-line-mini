@@ -592,9 +592,18 @@ function VersionWorkspace({
                       >
                         <div className="flex items-center gap-2 px-4 pt-4 pb-2">
                           <FileText className="size-4 text-muted-foreground" />
-                          <strong className="min-w-0 flex-1 break-all text-base">
-                            {entry.resourceId}
-                          </strong>
+                          <div className="min-w-0 flex-1 wrap-anywhere">
+                            {/^items-[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(
+                              entry.resourceId,
+                            ) ? (
+                              <>
+                                <strong className="text-base">{m.extraction_document()}</strong>
+                                <p className="text-xs text-muted-foreground">{entry.resourceId}</p>
+                              </>
+                            ) : (
+                              <strong className="text-base">{entry.resourceId}</strong>
+                            )}
+                          </div>
 
                           {writable && (
                             <Button

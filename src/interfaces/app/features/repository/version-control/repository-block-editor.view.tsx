@@ -152,7 +152,7 @@ export function BlockList({
 }) {
   if (!blocks.length) return <p className="p-3 text-sm">{m.block_empty()}</p>
   return (
-    <ol className="grid gap-0.5 px-2 pb-3">
+    <ol className="grid min-w-0 divide-y border-t px-2">
       {blocks.map(({ id, value, issues, labelIds }) => {
         if (
           slots.filterId &&
@@ -175,14 +175,14 @@ export function BlockList({
           <li
             key={id}
             id={hash}
-            className="flex min-w-0 scroll-mt-24 items-start gap-2 rounded-md p-2 text-sm leading-relaxed hover:bg-muted/40 target:bg-accent"
+            className="flex min-w-0 scroll-mt-24 items-start gap-2 px-2 py-3 text-sm leading-relaxed hover:bg-muted/40 target:bg-accent"
           >
-            <div className="min-w-0 flex-1 whitespace-pre-wrap break-words">
+            <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2 whitespace-pre-wrap wrap-anywhere">
               {typeof value === 'string' ? (
                 onEdit ? (
                   <button
                     type="button"
-                    className="block w-full min-h-6 cursor-text rounded-sm text-left whitespace-pre-wrap focus-visible:ring-2 focus-visible:ring-ring"
+                    className="min-h-7 min-w-0 basis-full cursor-text rounded-sm text-left font-medium whitespace-pre-wrap wrap-anywhere sm:flex-1 focus-visible:ring-2 focus-visible:ring-ring"
                     onClick={() => onEdit(id)}
                   >
                     {value || m.block_empty()}
@@ -197,7 +197,7 @@ export function BlockList({
               )}
               <BlockLabels labels={slots.labels} ids={labelIds} />
               {created?.map((issue) => (
-                <span key={issue.id} className="mr-2">
+                <span key={issue.id} className="rounded-md bg-muted px-2 py-1 text-xs font-medium">
                   {reference(
                     { kind: 'issue', repositoryId: scope.repositoryId, id: String(issue.number) },
                     index,
@@ -221,7 +221,10 @@ export function BlockList({
                 />
               )}
               {issues?.map((ref) => (
-                <span key={referenceKey(ref)} className="ml-2 inline-flex items-center gap-1">
+                <span
+                  key={referenceKey(ref)}
+                  className="inline-flex items-center gap-1 rounded-md bg-muted px-2 py-1 text-xs font-medium"
+                >
                   {reference(ref, index, slots, branch)}
                   {(index.incoming.get(referenceKey(ref))?.length ?? 0) > 1 && (
                     <Sources

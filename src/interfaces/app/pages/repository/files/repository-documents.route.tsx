@@ -111,11 +111,10 @@ function RoutePage() {
                     params={{ ...target, number: Number(ref.id) }}
                   >
                     {ref.kind === 'issue'
-                      ? 'Issue'
+                      ? m.view_issue_number_full({ number: ref.id })
                       : ref.kind === 'discussion'
-                        ? 'Discussion'
-                        : 'PR'}{' '}
-                    #{ref.id}
+                        ? 'Discussion #' + ref.id
+                        : 'PR #' + ref.id}
                   </RepositoryLink>
                 )
               if (ref.kind === 'document' || ref.kind === 'block')

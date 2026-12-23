@@ -98,7 +98,8 @@ export function IssueRows({
               >
                 <div className="issue-row-summary">
                   <Button
-                    className="issue-row-toggle"
+                    variant="ghost"
+                    className="issue-row-toggle h-auto min-h-11 min-w-0 items-start px-0 py-1 whitespace-normal"
                     type="button"
                     aria-label={`#${issue.number} ${issue.title} · ${status}`}
                     aria-expanded={expanded}

@@ -15,7 +15,7 @@ import { NativeSelect, NativeSelectOption } from '@/interfaces/shadcn/components
 import { MarkdownField } from '../repository-markdown-field.view'
 import { RepositoryMarkdown } from '../repository-markdown.view'
 import { CommentContent } from '../repository-comment-controls.view'
-import { Pencil, Search } from 'lucide-react'
+import { CircleCheck, CircleDot, CircleSlash, Pencil, Search } from 'lucide-react'
 import { Input } from '@/interfaces/shadcn/components/ui/input'
 import { useForm, useSelector } from '@tanstack/react-form'
 import './repository-issues.css'
@@ -274,7 +274,7 @@ function IssueList({
         <>
           <form
             key={list.term}
-            className="flex flex-wrap gap-2"
+            className="flex flex-wrap items-center gap-2"
             onSubmit={(event) => {
               event.preventDefault()
               list.onTerm(formText(new FormData(event.currentTarget).get('q')).trim())
@@ -293,11 +293,11 @@ function IssueList({
                 <Search aria-hidden="true" />
               </InputGroupAddon>
             </InputGroup>
-            <Button size="sm" type="submit" variant="outline">
+            <Button type="submit" variant="outline">
               {m.search_button()}
             </Button>
           </form>
-          <div className="repository-tabs resource-list-toolbar">
+          <div className="flex min-w-0 items-center">
             {list.view === 'recent' ? (
               <p className="px-2 text-sm">{m.recent_issue_count({ count: issues.length })}</p>
             ) : (
@@ -305,20 +305,20 @@ function IssueList({
                 <Button
                   size="sm"
                   type="button"
-                  variant={list.closed ? 'outline' : 'default'}
+                  variant={list.closed ? 'ghost' : 'secondary'}
                   aria-pressed={!list.closed}
                   onClick={() => list.onState(false)}
                 >
-                  Open · {openCount}
+                  {m.open_count({ count: openCount })}
                 </Button>
                 <Button
                   size="sm"
                   type="button"
-                  variant={list.closed ? 'default' : 'outline'}
+                  variant={list.closed ? 'secondary' : 'ghost'}
                   aria-pressed={list.closed}
                   onClick={() => list.onState(true)}
                 >
-                  Closed · {closedCount}
+                  {m.closed_count({ count: closedCount })}
                 </Button>
               </ButtonGroup>
             )}
@@ -428,232 +428,256 @@ function IssueDetail({
     },
   })
   const comment = useSelector(reply.store, (state) => state.values.comment)
+  const StateIcon = !issue.closeReason
+    ? CircleDot
+    : issue.closeReason === 'completed'
+      ? CircleCheck
+      : CircleSlash
   const timeline = issue.timeline
   return (
     <section
       aria-label="Repository Issues"
-      className="repository-issues issue-detail grid gap-2 text-sm"
+      className="repository-issues issue-detail grid gap-4 text-sm"
     >
-      <h2 className="text-lg font-semibold">
-        #{issue.number} {issue.title} ·{' '}
-        {issue.closeReason ? issueCloseLabels[issue.closeReason]() : m.open()}
-      </h2>
-      {contentDraft && issue.canEditContent && !archived ? (
-        <form
-          className="grid gap-2 ui-panel"
-          onSubmit={(event) => {
-            event.preventDefault()
-            change.mutate(
-              {
-                action: 'edit',
-                issueNumber: issue.number,
-                expectedContentRevision: contentDraft.revision,
-                title: contentDraft.title,
-                body: contentDraft.body,
-              },
-              { onSuccess: () => setContentDraft(undefined) },
-            )
-          }}
-        >
-          <label>
-            {m.issue_new_title()}
-            <Input
-              required
-              maxLength={512}
-              value={contentDraft.title}
-              disabled={change.isPending}
-              onChange={(event) => setContentDraft({ ...contentDraft, title: event.target.value })}
-            />
-          </label>
-          <MarkdownField
-            label={m.issue_new_body()}
-            required={false}
-            disabled={change.isPending}
-            value={contentDraft.body}
-            onValueChange={(body) => setContentDraft({ ...contentDraft, body })}
-            renderMentionPicker={renderMentionPicker}
+      <header className="flex flex-wrap items-center gap-2 border-b pb-3">
+        <h2 className="min-w-0 font-semibold">
+          {issue.title} <span className="font-normal text-muted-foreground">#{issue.number}</span>
+        </h2>
+        <span className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium">
+          <StateIcon
+            aria-hidden="true"
+            className="issue-state-icon"
+            data-state={issue.closeReason ?? 'open'}
           />
-          <div className="flex flex-wrap gap-2">
-            <Button
-              size="sm"
-              variant="default"
-              data-operation-id="repository.issue.edit"
-              type="submit"
-              disabled={change.isPending || !contentDraft.title.trim()}
-            >
-              {m.save_issue_content()}
-            </Button>
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              disabled={change.isPending}
-              onClick={() => setContentDraft(undefined)}
-            >
-              {m.cancel()}
-            </Button>
-          </div>
-        </form>
-      ) : (
-        <>
-          {issue.body && <RepositoryMarkdown label={m.issue_body()} content={issue.body} />}
-          {!archived && issue.canEditContent && (
-            <Button
-              data-operation-id="repository.issue.edit"
-              type="button"
-              variant="outline"
-              size="sm"
-              className="w-fit"
-              disabled={change.isPending}
-              onClick={() =>
-                setContentDraft({
-                  title: issue.title,
-                  body: issue.body ?? '',
-                  revision: issue.contentRevision ?? 1,
-                })
-              }
-            >
-              <Pencil aria-hidden="true" /> {m.edit_issue()}
-            </Button>
-          )}
-        </>
-      )}
-      {!!issue.contentHistory?.length && (
-        <details className="ui-panel">
-          <summary>{m.issue_content_revisions()}</summary>
-          <ul className="grid gap-2">
-            {issue.contentHistory.map((revision) => (
-              <li key={revision.revision} className="grid gap-1">
-                <p className="text-xs text-muted-foreground">
-                  {m.revision()} {revision.revision} · {revision.replacedBy} ·{' '}
-                  {formatDateTime(revision.replacedAt)}
-                </p>
-                <p>{revision.title}</p>
-                {revision.body && (
-                  <RepositoryMarkdown label={m.issue_old_body()} content={revision.body} />
-                )}
-              </li>
-            ))}
-          </ul>
-        </details>
-      )}
-      <section aria-label={m.issue_comment()}>
-        <Participants author={issue.createdBy} actors={issue.participants ?? []} />
-        <ol aria-label={m.issue_timeline()} className="grid gap-2 border-s ps-3">
-          {timeline.map((entry) => {
-            const c = entry.kind === 'comment' ? entry.comment : undefined
-            return (
-              <li
-                key={entry.kind + ':' + entry.id}
-                className={
-                  entry.kind === 'comment' ? 'ui-panel grid gap-1' : 'grid gap-1 px-3 py-2'
-                }
-              >
-                <p className="flex flex-wrap gap-2 text-xs text-muted-foreground">
-                  <span>
-                    {entry.kind === 'comment' ? m.author() : m.actor()}：
-                    {entry.actorId || m.unknown()}
-                  </span>
-                  {entry.at === undefined ? (
-                    <span>{m.unknown_time()}</span>
-                  ) : (
-                    <time dateTime={new Date(entry.at).toISOString()}>
-                      {formatDateTime(entry.at)}
-                    </time>
-                  )}
-                </p>
-                {c ? (
-                  <CommentContent
-                    kind="issue"
-                    comment={c}
-                    editable={!archived && c.authorId === subject}
-                    moderatable={!archived && canWrite && c.authorId !== subject}
-                    reactionsWritable={!archived}
-                    pending={change.isPending}
-                    renderMentionPicker={renderMentionPicker}
-                    change={(command) => change.mutate({ ...command, issueNumber: issue.number })}
-                  />
-                ) : (
-                  entry.kind === 'event' && (
-                    <p className="whitespace-pre-wrap break-words">
-                      {describeIssueTimeline(entry.event)}
-                    </p>
-                  )
-                )}
-              </li>
-            )
-          })}
-        </ol>
-        {!archived && (
-          <>
+          {issue.closeReason ? issueCloseLabels[issue.closeReason]() : m.open()}
+        </span>
+      </header>
+      <div className="issue-layout">
+        <div className="grid min-w-0 content-start gap-4">
+          {contentDraft && issue.canEditContent && !archived ? (
             <form
-              onSubmit={(e) => {
-                e.preventDefault()
-                void reply.handleSubmit()
+              className="grid gap-2 ui-panel"
+              onSubmit={(event) => {
+                event.preventDefault()
+                change.mutate(
+                  {
+                    action: 'edit',
+                    issueNumber: issue.number,
+                    expectedContentRevision: contentDraft.revision,
+                    title: contentDraft.title,
+                    body: contentDraft.body,
+                  },
+                  { onSuccess: () => setContentDraft(undefined) },
+                )
               }}
             >
+              <label>
+                {m.issue_new_title()}
+                <Input
+                  required
+                  maxLength={512}
+                  value={contentDraft.title}
+                  disabled={change.isPending}
+                  onChange={(event) =>
+                    setContentDraft({ ...contentDraft, title: event.target.value })
+                  }
+                />
+              </label>
               <MarkdownField
-                label={m.issue_comment_content()}
-                value={comment}
+                label={m.issue_new_body()}
+                required={false}
                 disabled={change.isPending}
+                value={contentDraft.body}
+                onValueChange={(body) => setContentDraft({ ...contentDraft, body })}
                 renderMentionPicker={renderMentionPicker}
-                onValueChange={(value) => {
-                  reply.setFieldValue('comment', value)
-                  setCommentId(crypto.randomUUID())
-                }}
               />
-              <Button
-                size="sm"
-                variant="default"
-                type="submit"
-                disabled={change.isPending || !comment.trim()}
-              >
-                {m.add_issue_comment()}
-              </Button>
+              <div className="flex flex-wrap items-center gap-2">
+                <Button
+                  size="sm"
+                  variant="default"
+                  data-operation-id="repository.issue.edit"
+                  type="submit"
+                  disabled={change.isPending || !contentDraft.title.trim()}
+                >
+                  {m.save_issue_content()}
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  disabled={change.isPending}
+                  onClick={() => setContentDraft(undefined)}
+                >
+                  {m.cancel()}
+                </Button>
+              </div>
             </form>
-          </>
-        )}
-      </section>
-      {change.isError && <p role="alert">{failureText(change.error)}</p>}
-      <div className="issue-panels">
-        {renderEvidence && (
-          <IssueEvidenceReferences
-            issue={issue}
-            subject={subject}
-            ownerId={ownerId}
-            canManage={canWrite}
-            renderEvidence={renderEvidence}
-            evidencePicker={evidencePicker}
+          ) : (
+            <>
+              {issue.body && <RepositoryMarkdown label={m.issue_body()} content={issue.body} />}
+              {!archived && issue.canEditContent && (
+                <Button
+                  data-operation-id="repository.issue.edit"
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="w-fit"
+                  disabled={change.isPending}
+                  onClick={() =>
+                    setContentDraft({
+                      title: issue.title,
+                      body: issue.body ?? '',
+                      revision: issue.contentRevision ?? 1,
+                    })
+                  }
+                >
+                  <Pencil aria-hidden="true" /> {m.edit_issue()}
+                </Button>
+              )}
+            </>
+          )}
+          {!!issue.contentHistory?.length && (
+            <details className="ui-panel">
+              <summary>{m.issue_content_revisions()}</summary>
+              <ul className="grid gap-2">
+                {issue.contentHistory.map((revision) => (
+                  <li key={revision.revision} className="grid gap-1">
+                    <p className="text-xs text-muted-foreground">
+                      {m.revision()} {revision.revision} · {revision.replacedBy} ·{' '}
+                      {formatDateTime(revision.replacedAt)}
+                    </p>
+                    <p>{revision.title}</p>
+                    {revision.body && (
+                      <RepositoryMarkdown label={m.issue_old_body()} content={revision.body} />
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
+          <section className="issue-conversation" aria-label={m.issue_comment()}>
+            <Participants author={issue.createdBy} actors={issue.participants ?? []} />
+            <ol aria-label={m.issue_timeline()} className="grid gap-2 border-s ps-3 empty:hidden">
+              {timeline.map((entry) => {
+                const c = entry.kind === 'comment' ? entry.comment : undefined
+                return (
+                  <li
+                    key={entry.kind + ':' + entry.id}
+                    className={
+                      entry.kind === 'comment' ? 'ui-panel grid gap-1' : 'grid gap-1 px-3 py-2'
+                    }
+                  >
+                    <p className="flex flex-wrap gap-2 text-xs text-muted-foreground">
+                      <span>
+                        {entry.kind === 'comment' ? m.author() : m.actor()}：
+                        {entry.actorId || m.unknown()}
+                      </span>
+                      {entry.at === undefined ? (
+                        <span>{m.unknown_time()}</span>
+                      ) : (
+                        <time dateTime={new Date(entry.at).toISOString()}>
+                          {formatDateTime(entry.at)}
+                        </time>
+                      )}
+                    </p>
+                    {c ? (
+                      <CommentContent
+                        kind="issue"
+                        comment={c}
+                        editable={!archived && c.authorId === subject}
+                        moderatable={!archived && canWrite && c.authorId !== subject}
+                        reactionsWritable={!archived}
+                        pending={change.isPending}
+                        renderMentionPicker={renderMentionPicker}
+                        change={(command) =>
+                          change.mutate({ ...command, issueNumber: issue.number })
+                        }
+                      />
+                    ) : (
+                      entry.kind === 'event' && (
+                        <p className="whitespace-pre-wrap break-words">
+                          {describeIssueTimeline(entry.event)}
+                        </p>
+                      )
+                    )}
+                  </li>
+                )
+              })}
+            </ol>
+            {!archived && (
+              <>
+                <form
+                  className="grid min-w-0 gap-3 border-t pt-3"
+                  onSubmit={(e) => {
+                    e.preventDefault()
+                    void reply.handleSubmit()
+                  }}
+                >
+                  <MarkdownField
+                    label={m.issue_comment_content()}
+                    value={comment}
+                    disabled={change.isPending}
+                    renderMentionPicker={renderMentionPicker}
+                    onValueChange={(value) => {
+                      reply.setFieldValue('comment', value)
+                      setCommentId(crypto.randomUUID())
+                    }}
+                  />
+                  <Button
+                    size="sm"
+                    variant="default"
+                    type="submit"
+                    className="justify-self-end"
+                    disabled={change.isPending || !comment.trim()}
+                  >
+                    {m.add_issue_comment()}
+                  </Button>
+                </form>
+              </>
+            )}
+          </section>
+          {change.isError && <p role="alert">{failureText(change.error)}</p>}
+          {actions}
+        </div>
+        <div className="issue-panels">
+          {renderEvidence && (
+            <IssueEvidenceReferences
+              issue={issue}
+              subject={subject}
+              ownerId={ownerId}
+              canManage={canWrite}
+              renderEvidence={renderEvidence}
+              evidencePicker={evidencePicker}
+            />
+          )}
+          <RepositoryLabels
+            scope={{ subject, repositoryId }}
+            canWrite={canWrite}
+            target={{ kind: 'issue', id: issue.id }}
           />
-        )}
-        <RepositoryLabels
-          scope={{ subject, repositoryId }}
-          canWrite={canWrite}
-          target={{ kind: 'issue', id: issue.id }}
-        />
-        <RepositoryMilestones
-          scope={{ subject, repositoryId }}
-          canWrite={canWrite}
-          issueId={issue.id}
-        />
-        {renderRelation && (
-          <WorkGraph
-            subject={subject}
-            issue={issue}
-            renderRelation={renderRelation}
-            renderEvidence={renderEvidence}
+          <RepositoryMilestones
+            scope={{ subject, repositoryId }}
+            canWrite={canWrite}
+            issueId={issue.id}
           />
-        )}
-        {renderRelation && (
-          <IssueRelations
-            issue={issue}
-            subject={subject}
-            canManage={canTriage}
-            renderRelation={renderRelation}
-          />
-        )}
+          {renderRelation && (
+            <WorkGraph
+              subject={subject}
+              issue={issue}
+              renderRelation={renderRelation}
+              renderEvidence={renderEvidence}
+            />
+          )}
+          {renderRelation && (
+            <IssueRelations
+              issue={issue}
+              subject={subject}
+              canManage={canTriage}
+              renderRelation={renderRelation}
+            />
+          )}
+        </div>
       </div>
-      {actions}
     </section>
   )
 }
