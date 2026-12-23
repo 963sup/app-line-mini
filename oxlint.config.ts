@@ -27,21 +27,28 @@ export default defineConfig({
   options: { ...tanstackConfig.options, typeAware: true },
   jsPlugins: [
     ...(tanstackConfig.jsPlugins ?? []),
-    { name: 'rest', specifier: './scripts/check/check-rest.tool.mjs' },
+    { name: 'source', specifier: './scripts/check/check-source.tool.mjs' },
   ],
   overrides: [
-    { files: ['src/interfaces/app/**/*.{ts,tsx}'], rules: { 'rest/manual-url': 'error' } },
+    {
+      files: ['src/**/*.{ts,tsx}', 'scripts/check/**/*.ts'],
+      rules: {
+        'id-denylist': ['error', 'compatibilityAliases', 'creationOnly', 'compatibleTeams'],
+        'source/stable-identity': 'error',
+      },
+    },
+    { files: ['src/interfaces/app/**/*.{ts,tsx}'], rules: { 'source/manual-url': 'error' } },
     {
       files: [
         'src/interfaces/routes/api/**/*.{ts,tsx}',
         'src/interfaces/webhooks/**/*.{ts,tsx}',
         'src/contexts/*/contracts/**/*.ts',
       ],
-      rules: { 'rest/action-path': 'error', 'rest/identity-path': 'error' },
+      rules: { 'source/action-path': 'error', 'source/identity-path': 'error' },
     },
     {
       files: ['src/contexts/*/adapters/inbound/http/**/*.ts'],
-      rules: { 'rest/id-fallback': 'error' },
+      rules: { 'source/id-fallback': 'error' },
     },
 
     ...(tanstackConfig.overrides ?? []),

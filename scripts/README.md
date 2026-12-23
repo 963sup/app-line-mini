@@ -22,6 +22,13 @@ Run `pnpm docs:diagrams` to refresh the derived diagram catalog. The [diagram gu
 
 Work that native CLIs can complete directly remains in package.json. Tests and assertions stay in tests or source Contexts; fixtures, seeds, and simulators stay in mocks; product Adapters stay in src. Production Runtime does not depend on scripts. Do not introduce general task frameworks or unapproved generators.
 
+## Source checks
+
+Run `pnpm lint` for REST address conventions, retired identifiers and identity fallback rules.
+`pnpm check:greenfield` checks module names, Core admission and named consumers of public
+exports and ports. `pnpm check:dependencies` combines the architecture and documentation gates.
+CI prepares localized messages once and runs the prepared lint and browser commands.
+
 <a id="靜態依賴"></a>
 
 ## Static Dependencies

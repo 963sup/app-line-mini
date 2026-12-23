@@ -19,8 +19,35 @@ function strings(pattern, message) {
   }
 }
 export default {
-  meta: { name: 'rest' },
+  meta: { name: 'source' },
   rules: {
+    'stable-identity': {
+      meta: { type: 'problem', schema: [] },
+      create(context) {
+        function member(node) {
+          if (node.type === 'ChainExpression') return member(node.expression)
+          if (node.type === 'MemberExpression')
+            return node.computed ? node.property.value : node.property.name
+        }
+        return {
+          LogicalExpression(node) {
+            if (node.operator !== '??' && node.operator !== '||') return
+            const left = member(node.left)
+            if (left === 'incarnation' && member(node.right) === 'id')
+              context.report({
+                node,
+                message: 'Require the current team incarnation instead of falling back to an ID.',
+              })
+            if (left === 'ownerGeneration' && node.right.value === 0)
+              context.report({ node, message: 'Require the observed ownership generation.' })
+          },
+          Identifier(node) {
+            if (/^(?:legacy|backfill)(?:[A-Z_]|$)/.test(node.name))
+              context.report({ node, message: 'Remove obsolete compatibility paths.' })
+          },
+        }
+      },
+    },
     'manual-url': strings(
       /^\/api(?:\/|$)/,
       'Build client requests from a typed contract or client entry.',
