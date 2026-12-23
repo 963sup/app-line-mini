@@ -40,16 +40,15 @@ jobs:
           if ! git cat-file -e "${BASE}^{commit}" 2>/dev/null; then BASE=$(git rev-parse --verify --quiet HEAD^ || git hash-object -w -t tree /dev/null); fi
           VERIFY_FORMAT_BASE="$BASE" pnpm format:check
       - run: pnpm check:disk
-      - run: pnpm typecheck
-      - run: pnpm lint
+      - run: pnpm i18n:compile
+      - run: pnpm exec tsc
+      - run: pnpm lint:prepared
         if: ${{ !cancelled() && steps.setup.conclusion == 'success' }}
       - run: pnpm check:contracts
         if: ${{ !cancelled() && steps.setup.conclusion == 'success' }}
       - run: pnpm check:docs
         if: ${{ !cancelled() && steps.setup.conclusion == 'success' }}
-      - run: pnpm exec vitest run --config tests/properties/vitest.config.ts tests/properties/properties-docs.test.ts
-        if: ${{ !cancelled() && steps.setup.conclusion == 'success' }}
-      - run: pnpm check:dependencies
+      - run: pnpm check:architecture
         if: ${{ !cancelled() && steps.setup.conclusion == 'success' }}
       - run: pnpm exec tsc -p tests/properties
         if: ${{ !cancelled() && steps.setup.conclusion == 'success' }}
@@ -58,12 +57,12 @@ jobs:
       - run: pnpm exec playwright install --with-deps chromium --only-shell
         id: chromium
         if: ${{ !cancelled() && steps.setup.conclusion == 'success' }}
-      - run: pnpm firebase:exec "node scripts/check/check-enterprise-teams-emulator.tool.ts"
+      - run: pnpm firebase:exec "node --test tests/contracts/firebase/*.test.ts"
         id: emulator
         if: ${{ !cancelled() && steps.setup.conclusion == 'success' }}
-      - run: pnpm test:e2e
+      - run: pnpm test:e2e:prepared
         if: ${{ !cancelled() && steps.setup.conclusion == 'success' && steps.chromium.conclusion == 'success' && steps.emulator.conclusion == 'success' }}
-      - run: pnpm analyze:knip
+      - run: pnpm exec knip --no-progress
         if: ${{ !cancelled() && steps.setup.conclusion == 'success' }}
       # The dedicated Oracle workflow runs the isolated mutation campaign.
       - uses: actions/upload-artifact@v4
