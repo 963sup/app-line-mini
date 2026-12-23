@@ -185,3 +185,13 @@ export type VersionStore = {
   read: <T>(work: (reader: VersionReader) => Promise<T>) => Promise<T>
   write: <T>(work: (transaction: VersionTransaction) => Promise<T>) => Promise<T>
 }
+
+type RepositoryTarget = { kind: 'Repository'; id: string; ownerId: string }
+export type RepositoryAddress = { username: string; slug?: string | null }
+export type RepositoryAddresses<TActor> = (
+  actor: TActor,
+  input: { subject: string; targets: Array<RepositoryTarget> },
+) => Promise<
+  | { status: 'ok'; addresses: ReadonlyArray<RepositoryAddress | null | undefined> }
+  | { status: 'forbidden' | 'not-found' | 'invalid' }
+>

@@ -1,5 +1,8 @@
 import { utcDayMs } from '../../../core/time/time-calendar-day.core.ts'
-import { countLineChanges } from './repository-version-control-line-changes.service.ts'
+import {
+  countLineChanges,
+  lineChangeBudget,
+} from './repository-version-control-line-changes.service.ts'
 import {
   commitParents,
   compareCommits,
@@ -93,7 +96,7 @@ export function summarizeVersionHistory(
       weeks.set(week, emptyWeek(week))
   }
   const entries = []
-  const lineBudget = { remaining: 2_000_000 }
+  const lineBudget = lineChangeBudget()
   const lineTotals = new Map<number, { added: number; removed: number } | null>()
   for (const commit of history) {
     if (

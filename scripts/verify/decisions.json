@@ -55,7 +55,7 @@
     ["schedule", "workforce/scheduling", "班段、工作日性質與調移約定"]
   ],
   "decisions": [
-    ["transition-workflow-attempt", "目前主體能否取消或重跑指定的流程嘗試？", "commit", ["principal", "repository", "workflow-attempt"], ["workflow.current-attempt"]],
+    ["transition-workflow-attempt", "目前主體能否取消、刪除或重跑指定的流程嘗試？", "commit", ["principal", "repository", "workflow-attempt"], ["workflow.current-attempt"]],
     ["read-file", "目前授權能否看見指定檔案摘要、版次或原始內容？", "read", ["principal", "repository", "file-head", "file-revision"], ["file.authorized-read"]],
     ["preview-extraction", "同一歸屬世代和寫權能否持續到整批預覽釋出？", "policy", ["principal", "repository", "file-revision"], ["extraction.active-writer"]],
     ["publish-file", "目前主體是否能以這個請求和預期版次提交或重放？", "commit", ["repository", "principal", "grant", "file-head", "file-revision"], ["file.immutable-receipt"]],
@@ -140,7 +140,7 @@
     ["deliver-repository", "儲存庫是否符合群組派送條件？", "policy", ["repository"], ["delivery.repository-eligibility"]],
     ["disclose-internal", "內部可見性對摘要及移轉有何影響？", "review", ["repository", "structure"], ["visibility.private-disclosure"]],
     ["write-document", "分支與文件版次是否仍符合本次修改或刪除？", "commit", ["principal", "repository", "document-history"], ["repository.document"]],
-    ["order-revisions", "目前使用者可見的副本與變更申請如何排序？", "read", ["principal", "repository", "pull-history", "document-history", "fork-stars"], ["repository.order"]],
+    ["order-revisions", "目前使用者可見的副本與變更申請如何排序與分頁？", "read", ["principal", "repository", "pull-history", "document-history", "fork-stars"], ["repository.order", "repository.fork-page"]],
     ["edit-repository-settings", "擁有者是否可依觀察版本改變功能政策？", "commit", ["principal", "repository", "owner"], ["repository.settings"]],
     ["allocate-work-number", "同一筆交易可配置哪個未使用的庫內編號？", "commit", ["repository", "work-counter", "pull-history", "issue"], ["repository.shared-number"]],
     ["publish-repository", "擁有者可否依觀察到的公開版本異動此儲存庫？", "commit", ["principal", "repository", "owner"], ["repository.publication-version"]],

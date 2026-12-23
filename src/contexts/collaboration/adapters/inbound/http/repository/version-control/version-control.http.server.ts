@@ -1,5 +1,4 @@
 import {
-  listAddressesForActor,
   readManagedUsername,
   readPublicProfileForActor,
   resolveUsernameForActor,
@@ -27,10 +26,12 @@ import {
   httpResult,
 } from '../../../../../../../infrastructure/http/response/http-json-endpoint.server.ts'
 import {
+  forkPageForActor,
   listIssuesForActor,
   manageVersionControlForActor,
   readAddressForActor,
   readVersionResourceForActor,
+  selectedPulls,
 } from '../../../../../../../bootstrap/operations/repository/repository-public.server.ts'
 import { manageVersionControlContract } from '../../../../../contracts/repository-version-control-manage-version-control.contract.ts'
 import { listBranchesContract } from '../../../../../contracts/repository-version-control-list-branches.contract.ts'
@@ -39,14 +40,8 @@ import { listTagsContract } from '../../../../../contracts/repository-version-co
 import { listCommitsContract } from '../../../../../contracts/repository-version-control-list-commits.contract.ts'
 import { readCommitContract } from '../../../../../contracts/repository-version-control-read-commit.contract.ts'
 import { compareCommitsContract } from '../../../../../contracts/repository-version-control-compare-commits.contract.ts'
-import {
-  listForksContract,
-  orderedForks,
-} from '../../../../../contracts/repository-version-control-list-forks.contract.ts'
-import {
-  listPullsContract,
-  orderedPulls,
-} from '../../../../../contracts/repository-version-control-list-pulls.contract.ts'
+import { listForksContract } from '../../../../../contracts/repository-version-control-list-forks.contract.ts'
+import { listPullsContract } from '../../../../../contracts/repository-version-control-list-pulls.contract.ts'
 import { readPullContract } from '../../../../../contracts/repository-version-control-read-pull.contract.ts'
 import { readContentContract } from '../../../../../contracts/repository-version-control-read-content.contract.ts'
 import { readTopicsContract } from '../../../../../contracts/repository-version-control-read-topics.contract.ts'
@@ -390,42 +385,20 @@ export async function listForks({
         )
         if (value.status !== 'ok') return value
         if (!value.forks) throw Error('Unexpected version resource')
-        const sorted = orderedForks(value.forks, input.sort)
-        const rows = []
-        // Resolve addresses before paging, so unavailable owners do not leave holes.
-        for (
-          let offset = 0;
-          offset < sorted.length && rows.length < input.page * input.per_page;
-          offset += 16
-        ) {
-          const batch = sorted.slice(offset, offset + 16)
-          const resolved = await listAddressesForActor(actor, {
-            subject: actor.subject,
-            targets: batch.map((f) => ({
-              kind: 'Repository' as const,
-              id: f.repositoryId,
-              ownerId: f.ownerId,
-            })),
-          })
-          if (resolved.status !== 'ok')
-            return { status: 'forbidden' as const, message: 'Forbidden' }
-          for (const [index, fork] of batch.entries()) {
-            const address = resolved.addresses[index]
-            if (!address || address.slug !== fork.name) continue
-            rows.push({
-              ...fork,
-              ...repositoryIdentity(
-                fork.repositoryId,
-                repositoryOwner(request, fork.ownerId, address.username),
-                fork.name,
-              ),
-              updated_at: new Date(fork.updatedAt).toISOString(),
-              fork: true as const,
-              created_at: new Date(fork.createdAt).toISOString(),
-            })
-          }
-        }
-        return v.parse(listForksContract.output, pageOf(rows, input))
+        const result = await forkPageForActor(actor, value.forks, input)
+        if (result.status !== 'ok') return result
+        const rows = result.items.map(({ fork, username }) => ({
+          ...fork,
+          ...repositoryIdentity(
+            fork.repositoryId,
+            repositoryOwner(request, fork.ownerId, username),
+            fork.name,
+          ),
+          updated_at: new Date(fork.updatedAt).toISOString(),
+          fork: true as const,
+          created_at: new Date(fork.createdAt).toISOString(),
+        }))
+        return v.parse(listForksContract.output, rows)
       })
       return Array.isArray(projected)
         ? projected
@@ -483,25 +456,7 @@ export async function listPulls({
           const value = await readVersionResourceForActor(actor, params, { kind: 'pulls' })
           if (value.status !== 'ok') return value
           if (!value.pulls) throw Error('Unexpected version resource')
-          return pullPage(
-            actor,
-            params,
-            request,
-            pageOf(
-              orderedPulls(
-                value.pulls.filter(
-                  ({ request: r }) =>
-                    (input.state === 'all' ||
-                      (input.state === 'closed' ? r.state !== 'open' : r.state === 'open')) &&
-                    (!input.base || input.base === r.base.name) &&
-                    (!input.head || input.head === r.head.name),
-                ),
-                input,
-                Date.now(),
-              ),
-              input,
-            ),
-          )
+          return pullPage(actor, params, request, selectedPulls(value.pulls, input))
         }),
       )
       return v.parse(listPullsContract.output, result.status === 'ok' ? result.items : result)

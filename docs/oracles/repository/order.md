@@ -25,6 +25,10 @@ communityPage(rows, publicNames, { per_page: 1 }) // → filters unavailable pub
 
 社群名單先排除無可見公開名稱的項目，再分頁。僅明確要求匿名貢獻時得保留筆數，且不得包含識別。
 
+### REPO-FORK-PAGE-01
+
+先依授權結果排序，排除缺少地址或名稱不符的分支儲存庫，才計算分頁。地址查詢失敗時不得傳回部分結果。
+
 ## Authority
 
 [Pull requests](https://docs.github.com/en/rest/pulls/pulls) 與 [Forks](https://docs.github.com/en/rest/repos/forks)。

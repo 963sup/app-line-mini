@@ -111,3 +111,10 @@ export {
 
 export { previewIssueTemplate } from '../application/repository-preview-issue-template.query.ts'
 export { readRepositoryAddress } from '../application/repository-read-address.query.ts'
+export {
+  readPullPage,
+  readRevisionPage,
+  selectPullPage,
+} from '../application/repository-read-version-page.query.ts'
+
+export { visibleForkPage } from '../application/repository-read-fork-page.query.ts'

@@ -1,5 +1,9 @@
 import type { SnapshotChange } from './repository-version-control-commit.entity.ts'
 
+export function lineChangeBudget() {
+  return { remaining: 2_000_000 }
+}
+
 function splitDataLines(text: string) {
   return text ? text.replace(/\r\n/g, '\n').replace(/\n$/, '').split('\n') : []
 }

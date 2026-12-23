@@ -44,8 +44,6 @@ export const revisionFields = {
 export const commitSchema = v.object({ ...commit.entries, ...revisionFields })
 export const commitDetail = v.object({ ...commit.entries, ...metadata })
 export const contentSchema = entry
-export { countLineChanges } from '../domain/repository-version-control-line-changes.service.ts'
-export type { PullView } from '../ports/outbound/repository-store.out-port.ts'
 const count = v.pipe(v.number(), v.safeInteger(), v.minValue(0))
 const link = v.object({ href: v.string() })
 const endpoint = v.object({

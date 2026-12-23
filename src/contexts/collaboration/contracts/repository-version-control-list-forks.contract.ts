@@ -12,5 +12,3 @@ export const listForksContract = {
   }),
   output: v.union([v.array(forkSchema), failure]),
 } as const
-
-export { orderedForks } from '../domain/repository-version-control-order.policy.ts'

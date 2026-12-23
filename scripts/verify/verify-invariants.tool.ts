@@ -158,6 +158,7 @@ const features: Record<string, Array<string>> = {
   preference: ['localization'],
 }
 const applicationFeatures: Record<string, string> = {
+  'repository-read-fork-page.query.ts': 'version-control',
   'channel-resolve-group-actions.query.ts': 'group-binding',
   'channel-set-recording.command.ts': 'conversation',
   'social-change-user-profile.command.ts': 'profile',

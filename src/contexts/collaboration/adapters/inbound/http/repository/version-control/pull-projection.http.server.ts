@@ -1,9 +1,5 @@
 import {
-  listAddressesForActor,
-  publicUsernamesForActor,
-} from '../../../../../../../bootstrap/operations/account/account-public.server.ts'
-import {
-  readAddressForActor,
+  pullFactsForActor,
   readVersionResourceForActor,
 } from '../../../../../../../bootstrap/operations/repository/repository-public.server.ts'
 import {
@@ -11,10 +7,9 @@ import {
   repositoryIdentity,
   repositoryOwner,
 } from '../../../../../contracts/repository-projection.schema.ts'
-import { countLineChanges } from '../../../../../contracts/repository-version-resource.schema.ts'
-import type { PullView } from '../../../../../contracts/repository-version-resource.schema.ts'
 
-type Actor = Parameters<typeof readAddressForActor>[0]
+type PullView = Parameters<typeof pullFactsForActor>[2][number]
+type Actor = Parameters<typeof pullFactsForActor>[0]
 type Scope = { repositoryId: string; ownerId: string }
 const missing = { status: 'not-found' } as const
 const iso = (at: number) => new Date(at).toISOString()
@@ -25,70 +20,36 @@ export async function pullPage(
   request: Request,
   rows: ReadonlyArray<PullView>,
 ) {
-  const owners = new Map([[scope.repositoryId, scope.ownerId]])
-  const ids = new Set<string>()
-  for (const { request: r, headOwnerId } of rows) {
-    if (
-      r.base.repositoryId !== scope.repositoryId ||
-      (owners.has(r.head.repositoryId) && owners.get(r.head.repositoryId) !== headOwnerId)
-    )
-      return missing
-    owners.set(r.head.repositoryId, headOwnerId)
-    ids.add(r.authorId)
-    if (r.state === 'merged') ids.add(r.mergedBy)
-  }
-  const names = await publicUsernamesForActor(actor, [...ids])
+  const facts = await pullFactsForActor(actor, scope, rows)
+  if (facts.status !== 'ok') return facts
+  const { repos, names } = facts
   function author(id: string) {
     const login = names.get(id)
     return login ? publicUserIdentity(request, login, id) : null
   }
-  const targets = [...owners].map(([id, ownerId]) => ({ kind: 'Repository' as const, id, ownerId }))
-  async function resolve(
-    target: (typeof targets)[number],
-    address?: { username: string; slug?: string | null } | null,
-  ) {
-    if (!address?.slug) return
-    const r = await readAddressForActor(actor, { owner: address.username, repo: address.slug })
-    if (r.status !== 'ok' || r.id !== target.id || r.owner.id !== target.ownerId) return
-    return {
-      ...r,
-      ...repositoryIdentity(r.id, repositoryOwner(request, r.owner.id, r.owner.login), r.name),
-    }
-  }
-  const repos = new Map<string, NonNullable<Awaited<ReturnType<typeof resolve>>>>()
-  for (let offset = 0; offset < targets.length; offset += 8) {
-    const batch = targets.slice(offset, offset + 8)
-    const resolved = await listAddressesForActor(actor, { subject: actor.subject, targets: batch })
-    if (resolved.status !== 'ok') return missing
-    const found = await Promise.all(
-      batch.map((target, i) => resolve(target, resolved.addresses[i])),
-    )
-    for (const repo of found) {
-      if (!repo) return missing
-      repos.set(repo.id, repo)
-    }
-  }
   function endpoint(ref: PullView['request']['head']) {
     const repo = repos.get(ref.repositoryId)
     if (!repo) return
+    const owner = repositoryOwner(request, repo.owner.id, repo.owner.login)
     return {
       ref: ref.name,
       sha: ref.headCommitId,
       label: repo.owner.login + ':' + ref.name,
-      repo: { ...repo, has_downloads: true },
-      user: repo.owner,
+      repo: {
+        ...repo,
+        ...repositoryIdentity(repo.id, owner, repo.name),
+        has_downloads: true,
+      },
+      user: owner,
     }
   }
   const items = []
-  const budget = { remaining: 2_000_000 }
-  for (const row of rows) {
+  for (const { row, lines } of facts.items) {
     const r = row.request
     const user = author(r.authorId),
       base = endpoint(r.base),
       head = endpoint(r.head)
     if (!user || !base || !head) return missing
-    const lines = countLineChanges(row.changes, budget)
-    if (!lines) return { status: 'limit' } as const
     const url = base.repo.url + '/pulls/' + r.number,
       html_url = base.repo.html_url + '/pull/' + r.number
     const issue_url = base.repo.url + '/issues/' + r.number,

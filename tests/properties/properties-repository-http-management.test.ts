@@ -32,7 +32,10 @@ vi.mock('../../src/bootstrap/operations/account/account-public.server.ts', () =>
     ownerId: 'me',
   }),
 }))
-vi.mock('../../src/bootstrap/operations/repository/repository-public.server.ts', () => ({
+vi.mock('../../src/bootstrap/operations/repository/repository-public.server.ts', async () => ({
+  forkPageForActor: (
+    await import('../../src/bootstrap/operations/repository/version-control/repository-read-version-page.server.ts')
+  ).forkPageForActor,
   manageRepositoryForActor: manage,
   publicationsForActor: () => ({ status: 'ok' }),
   repositorySubscriptionForActor: watch,

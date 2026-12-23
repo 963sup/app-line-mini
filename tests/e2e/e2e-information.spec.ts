@@ -931,7 +931,18 @@ test('named repository addresses share numbers, isolate readers and follow renam
   })
   expect(p.code).toBe(201)
   expect([i.body.number, p.body.number].sort((a, b) => a - b)).toEqual([1, 2])
-  expect(await api(page, path + '/pulls', pull)).toEqual(p)
+  // The concurrent Issue can commit after the first Pull projection. Replay keeps the
+  // same Pull receipt but reads the current repository after both writes have settled.
+  const replay = structuredClone(p)
+  const initialCount = p.body.base.repo.open_issues_count
+  expect([1, 2]).toContain(initialCount)
+  for (const endpoint of [replay.body.base, replay.body.head]) {
+    expect(endpoint.repo.open_issues).toBe(initialCount)
+    expect(endpoint.repo.open_issues_count).toBe(initialCount)
+    endpoint.repo.open_issues = 2
+    endpoint.repo.open_issues_count = 2
+  }
+  expect(await api(page, path + '/pulls', pull)).toEqual(replay)
   expect(p.body).toMatchObject({
     title: 'Review',
     user: { login: username },

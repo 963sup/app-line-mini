@@ -1,5 +1,4 @@
-import { publicUsernamesForActor } from '../../../../../../../bootstrap/operations/account/account-public.server.ts'
-import { publicationsForActor } from '../../../../../../../bootstrap/operations/repository/repository-public.server.ts'
+import { revisionFactsForActor } from '../../../../../../../bootstrap/operations/repository/repository-public.server.ts'
 import {
   publicUserIdentity,
   repositoryPaths,
@@ -17,19 +16,16 @@ type Revision = {
 
 /** Resolve only the selected authors. Never infer a public login or email from a private UID. */
 export async function revisionPage<T extends Revision>(
-  actor: Parameters<typeof publicationsForActor>[0],
+  actor: Parameters<typeof revisionFactsForActor>[0],
   scope: { repositoryId: string; ownerId: string },
   request: Request,
   route: RepositoryRoute,
   rows: ReadonlyArray<T>,
 ) {
   const paths = repositoryPaths(route.owner, route.repo)
-  const comments = await publicationsForActor(actor, scope, 'comments')
-  if (comments.status !== 'ok') return comments
-  const names = await publicUsernamesForActor(actor, [...new Set(rows.map((row) => row.authorId))])
-  const counts = new Map<string, number>()
-  for (const row of comments.records)
-    if (row.commit) counts.set(row.commit, (counts.get(row.commit) ?? 0) + 1)
+  const facts = await revisionFactsForActor(actor, scope, rows)
+  if (facts.status !== 'ok') return facts
+  const { names, counts } = facts
   const link = (sha: string) => ({
     sha,
     url: paths.url + '/commits/' + encodeURIComponent(sha),

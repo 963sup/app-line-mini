@@ -410,6 +410,9 @@
     "repository/list-issue-events",
     "repository/read-languages",
     "repository/read-archive",
+    "repository/read-tar-archive",
+    "repository/list-revision-comments",
+    "repository/mark-notifications-read",
     "repository/merge-branches",
     "repository/list-notifications",
     "repository/read-subscription",
@@ -762,6 +765,7 @@
       "risk": "P0",
       "challenge": "排程與手動入口均受可用流程範圍約束，重試保留前次結果",
       "intents": [
+        "repository/actionRun/delete",
         "repository/actions/manual/dispatch",
         "repository/actions/manual/enable",
         "repository/actions/manual/disable",
@@ -1115,8 +1119,12 @@
     {
       "file": "tests/e2e/e2e-information.spec.ts",
       "title": "named repository addresses share numbers, isolate readers and follow renames",
-      "digest": "d0289bf2c18b3ec87f986512f55924ba83f2091fbd2d3ee92d3bc0a9b975bd5d",
+      "digest": "2d46dda15ef2490b5e2e32de367c2b056db2b62ccbc52056b1dfea5d6d7a62ee",
       "observations": {
+        "repository/actionRun/delete": "擁有者刪除已完成執行後回傳 204，再次讀取與刪除均回傳 404。",
+        "repository/read-tar-archive": "未授權讀取回傳 404，擁有者可從發行版本讀取封存快照。",
+        "repository/mark-notifications-read": "未授權回傳 404，錯誤時間回傳 400，成功回傳空白 205。",
+        "repository/list-revision-comments": "未授權回傳 404，指定版本只列出該版本的留言，第二頁為空。",
         "repository/list-contributors": "驗證私有名單隔離與分頁參數，拒絕身分覆寫。",
         "repository/list-stargazers": "驗證私有名單隔離與分頁參數，拒絕身分覆寫。",
         "repository/list-subscribers": "驗證私有名單隔離與分頁參數，拒絕身分覆寫。",
@@ -1403,8 +1411,9 @@
     {
       "file": "tests/e2e/e2e-repository.spec.ts",
       "title": "private repository access follows the active grant",
-      "digest": "317df83971674958a6f6960c70d676a3d195841c3be9c96440d57e6416843290",
+      "digest": "a029a7e6adeea1576686ad9caf5e7ec98e19e07eb98736dd597a3443d87df03d",
       "observations": {
+        "repository/mark-notifications-read": "另一位使用者標示已讀及過早時間均不影響收件人，收件人操作後通知保留已讀時間。",
         "repository/access/manage-access/inspect-direct": "初始角色與版本",
         "repository/access/manage-access/set-role": "設定、重試衝突、寫入者無管理能力及撤回",
         "repository/issue.list": "授權後可讀議題",

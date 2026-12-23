@@ -16,5 +16,3 @@ export const listPullsContract = {
   }),
   output: v.union([v.array(pullSchema), failure]),
 } as const
-
-export { orderedPulls } from '../domain/repository-version-control-order.policy.ts'

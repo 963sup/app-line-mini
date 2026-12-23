@@ -116,6 +116,11 @@ const cycle = { path: modules, circular: true }
 
 export default {
   forbidden: [
+    deny(
+      'version-wire-no-query-internals',
+      '^src/contexts/collaboration/contracts/repository-version.*\\.(?:schema|contract)\\.ts$',
+      '^src/contexts/collaboration/(?:ports/|domain/repository-version-control-(?:line-changes|order)\\.)',
+    ),
     restrict('rest-route-inbound-only', area('routes') + 'api/', modules, driving + 'http/'),
     deny('rest-no-rpc-dispatch', driving + 'http/', driving + 'functions/'),
     deny('rpc-no-http-dispatch', driving + 'functions/', driving + 'http/'),
