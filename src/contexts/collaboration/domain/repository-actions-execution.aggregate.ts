@@ -132,7 +132,6 @@ export function executionPolicy<TOutput, TRun extends Execution<TOutput>>(
       run.attempts.length >= 10 ||
       !Number.isSafeInteger(at) ||
       !isAttemptTime(at) ||
-      !isAttemptTime(previous.completedAt ?? previous.queuedAt) ||
       at < (previous.completedAt ?? previous.queuedAt)
     )
       return

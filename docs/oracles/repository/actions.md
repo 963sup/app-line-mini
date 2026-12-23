@@ -23,6 +23,14 @@ A stale worker or an invalid history cannot complete an attempt.
 
 A failed job blocks normal dependants. A retry repeats its descendants and retains independent successes.
 
+### REPO-ACTIONS-03
+
+Reject malformed graphs and forged step outcomes before work or reuse. Retained jobs keep their actual attempt of origin.
+
+### REPO-ACTIONS-04
+
+Only a valid pinned run may advance monotonically. Completion preserves timing, job results, artifact and retry provenance.
+
 ## Authority
 
 Repository Actions cancellation, retry and monotonic execution requirements.

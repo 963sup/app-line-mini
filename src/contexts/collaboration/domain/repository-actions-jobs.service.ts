@@ -72,7 +72,7 @@ function evaluate(
       }
     }
     const failedParent = job.needs.some((id) => failures.has(id))
-    const blocked = job.needs.some((id) => done.get(id)?.conclusion !== 'success')
+    const blocked = job.needs.some((id) => done.get(id)!.conclusion !== 'success')
     const enabled = eligible(job.when, failedParent, blocked)
     let failed = false
     const steps: Array<StepResult> = []
@@ -118,7 +118,7 @@ function consistent(
   attempt: number,
   retained?: ReadonlyArray<JobResult>,
 ) {
-  if (!structured(prior) || prior.length !== sorted.length) return false
+  if (!structured(prior) || prior.length !== sorted.length) return
   const byId = new Map(prior.map((job) => [job.id, job]))
   const replay = evaluate(
     sorted,
@@ -185,7 +185,7 @@ export function validJobHistory(
   if (!sorted) return false
   return attempts.every(({ jobs, failedOnly, conclusion }, i) => {
     const prior = failedOnly ? attempts[i - 1]?.jobs : undefined
-    if (failedOnly && (!prior || attempts[i - 1].conclusion !== 'failure')) return false
+    if (failedOnly && (!prior || attempts[i - 1].conclusion !== 'failure')) return
     if (jobs === undefined)
       return !failedOnly || conclusion === undefined || conclusion === 'cancelled'
     return (
