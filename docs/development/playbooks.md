@@ -1,6 +1,6 @@
 # Development playbooks
 
-Choose one heading with a scope and goal. Consult the selected entries in [tasks](tasks.md), [prompts](prompt.md), [strategies](strategies.md), [tools](tools.md), [checks](checklists.md) and [report templates](templates.md) only as needed. Apply [repository execution guidance](workflow/codex.md#development-strategy-and-tooling) and the Definition of done. A shortcut grants no additional permissions.
+Choose one heading with a scope and goal. Consult the selected entries in [tasks](tasks.md), [prompts](prompt.md), [strategies](strategies.md), [tools](tools.md), [checks](checklists.md) and [report templates](templates.md) only as needed. Apply [repository execution guidance](workflow/codex.md#development-strategy-and-tooling) and the Definition of done.
 
 ```text
 Execute docs/development/playbooks.md#architecture-review.
@@ -9,8 +9,6 @@ Goal: Identify dependencies that bypass public contracts. Report findings only.
 ```
 
 ## Feature development
-
-Codex shortcut `$feature-development` · [Skill](../../.agents/skills/feature-development/SKILL.md)
 
 | Component | Reference                          |
 | --------- | ---------------------------------- |
@@ -23,8 +21,6 @@ Codex shortcut `$feature-development` · [Skill](../../.agents/skills/feature-de
 
 ## Architecture governance
 
-Codex shortcut `$architecture-governance` · [Skill](../../.agents/skills/architecture-governance/SKILL.md)
-
 | Component | Reference                       |
 | --------- | ------------------------------- |
 | Task      | Architecture governance         |
@@ -35,8 +31,6 @@ Codex shortcut `$architecture-governance` · [Skill](../../.agents/skills/archit
 | Report    | Change report                   |
 
 ## Autonomous refactoring
-
-Codex shortcut `$autonomous-refactoring` · [Skill](../../.agents/skills/autonomous-refactoring/SKILL.md)
 
 | Component | Reference                                     |
 | --------- | --------------------------------------------- |
@@ -59,8 +53,6 @@ Codex shortcut `$autonomous-refactoring` · [Skill](../../.agents/skills/autonom
 | Report    | Review report                         |
 
 ## Bug investigation
-
-Codex shortcut `$bug-investigation` · [Skill](../../.agents/skills/bug-investigation/SKILL.md)
 
 | Component | Reference              |
 | --------- | ---------------------- |
@@ -117,8 +109,6 @@ Codex shortcut `$bug-investigation` · [Skill](../../.agents/skills/bug-investig
 
 ## Documentation governance
 
-Codex shortcut `$documentation-governance` · [Skill](../../.agents/skills/documentation-governance/SKILL.md)
-
 | Component | Reference                |
 | --------- | ------------------------ |
 | Task      | Documentation governance |
@@ -140,8 +130,6 @@ Codex shortcut `$documentation-governance` · [Skill](../../.agents/skills/docum
 | Report    | Review report           |
 
 ## Codebase governance
-
-Codex shortcut `$codebase-governance` · [Skill](../../.agents/skills/codebase-governance/SKILL.md)
 
 | Component | Reference                          |
 | --------- | ---------------------------------- |

@@ -1,14 +1,12 @@
 {
   "name": "playwright-skill",
-  "private": true,
   "version": "4.1.0",
   "description": "General-purpose browser automation with Playwright for Claude Code with auto-detection and smart test management",
   "author": "lackeyjb",
-  "type": "module",
   "main": "run.js",
   "scripts": {
-    "setup": "pnpm exec playwright install chromium",
-    "install-all-browsers": "pnpm exec playwright install chromium firefox webkit"
+    "setup": "npm install && npx playwright install chromium",
+    "install-all-browsers": "npx playwright install chromium firefox webkit"
   },
   "keywords": [
     "playwright",
@@ -19,7 +17,7 @@
     "general-purpose"
   ],
   "dependencies": {
-    "playwright": "1.66.1"
+    "playwright": "^1.57.0"
   },
   "engines": {
     "node": ">=22.0.0"

@@ -58,19 +58,17 @@ Start with the requested outcome and the consequence of a wrong decision. For do
 alone, check instructions, links and executable examples. For a failing check, trace the
 reported symbol or dependency to its consumers before choosing a fix.
 
-- For unclear ownership, combine `architecture-governance` and `domain-governance`. Use
-  `ddd-context-mapping` to identify who owns the fact, who may refuse the operation and what
+- For unclear ownership, use `ddd-context-mapping` to identify who owns the fact, who may refuse the operation and what
   must change atomically. Use `ddd-tactical-patterns` within that boundary when an invariant
   needs a model.
 - For uncertain dependencies, follow the Graphify route below. Use Repomix Explorer when
   available or the pinned CLI to bundle only the relevant contracts, callers and tests. Confirm
   candidate edges with TypeScript definitions and references, then check runtime wiring. A graph
   cluster alone cannot justify a new Context.
-- For repeated violations, use `autonomous-refactoring` with the
-  [semantic skills](#semantic-tooling-skills). Confirm runtime use before deleting unused code.
+- For repeated violations, trace affected symbols with [TypeScript tools](#typescript-tools). Confirm runtime use before deleting unused code.
   For forbidden imports, correct ownership or dependency direction before adding a Port. Compare
   affected callers and dependencies before and after the change.
-- When the trace reaches a business decision, apply [Oracle selection](#tanstack-oracles) before
+- When the trace reaches a business decision, use [oracles-explore](#oracles-explore) before
   editing production. Verify the affected promise with an accepted case and a refusal or replay.
   Rerun the originating check and verify that the same cause no longer affects related
   consumers.
@@ -84,7 +82,7 @@ Use the [specialized guides](../README.md#專項指南) when the task calls for 
 | Symbols cross files                            | Use [TypeScript Native LSP](../tooling/typescript-native-lsp.md) for diagnostics, definitions and completion. Use supported language service operations for references, renames and quick fixes. Review public names and wire keys.                                         |
 | A batch edit depends on syntax or types        | Use ast-grep for syntax patterns. Use the pinned AST API and type checker where supported to resolve nodes and symbol identity. Verify edit counts, the diff and idempotency.                                                                                               |
 | TypeScript changes                             | Run `pnpm typecheck` for project-wide checks. It compiles translations and runs native TypeScript 7 through `tsc`. Use configured build commands for builds. Use `--watch` for local feedback and `tsgo` only with a compatible toolchain. Finish with a terminating check. |
-| Behavior varies by input or replay             | Apply the [Oracles selection and isolation rules](#tanstack-oracles).                                                                                                                                                                                                       |
+| Behavior varies by input or replay             | Use [oracles-explore](#oracles-explore).                                                                                                                                                                                                                                    |
 | A browser flow changes                         | After applicable static checks, use [Playwright](../verification/playwright.md) for targeted headless E2E tests. Assert DOM outcomes, inspect or intercept requests as needed, and capture screenshots for visual changes.                                                  |
 
 <a id="按需讀取文件"></a>
@@ -135,83 +133,23 @@ Use Git diffs, dependency analysis, contracts, and targeted tests to show what c
 
 <a id="tanstack-任務路由"></a>
 
-### Semantic tooling skills
+<a id="semantic-tooling-skills"></a>
 
-Combine only the relevant repository skills from `.agents/skills/`:
+### TypeScript tools
 
-| Intent                                              | Skill                 |
-| --------------------------------------------------- | --------------------- |
-| Compiler, configuration, build or watch diagnostics | `typescript-native`   |
-| Symbols, types, references or syntax analysis       | `typescript-semantic` |
-| Rename, code actions or cross-file semantic edits   | `typescript-refactor` |
-| TanStack API, version or framework guidance         | `tanstack-docs`       |
-
-These are entry points to existing guides and tools, not new verification workflows. Apply the Oracles routing below independently when behavior or owned code is affected. Recheck installed capabilities on upgrades; distinguish advertised methods from executed evidence.
+Use the [compiler guide](../standards/typescript.md) for diagnostics and the [native language service](../tooling/typescript-native-lsp.md) for symbols, references and refactoring. Run `pnpm typecheck` after edits.
 
 ### Routing TanStack tasks
 
 Trace the actual importer and pinned version first. Follow the Intent-managed Skill Loading block in the root AGENTS.md. Use `pnpm exec intent list --json` to select the smallest applicable skill, then read the corresponding package skill and its required prerequisites. If the API differs from that version, inspect the installed source. The [TanStack guide](../stack/tanstack.md#intent) maintains the skill index, Source MCP, and CLI entry points. Trace a Router Loader, Query key, or DB Collection to the actual data reader. Reproduce the behavior using browser request counts or a specific Devtools panel before deciding which paths to change.
 
-### TanStack Oracles
+<a id="tanstack-oracles"></a>
 
-- **MUST** Select the applicable version-matched official Oracle skill for behavioral changes, including business logic, authorization, state transitions, data consistency, replay and behavioral refactoring.
-- **MUST** Reuse applicable maintained oracles before creating new ones; use ordinary checks for changes without behavioral impact.
-- **MUST** Keep one observable promise per law. Record its authoritative contract, checkpoints and limits.
-- **MAY** Proceed without another request under standing maintainer approval when an approved contract uniquely determines the outcome. Codex may encode that obligation as a law, extend cases, generators and mutations, and minimize counterexamples. Follow any explicit per-case sign-off required by the selected skill.
-- **MUST** Seek a maintainer decision before adopting a new business promise, changing its meaning or resolving missing or conflicting authority. Present the smallest distinguishing example and continue independent work. Preserve all existing protections.
-- **MUST** Extend an existing law first. Add a separate oracle only for a distinct failure it cannot reliably detect. Before merging or removing redundant checks, demonstrate equivalent scope and fault detection with the same cases and relevant mutations.
-- **MUST** Establish reproducible probes, independent expectations and calibration; demonstrate confirmed defects on unchanged production before fixing them.
-- **MUST NOT** Weaken laws, quarantine tests, shrink ownership to hide gaps, or silently waive surviving mutants.
+### oracles-explore
 
-| Task                                                            | Official skill            |
-| --------------------------------------------------------------- | ------------------------- |
-| Explicit exploration, unknown behavior or latent defects        | `oracles-explore`         |
-| Create or change an oracle, or change its owned production code | `oracles-design`          |
-| Install, upgrade or configure                                   | `oracles-setup`           |
-| Review oracle quality                                           | `oracles-review`          |
-| Evaluate review findings before acting                          | `oracles-evaluate-review` |
+Use `$oracles-explore` for behavioral exploration and counterexample searches. Follow the official guide shipped with the lockfile-pinned `@tanstack/oracles`.
 
-Treat `$oracles` as a request to select by intent from this table. Load
-`@tanstack/oracles#<skill>` with Intent. The five `.agents/skills/oracles-*/SKILL.md` pointers
-lead to the same installed skills in `node_modules/@tanstack/oracles/skills/`. Read the selected
-skill in full and follow its required references. The pnpm lockfile is the authority for these
-package-distributed skills; do not fetch independent copies from main. Restore missing
-dependencies with `pnpm install --frozen-lockfile`. Upgrade tools and skills together in a
-reviewed change. The current pinned 0.0.8 release provides these five official
-skills; use the installed release rather than instructions introduced in later versions.
-
-<a id="語意路由"></a>
-
-#### Choosing evidence by intent
-
-<a id="diagram-01"></a>
-
-```mermaid
-flowchart TD
-    Goal{"What evidence is needed?"}
-    Goal -->|Current redelivery behavior| Trace["Follow calls and contracts from the production entry point"]
-    Goal -->|Oracles requested or investigating duplicate effects on redelivery| Probe["Probe the actual entry point with reproducible inputs"]
-    Probe --> Rule{"Does the contract determine the expected outcome?"}
-    Rule -->|No| Ask["List conflicts and counterexamples for the user to resolve"]
-    Rule -->|Yes| Model["Build an independent model from the contract"]
-    Model --> Check["Verify the baseline and mutations in isolation"]
-    Check -->|Unexpected result| Report["Minimize the counterexample and record reproduction steps"]
-    Check -->|No counterexample found| Limit["State the scope and gaps of the checks"]
-```
-
-Use the requested scope. If no area is named, start with public behaviors relevant to the task. Expand to the whole repository only for a repository-wide request or when impact cannot be bounded. Rank candidates by user impact, input complexity, coverage gaps and cost. Distinguish inspected behavior from verified behavior.
-
-Before probing, apply [product alignment](../foundations/product-alignment.md) and [foundational models](../foundations/foundational-models.md) to relevant collaboration behavior. Derive expectations from the authoritative contract. Use existing tests, implementation and reference behavior as evidence only. Retain reproducible inputs.
-
-<a id="隔離與驗證"></a>
-
-#### Isolation and verification
-
-Manage tools separately from exploration data. The application pins `@tanstack/oracles`, `fast-check`, and `vitest` in `devDependencies`; the independent Oracle lint workspace pins the matching peers and its own TypeScript parser. Both importers share the root pnpm lockfile, which also pins the official Oracle guidance. Restore all importers with the [environment setup](environment.md#新工作階段的環境準備) or a root frozen install without creating a separate Box tooling project. Knip tracks the maintained Oracle tests and dedicated Vitest config as entries. See the [IAM invitation commands](pnpm.md#behavioral-oracles) for isolated verification and derived documentation. During exploration, check the matching skill in the installed package first. Use an isolated exploration directory and preserve the relative paths of the pure modules under test. Independent packages use their own node_modules and can share the pnpm store. Avoid linking the entire node_modules directory to the main worktree because pnpm could rewrite its installation metadata.
-
-Run exploration files, synthetic data, and mutation checks only in an isolated directory. Derive independent expectations from source contracts and confirm that deliberately incorrect observations are detected. Limit exploratory probes to one boundary. Maintained suites use native discovery in a separate scratch package. Verify the baseline first, then check for surviving mutations with `pnpm exec oracle-gaps --package . --source <source> --seed 42 --contexts 1`. Record the source commit, tool versions, seed, minimal counterexample, and uncovered scope. Run maintained oracles through the gap check, not Vitest alone. Run the official Oracle lint through `pnpm lint:oracles` after editing oracle or owned production files. Avoid rerunning tests already covered by Node or Playwright.
-
-For exploration only, report any counterexample with its contract and reproduction steps. If none appears, state the tested scope and remaining gaps. When the task includes a fix, add the smallest confirmed contract violation to the existing tests, reproduce it before fixing it, then rerun the established verification entry points. Clean up temporary directories after exploration.
+Use existing business contracts as the authority for expected behavior. Ask the maintainer to resolve conflicting or missing promises. Keep probes and mutations isolated from live data. For maintained tests, see [verification commands](pnpm.md#behavioral-oracles).
 
 <a id="mcp-按需啟用"></a>
 

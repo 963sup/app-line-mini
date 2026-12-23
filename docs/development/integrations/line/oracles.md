@@ -1,6 +1,6 @@
 # LINE behavioral verification
 
-Follow the [repository Oracle governance](../../workflow/codex.md#tanstack-oracles) and installed version-matched skills. Reuse the [generated catalog](../../../oracles/README.md); do not duplicate or edit generated laws here.
+Use [oracles-explore](../../workflow/codex.md#oracles-explore) to probe LINE behavior. Reuse the [generated catalog](../../../oracles/README.md); do not duplicate or edit generated laws here.
 
 | Concern                     | Existing evidence to inspect                                              |
 | --------------------------- | ------------------------------------------------------------------------- |

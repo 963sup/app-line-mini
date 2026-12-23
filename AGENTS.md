@@ -117,8 +117,8 @@ Leverage TypeScript native semantic tooling and TanStack Oracles throughout deve
   and risk without waiting for named tools. Reassess when a finding changes the scope or
   suspected cause.
 
-- **MUST** Apply TypeScript native semantic tooling for applicable compiler diagnostics, language services, symbol resolution, reference analysis, change-impact assessment and type-safe refactoring. Select the applicable [native tooling and TanStack skills](docs/development/workflow/codex.md#semantic-tooling-skills), including for TanStack API questions.
-- **MUST** Apply TanStack Oracles to applicable business invariants, authorization, state transitions, data consistency and replay behavior using independent expectations, reproducible counterexamples and mutation analysis. Autonomously apply first principles, Occam’s razor and Pareto prioritization within the [Oracles authority, selection and isolation rules](docs/development/workflow/codex.md#tanstack-oracles) for behavioral changes, Oracles requests, counterexample searches and exploratory defect or coverage analysis.
+- **MUST** Apply TypeScript native semantic tooling for applicable compiler diagnostics, language services, symbol resolution, reference analysis, change-impact assessment and type-safe refactoring. See [TypeScript tools](docs/development/workflow/codex.md#typescript-tools) and [TanStack guidance](docs/development/workflow/codex.md#routing-tanstack-tasks).
+- **MUST** Use [$oracles-explore](docs/development/workflow/codex.md#oracles-explore) to explore behavioral changes and search for counterexamples.
 - **MUST** Combine structural and behavioral evidence where both are relevant to preserve domain contracts and verify development outcomes.
 
 <a id="autonomous-codebase-governance"></a>

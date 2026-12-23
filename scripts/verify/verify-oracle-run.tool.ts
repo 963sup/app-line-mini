@@ -297,10 +297,8 @@ function main() {
     'oracles-evaluate-review',
   ]) {
     const path = 'node_modules/@tanstack/oracles/skills/' + name + '/SKILL.md'
-    const pointer = readFileSync('.agents/skills/' + name + '/SKILL.md', 'utf8')
-    const official = readFileSync(path, 'utf8')
-    assert.equal(pointer.split('---')[1], official.split('---')[1], name + ' metadata drift')
-    assert(pointer.includes('`' + path + '`'), name + ' pointer drift')
+    const skill = '.agents/skills/' + name + '/SKILL.md'
+    assert.equal(realpathSync(skill), realpathSync(path), name + ' skill drift')
   }
   const cli = resolve('node_modules/.bin/oracle-gaps')
   const help = execFileSync(cli, ['--help'], { encoding: 'utf8' })

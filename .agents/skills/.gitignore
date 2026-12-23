@@ -23,11 +23,11 @@
 /migrate-from-react-router
 /migrate-to-tanstack-charts
 /octane-rendering
-/pnpm-@tanstack+oracles-oracles-design
-/pnpm-@tanstack+oracles-oracles-evaluate-review
-/pnpm-@tanstack+oracles-oracles-explore
-/pnpm-@tanstack+oracles-oracles-review
-/pnpm-@tanstack+oracles-oracles-setup
+/oracles-design
+/oracles-evaluate-review
+/oracles-explore
+/oracles-review
+/oracles-setup
 /prepare-chart-data
 /production-pipelines
 /query-docs-library-metadata

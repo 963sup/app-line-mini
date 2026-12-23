@@ -452,7 +452,7 @@ importers:
   .agents/skills/playwright-skill:
     dependencies:
       playwright:
-        specifier: 1.66.1
+        specifier: ^1.57.0
         version: 1.66.1
 
   tooling/oracle-lint:

@@ -1,11 +1,11 @@
 ---
 name: api-contract-testing
-description: 'Design and review API contract tests across providers and consumers. Use for schema changes, compatibility regressions and client integration failures.'
+description: "Design and review API contract tests across providers and consumers. Use for schema changes, compatibility regressions and client integration failures."
 category: development
 risk: safe
 source: self
 source_type: self
-date_added: '2026-10-13'
+date_added: "2026-10-13"
 tags: [api, contracts, testing, compatibility]
 tools: [claude, codex, cursor]
 license: MIT
@@ -67,17 +67,17 @@ Deliver the change classification, affected consumers, test matrix, observed fai
 Synthetic documented response:
 
 ```json
-{ "id": "invoice-demo", "amount_minor": 1250, "currency": "EUR" }
+{"id":"invoice-demo","amount_minor":1250,"currency":"EUR"}
 ```
 
 Contract: `id` and `currency` are strings; `amount_minor` is a non-negative integer in minor units. This fixture does not represent an actual customer or payment.
 
-| Fixture change                    | Expected check                                                                                  |
-| --------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `amount_minor` becomes `"1250"`   | Runtime parser rejects the string; compile-time generated types alone cannot detect wire drift. |
-| `amount_minor` is missing or null | Reject when the field is required and non-nullable.                                             |
-| Extra `display_label` field       | Verify the consumer's documented extra-field policy before declaring compatibility.             |
-| HTTP error with an HTML body      | Produce the declared transport/protocol error, rather than treating it as a valid invoice.      |
+| Fixture change | Expected check |
+| --- | --- |
+| `amount_minor` becomes `"1250"` | Runtime parser rejects the string; compile-time generated types alone cannot detect wire drift. |
+| `amount_minor` is missing or null | Reject when the field is required and non-nullable. |
+| Extra `display_label` field | Verify the consumer's documented extra-field policy before declaring compatibility. |
+| HTTP error with an HTML body | Produce the declared transport/protocol error, rather than treating it as a valid invoice. |
 
 Reusable prompt:
 

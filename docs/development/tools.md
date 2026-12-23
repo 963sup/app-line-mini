@@ -20,7 +20,7 @@ Use [native tooling](tooling/typescript-native-lsp.md) for LSP diagnostics, defi
 
 ## Oracles
 
-Use `$oracles-explore` for counterexamples across values or operation sequences. Follow [selection and isolation](workflow/codex.md#tanstack-oracles).
+Use [$oracles-explore](workflow/codex.md#oracles-explore) to find counterexamples across values or operation sequences.
 
 ## Playwright
 

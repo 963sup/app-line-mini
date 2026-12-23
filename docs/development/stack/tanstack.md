@@ -46,7 +46,7 @@ See `package.json` for direct dependencies. Check `pnpm-lock.yaml` and `pnpm lis
 | CLI      | `cli`, `router-cli`                                                                | Run `pnpm exec tanstack --help` for commands available in this version. Start’s Vite plugin generates the route tree. Avoid running a second generator. |
 | Oxfmt    | `oxfmt-config`                                                                     | [Code formatting](../standards/oxfmt.md) and Operation scaffolding share configuration.                                                                 |
 | Intent   | `intent`                                                                           | Load skills for the installed version.                                                                                                                  |
-| Oracles  | `oracles`, `fast-check`, `vitest`                                                  | Pinned exploration tools; run isolated probes and mutation checks under the [Codex Oracles guide](../workflow/codex.md#tanstack-oracles).               |
+| Oracles  | `oracles`, `fast-check`, `vitest`                                                  | Pinned exploration tools; run isolated probes and mutation checks under the [oracles-explore guide](../workflow/codex.md#oracles-explore).              |
 | Devtools | `devtools-vite`, `react-devtools`, `react-router-devtools`, `react-query-devtools` | Load only during local development. Cross-check navigation, observers, and refetches in the Router and Query panels.                                    |
 
 <a id="共用設定選用"></a>
@@ -181,7 +181,7 @@ Enable `TANSTACK_DEVTOOLS=1` in local Vite development to observe Router and the
 
 ### Verification from the project root
 
-Use the current [verification entry points](../workflow/pnpm.md#驗收入口). The former automated test suites and CI regression gate are absent pending redesign; do not invoke retired scripts or claim their coverage. Select applicable checks from `pnpm typecheck`, `pnpm lint`, `pnpm check:contracts`, `pnpm check:dependencies` and `pnpm build`. Inspect client artifacts after routing or serialization changes. Use isolated browser or Emulator probes and [Oracles](../workflow/codex.md#tanstack-oracles) for focused behavior evidence; they do not replace a regression suite.
+Use the current [verification entry points](../workflow/pnpm.md#驗收入口). The former automated test suites and CI regression gate are absent pending redesign; do not invoke retired scripts or claim their coverage. Select applicable checks from `pnpm typecheck`, `pnpm lint`, `pnpm check:contracts`, `pnpm check:dependencies` and `pnpm build`. Inspect client artifacts after routing or serialization changes. Use isolated browser or Emulator probes and [oracles-explore](../workflow/codex.md#oracles-explore) for focused behavior evidence; they do not replace a regression suite.
 
 For dependency changes, verify the frozen install, actual peer versions, affected Intent skill loading and `pnpm exec knip --dependencies --no-progress`. For Devtools changes, verify development configuration with the flag enabled and production exclusion separately.
 

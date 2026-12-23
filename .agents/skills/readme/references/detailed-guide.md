@@ -10,6 +10,7 @@
 
 ---
 
+
 ## Scope, evidence and execution boundary
 
 The long Rails/Inertia examples below are illustrative outlines, not detected project facts or supported-version requirements. Keep only sections relevant to the actual repository. Verify each script, endpoint, variable/default, feature and deployment claim against source/manifests and record unknowns. Do not invent authentication helpers, queues dashboards, telemetry, license terms or successful tests. Preserve existing useful docs and legal text in a targeted update.
@@ -22,14 +23,14 @@ Read source before running it. README generation does not authorize dependency i
 
 Before writing a single line of documentation, thoroughly explore the codebase. You MUST understand:
 
-#### Project Structure
+**Project Structure**
 
 - Read the root directory structure
 - Identify the framework/language (Gemfile for Rails, package.json, go.mod, requirements.txt, etc.)
 - Find the main entry point(s)
 - Map out the directory organization
 
-#### Configuration Files
+**Configuration Files**
 
 - .env.example, .env.sample, or documented environment variables
 - Rails config files (config/database.yml, config/application.rb, config/environments/)
@@ -38,20 +39,20 @@ Before writing a single line of documentation, thoroughly explore the codebase. 
 - CI/CD configs (.github/workflows/, .gitlab-ci.yml, etc.)
 - Deployment configs (config/deploy.yml for Kamal, fly.toml, render.yaml, Procfile, etc.)
 
-#### Database
+**Database**
 
 - db/schema.rb or db/structure.sql
 - Migrations in db/migrate/
 - Seeds in db/seeds.rb
 - Database type from config/database.yml
 
-#### Key Dependencies
+**Key Dependencies**
 
 - Gemfile and Gemfile.lock for Ruby gems
 - package.json for JavaScript dependencies
 - Note any native gem dependencies (pg, nokogiri, etc.)
 
-#### Scripts and Commands
+**Scripts and Commands**
 
 - bin/ scripts (bin/dev, bin/setup, bin/ci)
 - Procfile or Procfile.dev
@@ -87,6 +88,7 @@ Only ask the user questions if you cannot determine:
 Otherwise, proceed with exploration and writing.
 
 ---
+
 
 ## README Structure
 
@@ -414,22 +416,22 @@ RAILS_SERVE_STATIC_FILES=true
 ```markdown
 ## Available Scripts
 
-| Command                       | Description                                                            |
-| ----------------------------- | ---------------------------------------------------------------------- |
-| `bin/dev`                     | Start development server (Rails + Vite via Foreman)                    |
-| `bin/rails server`            | Start Rails server only                                                |
-| `bin/vite dev`                | Start Vite dev server only                                             |
-| `bin/rails console`           | Open Rails console (IRB with app loaded)                               |
-| `bin/rails db:migrate`        | Run pending database migrations                                        |
-| `bin/rails db:rollback`       | Rollback last migration                                                |
-| `bin/rails db:seed`           | Run database seeds                                                     |
-| `bin/rails db:reset`          | Drop, recreate, load schema, and seed database; destroys existing data |
-| `bin/rails routes`            | List all routes                                                        |
-| `bin/rails test`              | Run test suite (Minitest)                                              |
-| `bundle exec rspec`           | Run test suite (RSpec, if used)                                        |
-| `bin/rails assets:precompile` | Compile assets for production                                          |
-| `bin/rubocop`                 | Run Ruby linter                                                        |
-| `yarn lint`                   | Run JavaScript/TypeScript linter                                       |
+| Command                       | Description                                         |
+| ----------------------------- | --------------------------------------------------- |
+| `bin/dev`                     | Start development server (Rails + Vite via Foreman) |
+| `bin/rails server`            | Start Rails server only                             |
+| `bin/vite dev`                | Start Vite dev server only                          |
+| `bin/rails console`           | Open Rails console (IRB with app loaded)            |
+| `bin/rails db:migrate`        | Run pending database migrations                     |
+| `bin/rails db:rollback`       | Rollback last migration                             |
+| `bin/rails db:seed`           | Run database seeds                                  |
+| `bin/rails db:reset`          | Drop, recreate, load schema, and seed database; destroys existing data            |
+| `bin/rails routes`            | List all routes                                     |
+| `bin/rails test`              | Run test suite (Minitest)                           |
+| `bundle exec rspec`           | Run test suite (RSpec, if used)                     |
+| `bin/rails assets:precompile` | Compile assets for production                       |
+| `bin/rubocop`                 | Run Ruby linter                                     |
+| `yarn lint`                   | Run JavaScript/TypeScript linter                    |
 ```
 
 ### 8. Testing
@@ -599,10 +601,10 @@ docker build -t myapp .
 # Run with environment variables
 
 docker run -p 3000:3000 \
--e DATABASE_URL=postgresql://... \
--e SECRET_KEY_BASE=... \
--e RAILS_ENV=production \
-myapp
+ -e DATABASE_URL=postgresql://... \
+ -e SECRET_KEY_BASE=... \
+ -e RAILS_ENV=production \
+ myapp
 \`\`\`
 
 ### Heroku
@@ -620,7 +622,6 @@ heroku addons:create heroku-postgresql:mini
 # Set environment variables
 
 # Set required secrets through the approved provider secret-input workflow.
-
 # Do not put secret values or command substitutions into shell arguments/logs.
 
 # Deploy
@@ -799,6 +800,7 @@ Include if open source or team project.
 
 ---
 
+
 ## Writing Principles
 
 1. **Be complete for the user task** - Keep onboarding and required operations concise; link detailed reference/runbooks rather than padding every possible platform.
@@ -819,12 +821,13 @@ Include if open source or team project.
 
 ---
 
+
 ## Output Format
 
 Generate a complete README.md file with:
 
 - Proper markdown formatting
-- Code blocks with language hints (`bash`, `typescript`, etc.)
+- Code blocks with language hints (`bash, `typescript, etc.)
 - Tables where appropriate
 - Clear section hierarchy
 - Linked table of contents for long documents

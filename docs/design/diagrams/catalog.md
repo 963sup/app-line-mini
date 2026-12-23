@@ -8,7 +8,7 @@ Embedded diagrams use document paths and fixed anchors; standalone .mmd files us
 
 Managed source directories: 29 README overviews; subordinate documents retain only rules, specifications, source links and acceptance.
 
-Total: 135 diagrams (132 embedded, 3 standalone).
+Total: 134 diagrams (131 embedded, 3 standalone).
 
 | Source                                                                                            | Owning document/context                                                                                                 | Section                                                                  | Diagram type       |
 | ------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | ------------------ |
@@ -107,7 +107,6 @@ Total: 135 diagrams (132 embedded, 3 standalone).
 | [diagram-01](../../development/verification/ui-architecture.md#diagram-01)                        | [docs/development/verification/ui-architecture.md](../../development/verification/ui-architecture.md)                   | Wiring and exceptions to preserve                                        | flowchart          |
 | [diagram-01](../../development/verification/use-case-semantics.md#diagram-01)                     | [docs/development/verification/use-case-semantics.md](../../development/verification/use-case-semantics.md)             | Proof obligations                                                        | flowchart          |
 | [diagram-02](../../development/workflow/codex.md#diagram-02)                                      | [docs/development/workflow/codex.md](../../development/workflow/codex.md)                                               | Isolated delivery to work                                                | flowchart          |
-| [diagram-01](../../development/workflow/codex.md#diagram-01)                                      | [docs/development/workflow/codex.md](../../development/workflow/codex.md)                                               | Choosing evidence by intent                                              | flowchart          |
 | [diagram-01](../../development/workflow/pnpm.md#diagram-01)                                       | [docs/development/workflow/pnpm.md](../../development/workflow/pnpm.md)                                                 | Versions and installation                                                | flowchart          |
 | [diagram-01](../../../mocks/README.md#diagram-01)                                                 | [mocks/README.md](../../../mocks/README.md)                                                                             | Static Dependencies                                                      | flowchart          |
 | [diagram-02](../../../mocks/README.md#diagram-02)                                                 | [mocks/README.md](../../../mocks/README.md)                                                                             | Code Placement Decision Tree                                             | flowchart          |

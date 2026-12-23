@@ -1,10 +1,10 @@
 ---
 name: ddd-tactical-patterns
-description: 'Apply DDD tactical patterns in code using entities, value objects, aggregates, repositories, and domain events with explicit invariants.'
+description: "Apply DDD tactical patterns in code using entities, value objects, aggregates, repositories, and domain events with explicit invariants."
 risk: safe
 source: self
-tags: '[ddd, tactical, aggregates, value-objects, domain-events]'
-date_added: '2026-02-27'
+tags: "[ddd, tactical, aggregates, value-objects, domain-events]"
+date_added: "2026-02-27"
 ---
 
 # DDD Tactical Patterns
@@ -36,13 +36,12 @@ If detailed checklists are needed, open `references/tactical-checklist.md`.
 
 ```typescript
 class Order {
-  private status: 'draft' | 'submitted' = 'draft'
+  private status: "draft" | "submitted" = "draft";
 
   submit(itemsCount: number): void {
-    if (!Number.isInteger(itemsCount) || itemsCount <= 0)
-      throw new Error('Order cannot be submitted empty')
-    if (this.status !== 'draft') throw new Error('Order already submitted')
-    this.status = 'submitted'
+    if (!Number.isInteger(itemsCount) || itemsCount <= 0) throw new Error("Order cannot be submitted empty");
+    if (this.status !== "draft") throw new Error("Order already submitted");
+    this.status = "submitted";
   }
 }
 ```
@@ -52,7 +51,3 @@ class Order {
 - This skill does not define deployment architecture.
 - It does not choose databases or transport protocols.
 - It should be paired with testing patterns for invariant coverage.
-
-[Tactical checklist](references/tactical-checklist.md)
-
-Use the tactical role and transaction rules in `src/contexts/AGENTS.md#tactical-roles-and-transaction-ownership`. Compare pnpm check:domain before and after changes. Exercise denials, replay and failed commits at the calling boundary. Keep publicly observable behavior under contract tests.
