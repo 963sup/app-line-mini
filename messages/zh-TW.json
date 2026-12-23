@@ -162,6 +162,7 @@
   "workspace_tip": "輸入 @ 引用文件、段落或檔案。Enter 分段，Shift + Enter 換行。",
   "workspace_mention": "選擇引用",
   "workspace_none": "找不到符合的項目。可輸入 # 與問題編號，或使用下方的引用物件。",
+  "workspace_actions": "文件操作",
   "workspace_new": "新增文件",
   "workspace_save": "儲存",
   "workspace_upload": "新增檔案",

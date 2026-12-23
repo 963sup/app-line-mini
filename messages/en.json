@@ -162,6 +162,7 @@
   "workspace_tip": "Type @ to reference a document, block or file. Enter splits a block. Shift + Enter adds a line.",
   "workspace_mention": "Choose a reference",
   "workspace_none": "No matches. Try # and an issue number or use Reference object below.",
+  "workspace_actions": "Document actions",
   "workspace_new": "New document",
   "workspace_save": "Save",
   "workspace_upload": "Upload file",

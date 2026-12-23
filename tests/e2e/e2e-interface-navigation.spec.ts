@@ -69,6 +69,33 @@ test('existing deep links render their source pages after interface module renam
     await page.setViewportSize({ width: 390, height: 844 })
     await open(repoPath + '/views', /^(Views|視圖)$/)
     await open(repoPath + '/pulse', /^(Pulse|活動)$/)
+    await open(repoPath + '/content/documents', /^(Documents|文件)$/)
+    const actions = page.getByRole('button', { name: /^(Document actions|文件操作)$/ })
+    for (const width of [1366, 390]) {
+      await page.setViewportSize({ width, height: 844 })
+      await expect(actions).toBeVisible()
+      await expect(
+        page.getByRole('button', { name: /^(New document|新增文件|Structured data|結構化資料)$/ }),
+      ).toHaveCount(0)
+      await actions.click()
+      await page.getByRole('menuitem', { name: /^(Structured data|結構化資料)$/ }).click()
+      const dialog = page.getByRole('dialog', { name: /^(Structured data|結構化資料)$/ })
+      await expect(dialog.getByLabel('Data document ID')).toBeEditable()
+      await page.keyboard.press('Escape')
+      await expect(dialog).toBeHidden()
+      await actions.click()
+      await page.getByRole('menuitem', { name: /^(New document|新增文件)$/ }).click()
+      const editor = page.getByPlaceholder(/Start writing|開始撰寫/)
+      await editor.fill('Field note ' + width)
+      await page.getByRole('button', { name: /^(Save|儲存)$/ }).click()
+      await expect(page.getByText('Field note ' + width, { exact: true })).toBeVisible()
+      await page
+        .getByRole('button', { name: /^(Edit|編輯)$/ })
+        .last()
+        .click()
+      await expect(editor).toBeEditable()
+      await page.getByRole('button', { name: /^(Cancel|取消)$/ }).click()
+    }
     await open(repoPath + '/content/files', /^(Files|檔案)$/)
     await open(repoPath + '/labels', /^(Labels|標籤)$/)
     await open(repoPath + '/milestones', /^(Milestones|里程碑)$/)

@@ -21,7 +21,7 @@ import { NativeSelect, NativeSelectOption } from '@/interfaces/shadcn/components
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useMemo, useState } from 'react'
 import type { ReactNode, SubmitEvent } from 'react'
-import { FileText, GitBranch, History, Plus } from 'lucide-react'
+import { Ellipsis, FileText, GitBranch, History } from 'lucide-react'
 import {
   Dialog,
   DialogContent,
@@ -29,6 +29,12 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/interfaces/shadcn/components/ui/dialog'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/interfaces/shadcn/components/ui/dropdown-menu'
 import { Button } from '@/interfaces/shadcn/components/ui/button'
 import { Checkbox } from '@/interfaces/shadcn/components/ui/checkbox'
 import { Badge } from '@/interfaces/shadcn/components/ui/badge'
@@ -394,19 +400,6 @@ function VersionWorkspace({
     })
   }
   const canEditBlocks = writable && !draft && !busy
-  const dataDialog = writable && !draft && (
-    <Dialog key={currentBranch + ':' + (head?.id ?? '')}>
-      <DialogTrigger render={<Button disabled={busy} variant="ghost" size="sm" />}>
-        {m.workspace_data()}
-      </DialogTrigger>
-      <DialogContent className="max-h-[85dvh] overflow-y-auto">
-        <DialogTitle>{m.workspace_data()}</DialogTitle>
-        <DialogDescription>{m.branch_data_edit()}</DialogDescription>
-        <DataEditor branch={currentBranch} head={head} disabled={busy} send={send} />
-        {status}
-      </DialogContent>
-    </Dialog>
-  )
   const controls = (
     <div className="flex min-w-0 flex-wrap items-center gap-3" aria-label="Version navigation">
       {renderNavigation?.(currentBranch)}
@@ -432,7 +425,7 @@ function VersionWorkspace({
   const navigation = blocks ? (
     <>
       <div className="flex flex-wrap items-center gap-2">
-        <h2 className="mr-auto text-lg font-semibold max-sm:basis-full">{heading}</h2>
+        <h2 className="mr-auto text-lg font-semibold">{heading}</h2>
         {labels.isError && <p role="alert">{failureText(labels.error)}</p>}
         {head && issues.isError && <p role="alert">{failureText(issues.error)}</p>}
         {!!labels.data?.length && (
@@ -450,16 +443,19 @@ function VersionWorkspace({
             ))}
           </NativeSelect>
         )}
-        {dataDialog}
-        {writable && (
-          <Button
-            size="sm"
-            disabled={busy || !!draft}
-            onClick={() => editBlocks('', [{ id: crypto.randomUUID(), value: '' }])}
+        {writable && !draft && (
+          <DocumentActions
+            key={currentBranch + ':' + (head?.id ?? '')}
+            busy={busy}
+            onCreate={() => editBlocks('', [{ id: crypto.randomUUID(), value: '' }])}
           >
-            <Plus />
-            {m.workspace_new()}
-          </Button>
+            <DialogContent className="max-h-[85dvh] overflow-y-auto">
+              <DialogTitle>{m.workspace_data()}</DialogTitle>
+              <DialogDescription>{m.branch_data_edit()}</DialogDescription>
+              <DataEditor branch={currentBranch} head={head} disabled={busy} send={send} />
+              {status}
+            </DialogContent>
+          </DocumentActions>
         )}
       </div>
       {empty && !draft && (
@@ -1080,6 +1076,47 @@ function InlineDocument({
         </div>
       </form>
     </section>
+  )
+}
+
+function DocumentActions({
+  busy,
+  onCreate,
+  children,
+}: {
+  busy: boolean
+  onCreate: () => void
+  children: ReactNode
+}) {
+  const [open, setOpen] = useState(false)
+  return (
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          render={
+            <Button
+              variant="ghost"
+              size="icon"
+              disabled={busy}
+              aria-label={m.workspace_actions()}
+            />
+          }
+        >
+          <Ellipsis aria-hidden />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-max">
+          <DropdownMenuItem disabled={busy} onClick={onCreate}>
+            {m.workspace_new()}
+          </DropdownMenuItem>
+          <DropdownMenuItem disabled={busy} onClick={() => setOpen(true)}>
+            {m.workspace_data()}
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <Dialog open={open} onOpenChange={setOpen}>
+        {children}
+      </Dialog>
+    </>
   )
 }
 
