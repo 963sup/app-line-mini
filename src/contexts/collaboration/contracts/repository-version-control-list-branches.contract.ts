@@ -20,7 +20,7 @@ export const listBranchesContract = {
       v.object({
         name: v.string(),
         protected: v.boolean(),
-        commit: v.nullable(v.object({ sha: v.string(), url: v.string() })),
+        commit: v.object({ sha: v.string(), url: v.string() }),
       }),
     ),
     failure,

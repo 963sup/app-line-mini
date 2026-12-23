@@ -654,6 +654,8 @@ Repository 群組操作沿用當前歸屬世代、活動授權及通知政策；
 
 同一譜系的初始 Commit 由根庫建立。新增 Branch 與 Fork 均引用已有 Commit；不同 Fork 可新增各自的 Commit，但沿用根庫識別。舊單父 Commit 不遷移。
 
+[Fork 清單 REST 入口](https://docs.github.com/en/rest/repos/forks#list-forks)沿用 GitHub 的集合、排序與分頁介面。清單僅顯示查閱者有權讀取的 Firestore 衍生庫，並以衍生庫識別碼提供 `id`、以父庫關係提供 `fork: true`、以譜系記錄的建立時間提供 `created_at`。
+
 Pull Request 可提出分歧版本。下圖比較同一組分歧 HEAD 的兩種操作，擇一執行。箭頭從父提交指向新提交，第一父提交屬於要更新的分支。
 
 - 唯一合併基準 → 目標 HEAD；唯一合併基準 → 來源 HEAD；目標 HEAD （第一父）→ Merge：推進目標，PR 已合併。

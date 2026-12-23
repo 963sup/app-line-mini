@@ -33,6 +33,9 @@ export const tagSchema = v.object({
   createdAt: v.number(),
 })
 export const forkSchema = v.object({
+  id: resourceFieldSchema,
+  fork: v.literal(true),
+  created_at: v.pipe(v.string(), v.isoTimestamp()),
   repositoryId: resourceFieldSchema,
   ownerId: resourceFieldSchema,
   name: resourceFieldSchema,

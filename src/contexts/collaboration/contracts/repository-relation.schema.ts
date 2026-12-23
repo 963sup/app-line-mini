@@ -1,4 +1,5 @@
 import * as v from 'valibot'
+import { publicUser } from './repository-projection.schema.ts'
 
 export { publicationIdentity } from '../domain/repository-publication-identity.vo.ts'
 export { retainedCommit } from '../domain/repository-relation.vo.ts'
@@ -23,17 +24,29 @@ export const activity = v.object({
   issue_number: v.optional(v.number()),
   sha: v.optional(text),
 })
-export const subscription = v.object({
+const subscriptionFields = {
   status: v.literal('ok'),
-  subscribed: v.boolean(),
-  ignored: v.boolean(),
-  url: text,
-  repository_url: text,
+  ignored: v.pipe(v.boolean(), v.value(false)),
+  reason: v.nullable(v.string()),
+  url: v.pipe(text, v.url()),
+  repository_url: v.pipe(text, v.url()),
+}
+export const subscription = v.object({
+  ...subscriptionFields,
+  subscribed: v.pipe(v.boolean(), v.value(true)),
+  created_at: v.pipe(v.string(), v.isoTimestamp()),
+})
+export const inactiveSubscription = v.object({
+  ...subscriptionFields,
+  subscribed: v.pipe(v.boolean(), v.value(false)),
 })
 const publication = { ...base, node_id: text, updated_at: text }
 export const comment = v.object({ ...publication, body: text, commit_id: text })
 export const check = v.object({
   ...publication,
+  url: text,
+  avatar_url: v.nullable(v.string()),
+  creator: v.nullable(publicUser),
   sha: text,
   state: v.picklist(['error', 'failure', 'pending', 'success']),
   context: text,

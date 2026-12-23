@@ -9,6 +9,7 @@ export type LoadActionRuns = (
     runId: string | null
     actorId?: string | null
     headSha?: string
+    checkSuiteId?: string
     status?: string
     branch?: string
     event?: string

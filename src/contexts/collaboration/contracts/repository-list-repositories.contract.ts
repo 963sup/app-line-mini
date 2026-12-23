@@ -69,6 +69,10 @@ export function directoryPage<
   return items.slice(start, start + input.per_page)
 }
 
+export function hasDirectoryForkDisclosure(row: { summaryOnly?: boolean; fork?: boolean }) {
+  return row.summaryOnly ? row.fork === undefined : row.fork !== undefined
+}
+
 export const listRepositoriesContract = {
   operationId: 'repository.repository.list',
   authentication: 'required',
@@ -90,11 +94,14 @@ export const listRepositoriesContract = {
   ]),
   output: v.union([
     v.array(
-      v.object({
-        ...repositoryProjectionFields,
-        ...repositoryIdentityFields,
-        ...repositoryStateFields,
-      }),
+      v.pipe(
+        v.object({
+          ...repositoryProjectionFields,
+          ...repositoryIdentityFields,
+          ...repositoryStateFields,
+        }),
+        v.check((row) => hasDirectoryForkDisclosure(row)),
+      ),
     ),
     v.object({
       status: v.picklist(['forbidden', 'not-found', 'unauthenticated']),

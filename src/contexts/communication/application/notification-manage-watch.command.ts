@@ -34,6 +34,7 @@ export function manageWatch(
     return {
       status: 'ok',
       watching: !!next,
+      since: next?.since,
       policy: next?.policy ?? { mode: 'participating' as const },
     } as const
   })

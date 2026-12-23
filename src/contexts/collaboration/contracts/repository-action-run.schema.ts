@@ -42,7 +42,20 @@ export function runInput(detail: boolean) {
           ...pagination,
           actor: v.optional(v.pipe(v.string(), v.regex(/^[a-zA-Z0-9-]{1,39}$/))),
           head_sha: v.optional(resourceFieldSchema),
-          status: v.optional(v.picklist([...runStatuses, ...conclusions])),
+          status: v.optional(
+            v.picklist([
+              ...runStatuses,
+              ...conclusions,
+              'action_required',
+              'neutral',
+              'skipped',
+              'stale',
+              'timed_out',
+              'requested',
+              'pending',
+            ]),
+          ),
+          check_suite_id: v.optional(v.pipe(v.string(), v.regex(/^[0-9]+$/))),
           branch: v.optional(resourceFieldSchema),
           created: v.optional(createdWindow),
           event: v.optional(
@@ -87,6 +100,7 @@ export function runInput(detail: boolean) {
         ...('actor' in dataset.value && { actor: dataset.value.actor }),
         ...('head_sha' in dataset.value && { head_sha: dataset.value.head_sha }),
         ...('status' in dataset.value && { status: dataset.value.status }),
+        ...('check_suite_id' in dataset.value && { checkSuiteId: dataset.value.check_suite_id }),
         ...('branch' in dataset.value && { branch: dataset.value.branch }),
       }
     }),

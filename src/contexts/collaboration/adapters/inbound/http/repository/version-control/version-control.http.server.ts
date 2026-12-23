@@ -91,19 +91,22 @@ export async function listBranches({
             .filter(
               (row) => input.protected === undefined || Boolean(row.protected) === input.protected,
             )
-            .map((row) => ({
-              name: row.name,
-              protected: Boolean(row.protected),
-              commit: row.headCommitId
-                ? {
+            .flatMap((row) => {
+              if (row.headCommitId === null) return []
+              return [
+                {
+                  name: row.name,
+                  protected: Boolean(row.protected),
+                  commit: {
                     sha: row.headCommitId,
                     url: new URL(
                       '../commits/' + encodeURIComponent(row.headCommitId),
                       request.url.replace(/\?.*$/, '').replace(/\/?$/, '/'),
                     ).href,
-                  }
-                : null,
-            })),
+                  },
+                },
+              ]
+            }),
           input,
         ),
       )
@@ -295,7 +298,16 @@ export async function listForks({
       )
       if (value.status !== 'ok') return value
       if (!value.forks) throw Error('Unexpected version resource')
-      return v.parse(listForksContract.output, pageOf(orderedForks(value.forks, input.sort), input))
+      const page = pageOf(orderedForks(value.forks, input.sort), input)
+      return v.parse(
+        listForksContract.output,
+        page.map((fork) => ({
+          ...fork,
+          id: fork.repositoryId,
+          fork: true,
+          created_at: new Date(fork.createdAt).toISOString(),
+        })),
+      )
     },
     {},
     () => collectionQuery(request, params),

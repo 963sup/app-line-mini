@@ -4,6 +4,9 @@ import {
   PATCH,
 } from '../../src/contexts/collaboration/adapters/inbound/http/repository/repository/manage-repository.http.server.ts'
 
+const watch = vi.hoisted(() => vi.fn())
+const versionResource = vi.hoisted(() => vi.fn())
+const addressedRepositoryId = vi.hoisted(() => vi.fn(() => 'resolved'))
 const manage = vi.hoisted(() => vi.fn(() => Promise.resolve({ status: 'ok' })))
 vi.mock('../../src/bootstrap/bootstrap-public.server.ts', () => ({
   withPrincipal: (
@@ -17,15 +20,18 @@ vi.mock('../../src/bootstrap/operations/account/account-public.server.ts', () =>
     status: 'ok',
     username: 'alice',
     slug: 'demo',
-    id: 'resolved',
+    id: addressedRepositoryId(),
     ownerId: 'me',
   }),
 }))
 vi.mock('../../src/bootstrap/operations/repository/repository-public.server.ts', () => ({
   manageRepositoryForActor: manage,
+  publicationsForActor: () => ({ status: 'ok' }),
+  repositorySubscriptionForActor: watch,
+  readVersionResourceForActor: versionResource,
   readAddressForActor: (_actor: unknown, { repo }: { repo: string }) => ({
     status: 'ok',
-    id: 'resolved',
+    id: addressedRepositoryId(),
     owner: { id: 'me', login: 'alice' },
     name: repo,
     description: null,
@@ -60,6 +66,40 @@ vi.mock('../../src/bootstrap/operations/repository/repository-public.server.ts',
   }),
 }))
 beforeEach(() => manage.mockClear())
+
+it('projects readable Firestore forks after sorting and pagination', async () => {
+  const { listForks } =
+    await import('../../src/contexts/collaboration/adapters/inbound/http/repository/version-control/version-control.http.server.ts')
+  const fork = {
+    repositoryId: 'fork-id',
+    ownerId: 'me',
+    name: 'copy',
+    createdAt: 1000,
+    updatedAt: 2000,
+  }
+  const callForks = () =>
+    listForks({
+      request: new Request('https://example.org/api/repos/alice/demo/forks?per_page=1&page=2'),
+      params: { owner: 'alice', repo: 'demo' },
+    })
+  versionResource.mockResolvedValueOnce({
+    status: 'ok',
+    forks: [fork, { ...fork, repositoryId: 'newer-id', createdAt: 2000 }],
+  })
+  addressedRepositoryId.mockReturnValueOnce('616331d4-2df7-41d7-934e-5c64dc59bdb9')
+  const response = await callForks()
+  expect(response.status).toBe(200)
+  expect(await response.json()).toEqual([
+    { ...fork, id: 'fork-id', fork: true, created_at: '1970-01-01T00:00:01.000Z' },
+  ])
+
+  versionResource.mockResolvedValueOnce({ status: 'forbidden' })
+  addressedRepositoryId.mockReturnValueOnce('616331d4-2df7-41d7-934e-5c64dc59bdb9')
+  const denied = await callForks()
+  expect(denied.status).toBe(403)
+  expect(await denied.json()).toMatchObject({ status: 'forbidden' })
+})
+
 function call(method: 'PATCH' | 'DELETE', body?: object) {
   return (method === 'PATCH' ? PATCH : DELETE)({
     request: new Request('https://example.org/api/repos/alice/demo', {
@@ -126,4 +166,74 @@ it('requires a version to combine archival with metadata and sends one mutation'
       target: { id: 'resolved', expectedVersion: 4 },
     },
   )
+})
+
+it('returns the authorized subscription window, including on replay, and hides absent watches', async () => {
+  const { readSubscription, updateSubscription, deleteSubscription } =
+    await import('../../src/contexts/collaboration/adapters/inbound/http/repository/repository/relations.http.server.ts')
+  const { manageWatch } =
+    await import('../../src/contexts/communication/application/notification-manage-watch.command.ts')
+  const { transactionScopeBrand } =
+    await import('../../src/core/transaction/transaction-scope.core.ts')
+  type Watch = Awaited<ReturnType<Parameters<typeof manageWatch>[0]['read']>>
+  let current: Watch
+  let readable = true
+  let now = 1000
+  const save = vi.fn((value: Watch) => {
+    current = value
+  })
+  watch.mockImplementation((actor, input) =>
+    manageWatch(
+      {
+        unitOfWork: { run: (work) => work({ [transactionScopeBrand]: true }) },
+        canRead: (_, id, subject) =>
+          Promise.resolve(readable && id === 'resolved' && subject === 'me'),
+        read: () => Promise.resolve(current),
+        save: (_, _subject, _id, value) => save(value),
+      },
+      actor.subject,
+      input.repositoryId,
+      input.policy,
+      now,
+    ),
+  )
+  const url = 'https://example.org/api/repos/alice/demo/subscription'
+  const params = { owner: 'alice', repo: 'demo' }
+  const read = () => readSubscription({ request: new Request(url), params })
+  const set = (subscribed: boolean) =>
+    updateSubscription({
+      request: new Request(url, { method: 'PUT', body: JSON.stringify({ subscribed }) }),
+      params,
+    })
+  expect((await read()).status).toBe(404)
+  const first = await set(true)
+  expect(first.status).toBe(200)
+  const body = await first.json()
+  expect(body).toMatchObject({
+    subscribed: true,
+    ignored: false,
+    reason: null,
+    created_at: '1970-01-01T00:00:01.000Z',
+    url,
+    repository_url: 'https://example.org/api/repos/alice/demo',
+  })
+  now = 2000
+  expect(await (await set(true)).json()).toEqual(body)
+  expect(await (await read()).json()).toEqual(body)
+  expect(save).toHaveBeenCalledTimes(1)
+  readable = false
+  expect((await read()).status).toBe(404)
+  expect((await set(false)).status).toBe(404)
+  expect(save).toHaveBeenCalledTimes(1)
+  readable = true
+  expect(await (await set(false)).json()).toMatchObject({ subscribed: false })
+  expect((await read()).status).toBe(404)
+  expect(await (await set(true)).json()).toMatchObject({ created_at: '1970-01-01T00:00:02.000Z' })
+  const removed = await deleteSubscription({
+    request: new Request(url, { method: 'DELETE' }),
+    params,
+  })
+  expect(removed.status).toBe(204)
+  expect(removed.body).toBeNull()
+  expect((await read()).status).toBe(404)
 })

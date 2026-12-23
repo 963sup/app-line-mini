@@ -17,6 +17,7 @@ export async function readActionRuns(
     workflow,
     actorId,
     head_sha,
+    checkSuiteId,
     status,
     branch,
     event,
@@ -30,6 +31,7 @@ export async function readActionRuns(
     workflow?: string
     actorId?: string | null
     head_sha?: string
+    checkSuiteId?: string
     status?: string
     branch?: string
     event?: string
@@ -47,6 +49,7 @@ export async function readActionRuns(
     workflows,
     ...(actorId !== undefined && { actorId }),
     ...(head_sha && { headSha: head_sha }),
+    ...(checkSuiteId !== undefined && { checkSuiteId }),
     ...(status && { status }),
     ...(branch && { branch }),
     ...(created && { created }),

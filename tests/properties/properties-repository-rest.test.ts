@@ -117,6 +117,9 @@ it('validates pagination and returns arrays on repository collections', async ()
     expect(safeParse(branches.input, { ...scope, page }).success).toBe(false)
   expect(safeParse(branches.input, { ...scope, per_page: '101' }).success).toBe(false)
   expect(parse(branches.output, [])).toEqual([])
+  const branch = { name: 'main', protected: false, commit: { sha: 'rev', url: '/api/commits/rev' } }
+  expect(parse(branches.output, [branch])).toEqual([branch])
+  expect(safeParse(branches.output, [{ ...branch, commit: null }]).success).toBe(false)
   expect(parse(branches.input, { ...scope, protected: 'false', page: '2' })).toMatchObject({
     protected: false,
     page: 2,
@@ -258,11 +261,20 @@ it('keeps creation authority on the directory RPC and exposes repository arrays 
     homepage: null,
     archived: false,
   }))
-  expect(parse(c.output, rows)).toEqual(rows)
+  expect(safeParse(c.output, rows).success).toBe(false)
+  const summary = { ...rows[0], summaryOnly: true }
+  expect(parse(c.output, [summary])).toEqual([summary])
+  for (const fork of [true, false]) {
+    const full = { ...rows[0], fork }
+    expect(parse(c.output, [full])).toEqual([full])
+    expect(safeParse(c.output, [{ ...summary, fork }]).success).toBe(false)
+  }
   for (const key of Object.keys(rows[0]).filter(
     (k) => k.endsWith('_url') || k === 'owner' || k === 'full_name',
   )) {
-    expect(safeParse(c.output, [{ ...rows[0], [key]: undefined }]).success, key).toBe(false)
+    expect(safeParse(c.output, [{ ...rows[0], fork: false, [key]: undefined }]).success, key).toBe(
+      false,
+    )
   }
   expect(safeParse(c.output, directory.repositories).success).toBe(false)
   expect(parse(c.rpcOutput, directory)).toEqual(directory)
@@ -621,6 +633,8 @@ it('bounds workflow event counts to the requested UTC dates before paging', asyn
     branch: 'main',
     event: 'issues',
     created: '2024-02-29..2024-03-01',
+    status: 'neutral',
+    check_suite_id: '9007199254740993',
   }
   const parsed = v.parse(c.input, input)
   await readActionRuns('u', parsed, (_, q) => {
@@ -628,11 +642,14 @@ it('bounds workflow event counts to the requested UTC dates before paging', asyn
       branch: 'main',
       event: 'issue.closed',
       created: { from: Date.UTC(2024, 1, 29), until: Date.UTC(2024, 2, 2) },
+      status: 'neutral',
+      checkSuiteId: '9007199254740993',
     })
     return Promise.resolve({ runs: [], total: 0 })
   })
   for (const created of ['2023-02-29', '2024-02-02..2024-01-01', 'bad'])
     expect(v.safeParse(c.input, { ...input, created }).success).toBe(false)
+  expect(v.safeParse(c.input, { ...input, check_suite_id: '1.5' }).success).toBe(false)
 })
 
 it('reports unsupported query alternatives even when a selector name is present', async () => {

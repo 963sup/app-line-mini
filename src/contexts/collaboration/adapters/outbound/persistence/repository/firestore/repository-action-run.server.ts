@@ -43,6 +43,7 @@ export function firestoreActionRuns(
       workflows,
       actorId,
       headSha,
+      checkSuiteId,
       status,
       branch,
       event,
@@ -56,7 +57,9 @@ export function firestoreActionRuns(
       async (transaction) => {
         const repository = await repositories.readable(repositoryId, subject, transaction)
         if (repository?.ownerId !== ownerId) return undefined
-        if (actorId === null || !workflows.length) return { runs: [], total: 0 }
+        // Local enterprise workflows do not belong to GitHub check suites.
+        if (checkSuiteId !== undefined || actorId === null || !workflows.length)
+          return { runs: [], total: 0 }
         const ref = actionRuns(db, repositoryId)
         if (runId) {
           const snapshot = await transaction.get(ref.doc(runId))

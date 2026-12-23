@@ -1,6 +1,9 @@
 import { organizationRepositoryFields } from './repository-projection.schema.ts'
 import * as v from 'valibot'
-import { listRepositoriesContract } from './repository-list-repositories.contract.ts'
+import {
+  hasDirectoryForkDisclosure,
+  listRepositoriesContract,
+} from './repository-list-repositories.contract.ts'
 
 export const listOrganizationRepositoriesContract = {
   operationId: 'repository.repository.listOrganizationRepositories',
@@ -13,10 +16,13 @@ export const listOrganizationRepositoriesContract = {
   }),
   output: v.union([
     v.array(
-      v.object({
-        ...listRepositoriesContract.output.options[0].item.entries,
-        ...organizationRepositoryFields,
-      }),
+      v.pipe(
+        v.object({
+          ...listRepositoriesContract.output.options[0].item.entries,
+          ...organizationRepositoryFields,
+        }),
+        v.check((row) => hasDirectoryForkDisclosure(row)),
+      ),
     ),
     listRepositoriesContract.output.options[1],
   ]),

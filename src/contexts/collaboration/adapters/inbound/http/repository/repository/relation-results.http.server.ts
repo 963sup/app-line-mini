@@ -31,7 +31,10 @@ import {
   readVersionControlForActor,
   repositorySubscriptionForActor,
 } from '../../../../../../../bootstrap/operations/repository/repository-public.server.ts'
-import { publicUsernamesForActor } from '../../../../../../../bootstrap/operations/account/account-public.server.ts'
+import {
+  publicUsernamesForActor,
+  readPublicProfileForActor,
+} from '../../../../../../../bootstrap/operations/account/account-public.server.ts'
 import {
   publicUserIdentity,
   repositoryPaths,
@@ -289,42 +292,52 @@ export const listNotificationsResult: Result<ListNotifications> = async (actor, 
   } while (cursor && notices.length < input.page * input.per_page)
   return ok(pageOf(notices, input))
 }
-async function watch(actor: Actor, scope: Scope, route: RepositoryRoute, subscribed?: boolean) {
+async function watch(
+  actor: Actor,
+  scope: Scope,
+  route: RepositoryRoute,
+  request: Request,
+  subscribed?: boolean,
+) {
   const result = await repositorySubscriptionForActor(actor, {
     ...scope,
     subject: actor.subject,
     policy: subscribed === undefined ? undefined : { mode: subscribed ? 'all' : 'participating' },
   })
   if (result.status !== 'ok') return result
+  if (subscribed === undefined && result.since === undefined) return missing
+  const repositoryUrl = new URL(root(route), request.url).href
   return ok({
     status: 'ok',
     subscribed: result.watching,
     ignored: false,
-    url: root(route) + '/subscription',
-    repository_url: root(route),
+    reason: null,
+    ...(result.since !== undefined && { created_at: iso(result.since) }),
+    url: repositoryUrl + '/subscription',
+    repository_url: repositoryUrl,
   })
 }
 export const readSubscriptionResult: Result<ReadSubscription> = (
   actor,
   scope,
   _input,
-  _request,
+  request,
   route,
-) => watch(actor, scope, route)
+) => watch(actor, scope, route, request)
 export const updateSubscriptionResult: Result<UpdateSubscription> = (
   actor,
   scope,
   input,
-  _request,
+  request,
   route,
-) => watch(actor, scope, route, input.subscribed)
+) => watch(actor, scope, route, request, input.subscribed)
 export const deleteSubscriptionResult: Result<DeleteSubscription> = (
   actor,
   scope,
   _input,
-  _request,
+  request,
   route,
-) => watch(actor, scope, route, false)
+) => watch(actor, scope, route, request, false)
 export const mergeBranchesResult: Result<MergeBranches> = async (actor, scope, input) => {
   const view = await version(actor, scope)
   if (view.status !== 'ok') return view
@@ -385,17 +398,6 @@ function project(row: Row, route: RepositoryRoute, repositoryId: string) {
         published_at: base.created_at,
         zipball_url: root(route) + '/zipball/' + encodeURIComponent(row.commit ?? ''),
       }
-    case 'statuses':
-      return {
-        ...base,
-        node_id,
-        updated_at,
-        state: row.state,
-        context: row.context,
-        description: row.description,
-        target_url: row.target_url,
-        sha: row.commit,
-      }
     case 'comments':
       return { ...base, node_id, updated_at, body: row.body, commit_id: row.commit }
   }
@@ -424,15 +426,72 @@ export const createCommitCommentResult: Result<CreateCommitComment> = (
     commit_id: x.commit_sha,
     body: x.body,
   })
-export const createStatusResult: Result<CreateStatus> = (actor, scope, x, _request, route) =>
-  save(actor, scope, route, x.requestId, {
-    kind: 'statuses',
-    sha: x.sha,
-    state: x.state,
-    context: x.context,
-    description: x.description,
-    target_url: x.target_url,
+type StatusRow = Extract<Row, { kind: 'statuses' }>
+
+async function projectStatuses(
+  actor: Actor,
+  request: Request,
+  route: RepositoryRoute,
+  repositoryId: string,
+  rows: ReadonlyArray<StatusRow>,
+) {
+  if (!rows.length) return []
+  const names = await publicUsernamesForActor(
+    actor,
+    rows.map((row) => row.actor),
+  )
+  const creators = new Map(
+    await Promise.all(
+      [...names].map(async ([id, login]) => {
+        const profile = await readPublicProfileForActor(actor, {
+          subject: actor.subject,
+          profileId: id,
+        })
+        if (profile.status !== 'ok') return [id, null] as const
+        const identity = publicUserIdentity(request, login, id)
+        return [
+          id,
+          { ...identity, avatar_url: profile.profile.avatarUrl ?? identity.avatar_url },
+        ] as const
+      }),
+    ),
+  )
+  return rows.map((row) => {
+    const creator = creators.get(row.actor) ?? null
+    const sha = row.commit
+    if (sha === null) throw Error('Status is missing its retained revision')
+    return {
+      ...publicationIdentity(repositoryId, row),
+      url: new URL(root(route) + '/statuses/' + encodeURIComponent(sha), request.url).href,
+      avatar_url: creator?.avatar_url ?? null,
+      creator,
+      state: row.state,
+      context: row.context,
+      description: row.description,
+      target_url: row.target_url,
+      sha,
+    }
   })
+}
+
+export const createStatusResult: Result<CreateStatus> = async (actor, scope, x, request, route) => {
+  const value = await publicationsForActor(actor, scope, 'statuses', {
+    requestId: x.requestId,
+    fields: {
+      kind: 'statuses',
+      sha: x.sha,
+      state: x.state,
+      context: x.context,
+      description: x.description,
+      target_url: x.target_url,
+    },
+  })
+  if (value.status !== 'ok') return value
+  const row = value.records[0]
+  if (row?.kind !== 'statuses') throw Error('Unexpected status publication')
+  const [status] = await projectStatuses(actor, request, route, scope.repositoryId, [row])
+  return ok({ status: 'ok', ...status })
+}
 export const createDeploymentResult: Result<CreateDeployment> = (
   actor,
   scope,
@@ -513,17 +572,17 @@ export const listCommitCommentsResult: Result<ListCommitComments> = (
     (r) => !x.since || Date.parse(r.created_at) > Date.parse(x.since),
     x.direction !== 'desc',
   )
-export const listStatusesResult: Result<ListStatuses> = async (
-  actor,
-  scope,
-  x,
-  _request,
-  route,
-) => {
+export const listStatusesResult: Result<ListStatuses> = async (actor, scope, x, request, route) => {
   const view = await version(actor, scope)
   if (view.status !== 'ok') return view
   const sha = retainedCommit(view, x.ref)
-  return sha ? list(actor, scope, route, 'statuses', x, (r) => r.commit === sha) : missing
+  if (!sha) return missing
+  const result = await publicationsForActor(actor, scope, 'statuses')
+  if (result.status !== 'ok') return result
+  const rows = result.records.filter(
+    (row): row is StatusRow => row.kind === 'statuses' && row.commit === sha,
+  )
+  return ok(await projectStatuses(actor, request, route, scope.repositoryId, pageOf(rows, x)))
 }
 export const listDownloadsResult: Result<ListDownloads> = async (
   actor,
