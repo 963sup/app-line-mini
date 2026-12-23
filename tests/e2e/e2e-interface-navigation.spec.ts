@@ -271,3 +271,72 @@ test('organization issue links retain workspace and PDF selection stays local un
     )
   }
 })
+
+test('enterprise team is a scoped page with organization grants and no hierarchy', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  const subject = await login(page, 'Local owner')
+  const organizationId = 'organization:' + randomUUID()
+  const accountId = 'enterprise:' + randomUUID()
+  const teamId = accountId + '/' + randomUUID()
+  const name = 'Field-' + randomUUID().slice(0, 8)
+  const org = 'site-' + randomUUID().slice(0, 8)
+  expect(
+    await callOperation(page, 'owners', { action: 'create', accountId: organizationId, name: org }),
+  ).toMatchObject({ status: 'ok' })
+  expect(
+    await callOperation(page, 'owners', {
+      action: 'create',
+      accountId,
+      organizationId,
+      name: 'Ent' + name,
+    }),
+  ).toMatchObject({ status: 'ok' })
+  expect(
+    await callOperation(page, 'teams', {
+      action: 'create',
+      accountId,
+      teamId,
+      name,
+      expectedVersion: 1,
+    }),
+  ).toMatchObject({ status: 'ok' })
+  const loginName = await repositoryOwnerName(subject, organizationId)
+  const repo = await api(page, '/api/orgs/' + loginName + '/repos', {
+    name: org,
+    requestId: randomUUID(),
+  })
+  expect(repo.code).toBe(201)
+  await page.goto('/enterprises/' + accountId + '?section=teams')
+  const link = page.getByRole('link', { name, exact: true })
+  await link.click()
+  const title = page.getByRole('heading', { name, exact: true })
+  await expect(title).toBeVisible()
+  const tabs = page.locator('nav.resource-tabs')
+  await expect(tabs.getByRole('link', { name: /Child teams|子團隊/i })).toHaveCount(0)
+  await tabs.getByRole('link', { name: /^(Organizations|組織)$/ }).click()
+  await page.getByRole('button', { name: /^(Assign team|指派團隊)$/ }).click()
+  await expect(page.getByRole('button', { name: /^(Unassign|解除指派)$/ })).toBeVisible()
+  await tabs.getByRole('link', { name: /^(Repositories|儲存庫)$/ }).click()
+  const selection = page
+    .locator('select')
+    .filter({ has: page.locator('option[value="' + repo.body.repository.id + '"]') })
+  await expect(selection).toBeVisible({ timeout: 10000 })
+  await selection.selectOption(repo.body.repository.id)
+  await page.getByRole('button', { name: /^(Grant team|授予團隊) Read$/ }).click()
+  await expect(page.getByRole('button', { name: /^(Revoke team|撤銷團隊) Read$/ })).toBeEnabled()
+  await expect(page.getByRole('link', { name: org, exact: true }).last()).toBeVisible()
+  await page.getByRole('button', { name: /^(Revoke team|撤銷團隊) Read$/ }).click()
+  await expect(page.getByRole('button', { name: /^(Grant team|授予團隊) Read$/ })).toBeEnabled()
+  await expect(page.getByRole('link', { name: org, exact: true })).toHaveCount(0)
+  await page.reload()
+  await expect(title).toBeVisible()
+  await page.goBack()
+  await expect(page.getByRole('button', { name: /^(Unassign|解除指派)$/ })).toBeVisible()
+  await page.setViewportSize({ width: 1366, height: 850 })
+  await tabs.getByRole('link', { name: /^(Settings|設定)$/ }).click()
+  await expect(page.locator('input[name=name]')).toHaveValue(name)
+  await expect(page.locator('select[name=parent]')).toHaveCount(0)
+  await expect(page.getByRole('link', { name: /^(Integrations|整合)$/ }).first()).toBeVisible()
+})

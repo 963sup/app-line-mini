@@ -3,7 +3,6 @@ import {
   AccountGovernance,
   AccountManagement,
   EnterpriseOrganizations,
-  TeamVisibility,
 } from '../../../features/account/account-public.entry'
 import { SlugSettings } from '../../../features/account/slug/account-slug.entry'
 import { Link } from '@tanstack/react-router'
@@ -43,7 +42,7 @@ export interface OwnerAccountLinks {
   enterpriseOverview: (section: 'organizations' | 'teams', count: number) => ReactNode
   organization: (id: string, name: string) => ReactNode
   manageRepository: (ownerId: string, repositoryId: string) => ReactNode
-  team: (team: { id: string; name: string }) => ReactNode
+  team: (ownerId: string, team: { id: string; name: string }) => ReactNode
 }
 
 export function OwnerAccountPage(
@@ -75,9 +74,6 @@ function SignedInAccount({
   setting,
   renderSettingLink,
   settingsNavigation,
-  teamSettings,
-  renderTeamSettingsLink,
-  teamSettingsNavigation,
 }: {
   miniApp: NonNullable<ReturnType<typeof useMiniAppContext>>
   summary: ReactElement
@@ -86,9 +82,6 @@ function SignedInAccount({
   setting?: OrganizationSetting
   renderSettingLink?: (setting: OrganizationSetting) => ReactElement
   settingsNavigation?: ReactNode
-  teamSettings?: string
-  renderTeamSettingsLink?: (teamId: string) => ReactNode
-  teamSettingsNavigation?: ReactNode
   people?: string
   kind: 'Organization' | 'Enterprise'
   links: OwnerAccountLinks
@@ -158,20 +151,10 @@ function SignedInAccount({
                 <ul>
                   {entries.map((team) => (
                     <li key={team.id}>
-                      {kind === 'Enterprise' ? (
-                        <details>
-                          <summary>{team.name}</summary>
-                          <h4>{m.organizations()}</h4>
-                          <AccountGovernance
-                            {...ownerScope}
-                            teamId={team.id}
-                            view="organizations"
-                          />
-                          {renderTeamSettingsLink?.(team.id)}
-                        </details>
-                      ) : own ? (
+                      {own ||
+                      data.accounts.some((account) => account.id === team.ownerAccountId) ? (
                         <>
-                          {links.team(team)}
+                          {links.team(team.ownerAccountId, team)}
                           {team.description && <p>{team.description}</p>}
                         </>
                       ) : (
@@ -186,7 +169,6 @@ function SignedInAccount({
             </div>
           )
         })}
-        <Members {...memberControls} teamsOnly />
       </section>
       <AccountManagement panel="teams" {...management} />
     </>
@@ -232,55 +214,6 @@ function SignedInAccount({
       />
     </Suspense>
   )
-  const selectedTeam =
-    kind === 'Enterprise' && teamSettings
-      ? teams.find((team) => team.id === teamSettings && team.ownerAccountId === id)
-      : undefined
-  const enterpriseTeamPanel =
-    teamSettings && kind === 'Enterprise' ? (
-      selectedTeam ? (
-        <section className="grid gap-4">
-          <h2>{selectedTeam.name}</h2>
-          {teamSettingsNavigation}
-          {setting !== 'integrations' && (
-            <>
-              {!selectedTeam.visible && <TeamVisibility subject={subject} team={selectedTeam} />}
-              <SlugSettings
-                subject={subject}
-                ownerId={id}
-                id={selectedTeam.id.slice(id.length + 1)}
-                collection="EnterpriseTeam"
-                renderLink={(username, slug) => (
-                  <Link
-                    to="/enterprises/$username/teams/$slug"
-                    params={{ username, slug }}
-                    search={{ workspace: undefined, team: undefined }}
-                  >
-                    /enterprises/{username}/teams/{slug}
-                  </Link>
-                )}
-              />
-              <Members key={selectedTeam.id} {...memberControls} teamId={selectedTeam.id} />
-            </>
-          )}
-          {setting === 'integrations' ? (
-            <Suspense fallback={null}>
-              <LineGroupNotifications
-                key={JSON.stringify([subject, selectedTeam.id])}
-                resource={{ kind: 'Team', id: selectedTeam.id }}
-                subject={subject}
-              />
-            </Suspense>
-          ) : (
-            <AccountGovernance {...ownerScope} teamId={selectedTeam.id} view="organizations" />
-          )}
-        </section>
-      ) : (
-        <p role="status">{m.team_unavailable()}</p>
-      )
-    ) : (
-      teamPanel
-    )
   return (
     <div className="grid min-w-0 gap-5">
       <header>
@@ -407,7 +340,7 @@ function SignedInAccount({
             <OrganizationInsights id={id} subject={subject} />
           </TabsContent>
         )}
-        <TabsContent value="teams">{enterpriseTeamPanel}</TabsContent>
+        <TabsContent value="teams">{teamPanel}</TabsContent>
         <TabsContent value="people">
           <Tabs
             value={

@@ -9,9 +9,7 @@ export function ProfileRepositories({
   ownerId = subject,
   renderLink,
   teamId,
-  manageLink,
 }: {
-  manageLink?: ReactNode
   teamId?: string
   ownerId?: string
   subject: string
@@ -24,7 +22,6 @@ export function ProfileRepositories({
   const entries = query.data.repositories
   return (
     <>
-      {query.data.canCreate && manageLink}
       {entries.length ? (
         <ul>
           {entries.map((repo) => (

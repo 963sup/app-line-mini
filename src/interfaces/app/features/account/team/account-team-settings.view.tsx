@@ -50,15 +50,18 @@ export function TeamSettings({
   if (owner.isError) return <p role="alert">{failureText(owner.error)}</p>
   if (!owner.data && !team.maintainerVersion)
     return <p>{owner.isPending ? m.loading_permissions() : m.org_management_required()}</p>
+  const organization = accountId.startsWith('organization:')
   const candidates =
     team.candidates?.filter((c) => !teams.some((t) => t.id === c.id && t.maintainerVersion)) ?? []
   return (
     <>
-      <TeamVisibility
-        nested={!!team.parentTeamId || teams.some((t) => t.parentTeamId === team.id)}
-        subject={subject}
-        team={team}
-      />
+      {organization && (
+        <TeamVisibility
+          nested={!!team.parentTeamId || teams.some((t) => t.parentTeamId === team.id)}
+          subject={subject}
+          team={team}
+        />
+      )}
       <form
         onSubmit={(e) => {
           e.preventDefault()
@@ -97,34 +100,35 @@ export function TeamSettings({
           {m.save_name()}
         </Button>
       </form>
-      {team.reviews?.map((r) => (
-        <div key={r.child}>
-          <p>
-            {r.parentName} → {r.childName}
-          </p>
-          {(r.cancel ? (['cancel'] as const) : (['approve', 'reject'] as const)).map((review) => (
-            <Button
-              key={review}
-              disabled={change.isPending}
-              onClick={() =>
-                change.mutate({
-                  action: 'set-parent',
-                  review,
-                  teamId: r.child,
-                  parentTeamId: r.parent,
-                })
-              }
-            >
-              {review === 'approve'
-                ? m.team_accept()
-                : review === 'reject'
-                  ? m.team_decline()
-                  : m.team_cancel_request()}
-            </Button>
-          ))}
-        </div>
-      ))}
-      {!owner.data && candidates.length > 0 && (
+      {organization &&
+        team.reviews?.map((r) => (
+          <div key={r.child}>
+            <p>
+              {r.parentName} → {r.childName}
+            </p>
+            {(r.cancel ? (['cancel'] as const) : (['approve', 'reject'] as const)).map((review) => (
+              <Button
+                key={review}
+                disabled={change.isPending}
+                onClick={() =>
+                  change.mutate({
+                    action: 'set-parent',
+                    review,
+                    teamId: r.child,
+                    parentTeamId: r.parent,
+                  })
+                }
+              >
+                {review === 'approve'
+                  ? m.team_accept()
+                  : review === 'reject'
+                    ? m.team_decline()
+                    : m.team_cancel_request()}
+              </Button>
+            ))}
+          </div>
+        ))}
+      {organization && !owner.data && candidates.length > 0 && (
         <form
           onSubmit={(event) => {
             event.preventDefault()
@@ -155,42 +159,44 @@ export function TeamSettings({
           </Button>
         </form>
       )}
-      {(owner.data || team.maintainerVersion) && (team.visible || team.parentTeamId) && (
-        <form
-          onSubmit={(event) => {
-            event.preventDefault()
-            const id = new FormData(event.currentTarget).get('parent')
-            change.mutate({ action: 'set-parent', parentTeamId: formText(id) || null })
-          }}
-        >
-          <label>
-            {m.parent_team()}
-            <NativeSelect
-              key={team.parentTeamId ?? ''}
-              name="parent"
-              defaultValue={team.parentTeamId ?? ''}
-            >
-              <NativeSelectOption value="">{m.no_parent_team()}</NativeSelectOption>
-              {teams
-                .filter(
-                  (t) =>
-                    t.visible &&
-                    t.ownerAccountId === accountId &&
-                    t.id !== team.id &&
-                    (owner.data || t.maintainerVersion),
-                )
-                .map((t) => (
-                  <NativeSelectOption key={t.id} value={t.id}>
-                    {t.name}
-                  </NativeSelectOption>
-                ))}
-            </NativeSelect>
-          </label>
-          <Button type="submit" disabled={change.isPending}>
-            {m.save_parent_team()}
-          </Button>
-        </form>
-      )}
+      {organization &&
+        (owner.data || team.maintainerVersion) &&
+        (team.visible || team.parentTeamId) && (
+          <form
+            onSubmit={(event) => {
+              event.preventDefault()
+              const id = new FormData(event.currentTarget).get('parent')
+              change.mutate({ action: 'set-parent', parentTeamId: formText(id) || null })
+            }}
+          >
+            <label>
+              {m.parent_team()}
+              <NativeSelect
+                key={team.parentTeamId ?? ''}
+                name="parent"
+                defaultValue={team.parentTeamId ?? ''}
+              >
+                <NativeSelectOption value="">{m.no_parent_team()}</NativeSelectOption>
+                {teams
+                  .filter(
+                    (t) =>
+                      t.visible &&
+                      t.ownerAccountId === accountId &&
+                      t.id !== team.id &&
+                      (owner.data || t.maintainerVersion),
+                  )
+                  .map((t) => (
+                    <NativeSelectOption key={t.id} value={t.id}>
+                      {t.name}
+                    </NativeSelectOption>
+                  ))}
+              </NativeSelect>
+            </label>
+            <Button type="submit" disabled={change.isPending}>
+              {m.save_parent_team()}
+            </Button>
+          </form>
+        )}
       {(owner.data ||
         (team.maintainerVersion && !teams.some((t) => t.parentTeamId === team.id))) && (
         <details>

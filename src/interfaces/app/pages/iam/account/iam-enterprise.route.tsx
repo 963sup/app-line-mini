@@ -4,7 +4,6 @@ import { useMiniAppContext } from '../../../layouts/mini-app/mini-app-context.mo
 import { Link, Navigate, createFileRoute, redirect } from '@tanstack/react-router'
 import {
   isEnterpriseId,
-  isTeamId,
   parseSlug,
 } from '../../../../../contexts/governance/contracts/organization-client.api'
 
@@ -21,11 +20,7 @@ import { OwnerAccountPage } from './iam-owner-account.page'
 export const Route = createFileRoute('/_mini-app/enterprises/$enterpriseId')({
   validateSearch: (raw) => ({
     ...accountTabs(raw, 'Enterprise'),
-    ...(raw.section === 'teams' && isTeamId(raw.teamSettings)
-      ? { teamSettings: raw.teamSettings }
-      : {}),
-    ...((raw.section === 'settings' || (raw.section === 'teams' && isTeamId(raw.teamSettings))) &&
-    raw.setting === 'integrations'
+    ...(raw.section === 'settings' && raw.setting === 'integrations'
       ? { setting: 'integrations' as const }
       : {}),
   }),
@@ -79,18 +74,10 @@ function RoutePage() {
       />
     )
   }
-  function settingsNavigation(section: 'settings' | 'teams') {
-    const base =
-      section === 'teams'
-        ? { workspace: enterpriseId, section, teamSettings: search.teamSettings }
-        : { workspace: enterpriseId, section }
+  function settingsNavigation() {
+    const base = { workspace: enterpriseId, section: 'settings' }
     return (
       <nav aria-label={m.settings()} className="page-subnav">
-        {section === 'teams' && (
-          <Link to="." search={{ workspace: enterpriseId, section: 'teams' }}>
-            {m.teams_nav()}
-          </Link>
-        )}
         <Link
           to="."
           search={base}
@@ -117,13 +104,7 @@ function RoutePage() {
       id={enterpriseId}
       kind="Enterprise"
       links={ownerAccountLinks(enterpriseId)}
-      settingsNavigation={settingsNavigation('settings')}
-      renderTeamSettingsLink={(teamId) => (
-        <Link to="." search={{ workspace: enterpriseId, section: 'teams', teamSettings: teamId }}>
-          {m.settings()}
-        </Link>
-      )}
-      teamSettingsNavigation={settingsNavigation('teams')}
+      settingsNavigation={settingsNavigation()}
       selectTab={(section, people) =>
         void navigate({ search: { workspace: enterpriseId, section, people } })
       }

@@ -85,6 +85,6 @@ export function ownerAccountLinks(id: string): OwnerAccountLinks {
         {repositoryId}
       </RepositoryTargetLink>
     ),
-    team: (team) => renderTeamLink(id, team),
+    team: renderTeamLink,
   }
 }

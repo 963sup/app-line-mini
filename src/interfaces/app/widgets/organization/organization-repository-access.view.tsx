@@ -9,9 +9,11 @@ export function OrganizationRepositoryAccess({
   id,
   subject,
   section,
+  teamId,
 }: {
   id: string
   subject: string
+  teamId?: string
   section: 'roles' | 'base'
 }) {
   const { refreshAfterAccessChange } = useRepositoryChangeRefresh(subject)
@@ -24,6 +26,7 @@ export function OrganizationRepositoryAccess({
     <RepositoryAccessSettings
       organizationId={id}
       section={section}
+      fixedTeamId={teamId}
       subject={subject}
       onAccessChanged={refreshAfterAccessChange}
     />

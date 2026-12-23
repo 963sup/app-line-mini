@@ -117,6 +117,7 @@ import { Route as ApiReposOwnerRepoTagsRouteRouteImport } from './interfaces/rou
 import { Route as ApiReposOwnerRepoTeamsRouteRouteImport } from './interfaces/routes/api/repos/$owner/$repo/teams/route'
 import { Route as ApiReposOwnerRepoTopicsRouteRouteImport } from './interfaces/routes/api/repos/$owner/$repo/topics/route'
 import { Route as ApiReposOwnerRepoVersionControlRouteRouteImport } from './interfaces/routes/api/repos/$owner/$repo/version-control/route'
+import { Route as appPagesIamTeamIamEnterpriseTeamDotrouteRouteImport } from './interfaces/app/pages/iam/team/iam-enterprise-team.route'
 import { Route as appPagesIamTeamIamTeamDotrouteRouteImport } from './interfaces/app/pages/iam/team/iam-team.route'
 import { Route as appPagesProjectProjectViewDotrouteRouteImport } from './interfaces/app/pages/project/project-view.route'
 import { Route as appPagesRepositoryActionsRepositoryActionsDotrouteRouteImport } from './interfaces/app/pages/repository/actions/repository-actions.route'
@@ -813,6 +814,12 @@ const ApiReposOwnerRepoVersionControlRouteRoute =
     path: '/api/repos/$owner/$repo/version-control',
     getParentRoute: () => rootRouteImport,
   } as any)
+const appPagesIamTeamIamEnterpriseTeamDotrouteRoute =
+  appPagesIamTeamIamEnterpriseTeamDotrouteRouteImport.update({
+    id: '/enterprises/$enterpriseId/teams/$teamId/$teamPage',
+    path: '/enterprises/$enterpriseId/teams/$teamId/$teamPage',
+    getParentRoute: () => appLayoutsMiniAppMiniAppMainDotrouteRoute,
+  } as any)
 const appPagesIamTeamIamTeamDotrouteRoute =
   appPagesIamTeamIamTeamDotrouteRouteImport.update({
     id: '/organizations/$organizationId/teams/$teamId/{-$teamPage}',
@@ -1251,6 +1258,7 @@ export interface FileRoutesByFullPath {
   '/repositories/$ownerId/$repositoryId/insights/': typeof appPagesRepositoryInsightsRepositoryInsightsIndexDotrouteRoute
   '/repositories/$ownerId/$repositoryId/issues/': typeof appPagesRepositoryIssuesRepositoryIssuesDotrouteRoute
   '/repositories/$ownerId/$repositoryId/wiki/': typeof appPagesRepositoryWikiRepositoryWikiDotrouteRoute
+  '/enterprises/$enterpriseId/teams/$teamId/$teamPage': typeof appPagesIamTeamIamEnterpriseTeamDotrouteRoute
   '/organizations/$organizationId/teams/$teamId/{-$teamPage}': typeof appPagesIamTeamIamTeamDotrouteRoute
   '/projects/$ownerId/$projectNumber/views/$viewId': typeof appPagesProjectProjectViewDotrouteRoute
   '/repositories/$ownerId/$repositoryId/actions/activity': typeof appPagesRepositoryRepositoryActivityDotrouteRoute
@@ -1405,6 +1413,7 @@ export interface FileRoutesByTo {
   '/repositories/$ownerId/$repositoryId/insights': typeof appPagesRepositoryInsightsRepositoryInsightsIndexDotrouteRoute
   '/repositories/$ownerId/$repositoryId/issues': typeof appPagesRepositoryIssuesRepositoryIssuesDotrouteRoute
   '/repositories/$ownerId/$repositoryId/wiki': typeof appPagesRepositoryWikiRepositoryWikiDotrouteRoute
+  '/enterprises/$enterpriseId/teams/$teamId/$teamPage': typeof appPagesIamTeamIamEnterpriseTeamDotrouteRoute
   '/organizations/$organizationId/teams/$teamId/{-$teamPage}': typeof appPagesIamTeamIamTeamDotrouteRoute
   '/projects/$ownerId/$projectNumber/views/$viewId': typeof appPagesProjectProjectViewDotrouteRoute
   '/repositories/$ownerId/$repositoryId/actions/activity': typeof appPagesRepositoryRepositoryActivityDotrouteRoute
@@ -1568,6 +1577,7 @@ export interface FileRoutesById {
   '/_mini-app/repositories/$ownerId/$repositoryId/insights/': typeof appPagesRepositoryInsightsRepositoryInsightsIndexDotrouteRoute
   '/_mini-app/repositories/$ownerId/$repositoryId/issues/': typeof appPagesRepositoryIssuesRepositoryIssuesDotrouteRoute
   '/_mini-app/repositories/$ownerId/$repositoryId/wiki/': typeof appPagesRepositoryWikiRepositoryWikiDotrouteRoute
+  '/_mini-app/enterprises/$enterpriseId/teams/$teamId/$teamPage': typeof appPagesIamTeamIamEnterpriseTeamDotrouteRoute
   '/_mini-app/organizations/$organizationId/teams/$teamId/{-$teamPage}': typeof appPagesIamTeamIamTeamDotrouteRoute
   '/_mini-app/projects/$ownerId/$projectNumber/views/$viewId': typeof appPagesProjectProjectViewDotrouteRoute
   '/_mini-app/repositories/$ownerId/$repositoryId/actions/activity': typeof appPagesRepositoryRepositoryActivityDotrouteRoute
@@ -1731,6 +1741,7 @@ export interface FileRouteTypes {
     | '/repositories/$ownerId/$repositoryId/insights/'
     | '/repositories/$ownerId/$repositoryId/issues/'
     | '/repositories/$ownerId/$repositoryId/wiki/'
+    | '/enterprises/$enterpriseId/teams/$teamId/$teamPage'
     | '/organizations/$organizationId/teams/$teamId/{-$teamPage}'
     | '/projects/$ownerId/$projectNumber/views/$viewId'
     | '/repositories/$ownerId/$repositoryId/actions/activity'
@@ -1885,6 +1896,7 @@ export interface FileRouteTypes {
     | '/repositories/$ownerId/$repositoryId/insights'
     | '/repositories/$ownerId/$repositoryId/issues'
     | '/repositories/$ownerId/$repositoryId/wiki'
+    | '/enterprises/$enterpriseId/teams/$teamId/$teamPage'
     | '/organizations/$organizationId/teams/$teamId/{-$teamPage}'
     | '/projects/$ownerId/$projectNumber/views/$viewId'
     | '/repositories/$ownerId/$repositoryId/actions/activity'
@@ -2047,6 +2059,7 @@ export interface FileRouteTypes {
     | '/_mini-app/repositories/$ownerId/$repositoryId/insights/'
     | '/_mini-app/repositories/$ownerId/$repositoryId/issues/'
     | '/_mini-app/repositories/$ownerId/$repositoryId/wiki/'
+    | '/_mini-app/enterprises/$enterpriseId/teams/$teamId/$teamPage'
     | '/_mini-app/organizations/$organizationId/teams/$teamId/{-$teamPage}'
     | '/_mini-app/projects/$ownerId/$projectNumber/views/$viewId'
     | '/_mini-app/repositories/$ownerId/$repositoryId/actions/activity'
@@ -2910,6 +2923,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiReposOwnerRepoVersionControlRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_mini-app/enterprises/$enterpriseId/teams/$teamId/$teamPage': {
+      id: '/_mini-app/enterprises/$enterpriseId/teams/$teamId/$teamPage'
+      path: '/enterprises/$enterpriseId/teams/$teamId/$teamPage'
+      fullPath: '/enterprises/$enterpriseId/teams/$teamId/$teamPage'
+      preLoaderRoute: typeof appPagesIamTeamIamEnterpriseTeamDotrouteRouteImport
+      parentRoute: typeof appLayoutsMiniAppMiniAppMainDotrouteRoute
+    }
     '/_mini-app/organizations/$organizationId/teams/$teamId/{-$teamPage}': {
       id: '/_mini-app/organizations/$organizationId/teams/$teamId/{-$teamPage}'
       path: '/organizations/$organizationId/teams/$teamId/{-$teamPage}'
@@ -3532,6 +3552,7 @@ interface appLayoutsMiniAppMiniAppMainDotrouteRouteChildren {
   appPagesIamTeamIamEnterpriseTeamAddressDotrouteRoute: typeof appPagesIamTeamIamEnterpriseTeamAddressDotrouteRoute
   appPagesProjectProjectOrganizationProjectDotrouteRoute: typeof appPagesProjectProjectOrganizationProjectDotrouteRoute
   appPagesIamTeamIamOrganizationTeamAddressDotrouteRoute: typeof appPagesIamTeamIamOrganizationTeamAddressDotrouteRoute
+  appPagesIamTeamIamEnterpriseTeamDotrouteRoute: typeof appPagesIamTeamIamEnterpriseTeamDotrouteRoute
   appPagesIamTeamIamTeamDotrouteRoute: typeof appPagesIamTeamIamTeamDotrouteRoute
 }
 
@@ -3619,6 +3640,8 @@ const appLayoutsMiniAppMiniAppMainDotrouteRouteChildren: appLayoutsMiniAppMiniAp
       appPagesProjectProjectOrganizationProjectDotrouteRoute,
     appPagesIamTeamIamOrganizationTeamAddressDotrouteRoute:
       appPagesIamTeamIamOrganizationTeamAddressDotrouteRoute,
+    appPagesIamTeamIamEnterpriseTeamDotrouteRoute:
+      appPagesIamTeamIamEnterpriseTeamDotrouteRoute,
     appPagesIamTeamIamTeamDotrouteRoute: appPagesIamTeamIamTeamDotrouteRoute,
   }
 

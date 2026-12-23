@@ -1,3 +1,4 @@
+import { teamLocation } from './mini-app-team-navigation-entry.view'
 import { lazy, useCallback, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import {
@@ -212,6 +213,13 @@ function RoutePage() {
   }, [router])
   const selectAccount = useCallback(
     (id: string, team?: string, replace = false) => {
+      if (!replace && team?.startsWith(id + '/')) {
+        void navigate({
+          ...teamLocation(id, team.slice(id.length + 1)),
+          search: { workspace: id, team },
+        })
+        return
+      }
       if (!replace && !team && pathname.startsWith('/browse/')) {
         void navigate({ search: (previous) => ({ ...previous, workspace: id, team: undefined }) })
         return

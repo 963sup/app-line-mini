@@ -22,7 +22,6 @@ export function Members({
   subject,
   accountId,
   teamId,
-  teamsOnly = false,
 }: {
   renderIdentity: (id: string) => ReactNode
   PersonPicker: ComponentType<{
@@ -34,11 +33,9 @@ export function Members({
   }>
   subject: string
   accountId: string
-  teamsOnly?: boolean
   teamId?: string
 }) {
   const [userId, setUserId] = useState('')
-  const [selectedTeam, setSelectedTeam] = useState('')
   const client = useQueryClient()
   const scope = membersScope(subject, accountId)
   const roster = useQuery({
@@ -106,7 +103,6 @@ export function Members({
   if (roster.isPending) return <p role="status">{m.loading_members()}</p>
   if (roster.isError) return <p role="alert">{failureText(roster.error)}</p>
   const data = roster.data
-  if (teamsOnly && data.status === 'forbidden') return null
   if (data.status !== 'ok')
     return (
       <p role="alert">
@@ -116,35 +112,6 @@ export function Members({
   const update = (inputUserId: string, remove: boolean) =>
     change.mutate({ userId: inputUserId, remove, version: data.version })
 
-  if (teamsOnly)
-    return data.teams.length ? (
-      <section aria-label="Team members" className="grid gap-2 border-t pt-3">
-        <label>
-          {m.manage_team_members()}
-          <NativeSelect
-            value={selectedTeam}
-            onChange={(event) => setSelectedTeam(event.target.value)}
-          >
-            <NativeSelectOption value="">{m.select_team()}</NativeSelectOption>
-            {data.teams.map((team) => (
-              <NativeSelectOption key={team.id} value={team.id}>
-                {team.name}
-              </NativeSelectOption>
-            ))}
-          </NativeSelect>
-        </label>
-        {selectedTeam && data.teams.some(({ id }) => id === selectedTeam) && (
-          <Members
-            renderIdentity={renderIdentity}
-            PersonPicker={PersonPicker}
-            key={selectedTeam}
-            subject={subject}
-            accountId={accountId}
-            teamId={selectedTeam}
-          />
-        )}
-      </section>
-    ) : null
   return (
     <div className="grid gap-3 text-sm">
       {data.membershipPublic !== undefined && (

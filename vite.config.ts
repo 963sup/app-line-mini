@@ -511,6 +511,11 @@ export default defineConfig(async ({ command, mode, isPreview }): Promise<UserCo
                   },
                   {
                     type: 'route',
+                    path: '/enterprises/$enterpriseId/teams/$teamId/$teamPage',
+                    file: 'app/pages/iam/team/iam-enterprise-team.route.tsx',
+                  },
+                  {
+                    type: 'route',
                     path: '/organizations/$organizationId/teams/$teamId/{-$teamPage}',
                     file: 'app/pages/iam/team/iam-team.route.tsx',
                   },

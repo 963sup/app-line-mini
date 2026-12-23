@@ -11,12 +11,18 @@ function Page() {
       {...Route.useParams()}
       notFound={<NotFoundPage announce />}
       collection="EnterpriseTeam"
-      render={({ ownerId, id }) => (
+      render={({ ownerId, id, username, slug }) => (
         <Navigate
           replace
-          to="/enterprises/$enterpriseId"
-          params={{ enterpriseId: ownerId }}
-          search={{ workspace: ownerId, section: 'teams', teamSettings: ownerId + '/' + id }}
+          to="/enterprises/$enterpriseId/teams/$teamId/$teamPage"
+          params={{ enterpriseId: ownerId, teamId: id, teamPage: 'members' }}
+          search={{ workspace: ownerId, team: undefined }}
+          mask={{
+            to: '/enterprises/$username/teams/$slug',
+            params: { username, slug },
+            search: { workspace: undefined, team: undefined },
+            unmaskOnReload: true,
+          }}
         />
       )}
     />

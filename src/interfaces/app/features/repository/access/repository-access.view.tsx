@@ -24,11 +24,13 @@ export function RepositoryAccessSettings({
   repositoryId: fixedRepositoryId,
   subject,
   section,
+  fixedTeamId,
   onAccessChanged,
 }: {
   organizationId: string
   repositoryId?: string
   subject: string
+  fixedTeamId?: string
   section?: 'roles' | 'base'
   onAccessChanged?: () => Promise<void>
 }) {
@@ -38,7 +40,7 @@ export function RepositoryAccessSettings({
   const [selectedId, setRepositoryId] = useState('')
   const repositoryId = fixedRepositoryId ?? selectedId
   const [teamRole, setTeamRole] = useState<RepositoryRole>('read')
-  const [teamId, setTeamId] = useState('')
+  const [pickedTeam, setTeamId] = useState('')
   const { sources, useView, useCommand } = useRepository()
   const scope = sources.access(subject, organizationId)
   const key = fixedRepositoryId ? [...scope, fixedRepositoryId, 'team-settings'] : scope
@@ -46,7 +48,14 @@ export function RepositoryAccessSettings({
     queryKey: key,
     enabled: open,
     queryFn: ({ signal }) =>
-      submitAccess({ action: 'inspect', organizationId, repositoryId: fixedRepositoryId }, signal),
+      submitAccess(
+        {
+          action: 'inspect',
+          organizationId,
+          ...(fixedRepositoryId !== undefined && { repositoryId: fixedRepositoryId }),
+        },
+        signal,
+      ),
   })
   const change = useCommand('access.team', {
     mutationFn: (operation: Change) => submitAccess(operation),
@@ -63,6 +72,8 @@ export function RepositoryAccessSettings({
   })
   const busy = settings.isFetching || change.isPending
   const data = settings.data
+  const teamId = fixedTeamId ?? pickedTeam
+  const available = data?.teams.some((team) => team.id === teamId)
   const selected = data?.repositories.find((repo) => repo.id === repositoryId)
   const revoke = selected?.teamRoles.find((team) => team.id === teamId)?.role === teamRole
   return (
@@ -125,80 +136,89 @@ export function RepositoryAccessSettings({
               </Button>
             </form>
           )}
-          {section !== 'base' && data.repositories.length > 0 && data.teams.length > 0 && (
-            <form
-              onSubmit={(event) => {
-                event.preventDefault()
-                if (selected && teamId && !busy)
-                  change.mutate({
-                    organizationId,
-                    action: revoke ? 'revoke' : 'grant',
-                    role: teamRole,
-                    accessVersion: selected.accessVersion,
-                    repositoryId,
-                    teamId,
-                    expectedVersion: data.version,
-                  })
-              }}
-            >
-              {!fixedRepositoryId && (
+          {fixedTeamId && !available && <p>{m.team_unavailable()}</p>}
+          {section !== 'base' &&
+            (!fixedTeamId || available) &&
+            data.repositories.length > 0 &&
+            data.teams.length > 0 && (
+              <form
+                onSubmit={(event) => {
+                  event.preventDefault()
+                  if (selected && available && !busy)
+                    change.mutate({
+                      organizationId,
+                      action: revoke ? 'revoke' : 'grant',
+                      role: teamRole,
+                      accessVersion: selected.accessVersion,
+                      repositoryId,
+                      teamId,
+                      expectedVersion: data.version,
+                    })
+                }}
+              >
+                {!fixedRepositoryId && (
+                  <label>
+                    {m.repository()}
+                    <NativeSelect
+                      value={repositoryId}
+                      disabled={busy}
+                      onChange={(event) => setRepositoryId(event.target.value)}
+                    >
+                      <NativeSelectOption value="">{m.select_repo_en()}</NativeSelectOption>
+                      {data.repositories.map((repo) => (
+                        <NativeSelectOption key={repo.id} value={repo.id}>
+                          {repo.name}{' '}
+                          {fixedTeamId && repo.teamRoles.find((team) => team.id === teamId)?.role}
+                        </NativeSelectOption>
+                      ))}
+                    </NativeSelect>
+                  </label>
+                )}
+                {!fixedTeamId && (
+                  <label>
+                    {m.organization_team()}
+                    <NativeSelect
+                      value={teamId}
+                      disabled={busy}
+                      onChange={(event) => setTeamId(event.target.value)}
+                    >
+                      <NativeSelectOption value="">
+                        {m.select_organization_team()}
+                      </NativeSelectOption>
+                      {data.teams.map((team) => (
+                        <NativeSelectOption key={team.id} value={team.id}>
+                          {team.name}
+                        </NativeSelectOption>
+                      ))}
+                    </NativeSelect>
+                  </label>
+                )}
                 <label>
-                  {m.repository()}
+                  {m.team_role()}
                   <NativeSelect
-                    value={repositoryId}
-                    disabled={busy}
-                    onChange={(event) => setRepositoryId(event.target.value)}
+                    value={teamRole}
+                    onChange={(e) => {
+                      if (isRepositoryRole(e.target.value)) setTeamRole(e.target.value)
+                    }}
                   >
-                    <NativeSelectOption value="">{m.select_repo_en()}</NativeSelectOption>
-                    {data.repositories.map((repo) => (
-                      <NativeSelectOption key={repo.id} value={repo.id}>
-                        {repo.name}
+                    {repositoryRoles.map((role) => (
+                      <NativeSelectOption key={role} value={role}>
+                        {role}
                       </NativeSelectOption>
                     ))}
                   </NativeSelect>
                 </label>
-              )}
-              <label>
-                {m.organization_team()}
-                <NativeSelect
-                  value={teamId}
-                  disabled={busy}
-                  onChange={(event) => setTeamId(event.target.value)}
+                <Button
+                  size="sm"
+                  variant="default"
+                  type="submit"
+                  disabled={!selected || !available || busy}
                 >
-                  <NativeSelectOption value="">{m.select_organization_team()}</NativeSelectOption>
-                  {data.teams.map((team) => (
-                    <NativeSelectOption key={team.id} value={team.id}>
-                      {team.name}
-                    </NativeSelectOption>
-                  ))}
-                </NativeSelect>
-              </label>
-              <label>
-                {m.team_role()}
-                <NativeSelect
-                  value={teamRole}
-                  onChange={(e) => {
-                    if (isRepositoryRole(e.target.value)) setTeamRole(e.target.value)
-                  }}
-                >
-                  {repositoryRoles.map((role) => (
-                    <NativeSelectOption key={role} value={role}>
-                      {role}
-                    </NativeSelectOption>
-                  ))}
-                </NativeSelect>
-              </label>
-              <Button
-                size="sm"
-                variant="default"
-                type="submit"
-                disabled={!selected || !teamId || busy}
-              >
-                {revoke ? m.revoke_team_prefix() : m.grant_team_prefix()}
-                {teamRole[0].toUpperCase() + teamRole.slice(1)}
-              </Button>
-            </form>
-          )}
+                  {revoke ? m.revoke_team_prefix() : m.grant_team_prefix()}
+                  {teamRole[0].toUpperCase() + teamRole.slice(1)}
+                </Button>
+              </form>
+            )}
           {section === 'roles' && (!data.repositories.length || !data.teams.length) && (
             <p className="text-muted-foreground">{m.team_role_requirements()}</p>
           )}
