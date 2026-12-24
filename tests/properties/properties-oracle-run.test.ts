@@ -17,29 +17,36 @@ const list = (...args: Array<string>) => {
   }
 }
 
-test('registered law, context and source select the same owning file and full source', () => {
-  const file = 'tests/oracles/preference/preference-interface-locale.oracle.test.ts'
-  const source = 'src/contexts/platform/domain/preference-localization-interface-locale.vo.ts'
-  const expected = { files: [file], sources: [source] }
-  expect(list('--law', 'PREF-LOCALE-01')).toEqual(expected)
-  expect(list('--context', 'preference')).toEqual(expected)
-  expect(list('--context', 'preference/localization')).toEqual(expected)
-  expect(list('--source', source)).toEqual(expected)
-  expect(list('--context', 'platform').files).toContain(file)
-  expect(list().files).toContain(file)
-  expect(list().sources).toContain(source)
+const file = 'tests/oracles/preference/preference-interface-locale.oracle.test.ts'
+const source = 'src/contexts/platform/domain/preference-localization-interface-locale.vo.ts'
+
+test.each([
+  ['--law', 'PREF-LOCALE-01'],
+  ['--context', 'preference'],
+  ['--context', 'preference/localization'],
+  ['--source', source],
+])('%s %s selects the owning file and full source', (flag, value) => {
+  expect(list(flag, value)).toEqual({ files: [file], sources: [source] })
 })
 
-test('ambiguous and missing selectors fail rather than claiming empty verification', () => {
-  for (const args of [
-    ['--law', 'unknown'],
-    ['--context', 'unknown'],
-    ['--source', 'src/nonexistent.ts'],
-    ['--law', ''],
-    ['--law', 'PREF-LOCALE-01', '--context', 'preference'],
-  ]) {
-    expect(spawnSync(process.execPath, [runner, '--list', ...args]).status).not.toBe(0)
-  }
+test('platform includes the preference law', () => {
+  expect(list('--context', 'platform').files).toContain(file)
+})
+
+test('the full inventory includes the preference law and source', () => {
+  const inventory = list()
+  expect(inventory.files).toContain(file)
+  expect(inventory.sources).toContain(source)
+})
+
+test.each([
+  ['--law', 'unknown'],
+  ['--context', 'unknown'],
+  ['--source', 'src/nonexistent.ts'],
+  ['--law', ''],
+  ['--law', 'PREF-LOCALE-01', '--context', 'preference'],
+])('rejects missing or ambiguous selectors %j (case %#)', (...args) => {
+  expect(spawnSync(process.execPath, [runner, '--list', ...args]).status).toBe(1)
 })
 
 test('a diff with unbounded inputs selects the entire inventory', () => {
